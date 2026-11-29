@@ -1,4 +1,4 @@
-import { compareMembership, liveError, result } from './client.js';
+import { compareMembership, executionComparison, liveError, result } from './client.js';
 import { branch, option, principal, words } from './view.js';
 
 const PAGE = 24;
@@ -75,6 +75,7 @@ export function createReviewSession({ live, contexts, active, call, updated, pro
   const { report, review_context } = live.outcome.Ok;
   const token = option(review_context ?? []);
   const version = report.manifest.registry_version;
+  const executableSubnet = option(live.outcome.Ok.execution_subnet ?? []);
   const records = emptyEvidence();
   const requested = new Set();
   const receipts = [];
@@ -88,6 +89,7 @@ export function createReviewSession({ live, contexts, active, call, updated, pro
   let work = 'idle';
   let stage;
   let needsFinal = false;
+  let executed = false;
 
   const valid = () => active() && !stopped;
   const pending = context => context?.status === 'pending' && context.rules && context.state;
@@ -222,17 +224,52 @@ export function createReviewSession({ live, contexts, active, call, updated, pro
       if (!reply || !valid()) return;
       const response = result(reply);
       receipts.push({ type: 'Lifecycle', response });
-      if ('Err' in response.outcome) {
-        const error = response.outcome.Err;
-        const incompatible = error.InvalidEvidence && ['InvalidCapture', 'UnsupportedAction', 'MalformedPayload'].includes(branch(error.InvalidEvidence));
-        consistency = { blocked: 'ProposalChanged' in error || !!incompatible, reason: liveError(error) };
-        return;
+      if ('Ok' in response.outcome && option(response.registry_version) !== version) {
+        throw new Error('Governance recheck belongs to a different review.');
       }
-      if (option(response.registry_version) !== version) throw new Error('Governance recheck belongs to a different review.');
-      final = response.outcome.Ok;
+      acceptLifecycle(response.outcome);
     } catch (error) {
       if (valid()) consistency = { blocked: false, reason: error.message };
     }
+  }
+
+  function acceptLifecycle(outcome) {
+    if ('Err' in outcome) {
+      const error = outcome.Err;
+      const incompatible = error.InvalidEvidence && ['InvalidCapture', 'UnsupportedAction', 'MalformedPayload'].includes(branch(error.InvalidEvidence));
+      consistency = { blocked: 'ProposalChanged' in error || !!incompatible, reason: liveError(error) };
+    } else final = outcome.Ok;
+  }
+
+  async function execute(context, inScope) {
+    send('Execution');
+    const reply = await call(inScope, client => client.execute_membership_review(token, context.subnet));
+    if (!reply || !inScope()) return;
+    const response = result(reply);
+    receipts.push({ type: 'Execution', response });
+    if ('Err' in response.outcome) throw new Error(liveError(response.outcome.Err));
+    const execution = response.outcome.Ok;
+    const calculation = await executionComparison(execution, inScope);
+    if (!calculation || !inScope()) return;
+    const { input, ...accepted } = calculation;
+    const samePrincipals = (a, b) => a.length === b.length && a.every((id, i) => principal(id) === principal(b[i]));
+    if (option(response.registry_version) !== version || input.registry_version !== version
+        || principal(input.subnet) !== principal(context.subnet) || input.kind !== context.rules.kind
+        || input.preview_revision.length !== report.revision.length
+        || !input.preview_revision.every((byte, i) => byte === report.revision[i])
+        || !samePrincipals(input.before, context.before.members) || !samePrincipals(input.after, context.state.members)) {
+      throw new Error('The comparison belongs to a different pinned review.');
+    }
+    for (const [type, rows] of [['Nodes', input.nodes], ['Operators', input.operators], ['DataCenters', input.data_centers]]) {
+      for (const row of rows) records[type].set(recordKey(row[0]), row);
+    }
+    const evidence = comparisonEvidence(records, membership(context));
+    context.calculation = { ...accepted, evidence };
+    context.failures = readFailures(evidence);
+    context.status = context.failures.length ? 'partial' : 'available';
+    role = execution.role;
+    acceptLifecycle(execution.final_verification);
+    update();
   }
 
   function start() {
@@ -277,6 +314,11 @@ export function createReviewSession({ live, contexts, active, call, updated, pro
         return verifyLifecycle();
       }
       if (!comparisons.length) return;
+      if (!executed && comparisons.length === 1 && executableSubnet
+          && principal(executableSubnet) === principal(comparisons[0].subnet)) {
+        executed = true;
+        return execute(comparisons[0], inScope);
+      }
       await read('Nodes', ids, inScope);
       if (!inScope()) return;
       const operators = entries(ids).flatMap(([key]) => present(records.Nodes.get(key))?.operator ?? []);
@@ -306,7 +348,10 @@ export function createReviewSession({ live, contexts, active, call, updated, pro
         await verifyLifecycle();
       }
     }).catch(error => {
-      for (const context of plannedContexts().filter(pending)) context.status = 'unavailable';
+      for (const context of plannedContexts().filter(pending)) {
+        context.failures = [{ reason: error.message }];
+        context.status = 'unavailable';
+      }
       consistency = { blocked: false, reason: error.message };
     }).finally(() => {
       running = undefined;
@@ -358,5 +403,10 @@ export function createReviewSession({ live, contexts, active, call, updated, pro
 }
 
 export const stageLabel = type => ({
-  ...STAGES, Role: 'Pinned Registry role', Lifecycle: 'Final Governance check',
+  ...STAGES, Execution: 'Acquire pinned evidence, calculate and verify', Role: 'Pinned Registry role', Lifecycle: 'Final Governance check',
 })[type] ?? words(type);
+
+export function receiptStage(type, response, index) {
+  return type === 'Execution' && index >= (response.outcome.Ok?.final_receipt_start ?? Infinity)
+    ? 'Lifecycle' : type;
+}

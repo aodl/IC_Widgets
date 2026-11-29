@@ -54,6 +54,8 @@ cargo test --locked -p nexus-reviewer --test m0 -- --ignored "${capture[@]}"
 cargo test --locked -p nexus-reviewer --test m1 -- --ignored "${capture[@]}"
 cargo test --locked -p nexus-reviewer --test m2 -- --ignored "${capture[@]}"
 cargo test --locked -p nexus-reviewer --test on_demand -- --ignored "${capture[@]}"
+NEXUS_REHEARSAL_NEW="$PWD/.local/reviewer-production.wasm.gz" \
+    cargo test --locked -p nexus-reviewer --test batch_execution -- --ignored "${capture[@]}"
 cargo test --locked -p nexus-reviewer --test historical_replay -- --ignored "${capture[@]}"
 candid-extractor target/wasm32-unknown-unknown/release/nexus_reviewer.wasm |
     sed 's/[[:blank:]]*$//' > .local/reviewer.did

@@ -375,6 +375,7 @@ export const idlFactory = ({ IDL }) => {
     'review_checks' : IDL.Opt(IDL.Vec(ReviewCheck)),
     'scopes' : IDL.Vec(LiveScope),
     'listed_subnets' : IDL.Nat32,
+    'execution_subnet' : IDL.Opt(IDL.Principal),
     'review_context' : IDL.Opt(IDL.Vec(IDL.Nat8)),
     'proposal_text' : IDL.Opt(IDL.Vec(ProposalText)),
   });
@@ -617,17 +618,42 @@ export const idlFactory = ({ IDL }) => {
     'observations' : IDL.Vec(SourceObservation),
   });
   const Result_8 = IDL.Variant({ 'Ok' : EvidenceManifest, 'Err' : IDL.Text });
+  const RegistryRole = IDL.Record({
+    'issue' : IDL.Opt(IDL.Text),
+    'retryable' : IDL.Bool,
+    'mutation_version' : IDL.Opt(IDL.Nat64),
+    'nns_subnet' : IDL.Opt(IDL.Principal),
+    'record' : IDL.Opt(IDL.Vec(IDL.Nat8)),
+  });
   const Result_9 = IDL.Variant({
     'Ok' : IDL.Vec(ProposalEvidence),
+    'Err' : LiveError,
+  });
+  const VerifiedMembershipExecution = IDL.Record({
+    'comparison' : LiveMembershipComparison,
+    'role' : RegistryRole,
+    'comparison_input' : IDL.Vec(IDL.Nat8),
+    'final_verification' : Result_9,
+    'final_receipt_start' : IDL.Nat32,
+  });
+  const Result_10 = IDL.Variant({
+    'Ok' : VerifiedMembershipExecution,
     'Err' : LiveError,
   });
   const LiveResponse_1 = IDL.Record({
     'registry_version' : IDL.Opt(IDL.Nat64),
     'usage' : LiveUsage,
+    'outcome' : Result_10,
+    'receipts' : IDL.Vec(LiveReceipt),
+  });
+  const Result_11 = IDL.Variant({ 'Ok' : LiveResponse_1, 'Err' : IDL.Text });
+  const LiveResponse_2 = IDL.Record({
+    'registry_version' : IDL.Opt(IDL.Nat64),
+    'usage' : LiveUsage,
     'outcome' : Result_9,
     'receipts' : IDL.Vec(LiveReceipt),
   });
-  const Result_10 = IDL.Variant({ 'Ok' : LiveResponse_1, 'Err' : IDL.Text });
+  const Result_12 = IDL.Variant({ 'Ok' : LiveResponse_2, 'Err' : IDL.Text });
   const CompletedReview = IDL.Record({
     'hypothetical_executed' : IDL.Opt(IDL.Bool),
     'registry_version' : IDL.Nat64,
@@ -644,22 +670,7 @@ export const idlFactory = ({ IDL }) => {
     'DataCenters' : IDL.Vec(Record_2),
     'Operators' : IDL.Vec(Record_1),
   });
-  const Result_11 = IDL.Variant({ 'Ok' : DetailRecords, 'Err' : LiveError });
-  const LiveResponse_2 = IDL.Record({
-    'registry_version' : IDL.Opt(IDL.Nat64),
-    'usage' : LiveUsage,
-    'outcome' : Result_11,
-    'receipts' : IDL.Vec(LiveReceipt),
-  });
-  const Result_12 = IDL.Variant({ 'Ok' : LiveResponse_2, 'Err' : IDL.Text });
-  const RegistryRole = IDL.Record({
-    'issue' : IDL.Opt(IDL.Text),
-    'retryable' : IDL.Bool,
-    'mutation_version' : IDL.Opt(IDL.Nat64),
-    'nns_subnet' : IDL.Opt(IDL.Principal),
-    'record' : IDL.Opt(IDL.Vec(IDL.Nat8)),
-  });
-  const Result_13 = IDL.Variant({ 'Ok' : RegistryRole, 'Err' : LiveError });
+  const Result_13 = IDL.Variant({ 'Ok' : DetailRecords, 'Err' : LiveError });
   const LiveResponse_3 = IDL.Record({
     'registry_version' : IDL.Opt(IDL.Nat64),
     'usage' : LiveUsage,
@@ -667,6 +678,14 @@ export const idlFactory = ({ IDL }) => {
     'receipts' : IDL.Vec(LiveReceipt),
   });
   const Result_14 = IDL.Variant({ 'Ok' : LiveResponse_3, 'Err' : IDL.Text });
+  const Result_15 = IDL.Variant({ 'Ok' : RegistryRole, 'Err' : LiveError });
+  const LiveResponse_4 = IDL.Record({
+    'registry_version' : IDL.Opt(IDL.Nat64),
+    'usage' : LiveUsage,
+    'outcome' : Result_15,
+    'receipts' : IDL.Vec(LiveReceipt),
+  });
+  const Result_16 = IDL.Variant({ 'Ok' : LiveResponse_4, 'Err' : IDL.Text });
   const ScopeCursor = IDL.Record({
     'after' : IDL.Principal,
     'selection' : IDL.Vec(IDL.Nat8),
@@ -725,7 +744,7 @@ export const idlFactory = ({ IDL }) => {
     }),
     'Unavailable' : ScopeUnavailable,
   });
-  const Result_15 = IDL.Variant({ 'Ok' : ScopePage, 'Err' : IDL.Text });
+  const Result_17 = IDL.Variant({ 'Ok' : ScopePage, 'Err' : IDL.Text });
   const NnsTarget = IDL.Record({
     'clause' : IDL.Text,
     'exception' : IDL.Opt(IDL.Text),
@@ -753,14 +772,14 @@ export const idlFactory = ({ IDL }) => {
     'nns_mutation_version' : IDL.Opt(IDL.Nat64),
     'nns_subnet' : IDL.Opt(IDL.Principal),
   });
-  const Result_16 = IDL.Variant({ 'Ok' : PolicySnapshot, 'Err' : LiveError });
-  const LiveResponse_4 = IDL.Record({
+  const Result_18 = IDL.Variant({ 'Ok' : PolicySnapshot, 'Err' : LiveError });
+  const LiveResponse_5 = IDL.Record({
     'registry_version' : IDL.Opt(IDL.Nat64),
     'usage' : LiveUsage,
-    'outcome' : Result_16,
+    'outcome' : Result_18,
     'receipts' : IDL.Vec(LiveReceipt),
   });
-  const Result_17 = IDL.Variant({ 'Ok' : LiveResponse_4, 'Err' : IDL.Text });
+  const Result_19 = IDL.Variant({ 'Ok' : LiveResponse_5, 'Err' : IDL.Text });
   const MetricConflict = IDL.Record({
     'conflicting_hash' : IDL.Vec(IDL.Nat8),
     'raw_response_hash' : IDL.Vec(IDL.Nat8),
@@ -772,7 +791,7 @@ export const idlFactory = ({ IDL }) => {
     'next' : IDL.Opt(IDL.Vec(IDL.Nat8)),
     'rows' : IDL.Vec(MetricConflict),
   });
-  const Result_18 = IDL.Variant({
+  const Result_20 = IDL.Variant({
     'Ok' : MetricConflictPage,
     'Err' : IDL.Text,
   });
@@ -810,7 +829,7 @@ export const idlFactory = ({ IDL }) => {
     'next' : IDL.Opt(IDL.Principal),
     'rows' : IDL.Vec(NodeMetrics),
   });
-  const Result_19 = IDL.Variant({ 'Ok' : MetricRows, 'Err' : IDL.Text });
+  const Result_21 = IDL.Variant({ 'Ok' : MetricRows, 'Err' : IDL.Text });
   const HistoryKind = IDL.Variant({
     'Empty' : IDL.Null,
     'MissingBoundary' : IDL.Null,
@@ -841,18 +860,18 @@ export const idlFactory = ({ IDL }) => {
     'next' : IDL.Opt(IDL.Nat64),
     'rows' : IDL.Vec(MetricSample),
   });
-  const Result_20 = IDL.Variant({ 'Ok' : MetricPage, 'Err' : IDL.Text });
+  const Result_22 = IDL.Variant({ 'Ok' : MetricPage, 'Err' : IDL.Text });
   const MetricsRosterStatus = IDL.Record({
     'registry_version' : IDL.Opt(IDL.Nat64),
     'error' : IDL.Opt(IDL.Text),
     'eligible_count' : IDL.Nat32,
     'unsupported' : IDL.Vec(IDL.Principal),
   });
-  const Result_21 = IDL.Variant({
+  const Result_23 = IDL.Variant({
     'Ok' : MetricsRosterStatus,
     'Err' : IDL.Text,
   });
-  const Result_22 = IDL.Variant({ 'Ok' : SubnetCollection, 'Err' : IDL.Text });
+  const Result_24 = IDL.Variant({ 'Ok' : SubnetCollection, 'Err' : IDL.Text });
   const NodeMetricsHistoryRecord = IDL.Record({
     'timestamp_nanos' : IDL.Nat64,
     'node_metrics' : IDL.Vec(NodeMetrics),
@@ -862,14 +881,14 @@ export const idlFactory = ({ IDL }) => {
     'samples' : IDL.Vec(NodeMetricsHistoryRecord),
     'subnet' : IDL.Principal,
   });
-  const Result_23 = IDL.Variant({ 'Ok' : LivePerformance, 'Err' : LiveError });
-  const LiveResponse_5 = IDL.Record({
+  const Result_25 = IDL.Variant({ 'Ok' : LivePerformance, 'Err' : LiveError });
+  const LiveResponse_6 = IDL.Record({
     'registry_version' : IDL.Opt(IDL.Nat64),
     'usage' : LiveUsage,
-    'outcome' : Result_23,
+    'outcome' : Result_25,
     'receipts' : IDL.Vec(LiveReceipt),
   });
-  const Result_24 = IDL.Variant({ 'Ok' : LiveResponse_5, 'Err' : IDL.Text });
+  const Result_26 = IDL.Variant({ 'Ok' : LiveResponse_6, 'Err' : IDL.Text });
   const ObservedPurpose = IDL.Record({
     'proposal' : ProposalText,
     'observed_at' : IDL.Nat64,
@@ -878,7 +897,7 @@ export const idlFactory = ({ IDL }) => {
     'migrated_from_m0' : IDL.Bool,
     'usage' : Usage,
   });
-  const Result_25 = IDL.Variant({ 'Ok' : ProbeBudget, 'Err' : IDL.Text });
+  const Result_27 = IDL.Variant({ 'Ok' : ProbeBudget, 'Err' : IDL.Text });
   const ListedProposal = IDL.Record({
     'id' : IDL.Nat64,
     'function' : IDL.Opt(IDL.Int32),
@@ -1001,7 +1020,7 @@ export const idlFactory = ({ IDL }) => {
     'raw_hash' : IDL.Opt(IDL.Vec(IDL.Nat8)),
     'cycles_before' : IDL.Nat,
   });
-  const Result_26 = IDL.Variant({ 'Ok' : Receipt, 'Err' : IDL.Text });
+  const Result_28 = IDL.Variant({ 'Ok' : Receipt, 'Err' : IDL.Text });
   const Status = IDL.Record({
     'caller_subnet' : IDL.Principal,
     'captured_registry_head' : IDL.Opt(IDL.Nat64),
@@ -1017,8 +1036,8 @@ export const idlFactory = ({ IDL }) => {
     'started_at_nanos' : IDL.Nat64,
     'stop_reason' : IDL.Opt(IDL.Text),
   });
-  const Result_27 = IDL.Variant({ 'Ok' : Status, 'Err' : IDL.Text });
-  const Result_28 = IDL.Variant({ 'Ok' : MembershipAction, 'Err' : IDL.Text });
+  const Result_29 = IDL.Variant({ 'Ok' : Status, 'Err' : IDL.Text });
+  const Result_30 = IDL.Variant({ 'Ok' : MembershipAction, 'Err' : IDL.Text });
   const ActionStatus = IDL.Variant({
     'MalformedPayload' : IDL.Text,
     'UnsupportedAction' : IDL.Null,
@@ -1044,12 +1063,12 @@ export const idlFactory = ({ IDL }) => {
     'collected_at' : IDL.Nat64,
     'payload_hash' : IDL.Opt(IDL.Vec(IDL.Nat8)),
   });
-  const Result_29 = IDL.Variant({ 'Ok' : ProposalCapture, 'Err' : IDL.Text });
+  const Result_31 = IDL.Variant({ 'Ok' : ProposalCapture, 'Err' : IDL.Text });
   const CapturePage = IDL.Record({
     'next' : IDL.Opt(IDL.Nat64),
     'rows' : IDL.Vec(ProposalCapture),
   });
-  const Result_30 = IDL.Variant({ 'Ok' : CapturePage, 'Err' : IDL.Text });
+  const Result_32 = IDL.Variant({ 'Ok' : CapturePage, 'Err' : IDL.Text });
   const ProposalStatus = IDL.Record({
     'last_status' : IDL.Opt(SourceStatus),
     'next_lifecycle_check' : IDL.Opt(IDL.Nat64),
@@ -1057,7 +1076,7 @@ export const idlFactory = ({ IDL }) => {
     'last_observation' : IDL.Opt(IDL.Nat64),
     'capture_count' : IDL.Nat64,
   });
-  const Result_31 = IDL.Variant({ 'Ok' : ProposalStatus, 'Err' : IDL.Text });
+  const Result_33 = IDL.Variant({ 'Ok' : ProposalStatus, 'Err' : IDL.Text });
   const PerformanceRequest = IDL.Record({
     'scope' : ScopeRequest,
     'timestamp' : IDL.Opt(IDL.Nat64),
@@ -1068,8 +1087,8 @@ export const idlFactory = ({ IDL }) => {
     'last_success_at' : IDL.Opt(IDL.Nat64),
     'scope' : ScopePage,
   });
-  const Result_32 = IDL.Variant({ 'Ok' : PerformancePage, 'Err' : IDL.Text });
-  const Result_33 = IDL.Variant({ 'Ok' : Review, 'Err' : IDL.Text });
+  const Result_34 = IDL.Variant({ 'Ok' : PerformancePage, 'Err' : IDL.Text });
+  const Result_35 = IDL.Variant({ 'Ok' : Review, 'Err' : IDL.Text });
   const Assignment = IDL.Variant({
     'UnknownNode' : IDL.Null,
     'Replica' : IDL.Principal,
@@ -1081,7 +1100,7 @@ export const idlFactory = ({ IDL }) => {
       'api_boundary' : IDL.Bool,
     }),
   });
-  const Result_34 = IDL.Variant({ 'Ok' : Assignment, 'Err' : IDL.Text });
+  const Result_36 = IDL.Variant({ 'Ok' : Assignment, 'Err' : IDL.Text });
   const RecordKey = IDL.Variant({
     'Operator' : IDL.Principal,
     'Node' : IDL.Principal,
@@ -1097,7 +1116,7 @@ export const idlFactory = ({ IDL }) => {
     'keys' : IDL.Vec(RecordKey),
     'next' : IDL.Opt(IDL.Text),
   });
-  const Result_35 = IDL.Variant({ 'Ok' : KeyPage, 'Err' : IDL.Text });
+  const Result_37 = IDL.Variant({ 'Ok' : KeyPage, 'Err' : IDL.Text });
   const RecordEvidence = IDL.Record({
     'value_hash' : IDL.Opt(IDL.Vec(IDL.Nat8)),
     'page' : IDL.Nat64,
@@ -1109,7 +1128,7 @@ export const idlFactory = ({ IDL }) => {
     'next' : IDL.Opt(IDL.Text),
     'operators' : IDL.Vec(IDL.Tuple(IDL.Principal, RecordEvidence)),
   });
-  const Result_36 = IDL.Variant({ 'Ok' : ProviderPage, 'Err' : IDL.Text });
+  const Result_38 = IDL.Variant({ 'Ok' : ProviderPage, 'Err' : IDL.Text });
   const Endpoint = IDL.Record({ 'ip' : IDL.Text, 'port' : IDL.Nat32 });
   const Position = IDL.Record({
     'latitude' : IDL.Float32,
@@ -1166,7 +1185,7 @@ export const idlFactory = ({ IDL }) => {
     'Opaque' : IDL.Record({ 'evidence' : RecordEvidence, 'reason' : IDL.Text }),
     'Deleted' : RecordEvidence,
   });
-  const Result_37 = IDL.Variant({ 'Ok' : RecordAt, 'Err' : IDL.Text });
+  const Result_39 = IDL.Variant({ 'Ok' : RecordAt, 'Err' : IDL.Text });
   const Staging = IDL.Record({
     'end' : IDL.Nat64,
     'count' : IDL.Nat32,
@@ -1219,16 +1238,16 @@ export const idlFactory = ({ IDL }) => {
     'limits' : IDL.Opt(RegistryLimits),
     'superseded_mutations' : IDL.Nat64,
   });
-  const Result_38 = IDL.Variant({ 'Ok' : RegistryStatus, 'Err' : IDL.Text });
-  const Result_39 = IDL.Variant({ 'Ok' : IDL.Vec(IDL.Nat8), 'Err' : IDL.Text });
-  const Result_40 = IDL.Variant({ 'Ok' : SourceObservation, 'Err' : IDL.Text });
+  const Result_40 = IDL.Variant({ 'Ok' : RegistryStatus, 'Err' : IDL.Text });
+  const Result_41 = IDL.Variant({ 'Ok' : IDL.Vec(IDL.Nat8), 'Err' : IDL.Text });
+  const Result_42 = IDL.Variant({ 'Ok' : SourceObservation, 'Err' : IDL.Text });
   const ProbeRequest = IDL.Record({
     'registry_subnet' : IDL.Opt(IDL.Principal),
     'metrics_start_nanos' : IDL.Nat64,
     'remote_subnet' : IDL.Opt(IDL.Principal),
     'proposal_id' : IDL.Opt(IDL.Nat64),
   });
-  const Result_41 = IDL.Variant({ 'Ok' : IDL.Nat64, 'Err' : IDL.Text });
+  const Result_43 = IDL.Variant({ 'Ok' : IDL.Nat64, 'Err' : IDL.Text });
   const NodeReferenceRole = IDL.Variant({
     'BoundaryAddition' : IDL.Null,
     'RegistryRemoval' : IDL.Null,
@@ -1309,17 +1328,17 @@ export const idlFactory = ({ IDL }) => {
       IDL.Vec(IDL.Tuple(IDL.Nat64, IDL.Int32, IDL.Vec(IDL.Nat8)))
     ),
   });
-  const Result_42 = IDL.Variant({
+  const Result_44 = IDL.Variant({
     'Ok' : LiveSubnetActivity,
     'Err' : LiveError,
   });
-  const LiveResponse_6 = IDL.Record({
+  const LiveResponse_7 = IDL.Record({
     'registry_version' : IDL.Opt(IDL.Nat64),
     'usage' : LiveUsage,
-    'outcome' : Result_42,
+    'outcome' : Result_44,
     'receipts' : IDL.Vec(LiveReceipt),
   });
-  const Result_43 = IDL.Variant({ 'Ok' : LiveResponse_6, 'Err' : IDL.Text });
+  const Result_45 = IDL.Variant({ 'Ok' : LiveResponse_7, 'Err' : IDL.Text });
   const Subnet = IDL.Record({
     'members' : IDL.Vec(IDL.Principal),
     'kind' : IDL.Int32,
@@ -1341,17 +1360,17 @@ export const idlFactory = ({ IDL }) => {
     'membership' : Record_3,
     'data_centers' : IDL.Vec(IDL.Tuple(IDL.Text, Record_2)),
   });
-  const Result_44 = IDL.Variant({
+  const Result_46 = IDL.Variant({
     'Ok' : LiveSubnetSnapshot,
     'Err' : LiveError,
   });
-  const LiveResponse_7 = IDL.Record({
+  const LiveResponse_8 = IDL.Record({
     'registry_version' : IDL.Opt(IDL.Nat64),
     'usage' : LiveUsage,
-    'outcome' : Result_44,
+    'outcome' : Result_46,
     'receipts' : IDL.Vec(LiveReceipt),
   });
-  const Result_45 = IDL.Variant({ 'Ok' : LiveResponse_7, 'Err' : IDL.Text });
+  const Result_47 = IDL.Variant({ 'Ok' : LiveResponse_8, 'Err' : IDL.Text });
   return IDL.Service({
     'advance_membership_review' : IDL.Func([IDL.Vec(IDL.Nat8)], [Result], []),
     'authorize_verification' : IDL.Func([IDL.Nat64, Limits], [Result_1], []),
@@ -1387,55 +1406,60 @@ export const idlFactory = ({ IDL }) => {
         [Result_8],
         [],
       ),
+    'execute_membership_review' : IDL.Func(
+        [IDL.Vec(IDL.Nat8), IDL.Principal],
+        [Result_11],
+        [],
+      ),
     'finalize_membership_review' : IDL.Func(
         [IDL.Vec(IDL.Nat8)],
-        [Result_10],
+        [Result_12],
         [],
       ),
     'list_completed_reviews' : IDL.Func([], [IDL.Vec(CompletedReview)], []),
     'membership_context_detail_page' : IDL.Func(
         [IDL.Vec(IDL.Nat8), DetailKeys],
-        [Result_12],
+        [Result_14],
         [],
       ),
     'membership_detail_page' : IDL.Func(
         [IDL.Nat64, DetailKeys],
-        [Result_12],
+        [Result_14],
         [],
       ),
-    'membership_registry_role' : IDL.Func([IDL.Vec(IDL.Nat8)], [Result_14], []),
+    'membership_registry_role' : IDL.Func([IDL.Vec(IDL.Nat8)], [Result_16], []),
     'membership_review_page' : IDL.Func(
         [IDL.Vec(IDL.Nat8), IDL.Nat32],
         [Result_7],
         [],
       ),
-    'membership_review_scope' : IDL.Func([ScopeRequest], [Result_15], []),
+    'membership_review_scope' : IDL.Func([ScopeRequest], [Result_17], []),
     'membership_review_status' : IDL.Func([IDL.Vec(IDL.Nat8)], [Result], []),
     'membership_target_topology' : IDL.Func(
         [IDL.Vec(IDL.Nat8), IDL.Opt(IDL.Nat64)],
-        [Result_17],
+        [Result_19],
         [],
       ),
     'metric_conflicts' : IDL.Func(
         [IDL.Principal, IDL.Nat64, IDL.Opt(IDL.Vec(IDL.Nat8))],
-        [Result_18],
+        [Result_20],
         [],
       ),
     'metric_sample_rows' : IDL.Func(
         [IDL.Principal, IDL.Nat64, IDL.Opt(IDL.Principal)],
-        [Result_19],
+        [Result_21],
         [],
       ),
     'metric_samples' : IDL.Func(
         [IDL.Principal, IDL.Nat64, IDL.Nat64, IDL.Opt(IDL.Nat64)],
-        [Result_20],
+        [Result_22],
         [],
       ),
-    'metrics_roster' : IDL.Func([], [Result_21], []),
-    'metrics_status' : IDL.Func([IDL.Principal], [Result_22], []),
+    'metrics_roster' : IDL.Func([], [Result_23], []),
+    'metrics_status' : IDL.Func([IDL.Principal], [Result_24], []),
     'node_performance_on_demand' : IDL.Func(
         [IDL.Principal, IDL.Nat64, IDL.Opt(IDL.Vec(IDL.Principal))],
-        [Result_24],
+        [Result_26],
         [],
       ),
     'observed_proposal_purpose' : IDL.Func(
@@ -1443,53 +1467,53 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Opt(ObservedPurpose)],
         ['query'],
       ),
-    'probe_budget' : IDL.Func([IDL.Nat64], [Result_25], []),
-    'probe_receipt' : IDL.Func([IDL.Nat64, IDL.Nat32], [Result_26], []),
+    'probe_budget' : IDL.Func([IDL.Nat64], [Result_27], []),
+    'probe_receipt' : IDL.Func([IDL.Nat64, IDL.Nat32], [Result_28], []),
     'probe_reply' : IDL.Func([IDL.Nat64, IDL.Nat32, IDL.Nat32], [Result_7], []),
-    'probe_status' : IDL.Func([IDL.Nat64], [Result_27], []),
+    'probe_status' : IDL.Func([IDL.Nat64], [Result_29], []),
     'proposal_action' : IDL.Func(
-        [IDL.Nat64, IDL.Opt(IDL.Nat64)],
-        [Result_28],
-        [],
-      ),
-    'proposal_archive' : IDL.Func(
-        [IDL.Nat64, IDL.Opt(IDL.Nat64)],
-        [Result_29],
-        [],
-      ),
-    'proposal_history' : IDL.Func(
         [IDL.Nat64, IDL.Opt(IDL.Nat64)],
         [Result_30],
         [],
       ),
-    'proposal_status' : IDL.Func([IDL.Nat64], [Result_31], []),
-    'read_membership_performance' : IDL.Func(
-        [PerformanceRequest],
+    'proposal_archive' : IDL.Func(
+        [IDL.Nat64, IDL.Opt(IDL.Nat64)],
+        [Result_31],
+        [],
+      ),
+    'proposal_history' : IDL.Func(
+        [IDL.Nat64, IDL.Opt(IDL.Nat64)],
         [Result_32],
         [],
       ),
-    'read_membership_review' : IDL.Func([IDL.Vec(IDL.Nat8)], [Result_33], []),
-    'registry_assignment' : IDL.Func(
-        [IDL.Nat64, IDL.Principal],
+    'proposal_status' : IDL.Func([IDL.Nat64], [Result_33], []),
+    'read_membership_performance' : IDL.Func(
+        [PerformanceRequest],
         [Result_34],
         [],
       ),
-    'registry_keys' : IDL.Func([IDL.Nat64, IDL.Opt(IDL.Text)], [Result_35], []),
-    'registry_provider' : IDL.Func(
-        [IDL.Nat64, IDL.Principal, IDL.Opt(IDL.Text)],
+    'read_membership_review' : IDL.Func([IDL.Vec(IDL.Nat8)], [Result_35], []),
+    'registry_assignment' : IDL.Func(
+        [IDL.Nat64, IDL.Principal],
         [Result_36],
         [],
       ),
-    'registry_record' : IDL.Func([IDL.Nat64, RecordKey], [Result_37], []),
-    'registry_status' : IDL.Func([], [Result_38], []),
-    'request_membership_review' : IDL.Func([ReviewRequest], [Result_39], []),
+    'registry_keys' : IDL.Func([IDL.Nat64, IDL.Opt(IDL.Text)], [Result_37], []),
+    'registry_provider' : IDL.Func(
+        [IDL.Nat64, IDL.Principal, IDL.Opt(IDL.Text)],
+        [Result_38],
+        [],
+      ),
+    'registry_record' : IDL.Func([IDL.Nat64, RecordKey], [Result_39], []),
+    'registry_status' : IDL.Func([], [Result_40], []),
+    'request_membership_review' : IDL.Func([ReviewRequest], [Result_41], []),
     'retry_registry' : IDL.Func([], [Result_1], []),
     'review_on_demand' : IDL.Func([IDL.Vec(IDL.Nat64)], [Result_3], []),
-    'source_observation' : IDL.Func([IDL.Nat64], [Result_40], []),
-    'start_probe' : IDL.Func([ProbeRequest], [Result_41], []),
+    'source_observation' : IDL.Func([IDL.Nat64], [Result_42], []),
+    'start_probe' : IDL.Func([ProbeRequest], [Result_43], []),
     'start_probe_with_limits' : IDL.Func(
         [ProbeRequest, Limits],
-        [Result_41],
+        [Result_43],
         [],
       ),
     'subnet_activity' : IDL.Func(
@@ -1499,7 +1523,7 @@ export const idlFactory = ({ IDL }) => {
             IDL.Vec(IDL.Tuple(IDL.Nat64, IDL.Principal, NodeReferenceRole))
           ),
         ],
-        [Result_43],
+        [Result_45],
         [],
       ),
     'subnet_activity_cached' : IDL.Func(
@@ -1509,10 +1533,10 @@ export const idlFactory = ({ IDL }) => {
             IDL.Vec(IDL.Tuple(IDL.Nat64, IDL.Principal, NodeReferenceRole))
           ),
         ],
-        [Result_43],
+        [Result_45],
         [],
       ),
-    'subnet_snapshot_on_demand' : IDL.Func([IDL.Principal], [Result_45], []),
+    'subnet_snapshot_on_demand' : IDL.Func([IDL.Principal], [Result_47], []),
   });
 };
 export const init = ({ IDL }) => {

@@ -1,0 +1,495 @@
+#[allow(dead_code)]
+mod support;
+
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    time::{Duration, Instant},
+};
+
+use candid::{CandidType, Principal, decode_one, encode_args, encode_one};
+use nexus_domain::sha256;
+use nexus_ic_sources::{
+    governance::{Action, ExecuteNnsFunction, Proposal, ProposalId, ProposalInfo},
+    registry::wire::registry::subnet::v1::SubnetRecord,
+};
+use nexus_review_engine::{MembershipComparison, ProposalEvidence, data_center_key};
+use nexus_reviewer::{
+    DetailComparisonInput, DetailKeys, DetailRecords, LiveMembershipComparison, LiveReceipt,
+    LiveResponse, LiveReview, RegistryRole, Sources, VerifiedMembershipExecution,
+};
+use pocket_ic::{PocketIc, PocketIcBuilder};
+use prost::Message;
+use serde::de::DeserializeOwned;
+
+fn id(kind: u8, index: u16) -> Principal {
+    let mut bytes = [kind; 29];
+    bytes[..2].copy_from_slice(&index.to_be_bytes());
+    bytes[28] = 2;
+    Principal::from_slice(&bytes)
+}
+
+#[derive(CandidType)]
+struct Instructions {
+    subnet_id: Principal,
+    node_ids_add: Vec<Principal>,
+    node_ids_remove: Vec<Principal>,
+}
+
+struct Rig {
+    pic: PocketIc,
+    sources: Sources,
+    reviewer: Principal,
+    caller: Principal,
+}
+
+impl Rig {
+    fn new(package: Vec<u8>) -> Self {
+        let pic = PocketIcBuilder::new()
+            .with_nns_subnet()
+            .with_application_subnet()
+            .build();
+        let sources = Sources::canonical();
+        let caller = id(90, 1);
+        let fixture =
+            support::wasm("target/wasm32-unknown-unknown/release/nexus_source_fixture.wasm");
+        for source in [sources.registry, sources.governance] {
+            pic.create_canister_with_id(Some(caller), None, source)
+                .unwrap();
+            pic.install_canister(
+                source,
+                fixture.clone(),
+                encode_args(()).unwrap(),
+                Some(caller),
+            );
+        }
+        let reviewer =
+            pic.create_canister_on_subnet(Some(caller), None, pic.topology().get_app_subnets()[0]);
+        pic.install_canister(
+            reviewer,
+            package,
+            encode_one(None::<Sources>).unwrap(),
+            Some(caller),
+        );
+        let rig = Self {
+            pic,
+            sources,
+            reviewer,
+            caller,
+        };
+        rig.fixture::<()>(
+            rig.sources.registry,
+            "set_registry_mode",
+            encode_one(1u8).unwrap(),
+        );
+        rig.fixture::<()>(
+            rig.sources.registry,
+            "prepare_direct_registry",
+            encode_args(()).unwrap(),
+        );
+        for index in 0..4 {
+            let size = if index == 3 { 34 } else { 13 };
+            rig.registry(
+                format!("subnet_record_{}", id(22, index)),
+                Some(
+                    SubnetRecord {
+                        membership: (1..=size)
+                            .map(|n| id(21, index * 50 + n).as_slice().to_vec())
+                            .collect(),
+                        subnet_type: 1,
+                        ..Default::default()
+                    }
+                    .encode_to_vec(),
+                ),
+            );
+        }
+        rig
+    }
+
+    fn fixture<T: CandidType + DeserializeOwned>(
+        &self,
+        source: Principal,
+        method: &str,
+        args: Vec<u8>,
+    ) -> T {
+        decode_one(
+            &self
+                .pic
+                .update_call(source, self.caller, method, args)
+                .unwrap(),
+        )
+        .unwrap()
+    }
+
+    fn registry(&self, name: String, value: Option<Vec<u8>>) {
+        self.fixture::<()>(
+            self.sources.registry,
+            "set_direct_registry_record",
+            encode_args((name, value)).unwrap(),
+        );
+    }
+
+    fn proposal(&self, case: usize, status: i32) -> (u64, Principal) {
+        let index = (case % 4) as u16;
+        let proposal_id = 880_000 + case as u64;
+        let subnet = id(22, index);
+        let replacements = 1 + case % 3;
+        let payload = Instructions {
+            subnet_id: subnet,
+            // These recorded synthetic registrations were removed from the
+            // test subnets' membership above to form a finite candidate pool.
+            node_ids_add: (0..replacements)
+                .map(|n| id(21, 190 + ((case + n) % 10) as u16))
+                .collect(),
+            node_ids_remove: (0..replacements)
+                .map(|n| id(21, index * 50 + 1 + ((case + n) % 12) as u16))
+                .collect(),
+        };
+        let proposal = ProposalInfo {
+            id: Some(ProposalId { id: proposal_id }),
+            status,
+            reward_status: Some(1),
+            deadline_timestamp_seconds: None,
+            topic: 8,
+            proposal_timestamp_seconds: 1,
+            executed_timestamp_seconds: 0,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            proposal: Some(Proposal {
+                title: Some(format!("Synthetic batch proposal {proposal_id}")),
+                summary: "Controlled benchmark input. No historical observation is claimed.".into(),
+                action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                    nns_function: 31,
+                    payload: encode_one(payload).unwrap(),
+                })),
+            }),
+        };
+        self.fixture::<()>(
+            self.sources.governance,
+            "set_demo_proposal",
+            encode_args((proposal_id, encode_one(Some(proposal)).unwrap())).unwrap(),
+        );
+        (proposal_id, subnet)
+    }
+
+    fn update<T: CandidType + DeserializeOwned>(
+        &self,
+        method: &str,
+        args: Vec<u8>,
+        usage: &mut Work,
+    ) -> Result<T, String> {
+        usage.updates += 1;
+        let reply = self
+            .pic
+            .update_call(self.reviewer, self.caller, method, args)
+            .unwrap();
+        usage.reply_bytes += reply.len();
+        decode_one(&reply).unwrap()
+    }
+
+    fn live<T: CandidType + DeserializeOwned>(
+        &self,
+        method: &str,
+        args: Vec<u8>,
+        work: &mut Work,
+    ) -> Result<LiveResponse<T>, String> {
+        let response: LiveResponse<T> = self.update(method, args, work)?;
+        let usage = &response.usage;
+        work.calls += usage.calls;
+        work.logical += response.receipts.len();
+        work.fresh_bytes += usage.source_bytes;
+        work.instructions += usage.instructions;
+        let cache = usage.cache.as_ref().unwrap();
+        work.hits += cache.record_hits;
+        work.misses += cache.record_misses;
+        work.reused_bytes += cache.reused_reply_bytes;
+        work.cache_weight = work.cache_weight.max(cache.retained_record_bytes);
+        assert_eq!(
+            response.receipts.len(),
+            usage.calls as usize + cache.reused_receipts as usize
+        );
+        Ok(response)
+    }
+
+    fn review(
+        &self,
+        case: usize,
+        optimized: bool,
+        work: &mut Work,
+    ) -> Result<MembershipComparison, String> {
+        let (id, subnet) = self.proposal(case, 1);
+        let preview = self
+            .live::<LiveReview>(
+                "begin_membership_review",
+                encode_one(vec![id]).unwrap(),
+                work,
+            )?
+            .outcome
+            .unwrap();
+        let token = preview.review_context.unwrap();
+        let view = &preview.report.scenarios[0].subnets[&subnet];
+        let after = &view.after_steps[0].as_ref().unwrap().members;
+        if optimized {
+            assert_eq!(preview.execution_subnet, Some(subnet));
+            let response = self.live::<VerifiedMembershipExecution>(
+                "execute_membership_review",
+                encode_args((token, subnet)).unwrap(),
+                work,
+            )?;
+            let execution = response.outcome.unwrap();
+            let start = execution.final_receipt_start as usize;
+            let final_rows = execution.final_verification.unwrap();
+            assert_eq!(final_rows[0].id, id);
+            assert_eq!(response.receipts[start].method, "get_proposal_info");
+            assert_ne!(response.receipts[start].reused, Some(true));
+            assert_eq!(
+                sha256(&execution.comparison_input),
+                execution.comparison.input_hash
+            );
+            let input: DetailComparisonInput = decode_one(&execution.comparison_input).unwrap();
+            assert_eq!(&input.after, after);
+            assert_eq!(input.before, view.baseline.members);
+            assert_stamps(&input, &response.receipts[..start]);
+            work.calculation_instructions += execution.comparison.instructions;
+            return Ok(execution.comparison.comparison);
+        }
+        let nodes: Vec<_> = view
+            .baseline
+            .members
+            .iter()
+            .chain(after)
+            .copied()
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        let mut input = DetailComparisonInput {
+            registry_version: preview.report.manifest.registry_version,
+            subnet,
+            preview_revision: preview.report.revision,
+            before: view.baseline.members.clone(),
+            after: after.clone(),
+            kind: 1,
+            nodes: BTreeMap::new(),
+            operators: BTreeMap::new(),
+            data_centers: BTreeMap::new(),
+        };
+        for page in nodes.chunks(24) {
+            let DetailRecords::Nodes(rows) = self
+                .live(
+                    "membership_context_detail_page",
+                    encode_args((token, DetailKeys::Nodes(page.to_vec()))).unwrap(),
+                    work,
+                )?
+                .outcome
+                .unwrap()
+            else {
+                unreachable!()
+            };
+            input.nodes.extend(page.iter().copied().zip(rows));
+        }
+        let operators: Vec<_> = input
+            .nodes
+            .values()
+            .filter_map(|row| row.value()?.operator)
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        for page in operators.chunks(24) {
+            let DetailRecords::Operators(rows) = self
+                .live(
+                    "membership_context_detail_page",
+                    encode_args((token, DetailKeys::Operators(page.to_vec()))).unwrap(),
+                    work,
+                )?
+                .outcome
+                .unwrap()
+            else {
+                unreachable!()
+            };
+            input.operators.extend(page.iter().copied().zip(rows));
+        }
+        let centers: Vec<_> = input
+            .operators
+            .values()
+            .filter_map(|row| data_center_key(&row.value()?.data_center))
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        for page in centers.chunks(24) {
+            let DetailRecords::DataCenters(rows) = self
+                .live(
+                    "membership_context_detail_page",
+                    encode_args((token, DetailKeys::DataCenters(page.to_vec()))).unwrap(),
+                    work,
+                )?
+                .outcome
+                .unwrap()
+            else {
+                unreachable!()
+            };
+            input.data_centers.extend(page.iter().cloned().zip(rows));
+        }
+        self.live::<RegistryRole>("membership_registry_role", encode_one(token).unwrap(), work)?
+            .outcome
+            .unwrap();
+        let calculated: LiveMembershipComparison = self.update(
+            "compare_membership_context",
+            encode_args((input, token)).unwrap(),
+            work,
+        )?;
+        work.calculation_instructions += calculated.instructions;
+        let response = self.live::<Vec<ProposalEvidence>>(
+            "finalize_membership_review",
+            encode_one(token).unwrap(),
+            work,
+        )?;
+        assert_eq!(response.outcome.unwrap()[0].id, id);
+        Ok(calculated.comparison)
+    }
+}
+
+fn assert_stamps(input: &DetailComparisonInput, receipts: &[LiveReceipt]) {
+    for (item, stamp) in input.nodes.iter().filter_map(|(id, row)| {
+        let stamp = match row {
+            nexus_review_engine::Record::Present { stamp, .. }
+            | nexus_review_engine::Record::Deleted(stamp) => Some(stamp),
+            nexus_review_engine::Record::Unavailable { stamp, .. } => stamp.as_ref(),
+            nexus_review_engine::Record::Missing => None,
+        };
+        stamp.map(|stamp| (format!("node_record_{id}"), stamp))
+    }) {
+        let row = &receipts[stamp.page_observation as usize - 1];
+        assert_eq!(row.item, item);
+        for id in &stamp.chunk_observations {
+            assert_eq!(receipts[*id as usize - 1].method, "get_chunk");
+        }
+    }
+}
+
+#[derive(Debug, Default)]
+struct Work {
+    updates: u32,
+    calls: u32,
+    logical: usize,
+    hits: u32,
+    misses: u32,
+    fresh_bytes: u64,
+    reused_bytes: u64,
+    cache_weight: u64,
+    reply_bytes: usize,
+    instructions: u64,
+    calculation_instructions: u64,
+}
+
+fn burst(package: Vec<u8>, optimized: bool) -> Vec<Vec<u8>> {
+    let rig = Rig::new(package);
+    let start = Instant::now();
+    let balance = rig.pic.cycle_balance(rig.reviewer);
+    let mut totals = Work::default();
+    let mut ready = vec![];
+    // 23 different subjects over four synthetic subnet snapshots, then a
+    // revisit and a fresh Registry pin. No allowance reset or clock advance.
+    for (position, case) in (0..23).chain([0, 23]).enumerate() {
+        if position == 24 {
+            rig.registry("unrelated_test_key".into(), Some(vec![1]));
+        }
+        let before = Instant::now();
+        let mut work = Work::default();
+        let result = rig.review(case, optimized, &mut work);
+        println!(
+            "optimized={optimized} position={position} case={case} elapsed_ms={} {work:?}",
+            before.elapsed().as_millis()
+        );
+        match result {
+            Ok(comparison) => ready.push(encode_one(comparison).unwrap()),
+            Err(error) => {
+                println!("admission stopped at {position}: {error}");
+                assert!(!optimized && error.contains("budget"));
+                break;
+            }
+        }
+        totals.updates += work.updates;
+        totals.calls += work.calls;
+        totals.logical += work.logical;
+        totals.hits += work.hits;
+        totals.misses += work.misses;
+        totals.fresh_bytes += work.fresh_bytes;
+        totals.reused_bytes += work.reused_bytes;
+        totals.cache_weight = totals.cache_weight.max(work.cache_weight);
+        totals.reply_bytes += work.reply_bytes;
+        totals.instructions += work.instructions;
+        totals.calculation_instructions += work.calculation_instructions;
+    }
+    println!(
+        "optimized={optimized} verified={} wall_ms={} cycles={} wasm_bytes={} {totals:?}",
+        ready.len(),
+        start.elapsed().as_millis(),
+        balance - rig.pic.cycle_balance(rig.reviewer),
+        rig.pic
+            .canister_status(rig.reviewer, Some(rig.caller))
+            .unwrap()
+            .memory_metrics
+            .wasm_memory_size
+    );
+    ready
+}
+
+#[test]
+#[ignore = "complete comparison against exact packages in disposable PocketIC"]
+fn complete_verified_batch_using_production_limits() {
+    let old = support::wasm("docs/release-candidates/reviewer-evidence-reuse/reviewer.wasm.gz");
+    let new = std::fs::read(std::env::var_os("NEXUS_REHEARSAL_NEW").unwrap()).unwrap();
+    let baseline = burst(old, false);
+    let optimized = burst(new, true);
+    assert!(baseline.len() >= 10);
+    assert_eq!(optimized.len(), 25);
+    assert_eq!(baseline, optimized[..baseline.len()]);
+    assert_eq!(optimized[0], optimized[23]);
+}
+
+#[test]
+#[ignore = "run against exact candidate in disposable PocketIC"]
+fn execution_rejects_cross_caller_wrong_scope_and_stale_or_changed_proposal() {
+    let rig = Rig::new(std::fs::read(std::env::var_os("NEXUS_REHEARSAL_NEW").unwrap()).unwrap());
+    let (id, subnet) = rig.proposal(0, 1);
+    let preview = || {
+        rig.live::<LiveReview>(
+            "begin_membership_review",
+            encode_one(vec![id]).unwrap(),
+            &mut Work::default(),
+        )
+        .unwrap()
+        .outcome
+        .unwrap()
+    };
+    let token = preview().review_context.unwrap();
+    let execute =
+        |caller, token, target| -> Result<LiveResponse<VerifiedMembershipExecution>, String> {
+            decode_one(
+                &rig.pic
+                    .update_call(
+                        rig.reviewer,
+                        caller,
+                        "execute_membership_review",
+                        encode_args((token, target)).unwrap(),
+                    )
+                    .unwrap(),
+            )
+            .unwrap()
+        };
+    assert!(execute(id_for_other_caller(), token, subnet).is_err());
+    assert!(execute(rig.caller, token, Principal::anonymous()).is_err());
+    let new = preview().review_context.unwrap();
+    assert!(execute(rig.caller, token, subnet).is_err());
+    rig.proposal(0, 3);
+    let blocked = execute(rig.caller, new, subnet).unwrap().outcome.unwrap();
+    assert!(matches!(
+        blocked.final_verification,
+        Err(nexus_reviewer::LiveError::ProposalChanged { .. })
+    ));
+    rig.pic.advance_time(Duration::from_secs(30 * 60 + 1));
+    assert!(execute(rig.caller, new, subnet).is_err());
+}
+
+fn id_for_other_caller() -> Principal {
+    id(90, 2)
+}
