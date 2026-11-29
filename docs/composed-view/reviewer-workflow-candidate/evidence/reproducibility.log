@@ -1,0 +1,75 @@
+7e7edfb00212fe8f09b2c2a6b2f172cf01adf4ca
+81829e048e5ddd709d8c643c4fa611158c7b46e8
+rustc 1.96.0 (ac68faa20 2026-05-25)
+binary: rustc
+commit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96
+commit-date: 2026-05-25
+host: x86_64-unknown-linux-gnu
+release: 1.96.0
+LLVM version: 22.1.2
+v24.15.0
+11.12.1
+gzip 1.10
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 57.29s
+1619117 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 530821 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2149938 total
+8b20731c6723ed00397d1b736f8bd98c0aabcdb517daef980dc89291d2ae5d49  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ee3fbfe58d5d18e4432badf911a258999b4541f0bd363883540751217e0019b8  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/Network_Nexus_Host/.local/reviewer-pass-build.oTvAiALT/widgets/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 42.14s
+1619117 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 530821 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2149938 total
+8b20731c6723ed00397d1b736f8bd98c0aabcdb517daef980dc89291d2ae5d49  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ee3fbfe58d5d18e4432badf911a258999b4541f0bd363883540751217e0019b8  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 40.66s
+2104109 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 787613 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2891722 total
+d98ad0e884dd72ca741659e524f3581fa8599ea9e7e9ce0d34c384b1bb4a3fdd  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+f05a20bf753c8af290ad3ecb93c76b8920f750463207d708c77a207fbf933065  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/Network_Nexus_Host/.local/reviewer-pass-build.oTvAiALT/widgets/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 52.91s
+2104109 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 787613 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2891722 total
+d98ad0e884dd72ca741659e524f3581fa8599ea9e7e9ce0d34c384b1bb4a3fdd  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+f05a20bf753c8af290ad3ecb93c76b8920f750463207d708c77a207fbf933065  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 33.57s
+2104109 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 787623 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2891732 total
+39964305588ff43d188ab653d85d9ce93c284f18448b731fc4e5bd4bfc2f2db7  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/Network_Nexus_Host/.local/reviewer-pass-build.oTvAiALT/widgets/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 38.61s
+2104109 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 787623 /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2891732 total
+39964305588ff43d188ab653d85d9ce93c284f18448b731fc4e5bd4bfc2f2db7  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c  /home/codexdev/src/IC_Widgets_Activity/.local/blockmaking-release/production-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling network-nexus-frontend v0.1.0 (/home/codexdev/src/Network_Nexus_Host)
+    Finished `release` profile [optimized] target(s) in 1m 06s
+   Compiling network-nexus-frontend v0.1.0 (/home/codexdev/src/Network_Nexus_Host/.local/reviewer-pass-build.oTvAiALT/host)
+    Finished `release` profile [optimized] target(s) in 51.38s
+8b20731c6723ed00397d1b736f8bd98c0aabcdb517daef980dc89291d2ae5d49  nx_activity.wasm
+88f4b1217d78ceecfddbce939e677799fc0754aec18ab76a801e50ef8c37329d  nx_host.wasm
+d98ad0e884dd72ca741659e524f3581fa8599ea9e7e9ce0d34c384b1bb4a3fdd  nx_inspector.wasm
+39964305588ff43d188ab653d85d9ce93c284f18448b731fc4e5bd4bfc2f2db7  nx_performance.wasm
+ee3fbfe58d5d18e4432badf911a258999b4541f0bd363883540751217e0019b8  nx_activity.wasm.gz
+2ed7035bb45a71a18c0ff1d607b90e984c466380baa0ca4151b19d647bd38fe1  nx_host.wasm.gz
+f05a20bf753c8af290ad3ecb93c76b8920f750463207d708c77a207fbf933065  nx_inspector.wasm.gz
+df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c  nx_performance.wasm.gz
+1619117 nx_activity.wasm
+1371116 nx_host.wasm
+2104109 nx_inspector.wasm
+2104109 nx_performance.wasm
+ 530821 nx_activity.wasm.gz
+ 448620 nx_host.wasm.gz
+ 787613 nx_inspector.wasm.gz
+ 787623 nx_performance.wasm.gz
+9753128 total

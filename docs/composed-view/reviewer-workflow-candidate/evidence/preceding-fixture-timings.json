@@ -1,0 +1,11 @@
+{
+  "initialProgressMs": 1200,
+  "coldDiscoveryMs": 3304,
+  "warmArrivalMs": 9813,
+  "sharedObservationMs": 3936,
+  "firstPurposeMs": 1267,
+  "membershipReadyMs": 2963,
+  "performanceSettledMs": 5105,
+  "activityRefreshMs": 1149,
+  "repeatSummaryMs": 70
+}
