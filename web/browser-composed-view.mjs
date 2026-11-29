@@ -167,8 +167,9 @@ try {
     const metrics = reads[0];
     assert.equal(metrics.subnet, subnet);
     assert.deepEqual(sorted(metrics.nodes), sorted(filter));
-    const sourceRead = observedCalls.findLastIndex(row => row.method
-      === (id ? 'finalize_membership_review' : 'subnet_snapshot_on_demand'));
+    const sourceRead = observedCalls.findLastIndex(row => id
+      ? ['finalize_membership_review', 'execute_membership_review'].includes(row.method)
+      : row.method === 'subnet_snapshot_on_demand');
     assert.ok(sourceRead >= 0 && observedCalls.indexOf(metrics) > sourceRead);
     assert.equal(metrics.origin, performanceOrigin);
     assert.notEqual(observedCalls[sourceRead].origin, metrics.origin);

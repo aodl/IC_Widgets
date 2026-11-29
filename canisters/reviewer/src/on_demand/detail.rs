@@ -4,15 +4,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use candid::{CandidType, Principal};
 use ic_cdk::api::{canister_liquid_cycle_balance, msg_arg_data, performance_counter};
 use nexus_domain::{Hash, sha256};
-use nexus_ic_sources::projection::RecordKey;
+use nexus_ic_sources::projection::{Details, RecordKey};
 use nexus_review_engine::{
-    ANALYSIS_VERSION, DataCenter, MembershipComparison, Node, Operator, Record, RegistryKey,
-    ReviewError, TargetRow, TopologyEvidence, assess_target, compare_membership, data_center_key,
+    ANALYSIS_VERSION, DataCenter, MembershipComparison, Node, Operator, ProposalEvidence, Record,
+    RegistryKey, ReviewError, TargetRow, TopologyEvidence, assess_target, compare_membership,
+    data_center_key,
 };
 use serde::Deserialize;
 
 use super::{
-    LiveError, LiveResponse, NODE_LIMIT, Request, RequestGuard, policy,
+    LiveError, LiveResponse, NODE_LIMIT, Request, RequestGuard,
+    policy::{self, RegistryRole},
     registry::{Resolver, pinned_head},
 };
 use crate::{Sources, budget::FLOOR, review_records, store};
@@ -50,7 +52,7 @@ pub struct DetailComparisonInput {
 #[derive(CandidType, Deserialize)]
 pub struct LiveMembershipComparison {
     pub comparison: MembershipComparison,
-    /// Hash of the exact Candid argument bytes received by this update.
+    /// Hash of the exact Candid comparison input bytes.
     pub input_hash: Hash,
     pub analysis_version: u16,
     pub instructions: u64,
@@ -114,46 +116,195 @@ async fn read_subnet(
     if members.iter().collect::<BTreeSet<_>>().len() != members.len() {
         return Err(LiveError::InvalidEvidence(ReviewError::InvalidTopology));
     }
-    let node_rows = resolver
-        .read(
-            members.iter().copied().map(RecordKey::Node).collect(),
-            review_records::node,
-        )
-        .await?;
-    let operator_ids: BTreeSet<_> = node_rows
-        .iter()
-        .filter_map(|row| row.value()?.operator)
-        .collect();
-    let operator_rows = resolver
-        .read(
-            operator_ids
-                .iter()
-                .copied()
-                .map(RecordKey::Operator)
-                .collect(),
-            review_records::operator,
-        )
-        .await?;
-    let center_ids: BTreeSet<_> = operator_rows
-        .iter()
-        .filter_map(|row| data_center_key(&row.value()?.data_center))
-        .collect();
-    let center_rows = resolver
-        .read(
-            center_ids
-                .iter()
-                .cloned()
-                .map(RecordKey::DataCenter)
-                .collect(),
-            review_records::data_center,
-        )
-        .await?;
+    let mut graph = RegistryGraph::default();
+    graph
+        .resolve(&mut resolver, members.iter().copied().collect(), None)
+        .await
+        .map_err(|error| match error {
+            ExecutionError::Source(error) => error,
+            ExecutionError::Session(_) => {
+                unreachable!("current-subnet graph has no review context")
+            }
+        })?;
     Ok(LiveSubnetSnapshot {
         subnet,
-        nodes: members.iter().copied().zip(node_rows).collect(),
-        operators: operator_ids.into_iter().zip(operator_rows).collect(),
-        data_centers: center_ids.into_iter().zip(center_rows).collect(),
         membership,
+        nodes: graph.nodes,
+        operators: graph.operators,
+        data_centers: graph.data_centers,
+    })
+}
+
+#[derive(Default)]
+struct RegistryGraph {
+    nodes: BTreeMap<Principal, Record<Node>>,
+    operators: BTreeMap<Principal, Record<Operator>>,
+    data_centers: BTreeMap<String, Record<DataCenter>>,
+}
+
+enum ExecutionError {
+    Source(LiveError),
+    Session(String),
+}
+
+impl From<LiveError> for ExecutionError {
+    fn from(error: LiveError) -> Self {
+        Self::Source(error)
+    }
+}
+
+impl From<String> for ExecutionError {
+    fn from(error: String) -> Self {
+        Self::Session(error)
+    }
+}
+
+async fn resolve_graph_rows<K: Ord + Clone, T: CandidType>(
+    resolver: &mut Resolver<'_>,
+    ids: BTreeSet<K>,
+    make_key: impl Fn(K) -> RecordKey,
+    decode: fn(Details) -> Option<T>,
+    next: impl Fn(&T) -> Option<RecordKey>,
+    token: Option<Hash>,
+) -> Result<BTreeMap<K, Record<T>>, ExecutionError> {
+    let keys: Vec<_> = ids.iter().cloned().map(make_key).collect();
+    if let Some(token) = token {
+        policy::reserve_details(token, &keys)?;
+    }
+    let rows = resolver.read(keys.clone(), decode).await?;
+    if let Some(token) = token {
+        policy::verify_context(token)?;
+        policy::retain_details(
+            token,
+            keys.into_iter().zip(
+                rows.iter()
+                    .map(|row| policy::bind_record(row, row.value().and_then(&next))),
+            ),
+        );
+    }
+    Ok(ids.into_iter().zip(rows).collect())
+}
+
+impl RegistryGraph {
+    async fn resolve(
+        &mut self,
+        resolver: &mut Resolver<'_>,
+        members: BTreeSet<Principal>,
+        token: Option<Hash>,
+    ) -> Result<(), ExecutionError> {
+        self.nodes = resolve_graph_rows(
+            resolver,
+            members,
+            RecordKey::Node,
+            review_records::node,
+            |node| node.operator.map(RecordKey::Operator),
+            token,
+        )
+        .await?;
+        let operators = self
+            .nodes
+            .values()
+            .filter_map(|row| row.value()?.operator)
+            .collect();
+        self.operators = resolve_graph_rows(
+            resolver,
+            operators,
+            RecordKey::Operator,
+            review_records::operator,
+            |operator| data_center_key(&operator.data_center).map(RecordKey::DataCenter),
+            token,
+        )
+        .await?;
+        let centers = self
+            .operators
+            .values()
+            .filter_map(|row| data_center_key(&row.value()?.data_center))
+            .collect();
+        self.data_centers = resolve_graph_rows(
+            resolver,
+            centers,
+            RecordKey::DataCenter,
+            review_records::data_center,
+            |_| None,
+            token,
+        )
+        .await?;
+        Ok(())
+    }
+}
+
+#[derive(CandidType, Deserialize)]
+pub struct VerifiedMembershipExecution {
+    pub comparison: LiveMembershipComparison,
+    pub comparison_input: Vec<u8>,
+    pub role: RegistryRole,
+    pub final_verification: Result<Vec<ProposalEvidence>, LiveError>,
+    pub final_receipt_start: u32,
+}
+
+#[ic_cdk::update]
+async fn execute_membership_review(
+    token: Hash,
+    subnet: Principal,
+) -> Result<LiveResponse<VerifiedMembershipExecution>, String> {
+    let input = policy::execution_input(token, subnet)?;
+    let guard = RequestGuard::acquire()?;
+    let mut request = Request::new(guard.0);
+    request.version = Some(input.registry_version);
+    let outcome = execute_selection(&mut request, token, input).await;
+    match outcome {
+        Ok(execution) => Ok(request.finish(Ok(execution))),
+        Err(ExecutionError::Source(error)) => Ok(request.finish(Err(error))),
+        Err(ExecutionError::Session(error)) => Err(error),
+    }
+}
+
+async fn execute_selection(
+    request: &mut Request,
+    token: Hash,
+    mut input: DetailComparisonInput,
+) -> Result<VerifiedMembershipExecution, ExecutionError> {
+    let source = if cfg!(feature = "local-fixtures") {
+        store::config().sources.registry
+    } else {
+        Sources::canonical().registry
+    };
+    let version = input.registry_version;
+    let mut graph = RegistryGraph::default();
+    graph
+        .resolve(
+            &mut Resolver {
+                request,
+                source,
+                version,
+                chunks: BTreeMap::new(),
+                pinned: true,
+            },
+            input.before.iter().chain(&input.after).copied().collect(),
+            Some(token),
+        )
+        .await?;
+    input.nodes = graph.nodes;
+    input.operators = graph.operators;
+    input.data_centers = graph.data_centers;
+    policy::verify_input(token, &input)?;
+    // Export exactly the calculation input and hash the same bytes. The client
+    // can resolve the source stamps from this response's own receipt namespace.
+    let comparison_input = candid::encode_one(&input).expect("comparison input encoding");
+    if comparison_input.len() > COMPARISON_INPUT_BYTES {
+        return Err(LiveError::SourceBytes.into());
+    }
+    let digest = sha256(&comparison_input);
+    let comparison = calculate_with_digest(input, digest)?;
+    let role = policy::observe_role(request, source, version).await;
+    let final_receipt_start = request.receipts.len() as u32;
+    let final_verification = policy::verify_lifecycle(token, request).await?;
+    Ok(VerifiedMembershipExecution {
+        comparison,
+        comparison_input,
+        role,
+        final_verification,
+        final_receipt_start,
     })
 }
 
@@ -355,6 +506,13 @@ fn compare_membership_with_policy(
 }
 
 fn calculate(input: DetailComparisonInput) -> Result<LiveMembershipComparison, String> {
+    calculate_with_digest(input, sha256(&msg_arg_data()))
+}
+
+fn calculate_with_digest(
+    input: DetailComparisonInput,
+    input_hash: Hash,
+) -> Result<LiveMembershipComparison, String> {
     if canister_liquid_cycle_balance() < FLOOR {
         return Err("insufficient liquid cycles for comparison".into());
     }
@@ -401,7 +559,7 @@ fn calculate(input: DetailComparisonInput) -> Result<LiveMembershipComparison, S
     let comparison = compare_membership(&evidence, &before, &after, kind);
     Ok(LiveMembershipComparison {
         comparison,
-        input_hash: sha256(&msg_arg_data()),
+        input_hash,
         analysis_version: ANALYSIS_VERSION,
         instructions: performance_counter(0),
         target_rows: None,

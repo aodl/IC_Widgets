@@ -1,0 +1,75 @@
+{
+  "nx_activity": {
+    "installedPackageSha256": "d4b252198de5a2b4894a72f7c3afb4de70ffa787e3da4d1f63b333b1ad002a58",
+    "totalCycles": 349181552964,
+    "reservedCycles": 0,
+    "reportedIdlePerDay": 916387867,
+    "freezingEstimate": 27491636010,
+    "fallbackPrepayment": 300005000000,
+    "initialTotalCycles": 349198430657,
+    "lastObservedAt": "2026-11-29T11:25:28Z"
+  },
+  "nx_host": {
+    "installedPackageSha256": "dc7849cef29461b8d2daf96026c3ac4af73090b6c2354046a715ae5e9699c1fe",
+    "totalCycles": 2352031646254,
+    "reservedCycles": 0,
+    "reportedIdlePerDay": 2378081089,
+    "freezingEstimate": 71342432670,
+    "fallbackPrepayment": 784628461538,
+    "initialTotalCycles": 2352075594235,
+    "lastObservedAt": "2026-11-29T11:25:28Z"
+  },
+  "nx_inspector": {
+    "installedPackageSha256": "7e01077af6e22bfcae4ad0bb7268fc7cb3c0f07fc84f8c5b1c33f55545a6bcb4",
+    "totalCycles": 347861606261,
+    "reservedCycles": 0,
+    "reportedIdlePerDay": 929865429,
+    "freezingEstimate": 27895962870,
+    "fallbackPrepayment": 300005000000,
+    "installAllowanceFromPriorPreflight": 6547717416,
+    "estimatedAdditionalIdleDaysAfterInstallAndFallback": 14.424588286312126,
+    "initialTotalCycles": 347878703601,
+    "lastObservedAt": "2026-11-29T11:25:28Z"
+  },
+  "nx_map": {
+    "installedPackageSha256": "be49747fbd8a16a3c1bd7cb30c5cb3c1671987b1c5e73da7512c9b19bfac92d4",
+    "totalCycles": 359034504261,
+    "reservedCycles": 0,
+    "reportedIdlePerDay": 918768663,
+    "freezingEstimate": 27563059890,
+    "fallbackPrepayment": 300005000000,
+    "initialTotalCycles": 359051420784,
+    "lastObservedAt": "2026-11-29T11:25:28Z"
+  },
+  "nx_performance": {
+    "installedPackageSha256": "7b76ac8a34fd6975404d06cb8508fde0cea7f506af8d3870020135388eea8958",
+    "totalCycles": 353324518884,
+    "reservedCycles": 0,
+    "reportedIdlePerDay": 929854060,
+    "freezingEstimate": 27895621800,
+    "fallbackPrepayment": 300005000000,
+    "initialTotalCycles": 353341616003,
+    "lastObservedAt": "2026-11-29T11:25:28Z"
+  },
+  "reviewer": {
+    "installedPackageSha256": "1fe404981e7fea3814bb3725fc70f39e3758389c04c613956acd9290d6df55f6",
+    "totalCycles": 2651755137969,
+    "reservedCycles": 0,
+    "reportedIdlePerDay": 12566231534,
+    "freezingEstimate": 376986946020,
+    "fallbackPrepayment": 784628461538,
+    "marginAfterTwoPrepaymentsFreezingAndPublicFloor": 655511268873,
+    "initialTotalCycles": 2651965586750,
+    "lastObservedAt": "2026-11-29T11:25:28Z"
+  },
+  "standalone": {
+    "installedPackageSha256": "f64a81cd9d00bf734d1f992f5976b6a3d0405924b75e7273f9c6fddb3388e2e3",
+    "totalCycles": 2578589881728,
+    "reservedCycles": 0,
+    "reportedIdlePerDay": 2583117524,
+    "freezingEstimate": 77493525720,
+    "fallbackPrepayment": 784628461538,
+    "initialTotalCycles": 2578637180569,
+    "lastObservedAt": "2026-11-29T11:25:28Z"
+  }
+}

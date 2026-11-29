@@ -12,6 +12,7 @@ use std::{
 pub use activity::{LiveSubnetActivity, ObservedPurpose, RequestedReference};
 pub use detail::{
     DetailComparisonInput, DetailKeys, DetailRecords, LiveMembershipComparison, LiveSubnetSnapshot,
+    VerifiedMembershipExecution,
 };
 pub use policy::{PolicySnapshot, RegistryRole};
 
@@ -137,6 +138,7 @@ pub struct LiveReview {
     pub proposal_text: Option<Vec<ProposalText>>,
     pub subnet_rules: Option<Vec<SubnetRules>>,
     pub review_context: Option<Hash>,
+    pub execution_subnet: Option<Principal>,
     pub review_checks: Option<Vec<ReviewCheck>>,
 }
 
@@ -187,10 +189,16 @@ impl Allowance {
     }
 
     fn consume(&mut self, now: u64, amount: u64) -> bool {
+        self.consume_rate(now, amount, 1)
+    }
+
+    fn consume_rate(&mut self, now: u64, amount: u64, rate: u64) -> bool {
         let last = *self.last_refill.get_or_insert(now);
         let refill = now.saturating_sub(last) / self.refill_interval;
         self.last_refill = Some(last + refill * self.refill_interval);
-        self.available = self.capacity.min(self.available.saturating_add(refill));
+        self.available = self
+            .capacity
+            .min(self.available.saturating_add(refill.saturating_mul(rate)));
         if let Some(available) = self.available.checked_sub(amount) {
             self.available = available;
             true
@@ -275,6 +283,10 @@ async fn preview(ids: Vec<u64>, contextual: bool) -> Result<LiveResponse<LiveRev
     {
         // Include the token in the result-size check before publishing the context.
         review.review_context = Some([0; 32]);
+        review.execution_subnet = policy::execution_subnet(
+            &review.report,
+            review.subnet_rules.as_deref().unwrap_or_default(),
+        );
     }
     let mut response = request.finish(outcome);
     if let Ok(review) = &mut response.outcome
@@ -399,6 +411,7 @@ async fn review(
         proposal_text: Some(proposal_text),
         subnet_rules: Some(subnet_rules),
         review_context: None,
+        execution_subnet: None,
         review_checks: Some(checks),
     })
 }

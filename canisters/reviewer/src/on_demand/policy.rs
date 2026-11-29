@@ -19,8 +19,8 @@ use nexus_review_engine::{NnsTarget, ProposalEvidence, Review, parse_nns_target}
 use serde::Deserialize;
 
 use super::{
-    DetailComparisonInput, LiveResponse, Request, RequestGuard, SECOND, SubnetRules,
-    check_proposal, proposals,
+    Allowance, DetailComparisonInput, LiveError, LiveResponse, Request, RequestGuard, SECOND,
+    SubnetRules, check_proposal, proposals,
 };
 use crate::{Sources, store};
 
@@ -35,6 +35,7 @@ struct Context {
     reads: BTreeMap<RecordKey, u8>,
     records: BTreeMap<RecordKey, BoundRecord>,
     proposals: Vec<ProposalEvidence>,
+    execution: Option<ExecutionScope>,
     policy: Option<PolicySnapshot>,
 }
 
@@ -56,7 +57,77 @@ pub(super) fn bind_record<T: CandidType>(record: &T, next: Option<RecordKey>) ->
     }
 }
 
+struct ExecutionScope {
+    subnet: Principal,
+    before: Vec<Principal>,
+    after: Vec<Principal>,
+    kind: i32,
+}
+
+const EXECUTION_NODE_LIMIT: usize = 48;
+
+fn execution_scope(report: &Review, rules: &[SubnetRules]) -> Option<ExecutionScope> {
+    let [scenario] = report.scenarios.as_slice() else {
+        return None;
+    };
+    if scenario.subnets.len() != 1 || report.manifest.proposals.len() != 1 {
+        return None;
+    }
+    let (&subnet, view) = scenario.subnets.first_key_value()?;
+    let [Some(after)] = view.after_steps.as_slice() else {
+        return None;
+    };
+    let before = &view.baseline.members;
+    let kind = rules.iter().find(|row| row.subnet == subnet)?.kind;
+    if before
+        .iter()
+        .chain(&after.members)
+        .collect::<BTreeSet<_>>()
+        .len()
+        > EXECUTION_NODE_LIMIT
+    {
+        return None;
+    }
+    Some(ExecutionScope {
+        subnet,
+        before: before.clone(),
+        after: after.members.clone(),
+        kind,
+    })
+}
+
+pub(super) fn execution_subnet(report: &Review, rules: &[SubnetRules]) -> Option<Principal> {
+    execution_scope(report, rules).map(|scope| scope.subnet)
+}
+
+pub(super) fn execution_input(
+    token: Hash,
+    subnet: Principal,
+) -> Result<DetailComparisonInput, String> {
+    with_context(token, |context| {
+        let scope = context
+            .execution
+            .as_ref()
+            .filter(|scope| scope.subnet == subnet)
+            .ok_or("The selected comparison requires paged execution.")?;
+        Ok(DetailComparisonInput {
+            subnet,
+            registry_version: context.version,
+            preview_revision: context.revision,
+            before: scope.before.clone(),
+            after: scope.after.clone(),
+            kind: scope.kind,
+            nodes: BTreeMap::new(),
+            operators: BTreeMap::new(),
+            data_centers: BTreeMap::new(),
+        })
+    })?
+}
+
 thread_local! {
+    // Previously at most 96 detail-shaped updates of 24 keys could be admitted
+    // in a burst. Account for the same logical work independently of ingress.
+    static PUBLIC_DETAIL_KEYS: RefCell<Allowance> = const { RefCell::new(Allowance::new(96 * 24, 30 * SECOND)) };
     static CONTEXTS: RefCell<BTreeMap<Principal, Context>> = const { RefCell::new(BTreeMap::new()) };
 }
 
@@ -148,6 +219,7 @@ pub(super) fn begin(report: &Review, rules: &[SubnetRules]) -> Result<Hash, Stri
         reads: BTreeMap::new(),
         records: BTreeMap::new(),
         proposals: report.manifest.proposals.clone(),
+        execution: execution_scope(report, rules),
         policy: None,
     };
     CONTEXTS.with_borrow_mut(|contexts| contexts.insert(caller, context));
@@ -158,7 +230,22 @@ pub(super) fn admit_details(
     token: Hash,
     keys: &[RecordKey],
 ) -> Result<(RequestGuard, u64), String> {
-    let version = with_context(token, |context| {
+    let version = check_detail_keys(token, keys)?;
+    let guard = RequestGuard::acquire()?;
+    charge_detail_keys(token, keys)?;
+    Ok((guard, version))
+}
+
+pub(super) fn reserve_details(token: Hash, keys: &[RecordKey]) -> Result<(), String> {
+    check_detail_keys(token, keys)?;
+    charge_detail_keys(token, keys)
+}
+
+fn check_detail_keys(token: Hash, keys: &[RecordKey]) -> Result<u64, String> {
+    if keys.is_empty() {
+        return with_context(token, |context| context.version);
+    }
+    with_context(token, |context| -> Result<u64, String> {
         for key in keys {
             let allowed = match key {
                 RecordKey::Node(id) => context.members.contains(id),
@@ -168,10 +255,10 @@ pub(super) fn admit_details(
                     .any(|record| record.next.as_ref() == Some(key)),
             };
             if !allowed {
-                return Err("Detail key is outside the accepted review graph.");
+                return Err("Detail key is outside the accepted review graph.".into());
             }
             if context.reads.get(key).copied().unwrap_or(0) >= 2 {
-                return Err("Retry limit reached for this detail key.");
+                return Err("Retry limit reached for this detail key.".into());
             }
         }
         let kind = std::mem::discriminant(&keys[0]);
@@ -185,17 +272,25 @@ pub(super) fn admit_details(
             .filter(|key| !context.reads.contains_key(*key))
             .count();
         if used + new > RECORD_LIMIT_PER_KIND {
-            return Err("Detail budget exhausted for this review.");
+            return Err("Detail budget exhausted for this review.".into());
         }
         Ok(context.version)
-    })??;
-    let guard = RequestGuard::acquire()?;
+    })?
+}
+
+fn charge_detail_keys(token: Hash, keys: &[RecordKey]) -> Result<(), String> {
+    if !PUBLIC_DETAIL_KEYS
+        .with_borrow_mut(|budget| budget.consume_rate(time(), keys.len() as u64, 24))
+    {
+        return Err(
+            "The public Registry detail budget is temporarily exhausted. Try again later.".into(),
+        );
+    }
     with_context_mut(token, |context| {
         for key in keys {
             *context.reads.entry(key.clone()).or_default() += 1;
         }
-    })?;
-    Ok((guard, version))
+    })
 }
 
 pub(super) fn retain_details(
@@ -307,7 +402,11 @@ pub(super) fn policy_for(
     })?
 }
 
-async fn observe_role(request: &mut Request, registry: Principal, version: u64) -> RegistryRole {
+pub(super) async fn observe_role(
+    request: &mut Request,
+    registry: Principal,
+    version: u64,
+) -> RegistryRole {
     let mut role = RegistryRole::default();
     let result = match request
         .one(
@@ -478,24 +577,30 @@ fn resolve_motion(motion: &mut PolicyMotion, raw: &[u8]) {
 async fn finalize_membership_review(
     token: Hash,
 ) -> Result<LiveResponse<Vec<ProposalEvidence>>, String> {
-    let (version, prior) = with_context(token, |context| {
-        (context.version, context.proposals.clone())
-    })?;
+    let version = with_context(token, |context| context.version)?;
     let guard = RequestGuard::acquire()?;
-    let ids = prior.iter().map(|proposal| proposal.id).collect::<Vec<_>>();
     let mut request = Request::new(guard.0);
     request.version = Some(version);
-    let current = proposals(&mut request, sources().governance, &ids)
-        .await
-        .and_then(|rows| {
-            let mut evidence = Vec::with_capacity(rows.len());
-            for (before, (after, _)) in prior.iter().zip(rows) {
-                check_proposal(before, &after.evidence)?;
-                evidence.push(after.evidence);
-            }
-            Ok(evidence)
-        });
+    let current = verify_lifecycle(token, &mut request).await?;
     Ok(request.finish(current))
+}
+
+pub(super) async fn verify_lifecycle(
+    token: Hash,
+    request: &mut Request,
+) -> Result<Result<Vec<ProposalEvidence>, LiveError>, String> {
+    let prior = with_context(token, |context| context.proposals.clone())?;
+    let ids = prior.iter().map(|proposal| proposal.id).collect::<Vec<_>>();
+    let rows = proposals(request, sources().governance, &ids).await;
+    verify_context(token)?;
+    Ok(rows.and_then(|rows| {
+        let mut evidence = Vec::with_capacity(rows.len());
+        for (before, (after, _)) in prior.iter().zip(rows) {
+            check_proposal(before, &after.evidence)?;
+            evidence.push(after.evidence);
+        }
+        Ok(evidence)
+    }))
 }
 
 #[cfg(test)]

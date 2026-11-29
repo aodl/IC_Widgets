@@ -51,6 +51,18 @@ export async function compareMembership(client, input, active, token) {
   return { ...calculated, bytes, inputHash };
 }
 
+export async function executionComparison(execution, active) {
+  const bytes = Uint8Array.from(execution.comparison_input);
+  const inputHash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
+  if (!active()) return undefined;
+  if (hex(execution.comparison.input_hash) !== inputHash) {
+    throw new Error('The replicated calculation returned a different input digest.');
+  }
+  const [type] = idlFactory({ IDL }).fieldsAsObject().compare_membership_context.argTypes;
+  const [input] = IDL.decode([type], bytes);
+  return { ...execution.comparison, bytes, inputHash, input };
+}
+
 export function liveError(error) {
   if ('ProposalChanged' in error) {
     return `Proposal #${error.ProposalChanged.id} changed during the review. Start a new review for its observed state.`;

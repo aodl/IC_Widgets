@@ -1,0 +1,24 @@
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/reviewer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.27s
+     Running tests/on_demand.rs (target/debug/deps/on_demand-90611c0ef68095d6)
+
+running 1 test
+2026-11-29T11:21:23.066665Z  INFO pocket_ic_server: The PocketIC server is listening on port 41869
+detail nodes: 23 calls, 4483 source bytes, 7765 Candid bytes, 846 ms wall, 5918957 instructions, 153365860 settled cycles, 336820032000 peak batch reservation
+detail nodes: 16 calls, 3087 source bytes, 5735 Candid bytes, 389 ms wall, 4860834 instructions, 110422932 settled cycles, 336820032000 peak batch reservation
+detail operators: 24 calls, 2664 source bytes, 7932 Candid bytes, 629 ms wall, 6472844 instructions, 157056832 settled cycles, 336820104000 peak batch reservation
+detail operators: 15 calls, 1650 source bytes, 5260 Candid bytes, 609 ms wall, 4695141 instructions, 102147195 settled cycles, 336820104000 peak batch reservation
+detail data centers: 24 calls, 1351 source bytes, 6355 Candid bytes, 1512 ms wall, 5491983 instructions, 153213388 settled cycles, 336819608000 peak batch reservation
+detail data centers: 15 calls, 808 source bytes, 4237 Candid bytes, 999 ms wall, 3941881 instructions, 99587819 settled cycles, 336819609000 peak batch reservation
+comparison: 0 source calls, 0 source bytes, 15185 Candid bytes, 348 ms wall, 14882502 instructions, 59318568 settled cycles
+Operator: groups 39 -> 38, largest Some(2) -> Some(3), >1/3 Some(Threshold { nodes_required: 14, groups_to_reach: Some(13) }) -> Some(Threshold { nodes_required: 14, groups_to_reach: Some(12) }), unknown 0 -> 0
+Provider: groups 38 -> 38, largest Some(3) -> Some(3), >1/3 Some(Threshold { nodes_required: 14, groups_to_reach: Some(12) }) -> Some(Threshold { nodes_required: 14, groups_to_reach: Some(12) }), unknown 0 -> 0
+DataCenter: groups 39 -> 38, largest Some(2) -> Some(3), >1/3 Some(Threshold { nodes_required: 14, groups_to_reach: Some(13) }) -> Some(Threshold { nodes_required: 14, groups_to_reach: Some(12) }), unknown 0 -> 0
+RegisteredOwner: groups 39 -> 38, largest Some(2) -> Some(3), >1/3 Some(Threshold { nodes_required: 14, groups_to_reach: Some(13) }) -> Some(Threshold { nodes_required: 14, groups_to_reach: Some(12) }), unknown 0 -> 0
+RegisteredCountry: groups 24 -> 24, largest Some(3) -> Some(3), >1/3 Some(Threshold { nodes_required: 14, groups_to_reach: Some(5) }) -> Some(Threshold { nodes_required: 14, groups_to_reach: Some(5) }), unknown 0 -> 0
+RegisteredContinent: groups 6 -> 6, largest Some(17) -> Some(17), >1/3 Some(Threshold { nodes_required: 14, groups_to_reach: Some(1) }) -> Some(Threshold { nodes_required: 14, groups_to_reach: Some(1) }), unknown 0 -> 0
+distance: Distances { known_nodes: 40, unknown_nodes: 0, valid_pairs: 780, total_pairs: 780, minimum_metres: Some(0), maximum_metres: Some(19461421), mean_metres: Some(7367029) } -> Distances { known_nodes: 40, unknown_nodes: 0, valid_pairs: 780, total_pairs: 780, minimum_metres: Some(0), maximum_metres: Some(19461421), mean_metres: Some(7361847) }
+comparison: 0 source calls, 0 source bytes, 12308 Candid bytes, 315 ms wall, 10019074 instructions, 46360506 settled cycles
+test voting_detail_replays_the_66013_registry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 48.52s

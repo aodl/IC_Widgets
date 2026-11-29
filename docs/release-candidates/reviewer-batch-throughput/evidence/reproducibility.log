@@ -1,0 +1,389 @@
+rustc 1.96.0 (ac68faa20 2026-05-25)
+binary: rustc
+commit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96
+commit-date: 2026-05-25
+host: x86_64-unknown-linux-gnu
+release: 1.96.0
+LLVM version: 22.1.2
+v24.15.0
+libprotoc 3.12.4
+gzip 1.10
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling serde_core v1.0.229
+   Compiling either v1.19.0
+   Compiling generic-array v0.14.7
+   Compiling anyhow v1.0.104
+   Compiling serde v1.0.229
+   Compiling autocfg v1.5.1
+   Compiling crc32fast v1.5.5
+   Compiling thiserror v1.0.69
+   Compiling typenum v1.20.1
+   Compiling num-traits v0.2.19
+   Compiling binrw v0.15.2
+   Compiling binrw_derive v0.15.2
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling paste v1.0.15
+   Compiling object v0.39.1
+   Compiling cfg-if v1.0.5
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling cc v1.11.3
+   Compiling digest v0.10.7
+   Compiling lazy_static v1.5.1
+   Compiling memchr v2.8.3
+   Compiling serde_derive v1.0.229
+   Compiling sha2 v0.10.9
+   Compiling thiserror-impl v1.0.69
+   Compiling candid_derive v0.10.37
+   Compiling itertools v0.15.0
+   Compiling data-encoding v2.11.1
+   Compiling heck v0.5.0
+   Compiling prost-derive v0.14.6
+   Compiling ic_principal v0.1.5
+   Compiling ar_archive_writer v0.5.5
+   Compiling num-integer v0.1.47
+   Compiling bytemuck v1.25.2
+   Compiling array-init v2.1.0
+   Compiling rustix v1.1.6
+   Compiling typed-arena v2.0.2
+   Compiling unicode-width v0.2.3
+   Compiling arrayvec v0.5.2
+   Compiling psm v0.1.32
+   Compiling pretty v0.12.5
+   Compiling num-bigint v0.4.8
+   Compiling serde_bytes v0.11.19
+   Compiling bitflags v2.13.2
+   Compiling prettyplease v0.2.37
+   Compiling equivalent v1.0.3
+   Compiling rustversion v1.0.23
+   Compiling regex-syntax v0.8.12
+   Compiling linux-raw-sys v0.12.1
+   Compiling leb128 v0.2.7
+   Compiling libc v0.2.191
+   Compiling byteorder v1.5.0
+   Compiling hashbrown v0.17.2
+   Compiling bytes v1.12.2
+   Compiling foldhash v0.1.5
+   Compiling hex v0.4.3
+   Compiling hashbrown v0.15.5
+   Compiling candid v0.10.37
+   Compiling prost v0.14.4
+   Compiling indexmap v2.14.2
+   Compiling regex-automata v0.4.19
+   Compiling stacker v0.1.25
+   Compiling slotmap v1.1.1
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling ident_case v1.0.1
+   Compiling strsim v0.11.1
+   Compiling cpufeatures v0.2.17
+   Compiling fixedbitset v0.5.9
+   Compiling ic-cdk-executor v2.0.0
+   Compiling petgraph v0.8.3
+   Compiling darling_core v0.23.0
+   Compiling tempfile v3.27.0
+   Compiling regex v1.13.2
+   Compiling prost-types v0.14.4
+   Compiling itertools v0.14.0
+   Compiling log v0.4.35
+   Compiling multimap v0.10.1
+   Compiling prost-build v0.14.4
+   Compiling darling_macro v0.23.0
+   Compiling strum_macros v0.26.4
+   Compiling ic0 v1.2.0
+   Compiling smallvec v1.16.6
+   Compiling thiserror v2.0.21
+   Compiling nexus-ic-sources v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.fdHufHuI/crates/ic-sources)
+   Compiling strum v0.26.3
+   Compiling darling v0.23.0
+   Compiling nexus-domain v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.fdHufHuI/crates/domain)
+   Compiling thiserror-impl v2.0.21
+   Compiling ic-cdk-timers v1.0.0
+   Compiling pin-project-lite v0.2.18
+   Compiling ic-error-types v0.2.0
+   Compiling ic-management-canister-types v0.8.0
+   Compiling futures-macro v0.3.34
+   Compiling slab v0.4.12
+   Compiling futures-core v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling nexus-review-engine v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.fdHufHuI/crates/review-engine)
+   Compiling ic-cdk-macros v0.20.3
+   Compiling ic-cdk v0.20.3
+   Compiling ic-stable-structures v0.7.2
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.fdHufHuI/canisters/reviewer)
+    Finished `release` profile [optimized] target(s) in 4m 44s
+   Compiling syn v3.0.10
+   Compiling typenum v1.20.1
+   Compiling serde_core v1.0.229
+   Compiling either v1.19.0
+   Compiling cfg-if v1.0.5
+   Compiling binrw_derive v0.15.2
+   Compiling generic-array v0.14.7
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling num-traits v0.2.19
+   Compiling serde_derive v1.0.229
+   Compiling crc32fast v1.5.5
+   Compiling thiserror v1.0.69
+   Compiling serde_bytes v0.11.19
+   Compiling num-integer v0.1.47
+   Compiling array-init v2.1.0
+   Compiling leb128 v0.2.7
+   Compiling memchr v2.8.3
+   Compiling data-encoding v2.11.1
+   Compiling bytemuck v1.25.2
+   Compiling unicode-width v0.2.3
+   Compiling arrayvec v0.5.2
+   Compiling hex v0.4.3
+   Compiling typed-arena v2.0.2
+   Compiling pretty v0.12.5
+   Compiling binrw v0.15.2
+   Compiling anyhow v1.0.104
+   Compiling byteorder v1.5.0
+   Compiling aho-corasick v1.1.5
+   Compiling serde v1.0.229
+   Compiling ic_principal v0.1.5
+   Compiling num-bigint v0.4.8
+   Compiling half v1.8.3
+   Compiling regex-syntax v0.8.12
+   Compiling itoa v1.0.19
+   Compiling candid v0.10.37
+   Compiling bytes v1.12.2
+   Compiling regex-automata v0.4.19
+   Compiling http v1.5.0
+   Compiling serde_cbor v0.11.2
+   Compiling ic-certification v3.2.0
+   Compiling slotmap v1.1.1
+   Compiling strum v0.26.3
+   Compiling bstr v1.13.0
+   Compiling ic-representation-independent-hash v3.2.0
+   Compiling thiserror-impl v2.0.21
+   Compiling smallvec v1.16.6
+   Compiling ic0 v1.2.0
+   Compiling base64 v0.22.1
+   Compiling log v0.4.35
+   Compiling urlencoding v2.1.3
+   Compiling ic-cdk-macros v0.20.3
+   Compiling ic-http-certification v3.2.0
+   Compiling globset v0.4.19
+   Compiling ic-cdk-executor v2.0.0
+   Compiling thiserror v2.0.21
+   Compiling ic-error-types v0.2.0
+   Compiling include_dir_macros v0.7.4
+   Compiling pin-project-lite v0.2.18
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.fdHufHuI/canisters/frontend)
+   Compiling include_dir v0.7.4
+   Compiling ic-cdk v0.20.3
+   Compiling ic-asset-certification v3.2.0
+    Finished `release` profile [optimized] target(s) in 2m 19s
+1941037 /home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.fdHufHuI/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 730387 /home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.fdHufHuI/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2671424 total
+5f425b3e596ef1280ef1eb5a87bf339f613b7a4fc609f162560cdf341c33a098  /home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.fdHufHuI/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+db7930aa3953fe240c8fb140b74518a83ecb1028dfedba0b016bbf726e63bf67  /home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.fdHufHuI/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+     Removed 1873 files, 557.2MiB total
+Clean independent build first at /home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.fdHufHuI
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling version_check v0.9.5
+   Compiling serde_core v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling either v1.19.0
+   Compiling anyhow v1.0.104
+   Compiling serde v1.0.229
+   Compiling autocfg v1.5.1
+   Compiling thiserror v1.0.69
+   Compiling crc32fast v1.5.5
+   Compiling num-traits v0.2.19
+   Compiling typenum v1.20.1
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling binrw_derive v0.15.2
+   Compiling binrw v0.15.2
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling paste v1.0.15
+   Compiling cfg-if v1.0.5
+   Compiling object v0.39.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling cc v1.11.3
+   Compiling digest v0.10.7
+   Compiling memchr v2.8.3
+   Compiling lazy_static v1.5.1
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v1.0.69
+   Compiling candid_derive v0.10.37
+   Compiling sha2 v0.10.9
+   Compiling itertools v0.15.0
+   Compiling heck v0.5.0
+   Compiling data-encoding v2.11.1
+   Compiling ic_principal v0.1.5
+   Compiling prost-derive v0.14.6
+   Compiling ar_archive_writer v0.5.5
+   Compiling num-integer v0.1.47
+   Compiling unicode-width v0.2.3
+   Compiling arrayvec v0.5.2
+   Compiling array-init v2.1.0
+   Compiling bytemuck v1.25.2
+   Compiling rustix v1.1.6
+   Compiling typed-arena v2.0.2
+   Compiling pretty v0.12.5
+   Compiling num-bigint v0.4.8
+   Compiling psm v0.1.32
+   Compiling serde_bytes v0.11.19
+   Compiling prettyplease v0.2.37
+   Compiling byteorder v1.5.0
+   Compiling libc v0.2.191
+   Compiling foldhash v0.1.5
+   Compiling hashbrown v0.17.2
+   Compiling hex v0.4.3
+   Compiling rustversion v1.0.23
+   Compiling bitflags v2.13.2
+   Compiling leb128 v0.2.7
+   Compiling linux-raw-sys v0.12.1
+   Compiling equivalent v1.0.3
+   Compiling regex-syntax v0.8.12
+   Compiling bytes v1.12.2
+   Compiling prost v0.14.4
+   Compiling indexmap v2.14.2
+   Compiling regex-automata v0.4.19
+   Compiling candid v0.10.37
+   Compiling hashbrown v0.15.5
+   Compiling stacker v0.1.25
+   Compiling slotmap v1.1.1
+   Compiling fixedbitset v0.5.9
+   Compiling ident_case v1.0.1
+   Compiling ic-cdk-executor v2.0.0
+   Compiling strsim v0.11.1
+   Compiling cpufeatures v0.2.17
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling darling_core v0.23.0
+   Compiling tempfile v3.27.0
+   Compiling petgraph v0.8.3
+   Compiling regex v1.13.2
+   Compiling prost-types v0.14.4
+   Compiling itertools v0.14.0
+   Compiling multimap v0.10.1
+   Compiling log v0.4.35
+   Compiling prost-build v0.14.4
+   Compiling strum_macros v0.26.4
+   Compiling darling_macro v0.23.0
+   Compiling ic0 v1.2.0
+   Compiling smallvec v1.16.6
+   Compiling thiserror v2.0.21
+   Compiling nexus-ic-sources v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.M94LpcO4/crates/ic-sources)
+   Compiling strum v0.26.3
+   Compiling darling v0.23.0
+   Compiling nexus-domain v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.M94LpcO4/crates/domain)
+   Compiling thiserror-impl v2.0.21
+   Compiling ic-cdk-timers v1.0.0
+   Compiling pin-project-lite v0.2.18
+   Compiling ic-error-types v0.2.0
+   Compiling ic-management-canister-types v0.8.0
+   Compiling futures-macro v0.3.34
+   Compiling futures-core v0.3.34
+   Compiling slab v0.4.12
+   Compiling futures-task v0.3.34
+   Compiling futures-util v0.3.34
+   Compiling nexus-review-engine v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.M94LpcO4/crates/review-engine)
+   Compiling ic-cdk-macros v0.20.3
+   Compiling ic-cdk v0.20.3
+   Compiling ic-stable-structures v0.7.2
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.M94LpcO4/canisters/reviewer)
+    Finished `release` profile [optimized] target(s) in 7m 26s
+   Compiling syn v3.0.10
+   Compiling typenum v1.20.1
+   Compiling serde_core v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling either v1.19.0
+   Compiling binrw_derive v0.15.2
+   Compiling generic-array v0.14.7
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling num-traits v0.2.19
+   Compiling crc32fast v1.5.5
+   Compiling thiserror v1.0.69
+   Compiling serde_bytes v0.11.19
+   Compiling serde_derive v1.0.229
+   Compiling unicode-width v0.2.3
+   Compiling bytemuck v1.25.2
+   Compiling hex v0.4.3
+   Compiling num-integer v0.1.47
+   Compiling typed-arena v2.0.2
+   Compiling arrayvec v0.5.2
+   Compiling data-encoding v2.11.1
+   Compiling memchr v2.8.3
+   Compiling leb128 v0.2.7
+   Compiling array-init v2.1.0
+   Compiling pretty v0.12.5
+   Compiling binrw v0.15.2
+   Compiling anyhow v1.0.104
+   Compiling byteorder v1.5.0
+   Compiling aho-corasick v1.1.5
+   Compiling serde v1.0.229
+   Compiling num-bigint v0.4.8
+   Compiling ic_principal v0.1.5
+   Compiling half v1.8.3
+   Compiling bytes v1.12.2
+   Compiling itoa v1.0.19
+   Compiling regex-syntax v0.8.12
+   Compiling candid v0.10.37
+   Compiling http v1.5.0
+   Compiling regex-automata v0.4.19
+   Compiling serde_cbor v0.11.2
+   Compiling ic-certification v3.2.0
+   Compiling slotmap v1.1.1
+   Compiling strum v0.26.3
+   Compiling ic-representation-independent-hash v3.2.0
+   Compiling bstr v1.13.0
+   Compiling thiserror-impl v2.0.21
+   Compiling smallvec v1.16.6
+   Compiling log v0.4.35
+   Compiling urlencoding v2.1.3
+   Compiling base64 v0.22.1
+   Compiling ic0 v1.2.0
+   Compiling ic-cdk-executor v2.0.0
+   Compiling thiserror v2.0.21
+   Compiling globset v0.4.19
+   Compiling ic-http-certification v3.2.0
+   Compiling ic-error-types v0.2.0
+   Compiling ic-cdk-macros v0.20.3
+   Compiling include_dir_macros v0.7.4
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.M94LpcO4/canisters/frontend)
+   Compiling pin-project-lite v0.2.18
+   Compiling include_dir v0.7.4
+   Compiling ic-cdk v0.20.3
+   Compiling ic-asset-certification v3.2.0
+    Finished `release` profile [optimized] target(s) in 2m 02s
+1941037 /home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.M94LpcO4/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 730387 /home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.M94LpcO4/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2671424 total
+5f425b3e596ef1280ef1eb5a87bf339f613b7a4fc609f162560cdf341c33a098  /home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.M94LpcO4/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+db7930aa3953fe240c8fb140b74518a83ecb1028dfedba0b016bbf726e63bf67  /home/codexdev/src/IC_Widgets_Activity/.local/batch-throughput/source.M94LpcO4/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+
+Independent artifact comparison passed for both uncompressed Wasms, both exact gzips and public Candid.
+Both per-build SHA-256 manifests verified.
+1941037 .local/batch-throughput/first/nx_inspector.wasm
+5358826 .local/batch-throughput/first/reviewer.wasm
+ 730387 .local/batch-throughput/first/nx_inspector.wasm.gz
+1016836 .local/batch-throughput/first/reviewer.wasm.gz
+9047086 total
+5f425b3e596ef1280ef1eb5a87bf339f613b7a4fc609f162560cdf341c33a098  nx_inspector.wasm
+7b941e05de6dab952bbfbe32bfb12f1eb8f57af7e706a0b04adb865d365a7fcf  reviewer.wasm
+db7930aa3953fe240c8fb140b74518a83ecb1028dfedba0b016bbf726e63bf67  nx_inspector.wasm.gz
+7021654e151f8a1af9fc0381ae7121b67f3100d4830351ee66e668c40c45cd72  reviewer.wasm.gz
+398b8005b4acb51590952ebe77027720affc16b4fba986ba9ba49f226e55ece6  reviewer.did

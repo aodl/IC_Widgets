@@ -3,6 +3,7 @@ import { dashboardUrl } from './dashboard.js';
 import { calculationNote, comparisonCaption, criteriaNote, distanceHelp, distanceTitle, distributionTables, geographyNote,
   governanceText, nodeFields, nodeHeaders, replayLabel, replayRegistryText, roles } from './detail-model.js';
 import { evidenceReceipt, receiptHeaders } from './review-checks.js';
+import { receiptStage } from './review-session.js';
 import { statementExcerpt } from './proposer-statement.js';
 import { mapCoverage, mapLocations, siteLabel } from './review-map.js';
 import { hex, number, option, principal, time } from './view.js';
@@ -12,9 +13,12 @@ export function reportSnapshot(model, receipts, reviewChecks, proposalText = [])
     summary, notes, governance, replay, previewRevision, evidenceNotes } = model;
   const { inputHash, analysis_version: analysisVersion } = model.calculation;
   const scope = { ids, order, step, state: stateLabel, subnet, registry: String(version), inputHash };
-  const sources = receipts.flatMap(({ response, type }) => (response?.receipts ?? []).map(row =>
-    [type === 'Lifecycle' ? 'Final Governance verification' : type ? 'Registry enrichment · ' + type
-      : row.method === 'get_proposal_info' ? 'Membership preview · Governance' : 'Membership preview · Registry', ...evidenceReceipt(row)]));
+  const sources = receipts.flatMap(({ response, type }) => (response?.receipts ?? []).map((row, index) => {
+    const stage = receiptStage(type, response, index);
+    return [stage === 'Lifecycle' ? 'Final Governance verification' : stage === 'Execution' ? 'Registry enrichment · Selected comparison'
+      : stage ? 'Registry enrichment · ' + stage
+        : row.method === 'get_proposal_info' ? 'Membership preview · Governance' : 'Membership preview · Registry', ...evidenceReceipt(row)];
+  }));
   const snapshot = structuredClone({ scope, scenario, stateLabel, version, members, dimensions, countries, distances, membership,
     summary, notes, evidenceNotes, reviewChecks, proposalText, governance: governance.map(({ id, lifecycle_status, observed_at_nanos, payload_hash }) => ({
       id, lifecycle_status, observed_at_nanos, payload_hash: Array.from(payload_hash),

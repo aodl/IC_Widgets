@@ -1,0 +1,208 @@
+{
+  "certifiedResponses": 126,
+  "cases": [
+    {
+      "case": "nns-144954-recorded-open",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "nns-144954-slow-locations",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "nns-144954-missing-gps",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "nns-144954-location-reject",
+      "support": "Automated fixture"
+    },
+    {
+      "case": "nns-144954-open-then-executed",
+      "support": "Automated fixture"
+    },
+    {
+      "case": "nns-144954-final-governance-failure",
+      "support": "Automated fixture"
+    },
+    {
+      "case": "nns-144954-executed",
+      "status": "Proposal outcome recorded",
+      "report": false
+    },
+    {
+      "case": "multiple-changes",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "three-added",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "six-removed",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "unequal-change",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "rejected-139792",
+      "status": "Proposal outcome recorded",
+      "report": false
+    },
+    {
+      "case": "failed-140988",
+      "status": "Proposal outcome recorded",
+      "report": false
+    },
+    {
+      "case": "invalid-140988",
+      "support": "Automated fixture"
+    },
+    {
+      "case": "separate-add-remove",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "untargeted-one-subnet",
+      "support": "Automated fixture"
+    },
+    {
+      "case": "untargeted-two-subnets",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "untargeted-no-matches",
+      "support": "Automated fixture"
+    },
+    {
+      "case": "untargeted-incomplete",
+      "support": "Automated fixture"
+    },
+    {
+      "case": "three-added-adopted",
+      "support": "Automated fixture"
+    },
+    {
+      "case": "three-added-chunked-location",
+      "support": "Automated fixture"
+    },
+    {
+      "case": "three-added-corrupt-chunk",
+      "support": "Automated fixture"
+    },
+    {
+      "case": "boundary-software-144909",
+      "support": "Classification only"
+    },
+    {
+      "case": "review-checks-three-replacements",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "review-checks-four-replacements",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "review-checks-combined",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "nns-145077-recorded-open",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "nns-145076-recorded-open",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "nns-145075-recorded-open",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "nns-145071-recorded-open",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "nns-145063-recorded-open",
+      "status": "Membership calculation complete",
+      "report": true
+    },
+    {
+      "case": "classification-142743",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-144939",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-144681",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-143100",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-144850",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-144865",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-48615",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-130714",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-134902",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-134993",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-134994",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-135310",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-140279",
+      "support": "Classification or automated coverage"
+    },
+    {
+      "case": "classification-140280",
+      "support": "Classification or automated coverage"
+    }
+  ],
+  "reviewerRequests": [],
+  "rejected": [],
+  "errors": []
+}

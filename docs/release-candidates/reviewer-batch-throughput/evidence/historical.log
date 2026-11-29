@@ -1,0 +1,49 @@
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/reviewer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.46s
+     Running tests/historical_replay.rs (target/debug/deps/historical_replay-adddfebaec1a646a)
+
+running 1 test
+2026-11-29T11:15:29.904777Z  INFO pocket_ic_server: The PocketIC server is listening on port 39511
+
+thread 'committed_replays_resolve_exact_subnet_and_boundary_cases' (1543220) panicked at /home/codexdev/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pocket-ic-14.0.0/src/nonblocking.rs:1325:10:
+called `Result::unwrap()` on an `Err` value: RejectResponse { reject_code: CanisterError, reject_message: "Error from Canister 7uieb-cx777-77776-qaaaq-cai: Canister called `ic0.trap` with message: 'source overrides require a fixture build'\nCanister Backtrace:\nic0::trap\nic_cdk::api::trap\nic_cdk_executor::machinery::enter_current_method\nic_cdk_executor::machinery::in_tracking_executor_context\nic_cdk::futures::internals::in_executor_context\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly", error_code: CanisterCalledTrap, certified: true }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+nns-144954-recorded-open: 9 reads, 30793 source bytes, 36527169 instructions, 131356074 PocketIC cycles
+nns-144954-slow-locations: 9 reads, 30793 source bytes, 38717615 instructions, 134601537 PocketIC cycles
+nns-144954-missing-gps: 9 reads, 30793 source bytes, 38694830 instructions, 134562819 PocketIC cycles
+nns-144954-location-reject: 9 reads, 30793 source bytes, 38678663 instructions, 134552829 PocketIC cycles
+nns-144954-open-then-executed: 9 reads, 30793 source bytes, 38691550 instructions, 134572882 PocketIC cycles
+nns-144954-final-governance-failure: 9 reads, 30793 source bytes, 38692690 instructions, 134598940 PocketIC cycles
+2026-11-25 13:08:13.000000092 UTC: [Canister lxzze-o7777-77777-aaaaa-cai] Panicked at 'Named fixture Governance failure', tests/source-fixture/src/replay.rs:43:9
+nns-144954-executed: 9 reads, 24195 source bytes, 23403203 instructions, 111199136 PocketIC cycles
+multiple-changes: 13 reads, 9588 source bytes, 19483762 instructions, 113996795 PocketIC cycles
+three-added: 11 reads, 19356 source bytes, 20290606 instructions, 114020177 PocketIC cycles
+six-removed: 17 reads, 2473 source bytes, 19492052 instructions, 128266306 PocketIC cycles
+unequal-change: 15 reads, 21579 source bytes, 21546563 instructions, 139105636 PocketIC cycles
+rejected-139792: 9 reads, 14121 source bytes, 19043915 instructions, 96360559 PocketIC cycles
+failed-140988: 9 reads, 2002 source bytes, 17393195 instructions, 82269319 PocketIC cycles
+invalid-140988: 9 reads, 1970 source bytes, 17408059 instructions, 82419528 PocketIC cycles
+separate-add-remove: 11 reads, 3670 source bytes, 23007075 instructions, 101456562 PocketIC cycles
+untargeted-one-subnet: 11 reads, 1577 source bytes, 17738214 instructions, 93161299 PocketIC cycles
+untargeted-two-subnets: 12 reads, 1593 source bytes, 19026532 instructions, 99917395 PocketIC cycles
+untargeted-no-matches: 11 reads, 1484 source bytes, 16540611 instructions, 91664866 PocketIC cycles
+2026-11-26 12:35:12.000000116 UTC: [Canister lxzze-o7777-77777-aaaaa-cai] Panicked at 'uncaptured Registry key', tests/source-fixture/src/lib.rs:458:18
+untargeted-incomplete: 11 reads, 1037 source bytes, 2420735 instructions, 77061551 PocketIC cycles
+three-added-adopted: 11 reads, 19372 source bytes, 20323609 instructions, 114073312 PocketIC cycles
+three-added-chunked-location: 11 reads, 19356 source bytes, 20313810 instructions, 114056726 PocketIC cycles
+2026-11-26 12:35:12.000000140 UTC: [Canister lxzze-o7777-77777-aaaaa-cai] Panicked at 'uncaptured Registry key', tests/source-fixture/src/lib.rs:458:18
+three-added-corrupt-chunk: 11 reads, 19356 source bytes, 20304208 instructions, 114047744 PocketIC cycles
+2026-11-26 12:35:12.000000153 UTC: [Canister lxzze-o7777-77777-aaaaa-cai] Panicked at 'uncaptured Registry key', tests/source-fixture/src/lib.rs:458:18
+boundary-software-144909: 1 reads, 956 source bytes, 1020594 instructions, 21751411 PocketIC cycles
+review-checks-three-replacements: 17 reads, 1392 source bytes, 19091816 instructions, 126054793 PocketIC cycles
+review-checks-four-replacements: 21 reads, 1562 source bytes, 19829555 instructions, 148252335 PocketIC cycles
+review-checks-combined: 23 reads, 2357 source bytes, 26010884 instructions, 166889137 PocketIC cycles
+nns-145077-recorded-open: 9 reads, 19063 source bytes, 34775257 instructions, 117626864 PocketIC cycles
+nns-145076-recorded-open: 9 reads, 19124 source bytes, 34750534 instructions, 117666434 PocketIC cycles
+nns-145075-recorded-open: 13 reads, 20530 source bytes, 35881488 instructions, 141735445 PocketIC cycles
+nns-145071-recorded-open: 13 reads, 20599 source bytes, 35842700 instructions, 141763119 PocketIC cycles
+nns-145063-recorded-open: 13 reads, 20771 source bytes, 35871690 instructions, 141964721 PocketIC cycles
+2026-11-27 20:50:51.000000071 UTC: [Canister lxzze-o7777-77777-aaaaa-cai] Panicked at 'uncaptured Registry key', tests/source-fixture/src/lib.rs:458:18
+test committed_replays_resolve_exact_subnet_and_boundary_cases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 57.78s

@@ -12,7 +12,7 @@ import { proposerStatement, statements } from './proposer-statement.js';
 import { reportSnapshot } from './review-markdown.js';
 import { acceptScopedActivity, activityWindow, discoveryScope, nextActivityAttempt, reviewCheckSummary, reviewChecksView } from './review-checks.js';
 import { liveError, result } from './client.js';
-import { affectedNodes, comparisonEvidence, createReviewSession, stageLabel } from './review-session.js';
+import { affectedNodes, comparisonEvidence, createReviewSession, receiptStage, stageLabel } from './review-session.js';
 import { action, branch, deltaNode, el, hex, number, option, principal, saveFile, styled, table, time, words } from './view.js';
 
 const disclosure = (title, ...content) => el('details', el('summary', title), ...content);
@@ -53,8 +53,8 @@ function registryRole(state, replay) {
 function reviewReceipts(live, session, replay) {
   const stages = [{ type: 'Membership', response: live }, ...session.receipts];
   const rows = stages.flatMap(({ type, response, error, keys }) => response
-    ? response.receipts.map(row => [
-      stageLabel(type) + ' · ' + row.id + (option(row.reused ?? []) ? ' · Reused' : ''), el('span', row.method, ' ', el('code', row.item), el('br'), el('code', principal(row.source))),
+    ? response.receipts.map((row, index) => [
+      stageLabel(receiptStage(type, response, index)) + ' · ' + row.id + (option(row.reused ?? []) ? ' · Reused' : ''), el('span', row.method, ' ', el('code', row.item), el('br'), el('code', principal(row.source))),
       time(row.observed_at), option(row.reply_hash) ? el('code', hex(option(row.reply_hash))) : option(row.reject) ?? 'Unavailable',
     ]) : [[stageLabel(type), keys.join(', '), '—', error]]);
   return disclosure('Source receipts and timings',

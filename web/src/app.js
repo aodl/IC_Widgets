@@ -120,6 +120,7 @@ const membershipPerformance = connectedReview ? { ...performance, filterControl:
 
 const phases = {
   Preview: 'Proposal and membership · Reading pinned evidence',
+  Execution: 'Reading pinned Registry evidence, calculating and checking Governance',
   Nodes: 'Registered nodes · Loading node records',
   Operators: 'Registered nodes · Loading operator records',
   DataCenters: 'Loading data centers',
