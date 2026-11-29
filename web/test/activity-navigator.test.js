@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { Principal } from '@icp-sdk/core/principal';
-import { activityRows, rowSummary } from '../src/activity-navigator.js';
+import { activityRows, deadlineRemaining, observationAge, rowSummary } from '../src/activity-navigator.js';
 import { acceptScopedActivity, discoveryScope, scopedActivity } from '../src/review-checks.js';
 
 const burst = JSON.parse(readFileSync(new URL('../../docs/subnet-activity/governance-2026-11-27/observation.json', import.meta.url)));
@@ -40,6 +40,27 @@ test('earliest voting deadline excludes closed proposals and separately counts a
   const open = { ...row(2, []), deadline: [20n] };
   const decided = { ...row(3, [], 4), deadline: [15n] };
   assert.deepEqual(rowSummary([closed, open, decided]), { deadline: 15n, awaiting: 1 });
+});
+
+test('a synthetic 23-proposal queue distinguishes affected subnets from the 98-entry roster', () => {
+  const roster = Array.from({ length: 98 }, (_, index) => Principal.fromUint8Array(Uint8Array.of(index, 1)));
+  const proposals = roster.slice(0, 23).map((id, index) => row(index + 1, [id.toText()]));
+  const payload = { proposals, subnets: [roster] };
+  for (const filter of ['undecided', 'voting', 'all']) {
+    const result = activityRows(payload, filter);
+    assert.equal(result.membershipCount, 23);
+    assert.equal(result.affectedCount, 23);
+    assert.equal(result.bySubnet.size, 98);
+  }
+});
+
+test('display clocks advance from the original observations and deadlines', () => {
+  assert.equal(observationAge(10_000, 69_999), 'less than a minute ago');
+  assert.equal(observationAge(10_000, 70_000), '1 minute ago');
+  assert.equal(observationAge(10_000, 130_000), '2 minutes ago');
+  assert.equal(deadlineRemaining(130_000, 10_000), '2 min left');
+  assert.equal(deadlineRemaining(130_000, 129_999), '1 min left');
+  assert.equal(deadlineRemaining(130_000, 130_000), 'deadline passed');
 });
 
 const hash = Uint8Array.from([5, 8]);

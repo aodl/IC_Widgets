@@ -104,7 +104,7 @@ try {
         return route.fulfill({ status: 403, body: 'Simulated discovery failure' });
       }
       if (holdChecks && url.origin === widgets[6].origin && url.pathname.endsWith('/call')
-          && Cbor.decode(new Uint8Array(req.postDataBuffer())).content.method_name === 'subnet_activity') {
+          && Cbor.decode(new Uint8Array(req.postDataBuffer())).content.method_name === 'subnet_activity_cached') {
         const held = holdChecks;
         holdChecks = undefined;
         held.arrived();
@@ -400,6 +400,11 @@ try {
   assert.ok(boxes[0].x < boxes[1].x && boxes[0].height > 800);
   assert.ok(boxes.slice(1).every(box => box.x === boxes[1].x && box.width === boxes[1].width));
   assert.ok(boxes[1].y < boxes[2].y && boxes[2].y < boxes[3].y);
+  const desktopJump = page.getByRole('navigation', { name: 'Jump to widget' });
+  await desktopJump.getByRole('button', { name: 'Performance' }).click();
+  assert.equal(await desktopJump.isVisible(), true);
+  assert.equal(calls.length, stable);
+  await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: resolve(directory, 'activity-review-desktop.png') });
   const retryStart = calls.length;
   await performance.locator('#performance-form button').click();
@@ -435,25 +440,6 @@ try {
   const attribution = inspector.getByRole('textbox', { name: 'Reviewer attribution' });
   await vote.fill('Abstain in rehearsal');
   await attribution.fill('Rehearsal reviewer');
-  let requestArrived, releaseChecks;
-  const request = new Promise(resolve => { requestArrived = resolve; });
-  holdChecks = { arrived: requestArrived, release: new Promise(resolve => { releaseChecks = resolve; }) };
-  const updateChecks = inspector.getByRole('button', { name: 'Update review checks' });
-  try {
-    await inspector.getByRole('button', { name: 'Refresh review checks' }).click();
-    await Promise.race([request, new Promise((_, reject) => setTimeout(() => reject(new Error('No isolated checks request')), 15000))]);
-    assert.equal(await updateChecks.isVisible(), false);
-  } finally {
-    holdChecks = undefined;
-    releaseChecks();
-  }
-  await updateChecks.waitFor();
-  await updateChecks.click();
-  assert.equal(await vote.inputValue(), 'Abstain in rehearsal');
-  assert.equal(await attribution.inputValue(), 'Rehearsal reviewer');
-  assert.equal(await inspector.getByRole('textbox', { name: 'Reviewer summary' }).inputValue(),
-    'Review conclusion from the embedded rehearsal.');
-  workflow.updatedChecksPreservedDraft = true;
   await inspector.getByRole('button', { name: 'Copy Markdown' }).click();
   const copied = inspector.getByText('Review Markdown copied.');
   const fallback = inspector.getByText('Select and copy the generated Markdown from the field.');
@@ -498,6 +484,9 @@ try {
   start = calls.length;
   await inspectCurrent(subnet);
   await assertConnected(start, 'nns-144954-recorded-open');
+  const members = performance.getByRole('heading', { name: 'Members (40)', exact: true });
+  await members.waitFor();
+  assert.equal(await performance.locator('.blockmaking-node').first().isVisible(), true);
   await page.setViewportSize({ ...desktop, height: 1900 });
   await page.screenshot({ path: resolve(directory, 'activity-current-desktop.png'), fullPage: true });
   await page.setViewportSize(desktop);
@@ -507,9 +496,33 @@ try {
   await activity.getByRole('button', { name: 'Refresh discovery' }).waitFor();
   start = calls.length;
   const distinctStart = now();
-  await review('144940');
-  await membershipStatus().waitFor();
-  timings.distinctMembershipReadyMs = measure(distinctStart);
+  let checksArrived, releaseChecks;
+  const pendingChecks = new Promise(resolve => { checksArrived = resolve; });
+  holdChecks = { arrived: checksArrived, release: new Promise(resolve => { releaseChecks = resolve; }) };
+  const updateChecks = inspector.getByRole('button', { name: 'Update review checks' });
+  try {
+    await review('144940');
+    await membershipStatus().waitFor();
+    timings.distinctMembershipReadyMs = measure(distinctStart);
+    await inspector.getByRole('button', { name: 'Generate review', exact: true }).first().click();
+    await inspector.getByRole('textbox', { name: 'Reviewer summary' }).fill('Draft written while cross-proposal checks were pending.');
+    await vote.fill('Abstain in rehearsal');
+    await attribution.fill('Rehearsal reviewer');
+    await Promise.race([pendingChecks, new Promise((_, reject) => setTimeout(() => reject(new Error('No isolated checks request')), 15000))]);
+    assert.equal(await updateChecks.isVisible(), false);
+    assert.match(await inspector.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /Cross-proposal search was pending/);
+  } finally {
+    holdChecks = undefined;
+    releaseChecks();
+  }
+  await updateChecks.waitFor();
+  await updateChecks.click();
+  assert.equal(await vote.inputValue(), 'Abstain in rehearsal');
+  assert.equal(await attribution.inputValue(), 'Rehearsal reviewer');
+  assert.equal(await inspector.getByRole('textbox', { name: 'Reviewer summary' }).inputValue(),
+    'Draft written while cross-proposal checks were pending.');
+  assert.doesNotMatch(await inspector.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /Cross-proposal search was pending/);
+  workflow.updatedChecksPreservedDraft = true;
   const { state } = await assertConnected(start, 'multiple-changes', '144940');
   start = calls.length;
   await scope.selectOption('proposed-membership');
