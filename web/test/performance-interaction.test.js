@@ -30,11 +30,11 @@ test('the script-controlled embedded button and bounded retry keep the exact fin
   const get = selector => document.querySelector(selector);
   const form = get('#performance-form');
   form.button = new Element('button');
-  form.elements = { subnet: new Element('input'), days: Object.assign(new Element('input'), { valueAsNumber: 7 }) };
+  form.elements = { subnet: new Element('input'), days: Object.assign(new Element('input'), { value: '7' }) };
   get('#performance-mode').parent = new Element('label');
   const requests = [];
   let busy = true;
-  const successful = { Ok: { outcome: { Ok: { samples: [] } }, receipts: [], registry_version: [],
+  const successful = { Ok: { outcome: { Ok: { samples: [], subnet: { toText: () => '2vxsx-fae' } } }, receipts: [], registry_version: [],
     usage: { calls: 1, source_bytes: 0, started_at: 0n, finished_at: 0n, instructions: 0, peak_batch_reservation: 0 } } };
   const performance = mountPerformance((active, run) => {
     assert.equal(active(), true);

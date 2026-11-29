@@ -284,13 +284,13 @@ try {
   if (await viewSettings.isVisible()) await viewSettings.click();
   await page.getByRole('textbox', { name: 'New view name' }).fill('Subnet proposal review');
   await page.getByRole('button', { name: 'Create view', exact: true }).click();
-  await page.locator('#current > section:not([hidden])').getByLabel('Layout').selectOption('three-column');
+  await page.locator('#current > section:not([hidden])').getByLabel('Layout').selectOption('sidebar');
   const cold = now();
   await page.locator('#current > section:not([hidden])').getByLabel('Add widget').selectOption('activity');
   await activity.getByText('Checking Governance proposals and resolving affected subnets against the Registry.').waitFor();
   timings.initialProgressMs = measure(cold);
   await page.screenshot({ path: resolve(directory, 'activity-cold-arrival.png') });
-  await activity.getByText(/1 distinct observed Membership proposal/).waitFor();
+  await activity.getByText(/1 proposal · 1 confirmed subnet/).waitFor();
   timings.coldDiscoveryMs = measure(cold);
   for (const definition of ['inspector', 'map', 'performance']) {
     await page.locator('#current > section:not([hidden])').getByLabel('Add widget').selectOption(definition);
@@ -305,23 +305,23 @@ try {
   await connect('Performance', 'filter', 'Membership inspector · filter');
   await page.getByRole('button', { name: 'Save dashboard' }).click();
   await page.getByText('Dashboard saved in this browser.', { exact: true }).waitFor();
-  await activity.getByText(/1 distinct observed Membership proposal/).waitFor();
+  await activity.getByText(/1 proposal · 1 confirmed subnet/).waitFor();
   const arrival = now();
   const beforeWarm = calls.length;
   await page.reload();
   await page.getByLabel('Dashboard', { exact: true }).getByRole('option', { name: 'Guest review workspace' }).waitFor({ state: 'attached' });
   assert.equal(await page.getByRole('button', { name: 'Subnet proposal review' }).getAttribute('aria-pressed'), 'true');
-  await activity.getByText(/1 distinct observed Membership proposal/).waitFor();
+  await activity.getByText(/1 proposal · 1 confirmed subnet/).waitFor();
   timings.warmArrivalMs = measure(arrival);
   assert.equal(calls.length, beforeWarm);
-  assert.equal(await page.locator('#current > section:not([hidden]) .widgets.three-column').count(), 1);
+  assert.equal(await page.locator('#current > section:not([hidden]) .widgets.sidebar').count(), 1);
   await page.screenshot({ path: resolve(directory, 'activity-warm-arrival.png') });
   const observedAt = await activity.locator('.observation-time time').getAttribute('datetime');
   await activity.locator('body').evaluate(() => localStorage.clear());
   const shared = now();
   const beforeShared = calls.length;
   await page.reload();
-  await activity.getByText(/1 distinct observed Membership proposal/).waitFor();
+  await activity.getByText(/1 proposal · 1 confirmed subnet/).waitFor();
   timings.sharedObservationMs = measure(shared);
   assert.equal(await activity.locator('.observation-time time').getAttribute('datetime'), observedAt);
   const sharedReads = calls.slice(beforeShared).filter(row => row.method.startsWith('subnet_activity'));
@@ -357,7 +357,7 @@ try {
   await page.getByRole('button', { name: 'Rename view' }).click();
   const layout = page.locator('#current > section:not([hidden])').getByLabel('Layout');
   await layout.selectOption('two-column');
-  await layout.selectOption('three-column');
+  await layout.selectOption('sidebar');
   const mapCard = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'IC Node Map', exact: true }) });
   const inspectorCard = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Membership inspector', exact: true }) });
   await mapCard.getByText('Widget settings').click();
@@ -411,15 +411,18 @@ try {
   const copied = inspector.getByText('Review Markdown copied.');
   const fallback = inspector.getByText('Select and copy the generated Markdown from the field.');
   await copied.or(fallback).waitFor();
+  let copiedMarkdown;
   if (await copied.count()) {
     workflow.clipboard = 'Copied and read back';
     await page.context().grantPermissions(['clipboard-read'], { origin: host.origin });
-    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Review conclusion from the embedded rehearsal/);
+    copiedMarkdown = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(copiedMarkdown, /Review conclusion from the embedded rehearsal/);
   } else {
     workflow.clipboard = 'Manual copy fallback selected the exact text';
     const selected = await inspector.getByRole('textbox', { name: 'Generated Markdown' }).evaluate(field =>
       field.value.slice(field.selectionStart, field.selectionEnd));
     assert.match(selected, /Review conclusion from the embedded rehearsal/);
+    copiedMarkdown = selected;
   }
   await page.screenshot({ path: resolve(directory, 'review-export-editor.png'), fullPage: true });
   const download = page.waitForEvent('download');
@@ -428,8 +431,19 @@ try {
   const archive = resolve(directory, 'activity-review-144954.zip');
   await (await download).saveAs(archive);
   const markdown = execFileSync('unzip', ['-p', archive, 'review.md'], { encoding: 'utf8' });
+  assert.equal(markdown, copiedMarkdown);
+  assert.doesNotMatch(markdown, /## Evidence scope|## Proposer’s stated purpose|Calculation input SHA-256/);
+  assert.match(markdown, /<ins>Add<\/ins>/);
+  assert.match(markdown, /<del>Remove<\/del>/);
+  assert.equal(await inspector.locator('.markdown-preview tbody td ins').first().textContent(), 'Add');
+  await writeFile(resolve(directory, 'activity-review-144954.md'), markdown);
+  const technicalDownload = page.waitForEvent('download');
+  await inspector.getByRole('button', { name: 'Download technical evidence' }).click();
+  const technicalPath = resolve(directory, 'activity-review-144954-evidence.md');
+  await (await technicalDownload).saveAs(technicalPath);
+  assert.match(await readFile(technicalPath, 'utf8'), /Calculation input SHA-256/);
   assert.match(markdown, /Disposable composition rehearsal · fixture evidence/);
-  assert.match(markdown, /40 members · Add 1 · Remove 1 · Unchanged 39/);
+  assert.match(markdown, /Subnet membership · 40 nodes/);
   assert.match(markdown, /map\.png/);
   assert.match(markdown, /Review conclusion from the embedded rehearsal/);
   assert.equal(execFileSync('unzip', ['-p', archive, 'map.png']).subarray(1, 4).toString(), 'PNG');

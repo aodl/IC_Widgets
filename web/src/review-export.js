@@ -1,12 +1,19 @@
-import { boundaryNote, countryLabel } from './country-presentation.js';
-import { dashboardLink, proposalHeading } from './dashboard.js';
-import { comparisonCaption, distanceTitle, distributionTables, governanceText, replayLabel, roles } from './detail-model.js';
-import { proposerStatement } from './proposer-statement.js';
-import { nodeTables } from './node-table.js';
-import { reviewChecksView } from './review-checks.js';
+import MarkdownIt from 'markdown-it';
+import { replayLabel } from './detail-model.js';
 import { drawMap, fitLocations, mapCoverage, mapProjection, mapScene, siteLabel } from './review-map.js';
-import { reportScope, reviewMarkdown } from './review-markdown.js';
-import { action, deltaNode, el, number, saveFile, styled, table } from './view.js';
+import { reportScope, reviewMarkdown, technicalMarkdown } from './review-markdown.js';
+import { action, el, number, saveFile, styled } from './view.js';
+
+const publicationPreview = new MarkdownIt({ html: true });
+const inlineTags = new Set(['<ins>', '</ins>', '<del>', '</del>']);
+publicationPreview.renderer.rules.html_inline = (tokens, i) => inlineTags.has(tokens[i].content) ? tokens[i].content : '';
+publicationPreview.renderer.rules.html_block = (tokens, i) => {
+  const content = tokens[i].content.trim();
+  if (content === '</details>') return content;
+  const otherNodes = /^<details>\s*<summary>Other Nodes \(([0-9]+)\)<\/summary>$/.exec(content);
+  return otherNodes ? '<details><summary>Other Nodes (' + otherNodes[1] + ')</summary>' : '';
+};
+publicationPreview.renderer.rules.image = (tokens, i) => tokens[i].attrGet('src') === 'map.png' ? '<span data-report-map></span>' : '';
 
 function reportMap(snapshot) {
   const view = { width: 1600, height: 790 };
@@ -109,40 +116,18 @@ export function markdownEditor(snapshot, draft, isCurrent) {
   const attribution = Object.assign(el('input'), { value: draft.attribution ?? '' });
   const raw = Object.assign(el('textarea'), { readOnly: true, rows: 14 });
   raw.setAttribute('aria-label', 'Generated Markdown');
-  const reviewer = el('div');
+  const preview = styled('article', 'markdown-preview');
   const source = el('details', el('summary', 'Generated Markdown source'), raw);
   const status = styled('p', 'status');
   status.setAttribute('role', 'status');
   function update() {
     Object.assign(draft, { vote: vote.value, summary: summary.value, attribution: attribution.value });
     raw.value = reviewMarkdown(snapshot, draft);
-    reviewer.replaceChildren(...[['Reviewer vote', vote], ['Reviewer summary', summary], ['Reviewer attribution', attribution]]
-      .filter(([, input]) => input.value.trim()).map(([label, input]) => el('p', el('strong', label), ' · ', input.value.trim())));
+    preview.innerHTML = publicationPreview.render(raw.value);
+    preview.querySelector('[data-report-map]')?.replaceWith(image);
   }
   for (const input of [vote, summary, attribution]) input.addEventListener('input', update);
   update();
-  const preview = styled('article', 'markdown-preview',
-    el('h4', 'Review · ', proposalHeading(snapshot.scope.ids)),
-    el('p', reportScope(snapshot)), reviewer, (snapshot.proposalText ?? []).map(proposerStatement), el('h4', 'Summary'), el('p', snapshot.summary), el('p', snapshot.membership),
-    el('h4', 'Evidence scope'), el('p', 'Pinned Registry ' + number(snapshot.version) + ' · Subnet ',
-      dashboardLink('subnet', snapshot.scope.subnet)),
-    snapshot.governance.map(item => el('p', governanceText(item, snapshot.replay, true))),
-    snapshot.notes.map(note => el('p', note)),
-    snapshot.reviewChecks ? reviewChecksView(snapshot.reviewChecks) : null,
-    el('h4', 'Map'), image, nodeTables(snapshot.members, { heading: 'h4' }),
-    el('h4', 'Decentralisation'), el('p', comparisonCaption),
-    distributionTables.flatMap(({ key, title }) => [
-      el('h5', title), table(['Dimension', 'Members'], snapshot.dimensions.map(item => [item.label, item[key]?.text ?? 'Unavailable'])),
-    ]),
-    snapshot.distances ? el('div', el('h5', distanceTitle), el('p', snapshot.distances.coverage),
-      table(['Distance', 'Value'], snapshot.distances.columns.map(item => [item.label, item.delta.text]))) : null,
-    snapshot.countries?.groups.length ? el('details', el('summary', 'Recorded country membership'),
-      table(['Country (recorded token)', 'Subnet members'], snapshot.countries.groups.map(group => [
-        countryLabel(group.token, undefined, true), deltaNode(group.delta),
-      ]))) : null,
-    el('details', el('summary', 'Sources and calculation'), el('p', 'Calculation input SHA-256 ', el('code', snapshot.scope.inputHash)),
-      el('p', boundaryNote),
-      table(['Method', 'Item', 'Canister', snapshot.replay?.bundled ? 'Fixture capture time' : snapshot.replay ? 'Replay delivery time' : 'Observed at', 'Reply SHA-256 or issue'], snapshot.sources)));
   return styled('section', 'detail-section',
     styled('div', 'actions',
       action('Copy Markdown', async event => {
@@ -177,13 +162,17 @@ export function markdownEditor(snapshot, draft, isCurrent) {
           const bytes = new Uint8Array(await map.arrayBuffer());
           if (!isCurrent()) return;
           const content = reviewZip([['review.md', new TextEncoder().encode(markdown)], ['map.png', bytes]]);
-          saveFile('proposal-' + snapshot.scope.ids.join('-') + '-step-' + snapshot.scope.step + '-review.zip', content, 'application/zip');
+          saveFile('proposal-' + snapshot.scope.ids.join('-') + (snapshot.scope.ids.length > 1 ? '-after-' + snapshot.scope.step : '') + '-review.zip', content, 'application/zip');
           status.textContent = 'Review package sent to your browser’s downloads.';
         } catch (error) {
           status.textContent = 'Download failed · ' + error.message;
         } finally {
           button.disabled = false;
         }
+      }),
+      action('Download technical evidence', () => {
+        if (!isCurrent()) return;
+        saveFile('proposal-' + snapshot.scope.ids.join('-') + '-evidence.md', technicalMarkdown(snapshot, draft), 'text/markdown');
       }), el('span', 'Attach map.png when posting.')), status,
     styled('div', 'markdown-fields', el('label', 'Reviewer vote', vote), el('label', 'Reviewer summary', summary),
       el('label', 'Reviewer attribution', attribution)),

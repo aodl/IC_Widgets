@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compositionDimensions, compositionRows, distanceSummary, memberEvidence, metricDelta, reviewReadiness, roleSummary } from '../src/detail-model.js';
 import { reviewZip } from '../src/review-export.js';
-import { reportSnapshot, reviewMarkdown } from '../src/review-markdown.js';
+import { reportSnapshot, reviewMarkdown, technicalMarkdown } from '../src/review-markdown.js';
 import { fitLocations, mapLocations, mapProjection, mapScene, markerDiameter } from '../src/review-map.js';
 
 const group = (label, count) => [{ RegisteredLabel: label }, count];
@@ -119,7 +119,7 @@ test('missing owner and coordinate evidence preserve known provider and operator
 test('snapshot binds scope and accepted digest to a deterministic all-role scene and report', () => {
   const model = {
     ids: ['1', '2'], order: 'AThenB', step: 1, version: 66013n, subnet: 'subnet', scenario: 'Proposal #1 then Proposal #2',
-    stateLabel: 'After proposal #1', membership: '2 members', summary: 'Compare.', notes: ['Evidence scope.'],
+    stateLabel: 'After proposal #1', beforeCount: 13, selectedCount: 40, membership: '2 members', summary: 'Compare.', notes: ['Evidence scope.'],
     governance: [{ id: 1n, lifecycle_status: 1, observed_at_nanos: 1n, payload_hash: Uint8Array.of(12), wire_extra: Uint8Array.of(13) }],
     dimensions: compositionDimensions(new Map(), new Map()), previewRevision: 'preview',
     members: [{ id: 'one', dc: 'site | <test>', role: 'Added', point: { lon: 2, lat: 3 } },
@@ -138,8 +138,11 @@ test('snapshot binds scope and accepted digest to a deterministic all-role scene
   assert.ok(Object.isFrozen(snapshot.governance[0].payload_hash));
   assert.equal(snapshot.governance[0].wire_extra, undefined);
   const markdown = reviewMarkdown(snapshot);
-  assert.match(markdown, /Step 1 of 2/);
-  assert.match(markdown, /confirmed-digest/);
+  assert.match(markdown, /Assuming proposal #1 is executed before proposal #2/);
+  assert.match(markdown, /maximum possible is <del>5<\/del> → <ins>14<\/ins>/);
+  assert.match(markdown, /<ins>Add<\/ins>/);
+  assert.doesNotMatch(markdown, /Step [0-9]|confirmed-digest|Proposer’s stated purpose|Evidence scope/);
+  assert.match(technicalMarkdown(snapshot), /confirmed-digest/);
   assert.match(markdown, /\]\(map\.png\)/);
   assert.match(markdown, /site \\\| &lt;test&gt;/);
   assert.match(markdown, /Other Nodes \(1\)/);

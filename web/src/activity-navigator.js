@@ -97,8 +97,10 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
       const item = sequence[index + offset];
       if (item) choose(item.row, item.subnet);
     };
-    const previous = action('Previous proposal', () => move(-1));
-    const next = action('Next proposal', () => move(1));
+    const previous = action('Previous', () => move(-1));
+    const next = action('Next', () => move(1));
+    previous.setAttribute('aria-label', 'Previous proposal');
+    next.setAttribute('aria-label', 'Next proposal');
     previous.disabled = index <= 0;
     next.disabled = index < 0 || index + 1 >= sequence.length;
     const pending = payload.proposals.filter(row => subnetAction(row) && 'AdoptedPendingExecution' in row.lifecycle);
@@ -111,8 +113,9 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
       dateTime: new Date(Number(observed / 1_000_000n)).toISOString(), title: time(observed),
     });
     const countLine = styled('p', 'activity-total', rows.membershipCount
-      + ' distinct observed Membership proposals · ' + rows.affectedCount + ' confirmed affected subnets'
-      + (rows.unresolved.length ? ' · ' + rows.unresolved.length + ' unresolved targets' : ''));
+      + ' proposals · ' + rows.affectedCount + ' confirmed subnets'
+      + (rows.unresolved.length ? ' · ' + rows.unresolved.length + ' unresolved' : ''));
+    countLine.title = 'Distinct observed Membership proposals and confirmed affected subnets';
     content.push(countLine,
     styled('p', 'observation-time', observedClock, ' · ', relative),
     styled('p', 'activity-registry', 'Registry ' + (option(observation.response.registry_version) ?? 'unavailable') + ' · '
@@ -126,7 +129,7 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
       : 'No matching Membership proposals were seen in this incomplete observation.') : null,
     pending.length && filter !== 'all' ? el('details', el('summary', 'Adopted awaiting execution (' + pending.length + ')'),
       el('ul', pending.map(row => renderProposal(row, ids(row).length === 1 ? ids(row)[0] : undefined)))) : null,
-    selected ? styled('div', 'controls', el('strong', selected.id === undefined
+    selected ? styled('div', 'controls activity-current', el('strong', selected.id === undefined
       ? 'Selected subnet ' + selected.subnet.slice(0, 11) + '…' : 'Selected #' + selected.id), previous, next) : null,
     ...entries.sort(([, a], [, b]) => compareDeadline(rowSummary(a).deadline, rowSummary(b).deadline))
       .map(([subnet, proposals]) => {

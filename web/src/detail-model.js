@@ -13,10 +13,10 @@ export const roles = {
   Removed: { label: 'Remove', color: '#ad263f' },
   Retained: { label: 'Unchanged', color: '#315e80' },
 };
-export const comparisonCaption = 'Arrows show before → proposed; a single value is unchanged.';
+export const comparisonCaption = 'Arrows show before → proposed. A single value is unchanged.';
 export const distributionTables = [
-  { key: 'distinct', title: 'Different groups represented', help: 'How many different registered groups have at least one member in this subnet?' },
-  { key: 'largest', title: 'Largest group size', help: 'The most subnet nodes sharing one value, such as one provider or one country label. Several groups may tie.' },
+  { key: 'distinct', title: 'Distinct entities represented', help: 'The number of distinct entities represented in the subnet.' },
+  { key: 'largest', title: 'Largest group size', help: 'The most subnet nodes sharing one value, such as one provider or one country label.' },
   { key: 'coefficient', title: 'Nakamoto coefficients', help: thresholdNote },
 ];
 export const distanceTitle = 'Distances between registered node locations';
@@ -60,7 +60,7 @@ export function metricDelta(before, after, { beforePartial = false, afterPartial
   if (b === undefined) return { text: a + ' before · Proposed unavailable' };
   if (a === b) return { text: before === after ? a : 'About ' + a + ' in both states', after: b };
   return {
-    text: a + ' → ' + b, before: a, after: b, direction: neutral || beforePartial || afterPartial ? 0 : Math.sign(after - before),
+    text: a + ' → ' + b, before: a, after: b, changed: before !== after, direction: neutral || beforePartial || afterPartial ? 0 : Math.sign(after - before),
     accessible: (beforePartial ? 'At least ' + a.slice(1) : a) + ' before, '
       + (afterPartial ? 'at least ' + b.slice(1) : b) + ' proposed',
   };
@@ -157,7 +157,7 @@ export function distanceSummary(before, after) {
       const metres = [option(before[key]), option(after[key])];
       return { label, metres, delta: metricDelta(...metres, { kilometres: true, neutral: partial }) };
     }),
-    coverage: (a === b ? a + ' pairs before and proposed' : a + ' pairs before · ' + b + ' pairs proposed')
+    partial, coverage: (a === b ? a + ' pairs before and proposed' : a + ' pairs before · ' + b + ' pairs proposed')
       + (partial ? ' · known pairs only' : '') + '.',
   };
 }

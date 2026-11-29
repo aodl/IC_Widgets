@@ -1,8 +1,9 @@
 import { Principal } from '@icp-sdk/core/principal';
-import { comparisonFilterLabels, maxFilterSize, performanceNodes } from './composed-scope.js';
+import { comparisonFilterLabels, maxFilterSize, performanceMetadata, performanceNodes } from './composed-scope.js';
+import { blockmakingCharts, dayNanos, performanceRequests } from './blockmaking.js';
 import { liveError, result } from './client.js';
 import { nodeSelectionProfile } from './node-snapshot.js';
-import { el, number, principal, renderPerformance, sourceReceipts } from './view.js';
+import { el, number, sourceReceipts } from './view.js';
 
 export function mountPerformance(call, { connected = false } = {}) {
   const section = document.querySelector('#performance');
@@ -51,7 +52,10 @@ export function mountPerformance(call, { connected = false } = {}) {
   });
   preset.addEventListener('change', applyScope);
   subnetField.addEventListener('input', applyScope);
-  form.elements.days.addEventListener('input', applyScope);
+  form.elements.days.addEventListener('change', () => {
+    applyScope();
+    if (subnetField.value.trim()) void readPerformance(true);
+  });
 
   submit.addEventListener('click', () => void readPerformance());
   form.addEventListener('submit', event => event.preventDefault());
@@ -73,13 +77,6 @@ export function mountPerformance(call, { connected = false } = {}) {
     });
   }
 
-  function display(data, filter) {
-    status.textContent = 'Err' in data.outcome ? ('Source' in data.outcome.Err
-      ? 'Blockmaking samples are unavailable for this subnet and period. See source receipts.' : liveError(data.outcome.Err)) : '';
-    if ('Ok' in data.outcome) renderPerformance(data.outcome.Ok, filter, output);
-    output.append(sourceReceipts(data));
-  }
-
   async function readPerformance(automatic = false) {
     if (submit.disabled || !form.reportValidity()) return;
     const ticket = ++generation;
@@ -87,45 +84,65 @@ export function mountPerformance(call, { connected = false } = {}) {
     output.replaceChildren();
     submit.disabled = true;
     try {
-      const filter = following ? nodeIds()?.map(id => Principal.fromText(id)) : undefined;
-      if (following && !filter?.length) return;
-      const subnet = Principal.fromText(following ? selection.subnet : subnetField.value.trim());
-      const days = form.elements.days.valueAsNumber;
-      const key = JSON.stringify([subnet.toText(), days, filter?.map(id => id.toText()).sort()]);
-      const previous = observations.get(key);
-      if (automatic && previous && Date.now() - previous.observed < freshFor) {
-        display(previous.data, filter);
-        return;
-      }
-      const start = BigInt(Date.now() - days * 86_400_000) * 1_000_000n;
-      status.textContent = 'Waiting for the review’s source calls to settle…';
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const response = await call(active, client => {
-          status.textContent = 'Reading blockmaking evidence…';
-          return client.node_performance_on_demand(subnet, start, filter ? [filter] : []);
-        });
-        if (!active() || !response) return;
-        if (response.Err === 'another on-demand request is running') {
-          if (attempt === 0) {
+      const ids = following ? nodeIds() : undefined;
+      if (following && !ids?.length) return;
+      const subnet = following ? selection.subnet : Principal.fromText(subnetField.value.trim()).toText();
+      const metadata = !following ? undefined : connected ? selection.comparison : performanceMetadata(selection, ids);
+      const days = Number(form.elements.days.value);
+      if (days !== 7 && days !== 30) throw new Error('Select 7 or 30 days.');
+      const end = BigInt(Date.now()) * 1_000_000n;
+      const start = end - BigInt(days) * dayNanos;
+      const { requests, omitted } = performanceRequests(subnet, ids, metadata);
+      if (omitted.length) output.append(el('p', 'History from additional source subnets exceeds the four-subnet request limit.',
+        el('details', el('summary', 'Nodes without requested history'), ...omitted.map(id => el('p', el('code', id))))));
+      output.append(el('p', 'Green shows proposed blocks and red shows failed block proposals. Bars show observed intervals, which may span several days. Gaps indicate insufficient evidence.'));
+      let failed = false;
+      let busy = false;
+      let retries = 1;
+      for (const request of requests) {
+        const source = Principal.fromText(request.subnet);
+        const filter = request.nodeIds?.map(id => Principal.fromText(id));
+        const key = JSON.stringify([request.subnet, request.nodeIds && [...request.nodeIds].sort()]);
+        const previous = observations.get(key);
+        let data;
+        if (automatic && previous?.days >= days && Date.now() - previous.observed < freshFor) {
+          data = previous.data;
+        } else {
+          status.textContent = 'Waiting for the review’s source calls to settle…';
+          const fetch = () => call(active, client => {
+            status.textContent = 'Reading blockmaking evidence…';
+            // Seek a baseline before the requested period without approaching the native 60-sample cap.
+            return client.node_performance_on_demand(source, start - 2n * dayNanos, filter ? [filter] : []);
+          });
+          let response = await fetch();
+          if (!active() || !response) return;
+          if (response.Err === 'another on-demand request is running' && retries > 0) {
+            retries--;
             status.textContent = 'Performance is waiting while the reviewer handles another request. Retrying shortly…';
             await pause(4000);
             if (!active()) return;
-            continue;
+            response = await fetch();
+            if (!active() || !response) return;
           }
-          status.textContent = 'Performance is temporarily unavailable because the reviewer is busy. You can retry this filter.';
-          submit.textContent = 'Retry blockmaking samples';
-          return;
+          if (response.Err === 'another on-demand request is running') { failed = true; busy = true; break; }
+          data = result(response);
+          if ('Ok' in data.outcome) {
+            observations.delete(key);
+            observations.set(key, { days, observed: Date.now(), data });
+            while (observations.size > 4) observations.delete(observations.keys().next().value);
+          }
         }
-        const data = result(response);
-        if ('Ok' in data.outcome) {
-          observations.delete(key);
-          observations.set(key, { observed: Date.now(), data });
-          while (observations.size > 4) observations.delete(observations.keys().next().value);
-          submit.textContent = 'Refresh blockmaking samples';
-        } else submit.textContent = 'Retry blockmaking samples';
-        display(data, filter);
-        return;
+        if ('Ok' in data.outcome) blockmakingCharts(data.outcome.Ok, request.nodeIds, metadata, start, end, output);
+        else {
+          failed = true;
+          output.append(el('p', request.subnet + ' · ' + ('Source' in data.outcome.Err
+            ? 'Blockmaking samples are unavailable for this subnet and period.' : liveError(data.outcome.Err))));
+        }
+        output.append(sourceReceipts(data));
       }
+      status.textContent = busy ? 'Performance is temporarily unavailable because the reviewer is busy. You can retry this filter.'
+        : failed ? 'Some blockmaking evidence is unavailable.' : '';
+      submit.textContent = failed ? 'Retry blockmaking samples' : 'Refresh blockmaking samples';
     } catch (error) {
       if (active()) {
         status.textContent = error.message;

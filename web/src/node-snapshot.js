@@ -13,17 +13,21 @@ function receipt(row) {
 }
 
 export function nodeSelection({ kind, subnet, revision, registryVersion, selected, before = selected, incoming = [], outgoing = [],
-  affected = [], label, observation, coverage }) {
+  affected = [], label, observation, coverage, historySubnets }) {
   const nodes = items => Object.freeze(Array.from(items, id => id.toText?.() ?? id));
   return Object.freeze({
     profile: nodeSelectionProfile, kind, subnet, revision, registryVersion: String(registryVersion), label,
     nodes: Object.freeze({ selected: nodes(selected), before: nodes(before), incoming: nodes(incoming), outgoing: nodes(outgoing), affected: nodes(affected) }),
-    observation, coverage,
+    observation, coverage, historySubnets,
   });
 }
 
-export function proposalNodeSelection(model, context, affected, receipts) {
+export function proposalNodeSelection(model, context, affected, receipts, assignments = []) {
+  const incoming = new Set(model.calculation.comparison.selected.added.map(id => id.toText()));
+  const historySubnets = Object.freeze(Object.fromEntries(assignments.flatMap(([id, assignment]) =>
+    incoming.has(id.toText()) && assignment.ListedSubnet ? [[id.toText(), assignment.ListedSubnet.toText()]] : [])));
   return nodeSelection({
+    historySubnets,
     kind: 'comparison', subnet: model.subnet, revision: model.calculation.inputHash, registryVersion: model.version,
     selected: model.calculation.comparison.selected.members, before: model.calculation.comparison.baseline.members, incoming: model.calculation.comparison.selected.added,
     outgoing: model.calculation.comparison.selected.removed, affected, label: model.scenario + ' · ' + model.stateLabel,
