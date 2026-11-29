@@ -46,6 +46,34 @@ fn call<T: CandidType + DeserializeOwned>(
     decode_one(&pic.update_call(canister, caller, method, args).unwrap()).unwrap()
 }
 
+fn assert_accounting<T>(response: &LiveResponse<T>) {
+    let (reused, fresh): (Vec<_>, Vec<_>) = response
+        .receipts
+        .iter()
+        .partition(|row| row.reused == Some(true));
+    let usage = &response.usage;
+    assert_eq!(usage.calls as usize, fresh.len());
+    assert_eq!(
+        usage.source_bytes,
+        fresh.iter().map(|row| row.reply_bytes).sum::<u64>()
+    );
+    assert_eq!(
+        usage.cache.as_ref().map_or(0, |row| row.reused_receipts) as usize,
+        reused.len()
+    );
+    assert_eq!(
+        usage.cache.as_ref().map_or(0, |row| row.reused_reply_bytes),
+        reused.iter().map(|row| row.reply_bytes).sum::<u64>()
+    );
+    assert!(
+        response
+            .receipts
+            .iter()
+            .enumerate()
+            .all(|(index, row)| row.id == index as u64 + 1)
+    );
+}
+
 fn review(
     pic: &PocketIc,
     canister: Principal,
@@ -74,18 +102,7 @@ fn review(
         balance - pic.cycle_balance(canister),
         usage.peak_batch_reservation,
     );
-    assert_eq!(
-        usize::try_from(usage.calls).unwrap(),
-        response.receipts.len()
-    );
-    assert_eq!(
-        usage.source_bytes,
-        response
-            .receipts
-            .iter()
-            .map(|row| row.reply_bytes)
-            .sum::<u64>()
-    );
+    assert_accounting(&response);
     assert!(usage.finished_at >= usage.started_at);
     if usage.calls > 0 {
         assert!(usage.instructions > 0);
@@ -322,6 +339,7 @@ fn on_demand_previews_resolve_pinned_membership_and_bound_evidence() {
     let single = review(&pic, reviewer, browser, &[93]);
     assert_eq!(single.registry_version, Some(5));
     assert_eq!(single.usage.calls, 7);
+    let first_receipts = single.receipts;
     let row = single.outcome.unwrap();
     assert_eq!(row.listed_subnets, 1);
     assert_eq!(row.total_listed_subnets, Some(24));
@@ -385,7 +403,8 @@ fn on_demand_previews_resolve_pinned_membership_and_bound_evidence() {
             .count(),
         4
     );
-    assert_eq!(pair.usage.calls, 34);
+    assert_eq!(pair.usage.calls, 30);
+    assert_eq!(pair.usage.cache.as_ref().unwrap().record_hits, 4);
     let pair = pair.outcome.unwrap();
     assert_eq!(
         (pair.listed_subnets, pair.total_listed_subnets),
@@ -409,6 +428,27 @@ fn on_demand_previews_resolve_pinned_membership_and_bound_evidence() {
     assert_eq!(counts(ScenarioId::AThenB), vec![51, 50]);
     assert_eq!(counts(ScenarioId::BThenA), vec![49, 50]);
 
+    let revisit = review(&pic, reviewer, id(89, 2), &[93]);
+    assert_eq!(revisit.usage.calls, 3);
+    let reused: Vec<_> = revisit
+        .receipts
+        .iter()
+        .filter(|row| row.reused == Some(true))
+        .collect();
+    assert_eq!(reused.len(), 4);
+    for row in reused {
+        let original = first_receipts
+            .iter()
+            .find(|first| first.argument_hash == row.argument_hash)
+            .unwrap();
+        assert_eq!(row.observed_at, original.observed_at);
+        assert_eq!(row.reply_hash, original.reply_hash);
+        assert_eq!(row.source, original.source);
+    }
+    let roster =
+        &revisit.outcome.as_ref().unwrap().report.manifest.registry[&RegistryKey::SubnetList];
+    assert!(format!("{roster:?}").contains("Present"));
+
     let removal = review(&pic, reviewer, browser, &[91]).outcome.unwrap();
     let scenario = &removal.report.scenarios[0];
     assert_eq!(scenario.subnets.len(), 2);
@@ -428,7 +468,10 @@ fn on_demand_previews_resolve_pinned_membership_and_bound_evidence() {
             .encode_to_vec(),
         ),
     );
-    let scoped = review(&pic, reviewer, browser, &[93]).outcome.unwrap();
+    let scoped = review(&pic, reviewer, browser, &[93]);
+    assert_eq!(scoped.registry_version, Some(6));
+    assert_eq!(scoped.usage.cache.as_ref().unwrap().record_hits, 0);
+    let scoped = scoped.outcome.unwrap();
     assert!(scoped.report.scenarios[0].completed);
     assert_eq!(
         scoped.assignments[0].1,
@@ -877,7 +920,7 @@ fn voting_detail_replays_the_66013_registry() {
             response.usage.peak_batch_reservation,
         );
         assert_eq!(response.registry_version, Some(66_013));
-        assert_eq!(response.usage.calls as usize, response.receipts.len());
+        assert_accounting(&response);
         assert!(response.receipts.iter().all(|r| r.method == "get_value"));
         response.outcome.unwrap()
     };
@@ -1221,4 +1264,314 @@ fn voting_detail_replays_the_66013_registry() {
     )
     .unwrap();
     assert_eq!(finalized.outcome.unwrap()[0].id, 144_954);
+}
+
+#[test]
+#[ignore = "run through scripts/test-m0.sh to build Wasms and start PocketIC"]
+fn shared_discovery_retains_original_observations_and_expires() {
+    use nexus_reviewer::{LiveSubnetActivity, ObservedPurpose, RequestedReference};
+
+    assert!(enabled());
+    let pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .build();
+    let controller = id(88, 1);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, pic.topology().get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, pic.topology().get_app_subnets()[0]);
+    pic.install_canister(
+        fixture,
+        wasm("target/wasm32-unknown-unknown/release/nexus_source_fixture.wasm"),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        wasm(".local/reviewer-fixture.wasm"),
+        encode_one(Some(Sources {
+            registry: fixture,
+            governance: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    let load = |name| {
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "load_review_case",
+            encode_one(name).unwrap(),
+        )
+    };
+    let activity = |who, method, selection: Vec<u64>, filter: Vec<RequestedReference>| {
+        let wall = Instant::now();
+        let resp = call::<Result<LiveResponse<LiveSubnetActivity>, String>>(
+            &pic,
+            reviewer,
+            who,
+            method,
+            encode_args((selection, (!filter.is_empty()).then_some(filter))).unwrap(),
+        )
+        .unwrap();
+        assert_accounting(&resp);
+        println!(
+            "{method}: {} calls, {} bytes, {} reused receipts, {} ms wall",
+            resp.usage.calls,
+            resp.usage.source_bytes,
+            resp.usage.cache.as_ref().unwrap().reused_receipts,
+            wall.elapsed().as_millis()
+        );
+        resp
+    };
+    load("review-checks-three-replacements");
+    let cold = activity(controller, "subnet_activity_cached", vec![], vec![]);
+    assert!(cold.usage.calls > 0);
+    let original = cold.outcome.as_ref().unwrap();
+    assert!(original.coverage.pagination_complete);
+    assert_eq!(original.voting_pagination_complete, Some(true));
+    assert_eq!(original.observation_window, None);
+    let warm = activity(id(88, 2), "subnet_activity_cached", vec![], vec![]);
+    let window = (cold.usage.started_at, cold.usage.finished_at);
+    assert_eq!(warm.usage.calls, 0);
+    assert_eq!(
+        warm.outcome.as_ref().unwrap().observation_window,
+        Some(window)
+    );
+    assert_eq!(warm.registry_version, cold.registry_version);
+    assert!(warm.receipts.iter().zip(&cold.receipts).all(|(a, b)| {
+        a.reused == Some(true) && a.observed_at == b.observed_at && a.reply_hash == b.reply_hash
+    }));
+    let query = pic
+        .query_call(
+            reviewer,
+            id(88, 2),
+            "observed_proposal_purpose",
+            encode_one(990_001u64).unwrap(),
+        )
+        .unwrap();
+    let purpose = decode_one::<Option<ObservedPurpose>>(&query)
+        .unwrap()
+        .unwrap();
+    assert_eq!(purpose.proposal.id, 990_001);
+    assert!((window.0..=window.1).contains(&purpose.observed_at));
+
+    let finding = original
+        .matches
+        .iter()
+        .find(|row| row.proposal == 990_001)
+        .unwrap();
+    let request = vec![(u64::MAX, finding.node, finding.requested_role)];
+    let scoped = activity(
+        id(88, 2),
+        "subnet_activity_cached",
+        vec![u64::MAX],
+        request.clone(),
+    );
+    assert_eq!(scoped.usage.calls, 0);
+    assert!(scoped.registry_version.is_none());
+    let projected = scoped.outcome.unwrap();
+    assert!(projected.node_projection.is_some());
+    let fresh = activity(id(88, 2), "subnet_activity", vec![u64::MAX], request);
+    let fresh = fresh.outcome.unwrap();
+    let encoded =
+        |row: &LiveSubnetActivity| encode_one(row.node_projection.as_ref().unwrap()).unwrap();
+    assert_eq!(encoded(&projected), encoded(&fresh));
+
+    load("nns-145077-recorded-open");
+    let failed = activity(controller, "subnet_activity", vec![], vec![]);
+    assert!(
+        failed.outcome.as_ref().is_err()
+            || !failed
+                .outcome
+                .as_ref()
+                .unwrap()
+                .coverage
+                .pagination_complete
+    );
+    let still_warm = activity(id(88, 2), "subnet_activity_cached", vec![], vec![]);
+    assert_eq!(still_warm.outcome.unwrap().observation_window, Some(window));
+
+    pic.advance_time(Duration::from_secs(121));
+    let expired = activity(id(88, 2), "subnet_activity_cached", vec![], vec![]);
+    assert!(expired.usage.calls > 0);
+    let purpose = pic
+        .query_call(
+            reviewer,
+            controller,
+            "observed_proposal_purpose",
+            encode_one(990_001u64).unwrap(),
+        )
+        .unwrap();
+    assert!(
+        decode_one::<Option<ObservedPurpose>>(&purpose)
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[test]
+#[ignore = "run through scripts/test-m0.sh to build Wasms and start PocketIC"]
+fn exact_production_package_batch_and_rollback_keep_collector_off() {
+    use nexus_reviewer::{CollectionStatus, RegistryStatus};
+
+    assert!(enabled());
+    let pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .build();
+    let canonical = Sources::canonical();
+    let controller = id(87, 1);
+    let second = id(87, 2);
+    for source in [canonical.registry, canonical.governance] {
+        pic.create_canister_with_id(Some(controller), None, source)
+            .unwrap();
+        pic.install_canister(
+            source,
+            wasm("target/wasm32-unknown-unknown/release/nexus_source_fixture.wasm"),
+            encode_args(()).unwrap(),
+            Some(controller),
+        );
+    }
+    call::<()>(
+        &pic,
+        canonical.registry,
+        controller,
+        "set_registry_mode",
+        encode_one(1u8).unwrap(),
+    );
+    call::<()>(
+        &pic,
+        canonical.registry,
+        controller,
+        "prepare_direct_registry",
+        encode_args(()).unwrap(),
+    );
+    call::<()>(
+        &pic,
+        canonical.governance,
+        controller,
+        "enable_proposal_fixture",
+        encode_args(()).unwrap(),
+    );
+    let previous = wasm("docs/release-candidates/activity-86110949/reviewer.wasm.gz");
+    assert_eq!(
+        sha256(&previous),
+        [
+            0xa9, 0x33, 0x7f, 0x47, 0xcc, 0xe5, 0xe2, 0x94, 0x71, 0x85, 0x98, 0xd0, 0xad, 0xf1,
+            0xd3, 0xaa, 0x33, 0xfd, 0x03, 0x4f, 0x9b, 0x1a, 0x78, 0x6b, 0x81, 0xd1, 0xb2, 0xf5,
+            0x70, 0x93, 0x59, 0xd2,
+        ]
+    );
+    let candidate = wasm(".local/reviewer-production.wasm.gz");
+    let reviewer = pic.create_canister_on_subnet(
+        Some(controller),
+        Some(pocket_ic::CanisterSettings {
+            controllers: Some(vec![controller, second]),
+            ..Default::default()
+        }),
+        pic.topology().get_app_subnets()[0],
+    );
+    pic.install_canister(
+        reviewer,
+        previous.clone(),
+        encode_one(None::<Sources>).unwrap(),
+        Some(controller),
+    );
+    call::<Result<(), String>>(
+        &pic,
+        reviewer,
+        controller,
+        "configure_collection_storage",
+        encode_one(Some(3_072u64)).unwrap(),
+    )
+    .unwrap();
+    let stable = || {
+        let registry = call::<Result<RegistryStatus, String>>(
+            &pic,
+            reviewer,
+            second,
+            "registry_status",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        let collector = call::<Result<CollectionStatus, String>>(
+            &pic,
+            reviewer,
+            second,
+            "collection_status",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        assert!(!collector.enabled && collector.in_flight.is_none());
+        encode_args((registry, collector)).unwrap()
+    };
+    let checkpoint = stable();
+    let settings = pic.canister_status(reviewer, Some(second)).unwrap();
+    let batch = |label| {
+        let start = Instant::now();
+        let mut calls = 0;
+        let mut bytes = 0;
+        let mut hits = 0;
+        let balance = pic.cycle_balance(reviewer);
+        for ids in [&[90u64][..], &[93][..], &[93, 92][..], &[91][..], &[90][..]] {
+            let resp = review(&pic, reviewer, controller, ids);
+            assert!(resp.outcome.as_ref().unwrap().report.scenarios[0].completed);
+            calls += resp.usage.calls;
+            bytes += resp.usage.source_bytes;
+            hits += resp.usage.cache.as_ref().map_or(0, |row| row.record_hits);
+        }
+        println!(
+            "{label}: {calls} physical calls, {bytes} newly acquired bytes, {hits} record hits, {} ms batch, {} PocketIC cycles, {} Wasm memory bytes",
+            start.elapsed().as_millis(),
+            balance - pic.cycle_balance(reviewer),
+            pic.canister_status(reviewer, Some(controller))
+                .unwrap()
+                .memory_metrics
+                .wasm_memory_size
+        );
+        calls
+    };
+    let old_calls = batch("previous package");
+    pic.upgrade_canister(
+        reviewer,
+        candidate.clone(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    )
+    .unwrap();
+    assert_eq!(stable(), checkpoint);
+    let new_calls = batch("candidate package");
+    assert!(new_calls * 3 < old_calls * 2);
+    let upgraded = pic.canister_status(reviewer, Some(second)).unwrap();
+    assert_eq!(upgraded.module_hash, Some(sha256(&candidate).to_vec()));
+    assert_eq!(
+        encode_one(&upgraded.settings).unwrap(),
+        encode_one(&settings.settings).unwrap()
+    );
+    assert_eq!(
+        upgraded.memory_metrics.stable_memory_size,
+        settings.memory_metrics.stable_memory_size
+    );
+    pic.advance_time(Duration::from_secs(120));
+    pic.upgrade_canister(
+        reviewer,
+        previous.clone(),
+        encode_args(()).unwrap(),
+        Some(second),
+    )
+    .unwrap();
+    assert_eq!(stable(), checkpoint);
+    let rolled_back = pic.canister_status(reviewer, Some(second)).unwrap();
+    assert_eq!(rolled_back.module_hash, Some(sha256(&previous).to_vec()));
+    assert_eq!(
+        encode_one(&rolled_back.settings).unwrap(),
+        encode_one(&settings.settings).unwrap()
+    );
+    assert_eq!(
+        rolled_back.memory_metrics.stable_memory_size,
+        settings.memory_metrics.stable_memory_size
+    );
 }

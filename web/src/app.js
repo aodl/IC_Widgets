@@ -1,6 +1,7 @@
 import { mountActivityNavigator } from './activity-navigator.js';
 import { activeReplay, bundledCase, connect, liveError, replays, result, testCases } from './client.js';
 import { proposalHeading } from './dashboard.js';
+import { proposerStatement } from './proposer-statement.js';
 import { replayLabel } from './detail-model.js';
 import { mountReviewWorkspace } from './membership-details.js';
 import { mountPerformance } from './performance.js';
@@ -250,6 +251,23 @@ function startReview(ids, discovered, preferredSubnet, hint) {
   clearInterval(timer);
   timer = undefined;
   status({ work: 'running', stage: 'Preview' });
+  if (inspectorWidget && !bundledCase && ids.length === 1) {
+    // This query reads a recent, source-observed statement from the reviewer
+    // without acquiring any sources or blocking the concurrent live preview.
+    // The returned text never enters the accepted review or report snapshot.
+    connection ??= connect().catch(error => {
+      connection = undefined;
+      throw error;
+    });
+    const header = reportContainer.querySelector('.review-header');
+    void connection.then(client => client.observed_proposal_purpose(ids[0])).then(reply => {
+      const cached = option(reply);
+      if (!cached || !active() || !header.isConnected || thisRequest.stopped) return;
+      const row = cached.proposal;
+      header.append(styled('p', 'muted', 'Earlier Governance observation · ' + time(cached.observed_at)),
+        proposerStatement({ id: String(row.id), title: option(row.title), text: row.summary, truncated: row.truncated }));
+    }).catch(() => { /* The regular Membership preview still acquires the statement. */ });
+  }
   previewTask = (async () => {
     const waiting = () => active() && !thisRequest.stopped;
     try {

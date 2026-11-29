@@ -45,7 +45,7 @@ function marginText(margin) {
 }
 
 export const receiptHeaders = ['ID', 'Method', 'Item', 'Canister', 'Observed at', 'Argument SHA-256', 'Reply SHA-256', 'Bytes', 'Rejection'];
-export const evidenceReceipt = row => [String(row.id), row.method, row.item, principal(row.source), time(row.observed_at),
+export const evidenceReceipt = row => [String(row.id), row.method + (option(row.reused ?? []) ? ' (reused receipt)' : ''), row.item, principal(row.source), time(row.observed_at),
   hex(row.argument_hash), option(row.reply_hash) ? hex(option(row.reply_hash)) : '—', String(row.reply_bytes), option(row.reject) ?? '—'];
 
 const side = value => value.members + ' members, budget ' + value.fault_budget + ', modeled unavailable '
@@ -94,11 +94,19 @@ function integrity(row) {
   };
 }
 
+export function activityWindow(response) {
+  return option(response.outcome.Ok?.observation_window ?? [])
+    ?? [response.usage.started_at, response.usage.finished_at];
+}
+
 export function interactionChecks(observation) {
-  const { outcome, usage, receipts = [] } = observation?.response ?? observation?.failedResponse ?? {};
+  const response = observation?.response ?? observation?.failedResponse;
+  const { outcome, usage, receipts = [] } = response ?? {};
+  const [start, end] = usage ? activityWindow(response) : [];
+  const reused = option(usage?.cache ?? [])?.reused_receipts ?? 0;
   const timing = usage ? [
-    ...(receipts.length ? ['Sources ' + [...new Set(receipts.map(row => row.source.toText()))].join(', ') + ' · ' + usage.calls + ' admitted reads'] : []),
-    'Discovery observed ' + time(usage.started_at) + ' to ' + time(usage.finished_at),
+    ...(receipts.length ? ['Sources ' + [...new Set(receipts.map(row => row.source.toText()))].join(', ') + ' · ' + usage.calls + ' new reads' + (reused ? ' · ' + reused + ' reused receipts' : '')] : []),
+    'Discovery observed ' + time(start) + ' to ' + time(end),
   ] : [];
   if (!observation?.response?.outcome?.Ok) return { overview: observation?.error
     ? 'Governance check incomplete · ' + observation.error : 'Governance check pending.', observations: timing, findings: [], proposals: [], receipts: [] };

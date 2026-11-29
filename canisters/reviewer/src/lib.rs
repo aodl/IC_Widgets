@@ -32,8 +32,8 @@ pub use model::{Observation, ProbeRequest, Receipt, Sources};
 pub use on_demand::{
     CandidateAssignment, DetailComparisonInput, DetailKeys, DetailRecords, LiveError,
     LiveMembershipComparison, LivePerformance, LiveReceipt, LiveResponse, LiveReview,
-    LiveSubnetActivity, LiveSubnetSnapshot, LiveUsage, PolicySnapshot, RegistryRole,
-    RequestedReference,
+    LiveSubnetActivity, LiveSubnetSnapshot, LiveUsage, ObservedPurpose, PolicySnapshot,
+    RegistryRole, RequestedReference,
 };
 pub use registry_sync::{
     Assignment, KeyPage, ProviderPage, RecordAt, RecordEvidence, RegistryBlock, RegistryLimit,

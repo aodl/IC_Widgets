@@ -95,7 +95,7 @@ try {
     const req = route.request();
     const url = new URL(req.url());
     if (allowed.has(req.url()) && req.method() === 'GET') return route.continue();
-    const protocol = /^\/api\/v[234]\/canister\/([-a-z0-9]+)\/(?:call|read_state)$/.exec(url.pathname);
+    const protocol = /^\/api\/v[234]\/canister\/([-a-z0-9]+)\/(?:call|query|read_state)$/.exec(url.pathname);
     if (origins.has(url.origin) && ((reviewers.has(protocol?.[1]) && req.method() === 'POST')
         || (url.pathname === '/api/v2/status' && req.method() === 'GET'))) {
       if (rejectActivity && url.origin === widgets[5].origin && url.pathname.endsWith('/call')

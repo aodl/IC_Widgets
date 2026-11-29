@@ -100,8 +100,17 @@ export const idlFactory = ({ IDL }) => {
     'raw_bytes' : IDL.Nat64,
   });
   const Result_1 = IDL.Variant({ 'Ok' : IDL.Null, 'Err' : IDL.Text });
+  const CacheUsage = IDL.Record({
+    'record_hits' : IDL.Nat32,
+    'retained_record_bytes' : IDL.Nat64,
+    'record_misses' : IDL.Nat32,
+    'evictions' : IDL.Nat32,
+    'reused_reply_bytes' : IDL.Nat64,
+    'reused_receipts' : IDL.Nat32,
+  });
   const LiveUsage = IDL.Record({
     'balance_after' : IDL.Nat,
+    'cache' : IDL.Opt(CacheUsage),
     'calls' : IDL.Nat32,
     'balance_before' : IDL.Nat,
     'instructions' : IDL.Nat64,
@@ -389,6 +398,7 @@ export const idlFactory = ({ IDL }) => {
     'id' : IDL.Nat64,
     'reject' : IDL.Opt(IDL.Text),
     'method' : IDL.Text,
+    'reused' : IDL.Opt(IDL.Bool),
     'argument_hash' : IDL.Vec(IDL.Nat8),
     'reply_bytes' : IDL.Nat64,
     'source' : IDL.Principal,
@@ -860,6 +870,10 @@ export const idlFactory = ({ IDL }) => {
     'receipts' : IDL.Vec(LiveReceipt),
   });
   const Result_24 = IDL.Variant({ 'Ok' : LiveResponse_5, 'Err' : IDL.Text });
+  const ObservedPurpose = IDL.Record({
+    'proposal' : ProposalText,
+    'observed_at' : IDL.Nat64,
+  });
   const ProbeBudget = IDL.Record({
     'migrated_from_m0' : IDL.Bool,
     'usage' : Usage,
@@ -1281,6 +1295,7 @@ export const idlFactory = ({ IDL }) => {
   const LiveSubnetActivity = IDL.Record({
     'voting_pagination_complete' : IDL.Opt(IDL.Bool),
     'subnets' : IDL.Opt(IDL.Vec(IDL.Principal)),
+    'observation_window' : IDL.Opt(IDL.Tuple(IDL.Nat64, IDL.Nat64)),
     'node_projection' : IDL.Opt(NodeProjection),
     'truncated_proposals' : IDL.Opt(IDL.Vec(IDL.Nat64)),
     'complete' : IDL.Bool,
@@ -1423,6 +1438,11 @@ export const idlFactory = ({ IDL }) => {
         [Result_24],
         [],
       ),
+    'observed_proposal_purpose' : IDL.Func(
+        [IDL.Nat64],
+        [IDL.Opt(ObservedPurpose)],
+        ['query'],
+      ),
     'probe_budget' : IDL.Func([IDL.Nat64], [Result_25], []),
     'probe_receipt' : IDL.Func([IDL.Nat64, IDL.Nat32], [Result_26], []),
     'probe_reply' : IDL.Func([IDL.Nat64, IDL.Nat32, IDL.Nat32], [Result_7], []),
@@ -1473,6 +1493,16 @@ export const idlFactory = ({ IDL }) => {
         [],
       ),
     'subnet_activity' : IDL.Func(
+        [
+          IDL.Vec(IDL.Nat64),
+          IDL.Opt(
+            IDL.Vec(IDL.Tuple(IDL.Nat64, IDL.Principal, NodeReferenceRole))
+          ),
+        ],
+        [Result_43],
+        [],
+      ),
+    'subnet_activity_cached' : IDL.Func(
         [
           IDL.Vec(IDL.Nat64),
           IDL.Opt(

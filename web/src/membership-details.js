@@ -10,7 +10,7 @@ import { nodeTables } from './node-table.js';
 import { proposalNodeSelection } from './node-snapshot.js';
 import { proposerStatement, statements } from './proposer-statement.js';
 import { reportSnapshot } from './review-markdown.js';
-import { acceptScopedActivity, discoveryScope, nextActivityAttempt, reviewCheckSummary, reviewChecksView } from './review-checks.js';
+import { acceptScopedActivity, activityWindow, discoveryScope, nextActivityAttempt, reviewCheckSummary, reviewChecksView } from './review-checks.js';
 import { liveError, result } from './client.js';
 import { affectedNodes, comparisonEvidence, createReviewSession, stageLabel } from './review-session.js';
 import { action, branch, deltaNode, el, hex, number, option, principal, saveFile, styled, table, time, words } from './view.js';
@@ -54,7 +54,7 @@ function reviewReceipts(live, session, replay) {
   const stages = [{ type: 'Membership', response: live }, ...session.receipts];
   const rows = stages.flatMap(({ type, response, error, keys }) => response
     ? response.receipts.map(row => [
-      stageLabel(type) + ' · ' + row.id, el('span', row.method, ' ', el('code', row.item), el('br'), el('code', principal(row.source))),
+      stageLabel(type) + ' · ' + row.id + (option(row.reused ?? []) ? ' · Reused' : ''), el('span', row.method, ' ', el('code', row.item), el('br'), el('code', principal(row.source))),
       time(row.observed_at), option(row.reply_hash) ? el('code', hex(option(row.reply_hash))) : option(row.reject) ?? 'Unavailable',
     ]) : [[stageLabel(type), keys.join(', '), '—', error]]);
   return disclosure('Source receipts and timings',
@@ -406,13 +406,14 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
         return;
       }
       const requested = references.length && (!replay || replay.compositionFixture) ? [references] : [];
-      const reply = await call(checkActive, client => client.subnet_activity(proposals.map(row => row.id), requested));
+      const method = !refresh && requested.length && (!replay || replay.compositionFixture) ? 'subnet_activity_cached' : 'subnet_activity';
+      const reply = await call(checkActive, client => client[method](proposals.map(row => row.id), requested));
       if (!checkActive() || !reply) return;
       const response = result(reply);
       accept('Err' in response.outcome ? { response, error: 'Refresh failed · ' + liveError(response.outcome.Err) } : { response });
       if (discoveryKey && observation?.response?.outcome?.Ok && !observation.stale && observation.attempt === attempt) {
         discoveryCache.delete(discoveryKey);
-        discoveryCache.set(discoveryKey, { response, observed: Number(response.usage.finished_at / 1_000_000n) });
+        discoveryCache.set(discoveryKey, { response, observed: Number(activityWindow(response)[1] / 1_000_000n) });
         while (discoveryCache.size > 4) discoveryCache.delete(discoveryCache.keys().next().value);
       }
     } catch (error) {

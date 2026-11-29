@@ -9,7 +9,7 @@ use std::{
     collections::BTreeSet,
 };
 
-pub use activity::{LiveSubnetActivity, RequestedReference};
+pub use activity::{LiveSubnetActivity, ObservedPurpose, RequestedReference};
 pub use detail::{
     DetailComparisonInput, DetailKeys, DetailRecords, LiveMembershipComparison, LiveSubnetSnapshot,
 };
@@ -72,7 +72,7 @@ pub enum LiveError {
     },
 }
 
-#[derive(CandidType, Deserialize)]
+#[derive(Clone, CandidType, Deserialize)]
 pub struct LiveReceipt {
     pub id: u64,
     pub source: Principal,
@@ -83,6 +83,7 @@ pub struct LiveReceipt {
     pub reply_hash: Option<Hash>,
     pub reply_bytes: u64,
     pub reject: Option<String>,
+    pub reused: Option<bool>,
 }
 
 #[derive(CandidType, Deserialize)]
@@ -95,6 +96,17 @@ pub struct LiveUsage {
     pub balance_before: u128,
     pub balance_after: u128,
     pub peak_batch_reservation: u128,
+    pub cache: Option<CacheUsage>,
+}
+
+#[derive(Default, CandidType, Deserialize)]
+pub struct CacheUsage {
+    pub record_hits: u32,
+    pub record_misses: u32,
+    pub reused_receipts: u32,
+    pub reused_reply_bytes: u64,
+    pub evictions: u32,
+    pub retained_record_bytes: u64,
 }
 
 #[derive(CandidType, Deserialize)]
@@ -216,6 +228,15 @@ impl Drop for RequestGuard {
             BUSY_UNTIL.set(0);
         }
     }
+}
+
+// Historical fault fixtures deliberately replace evidence under the same pin.
+// Real Registry snapshots are immutable at an exact requested version.
+#[cfg(feature = "local-fixtures")]
+#[ic_cdk::update(hidden = true, guard = "crate::require_controller")]
+fn reset_fixture_evidence_cache() {
+    registry::reset_fixture_cache();
+    activity::reset_fixture_cache();
 }
 
 #[ic_cdk::update]
@@ -542,6 +563,8 @@ struct Request {
     peak_batch_reservation: u128,
     version: Option<u64>,
     bytes: u64,
+    physical_calls: u32,
+    cache: CacheUsage,
     receipts: Vec<LiveReceipt>,
 }
 
@@ -554,8 +577,37 @@ impl Request {
             peak_batch_reservation: 0,
             version: None,
             bytes: 0,
+            physical_calls: 0,
+            cache: CacheUsage::default(),
             receipts: vec![],
         }
+    }
+
+    fn reuse_receipts(&mut self, receipts: &[LiveReceipt]) -> Result<Vec<u64>, LiveError> {
+        if time() >= self.deadline {
+            return Err(LiveError::Deadline);
+        }
+        if self.receipts.len() + receipts.len() > CALL_LIMIT {
+            return Err(LiveError::CallLimit);
+        }
+        let bytes = receipts.iter().map(|row| row.reply_bytes).sum::<u64>();
+        if self.bytes + self.cache.reused_reply_bytes + bytes > SOURCE_BYTES {
+            return Err(LiveError::SourceBytes);
+        }
+        self.cache.reused_reply_bytes += bytes;
+        self.cache.reused_receipts += receipts.len() as u32;
+        Ok(receipts
+            .iter()
+            .map(|row| {
+                let id = self.receipts.len() as u64 + 1;
+                self.receipts.push(LiveReceipt {
+                    id,
+                    reused: Some(true),
+                    ..row.clone()
+                });
+                id
+            })
+            .collect())
     }
 
     fn finish<T: CandidType>(self, mut outcome: Result<T, LiveError>) -> LiveResponse<T> {
@@ -573,12 +625,13 @@ impl Request {
             usage: LiveUsage {
                 started_at: self.started_at,
                 finished_at: time(),
-                calls: self.receipts.len() as u32,
+                calls: self.physical_calls,
                 source_bytes: self.bytes,
                 instructions: call_context_instruction_counter(),
                 balance_before: self.balance_before,
                 balance_after: canister_cycle_balance(),
                 peak_batch_reservation: self.peak_batch_reservation,
+                cache: Some(self.cache),
             },
             receipts: self.receipts,
         }
@@ -631,6 +684,7 @@ impl Request {
                 return Err(LiveError::PublicBudget);
             }
             self.peak_batch_reservation = self.peak_batch_reservation.max(reservation);
+            self.physical_calls += batch.len() as u32;
             let results = join_all(calls.into_iter().map(|call| async move {
                 let response = call.await;
                 (time(), response)
@@ -645,7 +699,8 @@ impl Request {
                     let size = bytes.len() as u64;
                     (
                         size,
-                        (size <= SOURCE_BYTES && self.bytes + size <= SOURCE_BYTES)
+                        (size <= SOURCE_BYTES
+                            && self.bytes + self.cache.reused_reply_bytes + size <= SOURCE_BYTES)
                             .then(|| sha256(bytes)),
                     )
                 });
@@ -660,6 +715,7 @@ impl Request {
                     reply_bytes: size,
                     reply_hash: hash,
                     reject: body.as_ref().err().cloned(),
+                    reused: None,
                 });
                 replies.push(Reply {
                     id,
@@ -668,7 +724,7 @@ impl Request {
                     body,
                 });
             }
-            if self.bytes > SOURCE_BYTES {
+            if self.bytes + self.cache.reused_reply_bytes > SOURCE_BYTES {
                 return Err(LiveError::SourceBytes);
             }
             if time() >= self.deadline {
