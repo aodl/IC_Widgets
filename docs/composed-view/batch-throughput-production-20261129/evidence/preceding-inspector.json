@@ -1,0 +1,269 @@
+{
+  "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "startedAt": "2026-11-29T13:26:59.880Z",
+  "calls": [
+    {
+      "stage": "Cold arrival",
+      "kind": "call",
+      "method": "subnet_activity_cached",
+      "at": "2026-11-29T13:27:03.164Z",
+      "ticks": 4133.19219,
+      "settledAt": "2026-11-29T13:27:55.895Z",
+      "transportMs": 52731,
+      "usage": {
+        "balance_after": "2501087926126",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "3698",
+            "record_misses": 1,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 18,
+        "balance_before": "2502850565748",
+        "instructions": "237438397",
+        "source_bytes": "362196",
+        "peak_batch_reservation": "220228576612",
+        "started_at": "1795958823735053809",
+        "finished_at": "1795958868221941631"
+      },
+      "logicalReceipts": 18,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Preceding inspector compatibility",
+      "kind": "query",
+      "method": "observed_proposal_purpose",
+      "at": "2026-11-29T13:27:56.609Z",
+      "ticks": 57577.434488
+    },
+    {
+      "stage": "Preceding inspector compatibility",
+      "kind": "call",
+      "method": "begin_membership_review",
+      "at": "2026-11-29T13:27:56.617Z",
+      "ticks": 57586.080271,
+      "settledAt": "2026-11-29T13:28:20.332Z",
+      "transportMs": 23715,
+      "usage": {
+        "balance_after": "2500704880167",
+        "cache": [
+          {
+            "record_hits": 1,
+            "retained_record_bytes": "11368",
+            "record_misses": 9,
+            "evictions": 0,
+            "reused_reply_bytes": "3055",
+            "reused_receipts": 1
+          }
+        ],
+        "calls": 12,
+        "balance_before": "2500993946959",
+        "instructions": "51277235",
+        "source_bytes": "17931",
+        "peak_batch_reservation": "440457027684",
+        "started_at": "1795958877230561490",
+        "finished_at": "1795958897773314821"
+      },
+      "logicalReceipts": 13,
+      "outcome": "Ok",
+      "registryVersion": "66286"
+    },
+    {
+      "stage": "Preceding inspector compatibility",
+      "kind": "call",
+      "method": "membership_context_detail_page",
+      "at": "2026-11-29T13:28:20.204Z",
+      "ticks": 81172.485261,
+      "settledAt": "2026-11-29T13:28:28.876Z",
+      "transportMs": 8673,
+      "usage": {
+        "balance_after": "2500398797060",
+        "cache": [
+          {
+            "record_hits": 4,
+            "retained_record_bytes": "21152",
+            "record_misses": 11,
+            "evictions": 0,
+            "reused_reply_bytes": "714",
+            "reused_receipts": 4
+          }
+        ],
+        "calls": 11,
+        "balance_before": "2500598799238",
+        "instructions": "19278994",
+        "source_bytes": "2007",
+        "peak_batch_reservation": "880913929832",
+        "started_at": "1795958901387471727",
+        "finished_at": "1795958907359175874"
+      },
+      "logicalReceipts": 15,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Preceding inspector compatibility",
+      "kind": "call",
+      "method": "membership_context_detail_page",
+      "at": "2026-11-29T13:28:28.848Z",
+      "ticks": 89816.314446,
+      "settledAt": "2026-11-29T13:28:36.248Z",
+      "transportMs": 7401,
+      "usage": {
+        "balance_after": "2500076738642",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "33586",
+            "record_misses": 15,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 15,
+        "balance_before": "2500347274749",
+        "instructions": "24150565",
+        "source_bytes": "1679",
+        "peak_batch_reservation": "880914118136",
+        "started_at": "1795958909195734293",
+        "finished_at": "1795958915144910800"
+      },
+      "logicalReceipts": 15,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Preceding inspector compatibility",
+      "kind": "call",
+      "method": "membership_context_detail_page",
+      "at": "2026-11-29T13:28:36.220Z",
+      "ticks": 97188.767727,
+      "settledAt": "2026-11-29T13:28:44.006Z",
+      "transportMs": 7786,
+      "usage": {
+        "balance_after": "2499769434624",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "44391",
+            "record_misses": 15,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 15,
+        "balance_before": "2500026929477",
+        "instructions": "21960653",
+        "source_bytes": "830",
+        "peak_batch_reservation": "880912820912",
+        "started_at": "1795958916869967327",
+        "finished_at": "1795958922859881262"
+      },
+      "logicalReceipts": 15,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Preceding inspector compatibility",
+      "kind": "call",
+      "method": "membership_registry_role",
+      "at": "2026-11-29T13:28:43.981Z",
+      "ticks": 104949.708101,
+      "settledAt": "2026-11-29T13:28:48.774Z",
+      "transportMs": 4793,
+      "usage": {
+        "balance_after": "2499700933137",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "0",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 1,
+        "balance_before": "2499718858125",
+        "instructions": "3417916",
+        "source_bytes": "37",
+        "peak_batch_reservation": "110114079075",
+        "started_at": "1795958924160075553",
+        "finished_at": "1795958927484271433"
+      },
+      "logicalReceipts": 1,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Preceding inspector compatibility",
+      "kind": "call",
+      "method": "compare_membership_context",
+      "at": "2026-11-29T13:28:48.749Z",
+      "ticks": 109717.712801,
+      "settledAt": "2026-11-29T13:28:50.425Z",
+      "transportMs": 1677
+    },
+    {
+      "stage": "Preceding inspector compatibility",
+      "kind": "call",
+      "method": "finalize_membership_review",
+      "at": "2026-11-29T13:28:50.394Z",
+      "ticks": 111363.219153,
+      "settledAt": "2026-11-29T13:28:54.506Z",
+      "transportMs": 4112,
+      "usage": {
+        "balance_after": "2499512204882",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "0",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 1,
+        "balance_before": "2499551953748",
+        "instructions": "11956490",
+        "source_bytes": "8175",
+        "peak_batch_reservation": "110114084306",
+        "started_at": "1795958930583270423",
+        "finished_at": "1795958933343825966"
+      },
+      "logicalReceipts": 1,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Preceding inspector compatibility",
+      "kind": "call",
+      "method": "subnet_activity_cached",
+      "at": "2026-11-29T13:28:54.460Z",
+      "ticks": 115429.183893
+    }
+  ],
+  "denied": [],
+  "errors": [],
+  "checks": {
+    "activity": {
+      "feedbackMs": 3394,
+      "activityMs": 55760,
+      "observedAt": "2026-11-29T13:27:48.221Z",
+      "summary": [
+        "23 distinct observed Membership proposals · 23 confirmed affected subnets",
+        "2026-11-29 13:27:48 UTC · less than a minute ago",
+        "Registry 66286 · Pinned roster resolved · Voting pagination complete"
+      ],
+      "coverage": "Governance check incomplete · 0 references foundSources rrkah-fqaaa-aaaaa-aaaaq-cai, rwlgt-iiaaa-aaaaa-aaaaa-cai · 18 new readsDiscovery observed 2026-11-29 13:27:03.735 UTC to 2026-11-29 13:27:48.221 UTCPagination complete · 6 pages · oldest listed #340 · Open 29 · Adopted awaiting execution 21Title, summary and supported motion text checked for 50 proposals · Supported actions decoded 23 · Hydrated 0 · Lifecycle changed 0Unsupported actions 27 · Missing payloads 0 · Malformed payloads 0 · Omitted findings 0Voting discovery · Decided voting rows: 45 unsupported actions, 0 unavailable actions or payloads, 0 malformed payloads."
+    },
+    "precedingInspector": {
+      "ready": true,
+      "heading": "Proposal #145052"
+    }
+  },
+  "accountingErrors": [],
+  "completed": true,
+  "finishedAt": "2026-11-29T13:28:54.595Z"
+}

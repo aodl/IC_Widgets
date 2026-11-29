@@ -1,0 +1,124 @@
+{
+  "first": {
+    "registryPin": "66,286",
+    "stages": {
+      "Membership preview · Governance": {
+        "logical": 2,
+        "reused": 0,
+        "new_reply_bytes": 16350,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 2
+      },
+      "Membership preview · Registry": {
+        "logical": 11,
+        "reused": 10,
+        "new_reply_bytes": 4,
+        "reused_reply_bytes": 4632,
+        "rejected": 0,
+        "new_reads": 1
+      },
+      "Registry enrichment · Selected comparison": {
+        "logical": 46,
+        "reused": 45,
+        "new_reply_bytes": 37,
+        "reused_reply_bytes": 5230,
+        "rejected": 0,
+        "new_reads": 1
+      },
+      "Final Governance verification": {
+        "logical": 1,
+        "reused": 0,
+        "new_reply_bytes": 8175,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "observed_at": "2026-11-29 13:31:09.458 UTC",
+        "new_reads": 1
+      }
+    }
+  },
+  "distinct": {
+    "registryPin": "66,286",
+    "stages": {
+      "Membership preview · Governance": {
+        "logical": 2,
+        "reused": 0,
+        "new_reply_bytes": 17338,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 2
+      },
+      "Membership preview · Registry": {
+        "logical": 15,
+        "reused": 1,
+        "new_reply_bytes": 2248,
+        "reused_reply_bytes": 3055,
+        "rejected": 0,
+        "new_reads": 14
+      },
+      "Registry enrichment · Selected comparison": {
+        "logical": 49,
+        "reused": 12,
+        "new_reply_bytes": 4100,
+        "reused_reply_bytes": 1642,
+        "rejected": 0,
+        "new_reads": 37
+      },
+      "Final Governance verification": {
+        "logical": 1,
+        "reused": 0,
+        "new_reply_bytes": 8669,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "observed_at": "2026-11-29 13:32:01.351 UTC",
+        "new_reads": 1
+      }
+    }
+  },
+  "revisit": {
+    "registryPin": "66,286",
+    "stages": {
+      "Membership preview · Governance": {
+        "logical": 2,
+        "reused": 0,
+        "new_reply_bytes": 16350,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 2
+      },
+      "Membership preview · Registry": {
+        "logical": 11,
+        "reused": 10,
+        "new_reply_bytes": 4,
+        "reused_reply_bytes": 4632,
+        "rejected": 0,
+        "new_reads": 1
+      },
+      "Registry enrichment · Selected comparison": {
+        "logical": 46,
+        "reused": 45,
+        "new_reply_bytes": 37,
+        "reused_reply_bytes": 5230,
+        "rejected": 0,
+        "new_reads": 1
+      },
+      "Final Governance verification": {
+        "logical": 1,
+        "reused": 0,
+        "new_reply_bytes": 8175,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "observed_at": "2026-11-29 13:32:28.898 UTC",
+        "new_reads": 1
+      },
+      "Accepted Governance discovery": {
+        "logical": 18,
+        "reused": 18,
+        "new_reply_bytes": 0,
+        "reused_reply_bytes": 362196,
+        "rejected": 0,
+        "new_reads": 0
+      }
+    }
+  }
+}

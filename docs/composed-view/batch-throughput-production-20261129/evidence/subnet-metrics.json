@@ -1,0 +1,16 @@
+{
+  "host": {
+    "id": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "numCanisters": "4173",
+    "canisterStateBytes": "80392360573",
+    "verifiedAt": "2026-11-29T13:23:59.953Z",
+    "rawCbor": "a40019104d011b00000012b7c2127d02a2001b043a9dbebe8870300100031b000000020190a9c8"
+  },
+  "widgets": {
+    "id": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "numCanisters": "26165",
+    "canisterStateBytes": "41233566179",
+    "verifiedAt": "2026-11-29T13:24:00.109Z",
+    "rawCbor": "a400196635011b0000000999b649e302a2001b754e96b9ecdc4c1b0100031b00000049c20e804d"
+  }
+}

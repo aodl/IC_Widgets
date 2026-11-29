@@ -1,0 +1,657 @@
+{
+  "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "startedAt": "2026-11-29T13:29:50.485Z",
+  "calls": [
+    {
+      "stage": "Cold arrival",
+      "kind": "call",
+      "method": "subnet_activity_cached",
+      "at": "2026-11-29T13:29:53.598Z",
+      "ticks": 5283.610177,
+      "settledAt": "2026-11-29T13:30:42.910Z",
+      "transportMs": 49312,
+      "usage": {
+        "balance_after": "2497621293905",
+        "cache": [
+          {
+            "record_hits": 1,
+            "retained_record_bytes": "44391",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "3055",
+            "reused_receipts": 1
+          }
+        ],
+        "calls": 17,
+        "balance_before": "2499386101186",
+        "instructions": "248161846",
+        "source_bytes": "359141",
+        "peak_batch_reservation": "220228576612",
+        "started_at": "1795958994092374599",
+        "finished_at": "1795959035561600601"
+      },
+      "logicalReceipts": 18,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "First proposal",
+      "kind": "query",
+      "method": "observed_proposal_purpose",
+      "at": "2026-11-29T13:30:46.984Z",
+      "ticks": 58669.372823
+    },
+    {
+      "stage": "First proposal",
+      "kind": "call",
+      "method": "begin_membership_review",
+      "at": "2026-11-29T13:30:47.001Z",
+      "ticks": 58685.889666,
+      "settledAt": "2026-11-29T13:31:01.551Z",
+      "transportMs": 14550,
+      "usage": {
+        "balance_after": "2497390199015",
+        "cache": [
+          {
+            "record_hits": 10,
+            "retained_record_bytes": "44391",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "4632",
+            "reused_receipts": 10
+          }
+        ],
+        "calls": 3,
+        "balance_before": "2497519497921",
+        "instructions": "44135159",
+        "source_bytes": "16354",
+        "peak_batch_reservation": "110114084306",
+        "started_at": "1795959047273502343",
+        "finished_at": "1795959059081540262"
+      },
+      "logicalReceipts": 13,
+      "outcome": "Ok",
+      "registryVersion": "66286"
+    },
+    {
+      "stage": "First proposal",
+      "kind": "call",
+      "method": "execute_membership_review",
+      "at": "2026-11-29T13:31:01.428Z",
+      "ticks": 73113.867364,
+      "settledAt": "2026-11-29T13:31:11.182Z",
+      "transportMs": 9753,
+      "usage": {
+        "balance_after": "2497109298043",
+        "cache": [
+          {
+            "record_hits": 45,
+            "retained_record_bytes": "44391",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "5230",
+            "reused_receipts": 45
+          }
+        ],
+        "calls": 2,
+        "balance_before": "2497276798678",
+        "instructions": "59167776",
+        "source_bytes": "8212",
+        "peak_batch_reservation": "110114084306",
+        "started_at": "1795959061756891478",
+        "finished_at": "1795959069458976374"
+      },
+      "logicalReceipts": 47,
+      "outcome": "Ok",
+      "finalGovernance": [
+        {
+          "id": "145052",
+          "observedNs": "1795959069458976374",
+          "payloadSha256": "bf29f45ead44cc05fd03cd711c287ab4bcbaf433c5f98171c1dd40b1ffda17ae"
+        }
+      ],
+      "finalReceiptStart": 46,
+      "inputDigest": "ae7938fbde2bfead6ac27f687354f8efedc27cc453bb1c2c94b33f16dac7a409",
+      "inputProof": {
+        "digestMatches": true,
+        "stamps": 45,
+        "allStampsMatch": true,
+        "scope": {
+          "subnet": "lhg73-sax6z-2zank-6oer2-575lz-zgbxx-ptudx-5korm-fy7we-kh4hl-pqe",
+          "registryPin": "66286",
+          "before": [
+            "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+            "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+            "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+            "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+            "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+            "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+            "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+            "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+            "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+            "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+            "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+            "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+            "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae"
+          ],
+          "after": [
+            "7cxax-hnjlw-qp45t-3k7y3-hlraz-bovyp-u2oyz-46ozt-x44dr-yhkb5-mqe",
+            "hnjnm-p7kaw-pbp3a-i5osv-5sdcd-tutme-mmkcm-f3bax-jvkl3-cm5pe-5ae",
+            "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+            "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+            "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+            "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+            "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+            "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+            "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+            "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+            "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+            "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+            "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae"
+          ]
+        }
+      }
+    },
+    {
+      "stage": "First proposal",
+      "kind": "call",
+      "method": "subnet_activity_cached",
+      "at": "2026-11-29T13:31:11.118Z",
+      "ticks": 82803.246255,
+      "settledAt": "2026-11-29T13:31:12.908Z",
+      "transportMs": 1791,
+      "usage": {
+        "balance_after": "2497035046768",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "0",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "362196",
+            "reused_receipts": 18
+          }
+        ],
+        "calls": 0,
+        "balance_before": "2497035046768",
+        "instructions": "16125879",
+        "source_bytes": "0",
+        "peak_batch_reservation": "0",
+        "started_at": "1795959071501764199",
+        "finished_at": "1795959071501764199"
+      },
+      "logicalReceipts": 18,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "First proposal",
+      "kind": "call",
+      "method": "node_performance_on_demand",
+      "at": "2026-11-29T13:31:12.852Z",
+      "ticks": 84536.920708,
+      "subnet": "lhg73-sax6z-2zank-6oer2-575lz-zgbxx-ptudx-5korm-fy7we-kh4hl-pqe",
+      "nodes": [
+        "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+        "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+        "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+        "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+        "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+        "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+        "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+        "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+        "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+        "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+        "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+        "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+        "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+        "7cxax-hnjlw-qp45t-3k7y3-hlraz-bovyp-u2oyz-46ozt-x44dr-yhkb5-mqe",
+        "hnjnm-p7kaw-pbp3a-i5osv-5sdcd-tutme-mmkcm-f3bax-jvkl3-cm5pe-5ae"
+      ],
+      "settledAt": "2026-11-29T13:31:17.108Z",
+      "transportMs": 4257,
+      "usage": {
+        "balance_after": "2496930138609",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "0",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 1,
+        "balance_before": "2496963156889",
+        "instructions": "7839083",
+        "source_bytes": "4385",
+        "peak_batch_reservation": "110114207229",
+        "started_at": "1795959073243287298",
+        "finished_at": "1795959076045268297"
+      },
+      "logicalReceipts": 1,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Distinct proposal",
+      "kind": "query",
+      "method": "observed_proposal_purpose",
+      "at": "2026-11-29T13:31:17.415Z",
+      "ticks": 89100.785712
+    },
+    {
+      "stage": "Distinct proposal",
+      "kind": "call",
+      "method": "begin_membership_review",
+      "at": "2026-11-29T13:31:17.424Z",
+      "ticks": 89109.596393,
+      "settledAt": "2026-11-29T13:31:37.855Z",
+      "transportMs": 20431,
+      "usage": {
+        "balance_after": "2496518811318",
+        "cache": [
+          {
+            "record_hits": 1,
+            "retained_record_bytes": "55420",
+            "record_misses": 13,
+            "evictions": 0,
+            "reused_reply_bytes": "3055",
+            "reused_receipts": 1
+          }
+        ],
+        "calls": 16,
+        "balance_before": "2496895033771",
+        "instructions": "64860996",
+        "source_bytes": "19586",
+        "peak_batch_reservation": "660685541526",
+        "started_at": "1795959078145472908",
+        "finished_at": "1795959095621374480"
+      },
+      "logicalReceipts": 17,
+      "outcome": "Ok",
+      "registryVersion": "66286"
+    },
+    {
+      "stage": "Distinct proposal",
+      "kind": "call",
+      "method": "execute_membership_review",
+      "at": "2026-11-29T13:31:37.789Z",
+      "ticks": 109474.08427,
+      "settledAt": "2026-11-29T13:32:04.574Z",
+      "transportMs": 26786,
+      "usage": {
+        "balance_after": "2495545158397",
+        "cache": [
+          {
+            "record_hits": 12,
+            "retained_record_bytes": "84571",
+            "record_misses": 36,
+            "evictions": 0,
+            "reused_reply_bytes": "1642",
+            "reused_receipts": 12
+          }
+        ],
+        "calls": 38,
+        "balance_before": "2496403912729",
+        "instructions": "125637611",
+        "source_bytes": "12769",
+        "peak_batch_reservation": "880914118136",
+        "started_at": "1795959098226481871",
+        "finished_at": "1795959121351859483"
+      },
+      "logicalReceipts": 50,
+      "outcome": "Ok",
+      "finalGovernance": [
+        {
+          "id": "145053",
+          "observedNs": "1795959121351859483",
+          "payloadSha256": "458c316b56ab1342d798830cdac6d31fa0c8895db667a1907c62a52abad54ca5"
+        }
+      ],
+      "finalReceiptStart": 49,
+      "inputDigest": "175612637e35c38656868adbd098e7de6120256ea4128dc848d47e49d55da930",
+      "inputProof": {
+        "digestMatches": true,
+        "stamps": 48,
+        "allStampsMatch": true,
+        "scope": {
+          "subnet": "k44fs-gm4pv-afozh-rs7zw-cg32n-u7xov-xqyx3-2pw5q-eucnu-cosd4-uqe",
+          "registryPin": "66286",
+          "before": [
+            "h7ovn-6wnuo-lcloj-v4qnh-p6rc3-dxscl-sxgtz-z36fp-io463-xlm7w-wqe",
+            "ewqex-k3sni-u76lw-fvby2-5wrnp-xiutz-mk3lr-ij6i4-cxitd-i2i7j-lqe",
+            "elru4-sjdrj-2rqqx-5lxfv-3i5dw-ktzok-7kr5v-un3y6-pubcf-7x47m-zae",
+            "f3wp4-qtj2k-tbqy3-vnqsc-gs5cr-sle5o-5oqt6-egtd5-wzpmj-5eett-cae",
+            "kc5j4-yilq3-6v4m7-5ongj-rzlki-t7srs-m7pjb-fa77e-icyep-ptouc-uqe",
+            "t7ih7-rbewm-ftxuo-pw3gf-3dobc-lcryh-ew4wz-rwexh-667xe-a4yox-kqe",
+            "vn5yd-eiwsz-jdwpi-ox2xg-wlwob-bbq4i-s4l2f-sz7ek-nmjtk-vhoxb-hae",
+            "ltav6-3lsov-3cp5a-lswi6-dwyes-nyery-l3in3-tqcj2-6o4cc-pnqit-jqe",
+            "ztrgw-a7sec-ynzfd-utn5y-lnjjs-eb3w5-3yc6s-rygch-tizry-xvjwr-uae",
+            "lfque-cnxjq-mq7nk-tcmti-tm2bn-sgwin-uclrl-kdkmt-y6epr-ltweh-zqe",
+            "yh3a6-fzjir-23ow3-cnsz4-w56dj-veho7-qvu6c-psj3h-uscb5-4ikej-pae",
+            "d7dyc-slisa-nrkkz-hrpee-2xbpi-xjido-shkjk-vrtob-cmfxd-6sevt-5qe",
+            "xtnry-ylnfl-gxtju-wn57e-qjzs3-zjjti-l2cqb-ai3vi-ylhvo-auqir-7ae"
+          ],
+          "after": [
+            "7ft3v-76mqt-5r3h4-qiwe4-mkobb-mcsue-qugga-ctzdk-623if-rynkj-jqe",
+            "ehshg-qtj5n-d5cdz-vaaec-665ol-7akv5-atlvm-jmdkw-5lo4t-rqiac-qae",
+            "wrjz4-uyzug-7ens5-52e7v-efflf-j4s7f-pgw7v-6spsw-4gagd-r7nlp-jae",
+            "h7ovn-6wnuo-lcloj-v4qnh-p6rc3-dxscl-sxgtz-z36fp-io463-xlm7w-wqe",
+            "ewqex-k3sni-u76lw-fvby2-5wrnp-xiutz-mk3lr-ij6i4-cxitd-i2i7j-lqe",
+            "elru4-sjdrj-2rqqx-5lxfv-3i5dw-ktzok-7kr5v-un3y6-pubcf-7x47m-zae",
+            "f3wp4-qtj2k-tbqy3-vnqsc-gs5cr-sle5o-5oqt6-egtd5-wzpmj-5eett-cae",
+            "t7ih7-rbewm-ftxuo-pw3gf-3dobc-lcryh-ew4wz-rwexh-667xe-a4yox-kqe",
+            "vn5yd-eiwsz-jdwpi-ox2xg-wlwob-bbq4i-s4l2f-sz7ek-nmjtk-vhoxb-hae",
+            "ltav6-3lsov-3cp5a-lswi6-dwyes-nyery-l3in3-tqcj2-6o4cc-pnqit-jqe",
+            "ztrgw-a7sec-ynzfd-utn5y-lnjjs-eb3w5-3yc6s-rygch-tizry-xvjwr-uae",
+            "lfque-cnxjq-mq7nk-tcmti-tm2bn-sgwin-uclrl-kdkmt-y6epr-ltweh-zqe",
+            "yh3a6-fzjir-23ow3-cnsz4-w56dj-veho7-qvu6c-psj3h-uscb5-4ikej-pae"
+          ]
+        }
+      }
+    },
+    {
+      "stage": "Distinct proposal",
+      "kind": "call",
+      "method": "subnet_activity_cached",
+      "at": "2026-11-29T13:32:04.416Z",
+      "ticks": 136101.802003,
+      "settledAt": "2026-11-29T13:32:06.247Z",
+      "transportMs": 1831,
+      "usage": {
+        "balance_after": "2495472198272",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "0",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "362196",
+            "reused_receipts": 18
+          }
+        ],
+        "calls": 0,
+        "balance_before": "2495472198272",
+        "instructions": "16456477",
+        "source_bytes": "0",
+        "peak_batch_reservation": "0",
+        "started_at": "1795959124991488177",
+        "finished_at": "1795959124991488177"
+      },
+      "logicalReceipts": 18,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Distinct proposal",
+      "kind": "call",
+      "method": "node_performance_on_demand",
+      "at": "2026-11-29T13:32:06.188Z",
+      "ticks": 137873.861318,
+      "subnet": "k44fs-gm4pv-afozh-rs7zw-cg32n-u7xov-xqyx3-2pw5q-eucnu-cosd4-uqe",
+      "nodes": [
+        "h7ovn-6wnuo-lcloj-v4qnh-p6rc3-dxscl-sxgtz-z36fp-io463-xlm7w-wqe",
+        "ewqex-k3sni-u76lw-fvby2-5wrnp-xiutz-mk3lr-ij6i4-cxitd-i2i7j-lqe",
+        "elru4-sjdrj-2rqqx-5lxfv-3i5dw-ktzok-7kr5v-un3y6-pubcf-7x47m-zae",
+        "f3wp4-qtj2k-tbqy3-vnqsc-gs5cr-sle5o-5oqt6-egtd5-wzpmj-5eett-cae",
+        "kc5j4-yilq3-6v4m7-5ongj-rzlki-t7srs-m7pjb-fa77e-icyep-ptouc-uqe",
+        "t7ih7-rbewm-ftxuo-pw3gf-3dobc-lcryh-ew4wz-rwexh-667xe-a4yox-kqe",
+        "vn5yd-eiwsz-jdwpi-ox2xg-wlwob-bbq4i-s4l2f-sz7ek-nmjtk-vhoxb-hae",
+        "ltav6-3lsov-3cp5a-lswi6-dwyes-nyery-l3in3-tqcj2-6o4cc-pnqit-jqe",
+        "ztrgw-a7sec-ynzfd-utn5y-lnjjs-eb3w5-3yc6s-rygch-tizry-xvjwr-uae",
+        "lfque-cnxjq-mq7nk-tcmti-tm2bn-sgwin-uclrl-kdkmt-y6epr-ltweh-zqe",
+        "yh3a6-fzjir-23ow3-cnsz4-w56dj-veho7-qvu6c-psj3h-uscb5-4ikej-pae",
+        "d7dyc-slisa-nrkkz-hrpee-2xbpi-xjido-shkjk-vrtob-cmfxd-6sevt-5qe",
+        "xtnry-ylnfl-gxtju-wn57e-qjzs3-zjjti-l2cqb-ai3vi-ylhvo-auqir-7ae",
+        "7ft3v-76mqt-5r3h4-qiwe4-mkobb-mcsue-qugga-ctzdk-623if-rynkj-jqe",
+        "ehshg-qtj5n-d5cdz-vaaec-665ol-7akv5-atlvm-jmdkw-5lo4t-rqiac-qae",
+        "wrjz4-uyzug-7ens5-52e7v-efflf-j4s7f-pgw7v-6spsw-4gagd-r7nlp-jae"
+      ],
+      "settledAt": "2026-11-29T13:32:10.772Z",
+      "transportMs": 4583,
+      "usage": {
+        "balance_after": "2495366073964",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "0",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 1,
+        "balance_before": "2495399197914",
+        "instructions": "7840375",
+        "source_bytes": "4432",
+        "peak_batch_reservation": "110114207229",
+        "started_at": "1795959126669999299",
+        "finished_at": "1795959129814654426"
+      },
+      "logicalReceipts": 1,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Revisited proposal",
+      "kind": "query",
+      "method": "observed_proposal_purpose",
+      "at": "2026-11-29T13:32:11.860Z",
+      "ticks": 143545.330475
+    },
+    {
+      "stage": "Revisited proposal",
+      "kind": "call",
+      "method": "begin_membership_review",
+      "at": "2026-11-29T13:32:11.864Z",
+      "ticks": 143548.932792,
+      "settledAt": "2026-11-29T13:32:20.982Z",
+      "transportMs": 9118,
+      "usage": {
+        "balance_after": "2495198956669",
+        "cache": [
+          {
+            "record_hits": 10,
+            "retained_record_bytes": "84571",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "4632",
+            "reused_receipts": 10
+          }
+        ],
+        "calls": 3,
+        "balance_before": "2495330957532",
+        "instructions": "43954459",
+        "source_bytes": "16354",
+        "peak_batch_reservation": "110114084306",
+        "started_at": "1795959132052163992",
+        "finished_at": "1795959139954663296"
+      },
+      "logicalReceipts": 13,
+      "outcome": "Ok",
+      "registryVersion": "66286"
+    },
+    {
+      "stage": "Revisited proposal",
+      "kind": "call",
+      "method": "execute_membership_review",
+      "at": "2026-11-29T13:32:20.954Z",
+      "ticks": 152639.864187,
+      "settledAt": "2026-11-29T13:32:30.185Z",
+      "transportMs": 9231,
+      "usage": {
+        "balance_after": "2494917414766",
+        "cache": [
+          {
+            "record_hits": 45,
+            "retained_record_bytes": "84571",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "5230",
+            "reused_receipts": 45
+          }
+        ],
+        "calls": 2,
+        "balance_before": "2495085334765",
+        "instructions": "59378759",
+        "source_bytes": "8212",
+        "peak_batch_reservation": "110114084306",
+        "started_at": "1795959142602999714",
+        "finished_at": "1795959148898951887"
+      },
+      "logicalReceipts": 47,
+      "outcome": "Ok",
+      "finalGovernance": [
+        {
+          "id": "145052",
+          "observedNs": "1795959148898951887",
+          "payloadSha256": "bf29f45ead44cc05fd03cd711c287ab4bcbaf433c5f98171c1dd40b1ffda17ae"
+        }
+      ],
+      "finalReceiptStart": 46,
+      "inputDigest": "c4f8b07191ebeb8f87c3d9fe7c3eaa499cf909b59a2dbe6a49d2cf4e0b90471f",
+      "inputProof": {
+        "digestMatches": true,
+        "stamps": 45,
+        "allStampsMatch": true,
+        "scope": {
+          "subnet": "lhg73-sax6z-2zank-6oer2-575lz-zgbxx-ptudx-5korm-fy7we-kh4hl-pqe",
+          "registryPin": "66286",
+          "before": [
+            "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+            "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+            "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+            "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+            "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+            "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+            "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+            "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+            "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+            "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+            "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+            "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+            "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae"
+          ],
+          "after": [
+            "7cxax-hnjlw-qp45t-3k7y3-hlraz-bovyp-u2oyz-46ozt-x44dr-yhkb5-mqe",
+            "hnjnm-p7kaw-pbp3a-i5osv-5sdcd-tutme-mmkcm-f3bax-jvkl3-cm5pe-5ae",
+            "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+            "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+            "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+            "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+            "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+            "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+            "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+            "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+            "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+            "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+            "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae"
+          ]
+        }
+      }
+    }
+  ],
+  "denied": [],
+  "errors": [],
+  "checks": {
+    "activity": {
+      "feedbackMs": 3184,
+      "activityMs": 52096,
+      "observedAt": "2026-11-29T13:30:35.561Z",
+      "summary": [
+        "23 distinct observed Membership proposals · 23 confirmed affected subnets",
+        "2026-11-29 13:30:35 UTC · less than a minute ago",
+        "Registry 66286 · Pinned roster resolved · Voting pagination complete"
+      ],
+      "coverage": "Governance check incomplete · 0 references foundSources rrkah-fqaaa-aaaaa-aaaaq-cai, rwlgt-iiaaa-aaaaa-aaaaa-cai · 17 new reads · 1 reused receiptsDiscovery observed 2026-11-29 13:29:54.092 UTC to 2026-11-29 13:30:35.561 UTCPagination complete · 6 pages · oldest listed #340 · Open 29 · Adopted awaiting execution 21Title, summary and supported motion text checked for 50 proposals · Supported actions decoded 23 · Hydrated 0 · Lifecycle changed 0Unsupported actions 27 · Missing payloads 0 · Malformed payloads 0 · Omitted findings 0Voting discovery · Decided voting rows: 45 unsupported actions, 0 unavailable actions or payloads, 0 malformed payloads."
+    },
+    "warm": {
+      "elapsedMs": 3191,
+      "sameObservation": true,
+      "requests": 0
+    }
+  },
+  "accountingErrors": [],
+  "reviews": [
+    {
+      "label": "First proposal",
+      "proposal": "145052",
+      "identityMs": 623,
+      "purposeMs": 1580,
+      "status": "Membership calculation complete",
+      "verifiedMs": 24683,
+      "reportReadyMs": 24699,
+      "related": 15,
+      "removed": [
+        "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+        "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae"
+      ],
+      "membershipUpdates": [
+        "begin_membership_review",
+        "execute_membership_review"
+      ],
+      "registryPin": "66,286",
+      "verifiedReceipt": "| Final Governance verification | 47 | get\\_proposal\\_info | 145052 | rrkah-fqaaa-aaaaa-aaaaq-cai | 2026-11-29 13:31:09.458 UTC | 9d690d7b919d2bb04a21edaf4f5be2dc2763bd9b1f44a8d0665535bf81fba2af | ccfd1445e6a4fe069dd7623b776bb73367fb90e9cab534281d4f613930cb2f15 | 8175 | — |",
+      "inputAndStampsVerified": true,
+      "clipboard": true,
+      "presentationPreserved": true,
+      "performanceMs": 30760,
+      "performanceStatus": "",
+      "performanceSamples": 7,
+      "performanceRequests": 1
+    },
+    {
+      "label": "Distinct proposal",
+      "proposal": "145053",
+      "identityMs": 100,
+      "purposeMs": 329,
+      "status": "Membership calculation complete",
+      "verifiedMs": 47325,
+      "reportReadyMs": 47354,
+      "related": 16,
+      "removed": [
+        "kc5j4-yilq3-6v4m7-5ongj-rzlki-t7srs-m7pjb-fa77e-icyep-ptouc-uqe",
+        "d7dyc-slisa-nrkkz-hrpee-2xbpi-xjido-shkjk-vrtob-cmfxd-6sevt-5qe",
+        "xtnry-ylnfl-gxtju-wn57e-qjzs3-zjjti-l2cqb-ai3vi-ylhvo-auqir-7ae"
+      ],
+      "membershipUpdates": [
+        "begin_membership_review",
+        "execute_membership_review"
+      ],
+      "registryPin": "66,286",
+      "verifiedReceipt": "| Final Governance verification | 50 | get\\_proposal\\_info | 145053 | rrkah-fqaaa-aaaaa-aaaaq-cai | 2026-11-29 13:32:01.351 UTC | e3c6147f5242f1ad344b8cf892578e0094ea0e4d2f2b55c26bba29bdcca8f7a4 | 5c0c376815e4d375bc4024062309660beff6730d77dca168d592441d2dcc1de6 | 8669 | — |",
+      "inputAndStampsVerified": true,
+      "performanceMs": 54434,
+      "performanceStatus": "",
+      "performanceSamples": 7,
+      "performanceRequests": 1
+    },
+    {
+      "label": "Revisited proposal",
+      "proposal": "145052",
+      "identityMs": 92,
+      "restoredMs": 109,
+      "purposeMs": 318,
+      "status": "Membership calculation complete",
+      "verifiedMs": 18456,
+      "reportReadyMs": 18466,
+      "related": 15,
+      "removed": [
+        "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+        "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae"
+      ],
+      "membershipUpdates": [
+        "begin_membership_review",
+        "execute_membership_review"
+      ],
+      "commentaryRestored": true,
+      "registryPin": "66,286",
+      "verifiedReceipt": "| Final Governance verification | 47 | get\\_proposal\\_info | 145052 | rrkah-fqaaa-aaaaa-aaaaq-cai | 2026-11-29 13:32:28.898 UTC | 9d690d7b919d2bb04a21edaf4f5be2dc2763bd9b1f44a8d0665535bf81fba2af | 26a4f03027abc756a1ac3fdd1533176b21d8d78681aadb9a6d981fc7e42c7de0 | 8175 | — |",
+      "inputAndStampsVerified": true,
+      "performanceMs": 18840,
+      "performanceStatus": "",
+      "performanceSamples": 7,
+      "performanceRequests": 0
+    }
+  ],
+  "completed": true,
+  "finishedAt": "2026-11-29T13:32:30.639Z"
+}
