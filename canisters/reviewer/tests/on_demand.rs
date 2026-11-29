@@ -1514,6 +1514,16 @@ fn exact_production_package_batch_and_rollback_keep_collector_off() {
         assert!(!collector.enabled && collector.in_flight.is_none());
         encode_args((registry, collector)).unwrap()
     };
+    // Initialize the preceding module's lazy stable cells before taking the
+    // baseline, like a canister that has previously been upgraded.
+    pic.upgrade_canister(
+        reviewer,
+        previous.clone(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    )
+    .unwrap();
+    pic.advance_time(Duration::from_secs(120));
     let checkpoint = stable();
     let settings = pic.canister_status(reviewer, Some(second)).unwrap();
     let batch = |label| {
