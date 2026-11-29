@@ -113,7 +113,8 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
       dateTime: new Date(Number(observed / 1_000_000n)).toISOString(), title: time(observed),
     });
     const countLine = styled('p', 'activity-total', rows.membershipCount
-      + ' proposals · ' + rows.affectedCount + ' confirmed subnets'
+      + (rows.membershipCount === 1 ? ' proposal · ' : ' proposals · ') + rows.affectedCount
+      + (rows.affectedCount === 1 ? ' confirmed subnet' : ' confirmed subnets')
       + (rows.unresolved.length ? ' · ' + rows.unresolved.length + ' unresolved' : ''));
     countLine.title = 'Distinct observed Membership proposals and confirmed affected subnets';
     content.push(countLine,

@@ -1,5 +1,5 @@
 import MarkdownIt from 'markdown-it';
-import { replayLabel } from './detail-model.js';
+import { replayLabel, roles } from './detail-model.js';
 import { drawMap, fitLocations, mapCoverage, mapProjection, mapScene, siteLabel } from './review-map.js';
 import { reportScope, reviewMarkdown, technicalMarkdown } from './review-markdown.js';
 import { action, el, number, saveFile, styled } from './view.js';

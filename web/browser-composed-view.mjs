@@ -290,7 +290,7 @@ try {
   await activity.getByText('Checking Governance proposals and resolving affected subnets against the Registry.').waitFor();
   timings.initialProgressMs = measure(cold);
   await page.screenshot({ path: resolve(directory, 'activity-cold-arrival.png') });
-  await activity.getByText(/1 proposal · 1 confirmed subnet/).waitFor();
+  await activity.getByText(/1 proposals? · 1 confirmed subnets?/).waitFor();
   timings.coldDiscoveryMs = measure(cold);
   for (const definition of ['inspector', 'map', 'performance']) {
     await page.locator('#current > section:not([hidden])').getByLabel('Add widget').selectOption(definition);
@@ -305,13 +305,13 @@ try {
   await connect('Performance', 'filter', 'Membership inspector · filter');
   await page.getByRole('button', { name: 'Save dashboard' }).click();
   await page.getByText('Dashboard saved in this browser.', { exact: true }).waitFor();
-  await activity.getByText(/1 proposal · 1 confirmed subnet/).waitFor();
+  await activity.getByText(/1 proposals? · 1 confirmed subnets?/).waitFor();
   const arrival = now();
   const beforeWarm = calls.length;
   await page.reload();
   await page.getByLabel('Dashboard', { exact: true }).getByRole('option', { name: 'Guest review workspace' }).waitFor({ state: 'attached' });
   assert.equal(await page.getByRole('button', { name: 'Subnet proposal review' }).getAttribute('aria-pressed'), 'true');
-  await activity.getByText(/1 proposal · 1 confirmed subnet/).waitFor();
+  await activity.getByText(/1 proposals? · 1 confirmed subnets?/).waitFor();
   timings.warmArrivalMs = measure(arrival);
   assert.equal(calls.length, beforeWarm);
   assert.equal(await page.locator('#current > section:not([hidden]) .widgets.sidebar').count(), 1);
@@ -321,7 +321,7 @@ try {
   const shared = now();
   const beforeShared = calls.length;
   await page.reload();
-  await activity.getByText(/1 proposal · 1 confirmed subnet/).waitFor();
+  await activity.getByText(/1 proposals? · 1 confirmed subnets?/).waitFor();
   timings.sharedObservationMs = measure(shared);
   assert.equal(await activity.locator('.observation-time time').getAttribute('datetime'), observedAt);
   const sharedReads = calls.slice(beforeShared).filter(row => row.method.startsWith('subnet_activity'));
@@ -487,7 +487,7 @@ try {
 
   fixture('untargeted-two-subnets');
   await activity.getByRole('button', { name: 'Refresh discovery' }).click();
-  await activity.getByText(/1 proposal · 2 confirmed subnets/).waitFor();
+  await activity.getByText(/1 proposals? · 2 confirmed subnets/).waitFor();
   await activity.getByRole('button', { name: 'Undecided', exact: true }).click();
   const targetButtons = activity.locator('.activity-direct button');
   const [firstTarget, secondTarget] = Object.keys(expected.cases['untargeted-two-subnets'].baselines);
