@@ -32,13 +32,15 @@ test('missing rows remain unknown and a demonstrated reset contributes qualified
     sample(3, { a: [50, 11] }), sample(4, {}), sample(5, { a: [3, 1] }),
     sample(6, { a: [1, 0] }), sample(7, { a: [1, 0] })];
   const result = series(samples);
-  assert.match(result.intervals[0].issue, /continuity unknown/);
-  assert.equal(result.intervals[1].proposed, 6n);
-  assert.equal(result.intervals[2].partial, true);
-  assert.equal(result.intervals[2].proposed, 3n);
-  assert.equal(result.intervals[2].failed, 1n);
-  assert.match(result.intervals[3].issue, /Incompatible/);
-  assert.equal(result.intervals[4].proposed, 0n);
+  assert.match(result.intervals[0].issue, /No counter row/);
+  const actual = result.intervals.filter(row => row.issue !== 'No counter row in this sample');
+  assert.match(actual[0].issue, /continuity unknown/);
+  assert.equal(actual[1].proposed, 6n);
+  assert.equal(actual[2].partial, true);
+  assert.equal(actual[2].proposed, 3n);
+  assert.equal(actual[2].failed, 1n);
+  assert.match(actual[3].issue, /Incompatible/);
+  assert.equal(actual[4].proposed, 0n);
   assert.equal(result.rate, undefined);
   assert.equal(series([sample(1, { a: [10, 2] })]).intervals[0].issue, 'Baseline unavailable');
   assert.match(series([sample(-1, { a: [2, 0] }), sample(1, { a: [4, 0] })]).intervals[0].issue, /straddles/);

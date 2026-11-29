@@ -9,9 +9,11 @@ export function blockmakingSeries(samples, ids, start, end) {
     .sort((a, b) => a.timestamp_nanos < b.timestamp_nanos ? -1 : a.timestamp_nanos > b.timestamp_nanos ? 1 : 0);
   for (const [index, sample] of ordered.entries()) {
     const to = sample.timestamp_nanos;
+    const observed = new Set();
     for (const row of sample.node_metrics) {
       const id = principal(row.node_id);
       if (!wanted.has(id)) continue;
+      observed.add(id);
       const node = series.get(id);
       const { num_blocks_proposed_total: proposed, num_block_failures_total: failed } = row;
       const previous = node.previous;
@@ -33,6 +35,11 @@ export function blockmakingSeries(samples, ids, start, end) {
       } else {
         node.intervals.push({ from, to, proposed: proposed - previous.proposed, failed: failed - previous.failed,
           note: to - from > dayNanos ? 'Multi-day total' : undefined });
+      }
+    }
+    if (to > start) {
+      for (const [id, node] of series) {
+        if (node.previous && !observed.has(id)) node.intervals.push({ to, issue: 'No counter row in this sample' });
       }
     }
   }
@@ -86,7 +93,7 @@ export function blockmakingCharts(history, nodeIds, metadata, start, end, sectio
     plot.setAttribute('aria-hidden', 'true');
     for (const row of node.intervals) {
       const bar = styled('span', 'blockmaking-bar' + (row.issue ? ' gap' : row.partial ? ' partial' : ''));
-      bar.style.left = Math.max(0, ratio(row.to - start, end - start) - 1) + '%';
+      bar.style.left = Math.min(98.2, Math.max(0, ratio(row.to - start, end - start) - 1)) + '%';
       if (!row.issue) {
         const failed = styled('span', 'blocks-failed');
         const proposed = styled('span', 'blocks-proposed');
@@ -100,7 +107,7 @@ export function blockmakingCharts(history, nodeIds, metadata, start, end, sectio
     return styled('article', 'blockmaking-node', label, el('p', counts),
       info?.affected ? el('small', 'Affected across the hypothetical operations.') : null,
       info?.role === 'Added' && !info.historySubnet ? el('small', 'Prior subnet unavailable in accepted Registry evidence.') : null,
-      node.usable ? [plot, styled('div', 'blockmaking-axis', el('span', day(start)), el('span', day(end)))] : null,
+      node.intervals.length ? [plot, styled('div', 'blockmaking-axis', el('span', day(start)), el('span', day(end)))] : null,
       node.intervals.length ? el('details', el('summary', 'Observed intervals'),
         table(['From', 'To', 'Proposed', 'Failed', 'Coverage'], node.intervals.map(row => [
           row.from === undefined ? 'Unavailable' : observed(row.from), observed(row.to), row.proposed ?? '—', row.failed ?? '—',
