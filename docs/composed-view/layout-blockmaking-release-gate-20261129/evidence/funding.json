@@ -1,0 +1,61 @@
+{
+  "startingBalanceE8s": 20000000,
+  "debitE8s": 18877649,
+  "feesE8s": 40000,
+  "creditedCycles": 270000023117,
+  "remainingE8s": 1122351,
+  "transactions": [
+    {
+      "profile": "activity",
+      "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+      "ledgerBlock": 40795779,
+      "rateXdrPermyriad": 14333,
+      "amountE8s": 4744297,
+      "feeE8s": 10000,
+      "totalDebitE8s": 4754297,
+      "targetCycles": 68000000000,
+      "creditedCycles": 68000008901,
+      "createdAtNanos": "1795986223837265792",
+      "observedPostFundingBalance": 416809537683
+    },
+    {
+      "profile": "inspector",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "ledgerBlock": 40795784,
+      "rateXdrPermyriad": 14333,
+      "amountE8s": 5372218,
+      "feeE8s": 10000,
+      "totalDebitE8s": 5382218,
+      "targetCycles": 77000000000,
+      "creditedCycles": 77000000594,
+      "createdAtNanos": "1795986235203759028",
+      "observedPostFundingBalance": 419019963647
+    },
+    {
+      "profile": "map",
+      "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+      "ledgerBlock": 40795786,
+      "rateXdrPermyriad": 14333,
+      "amountE8s": 4116375,
+      "feeE8s": 10000,
+      "totalDebitE8s": 4126375,
+      "targetCycles": 59000000000,
+      "creditedCycles": 59000002875,
+      "createdAtNanos": "1795986241977800499",
+      "observedPostFundingBalance": 417661545946
+    },
+    {
+      "profile": "performance",
+      "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
+      "ledgerBlock": 40795791,
+      "rateXdrPermyriad": 14333,
+      "amountE8s": 4604759,
+      "feeE8s": 10000,
+      "totalDebitE8s": 4614759,
+      "targetCycles": 66000000000,
+      "creditedCycles": 66000010747,
+      "createdAtNanos": "1795986252617704456",
+      "observedPostFundingBalance": 418947210554
+    }
+  ]
+}

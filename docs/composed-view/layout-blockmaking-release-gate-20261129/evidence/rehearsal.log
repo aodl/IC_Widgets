@@ -1,0 +1,37 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/layout-blockmaking-production/rehearsal/dfx.json
+Replica API running in the background on 127.0.0.1:4993
+nx_activity canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+nx_host canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+nx_inspector canister created with canister id: u6s2n-gx777-77774-qaaba-cai
+nx_performance canister created with canister id: uzt4z-lp777-77774-qaabq-cai
+Installed code for canister nx_activity, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0xd4b252198de5a2b4894a72f7c3afb4de70ffa787e3da4d1f63b333b1ad002a58
+Installed code for canister nx_inspector, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0xdb7930aa3953fe240c8fb140b74518a83ecb1028dfedba0b016bbf726e63bf67
+Installed code for canister nx_performance, with canister ID uzt4z-lp777-77774-qaabq-cai
+Module hash: 0x7b76ac8a34fd6975404d06cb8508fde0cea7f506af8d3870020135388eea8958
+Installed code for canister nx_host, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0xdc7849cef29461b8d2daf96026c3ac4af73090b6c2354046a715ae5e9699c1fe
+Upgraded code for canister nx_activity, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x22fc1c68d2e194f4f9721737c6b53e34a5380058708371792515d91d5da64de1
+Upgraded code for canister nx_inspector, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0x1c2cec52be23a0316f27df565f1cd29b62a566d4ba9f31d58c443bf3adc52794
+Upgraded code for canister nx_performance, with canister ID uzt4z-lp777-77774-qaabq-cai
+Module hash: 0x4a4ea2a3ae4f445986e7ad4b5e6b7ae366c704d53e1410e2f44de088d678d61c
+Upgraded code for canister nx_host, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x935f4137d4bbe7934301a8f8d8c8221d4321336c5c5552f043e4153f5d3e7f0c
+Upgraded code for canister nx_host, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0xdc7849cef29461b8d2daf96026c3ac4af73090b6c2354046a715ae5e9699c1fe
+Upgraded code for canister nx_performance, with canister ID uzt4z-lp777-77774-qaabq-cai
+Module hash: 0x7b76ac8a34fd6975404d06cb8508fde0cea7f506af8d3870020135388eea8958
+Upgraded code for canister nx_inspector, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0xdb7930aa3953fe240c8fb140b74518a83ecb1028dfedba0b016bbf726e63bf67
+Upgraded code for canister nx_activity, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0xd4b252198de5a2b4894a72f7c3afb4de70ffa787e3da4d1f63b333b1ad002a58
+Upgraded code for canister nx_host, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0xedf712ebd3ec14e277e9425f6ff7159b0a6f6e24a96e9cb19011d68ca2c63648
+Upgraded code for canister nx_host, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0xdc7849cef29461b8d2daf96026c3ac4af73090b6c2354046a715ae5e9699c1fe
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/layout-blockmaking-production/rehearsal/dfx.json
+All local network processes stopped
