@@ -33,13 +33,15 @@ test('the script-controlled embedded button and bounded retry keep the exact fin
   form.elements = { subnet: new Element('input'), days: Object.assign(new Element('input'), { value: '7' }) };
   get('#performance-mode').parent = new Element('label');
   const requests = [];
+  const starts = [];
   let busy = true;
   const successful = { Ok: { outcome: { Ok: { samples: [], subnet: { toText: () => '2vxsx-fae' } } }, receipts: [], registry_version: [],
     usage: { calls: 1, source_bytes: 0, started_at: 0n, finished_at: 0n, instructions: 0, peak_batch_reservation: 0 } } };
   const performance = mountPerformance((active, run) => {
     assert.equal(active(), true);
-    return run({ node_performance_on_demand: async (subnet, _start, filter) => {
+    return run({ node_performance_on_demand: async (subnet, start, filter) => {
       requests.push([subnet.toText(), filter[0]?.map(node => node.toText())]);
+      starts.push(start);
       return busy ? { Err: 'another on-demand request is running' } : successful;
     } });
   }, { connected: true });
@@ -73,4 +75,18 @@ test('the script-controlled embedded button and bounded retry keep the exact fin
   assert.equal(form.button.disabled, true);
   assert.equal(requests.length, 4);
   assert.ok(requests.every(request => request[1].length === 1));
+
+  busy = false;
+  performance.follow(scope);
+  await settle();
+  assert.equal(requests.length, 4);
+  form.elements.days.value = '30';
+  form.elements.days.handlers.change();
+  await settle();
+  assert.deepEqual(requests[4], expected);
+  assert.ok(starts[2] - starts[4] > 22n * 86_400_000_000_000n);
+  form.elements.days.value = '7';
+  form.elements.days.handlers.change();
+  await settle();
+  assert.equal(requests.length, 5);
 });
