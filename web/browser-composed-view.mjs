@@ -510,12 +510,17 @@ try {
   assert.equal(await performance.getByRole('button', { name: 'Read blockmaking samples' }).isDisabled(), true);
   await activityWidget.getByRole('button', { name: 'Remove widget' }).click();
   assert.equal(await activityWidget.count(), 0);
-  await page.getByRole('button', { name: 'Save dashboard' }).click();
-  await page.getByText('Dashboard saved in this browser.', { exact: true }).waitFor();
-  const guest = await page.evaluate(() => {
+  const readSavedDashboard = () => {
     const id = localStorage.getItem('network-nexus.last-dashboard');
     return JSON.parse(localStorage.getItem('network-nexus.dashboard.v1.' + id));
-  });
+  };
+  const revisionBeforeSave = (await page.evaluate(readSavedDashboard)).revision;
+  await page.getByRole('button', { name: 'Save dashboard' }).click();
+  await page.waitForFunction(revision => {
+    const id = localStorage.getItem('network-nexus.last-dashboard');
+    return JSON.parse(localStorage.getItem('network-nexus.dashboard.v1.' + id)).revision > revision;
+  }, revisionBeforeSave);
+  const guest = await page.evaluate(readSavedDashboard);
   const savedView = guest.views.find(view => view.title === 'Daily queue');
   assert.deepEqual(savedView.widgets.map(row => row.definition), ['inspector', 'map', 'performance']);
   assert.equal(savedView.bindings.length, 2);
