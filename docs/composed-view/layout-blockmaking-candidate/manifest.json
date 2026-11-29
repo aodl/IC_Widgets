@@ -1,0 +1,97 @@
+{
+  "candidate": "Reviewer layout, blockmaking history and concise publication",
+  "productionBaseline": "d6beb7a4a10d88c036fd2858de94bbd495a970af",
+  "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "widgetContract": "network-nexus/0.1",
+  "nodeFilterProfile": "urn:ic-widgets:node-filter@1",
+  "changedCanistersInProposedInstallOrder": [
+    {
+      "profile": "activity",
+      "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+      "canonicalOrigin": "https://mdoiw-yaaaa-aaaas-am2ca-cai.icp.net",
+      "subnet": "European application",
+      "sourceRevision": "64b6d95fef0558c6fbe6c5c37ebd36a3c14bd237",
+      "gzip": {
+        "path": "packages/nx_activity.wasm.gz",
+        "bytes": 530543,
+        "sha256": "22fc1c68d2e194f4f9721737c6b53e34a5380058708371792515d91d5da64de1"
+      },
+      "wasm": {
+        "bytes": 1617581,
+        "sha256": "ad05097b87499f3a4480ad26c0659f9511c6d12d62dd8a965e51ec54e4456f7e"
+      },
+      "publicInterface": "interfaces/nx_activity.did",
+      "exactRollback": {
+        "repositoryPath": "docs/release-candidates/reviewer-evidence-reuse/nx_activity.wasm.gz",
+        "bytes": 529959,
+        "sha256": "d4b252198de5a2b4894a72f7c3afb4de70ffa787e3da4d1f63b333b1ad002a58"
+      }
+    },
+    {
+      "profile": "inspector",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "canonicalOrigin": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+      "subnet": "European application",
+      "sourceRevision": "64b6d95fef0558c6fbe6c5c37ebd36a3c14bd237",
+      "gzip": {
+        "path": "packages/nx_inspector.wasm.gz",
+        "bytes": 786707,
+        "sha256": "1c2cec52be23a0316f27df565f1cd29b62a566d4ba9f31d58c443bf3adc52794"
+      },
+      "wasm": {
+        "bytes": 2099757,
+        "sha256": "5d24f40b58319b9320183140137be1cac1b399d854c8e9cc64b40a16cf65e5c0"
+      },
+      "publicInterface": "interfaces/nx_inspector.did",
+      "exactRollback": {
+        "repositoryPath": "docs/release-candidates/reviewer-batch-throughput/nx_inspector.wasm.gz",
+        "bytes": 730387,
+        "sha256": "db7930aa3953fe240c8fb140b74518a83ecb1028dfedba0b016bbf726e63bf67"
+      }
+    },
+    {
+      "profile": "performance",
+      "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
+      "canonicalOrigin": "https://mkndk-oiaaa-aaaas-am2dq-cai.icp.net",
+      "subnet": "European application",
+      "sourceRevision": "64b6d95fef0558c6fbe6c5c37ebd36a3c14bd237",
+      "gzip": {
+        "path": "packages/nx_performance.wasm.gz",
+        "bytes": 786712,
+        "sha256": "4a4ea2a3ae4f445986e7ad4b5e6b7ae366c704d53e1410e2f44de088d678d61c"
+      },
+      "wasm": {
+        "bytes": 2099757,
+        "sha256": "48d8bf63cd6520ad0d28ef10948f9a31b54f2a5f2cd831dfcd5b08b60900ed1b"
+      },
+      "publicInterface": "interfaces/nx_performance.did",
+      "exactRollback": {
+        "repositoryPath": "docs/composed-view/reviewer-experience-20261128/packages/nx_performance.wasm.gz",
+        "bytes": 729564,
+        "sha256": "7b76ac8a34fd6975404d06cb8508fde0cea7f506af8d3870020135388eea8958"
+      }
+    },
+    {
+      "profile": "host",
+      "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "canonicalOrigin": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+      "subnet": "Fiduciary",
+      "sourceRevision": "f179a0c7307fc7514085c9bf8d337152796eec9b",
+      "gzip": {
+        "path": "packages/nx_host.wasm.gz",
+        "bytes": 448425,
+        "sha256": "935f4137d4bbe7934301a8f8d8c8221d4321336c5c5552f043e4153f5d3e7f0c"
+      },
+      "wasm": {
+        "bytes": 1370092,
+        "sha256": "d17a09ee1ca1512e84a0af4aa74555d168aa5bcf9c6041af71b53945b8b06dbb"
+      },
+      "publicInterface": "interfaces/nx_host.did",
+      "exactRollback": {
+        "repositoryPath": "docs/composed-view/reviewer-experience-20261128/packages/nx_host.wasm.gz",
+        "bytes": 448007,
+        "sha256": "dc7849cef29461b8d2daf96026c3ac4af73090b6c2354046a715ae5e9699c1fe"
+      }
+    }
+  ]
+}

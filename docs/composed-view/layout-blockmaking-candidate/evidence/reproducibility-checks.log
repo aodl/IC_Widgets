@@ -1,0 +1,23 @@
+   Compiling network-nexus-frontend v0.1.0 (/home/codexdev/src/Network_Nexus_Host/.local/layout-host.O1PizQBJ)
+    Finished `release` profile [optimized] target(s) in 40.33s
+activity: exact Wasm and gzip matched; public Candid equivalent
+inspector: exact Wasm and gzip matched; public Candid equivalent
+performance: exact Wasm and gzip matched; public Candid equivalent
+host: exact Wasm and gzip matched; public Candid equivalent
+ad05097b87499f3a4480ad26c0659f9511c6d12d62dd8a965e51ec54e4456f7e  nx_activity.wasm
+d17a09ee1ca1512e84a0af4aa74555d168aa5bcf9c6041af71b53945b8b06dbb  nx_host.wasm
+5d24f40b58319b9320183140137be1cac1b399d854c8e9cc64b40a16cf65e5c0  nx_inspector.wasm
+48d8bf63cd6520ad0d28ef10948f9a31b54f2a5f2cd831dfcd5b08b60900ed1b  nx_performance.wasm
+22fc1c68d2e194f4f9721737c6b53e34a5380058708371792515d91d5da64de1  nx_activity.wasm.gz
+935f4137d4bbe7934301a8f8d8c8221d4321336c5c5552f043e4153f5d3e7f0c  nx_host.wasm.gz
+1c2cec52be23a0316f27df565f1cd29b62a566d4ba9f31d58c443bf3adc52794  nx_inspector.wasm.gz
+4a4ea2a3ae4f445986e7ad4b5e6b7ae366c704d53e1410e2f44de088d678d61c  nx_performance.wasm.gz
+1617581 nx_activity.wasm
+1370092 nx_host.wasm
+2099757 nx_inspector.wasm
+2099757 nx_performance.wasm
+ 530543 nx_activity.wasm.gz
+ 448425 nx_host.wasm.gz
+ 786707 nx_inspector.wasm.gz
+ 786712 nx_performance.wasm.gz
+9739574 total
