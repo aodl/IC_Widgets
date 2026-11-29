@@ -1,0 +1,188 @@
+{
+  "first": {
+    "registryPin": "66,284",
+    "stages": {
+      "Membership preview · Governance": {
+        "logical": 2,
+        "reused": 0,
+        "new_reply_bytes": 16350,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 2
+      },
+      "Membership preview · Registry": {
+        "logical": 11,
+        "reused": 1,
+        "new_reply_bytes": 1581,
+        "reused_reply_bytes": 3055,
+        "rejected": 0,
+        "new_reads": 10
+      },
+      "Registry enrichment · Nodes": {
+        "logical": 15,
+        "reused": 4,
+        "new_reply_bytes": 2007,
+        "reused_reply_bytes": 714,
+        "rejected": 0,
+        "new_reads": 11
+      },
+      "Registry enrichment · Operators": {
+        "logical": 15,
+        "reused": 0,
+        "new_reply_bytes": 1679,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 15
+      },
+      "Registry enrichment · DataCenters": {
+        "logical": 15,
+        "reused": 0,
+        "new_reply_bytes": 830,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 15
+      },
+      "Registry enrichment · Role": {
+        "logical": 1,
+        "reused": 0,
+        "new_reply_bytes": 37,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 1
+      },
+      "Final Governance verification": {
+        "logical": 1,
+        "reused": 0,
+        "new_reply_bytes": 8175,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "observed_at": "2026-11-29 10:19:24.206 UTC",
+        "new_reads": 1
+      }
+    }
+  },
+  "repeat": {
+    "registryPin": "66,284",
+    "stages": {
+      "Membership preview · Governance": {
+        "logical": 2,
+        "reused": 0,
+        "new_reply_bytes": 16350,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 2
+      },
+      "Membership preview · Registry": {
+        "logical": 11,
+        "reused": 10,
+        "new_reply_bytes": 4,
+        "reused_reply_bytes": 4632,
+        "rejected": 0,
+        "new_reads": 1
+      },
+      "Registry enrichment · Nodes": {
+        "logical": 15,
+        "reused": 15,
+        "new_reply_bytes": 0,
+        "reused_reply_bytes": 2721,
+        "rejected": 0,
+        "new_reads": 0
+      },
+      "Registry enrichment · Operators": {
+        "logical": 15,
+        "reused": 15,
+        "new_reply_bytes": 0,
+        "reused_reply_bytes": 1679,
+        "rejected": 0,
+        "new_reads": 0
+      },
+      "Registry enrichment · DataCenters": {
+        "logical": 15,
+        "reused": 15,
+        "new_reply_bytes": 0,
+        "reused_reply_bytes": 830,
+        "rejected": 0,
+        "new_reads": 0
+      },
+      "Registry enrichment · Role": {
+        "logical": 1,
+        "reused": 0,
+        "new_reply_bytes": 37,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 1
+      },
+      "Final Governance verification": {
+        "logical": 1,
+        "reused": 0,
+        "new_reply_bytes": 8175,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "observed_at": "2026-11-29 10:21:21.256 UTC",
+        "new_reads": 1
+      }
+    }
+  },
+  "latest": {
+    "registryPin": "66,284",
+    "stages": {
+      "Membership preview · Governance": {
+        "logical": 2,
+        "reused": 0,
+        "new_reply_bytes": 17338,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 2
+      },
+      "Membership preview · Registry": {
+        "logical": 15,
+        "reused": 1,
+        "new_reply_bytes": 2248,
+        "reused_reply_bytes": 3055,
+        "rejected": 0,
+        "new_reads": 14
+      },
+      "Registry enrichment · Nodes": {
+        "logical": 16,
+        "reused": 6,
+        "new_reply_bytes": 1873,
+        "reused_reply_bytes": 1202,
+        "rejected": 0,
+        "new_reads": 10
+      },
+      "Registry enrichment · Operators": {
+        "logical": 16,
+        "reused": 2,
+        "new_reply_bytes": 1531,
+        "reused_reply_bytes": 222,
+        "rejected": 0,
+        "new_reads": 14
+      },
+      "Registry enrichment · DataCenters": {
+        "logical": 16,
+        "reused": 4,
+        "new_reply_bytes": 659,
+        "reused_reply_bytes": 218,
+        "rejected": 0,
+        "new_reads": 12
+      },
+      "Registry enrichment · Role": {
+        "logical": 1,
+        "reused": 0,
+        "new_reply_bytes": 37,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "new_reads": 1
+      },
+      "Final Governance verification": {
+        "logical": 1,
+        "reused": 0,
+        "new_reply_bytes": 8669,
+        "reused_reply_bytes": 0,
+        "rejected": 0,
+        "observed_at": "2026-11-29 10:23:27.627 UTC",
+        "new_reads": 1
+      }
+    }
+  }
+}

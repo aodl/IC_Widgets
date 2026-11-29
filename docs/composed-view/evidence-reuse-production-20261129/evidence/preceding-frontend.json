@@ -1,0 +1,30 @@
+{
+  "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "startedAt": "2026-11-29T10:17:15.537Z",
+  "calls": [
+    {
+      "stage": "Cold arrival",
+      "method": "subnet_activity",
+      "at": "2026-11-29T10:17:17.858Z"
+    }
+  ],
+  "denied": [],
+  "errors": [],
+  "checks": {
+    "activity": {
+      "observedAt": "2026-11-29T10:17:59.305Z",
+      "summary": [
+        "23 distinct observed Membership proposals · 23 confirmed affected subnets",
+        "2026-11-29 10:17:59 UTC · less than a minute ago",
+        "Registry 66284 · Pinned roster resolved · Voting pagination complete"
+      ],
+      "coverage": "Governance check incomplete · 0 references foundSources rrkah-fqaaa-aaaaa-aaaaq-cai, rwlgt-iiaaa-aaaaa-aaaaa-cai · 19 admitted readsDiscovery observed 2026-11-29 10:17:18.534 UTC to 2026-11-29 10:17:59.305 UTCPagination complete · 6 pages · oldest listed #340 · Open 29 · Adopted awaiting execution 21Title, summary and supported motion text checked for 50 proposals · Supported actions decoded 23 · Hydrated 0 · Lifecycle changed 0Unsupported actions 27 · Missing payloads 0 · Malformed payloads 0 · Omitted findings 0Voting discovery · Decided voting rows: 49 unsupported actions, 0 unavailable actions or payloads, 0 malformed payloads."
+    }
+  },
+  "timings": {
+    "coldFeedbackMs": 2190,
+    "coldDiscoveryMs": 49216
+  },
+  "completed": true,
+  "finishedAt": "2026-11-29T10:18:04.992Z"
+}

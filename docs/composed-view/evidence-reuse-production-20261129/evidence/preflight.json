@@ -1,0 +1,50 @@
+{
+  "reviewer": {
+    "total": 2706638200942,
+    "liquid_before_freezing": 2706638200942,
+    "liquid_after_estimated_freezing": 2313420075022,
+    "reserved": 0,
+    "stable_memory_bytes": 151060480,
+    "install_prepayment": 784628461538,
+    "fallback_prepayment": 784628461538,
+    "reported_idle_per_day": 12546761248,
+    "projected_idle_per_day": 13107270864,
+    "estimated_freezing": 393218125920,
+    "possible_storage_reservation": 0,
+    "install_cost_allowance": 784628461538,
+    "allocation_shortfall": 0,
+    "estimated_days_after_upgrade_freezing_and_fallback": 56.77483586532831
+  },
+  "nx_activity": {
+    "total": 354255482960,
+    "liquid_before_freezing": 354255482960,
+    "liquid_after_estimated_freezing": 326763846950,
+    "reserved": 0,
+    "stable_memory_bytes": 0,
+    "install_prepayment": 300005000000,
+    "fallback_prepayment": 300005000000,
+    "reported_idle_per_day": 916364848,
+    "projected_idle_per_day": 916387867,
+    "estimated_freezing": 27491636010,
+    "possible_storage_reservation": 0,
+    "install_cost_allowance": 6021059295,
+    "allocation_shortfall": 0,
+    "estimated_days_after_upgrade_freezing_and_fallback": 22.629923858431006
+  },
+  "nx_inspector": {
+    "total": 353374228066,
+    "liquid_before_freezing": 353374228066,
+    "liquid_after_estimated_freezing": 325478265196,
+    "reserved": 0,
+    "stable_memory_bytes": 0,
+    "install_prepayment": 300005000000,
+    "fallback_prepayment": 300005000000,
+    "reported_idle_per_day": 929854111,
+    "projected_idle_per_day": 929865429,
+    "estimated_freezing": 27895962870,
+    "possible_storage_reservation": 0,
+    "install_cost_allowance": 6547717416,
+    "allocation_shortfall": 0,
+    "estimated_days_after_upgrade_freezing_and_fallback": 20.352996454931116
+  }
+}

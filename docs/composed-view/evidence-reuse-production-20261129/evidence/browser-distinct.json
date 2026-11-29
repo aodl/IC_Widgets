@@ -1,0 +1,128 @@
+{
+  "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "startedAt": "2026-11-29T10:22:34.039Z",
+  "calls": [
+    {
+      "stage": "Cold arrival",
+      "method": "subnet_activity_cached",
+      "at": "2026-11-29T10:22:37.049Z"
+    },
+    {
+      "stage": "Live proposal",
+      "method": "observed_proposal_purpose",
+      "at": "2026-11-29T10:22:39.098Z"
+    },
+    {
+      "stage": "Live proposal",
+      "method": "begin_membership_review",
+      "at": "2026-11-29T10:22:39.102Z"
+    },
+    {
+      "stage": "Live proposal",
+      "method": "membership_context_detail_page",
+      "at": "2026-11-29T10:22:59.347Z"
+    },
+    {
+      "stage": "Live proposal",
+      "method": "membership_context_detail_page",
+      "at": "2026-11-29T10:23:06.669Z"
+    },
+    {
+      "stage": "Live proposal",
+      "method": "membership_context_detail_page",
+      "at": "2026-11-29T10:23:13.278Z"
+    },
+    {
+      "stage": "Live proposal",
+      "method": "membership_registry_role",
+      "at": "2026-11-29T10:23:19.787Z"
+    },
+    {
+      "stage": "Live proposal",
+      "method": "compare_membership_context",
+      "at": "2026-11-29T10:23:23.758Z"
+    },
+    {
+      "stage": "Live proposal",
+      "method": "finalize_membership_review",
+      "at": "2026-11-29T10:23:25.020Z"
+    },
+    {
+      "stage": "Live proposal",
+      "method": "subnet_activity_cached",
+      "at": "2026-11-29T10:23:28.676Z"
+    },
+    {
+      "stage": "Live proposal",
+      "method": "node_performance_on_demand",
+      "at": "2026-11-29T10:23:46.498Z",
+      "subnet": "k44fs-gm4pv-afozh-rs7zw-cg32n-u7xov-xqyx3-2pw5q-eucnu-cosd4-uqe",
+      "nodes": [
+        "h7ovn-6wnuo-lcloj-v4qnh-p6rc3-dxscl-sxgtz-z36fp-io463-xlm7w-wqe",
+        "ewqex-k3sni-u76lw-fvby2-5wrnp-xiutz-mk3lr-ij6i4-cxitd-i2i7j-lqe",
+        "elru4-sjdrj-2rqqx-5lxfv-3i5dw-ktzok-7kr5v-un3y6-pubcf-7x47m-zae",
+        "f3wp4-qtj2k-tbqy3-vnqsc-gs5cr-sle5o-5oqt6-egtd5-wzpmj-5eett-cae",
+        "kc5j4-yilq3-6v4m7-5ongj-rzlki-t7srs-m7pjb-fa77e-icyep-ptouc-uqe",
+        "t7ih7-rbewm-ftxuo-pw3gf-3dobc-lcryh-ew4wz-rwexh-667xe-a4yox-kqe",
+        "vn5yd-eiwsz-jdwpi-ox2xg-wlwob-bbq4i-s4l2f-sz7ek-nmjtk-vhoxb-hae",
+        "ltav6-3lsov-3cp5a-lswi6-dwyes-nyery-l3in3-tqcj2-6o4cc-pnqit-jqe",
+        "ztrgw-a7sec-ynzfd-utn5y-lnjjs-eb3w5-3yc6s-rygch-tizry-xvjwr-uae",
+        "lfque-cnxjq-mq7nk-tcmti-tm2bn-sgwin-uclrl-kdkmt-y6epr-ltweh-zqe",
+        "yh3a6-fzjir-23ow3-cnsz4-w56dj-veho7-qvu6c-psj3h-uscb5-4ikej-pae",
+        "d7dyc-slisa-nrkkz-hrpee-2xbpi-xjido-shkjk-vrtob-cmfxd-6sevt-5qe",
+        "xtnry-ylnfl-gxtju-wn57e-qjzs3-zjjti-l2cqb-ai3vi-ylhvo-auqir-7ae",
+        "7ft3v-76mqt-5r3h4-qiwe4-mkobb-mcsue-qugga-ctzdk-623if-rynkj-jqe",
+        "ehshg-qtj5n-d5cdz-vaaec-665ol-7akv5-atlvm-jmdkw-5lo4t-rqiac-qae",
+        "wrjz4-uyzug-7ens5-52e7v-efflf-j4s7f-pgw7v-6spsw-4gagd-r7nlp-jae"
+      ]
+    }
+  ],
+  "denied": [],
+  "errors": [],
+  "checks": {
+    "activity": {
+      "observedAt": "2026-11-29T10:20:49.165Z",
+      "summary": [
+        "23 distinct observed Membership proposals · 23 confirmed affected subnets",
+        "2026-11-29 10:20:49 UTC · 1 minute ago",
+        "Registry 66284 · Pinned roster resolved · Voting pagination complete"
+      ],
+      "coverage": "Governance check incomplete · 0 references foundSources rrkah-fqaaa-aaaaa-aaaaq-cai, rwlgt-iiaaa-aaaaa-aaaaa-cai · 0 new reads · 19 reused receiptsDiscovery observed 2026-11-29 10:20:11.112 UTC to 2026-11-29 10:20:49.165 UTCPagination complete · 6 pages · oldest listed #340 · Open 29 · Adopted awaiting execution 21Title, summary and supported motion text checked for 50 proposals · Supported actions decoded 23 · Hydrated 0 · Lifecycle changed 0Unsupported actions 27 · Missing payloads 0 · Malformed payloads 0 · Omitted findings 0Voting discovery · Decided voting rows: 49 unsupported actions, 0 unavailable actions or payloads, 0 malformed payloads."
+    },
+    "live": {
+      "status": "Membership calculation complete",
+      "proposal": "145053",
+      "related": 16,
+      "performance": {
+        "initial": "",
+        "retryRequests": 0,
+        "status": "",
+        "samples": 7
+      }
+    },
+    "export": {
+      "clipboardVerified": true,
+      "zipVerified": true,
+      "sourceReceipts": 67,
+      "reusedMembershipReceipts": 13
+    },
+    "presentation": {
+      "unchangedFrames": true,
+      "draftRetained": true,
+      "reviewerCalls": 0
+    },
+    "sequential": [],
+    "savedWorkspace": true
+  },
+  "timings": {
+    "coldFeedbackMs": 3252,
+    "coldDiscoveryMs": 4673,
+    "proposalIdentityMs": 175,
+    "proposalPurposeMs": 673,
+    "verifiedMembershipMs": 49903,
+    "reportReadyMs": 49915,
+    "performanceSettledMs": 71775
+  },
+  "completed": true,
+  "finishedAt": "2026-11-29T10:23:54.335Z"
+}
