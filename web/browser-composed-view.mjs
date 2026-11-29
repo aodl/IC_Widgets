@@ -213,10 +213,10 @@ try {
   assert.equal(await performance.getByRole('button', { name: 'Read blockmaking samples' }).isDisabled(), true);
   assert.equal(calls.length, settledCalls);
   function fixture(id) {
+    const options = { cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' }, stdio: 'pipe' };
     execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did',
-      'fixture', 'load_composition_case', '(' + JSON.stringify(id) + ')'], {
-      cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' }, stdio: 'pipe',
-    });
+      'fixture', 'load_composition_case', '(' + JSON.stringify(id) + ')'], options);
+    execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], options);
   }
   fixture('nns-144954-recorded-open');
   const activity = page.frameLocator(activeFrame('Subnet Activity'));
@@ -315,6 +315,20 @@ try {
   assert.equal(calls.length, beforeWarm);
   assert.equal(await page.locator('#current > section:not([hidden]) .widgets.three-column').count(), 1);
   await page.screenshot({ path: resolve(directory, 'activity-warm-arrival.png') });
+  const observedAt = await activity.locator('.observation-time time').getAttribute('datetime');
+  await activity.locator('body').evaluate(() => localStorage.clear());
+  const shared = now();
+  const beforeShared = calls.length;
+  await page.reload();
+  await activity.getByText(/1 distinct observed Membership proposal/).waitFor();
+  timings.sharedObservationMs = measure(shared);
+  assert.equal(await activity.locator('.observation-time time').getAttribute('datetime'), observedAt);
+  const sharedReads = calls.slice(beforeShared).filter(row => row.method.startsWith('subnet_activity'));
+  assert.equal(sharedReads.length, 1);
+  assert.equal(sharedReads[0].method, 'subnet_activity_cached');
+  assert.match(await activity.locator('details').first().textContent(), /0 new reads.*reused receipts/);
+  workflow.sharedActivityObservation = true;
+
   await inspector.getByText('Select a proposal or subnet to inspect.', { exact: true }).waitFor();
   assert.equal(calls.filter(row => row.origin === widgets[6].origin && row.method === 'begin_membership_review').length, 0);
   let start = calls.length;
