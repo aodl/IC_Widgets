@@ -1,0 +1,19 @@
+    Finished `test` profile [unoptimized] target(s) in 2.78s
+     Running tests/on_demand.rs (target/debug/deps/on_demand-a4751eae11f8c2a2)
+
+running 1 test
+2026-11-29T03:01:28.688430Z  INFO pocket_ic_server: The PocketIC server is listening on port 42663
+subnet_activity_cached: 7 calls, 2492 bytes, 0 reused receipts, 594 ms wall
+subnet_activity_cached: 0 calls, 0 bytes, 7 reused receipts, 107 ms wall
+subnet_activity_cached: 0 calls, 0 bytes, 7 reused receipts, 89 ms wall
+subnet_activity: 3 calls, 1555 bytes, 0 reused receipts, 232 ms wall
+2021-05-06 19:17:10.000000036 UTC: [Canister lxzze-o7777-77777-aaaaa-cai] Panicked at 'Original Governance discovery ended after one captured page', tests/source-fixture/src/replay.rs:81:13
+2021-05-06 19:17:10.000000036 UTC: [Canister lxzze-o7777-77777-aaaaa-cai] Panicked at 'Original Governance discovery ended after one captured page', tests/source-fixture/src/replay.rs:81:13
+subnet_activity: 8 calls, 176789 bytes, 0 reused receipts, 657 ms wall
+subnet_activity_cached: 0 calls, 0 bytes, 7 reused receipts, 97 ms wall
+2021-05-06 19:19:11.000000042 UTC: [Canister lxzze-o7777-77777-aaaaa-cai] Panicked at 'Original Governance discovery ended after one captured page', tests/source-fixture/src/replay.rs:81:13
+2021-05-06 19:19:11.000000042 UTC: [Canister lxzze-o7777-77777-aaaaa-cai] Panicked at 'Original Governance discovery ended after one captured page', tests/source-fixture/src/replay.rs:81:13
+subnet_activity_cached: 7 calls, 173734 bytes, 1 reused receipts, 624 ms wall
+test shared_discovery_retains_original_observations_and_expires ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 44.39s
