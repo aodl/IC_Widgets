@@ -18,7 +18,7 @@ export const comparisonFilterLabels = Object.freeze({
   'changed-membership': 'Added and removed members',
   'incoming-membership': 'Add',
   'outgoing-membership': 'Remove',
-  'affected-membership': 'Nodes affected across steps',
+  'affected-membership': 'Nodes affected across hypothetical operations',
 });
 export const maxFilterSize = 256;
 
@@ -38,13 +38,28 @@ export function performanceNodes(selection, requestedScope) {
   }
 }
 
+export function performanceMetadata(selection, nodeIds) {
+  const { nodes, revision, historySubnets } = selection;
+  const roles = new Map([
+    ...nodes.selected.map(id => [id, 'Retained']),
+    ...nodes.incoming.map(id => [id, 'Added']),
+    ...nodes.outgoing.map(id => [id, 'Removed']),
+  ]);
+  const affected = new Set(nodes.affected);
+  return { revision, nodes: nodeIds.map(id => {
+    const role = roles.get(id);
+    const historySubnet = role === 'Added' && historySubnets?.[id];
+    return { id, ...(role && { role }), ...(affected.has(id) && { affected: true }), ...(historySubnet && { historySubnet }) };
+  }) };
+}
+
 export function composedOutputs(selection, { members, countries }, requestedScope = 'membership-union') {
   const { kind, revision, subnet, registryVersion, label } = selection;
   const { receipts, ...observation } = selection.observation ?? {};
   const scope = kind === 'existing' ? 'existing-membership' : requestedScope;
   const nodeIds = performanceNodes(selection, scope);
   const filter = nodeIds.length <= maxFilterSize ? ready(nodeFilterProfile, revision,
-    { subnet, registryVersion, scope, label, nodeIds })
+    { subnet, registryVersion, scope, label, nodeIds, comparison: performanceMetadata(selection, nodeIds) })
     : { kind: 'unavailable', retryable: false, reason: 'This finite filter exceeds 256 nodes. Select a narrower scope.' };
   return {
     // A connected consumer receives one exact filter, with the producer's scope label.
@@ -76,6 +91,21 @@ export function readNodeFilter(input) {
     || !Array.isArray(value.nodeIds) || value.nodeIds.length > maxFilterSize
     || new Set(value.nodeIds).size !== value.nodeIds.length || !value.nodeIds.every(canonicalPrincipal)) {
     throw new Error('Invalid finite node filter.');
+  }
+  const comparison = value.comparison;
+  if (comparison !== undefined && (!comparison || comparison.revision !== input.revision
+    || !Array.isArray(comparison.nodes) || comparison.nodes.length !== value.nodeIds.length
+    || comparison.nodes.some((node, index) => !node || node.id !== value.nodeIds[index]
+      || (node.role !== undefined && !['Added', 'Removed', 'Retained'].includes(node.role))
+      || (node.affected !== undefined && typeof node.affected !== 'boolean')
+      || (node.historySubnet !== undefined && (node.role !== 'Added' || !canonicalPrincipal(node.historySubnet)))
+      || (value.scope === 'existing-membership' && node.role && node.role !== 'Retained')
+      || (value.scope === 'incoming-membership' && node.role && node.role !== 'Added')
+      || (value.scope === 'outgoing-membership' && node.role && node.role !== 'Removed')
+      || (value.scope === 'before-membership' && node.role === 'Added')
+      || (value.scope === 'proposed-membership' && node.role === 'Removed')
+      || (value.scope === 'changed-membership' && node.role === 'Retained')))) {
+    throw new Error('Invalid comparison roles for this finite node filter.');
   }
   return value;
 }

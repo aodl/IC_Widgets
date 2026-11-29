@@ -46,37 +46,6 @@ export function sourceReceipts(result, { replay = false } = {}) {
     ])));
 }
 
-export function renderPerformance(history, filter, section) {
-  if (!history.samples.length) {
-    section.replaceChildren(el('p', 'No blockmaking samples are available for this period.'));
-    return;
-  }
-  const select = el('select', history.samples.map((sample, index) => {
-    const item = el('option', time(sample.timestamp_nanos));
-    item.value = String(index);
-    return item;
-  }));
-  select.value = String(history.samples.length - 1);
-  const output = el('div');
-  function draw() {
-    const sample = history.samples[Number(select.value)];
-    const observed = new Map(sample.node_metrics.map(row => [principal(row.node_id), row]));
-    const nodes = filter ?? sample.node_metrics.map(row => row.node_id);
-    output.replaceChildren(
-      el('p', filter ? `${observed.size} of ${nodes.length} selected nodes have counter rows in this sample.`
-        : `${observed.size} counter rows in this sample. Unchanged rows can be omitted.`),
-      nodes.length ? table(['Node', 'Proposed blocks, cumulative', 'Blockmaking failures, cumulative'], nodes.map(id => {
-        const row = observed.get(principal(id));
-        return [el('code', principal(id)), row ? number(row.num_blocks_proposed_total) : 'No row in sample',
-          row ? number(row.num_block_failures_total) : 'No row in sample'];
-      })) : null,
-    );
-  }
-  select.addEventListener('change', draw);
-  section.replaceChildren(el('label', 'Sample time', select), output);
-  draw();
-}
-
 export function action(label, run) {
   const item = el('button', label);
   item.type = 'button';

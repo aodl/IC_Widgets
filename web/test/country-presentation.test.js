@@ -19,7 +19,7 @@ function countries(before, after) {
 test('country presentation retains the registered token and resolves explicit display aliases', () => {
   assert.deepEqual(countryName('UK'), { code: 'GB', name: 'United Kingdom' });
   assert.equal(countryToken('Europe, UK ,London'), 'UK');
-  assert.match(countryMarkdown('UK'), /^🇬🇧 United Kingdom \(UK\)$/);
+  assert.match(countryMarkdown('UK'), /^United Kingdom \(UK\)$/);
   assert.equal(countryName('HK').name, 'Hong Kong');
   assert.equal(countryName('IM').name, 'Isle of Man');
   assert.deepEqual(countryName('QZ'), { name: 'QZ' });

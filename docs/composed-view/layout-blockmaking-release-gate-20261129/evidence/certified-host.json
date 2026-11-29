@@ -1,0 +1,12 @@
+[
+  {
+    "package": "corrected host",
+    "certificationVersion": 2,
+    "verified": ["/", "/app.js", "/storage.js", "/composition.js", "/styles.css", "/catalogue.json"]
+  },
+  {
+    "package": "preceding host after rollback",
+    "certificationVersion": 2,
+    "verified": ["/", "/app.js", "/storage.js", "/composition.js", "/styles.css", "/catalogue.json"]
+  }
+]

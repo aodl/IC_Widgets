@@ -19,7 +19,7 @@ const preconditions = {
   EstablishedInCheckedScope: 'Established within the checked membership scope',
   IncompleteAssignmentCoverage: 'Incoming assignments could not be established across the Registry roster',
   Rejected: 'Modeled preconditions failed or the proposal cannot be applied',
-  Skipped: 'An earlier step prevented validation',
+  Skipped: 'An earlier proposal prevented validation in this hypothetical order',
 };
 const actionNames = {
   1: 'Create subnet', 2: 'Add nodes to subnet', 13: 'Remove nodes from subnets', 18: 'Remove Registry nodes',
@@ -42,6 +42,15 @@ function marginText(margin) {
   return margin.remaining < 0 ? 'Warning · modeled fault budget exceeded by ' + -margin.remaining
     : margin.remaining === 0 ? 'Warning · zero margin. One further fault would exceed the modeled budget'
       : margin.remaining + (margin.remaining === 1 ? ' additional fault tolerable · ' : ' additional faults tolerable · ') + margin.further_faults_to_exceed + ' would exceed the modeled budget';
+}
+
+export function publicationMargin(remaining) {
+  if (remaining < 0) {
+    const faults = -remaining;
+    return 'The modeled fault budget is already exceeded by ' + faults + (faults === 1 ? ' fault.' : ' faults.');
+  }
+  if (remaining === 0) return 'No additional faults tolerable while incoming nodes catch up.';
+  return remaining + (remaining === 1 ? ' additional fault tolerable' : ' additional faults tolerable') + ' while incoming nodes catch up.';
 }
 
 export const receiptHeaders = ['ID', 'Method', 'Item', 'Canister', 'Observed at', 'Argument SHA-256', 'Reply SHA-256', 'Bytes', 'Rejection'];
@@ -68,10 +77,21 @@ function integrity(row) {
     const margin = option(item.margin);
     const prefix = row.transitions.length > 1 ? item.subnet.toText() + ' · ' : '';
     const cumulative = option(item.cumulative_margin);
-    return [prefix + (margin ? 'Conditional step margin · ' + marginText(margin) : 'Reconfiguration resilience margin unavailable'),
+    return [prefix + (margin ? 'Conditional margin · ' + marginText(margin) : 'Reconfiguration resilience margin unavailable'),
       ...(cumulative ? [prefix + 'Cumulative unsynchronized arrivals · ' + marginText(cumulative)] : [])];
   });
-  return { margins, title: 'Step ' + (row.step + 1) + ' · Proposal #' + row.proposal,
+  return { margins, title: 'Proposal #' + row.proposal, proposal: String(row.proposal),
+    publication: {
+      concerns: [
+        row.overlap.length && 'Add and Remove reference the same node: ' + row.overlap.map(principal).join(', ') + '.',
+        row.add_duplicates.length && 'Duplicate Add instructions for ' + row.add_duplicates.map(principal).join(', ') + '.',
+        row.remove_duplicates.length && 'Duplicate Remove instructions for ' + row.remove_duplicates.map(principal).join(', ') + '.',
+        ['Rejected', 'Skipped'].includes(branch(row.preconditions)) && preconditions[branch(row.preconditions)] + '.',
+        branch(row.preconditions) === 'IncompleteAssignmentCoverage' && 'Incoming assignments outside the checked Registry records remain unverified.',
+      ].filter(Boolean),
+      transitions: row.transitions.map(item => ({ subnet: principal(item.subnet),
+        remaining: option(item.margin)?.remaining, cumulative: option(item.cumulative_margin)?.remaining })),
+    },
     overview, details: [
       line(duplicate('Duplicate Add principals · ', row.add_duplicates)),
       line(duplicate('Duplicate Remove principals · ', row.remove_duplicates)),
@@ -82,7 +102,7 @@ function integrity(row) {
         const earlier = option(item.earlier_arrivals ?? []);
         const subnet = item.subnet.toText();
         return [
-          ...(margin ? [arithmetic('Individual step', subnet, margin)] : []),
+          ...(margin ? [arithmetic('Individual proposal', subnet, margin)] : []),
           ...(cumulative ? [arithmetic('Cumulative', subnet, cumulative),
             line('Earlier arrivals modeled · ' + (earlier ? earlier.map(principal).join(', ') || 'none' : 'identities unavailable')
               + '. Each contributes only to states where present.')] : []),
@@ -109,7 +129,7 @@ export function interactionChecks(observation) {
     'Discovery observed ' + time(start) + ' to ' + time(end),
   ] : [];
   if (!observation?.response?.outcome?.Ok) return { overview: observation?.error
-    ? 'Governance check incomplete · ' + observation.error : 'Governance check pending.', observations: timing, findings: [], proposals: [], receipts: [] };
+    ? 'Governance check incomplete · ' + observation.error : 'Governance check pending.', observations: timing, findings: [], proposals: [], receipts: [], limited: true };
   const { coverage, complete, matches, proposals } = outcome.Ok;
   const byId = new Map(proposals.map(row => [String(row.id), row]));
   const findings = matches.map(match => {
@@ -123,8 +143,10 @@ export function interactionChecks(observation) {
       : (requestedRole === 'Incoming' && role === 'Outgoing') || (requestedRole === 'Outgoing' && role === 'Incoming')
         ? 'A requested departure and arrival concern the same node. Applicability could depend on execution order.'
         : 'Both executable instructions reference this node. Inspect the proposed operations and their applicability.';
-    return line(match.node.toText() + ' · ' + roles[branch(match.requested_role)] + ' in #' + match.proposal
-      + ' · ' + observed + ' · ' + roles[role] + ' in the other proposal. ' + explanation, match.other);
+    const affected = match.node.toText();
+    return { ...line(affected + ' · ' + roles[requestedRole] + ' in #' + match.proposal
+      + ' · ' + observed + ' · ' + roles[role] + ' in the other proposal. ' + explanation, match.other),
+      publication: affected + ' (' + roles[requestedRole] + ' in #' + match.proposal + '). ' + explanation };
   });
   return {
     overview: (observation.stale ? 'Previous Governance observation · ' + observation.error + (complete ? '' : ' · Previous coverage incomplete') : complete ? 'Governance check complete within the supported evidence' : 'Governance check incomplete')
@@ -144,15 +166,15 @@ export function interactionChecks(observation) {
       ...(observation.truncated ? ['The findings limit omitted references for this review.'] : []),
       ...coverage.issues,
     ],
-    findings, receipts: receipts.map(evidenceReceipt),
+    findings, limited: !complete || !!observation.stale || !!observation.truncated, receipts: receipts.map(evidenceReceipt),
     proposals: proposals.map(row => ({ ...row, action: actionName(row), observedLifecycle: lifecycle[branch(row.lifecycle)] })),
   };
 }
 
 export function reviewCheckSummary(rows, order, observation) {
-  const { overview, observations, findings, receipts } = interactionChecks(observation);
+  const { overview, observations, findings, receipts, limited } = interactionChecks(observation);
   return { instructions: (rows ?? []).filter(row => branch(row.scenario) === order).map(integrity),
-    assumption: transitionAssumption, interactions: { overview, observations, findings, receipts } };
+    assumption: transitionAssumption, interactions: { overview, observations, findings, receipts, limited } };
 }
 
 const renderLine = row => row.proposal ? [row.text, ' ', dashboardLink('proposal', row.proposal, 'Other proposal ' + row.label)] : row.text;

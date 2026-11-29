@@ -7,7 +7,8 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@icp-sdk/core": "6.1.1"
+    "@icp-sdk/core": "6.1.1",
+    "markdown-it": "14.1.1"
   },
   "devDependencies": {
     "@dfinity/response-verification": "3.2.0",

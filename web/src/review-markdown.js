@@ -1,8 +1,8 @@
 import { boundaryNote, countryMarkdown, countryToken } from './country-presentation.js';
 import { dashboardUrl } from './dashboard.js';
 import { calculationNote, comparisonCaption, criteriaNote, distanceHelp, distanceTitle, distributionTables, geographyNote,
-  governanceText, nodeFields, nodeHeaders, replayLabel, replayRegistryText, roles } from './detail-model.js';
-import { evidenceReceipt, receiptHeaders } from './review-checks.js';
+  governanceText, metricDelta, nodeFields, nodeHeaders, replayLabel, replayRegistryText, roles } from './detail-model.js';
+import { evidenceReceipt, publicationMargin, receiptHeaders } from './review-checks.js';
 import { receiptStage } from './review-session.js';
 import { statementExcerpt } from './proposer-statement.js';
 import { mapCoverage, mapLocations, siteLabel } from './review-map.js';
@@ -10,7 +10,7 @@ import { hex, number, option, principal, time } from './view.js';
 
 export function reportSnapshot(model, receipts, reviewChecks, proposalText = []) {
   const { ids, order, step, scenario, stateLabel, subnet, version, members, dimensions, countries, distances, membership,
-    summary, notes, governance, replay, previewRevision, evidenceNotes } = model;
+    summary, notes, governance, replay, previewRevision, evidenceNotes, beforeCount, selectedCount } = model;
   const { inputHash, analysis_version: analysisVersion } = model.calculation;
   const scope = { ids, order, step, state: stateLabel, subnet, registry: String(version), inputHash };
   const sources = receipts.flatMap(({ response, type }) => (response?.receipts ?? []).map((row, index) => {
@@ -20,7 +20,7 @@ export function reportSnapshot(model, receipts, reviewChecks, proposalText = [])
         : row.method === 'get_proposal_info' ? 'Membership preview · Governance' : 'Membership preview · Registry', ...evidenceReceipt(row)];
   }));
   const snapshot = structuredClone({ scope, scenario, stateLabel, version, members, dimensions, countries, distances, membership,
-    summary, notes, evidenceNotes, reviewChecks, proposalText, governance: governance.map(({ id, lifecycle_status, observed_at_nanos, payload_hash }) => ({
+    summary, notes, evidenceNotes, reviewChecks, proposalText, beforeCount, selectedCount, governance: governance.map(({ id, lifecycle_status, observed_at_nanos, payload_hash }) => ({
       id, lifecycle_status, observed_at_nanos, payload_hash: Array.from(payload_hash),
     })), replay, previewRevision, analysisVersion, sources });
   snapshot.geography = mapLocations(snapshot.members, snapshot.countries);
@@ -35,17 +35,40 @@ export function reportSnapshot(model, receipts, reviewChecks, proposalText = [])
 }
 
 export function reportScope(model) {
-  return model.scenario + ' · ' + model.stateLabel + ' · Step ' + model.scope.step + ' of ' + model.scope.ids.length;
+  const [first, second] = model.scope.ids;
+  return second ? 'Assuming proposal #' + first + ' is executed before proposal #' + second + ' · ' + model.stateLabel : '';
 }
 
 function escape(text) {
   return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-    .replace(/[\\`*_{}\[\]|]/g, '\\$&').replace(/\r?\n/g, ' ');
+    .replace(/[\\`*_{}\[\]|]/g, '\\$&').replace(/[\r\n]+/g, ' ');
 }
 
 export function markdownTable({ headers, rows }) {
-  const line = cells => '| ' + cells.map(cell => cell?.href ? '[' + escape(cell.text) + '](' + cell.href + ')' : escape(cell)).join(' | ') + ' |';
+  const line = cells => '| ' + cells.map(markdownCell).join(' | ') + ' |';
   return [line(headers), line(headers.map(() => '---')), ...rows.map(line)].join('\n');
+}
+
+function markdownCell(cell) {
+  if (cell?.delta) return change(cell.delta);
+  const text = cell?.href ? '[' + escape(cell.text) + '](' + cell.href + ')' : escape(cell?.text ?? cell);
+  return cell?.role ? '<' + cell.role + '>' + text + '</' + cell.role + '>' : text;
+}
+
+function change(delta) {
+  return delta?.before === undefined || delta.changed === false ? escape(delta?.text ?? 'Unavailable')
+    : '<del>' + escape(delta.before) + '</del> → <ins>' + escape(delta.after) + '</ins>';
+}
+
+function nodeRows(nodes, markChanges = false) {
+  return nodes.map(node => {
+    const cells = [node.role === 'Retained' ? '' : roles[node.role].label,
+      ...nodeFields(node).map(field => field.country ? countryMarkdown(field.value, field.text)
+        : renderedLink(field.text, dashboardUrl(field.entity, field.value)))];
+    if (!markChanges || node.role === 'Retained') return cells;
+    const role = node.role === 'Added' ? 'ins' : 'del';
+    return cells.map(cell => typeof cell === 'object' ? { ...cell, role } : { text: cell, role });
+  });
 }
 
 const list = rows => rows.map(row => '- ' + escape(row)).join('\n');
@@ -56,13 +79,10 @@ const markdownLink = (entity, id, label = id) => {
   return href ? '[' + escape(label) + '](' + href + ')' : escape(label);
 };
 
-export function reviewMarkdown(model, { vote = '', summary = '', attribution = '' } = {}) {
+export function technicalMarkdown(model, { vote = '', summary = '', attribution = '' } = {}) {
   const { scope, members, dimensions, distances, geography } = model;
   const unchanged = members.filter(node => node.role === 'Retained');
   const changed = members.filter(node => node.role !== 'Retained');
-  const rows = nodes => nodes.map(node => [node.role === 'Retained' ? '' : roles[node.role].label,
-    ...nodeFields(node).map(field => field.country ? countryMarkdown(field.value, field.text)
-      : renderedLink(field.text, dashboardUrl(field.entity, field.value)))]);
   const regionRows = [...new Map(members.filter(node => node.region).map(node =>
     [JSON.stringify([node.dc, node.region]), [renderedLink(node.dc ?? '—', dashboardUrl('center', node.dc)),
       node.region, countryToken(node.region) ?? '—']])).values()];
@@ -107,9 +127,9 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
     model.countries?.note,
     geography.changed.length && 'Changed sites · ' + geography.changed.map(siteLabel).map(escape).join(' · '),
     '## Node changes',
-    changed.length ? markdownTable({ headers: nodeHeaders, rows: rows(changed) })
+    changed.length ? markdownTable({ headers: nodeHeaders, rows: nodeRows(changed) })
       : 'No membership changes in the selected comparison.',
-    collapsed('Other Nodes (' + unchanged.length + ')', markdownTable({ headers: nodeHeaders, rows: rows(unchanged) })),
+    collapsed('Other Nodes (' + unchanged.length + ')', markdownTable({ headers: nodeHeaders, rows: nodeRows(unchanged) })),
     '## Decentralisation', comparisonCaption,
     ...distributionTables.flatMap(({ key, title, help }) => [
       '### ' + title, help,
@@ -137,6 +157,68 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
       + model.reviewChecks.interactions.receipts.length + ')',
       markdownTable({ headers: receiptHeaders, rows: model.reviewChecks.interactions.receipts })),
 
+  ];
+  return blocks.filter(Boolean).join('\n\n') + '\n';
+}
+
+export function reviewMarkdown(model, { vote = '', summary = '', attribution = '' } = {}) {
+  const { scope, members, dimensions, distances, geography, reviewChecks } = model;
+  const [before, after] = [model.beforeCount, model.selectedCount];
+  const maximum = value => value === undefined ? undefined : Math.floor(value / 3) + 1;
+  const changes = members.filter(node => node.role !== 'Retained');
+  const retained = members.filter(node => node.role === 'Retained');
+  const additions = changes.filter(node => node.role === 'Added').length;
+  const concernLines = (reviewChecks?.instructions ?? []).flatMap(row => {
+    if (!row.publication || !scope.ids.slice(0, scope.step).includes(row.proposal)) return [];
+    const relevant = row.publication.transitions.filter(item => item.subnet === scope.subnet);
+    const prefix = scope.ids.length > 1 ? row.title + ' · ' : '';
+    return [
+      ...row.publication.concerns.map(text => prefix + text),
+      ...relevant.flatMap(item => [
+        prefix + (item.remaining === undefined ? 'Modeled fault margin unavailable.' : publicationMargin(item.remaining)),
+        item.cumulative !== undefined && (item.cumulative < item.remaining || item.cumulative < 1)
+          ? prefix + 'With earlier arrivals also assumed unavailable, ' + publicationMargin(item.cumulative).replace(/^./, c => c.toLowerCase()) : '',
+      ]),
+    ].filter(Boolean);
+  });
+  const findings = reviewChecks?.interactions.findings ?? [];
+  const concerns = [
+    ...concernLines.map(text => '- ' + escape(text)),
+    ...findings.map(item => '- ' + markdownLink('proposal', item.proposal, 'Proposal #' + item.proposal)
+      + ' · ' + escape(item.publication ?? item.text)),
+    ...(findings.length && reviewChecks.interactions.limited ? ['- Other interactions may be unobserved because discovery coverage was incomplete.'] : []),
+  ];
+  const blocks = [
+    '# Proposal review · ' + scope.ids.map(id => markdownLink('proposal', id, '#' + id)).join(' + '),
+    escape(reportScope(model)), 'Subnet ' + markdownLink('subnet', scope.subnet),
+    model.replay && escape(replayLabel(model.replay)),
+    model.replay?.roleSupplement && 'Synthetic role evidence supplements this recorded comparison.',
+    vote.trim() && '## Reviewer vote\n\n' + escape(vote.trim()),
+    summary.trim() && '## Reviewer summary\n\n' + summary.trim().split(/\n\s*\n/).map(escape).join('\n\n'),
+    attribution.trim() && '**Reviewer attribution** ' + escape(attribution.trim()),
+    '## Summary',
+    before !== undefined && after !== undefined && 'Subnet membership · ' + change(metricDelta(before, after)) + (after === 1 ? ' node.' : ' nodes.'),
+    changes.length ? 'Add ' + additions + ' and remove ' + (changes.length - additions) + ' nodes.' : 'Membership is unchanged.',
+    concerns.length && '## Review findings\n\n' + concerns.join('\n'),
+    '## Map', '![Map of registered node locations for the selected comparison](map.png)',
+    'Add (green) · Remove (red) · Unchanged (blue).',
+    geography.mapped < geography.total && (geography.total - geography.mapped) + ' nodes have no usable registered location.',
+    '## Node changes',
+    changes.length ? markdownTable({ headers: nodeHeaders, rows: nodeRows(changes, true) }) : 'No membership changes in the selected comparison.',
+    retained.length && collapsed('Other Nodes (' + retained.length + ')', markdownTable({ headers: nodeHeaders, rows: nodeRows(retained) })),
+    '## Decentralisation', comparisonCaption,
+    ...distributionTables.flatMap(({ key, title, help }) => [
+      '### ' + title, key === 'coefficient'
+        ? "The smallest number of registered entities that together contain more than one-third of the subnet's nodes."
+          + (before === undefined || after === undefined ? '' : ' The maximum possible is ' + change(metricDelta(maximum(before), maximum(after))) + '.')
+        : help,
+      markdownTable({ headers: dimensions.map(item => item.label), rows: [dimensions.map(item => ({ delta: item[key] ?? {} }))] }),
+    ]),
+    dimensions.some(item => item.partial) && 'Some grouping evidence is missing. Values marked ≥ are recorded minimums.',
+    '### ' + distanceTitle,
+    distances?.partial && 'Distances use only node pairs with usable registered coordinates.',
+    distances ? markdownTable({ headers: distances.columns.map(column => column.label),
+      rows: [distances.columns.map(column => ({ delta: column.delta }))] }) : 'Distance evidence unavailable.',
   ];
   return blocks.filter(Boolean).join('\n\n') + '\n';
 }

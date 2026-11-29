@@ -105,7 +105,7 @@ function evidenceView(live, state, session, context, model, replay) {
       calculation ? el('p', 'Calculation input SHA-256 ', el('code', calculation.inputHash)) : null,
       calculation && model.finalVerified && model.work === 'settled' ? action('Download calculation input (Candid)', () =>
         saveFile('calculation-' + calculation.inputHash + '.didbin', calculation.bytes, 'application/octet-stream')) : null),
-    disclosure('Proposal statements and decoded steps',
+    disclosure('Proposal statements and decoded instructions',
       context?.scenario.steps.map(step => el('p', dashboardLink('proposal', step.proposal, '#' + step.proposal), ' · ' + words(branch(step.requested))
         + ' · ' + (branch(step.outcome) === 'Applied' ? 'Applied in simulation' : words(branch(step.outcome))), step.findings.map(finding => el('small', ' · ' + words(branch(finding.code)))))),
       (option(live.outcome.Ok.proposal_text ?? []) ?? []).map(proposal => el('div', el('h4', proposalHeading([proposal.id])),
@@ -375,7 +375,7 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
       });
       const wire = body.scopes.find(row => branch(row.scenario) === model.order && principal(row.subnet) === model.subnet);
       performance.scope(proposalNodeSelection(model, selected, affectedNodes(selected, wire),
-        [live, ...session.receipts.flatMap(row => row.response ? [row.response] : [])]), model, activityRunning);
+        [live, ...session.receipts.flatMap(row => row.response ? [row.response] : [])], live.outcome.Ok.assignments), model, activityRunning);
     } else if (ready && !activityRunning) {
       performance.releaseFilter?.();
     }

@@ -50,7 +50,15 @@ test('connected Performance gets only the exact finite producer filter, includin
   assert.deepEqual(readNodeFilter(composedOutputs(selection, map, 'before-membership').filter).nodeIds, nodes.slice(0, 2));
   assert.deepEqual(readNodeFilter(composedOutputs(selection, map, 'changed-membership').filter).nodeIds, [nodes[2], nodes[1]]);
   assert.deepEqual(readNodeFilter(composedOutputs(selection, map, 'affected-membership').filter).nodeIds, nodes.slice(1));
-  assert.deepEqual(readNodeFilter({ ...filter, value: { ...filter.value, nodeIds: [] } }).nodeIds, []);
+  assert.throws(() => readNodeFilter({ ...filter, value: { ...filter.value, nodeIds: [] } }), /Invalid comparison roles/);
+  const empty = nodeSelection({ ...selection, selected: [], before: [] });
+  assert.deepEqual(readNodeFilter(composedOutputs(empty, map).filter).nodeIds, []);
+  assert.deepEqual(readNodeFilter(filter).comparison.nodes.map(row => row.role), ['Retained', 'Removed', 'Added']);
+  const affected = readNodeFilter(composedOutputs(selection, map, 'affected-membership').filter);
+  assert.deepEqual(affected.comparison.nodes.at(-1), { id: nodes[3], affected: true });
+  assert.throws(() => readNodeFilter({ ...filter, revision: 'wrong-revision' }), /Invalid comparison roles/);
+  const { comparison, ...legacy } = filter.value;
+  assert.deepEqual(readNodeFilter({ ...filter, value: legacy }), legacy);
   assert.throws(() => readNodeFilter({ kind: 'waiting' }), /Invalid widget evidence/);
   assert.throws(() => readNodeFilter({ ...filter, value: { ...filter.value, nodeIds: [nodes[0], nodes[0]] } }), /Invalid finite/);
   assert.throws(() => readMapScene({ ...scene, value: { ...scene.value, members: [members[0], members[0]] } }), /Invalid finite/);

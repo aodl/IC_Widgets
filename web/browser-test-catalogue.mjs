@@ -3,7 +3,7 @@ import { Cbor } from '@icp-sdk/core/agent';
 import { IDL } from '@icp-sdk/core/candid';
 import { idlFactory } from './src/reviewer.did.js';
 import { execFileSync } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { testCatalogue } from './test-cases/catalogue.mjs';
 import { verifyEmbeddedGateway } from './verify-embedded-frontend.mjs';
@@ -119,38 +119,44 @@ try {
       const zip = await download.path();
       const markdown = execFileSync('unzip', ['-p', zip, 'review.md'], { encoding: 'utf8' });
       assert.match(markdown, item.activity ? /Bundled test case · Synthetic scenario/ : /Bundled test case · Historical replay/);
-      assert.match(markdown, /Fixture backend observed/);
-      assert.ok(markdown.includes('Membership and Registry source receipts') && markdown.includes('Observed at'));
+      const [technical] = await Promise.all([page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Download technical evidence' }).click()]);
+      const evidence = (await readFile(await technical.path(), 'utf8'));
+      assert.doesNotMatch(markdown, /## Evidence scope|Calculation input SHA-256|Step [0-9]/);
+      assert.match(evidence, /Fixture backend observed/);
+      assert.ok(evidence.includes('Membership and Registry source receipts') && evidence.includes('Observed at'));
       for (const entry of item.actionEvidence.filter(row => row.kind === 'recorded-governance-reply' && row.at)) {
         const original = new Date(entry.at).toISOString().replace('T', ' ').replace(/(?:\.000)?Z$/, ' UTC');
-        assert.ok(markdown.includes('Original Governance observation ' + original));
+        assert.ok(evidence.includes('Original Governance observation ' + original));
       }
       if (item.id === 'review-checks-three-replacements') {
-        assert.match(markdown, /1 additional fault tolerable · 2 would exceed/);
-        assert.match(markdown, /Governance check complete.*4 references found/);
-        assert.match(markdown, /Adopted · awaiting execution · Motion.*exact textual principal reference/);
-        for (const id of [990002, 990003, 990005, 990006]) assert.match(markdown, new RegExp('/proposal/' + id));
+        assert.match(markdown, /1 additional fault tolerable while incoming nodes catch up/);
+        assert.match(evidence, /1 additional fault tolerable · 2 would exceed/);
+        assert.match(evidence, /Governance check complete.*4 references found/);
+        assert.match(evidence, /Adopted · awaiting execution · Motion.*exact textual principal reference/);
+        for (const id of [990002, 990003, 990005, 990006]) assert.match(evidence, new RegExp('/proposal/' + id));
         assert.doesNotMatch(markdown, /990004/);
       }
       if (item.id === 'review-checks-four-replacements') {
-        assert.match(markdown, /Warning · zero margin/);
-        assert.match(markdown, /Governance check incomplete/);
-        assert.match(markdown, /Missing payloads 1/);
+        assert.match(markdown, /No additional faults tolerable/);
+        assert.match(evidence, /Warning · zero margin/);
+        assert.match(evidence, /Governance check incomplete/);
+        assert.match(evidence, /Missing payloads 1/);
       }
       if (item.id === 'review-checks-combined') {
-        assert.match(markdown, /Add duplicates 1 · Remove duplicates 1/);
-        assert.match(markdown, /removal wins under the upstream simulation/);
-        assert.match(markdown, /modeled fault budget exceeded/);
-        assert.match(markdown, /Earlier arrivals modeled/);
-        assert.match(markdown, /Limiting side/);
-        assert.match(markdown, /Accepted Governance discovery source receipts/);
-        assert.match(markdown, /Argument SHA-256/);
+        assert.match(evidence, /Add duplicates 1 · Remove duplicates 1/);
+        assert.match(evidence, /removal wins under the upstream simulation/);
+        assert.match(evidence, /modeled fault budget exceeded/);
+        assert.match(evidence, /Earlier arrivals modeled/);
+        assert.match(evidence, /Limiting side/);
+        assert.match(evidence, /Accepted Governance discovery source receipts/);
+        assert.match(evidence, /Argument SHA-256/);
       }
-      if (item.id === 'separate-add-remove') assert.match(markdown, /Proposal #85622 then Proposal #85612.*Step 1 of 2/);
+      if (item.id === 'separate-add-remove') assert.match(markdown, /Assuming proposal #85622 is executed before proposal #85612/);
       if (item.id === 'nns-144954-recorded-open') {
-        assert.match(markdown, /40 members · Add 1 · Remove 1 · Unchanged 39/);
-        assert.match(markdown, /Original Governance observation/);
-        assert.match(markdown, /Synthetic NNS-role supplement/);
+        assert.match(markdown, /Subnet membership · 40 nodes/);
+        assert.match(evidence, /Original Governance observation/);
+        assert.match(evidence, /Synthetic NNS-role supplement/);
         await download.saveAs(resolve(output, '144954-review.zip'));
         await page.screenshot({ path: resolve(output, '144954-test-case.png'), fullPage: true });
       }

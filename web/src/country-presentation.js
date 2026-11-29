@@ -23,7 +23,7 @@ const emoji = code => Array.from(code, char => String.fromCodePoint(0x1f1e6 + ch
 
 export function countryMarkdown(token, fallback) {
   const country = countryName(token);
-  return country?.code ? emoji(country.code) + ' ' + country.name + ' (' + token + ')' : country?.name ?? fallback;
+  return country?.code ? country.name + ' (' + token + ')' : country?.name ?? fallback;
 }
 
 let atlas;

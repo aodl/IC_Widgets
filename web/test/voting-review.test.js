@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compositionDimensions, compositionRows, distanceSummary, memberEvidence, metricDelta, reviewReadiness, roleSummary } from '../src/detail-model.js';
 import { reviewZip } from '../src/review-export.js';
-import { reportSnapshot, reviewMarkdown } from '../src/review-markdown.js';
+import { reportSnapshot, reviewMarkdown, technicalMarkdown } from '../src/review-markdown.js';
 import { fitLocations, mapLocations, mapProjection, mapScene, markerDiameter } from '../src/review-map.js';
 
 const group = (label, count) => [{ RegisteredLabel: label }, count];
@@ -119,7 +119,7 @@ test('missing owner and coordinate evidence preserve known provider and operator
 test('snapshot binds scope and accepted digest to a deterministic all-role scene and report', () => {
   const model = {
     ids: ['1', '2'], order: 'AThenB', step: 1, version: 66013n, subnet: 'subnet', scenario: 'Proposal #1 then Proposal #2',
-    stateLabel: 'After proposal #1', membership: '2 members', summary: 'Compare.', notes: ['Evidence scope.'],
+    stateLabel: 'After proposal #1', beforeCount: 13, selectedCount: 40, membership: '2 members', summary: 'Compare.', notes: ['Evidence scope.'],
     governance: [{ id: 1n, lifecycle_status: 1, observed_at_nanos: 1n, payload_hash: Uint8Array.of(12), wire_extra: Uint8Array.of(13) }],
     dimensions: compositionDimensions(new Map(), new Map()), previewRevision: 'preview',
     members: [{ id: 'one', dc: 'site | <test>', role: 'Added', point: { lon: 2, lat: 3 } },
@@ -138,8 +138,11 @@ test('snapshot binds scope and accepted digest to a deterministic all-role scene
   assert.ok(Object.isFrozen(snapshot.governance[0].payload_hash));
   assert.equal(snapshot.governance[0].wire_extra, undefined);
   const markdown = reviewMarkdown(snapshot);
-  assert.match(markdown, /Step 1 of 2/);
-  assert.match(markdown, /confirmed-digest/);
+  assert.match(markdown, /Assuming proposal #1 is executed before proposal #2/);
+  assert.match(markdown, /maximum possible is <del>5<\/del> → <ins>14<\/ins>/);
+  assert.match(markdown, /<ins>Add<\/ins>/);
+  assert.doesNotMatch(markdown, /Step [0-9]|confirmed-digest|Proposer’s stated purpose|Evidence scope/);
+  assert.match(technicalMarkdown(snapshot), /confirmed-digest/);
   assert.match(markdown, /\]\(map\.png\)/);
   assert.match(markdown, /site \\\| &lt;test&gt;/);
   assert.match(markdown, /Other Nodes \(1\)/);
@@ -163,4 +166,37 @@ test('archive puts the exact Markdown and PNG bytes at their relative paths', as
   }
   assert.equal(header.getUint32(offset, true), 0x02014b50);
   assert.equal(header.getUint32(zip.length - 6, true), offset);
+});
+
+test('publication marks each changed value and keeps material coverage with the finding', () => {
+  const add = '2vxsx-fae';
+  const remove = 'aaaaa-aa';
+  const subnet = 'tdb26-jop6k-aogll-7ltgs-eruif-6kk7m-qpktf-gdiqx-mxtrf-vb5e6-eqe';
+  const before = { valid_pairs: 4, total_pairs: 6, minimum_metres: [2400], mean_metres: [3100], maximum_metres: [5100] };
+  const after = { ...before, minimum_metres: [3100] };
+  const model = {
+    scope: { ids: ['1'], step: 1, subnet }, beforeCount: 13, selectedCount: 12,
+    members: [{ id: add, role: 'Added', region: 'South America, CO', dc: 'bo1', owner: '<script>|owner\rsecond line' },
+      { id: remove, role: 'Removed', region: 'North America, CA' }],
+    dimensions: [{ label: 'Country', distinct: metricDelta(3, 4), largest: metricDelta(4, 4), coefficient: metricDelta(2, 3), partial: true }],
+    distances: distanceSummary(before, after), geography: { mapped: 1, total: 2 },
+    reviewChecks: { instructions: [{ proposal: '1', publication: { concerns: [],
+      transitions: [{ subnet, remaining: 2 }] } }], interactions: { limited: true, findings: [] } },
+  };
+  const report = reviewMarkdown(model, { summary: '<script>Untrusted</script>' });
+  const [added, removed] = report.split('\n').filter(line => /<(ins|del)>(Add|Remove)</.test(line));
+  assert.equal(added.match(/<ins>/g).length, 7);
+  assert.equal(removed.match(/<del>/g).length, 7);
+  assert.match(added, /<ins>\[2vxsx-fae\]\(https:\/\/dashboard\.internetcomputer\.org\/network\/nodes\/2vxsx-fae\)<\/ins>/);
+  assert.match(added, /owner second line/);
+  assert.match(added, /<ins>Colombia \(CO\)<\/ins>/);
+  assert.match(removed, /<del>Canada \(CA\)<\/del>/);
+  assert.match(report, /<del>13<\/del> → <ins>12<\/ins>/);
+  assert.match(report, /<del>2\.4 km<\/del> → <ins>3\.1 km<\/ins>/);
+  assert.match(report, /2 additional faults tolerable/);
+  assert.match(report, /Distances use only node pairs with usable registered coordinates/);
+  assert.doesNotMatch(report, /<script>|Governance check|Other interactions|3 would exceed|Step [0-9]/);
+  model.reviewChecks.interactions.findings.push({ proposal: '2', publication: 'A text reference to ' + add + ' requires context.' });
+  assert.match(reviewMarkdown(model), /\[Proposal #2\].*text reference/s);
+  assert.match(reviewMarkdown(model), /because discovery coverage was incomplete/);
 });
