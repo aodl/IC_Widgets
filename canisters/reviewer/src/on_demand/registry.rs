@@ -1,9 +1,12 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    cell::RefCell,
+    collections::{BTreeMap, BTreeSet},
+};
 
 use candid::{Principal, encode_one};
 use nexus_domain::{Hash, sha256};
 use nexus_ic_sources::{
-    projection::{DecodedRecord, Details, RecordKey, decode_record},
+    projection::{DECODER_REVISION, DecodedRecord, Details, RecordKey, decode_record},
     registry::{
         ChunkRequest, ValueContent, decode_value_for_name, head, value_request_for_name,
         verify_chunk,
@@ -14,7 +17,9 @@ use nexus_review_engine::{
     listed_subnets, preview_subnets,
 };
 
-use super::{CandidateAssignment, LiveError, NODE_LIMIT, Request, bounded_reason, source_error};
+use super::{
+    CandidateAssignment, LiveError, LiveReceipt, NODE_LIMIT, Request, bounded_reason, source_error,
+};
 use crate::review_records;
 
 pub(super) async fn pinned_head(
@@ -46,6 +51,7 @@ pub(super) async fn resolve(
         source,
         version,
         chunks: BTreeMap::new(),
+        pinned: true,
     };
     let roster = resolver
         .read(vec![RecordKey::SubnetList], review_records::roster)
@@ -136,10 +142,105 @@ fn unavailable(key: RegistryKey) -> LiveError {
     LiveError::InvalidEvidence(ReviewError::UnavailableRecord(key))
 }
 
+// The cache belongs to the current Wasm and is discarded on upgrade. Store only
+// successfully decoded values or canonical KeyNotPresent replies at an admitted pin.
+const RECORDS: usize = 2_048;
+const BYTES: usize = 4 * 1024 * 1024;
+const ENTRY_BYTES: usize = 64 * 1024;
+
+type CacheKey = (Principal, &'static str, &'static str, u64, RecordKey);
+#[derive(Clone)]
+struct CachedValue {
+    value: Option<(Vec<u8>, RecordStamp)>,
+    receipts: Vec<LiveReceipt>,
+}
+
+impl CachedValue {
+    fn weight(&self) -> usize {
+        // Charge receipt allocation and index/key overhead as well as value bytes.
+        384 + self.value.as_ref().map_or(0, |(bytes, stamp)| {
+            bytes.len() + 8 * stamp.chunk_observations.len()
+        }) + self
+            .receipts
+            .iter()
+            .map(|r| 256 + r.item.len() + r.method.len())
+            .sum::<usize>()
+    }
+
+    fn materialize(
+        &self,
+        request: &mut Request,
+    ) -> Result<Option<(Vec<u8>, RecordStamp)>, LiveError> {
+        let ids = request.reuse_receipts(&self.receipts)?;
+        Ok(self.value.as_ref().map(|(bytes, stamp)| {
+            (
+                bytes.clone(),
+                RecordStamp {
+                    page_observation: ids[0],
+                    chunk_observations: ids[1..].to_vec(),
+                    ..stamp.clone()
+                },
+            )
+        }))
+    }
+}
+
+#[derive(Default)]
+struct RecordCache {
+    rows: BTreeMap<CacheKey, (u64, CachedValue)>,
+    order: BTreeSet<(u64, CacheKey)>,
+    clock: u64,
+    bytes: usize,
+}
+
+impl RecordCache {
+    fn get(&mut self, key: &CacheKey) -> Option<CachedValue> {
+        let (age, value) = self.rows.get_mut(key)?;
+        self.order.remove(&(*age, key.clone()));
+        self.clock += 1;
+        *age = self.clock;
+        self.order.insert((*age, key.clone()));
+        Some(value.clone())
+    }
+
+    fn insert(&mut self, key: CacheKey, value: CachedValue) -> u32 {
+        let weight = value.weight();
+        if weight > ENTRY_BYTES || self.rows.contains_key(&key) {
+            return 0;
+        }
+        let mut evictions = 0;
+        while self.rows.len() >= RECORDS || self.bytes + weight > BYTES {
+            let (_, oldest) = self.order.pop_first().expect("nonempty cache");
+            self.bytes -= self
+                .rows
+                .remove(&oldest)
+                .expect("indexed record")
+                .1
+                .weight();
+            evictions += 1;
+        }
+        self.clock += 1;
+        self.order.insert((self.clock, key.clone()));
+        self.rows.insert(key, (self.clock, value));
+        self.bytes += weight;
+        evictions
+    }
+}
+
+thread_local! {
+    static RECORD_CACHE: RefCell<RecordCache> = RefCell::new(RecordCache::default());
+}
+
+#[cfg(feature = "local-fixtures")]
+pub(super) fn reset_fixture_cache() {
+    RECORD_CACHE.set(RecordCache::default());
+}
+
 pub(super) struct Resolver<'a> {
     pub(super) request: &'a mut Request,
     pub(super) source: Principal,
     pub(super) version: u64,
+    pub(super) pinned: bool,
     pub(super) chunks: BTreeMap<Hash, (u64, Result<Vec<u8>, String>)>,
 }
 
@@ -149,13 +250,39 @@ impl Resolver<'_> {
         keys: Vec<RecordKey>,
         project: fn(Details) -> Option<T>,
     ) -> Result<Vec<Record<T>>, LiveError> {
+        let mut records: Vec<Option<Record<T>>> = (0..keys.len()).map(|_| None).collect();
+        let mut misses = Vec::new();
+        for (index, key) in keys.into_iter().enumerate() {
+            let cache_key = (
+                self.source,
+                "get_value",
+                DECODER_REVISION,
+                self.version,
+                key.clone(),
+            );
+            let cached = self
+                .pinned
+                .then(|| RECORD_CACHE.with_borrow_mut(|cache| cache.get(&cache_key)))
+                .flatten();
+            if let Some(cached) = cached {
+                self.request.cache.record_hits += 1;
+                records[index] = Some(match cached.materialize(self.request)? {
+                    None => Record::Missing,
+                    Some((bytes, stamp)) => Self::project(&key, &bytes, stamp, project),
+                });
+            } else {
+                self.request.cache.record_misses += u32::from(self.pinned);
+                misses.push((index, key, cache_key));
+            }
+        }
         let replies = self
             .request
             .read(
                 self.source,
                 "get_value",
-                keys.iter()
-                    .map(|key| {
+                misses
+                    .iter()
+                    .map(|(_, key, _)| {
                         let name = key.name();
                         let args = value_request_for_name(&name, self.version);
                         (name, args)
@@ -163,19 +290,19 @@ impl Resolver<'_> {
                     .collect(),
             )
             .await?;
-        let decoded: Vec<_> = keys
+        let decoded: Vec<_> = misses
             .into_iter()
             .zip(replies)
-            .map(|(key, reply)| {
+            .map(|((index, key, cache_key), reply)| {
                 let raw = reply
                     .body
                     .and_then(|raw| decode_value_for_name(&raw, &key.name(), self.version));
-                (key, reply.id, raw)
+                (index, key, cache_key, reply.id, raw)
             })
             .collect();
         let hashes: BTreeSet<_> = decoded
             .iter()
-            .filter_map(|(_, _, row)| match row {
+            .filter_map(|(_, _, _, _, row)| match row {
                 Ok(Some(row)) => match &row.content {
                     ValueContent::Chunked(hashes) => Some(hashes),
                     ValueContent::Inline(_) => None,
@@ -211,47 +338,94 @@ impl Resolver<'_> {
                 .and_then(|raw| verify_chunk(&raw, hash).map_err(|err| err.to_string()));
             self.chunks.insert(hash, (reply.id, content));
         }
-        Ok(decoded
-            .into_iter()
-            .map(|(key, id, row)| {
-                let row = match row {
-                    Ok(None) => return Record::Missing,
-                    Err(reason) => {
-                        return Record::Unavailable {
-                            reason: bounded_reason(reason),
-                            stamp: None,
-                        };
-                    }
-                    Ok(Some(row)) => row,
-                };
-                let mut stamp = RecordStamp {
-                    mutation_version: row.version,
-                    mutation_time: row.timestamp_nanos,
-                    page_observation: id,
-                    chunk_observations: vec![],
-                    value_hash: None,
-                };
-                let bytes = match row.content {
-                    ValueContent::Inline(bytes) => Ok(bytes),
-                    ValueContent::Chunked(hashes) => self.assemble(hashes, &mut stamp),
-                };
-                let value = bytes.and_then(|bytes| {
-                    stamp.value_hash = Some(sha256(&bytes));
-                    match decode_record(&key, &bytes)? {
-                        DecodedRecord::Present(details) => project(details)
-                            .ok_or_else(|| "Registry review schema unavailable".into()),
-                        DecodedRecord::Opaque(reason) => Err(reason.into()),
-                    }
-                });
-                match value {
-                    Ok(value) => Record::Present { value, stamp },
-                    Err(reason) => Record::Unavailable {
+        for (index, key, cache_key, id, row) in decoded {
+            let (record, cache_value) = match row {
+                Ok(None) => (Record::Missing, Some(None)),
+                Err(reason) => (
+                    Record::Unavailable {
                         reason: bounded_reason(reason),
-                        stamp: Some(stamp),
+                        stamp: None,
                     },
+                    None,
+                ),
+                Ok(Some(row)) => {
+                    let mut stamp = RecordStamp {
+                        mutation_version: row.version,
+                        mutation_time: row.timestamp_nanos,
+                        page_observation: id,
+                        chunk_observations: vec![],
+                        value_hash: None,
+                    };
+                    match row.content {
+                        ValueContent::Inline(bytes) => Ok(bytes),
+                        ValueContent::Chunked(hashes) => self.assemble(hashes, &mut stamp),
+                    }
+                    .map_or_else(
+                        |reason| {
+                            (
+                                Record::Unavailable {
+                                    reason: bounded_reason(reason),
+                                    stamp: Some(stamp.clone()),
+                                },
+                                None,
+                            )
+                        },
+                        |bytes| {
+                            let mut stamp = stamp.clone();
+                            stamp.value_hash = Some(sha256(&bytes));
+                            let record = Self::project(&key, &bytes, stamp.clone(), project);
+                            let value = matches!(record, Record::Present { .. })
+                                .then_some(Some((bytes, stamp)));
+                            (record, value)
+                        },
+                    )
                 }
-            })
+            };
+            if self.pinned
+                && let Some(value) = cache_value
+            {
+                let receipts = std::iter::once(id)
+                    .chain(
+                        value
+                            .iter()
+                            .flat_map(|(_, stamp)| stamp.chunk_observations.iter().copied()),
+                    )
+                    .map(|id| self.request.receipts[id as usize - 1].clone())
+                    .collect();
+                RECORD_CACHE.with_borrow_mut(|cache| {
+                    self.request.cache.evictions +=
+                        cache.insert(cache_key, CachedValue { value, receipts });
+                });
+            }
+            records[index] = Some(record);
+        }
+        self.request.cache.retained_record_bytes =
+            RECORD_CACHE.with_borrow(|cache| cache.bytes as u64);
+        Ok(records
+            .into_iter()
+            .map(|record| record.expect("one record per key"))
             .collect())
+    }
+
+    fn project<T>(
+        key: &RecordKey,
+        bytes: &[u8],
+        stamp: RecordStamp,
+        project: fn(Details) -> Option<T>,
+    ) -> Record<T> {
+        let value = decode_record(key, bytes).and_then(|decoded| match decoded {
+            DecodedRecord::Present(details) => {
+                project(details).ok_or_else(|| "Registry review schema unavailable".into())
+            }
+            DecodedRecord::Opaque(reason) => Err(reason.into()),
+        });
+        match value {
+            Ok(value) => Record::Present { value, stamp },
+            Err(reason) => Record::Unavailable {
+                reason: bounded_reason(reason),
+                stamp: Some(stamp),
+            },
+        }
     }
 
     fn assemble(&self, hashes: Vec<Hash>, stamp: &mut RecordStamp) -> Result<Vec<u8>, String> {
@@ -292,6 +466,7 @@ pub(super) async fn activity_roster(
         source,
         version,
         chunks: BTreeMap::new(),
+        pinned: true,
     };
     let roster = resolver
         .read(vec![RecordKey::SubnetList], review_records::roster)
@@ -333,4 +508,69 @@ pub(super) async fn activity_roster(
         }
     }
     Ok((listed, owners, complete, checked))
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+
+    fn key(version: u64, id: u32) -> CacheKey {
+        (
+            Principal::anonymous(),
+            "get_value",
+            DECODER_REVISION,
+            version,
+            RecordKey::DataCenter(id.to_string()),
+        )
+    }
+
+    fn missing() -> CachedValue {
+        CachedValue {
+            value: None,
+            receipts: vec![],
+        }
+    }
+
+    #[test]
+    fn version_and_source_are_exact_and_eviction_prefers_recent_use() {
+        let mut cache = RecordCache::default();
+        for id in 0..RECORDS as u32 {
+            assert_eq!(cache.insert(key(5, id), missing()), 0);
+        }
+        assert!(cache.get(&key(5, 0)).is_some());
+        assert!(cache.get(&key(6, 0)).is_none());
+        let mut different_source = key(5, 0);
+        different_source.0 = Principal::management_canister();
+        assert!(cache.get(&different_source).is_none());
+        assert_eq!(cache.insert(key(5, RECORDS as u32), missing()), 1);
+        assert!(cache.get(&key(5, 1)).is_none());
+        assert!(cache.get(&key(5, 0)).is_some());
+    }
+
+    #[test]
+    fn byte_limits_hold_even_with_diverse_large_entries() {
+        let mut cache = RecordCache::default();
+        let entry = |n| CachedValue {
+            value: Some((
+                vec![0; n],
+                RecordStamp {
+                    mutation_version: 4,
+                    mutation_time: None,
+                    page_observation: 1,
+                    chunk_observations: vec![],
+                    value_hash: None,
+                },
+            )),
+            receipts: vec![],
+        };
+        cache.insert(key(5, 0), entry(ENTRY_BYTES));
+        assert!(cache.get(&key(5, 0)).is_none());
+        let mut evicted = 0;
+        for id in 0..128 {
+            evicted += cache.insert(key(5, id), entry(ENTRY_BYTES - 384));
+            assert!(cache.bytes <= BYTES);
+        }
+        assert_eq!(cache.rows.len(), BYTES / ENTRY_BYTES);
+        assert_eq!(evicted, 64);
+    }
 }

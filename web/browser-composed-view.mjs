@@ -95,7 +95,7 @@ try {
     const req = route.request();
     const url = new URL(req.url());
     if (allowed.has(req.url()) && req.method() === 'GET') return route.continue();
-    const protocol = /^\/api\/v[234]\/canister\/([-a-z0-9]+)\/(?:call|read_state)$/.exec(url.pathname);
+    const protocol = /^\/api\/v[234]\/canister\/([-a-z0-9]+)\/(?:call|query|read_state)$/.exec(url.pathname);
     if (origins.has(url.origin) && ((reviewers.has(protocol?.[1]) && req.method() === 'POST')
         || (url.pathname === '/api/v2/status' && req.method() === 'GET'))) {
       if (rejectActivity && url.origin === widgets[5].origin && url.pathname.endsWith('/call')
@@ -213,10 +213,10 @@ try {
   assert.equal(await performance.getByRole('button', { name: 'Read blockmaking samples' }).isDisabled(), true);
   assert.equal(calls.length, settledCalls);
   function fixture(id) {
+    const options = { cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' }, stdio: 'pipe' };
     execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did',
-      'fixture', 'load_composition_case', '(' + JSON.stringify(id) + ')'], {
-      cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' }, stdio: 'pipe',
-    });
+      'fixture', 'load_composition_case', '(' + JSON.stringify(id) + ')'], options);
+    execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], options);
   }
   fixture('nns-144954-recorded-open');
   const activity = page.frameLocator(activeFrame('Subnet Activity'));
@@ -315,6 +315,20 @@ try {
   assert.equal(calls.length, beforeWarm);
   assert.equal(await page.locator('#current > section:not([hidden]) .widgets.three-column').count(), 1);
   await page.screenshot({ path: resolve(directory, 'activity-warm-arrival.png') });
+  const observedAt = await activity.locator('.observation-time time').getAttribute('datetime');
+  await activity.locator('body').evaluate(() => localStorage.clear());
+  const shared = now();
+  const beforeShared = calls.length;
+  await page.reload();
+  await activity.getByText(/1 distinct observed Membership proposal/).waitFor();
+  timings.sharedObservationMs = measure(shared);
+  assert.equal(await activity.locator('.observation-time time').getAttribute('datetime'), observedAt);
+  const sharedReads = calls.slice(beforeShared).filter(row => row.method.startsWith('subnet_activity'));
+  assert.equal(sharedReads.length, 1);
+  assert.equal(sharedReads[0].method, 'subnet_activity_cached');
+  assert.match(await activity.locator('details').first().textContent(), /0 new reads.*reused receipts/);
+  workflow.sharedActivityObservation = true;
+
   await inspector.getByText('Select a proposal or subnet to inspect.', { exact: true }).waitFor();
   assert.equal(calls.filter(row => row.origin === widgets[6].origin && row.method === 'begin_membership_review').length, 0);
   let start = calls.length;
@@ -496,12 +510,17 @@ try {
   assert.equal(await performance.getByRole('button', { name: 'Read blockmaking samples' }).isDisabled(), true);
   await activityWidget.getByRole('button', { name: 'Remove widget' }).click();
   assert.equal(await activityWidget.count(), 0);
-  await page.getByRole('button', { name: 'Save dashboard' }).click();
-  await page.getByText('Dashboard saved in this browser.', { exact: true }).waitFor();
-  const guest = await page.evaluate(() => {
+  const readSavedDashboard = () => {
     const id = localStorage.getItem('network-nexus.last-dashboard');
     return JSON.parse(localStorage.getItem('network-nexus.dashboard.v1.' + id));
-  });
+  };
+  const revisionBeforeSave = (await page.evaluate(readSavedDashboard)).revision;
+  await page.getByRole('button', { name: 'Save dashboard' }).click();
+  await page.waitForFunction(revision => {
+    const id = localStorage.getItem('network-nexus.last-dashboard');
+    return JSON.parse(localStorage.getItem('network-nexus.dashboard.v1.' + id)).revision > revision;
+  }, revisionBeforeSave);
+  const guest = await page.evaluate(readSavedDashboard);
   const savedView = guest.views.find(view => view.title === 'Daily queue');
   assert.deepEqual(savedView.widgets.map(row => row.definition), ['inspector', 'map', 'performance']);
   assert.equal(savedView.bindings.length, 2);

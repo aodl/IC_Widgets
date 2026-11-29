@@ -147,6 +147,13 @@ fn committed_replays_resolve_exact_subnet_and_boundary_cases() {
             "load_review_case",
             encode_one(name).unwrap(),
         );
+        call::<()>(
+            &pic,
+            reviewer,
+            controller,
+            "reset_fixture_evidence_cache",
+            encode_args(()).unwrap(),
+        );
         let ids: Vec<u64> = row["proposal_ids"]
             .as_array()
             .unwrap()
@@ -174,7 +181,14 @@ fn committed_replays_resolve_exact_subnet_and_boundary_cases() {
             reply.usage.instructions,
             before - pic.cycle_balance(reviewer)
         );
-        assert_eq!(reply.receipts.len(), reply.usage.calls as usize);
+        assert_eq!(
+            reply
+                .receipts
+                .iter()
+                .filter(|row| row.reused != Some(true))
+                .count(),
+            reply.usage.calls as usize
+        );
         assert!(reply.usage.calls <= 24);
         assert!((1..=160 * 1024).contains(&reply.usage.source_bytes));
         assert!((1..=120_000_000).contains(&reply.usage.instructions));
@@ -439,7 +453,7 @@ fn committed_replays_resolve_exact_subnet_and_boundary_cases() {
                 assert!(
                     matches!(&records[0], Record::Present { stamp, .. } if stamp.mutation_version == 99 && !stamp.chunk_observations.is_empty())
                 );
-                assert_eq!(detail.usage.calls - 2, 3);
+                assert_eq!(detail.receipts.len() - 2, 3);
             }
         }
     }
@@ -471,7 +485,14 @@ fn committed_replays_resolve_exact_subnet_and_boundary_cases() {
     };
     let response = read(subnet, Principal::anonymous()).unwrap();
     assert_eq!(response.registry_version, Some(66013));
-    assert_eq!(response.receipts.len(), response.usage.calls as usize);
+    assert_eq!(
+        response
+            .receipts
+            .iter()
+            .filter(|row| row.reused != Some(true))
+            .count(),
+        response.usage.calls as usize
+    );
     assert!(response.receipts.iter().all(|row| row.source == fixture
         && matches!(
             row.method.as_str(),

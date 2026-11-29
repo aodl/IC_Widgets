@@ -1,0 +1,21 @@
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized] target(s) in 1m 30s
+     Running unittests src/lib.rs (target/debug/deps/nexus_reviewer-ddae776529bcdc15)
+
+running 14 tests
+test budget::tests::reservations_and_observed_deltas_are_conservative ... ok
+test metrics_archive::tests::malformed_history_and_empty_history_are_distinct ... ok
+test metrics_archive::tests::empty_and_boundary_only_never_assert_a_lost_boundary ... ok
+test metrics_archive::tests::overlap_conflicts_gaps_reset_and_subnet_isolation ... ok
+test on_demand::activity::tests::executed_proposal_is_excluded_even_when_its_reward_status_accepts_votes ... ok
+test on_demand::activity::tests::execution_and_failure_exclude_adopted_candidates ... ok
+test on_demand::activity::tests::matches_executable_nodes_and_exact_tokens_as_distinct_roles ... ok
+test on_demand::activity::tests::partial_pagination_or_decoding_cannot_report_complete ... ok
+test on_demand::activity::tests::recovery_and_both_hostos_deployments_decode_full_node_ids ... ok
+test on_demand::policy::tests::recorded_motion_has_source_values_and_an_unresolved_exception ... ok
+test on_demand::policy::tests::the_selected_observation_checks_lifecycle_action_and_table_content ... ok
+test on_demand::registry::cache_tests::byte_limits_hold_even_with_diverse_large_entries ... ok
+test on_demand::registry::cache_tests::version_and_source_are_exact_and_eviction_prefers_recent_use ... ok
+test metrics_archive::tests::scoped_sample_keeps_only_observed_selected_nodes ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s

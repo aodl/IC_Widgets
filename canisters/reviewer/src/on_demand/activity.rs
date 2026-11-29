@@ -1,5 +1,8 @@
 //! A finite public Governance observation, independent of the Registry pin.
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    cell::RefCell,
+    collections::{BTreeMap, BTreeSet},
+};
 
 use candid::{CandidType, Principal, encode_one};
 use nexus_domain::{Hash, MembershipAction, sha256};
@@ -10,13 +13,74 @@ use nexus_ic_sources::{
 use nexus_review_engine::requested_nodes;
 use serde::Deserialize;
 
-use super::{LiveError, LiveResponse, NODE_LIMIT, Request, RequestGuard, proposals};
+use super::{
+    LiveError, LiveReceipt, LiveResponse, NODE_LIMIT, ProposalText, Request, RequestGuard, SECOND,
+    proposals,
+};
 use crate::{Sources, store};
 
 const PAGE_LIMIT: usize = 14;
 const HYDRATION_LIMIT: usize = 72;
 const MATCH_LIMIT: usize = 256;
 const PROJECTED_REFERENCE_LIMIT: usize = 512;
+const OBSERVATION_LIFETIME: u64 = 120 * SECOND;
+const OBSERVATION_TEXT_BYTES: usize = 1024 * 1024;
+const OBSERVATION_REFERENCES: usize = 16_384;
+
+#[derive(Default)]
+struct PendingEvidence {
+    rows: Vec<PendingProposal>,
+    text_bytes: usize,
+    references: usize,
+    too_large: bool,
+}
+
+struct PendingProposal {
+    id: u64,
+    observed_at: u64,
+    text: Vec<String>,
+    executable: References,
+}
+
+impl PendingEvidence {
+    fn retain(&mut self, id: u64, observed_at: u64, text: Vec<String>, refs: &References) {
+        self.text_bytes += text.iter().map(String::len).sum::<usize>();
+        self.references += refs.len();
+        if self.text_bytes > OBSERVATION_TEXT_BYTES || self.references > OBSERVATION_REFERENCES {
+            self.too_large = true;
+        }
+        if !self.too_large {
+            self.rows.push(PendingProposal {
+                id,
+                observed_at,
+                text,
+                executable: refs
+                    .iter()
+                    .copied()
+                    .filter(|(_, role)| *role != NodeReferenceRole::Textual)
+                    .collect(),
+            });
+        }
+    }
+}
+
+struct RecentObservation {
+    sources: (Principal, Principal),
+    version: Option<u64>,
+    window: (u64, u64),
+    evidence: PendingEvidence,
+    activity: LiveSubnetActivity,
+    receipts: Vec<LiveReceipt>,
+}
+
+thread_local! {
+    static RECENT: RefCell<Option<RecentObservation>> = const { RefCell::new(None) };
+}
+
+#[cfg(feature = "local-fixtures")]
+pub(super) fn reset_fixture_cache() {
+    RECENT.set(None);
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, CandidType, Deserialize)]
 pub enum ActivityLifecycle {
@@ -57,7 +121,7 @@ pub struct ActivityProposal {
     pub executed_at: Option<u64>,
 }
 
-#[derive(Debug, CandidType, Deserialize)]
+#[derive(Clone, Debug, CandidType, Deserialize)]
 pub struct ActivityMatch {
     pub node: Principal,
     pub proposal: u64,
@@ -66,7 +130,7 @@ pub struct ActivityMatch {
     pub other_role: NodeReferenceRole,
 }
 
-#[derive(Debug, Default, CandidType, Deserialize)]
+#[derive(Clone, Debug, Default, CandidType, Deserialize)]
 pub struct ActivityCoverage {
     pub pages: u32,
     pub pagination_complete: bool,
@@ -84,7 +148,7 @@ pub struct ActivityCoverage {
     pub issues: Vec<String>,
 }
 
-#[derive(Debug, CandidType, Deserialize)]
+#[derive(Clone, Debug, CandidType, Deserialize)]
 pub struct LiveSubnetActivity {
     pub coverage: ActivityCoverage,
     pub complete: bool,
@@ -98,11 +162,12 @@ pub struct LiveSubnetActivity {
     pub requested_instructions: Option<Vec<(u64, i32, Hash)>>,
     pub truncated_proposals: Option<Vec<u64>>,
     pub node_projection: Option<NodeProjection>,
+    pub observation_window: Option<(u64, u64)>,
 }
 
 pub type RequestedReference = (u64, Principal, NodeReferenceRole);
 
-#[derive(Debug, CandidType, Deserialize)]
+#[derive(Clone, Debug, CandidType, Deserialize)]
 pub struct NodeProjection {
     requested: Vec<RequestedReference>,
     matches: Vec<ActivityMatch>,
@@ -216,6 +281,22 @@ async fn subnet_activity(
     selected: Vec<u64>,
     requested_nodes: Option<Vec<RequestedReference>>,
 ) -> Result<LiveResponse<LiveSubnetActivity>, String> {
+    activity(selected, requested_nodes, false).await
+}
+
+#[ic_cdk::update]
+async fn subnet_activity_cached(
+    selected: Vec<u64>,
+    requested_nodes: Option<Vec<RequestedReference>>,
+) -> Result<LiveResponse<LiveSubnetActivity>, String> {
+    activity(selected, requested_nodes, true).await
+}
+
+async fn activity(
+    selected: Vec<u64>,
+    requested_nodes: Option<Vec<RequestedReference>>,
+    prefer_recent: bool,
+) -> Result<LiveResponse<LiveSubnetActivity>, String> {
     if selected.len() > 2
         || selected.contains(&0)
         || selected.iter().collect::<BTreeSet<_>>().len() != selected.len()
@@ -254,8 +335,166 @@ async fn subnet_activity(
     } else {
         Sources::canonical()
     };
-    let outcome = observe(&mut request, sources, &selected, projection).await;
-    Ok(request.finish(outcome))
+    let source_key = (sources.governance, sources.registry);
+    if prefer_recent
+        && (selected.is_empty() || !projection.is_empty())
+        && let Some(outcome) = RECENT.with_borrow(|cache| {
+            let cached = cache.as_ref().filter(|cached| {
+                cached.sources == source_key
+                    && request.started_at.saturating_sub(cached.window.1) < OBSERVATION_LIFETIME
+            })?;
+            Some(reuse_observation(
+                &mut request,
+                cached,
+                &selected,
+                &projection,
+            ))
+        })
+    {
+        return Ok(request.finish(outcome));
+    }
+    let retain = selected.is_empty() && projection.is_empty();
+    let mut evidence = PendingEvidence::default();
+    let outcome = observe(
+        &mut request,
+        sources,
+        &selected,
+        projection,
+        retain.then_some(&mut evidence),
+    )
+    .await;
+    let response = request.finish(outcome);
+    if retain
+        && !evidence.too_large
+        && let Ok(activity) = &response.outcome
+        && activity.coverage.pagination_complete
+        && activity.voting_pagination_complete == Some(true)
+        && activity.registry_complete == Some(true)
+        && activity.coverage.issues.is_empty()
+        && activity.voting_issues.as_ref().is_none_or(|issues| {
+            issues
+                .iter()
+                .all(|issue| issue.starts_with("Decided voting rows:"))
+        })
+    {
+        RECENT.with_borrow_mut(|cache| {
+            *cache = Some(RecentObservation {
+                sources: source_key,
+                version: response.registry_version,
+                window: (response.usage.started_at, response.usage.finished_at),
+                evidence,
+                activity: activity.clone(),
+                receipts: response.receipts.clone(),
+            })
+        });
+    }
+    Ok(response)
+}
+
+#[derive(CandidType, Deserialize)]
+pub struct ObservedPurpose {
+    pub proposal: ProposalText,
+    pub observed_at: u64,
+}
+
+/// Presentation only. Membership and publication continue to verify directly
+/// against Governance and do not consume this query or its results.
+#[ic_cdk::query]
+fn observed_proposal_purpose(id: u64) -> Option<ObservedPurpose> {
+    let sources = if cfg!(feature = "local-fixtures") {
+        store::config().sources
+    } else {
+        Sources::canonical()
+    };
+    RECENT.with_borrow(|cache| {
+        let cached = cache.as_ref().filter(|cached| {
+            cached.sources == (sources.governance, sources.registry)
+                && ic_cdk::api::time().saturating_sub(cached.window.1) < OBSERVATION_LIFETIME
+        })?;
+        let row = cached.evidence.rows.iter().find(|row| row.id == id)?;
+        let [title, summary, ..] = row.text.as_slice() else {
+            return None;
+        };
+        let cap = |text: &str, limit: usize| {
+            let end = (0..=text.len().min(limit))
+                .rev()
+                .find(|&i| text.is_char_boundary(i))
+                .unwrap();
+            text[..end].to_owned()
+        };
+        Some(ObservedPurpose {
+            proposal: ProposalText {
+                id,
+                title: (!title.is_empty()).then(|| cap(title, 1024)),
+                summary: cap(summary, 30_000),
+                truncated: summary.len() > 30_000,
+            },
+            observed_at: row.observed_at,
+        })
+    })
+}
+
+fn reuse_observation(
+    request: &mut Request,
+    cached: &RecentObservation,
+    selected: &[u64],
+    projection: &[RequestedReference],
+) -> Result<LiveSubnetActivity, LiveError> {
+    request.reuse_receipts(&cached.receipts)?;
+    request.version = cached.version;
+    let mut activity = cached.activity.clone();
+    activity.observation_window = Some(cached.window);
+    if !selected.is_empty() {
+        // Match the existing scoped result. The wider observation retains its
+        // original coverage and receipts, but no Registry association is asserted.
+        request.version = None;
+        activity
+            .proposals
+            .retain(|row| row.lifecycle != ActivityLifecycle::Other);
+        activity.subnets = None;
+        activity.registry_complete = None;
+        activity.registry_memberships_checked = None;
+        activity.voting_pagination_complete = None;
+        activity.voting_issues = None;
+        activity.matches.clear();
+        activity.coverage.omitted_matches = 0;
+        activity.requested_instructions = Some(vec![]);
+        activity.truncated_proposals = Some(vec![]);
+        activity.complete = complete(&activity.coverage);
+    }
+    if !projection.is_empty() {
+        let requested = projection_index(projection);
+        let targets = requested
+            .values()
+            .flatten()
+            .map(|&(id, _)| (id.to_text(), id))
+            .collect();
+        let mut index = BTreeMap::<Principal, Vec<(u64, NodeReferenceRole)>>::new();
+        for row in &cached.evidence.rows {
+            let mut refs = row.executable.clone();
+            for field in &row.text {
+                textual(field, &targets, &mut refs);
+            }
+            for (node, role) in refs {
+                index.entry(node).or_default().push((row.id, role));
+            }
+        }
+        let (matches, _, omitted_matches) = match_references(requested, &index);
+        activity.node_projection = Some(NodeProjection {
+            requested: projection.to_vec(),
+            matches,
+            omitted_matches,
+        });
+    }
+    Ok(activity)
+}
+
+fn projection_index(projection: &[RequestedReference]) -> BTreeMap<u64, References> {
+    let mut indexed = BTreeMap::<u64, References>::new();
+    for &(proposal, node, role) in projection {
+        indexed.entry(proposal).or_default().insert((node, role));
+    }
+    indexed
 }
 
 async fn observe(
@@ -263,6 +502,7 @@ async fn observe(
     sources: Sources,
     selected: &[u64],
     projection: Vec<RequestedReference>,
+    mut retain: Option<&mut PendingEvidence>,
 ) -> Result<LiveSubnetActivity, LiveError> {
     let source = sources.governance;
     let mut coverage = ActivityCoverage::default();
@@ -274,16 +514,23 @@ async fn observe(
         membership_roles(&proposal.action, requested.entry(evidence.id).or_default());
         instructions.push((evidence.id, evidence.function, evidence.payload_hash));
     }
-    let (mut listed, pagination_complete) = discover(request, source, false, &mut coverage).await;
-    coverage.pagination_complete = pagination_complete;
+    let (pending_scan, voting_scan) = discover(request, source, selected.is_empty()).await;
+    let mut listed = pending_scan.rows;
+    coverage.pages = pending_scan.pages;
+    coverage.oldest_listed = pending_scan.before;
+    coverage.pagination_complete = pending_scan.complete;
+    coverage.issues = pending_scan.issues;
     let pending: BTreeSet<_> = listed.keys().copied().collect();
-    let mut voting_pagination_complete = None;
     let mut voting_coverage = ActivityCoverage::default();
-    if selected.is_empty() {
-        let (voting, complete) = discover(request, source, true, &mut voting_coverage).await;
-        listed.extend(voting);
-        voting_pagination_complete = Some(complete);
-    }
+    let voting_pagination_complete = voting_scan.map(|scan| {
+        for (id, row) in scan.rows {
+            if listed.get(&id).is_none_or(|known| row.1 >= known.1) {
+                listed.insert(id, row);
+            }
+        }
+        voting_coverage.issues = scan.issues;
+        scan.complete
+    });
     for (row, _) in listed.values() {
         match lifecycle(row) {
             Some(ActivityLifecycle::Open) => coverage.open_listed += 1,
@@ -491,10 +738,7 @@ async fn observe(
             refs,
         ));
     }
-    let mut projected = BTreeMap::<u64, References>::new();
-    for &(proposal, node, role) in &projection {
-        projected.entry(proposal).or_default().insert((node, role));
-    }
+    let projected = projection_index(&projection);
     let targets = requested
         .values()
         .chain(projected.values())
@@ -504,18 +748,21 @@ async fn observe(
     let mut index = BTreeMap::<Principal, Vec<(u64, NodeReferenceRole)>>::new();
     let mut output = Vec::new();
     for (row, info, mut refs) in details {
-        if row.lifecycle != ActivityLifecycle::Other
-            && let Some(proposal) = info.proposal
-        {
-            coverage.textual_checked += 1;
-            textual(
-                proposal.title.as_deref().unwrap_or_default(),
-                &targets,
-                &mut refs,
-            );
-            textual(&proposal.summary, &targets, &mut refs);
-            if let Some(Action::Motion { motion_text }) = proposal.action {
-                textual(&motion_text, &targets, &mut refs);
+        if row.lifecycle != ActivityLifecycle::Other {
+            let mut fields = Vec::new();
+            if let Some(proposal) = info.proposal {
+                coverage.textual_checked += 1;
+                fields.push(proposal.title.unwrap_or_default());
+                fields.push(proposal.summary);
+                if let Some(Action::Motion { motion_text }) = proposal.action {
+                    fields.push(motion_text);
+                }
+            }
+            for field in &fields {
+                textual(field, &targets, &mut refs);
+            }
+            if let Some(evidence) = &mut retain {
+                evidence.retain(row.id, row.observed_at, fields, &refs);
             }
         }
         if row.lifecycle != ActivityLifecycle::Other {
@@ -559,6 +806,7 @@ async fn observe(
         requested_instructions: Some(instructions),
         truncated_proposals: Some(truncated.into_iter().collect()),
         node_projection,
+        observation_window: None,
     })
 }
 
@@ -593,88 +841,120 @@ fn match_references(
     (matches, truncated, omitted)
 }
 
+struct Scan {
+    voting: bool,
+    before: Option<u64>,
+    limit: u32,
+    pages: u32,
+    complete: bool,
+    stopped: bool,
+    rows: BTreeMap<u64, (ProposalInfo, u64)>,
+    issues: Vec<String>,
+}
+
+impl Scan {
+    fn new(voting: bool) -> Self {
+        Self {
+            voting,
+            before: None,
+            limit: governance::INITIAL_LIST_LIMIT,
+            pages: 0,
+            complete: false,
+            stopped: false,
+            rows: BTreeMap::new(),
+            issues: vec![],
+        }
+    }
+
+    fn page(&self) -> (String, Vec<u8>) {
+        let mut args = governance::list_request(self.before, true, self.limit);
+        let label = if self.voting {
+            args.include_reward_status = vec![1];
+            "Accepting votes"
+        } else {
+            args.include_status = vec![1, 3];
+            "Open and adopted"
+        };
+        (
+            format!("{label} before {:?}", self.before),
+            encode_one(args).expect("Governance discovery arguments"),
+        )
+    }
+
+    fn receive(&mut self, reply: super::Reply) {
+        let rows = match reply.body {
+            Ok(body) => governance::decode_page(&body, self.before, self.limit),
+            Err(error) => {
+                if let Some(limit) = governance::reduced_list_limit(self.limit, &error) {
+                    self.limit = limit;
+                    return;
+                }
+                Err(error)
+            }
+        };
+        let rows = match rows {
+            Ok(rows) => rows,
+            Err(error) => {
+                self.fail(format!("Governance page: {error}"));
+                return;
+            }
+        };
+        self.pages += 1;
+        if rows.is_empty() {
+            self.complete = true;
+            self.stopped = true;
+            return;
+        }
+        self.before = rows.last().and_then(|row| row.id).map(|id| id.id);
+        for row in rows {
+            let id = row.id.expect("validated pagination").id;
+            self.rows.insert(id, (row, reply.observed_at));
+        }
+    }
+
+    fn fail(&mut self, issue: String) {
+        self.issues.push(issue);
+        self.stopped = true;
+    }
+}
+
 async fn discover(
     request: &mut Request,
     source: Principal,
-    voting: bool,
-    coverage: &mut ActivityCoverage,
-) -> (BTreeMap<u64, (ProposalInfo, u64)>, bool) {
-    let mut listed = BTreeMap::<u64, (ProposalInfo, u64)>::new();
-    let mut complete = false;
-    let mut before = None;
-    let mut limit = governance::INITIAL_LIST_LIMIT;
+    include_voting: bool,
+) -> (Scan, Option<Scan>) {
+    let mut pending = Scan::new(false);
+    let mut voting = include_voting.then(|| Scan::new(true));
+    // Cursors stay sequential within each scan. The two scopes are independent
+    // and can share a bounded batch with common cycle and source accounting.
     for _ in 0..PAGE_LIMIT {
-        let mut args = governance::list_request(before, true, limit);
-        if voting {
-            args.include_reward_status = vec![1];
-        } else {
-            args.include_status = vec![1, 3];
-        }
-        let response = request
-            .one(
-                source,
-                "list_proposals",
-                format!(
-                    "{} before {before:?}",
-                    if voting {
-                        "Accepting votes"
-                    } else {
-                        "Open and adopted"
-                    }
-                ),
-                encode_one(args).expect("Governance discovery arguments"),
-            )
-            .await;
-        let (rows, observed_at) = match response {
-            Ok(reply) => {
-                let body = match reply.body {
-                    Ok(body) => body,
-                    Err(error) => {
-                        if let Some(reduced) = governance::reduced_list_limit(limit, &error) {
-                            limit = reduced;
-                            continue;
-                        }
-                        coverage.issues.push(format!("Governance page: {error}"));
-                        break;
-                    }
-                };
-                let rows = match governance::decode_page(&body, before, limit) {
-                    Ok(rows) => rows,
-                    Err(error) => {
-                        coverage.issues.push(format!("Governance page: {error}"));
-                        break;
-                    }
-                };
-                (rows, reply.observed_at)
-            }
-            Err(error) => {
-                coverage
-                    .issues
-                    .push(format!("Governance page not admitted: {error:?}"));
-                break;
-            }
-        };
-        coverage.pages += 1;
-        if rows.is_empty() {
-            complete = true;
+        let scans: Vec<_> = std::iter::once(&mut pending)
+            .chain(voting.iter_mut())
+            .filter(|scan| !scan.stopped)
+            .collect();
+        if scans.is_empty() {
             break;
         }
-        before = rows.last().and_then(|row| row.id).map(|id| id.id);
-        if !voting {
-            coverage.oldest_listed = before;
-        }
-        for row in rows {
-            let id = row.id.expect("validated pagination").id;
-            listed.insert(id, (row, observed_at));
+        let calls = scans.iter().map(|scan| scan.page()).collect();
+        match request.read(source, "list_proposals", calls).await {
+            Ok(replies) => {
+                for (scan, reply) in scans.into_iter().zip(replies) {
+                    scan.receive(reply);
+                }
+            }
+            Err(error) => {
+                for scan in scans {
+                    scan.fail(format!("Governance page not admitted: {error:?}"));
+                }
+            }
         }
     }
-    if !complete && coverage.issues.is_empty() {
-        coverage
-            .issues
-            .push("Governance discovery reached the page limit.".into());
+    for scan in std::iter::once(&mut pending).chain(voting.iter_mut()) {
+        if !scan.stopped {
+            scan.fail("Governance discovery reached the page limit.".into());
+        }
     }
-
-    (listed, complete)
+    (pending, voting)
 }
 
 fn complete(coverage: &ActivityCoverage) -> bool {

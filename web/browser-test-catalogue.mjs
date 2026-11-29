@@ -219,6 +219,9 @@ try {
     'load_review_case', '("review-checks-three-replacements")'], {
     cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
   });
+  execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], {
+    cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
+  });
   await page.getByRole('button', { name: 'Subnet Activity', exact: true }).click();
   const activity = page.locator('section.card').filter({ has: page.getByRole('heading', { name: 'Subnet Activity' }) });
   await activity.getByText(/Pinned roster resolved/).waitFor();
@@ -239,6 +242,9 @@ try {
   await page.locator('.review-checks').getByText(/Governance check complete.*4 references found/).waitFor({ timeout: 90000 });
   execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did', 'fixture',
     'load_review_case', '("nns-145077-recorded-open")'], {
+    cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
+  });
+  execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], {
     cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
   });
   // An unsubmitted edit is not the identity of the visible review.
@@ -303,6 +309,9 @@ try {
   await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
   execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did', 'fixture',
     'load_review_case', '("multiple-changes")'], {
+    cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
+  });
+  execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], {
     cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
   });
   await page.locator('#search input[name=first]').fill('144940');

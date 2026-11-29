@@ -34,6 +34,7 @@ const interactive = replays.filter(row => row.menu);
 assert.ok(caseIds.every(id => interactive.some(row => row.id === id)), 'Unknown interactive test case');
 for (const row of interactive.filter(row => !caseIds.length || caseIds.includes(row.id))) {
   dfx(['call', '--candid', 'fixture.did', 'fixture', 'load_review_case', '(' + JSON.stringify(row.id) + ')']);
+  dfx(['call', 'reviewer', 'reset_fixture_evidence_cache', '()']);
   const agent = await HttpAgent.create({
     host: 'http://' + bind, shouldFetchRootKey: true, identity: Ed25519KeyIdentity.generate(),
   });

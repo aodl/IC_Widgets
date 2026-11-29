@@ -55,6 +55,8 @@ fn prepare_direct_registry() {
             rows.insert(delta.key, row);
         }
     }
+    // A synthetic reset is a new pinned observation. Never mutate an old pin.
+    let version = direct_head().map_or(version, |before| before + 1);
     DIRECT.set(Some(DirectRegistry { version, rows }));
 }
 
@@ -64,6 +66,7 @@ fn set_direct_registry_record(key: String, bytes: Option<Vec<u8>>) {
         let direct = direct
             .as_mut()
             .expect("prepare the direct Registry fixture");
+        direct.version += 1;
         if let Some(bytes) = bytes {
             direct.rows.insert(
                 key.into_bytes(),

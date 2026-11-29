@@ -68,6 +68,14 @@ type Assignment = variant {
   Conflict : record { replicas : vec principal; api_boundary : bool };
 };
 type BreachChange = variant { New; Unchanged; Worsened; Improved; Resolved };
+type CacheUsage = record {
+  record_hits : nat32;
+  retained_record_bytes : nat64;
+  record_misses : nat32;
+  evictions : nat32;
+  reused_reply_bytes : nat64;
+  reused_receipts : nat32;
+};
 type CandidateAssignment = variant {
   UnknownOutsideListedSubnets;
   NodeAbsent;
@@ -310,6 +318,7 @@ type LiveReceipt = record {
   id : nat64;
   reject : opt text;
   method : text;
+  reused : opt bool;
   argument_hash : blob;
   reply_bytes : nat64;
   source : principal;
@@ -386,6 +395,7 @@ type LiveScope = record {
 type LiveSubnetActivity = record {
   voting_pagination_complete : opt bool;
   subnets : opt vec principal;
+  observation_window : opt record { nat64; nat64 };
   node_projection : opt NodeProjection;
   truncated_proposals : opt vec nat64;
   complete : bool;
@@ -406,6 +416,7 @@ type LiveSubnetSnapshot = record {
 };
 type LiveUsage = record {
   balance_after : nat;
+  cache : opt CacheUsage;
   calls : nat32;
   balance_before : nat;
   instructions : nat64;
@@ -598,6 +609,7 @@ type Observation = variant {
     minimum_rows : opt nat32;
   };
 };
+type ObservedPurpose = record { proposal : ProposalText; observed_at : nat64 };
 type Operator = record { provider : opt principal; data_center : text };
 type PerformancePage = record {
   sample : opt MetricSample;
@@ -1233,6 +1245,9 @@ service : (opt Sources) -> {
   node_performance_on_demand : (principal, nat64, opt vec principal) -> (
       Result_24,
     );
+  // Presentation only. Membership and publication continue to verify directly
+  // against Governance and do not consume this query or its results.
+  observed_proposal_purpose : (nat64) -> (opt ObservedPurpose) query;
   probe_budget : (nat64) -> (Result_25);
   probe_receipt : (nat64, nat32) -> (Result_26);
   probe_reply : (nat64, nat32, nat32) -> (Result_7);
@@ -1255,6 +1270,10 @@ service : (opt Sources) -> {
   start_probe : (ProbeRequest) -> (Result_41);
   start_probe_with_limits : (ProbeRequest, Limits) -> (Result_41);
   subnet_activity : (
+      vec nat64,
+      opt vec record { nat64; principal; NodeReferenceRole },
+    ) -> (Result_43);
+  subnet_activity_cached : (
       vec nat64,
       opt vec record { nat64; principal; NodeReferenceRole },
     ) -> (Result_43);

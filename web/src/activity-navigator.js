@@ -1,6 +1,6 @@
 import { liveError, result } from './client.js';
 import { dashboardLink } from './dashboard.js';
-import { interactionChecks, nextActivityAttempt } from './review-checks.js';
+import { activityWindow, interactionChecks, nextActivityAttempt } from './review-checks.js';
 import { action, el, option, styled, time } from './view.js';
 
 const decisions = { 1: 'Undecided', 2: 'Rejected', 3: 'Adopted', 4: 'Adopted', 5: 'Adopted' };
@@ -104,7 +104,7 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     const pending = payload.proposals.filter(row => subnetAction(row) && 'AdoptedPendingExecution' in row.lifecycle);
     const checked = option(payload.registry_memberships_checked ?? []);
     const roster = option(payload.subnets ?? []) ?? [];
-    const observed = observation.response.usage.finished_at;
+    const observed = activityWindow(observation.response)[1];
     const minutes = Math.max(0, Math.floor((Date.now() - Number(observed / 1_000_000n)) / 60_000));
     const relative = minutes === 0 ? 'less than a minute ago' : minutes + (minutes === 1 ? ' minute ago' : ' minutes ago');
     const observedClock = Object.assign(el('time', time(observed).replace(/\.\d+ UTC$/, ' UTC')), {
@@ -185,7 +185,9 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     const active = () => ticket === generation && section.isConnected;
     try {
       const nodes = references?.();
-      const fetch = () => call(active, client => client.subnet_activity([], nodes?.length ? [nodes] : []));
+      const fetch = () => call(active, client => client[
+        read && !refresh ? 'subnet_activity_cached' : 'subnet_activity'
+      ]([], nodes?.length ? [nodes] : []));
       const reply = await (read ? read(active, fetch, refresh) : fetch());
       if (!reply || !active()) return;
       const response = result(reply);

@@ -1,5 +1,6 @@
 import { IDL } from '@icp-sdk/core/candid';
 import { idlFactory } from './reviewer.did.js';
+import { activityWindow } from './review-checks.js';
 
 // The independently hosted Activity queue is the only consumer. Cached replies are
 // display observations, never inputs to the inspector's authoritative calculation.
@@ -11,8 +12,8 @@ const key = 'ic-widgets.activity.v1.' + REVIEWER_ID;
 
 function checked(value, now = Date.now()) {
   if (!value?.Ok?.outcome?.Ok) return;
-  const finished = Number(value.Ok.usage.finished_at / 1_000_000n);
-  if ( !Number.isSafeInteger(finished) || finished > now + 30_000 || now - finished >= retainFor) return;
+  const finished = Number(activityWindow(value.Ok)[1] / 1_000_000n);
+  if (!Number.isSafeInteger(finished) || finished > now + 30_000 || now - finished >= retainFor) return;
   return { reply: value, finished, fresh: now - finished < freshFor };
 }
 

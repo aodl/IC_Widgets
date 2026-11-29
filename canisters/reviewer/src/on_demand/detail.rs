@@ -95,6 +95,7 @@ async fn read_subnet(
         source,
         version,
         chunks: BTreeMap::new(),
+        pinned: true,
     };
     let membership = resolver
         .read(vec![RecordKey::Subnet(subnet)], review_records::subnet)
@@ -171,7 +172,7 @@ async fn membership_detail_page(
         return Err("Select one pinned Registry version.".into());
     }
     let guard = RequestGuard::acquire()?;
-    Ok(page(&guard, version, keys).await)
+    Ok(page(&guard, version, keys, false).await)
 }
 
 #[ic_cdk::update]
@@ -186,7 +187,7 @@ async fn membership_context_detail_page(
         DetailKeys::DataCenters(ids) => ids.iter().cloned().map(RecordKey::DataCenter).collect(),
     };
     let (guard, version) = policy::admit_details(token, &record_keys)?;
-    let response = page(&guard, version, keys).await;
+    let response = page(&guard, version, keys, true).await;
     if let Ok(rows) = &response.outcome {
         let observations: Vec<_> = match rows {
             DetailRecords::Nodes(rows) => rows
@@ -240,7 +241,12 @@ fn validate(keys: &DetailKeys) -> Result<(), String> {
     }
 }
 
-async fn page(guard: &RequestGuard, version: u64, keys: DetailKeys) -> LiveResponse<DetailRecords> {
+async fn page(
+    guard: &RequestGuard,
+    version: u64,
+    keys: DetailKeys,
+    pinned: bool,
+) -> LiveResponse<DetailRecords> {
     let mut request = Request::new(guard.0);
     request.version = Some(version);
     let sources = if cfg!(feature = "local-fixtures") {
@@ -248,7 +254,7 @@ async fn page(guard: &RequestGuard, version: u64, keys: DetailKeys) -> LiveRespo
     } else {
         Sources::canonical()
     };
-    let outcome = read(&mut request, sources.registry, version, keys).await;
+    let outcome = read(&mut request, sources.registry, version, keys, pinned).await;
     request.finish(outcome)
 }
 
@@ -257,12 +263,14 @@ async fn read(
     source: Principal,
     version: u64,
     keys: DetailKeys,
+    pinned: bool,
 ) -> Result<DetailRecords, LiveError> {
     let mut resolver = Resolver {
         request,
         source,
         version,
         chunks: BTreeMap::new(),
+        pinned,
     };
     match keys {
         DetailKeys::Nodes(ids) => resolver

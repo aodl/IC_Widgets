@@ -1,0 +1,118 @@
+{
+  "port": "4999",
+  "frontend": "uxrrr-q7777-77774-qaaaq-cai",
+  "reviewer": "u6s2n-gx777-77774-qaaba-cai",
+  "origin": "http://uxrrr-q7777-77774-qaaaq-cai.localhost:4999",
+  "paths": [
+    "/styles.37d2dbff899be360e0f1fb1c5078aa2d9a44c373468db25efb1c67f6cb7a743b.css",
+    "/app.ed3a8c557aa07517fda791585b08e58da5a5664c45ac63b55fc6133f6143ff63.js"
+  ],
+  "observed": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3692
+    },
+    {
+      "method": "GET",
+      "path": "/index.html",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3692
+    },
+    {
+      "method": "GET",
+      "path": "/styles.37d2dbff899be360e0f1fb1c5078aa2d9a44c373468db25efb1c67f6cb7a743b.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 23717
+    },
+    {
+      "method": "HEAD",
+      "path": "/styles.37d2dbff899be360e0f1fb1c5078aa2d9a44c373468db25efb1c67f6cb7a743b.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.ed3a8c557aa07517fda791585b08e58da5a5664c45ac63b55fc6133f6143ff63.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 568784
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.ed3a8c557aa07517fda791585b08e58da5a5664c45ac63b55fc6133f6143ff63.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "HEAD",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    },
+    {
+      "method": "GET",
+      "path": "/.ic-assets.json5",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    },
+    {
+      "method": "GET",
+      "path": "/unmatched/nested/path",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    },
+    {
+      "method": "HEAD",
+      "path": "/unmatched/nested/path",
+      "status": 404,
+      "certification": 2,
+      "bytes": 0
+    }
+  ],
+  "rawOrigin": "http://uxrrr-q7777-77774-qaaaq-cai.raw.localhost:4999",
+  "rawRefusals": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 403
+    },
+    {
+      "method": "HEAD",
+      "path": "/",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/styles.37d2dbff899be360e0f1fb1c5078aa2d9a44c373468db25efb1c67f6cb7a743b.css",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/app.ed3a8c557aa07517fda791585b08e58da5a5664c45ac63b55fc6133f6143ff63.js",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/?canisterId=uxrrr-q7777-77774-qaaaq-cai",
+      "status": 503,
+      "origin": "http://raw.localhost:4999"
+    }
+  ]
+}
