@@ -484,9 +484,6 @@ try {
   start = calls.length;
   await inspectCurrent(subnet);
   await assertConnected(start, 'nns-144954-recorded-open');
-  const members = performance.getByRole('heading', { name: 'Members (40)', exact: true });
-  await members.waitFor();
-  assert.equal(await performance.locator('.blockmaking-node').first().isVisible(), true);
   await page.setViewportSize({ ...desktop, height: 1900 });
   await page.screenshot({ path: resolve(directory, 'activity-current-desktop.png'), fullPage: true });
   await page.setViewportSize(desktop);
@@ -500,6 +497,7 @@ try {
   const pendingChecks = new Promise(resolve => { checksArrived = resolve; });
   holdChecks = { arrived: checksArrived, release: new Promise(resolve => { releaseChecks = resolve; }) };
   const updateChecks = inspector.getByRole('button', { name: 'Update review checks' });
+  const generatedMarkdown = inspector.locator('textarea[aria-label="Generated Markdown"]');
   try {
     await review('144940');
     await membershipStatus().waitFor();
@@ -510,7 +508,7 @@ try {
     await attribution.fill('Rehearsal reviewer');
     await Promise.race([pendingChecks, new Promise((_, reject) => setTimeout(() => reject(new Error('No isolated checks request')), 15000))]);
     assert.equal(await updateChecks.isVisible(), false);
-    assert.match(await inspector.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /Cross-proposal search was pending/);
+    assert.match(await generatedMarkdown.inputValue(), /Cross-proposal search was pending/);
   } finally {
     holdChecks = undefined;
     releaseChecks();
@@ -521,7 +519,7 @@ try {
   assert.equal(await attribution.inputValue(), 'Rehearsal reviewer');
   assert.equal(await inspector.getByRole('textbox', { name: 'Reviewer summary' }).inputValue(),
     'Draft written while cross-proposal checks were pending.');
-  assert.doesNotMatch(await inspector.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /Cross-proposal search was pending/);
+  assert.doesNotMatch(await generatedMarkdown.inputValue(), /Cross-proposal search was pending/);
   workflow.updatedChecksPreservedDraft = true;
   const { state } = await assertConnected(start, 'multiple-changes', '144940');
   start = calls.length;

@@ -183,6 +183,9 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   await page.setViewportSize({ width: 1366, height: 900 });
   assert.equal(reviewerRequests.length, 0);
+  assert.deepEqual(rejected, []);
+  assert.deepEqual(errors, []);
+  console.log('Verified all ' + results.length + ' bundled cases without reviewer or external requests.');
 
   async function verifyPerformance(existingCount, proposedCount, relatedCount, explicit) {
     const rows = await page.locator('.review-node-tables tbody tr').evaluateAll(items => items.map(row => ({
@@ -241,7 +244,7 @@ try {
   const refreshChecks = page.getByRole('button', { name: 'Refresh review checks', exact: true });
   await refreshChecks.click();
   const checks = page.locator('.review-checks');
-  await checks.getByText(/Previous Governance observation.*Refresh failed.*4 references observed/s).waitFor({ timeout: 90000 })
+  await checks.getByText(/Cross-proposal refresh failed.*Showing earlier observation.*4 references observed/s).waitFor({ timeout: 90000 })
     .catch(async error => { throw new Error('Individual refresh · ' + await checks.innerText(), { cause: error }); });
   failDiscovery = false;
   await refreshChecks.click();
@@ -260,9 +263,10 @@ try {
   await activity.getByText(/Cross-proposal search incomplete/).waitFor();
   await page.locator('.review-checks').getByText(/Cross-proposal search incomplete/).waitFor();
   assert.ok((await page.locator('.review-checks').textContent()).includes('Checked the exact node identities'));
-  assert.doesNotMatch(await page.locator('.review-checks').textContent(), /Previous Governance observation/);
+  assert.doesNotMatch(await page.locator('.review-checks').textContent(), /Showing earlier observation/);
   await activity.getByRole('button', { name: 'All subnets', exact: true }).click();
   assert.equal(await activity.locator('.activity-subnet').count(), 98);
+  assert.match(await activity.locator('.activity-total').textContent(), /affected subnets · 98 Registry subnets/);
   await page.locator('.review-header').getByRole('link', { name: '#990001', exact: true }).waitFor();
   await activity.screenshot({ path: resolve(output, 'recorded-burst-navigator.png') });
   failDiscovery = true;

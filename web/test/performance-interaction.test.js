@@ -101,4 +101,11 @@ test('the script-controlled embedded button and bounded retry keep the exact fin
   await settle();
   assert.equal(get('#performance-result').children, retained);
   assert.match(get('#performance-status').textContent, /Showing the previous observation/);
+
+  busy = false;
+  performance.follow({ ...scope, scope: 'existing-membership', label: 'Current subnet' });
+  await settle();
+  const current = get('#performance-result').children;
+  assert.equal(current.find(node => node.tag === 'h3')?.children[0], 'Members (1)');
+  assert.ok(current.some(node => node.tag === 'article' && node.className === 'blockmaking-node'));
 });
