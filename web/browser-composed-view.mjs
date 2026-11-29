@@ -40,7 +40,7 @@ async function verify(canister, path) {
           .filter(([name]) => !transport.has(name)),
       }));
     });
-    req.setTimeout(15_000, () => req.destroy(new Error('Gateway response timed out.')));
+    req.setTimeout(60_000, () => req.destroy(new Error('Gateway response timed out for ' + origin.origin + path)));
     req.on('error', reject);
     req.end();
   });
