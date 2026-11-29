@@ -1,0 +1,54 @@
+{
+  "baselineMaintained": "6a2fa9ec8176ad61a08e5d19e804673d52e7bd88",
+  "runtimeRevision": "ce3c11569bf2ad312139f286cbb1d52376ceda0b",
+  "hostedVerificationRevision": "ce3c11569bf2ad312139f286cbb1d52376ceda0b",
+  "releaseStatus": "Candidate",
+  "installOrder": [
+    "reviewer",
+    "nx_inspector"
+  ],
+  "rollbackOrder": [
+    "nx_inspector",
+    "reviewer"
+  ],
+  "packages": [
+    {
+      "alias": "reviewer",
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "previousInstalledModuleSha256": "1fe404981e7fea3814bb3725fc70f39e3758389c04c613956acd9290d6df55f6",
+      "previousReleasePublication": "8244952a08088a4df34c2a3d6c9573c897ff5301",
+      "installPackage": {
+        "file": "reviewer.wasm.gz",
+        "bytes": 1016836,
+        "sha256": "7021654e151f8a1af9fc0381ae7121b67f3100d4830351ee66e668c40c45cd72"
+      },
+      "uncompressedWasm": {
+        "file": "reviewer.wasm",
+        "bytes": 5358826,
+        "sha256": "7b941e05de6dab952bbfbe32bfb12f1eb8f57af7e706a0b04adb865d365a7fcf"
+      }
+    },
+    {
+      "alias": "nx_inspector",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "previousInstalledModuleSha256": "7e01077af6e22bfcae4ad0bb7268fc7cb3c0f07fc84f8c5b1c33f55545a6bcb4",
+      "previousReleasePublication": "8244952a08088a4df34c2a3d6c9573c897ff5301",
+      "installPackage": {
+        "file": "nx_inspector.wasm.gz",
+        "bytes": 730387,
+        "sha256": "db7930aa3953fe240c8fb140b74518a83ecb1028dfedba0b016bbf726e63bf67"
+      },
+      "uncompressedWasm": {
+        "file": "nx_inspector.wasm",
+        "bytes": 1941037,
+        "sha256": "5f425b3e596ef1280ef1eb5a87bf339f613b7a4fc609f162560cdf341c33a098"
+      }
+    }
+  ],
+  "publicCandid": {
+    "file": "reviewer.did",
+    "bytes": 37147,
+    "sha256": "398b8005b4acb51590952ebe77027720affc16b4fba986ba9ba49f226e55ece6"
+  },
+  "hostedVerification": "https://github.com/aodl/IC_Widgets/actions/runs/46256055537"
+}
