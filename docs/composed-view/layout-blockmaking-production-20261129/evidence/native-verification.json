@@ -1,0 +1,42 @@
+[
+  {
+    "days": 7,
+    "subnets": [
+      "lhg73-sax6z-2zank-6oer2-575lz-zgbxx-ptudx-5korm-fy7we-kh4hl-pqe"
+    ],
+    "requests": 1,
+    "sampleTimestamps": [
+      9
+    ],
+    "nodesWithNativeReplies": 15,
+    "renderedNodes": 15,
+    "verifiedCounterDeltas": 78,
+    "verifiedResetIntervals": 0,
+    "verifiedFailurePercentages": 0,
+    "qualifiedGaps": {
+      "Interval straddles the start of the selected period": 13
+    },
+    "status": "",
+    "acquisitionIssues": []
+  },
+  {
+    "days": 30,
+    "subnets": [
+      "lhg73-sax6z-2zank-6oer2-575lz-zgbxx-ptudx-5korm-fy7we-kh4hl-pqe"
+    ],
+    "requests": 1,
+    "sampleTimestamps": [
+      32
+    ],
+    "nodesWithNativeReplies": 15,
+    "renderedNodes": 15,
+    "verifiedCounterDeltas": 377,
+    "verifiedResetIntervals": 0,
+    "verifiedFailurePercentages": 0,
+    "qualifiedGaps": {
+      "Interval straddles the start of the selected period": 13
+    },
+    "status": "",
+    "acquisitionIssues": []
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+    "profile": "activity",
+    "installedModuleSha256": "22fc1c68d2e194f4f9721737c6b53e34a5380058708371792515d91d5da64de1",
+    "beforeCycles": 416798543451,
+    "afterCycles": 411778071471,
+    "observedWindowDebit": 5020471980,
+    "startedUtc": "2026-11-29T21:16:06Z",
+    "finishedUtc": "2026-11-29T21:16:08Z"
+  },
+  {
+    "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+    "profile": "inspector",
+    "installedModuleSha256": "1c2cec52be23a0316f27df565f1cd29b62a566d4ba9f31d58c443bf3adc52794",
+    "beforeCycles": 419008864754,
+    "afterCycles": 413419307568,
+    "observedWindowDebit": 5589557186,
+    "startedUtc": "2026-11-29T21:16:12Z",
+    "finishedUtc": "2026-11-29T21:16:14Z"
+  },
+  {
+    "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
+    "profile": "performance",
+    "installedModuleSha256": "4a4ea2a3ae4f445986e7ad4b5e6b7ae366c704d53e1410e2f44de088d678d61c",
+    "beforeCycles": 418935907426,
+    "afterCycles": 413346340266,
+    "observedWindowDebit": 5589567160,
+    "startedUtc": "2026-11-29T21:16:19Z",
+    "finishedUtc": "2026-11-29T21:16:22Z"
+  },
+  {
+    "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+    "profile": "host",
+    "installedModuleSha256": "edf712ebd3ec14e277e9425f6ff7159b0a6f6e24a96e9cb19011d68ca2c63648",
+    "beforeCycles": 2351044901416,
+    "afterCycles": 2338542662110,
+    "observedWindowDebit": 12502239306,
+    "startedUtc": "2026-11-29T21:16:30Z",
+    "finishedUtc": "2026-11-29T21:16:33Z"
+  }
+]
