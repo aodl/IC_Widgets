@@ -41,7 +41,7 @@ export function reportScope(model) {
 
 function escape(text) {
   return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-    .replace(/[\\`*_{}\[\]|]/g, '\\$&').replace(/\r?\n/g, ' ');
+    .replace(/[\\`*_{}\[\]|]/g, '\\$&').replace(/[\r\n]+/g, ' ');
 }
 
 export function markdownTable({ headers, rows }) {

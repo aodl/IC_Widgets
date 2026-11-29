@@ -167,3 +167,36 @@ test('archive puts the exact Markdown and PNG bytes at their relative paths', as
   assert.equal(header.getUint32(offset, true), 0x02014b50);
   assert.equal(header.getUint32(zip.length - 6, true), offset);
 });
+
+test('publication marks each changed value and keeps material coverage with the finding', () => {
+  const add = '2vxsx-fae';
+  const remove = 'aaaaa-aa';
+  const subnet = 'tdb26-jop6k-aogll-7ltgs-eruif-6kk7m-qpktf-gdiqx-mxtrf-vb5e6-eqe';
+  const before = { valid_pairs: 4, total_pairs: 6, minimum_metres: [2400], mean_metres: [3100], maximum_metres: [5100] };
+  const after = { ...before, minimum_metres: [3100] };
+  const model = {
+    scope: { ids: ['1'], step: 1, subnet }, beforeCount: 13, selectedCount: 12,
+    members: [{ id: add, role: 'Added', region: 'South America, CO', dc: 'bo1', owner: '<script>|owner\rsecond line' },
+      { id: remove, role: 'Removed', region: 'North America, CA' }],
+    dimensions: [{ label: 'Country', distinct: metricDelta(3, 4), largest: metricDelta(4, 4), coefficient: metricDelta(2, 3), partial: true }],
+    distances: distanceSummary(before, after), geography: { mapped: 1, total: 2 },
+    reviewChecks: { instructions: [{ proposal: '1', publication: { concerns: [],
+      transitions: [{ subnet, remaining: 2 }] } }], interactions: { limited: true, findings: [] } },
+  };
+  const report = reviewMarkdown(model, { summary: '<script>Untrusted</script>' });
+  const [added, removed] = report.split('\n').filter(line => /<(ins|del)>(Add|Remove)</.test(line));
+  assert.equal(added.match(/<ins>/g).length, 7);
+  assert.equal(removed.match(/<del>/g).length, 7);
+  assert.match(added, /<ins>\[2vxsx-fae\]\(https:\/\/dashboard\.internetcomputer\.org\/network\/nodes\/2vxsx-fae\)<\/ins>/);
+  assert.match(added, /owner second line/);
+  assert.match(added, /<ins>Colombia \(CO\)<\/ins>/);
+  assert.match(removed, /<del>Canada \(CA\)<\/del>/);
+  assert.match(report, /<del>13<\/del> → <ins>12<\/ins>/);
+  assert.match(report, /<del>2\.4 km<\/del> → <ins>3\.1 km<\/ins>/);
+  assert.match(report, /2 additional faults tolerable/);
+  assert.match(report, /Distances use only node pairs with usable registered coordinates/);
+  assert.doesNotMatch(report, /<script>|Governance check|Other interactions|3 would exceed|Step [0-9]/);
+  model.reviewChecks.interactions.findings.push({ proposal: '2', publication: 'A text reference to ' + add + ' requires context.' });
+  assert.match(reviewMarkdown(model), /\[Proposal #2\].*text reference/s);
+  assert.match(reviewMarkdown(model), /because discovery coverage was incomplete/);
+});

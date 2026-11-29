@@ -376,6 +376,12 @@ try {
   assert.equal(await activity.getByText(/Selected #144954/).count(), 1);
   workflow.activityCoverage = await activity.locator('details').first().textContent();
   await page.evaluate(() => scrollTo(0, 0));
+  const boxes = await page.locator('#current > section:not([hidden]) .widgets > article').evaluateAll(cards =>
+    cards.map(card => { const { x, y, width, height } = card.getBoundingClientRect(); return { x, y, width, height }; }));
+  assert.equal(boxes.length, 4);
+  assert.ok(boxes[0].x < boxes[1].x && boxes[0].height > 800);
+  assert.ok(boxes.slice(1).every(box => box.x === boxes[1].x && box.width === boxes[1].width));
+  assert.ok(boxes[1].y < boxes[2].y && boxes[2].y < boxes[3].y);
   await page.screenshot({ path: resolve(directory, 'activity-review-desktop.png') });
   const retryStart = calls.length;
   await performance.locator('#performance-form button').click();
@@ -386,7 +392,7 @@ try {
   assert.equal(retryCalls[0].nodes.length, 41);
   const desktop = page.viewportSize();
   await page.setViewportSize({ ...desktop, height: 1900 });
-  await page.screenshot({ path: resolve(directory, 'activity-review-desktop.png'), fullPage: true });
+  await page.screenshot({ path: resolve(directory, 'activity-review-full.png'), fullPage: true });
   await page.locator(activeFrame('IC Node Map')).evaluate(frame => frame.scrollIntoView({ block: 'center' }));
   await map.locator('.map-section').screenshot({ path: resolve(directory, 'activity-review-map.png') });
   await page.setViewportSize(desktop);
@@ -481,7 +487,7 @@ try {
 
   fixture('untargeted-two-subnets');
   await activity.getByRole('button', { name: 'Refresh discovery' }).click();
-  await activity.getByText(/1 distinct observed Membership proposals · 2 confirmed affected subnets/).waitFor();
+  await activity.getByText(/1 proposal · 2 confirmed subnets/).waitFor();
   await activity.getByRole('button', { name: 'Undecided', exact: true }).click();
   const targetButtons = activity.locator('.activity-direct button');
   const [firstTarget, secondTarget] = Object.keys(expected.cases['untargeted-two-subnets'].baselines);
