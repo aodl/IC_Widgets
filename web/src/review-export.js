@@ -108,7 +108,7 @@ export function reviewZip(files) {
   return new Blob([...entries, ...directory, end.buffer], { type: 'application/zip' });
 }
 
-export function markdownEditor(snapshot, draft, isCurrent) {
+export function markdownEditor(snapshot, draft, isCurrent, draftChanged) {
   const image = reportMap(snapshot);
   const png = new Promise(resolve => image.toBlob(resolve, 'image/png'));
   const vote = Object.assign(el('input'), { value: draft.vote ?? '' });
@@ -122,6 +122,7 @@ export function markdownEditor(snapshot, draft, isCurrent) {
   status.setAttribute('role', 'status');
   function update() {
     Object.assign(draft, { vote: vote.value, summary: summary.value, attribution: attribution.value });
+    draftChanged?.();
     raw.value = reviewMarkdown(snapshot, draft);
     preview.innerHTML = publicationPreview.render(raw.value);
     preview.querySelector('[data-report-map]')?.replaceWith(image);

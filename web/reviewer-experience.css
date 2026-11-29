@@ -53,3 +53,18 @@
 .markdown-preview ins { color: #087748; }
 .markdown-preview del { color: #ad263f; }
 .markdown-preview table { display: block; max-width: 100%; overflow-x: auto; }
+
+.activity-current { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; }
+.activity-navigation { display: flex; gap: .35rem; grid-column: 1 / -1; }
+.review-snapshot-notice { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.review-snapshot-basis { margin: .2rem 0; }
+.blockmaking-bar.has-failures::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -.35rem;
+  inset-inline-start: 50%;
+  width: .28rem;
+  height: .28rem;
+  border-radius: 50%;
+  background: #a72c39;
+}

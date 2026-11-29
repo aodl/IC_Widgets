@@ -10,6 +10,7 @@ import { mountSubnetOverview } from './subnet-overview.js';
 import { proposalInput, proposalInputProfile, readInspectionSubject, subnetInputProfile } from './view-inputs.js';
 import { comparisonFilterLabels, composedOutputs, hasProfile, readNodeFilter } from './composed-scope.js';
 import { acceptNexusHost } from './widget-frame.js';
+import { reviewDrafts } from './review-drafts.js';
 import { reviewContexts, serializeCalls } from './review-session.js';
 import { showTestCatalogue } from './case-catalogue.js';
 import { acceptScopedActivity, nextActivityAttempt, reviewCheckSummary, reviewChecksView } from './review-checks.js';
@@ -190,19 +191,9 @@ search.addEventListener('submit', event => {
   }
 });
 
-const drafts = new Map();
+const draftFor = reviewDrafts();
 const recentReviews = new Map();
 const recentFor = 5 * 60_000;
-function draftFor(report, context) {
-  const key = JSON.stringify([report.manifest.proposals.map(row => [String(row.id), hex(row.payload_hash)]),
-    principal(context.subnet), branch(context.scenario.id), context.index]);
-  const draft = drafts.get(key) ?? {};
-  drafts.delete(key);
-  drafts.set(key, draft);
-  while (drafts.size > 12) drafts.delete(drafts.keys().next().value);
-  return draft;
-}
-
 function activityHint(input, proposal) {
   const hint = input?.display;
   if (!hint || hint.proposal !== proposal || typeof hint.title !== 'string' || hint.title.length > 400

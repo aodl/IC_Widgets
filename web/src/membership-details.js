@@ -148,14 +148,14 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
   const grid = styled('div', 'review-grid', styled('div', 'map-card', mapHost, nodes), topology);
   const section = styled('div', 'workspace', header, tools, overview, inspector, checks, grid, pane);
   const session = createReviewSession({ live, contexts, active, call, progress, updated: render });
-  const exportReview = action('Generate review', () => {
+  function prepareReport() {
     if (exportReview.disabled || !active()) return;
     const snapshot = reportSnapshot(model, [{ response: live }, ...session.receipts],
-      reviewCheckSummary(body.review_checks?.[0], model.order, observation ?? {
-        error: 'Cross-proposal search was still in progress when this report was prepared.',
-      }), proposalText);
-    inspect({ type: 'export', snapshot });
-  });
+      reviewCheckSummary(body.review_checks?.[0], model.order, observation), proposalText);
+    const draft = inspection?.type === 'export' ? inspection.draft : draftFor?.(report, selected) ?? { draft: selected.draft };
+    inspect({ type: 'export', snapshot, observation, draft });
+  }
+  const exportReview = action('Generate review', prepareReport);
   const retry = action('Retry failed evidence', () => {
     session.retry();
     void loadActivity();
@@ -177,7 +177,6 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
     const activeElement = document.activeElement;
     if (next !== selected) nodes.querySelector('.other-nodes')?.removeAttribute('open');
     selected = next;
-    if (draftFor && selected?.state) selected.draft = draftFor(report, selected);
     inspection = undefined;
     trigger = undefined;
     published = undefined;
@@ -213,7 +212,9 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
     if (!inspector.contains(document.activeElement)) trigger = document.activeElement;
     inspection = selection;
     renderInspector();
-    inspector.querySelector('h3')?.focus();
+    const first = selection.type === 'export' ? inspector.querySelector('.markdown-fields input') : inspector.querySelector('h3');
+    first?.focus({ preventScroll: true });
+    first?.scrollIntoView({ block: 'center' });
   }
 
   function close() {
@@ -274,7 +275,7 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
   function readinessLine(state) {
     const result = reviewReadiness(selected, state);
     return styled('p', 'review-outcomes', 'Membership calculation · ', el('strong', result.calculation),
-      ' · Selected proposal · ', el('strong', result.governance),
+      ' · Selected-proposal verification · ', el('strong', result.governance),
       model?.finalVerified && model.calculation && state.work === 'settled' ? ' · Ready to prepare' : '');
   }
 
@@ -292,8 +293,20 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
       const isCurrent = () => active() && !exportReview.disabled && inspection?.snapshot === snapshot
         && model?.calculation?.inputHash === snapshot.scope.inputHash && model?.step === snapshot.scope.step
         && model?.order === snapshot.scope.order && model?.subnet === snapshot.scope.subnet;
-      content = isCurrent() ? (inspection.editor ??= markdownEditor(snapshot, selected.draft, isCurrent))
-        : el('p', 'Generate the review again after the selected calculation and final Governance verification settle.');
+      if (isCurrent()) {
+        if (!inspection.editor) {
+          const basis = snapshot.reviewChecks.interactions;
+          const notice = styled('p', 'review-snapshot-basis', basis.observedAt
+            ? 'Report cross-proposal checks observed ' + basis.observedAt + '.'
+            : basis.overview);
+          const latest = action('Update review checks', prepareReport);
+          inspection.latest = latest;
+          inspection.editor = el('div', styled('div', 'review-snapshot-notice', notice, latest),
+            markdownEditor(snapshot, inspection.draft.draft, isCurrent, inspection.draft.changed));
+        }
+        inspection.latest.hidden = inspection.observation === observation;
+        content = inspection.editor;
+      } else content = el('p', 'Generate the review again after the selected calculation and final Governance verification settle.');
     }
     const readiness = ({ Finished: 'Membership calculation complete', Provisional: 'Provisional · Governance check failed',
       Stopped: state.work === 'stopping' ? 'Stopping' : 'Stopped', Blocked: 'Review blocked' })[state.stage] ?? 'Review in progress';
@@ -327,7 +340,7 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
     const kind = selected?.rules?.kind;
     const subnetLabel = selectedSubnet && (nns?.toText() === selectedSubnet ? 'NNS' : subnetTypes[kind] ?? 'Subnet')
       + ' · ' + shortIds([selectedSubnet]).get(selectedSubnet);
-    replace(limit, el('span', assignmentCoverage(live, selected), ' ',
+    replace(limit, el('span', 'Incoming assignment coverage · ', assignmentCoverage(live, selected), ' ',
       help('Assignment coverage', 'Which subnet memberships were checked for the nodes involved. Assignments outside that scope remain unverified.')),
       model?.evidenceNotes.map(note => el('span', ' ', note)));
     const steps = selected?.scenario.steps.slice(0, selected.index) ?? [];

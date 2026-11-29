@@ -45,6 +45,19 @@ function status(row) {
     deadline ? 'Voting deadline ' + time(deadline * 1_000_000_000n) : 'Voting deadline unavailable'].join(' · ');
 }
 
+export function observationAge(observedMs, now = Date.now()) {
+  const minutes = Math.max(0, Math.floor((now - observedMs) / 60_000));
+  return minutes < 1 ? 'less than a minute ago' : minutes + (minutes === 1 ? ' minute ago' : ' minutes ago');
+}
+
+export function deadlineRemaining(deadlineMs, now = Date.now()) {
+  const minutes = Math.ceil((deadlineMs - now) / 60_000);
+  if (minutes <= 0) return 'deadline passed';
+  if (minutes < 60) return minutes + ' min left';
+  const hours = Math.floor(minutes / 60);
+  return (hours >= 24 ? Math.floor(hours / 24) + 'd ' + hours % 24 + 'h' : hours + 'h ' + minutes % 60 + 'm') + ' left';
+}
+
 export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, references, showReview, initial, read }) {
   const section = styled('section', 'card activity-navigator');
   section.setAttribute('aria-label', 'Subnet Activity');
@@ -53,16 +66,32 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
   let issue, loading, selected, filter = 'undecided';
   const expanded = new Set();
   let generation = 0;
+  let clocks = [];
+  const tick = () => {
+    if (!section.isConnected || section.hidden) return;
+    const now = Date.now();
+    for (const [node, label] of clocks) node.textContent = label(now);
+  };
+  setInterval(tick, 15_000);
+  document.addEventListener('visibilitychange', tick);
+  window.addEventListener('pageshow', tick);
+
+  function clock(label) {
+    const node = el('span', label(Date.now()));
+    clocks.push([node, label]);
+    return node;
+  }
 
   function choose(row, subnet) {
     if (read && selected?.id === row.id && selected.subnet === subnet) return;
     selected = { id: row.id, subnet };
-    render();
+    render(true);
     open(row.id, subnet, observation, row);
     showReview?.();
   }
 
-  function render() {
+  function render(focusSelection = false) {
+    clocks = [];
     const top = section.scrollTop;
     const payload = observation?.response?.outcome?.Ok;
     const refresh = action(loading ? 'Checking…' : issue ? 'Retry discovery' : 'Refresh discovery', () => load(true));
@@ -107,18 +136,17 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     const checked = option(payload.registry_memberships_checked ?? []);
     const roster = option(payload.subnets ?? []) ?? [];
     const observed = activityWindow(observation.response)[1];
-    const minutes = Math.max(0, Math.floor((Date.now() - Number(observed / 1_000_000n)) / 60_000));
-    const relative = minutes === 0 ? 'less than a minute ago' : minutes + (minutes === 1 ? ' minute ago' : ' minutes ago');
     const observedClock = Object.assign(el('time', time(observed).replace(/\.\d+ UTC$/, ' UTC')), {
       dateTime: new Date(Number(observed / 1_000_000n)).toISOString(), title: time(observed),
     });
     const countLine = styled('p', 'activity-total', rows.membershipCount
       + (rows.membershipCount === 1 ? ' proposal · ' : ' proposals · ') + rows.affectedCount
-      + (rows.affectedCount === 1 ? ' confirmed subnet' : ' confirmed subnets')
+      + (rows.affectedCount === 1 ? ' affected subnet' : ' affected subnets')
+      + (filter === 'all' ? ' · ' + roster.length + ' Registry subnets' : '')
       + (rows.unresolved.length ? ' · ' + rows.unresolved.length + ' unresolved' : ''));
     countLine.title = 'Distinct observed Membership proposals and confirmed affected subnets';
     content.push(countLine,
-    styled('p', 'observation-time', observedClock, ' · ', relative),
+    styled('p', 'observation-time', observedClock, ' · ', clock(now => observationAge(Number(observed / 1_000_000n), now))),
     styled('p', 'activity-registry', 'Registry ' + (option(observation.response.registry_version) ?? 'unavailable') + ' · '
       + (option(payload.registry_complete) ? 'Pinned roster resolved' : 'Registry associations incomplete')
       + (checked > 0 ? ' · ' + checked + '/' + roster.length + ' memberships checked' : '')
@@ -131,7 +159,9 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     pending.length && filter !== 'all' ? el('details', el('summary', 'Adopted awaiting execution (' + pending.length + ')'),
       el('ul', pending.map(row => renderProposal(row, ids(row).length === 1 ? ids(row)[0] : undefined)))) : null,
     selected ? styled('div', 'controls activity-current', el('strong', selected.id === undefined
-      ? 'Selected subnet ' + selected.subnet.slice(0, 11) + '…' : 'Selected #' + selected.id), previous, next) : null,
+      ? 'Selected subnet ' + selected.subnet.slice(0, 11) + '…' : 'Selected #' + selected.id),
+      index >= 0 ? el('small', (index + 1) + ' of ' + sequence.length) : selected.id !== undefined ? el('small', 'Outside this filter') : null,
+      selected.id !== undefined ? styled('div', 'activity-navigation', previous, next) : null) : null,
     ...entries.sort(([, a], [, b]) => compareDeadline(rowSummary(a).deadline, rowSummary(b).deadline))
       .map(([subnet, proposals]) => {
       const label = subnet === selected?.subnet ? 'Selected subnet ' : 'Subnet ';
@@ -141,11 +171,10 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
         '#' + single.id + ' · ' + (option(single.title) ?? 'Membership change')) : null,
         styled('span', 'activity-subnet', label, Object.assign(el('span', subnet.slice(0, 11) + '…'), { title: subnet })),
         single ? null : styled('span', 'activity-count', String(proposals.length)),
-        single || deadline || awaiting ? styled('small', 'activity-row-meta', [
-          single ? actions[option(single.function)] : '',
-          single ? decisions[option(single.decision)] : '',
-          deadline ? 'Vote by ' + time(deadline * 1_000_000_000n) : '', awaiting ? awaiting + ' awaiting execution' : '',
-        ].filter(Boolean).join(' · ')) : null];
+        single || deadline || awaiting ? styled('small', 'activity-row-meta',
+          [single ? decisions[option(single.decision)] : '', awaiting ? awaiting + ' awaiting execution' : ''].filter(Boolean).join(' · '),
+          deadline ? [single || awaiting ? ' · ' : '', clock(now => deadlineRemaining(Number(deadline * 1000n), now)),
+            ' · ', el('time', time(deadline * 1_000_000_000n))] : null) : null];
       const reviewable = proposals.filter(supported);
       if (filter !== 'all' && proposals.length === 1 && reviewable.length === 1) {
         const control = action(row(), () => choose(reviewable[0], subnet));
@@ -172,7 +201,7 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
       el('ul', rows.unresolved.map(row => renderProposal(row, undefined)))) : null);
     section.replaceChildren(...content.filter(Boolean));
     section.scrollTop = top;
-    if (section.scrollHeight <= section.clientHeight) return;
+    if (!focusSelection || section.scrollHeight <= section.clientHeight) return;
     const item = section.querySelector('.activity-selection-focus');
     if (item && (item.offsetTop < section.scrollTop || item.offsetTop + item.offsetHeight > section.scrollTop + section.clientHeight)) {
       section.scrollTop = item.offsetTop - section.offsetTop;
