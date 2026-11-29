@@ -1,0 +1,56 @@
+{
+  "nx_activity": {
+    "id": "mdoiw-yaaaa-aaaas-am2ca-cai",
+    "balance": 359574984016,
+    "existing_freezing_reserve": 27489815700,
+    "prepayment": 300005000000,
+    "rehearsal_added_bytes": 1474,
+    "estimated_daily_idle_after_upgrade": 916364848,
+    "estimated_freezing_reserve_after_upgrade": 27490945440,
+    "estimated_net_upgrade": 5014370633,
+    "balance_needed": 345339423945,
+    "shortfall": 0,
+    "days_above_reserve_and_fallback": 29.534816838587417
+  },
+  "nx_inspector": {
+    "id": "mepoc-vyaaa-aaaas-am2cq-cai",
+    "balance": 359136883468,
+    "existing_freezing_reserve": 27892253310,
+    "prepayment": 300005000000,
+    "rehearsal_added_bytes": 4397,
+    "estimated_daily_idle_after_upgrade": 929854112,
+    "estimated_freezing_reserve_after_upgrade": 27895623360,
+    "estimated_net_upgrade": 5448885209,
+    "balance_needed": 346367466137,
+    "shortfall": 0,
+    "days_above_reserve_and_fallback": 27.732710503946237
+  },
+  "nx_performance": {
+    "id": "mkndk-oiaaa-aaaas-am2dq-cai",
+    "balance": 359136883497,
+    "existing_freezing_reserve": 27892253310,
+    "prepayment": 300005000000,
+    "rehearsal_added_bytes": 4395,
+    "estimated_daily_idle_after_upgrade": 929854061,
+    "estimated_freezing_reserve_after_upgrade": 27895621830,
+    "estimated_net_upgrade": 5448881485,
+    "balance_needed": 346367460169,
+    "shortfall": 0,
+    "days_above_reserve_and_fallback": 27.732717706547717
+  },
+  "nx_host": {
+    "id": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+    "balance": 901440826843,
+    "existing_freezing_reserve": 71206212270,
+    "prepayment": 784628461538,
+    "rehearsal_added_bytes": 67956,
+    "estimated_daily_idle_after_upgrade": 2378081090,
+    "estimated_freezing_reserve_after_upgrade": 71342432700,
+    "estimated_net_upgrade": 12483988042,
+    "balance_needed": 901748017540,
+    "shortfall": 307190697,
+    "days_above_reserve_and_fallback": 13.870824128625488
+  },
+  "host_observed_at": "2026-11-29T02:26:38Z",
+  "deployment_icp_balance": "1.04299269 ICP"
+}

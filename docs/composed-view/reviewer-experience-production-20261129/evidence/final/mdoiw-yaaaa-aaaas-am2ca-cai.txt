@@ -1,0 +1,19 @@
+Canister status call result for mdoiw-yaaaa-aaaas-am2ca-cai.
+Status: Running
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe
+Memory allocation: 0 Bytes
+Compute allocation: 0 %
+Freezing threshold: 2_592_000 Seconds
+Idle cycles burned per day: 916_364_848 Cycles
+Memory Size: 2_049_662 Bytes
+Balance: 354_551_128_440 Cycles
+Reserved: 0 Cycles
+Reserved cycles limit: 5_000_000_000_000 Cycles
+Wasm memory limit: 3_221_225_472 Bytes
+Wasm memory threshold: 0 Bytes
+Module hash: 0x1ad34f8eb5d0e334fc0d75240b5fc72c61392e3420d1a659a00653dde21f48e1
+Number of queries: 143
+Instructions spent in queries: 200_756_673
+Total query request payload size: 98_059 Bytes
+Total query response payload size: 940_225 Bytes
+Log visibility: controllers
