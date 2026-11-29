@@ -445,9 +445,15 @@ fn on_demand_previews_resolve_pinned_membership_and_bound_evidence() {
         assert_eq!(row.reply_hash, original.reply_hash);
         assert_eq!(row.source, original.source);
     }
-    let roster =
-        &revisit.outcome.as_ref().unwrap().report.manifest.registry[&RegistryKey::SubnetList];
-    assert!(format!("{roster:?}").contains("Present"));
+    let node = id(21, 1201);
+    let record =
+        &revisit.outcome.as_ref().unwrap().report.manifest.registry[&RegistryKey::Node(node)];
+    let nexus_review_engine::RecordReference::Present(stamp) = record else {
+        panic!("expected the cached node registration");
+    };
+    let receipt = &revisit.receipts[stamp.page_observation as usize - 1];
+    assert_eq!(receipt.item, format!("node_record_{node}"));
+    assert_eq!(receipt.reused, Some(true));
 
     let removal = review(&pic, reviewer, browser, &[91]).outcome.unwrap();
     let scenario = &removal.report.scenarios[0];
