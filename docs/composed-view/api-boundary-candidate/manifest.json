@@ -1,0 +1,133 @@
+{
+  "releaseStatus": "Candidate. No production changes.",
+  "baselineMaintained": {
+    "IC_Widgets": "727915ec5305f8512f4d88062f28ba57c04e5981",
+    "Network_Nexus": "709ba7b35ad0bff061f9400ccc725c2c3621ba49"
+  },
+  "widgetsRuntime": "0bfb41575703068ce1691715b33d438c53834a50",
+  "widgetsVerification": "38de82dce389c739c5dda2b7389fc9201ff87690",
+  "hostRuntime": "9ed0d666dc5cf353f5183a3ecf557a6c25d969fc",
+  "reviewerInterface": "canisters/reviewer/reviewer.did",
+  "productionReviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "productionHostOrigin": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "reproducibility": "Both runtime checkouts built with locked dependencies. Reviewer Wasm used the committed path-remapping wrapper after cleaning reviewer workspace crates. The compressed packages matched byte for byte.",
+  "tools": {
+    "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+    "node": "v24.15.0",
+    "npm": "11.12.1",
+    "gzip": "gzip 1.10"
+  },
+  "packages": [
+    {
+      "alias": "reviewer",
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "previousInstalledModuleSha256": "7021654e151f8a1af9fc0381ae7121b67f3100d4830351ee66e668c40c45cd72",
+      "installPackage": {
+        "file": "packages/reviewer.wasm.gz",
+        "bytes": 1064890,
+        "sha256": "851e754ebb4d0697f49bac81d42dbd2ecc120b891233f538f8c676952740dd7a"
+      },
+      "uncompressedWasm": {
+        "bytes": 5695095,
+        "sha256": "9f60eb4402247b6871f19439320d06f579dc8e5cd7e1cf90df357641a5e18860"
+      }
+    },
+    {
+      "alias": "nx_activity",
+      "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "previousInstalledModuleSha256": "ee3fbfe58d5d18e4432badf911a258999b4541f0bd363883540751217e0019b8",
+      "installPackage": {
+        "file": "packages/nx_activity.wasm.gz",
+        "bytes": 532822,
+        "sha256": "91b752373246a51d67ef17ca53c7783c10eaf6c7a274ba9728209e7a8286b8bb"
+      },
+      "uncompressedWasm": {
+        "bytes": 1625645,
+        "sha256": "c930a5c735e1b46ebb77c7c787a3ea8716a0c40a70f60799e742b546a51aef7a"
+      }
+    },
+    {
+      "alias": "nx_inspector",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "previousInstalledModuleSha256": "f05a20bf753c8af290ad3ecb93c76b8920f750463207d708c77a207fbf933065",
+      "installPackage": {
+        "file": "packages/nx_inspector.wasm.gz",
+        "bytes": 796198,
+        "sha256": "0097ede0d3246d92ffedde21af541edb004dc29ea38f69da639d6a9ab9ad91c9"
+      },
+      "uncompressedWasm": {
+        "bytes": 2127149,
+        "sha256": "b7fbb7149626da93bbd3256b05356d2d62fd982267ad8300fa452d2846e92b05"
+      }
+    },
+    {
+      "alias": "nx_map",
+      "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "previousInstalledModuleSha256": "be49747fbd8a16a3c1bd7cb30c5cb3c1671987b1c5e73da7512c9b19bfac92d4",
+      "installPackage": {
+        "file": "packages/nx_map.wasm.gz",
+        "bytes": 623730,
+        "sha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804"
+      },
+      "uncompressedWasm": {
+        "bytes": 1612333,
+        "sha256": "e0a7b79e0a1d1affd10a14aed7886c1dd8fb5380c6ea389bfe1f5e04144a5393"
+      }
+    },
+    {
+      "alias": "standalone",
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "previousInstalledModuleSha256": "f64a81cd9d00bf734d1f992f5976b6a3d0405924b75e7273f9c6fddb3388e2e3",
+      "installPackage": {
+        "file": "packages/standalone.wasm.gz",
+        "bytes": 1176186,
+        "sha256": "0303b16edb235eb0029cc33405d0dc073fdf1d2c6b990c69f803b1f1fd58b9c2"
+      },
+      "uncompressedWasm": {
+        "bytes": 3144803,
+        "sha256": "d34e0220fb404c9219603bfdbb8a79261c6db911ba68785bf7af453b32e10c8a"
+      }
+    },
+    {
+      "alias": "nx_host",
+      "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "previousInstalledModuleSha256": "2ed7035bb45a71a18c0ff1d607b90e984c466380baa0ca4151b19d647bd38fe1",
+      "installPackage": {
+        "file": "packages/nx_host.wasm.gz",
+        "bytes": 448874,
+        "sha256": "e39d1fd11851d3e79fd9bf64916594f83d89cb4588f465adf160993e2aa0dae4"
+      },
+      "uncompressedWasm": {
+        "bytes": 1376620,
+        "sha256": "dd9a7f9e0bd578fad6bd9c85cc06cdce539c380db72b8383281b03c622170867"
+      }
+    }
+  ],
+  "installOrder": [
+    "reviewer",
+    "nx_activity",
+    "nx_inspector",
+    "nx_map",
+    "standalone",
+    "nx_host"
+  ],
+  "rollbackOrder": [
+    "nx_host",
+    "standalone",
+    "nx_map",
+    "nx_inspector",
+    "nx_activity",
+    "reviewer"
+  ],
+  "unchangedCanister": {
+    "alias": "nx_performance",
+    "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
+    "installedModuleSha256": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c"
+  }
+}

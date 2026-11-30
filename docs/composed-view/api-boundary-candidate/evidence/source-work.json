@@ -1,0 +1,81 @@
+{
+  "scope": "Disposable synthetic pool and Governance, Registry 70000. These are not mainnet timings or charges. Each row is one reviewer call and excludes separate Activity.",
+  "reviews": [
+    {
+      "operation": "Current pool",
+      "ingressUpdates": 1,
+      "physicalSourceCalls": 11,
+      "logicalReceipts": 11,
+      "sourceBytes": 378,
+      "instructions": 10275750,
+      "observedBalanceDeltaCycles": 60089629,
+      "peakReservationCycles": 84204922000,
+      "cache": {
+        "record_hits": 0,
+        "retained_record_bytes": "6362",
+        "record_misses": 8,
+        "evictions": 0,
+        "reused_reply_bytes": "0",
+        "reused_receipts": 0
+      },
+      "freshVerification": 0
+    },
+    {
+      "operation": "Add proposal",
+      "ingressUpdates": 1,
+      "physicalSourceCalls": 11,
+      "logicalReceipts": 20,
+      "sourceBytes": 1203,
+      "instructions": 13070168,
+      "observedBalanceDeltaCycles": 65585852,
+      "peakReservationCycles": 42102461000,
+      "cache": {
+        "record_hits": 9,
+        "retained_record_bytes": "10568",
+        "record_misses": 6,
+        "evictions": 0,
+        "reused_reply_bytes": "340",
+        "reused_receipts": 9
+      },
+      "freshVerification": 1
+    },
+    {
+      "operation": "Remove proposal",
+      "ingressUpdates": 1,
+      "physicalSourceCalls": 5,
+      "logicalReceipts": 13,
+      "sourceBytes": 946,
+      "instructions": 11838464,
+      "observedBalanceDeltaCycles": 32324260,
+      "peakReservationCycles": 42102446000,
+      "cache": {
+        "record_hits": 8,
+        "retained_record_bytes": "10568",
+        "record_misses": 0,
+        "evictions": 0,
+        "reused_reply_bytes": "330",
+        "reused_receipts": 8
+      },
+      "freshVerification": 1
+    },
+    {
+      "operation": "Combined removal and restoration",
+      "ingressUpdates": 1,
+      "physicalSourceCalls": 7,
+      "logicalReceipts": 18,
+      "sourceBytes": 1912,
+      "instructions": 13532997,
+      "observedBalanceDeltaCycles": 44865085,
+      "peakReservationCycles": 84204888000,
+      "cache": {
+        "record_hits": 11,
+        "retained_record_bytes": "10568",
+        "record_misses": 0,
+        "evictions": 0,
+        "reused_reply_bytes": "358",
+        "reused_receipts": 11
+      },
+      "freshVerification": 2
+    }
+  ]
+}
