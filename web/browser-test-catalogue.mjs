@@ -132,7 +132,7 @@ try {
       if (item.id === 'review-checks-three-replacements') {
         assert.match(markdown, /1 additional fault tolerable while incoming nodes catch up/);
         assert.match(evidence, /1 additional fault tolerable · 2 would exceed/);
-        assert.match(evidence, /Governance check complete.*4 references found/);
+        assert.match(evidence, /Cross-proposal search complete.*4 references observed/);
         assert.match(evidence, /Adopted · awaiting execution · Motion.*exact textual principal reference/);
         for (const id of [990002, 990003, 990005, 990006]) assert.match(evidence, new RegExp('/proposal/' + id));
         assert.doesNotMatch(markdown, /990004/);
@@ -140,7 +140,7 @@ try {
       if (item.id === 'review-checks-four-replacements') {
         assert.match(markdown, /No additional faults tolerable/);
         assert.match(evidence, /Warning · zero margin/);
-        assert.match(evidence, /Governance check incomplete/);
+        assert.match(evidence, /Cross-proposal search incomplete/);
         assert.match(evidence, /Missing payloads 1/);
       }
       if (item.id === 'review-checks-combined') {
@@ -183,6 +183,9 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   await page.setViewportSize({ width: 1366, height: 900 });
   assert.equal(reviewerRequests.length, 0);
+  assert.deepEqual(rejected, []);
+  assert.deepEqual(errors, []);
+  console.log('Verified all ' + results.length + ' bundled cases without reviewer or external requests.');
 
   async function verifyPerformance(existingCount, proposedCount, relatedCount, explicit) {
     const rows = await page.locator('.review-node-tables tbody tr').evaluateAll(items => items.map(row => ({
@@ -219,7 +222,7 @@ try {
   await page.locator('#search input[name=first]').fill('144954');
   await page.getByRole('button', { name: 'Review', exact: true }).click();
   await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
-  await page.locator('.review-checks').getByText(/Governance check incomplete/).waitFor();
+  await page.locator('.review-checks').getByText(/Cross-proposal search incomplete/).waitFor();
   await verifyPerformance(40, 40, 41, false);
   execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did', 'fixture',
     'load_review_case', '("review-checks-three-replacements")'], {
@@ -231,21 +234,21 @@ try {
   await page.getByRole('button', { name: 'Subnet Activity', exact: true }).click();
   const activity = page.locator('section.card').filter({ has: page.getByRole('heading', { name: 'Subnet Activity' }) });
   await activity.getByText(/Pinned roster resolved/).waitFor();
-  await activity.getByText(/Governance check complete.*references found/).waitFor();
+  await activity.getByText(/Cross-proposal search complete.*references observed/).waitFor();
   await activity.locator('details').filter({ has: page.locator('button').filter({ hasText: /^Review #990001$/ }) }).locator('summary').first().press('Enter');
   await page.screenshot({ path: resolve(output, 'subnet-activity.png'), fullPage: true });
   await activity.getByRole('button', { name: 'Review #990001', exact: true }).click();
   await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
-  await page.locator('.review-checks').getByText(/Governance check complete.*4 references found/).waitFor({ timeout: 90000 });
+  await page.locator('.review-checks').getByText(/Cross-proposal search complete.*4 references observed/).waitFor({ timeout: 90000 });
   failDiscovery = true;
   const refreshChecks = page.getByRole('button', { name: 'Refresh review checks', exact: true });
   await refreshChecks.click();
   const checks = page.locator('.review-checks');
-  await checks.getByText(/Previous Governance observation.*Refresh failed.*4 references found/s).waitFor({ timeout: 90000 })
+  await checks.getByText(/Cross-proposal refresh failed.*Showing earlier observation.*4 references observed/s).waitFor({ timeout: 90000 })
     .catch(async error => { throw new Error('Individual refresh · ' + await checks.innerText(), { cause: error }); });
   failDiscovery = false;
   await refreshChecks.click();
-  await page.locator('.review-checks').getByText(/Governance check complete.*4 references found/).waitFor({ timeout: 90000 });
+  await page.locator('.review-checks').getByText(/Cross-proposal search complete.*4 references observed/).waitFor({ timeout: 90000 });
   execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did', 'fixture',
     'load_review_case', '("nns-145077-recorded-open")'], {
     cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
@@ -257,12 +260,13 @@ try {
   await page.locator('#search input[name=first]').fill('144954');
   await activity.getByRole('button', { name: 'Refresh discovery', exact: true }).click();
   await activity.getByText(/Registry 66264.*Pinned roster resolved/).waitFor({ timeout: 90000 });
-  await activity.getByText(/Governance check incomplete/).waitFor();
-  await page.locator('.review-checks').getByText(/Governance check incomplete/).waitFor();
+  await activity.getByText(/Cross-proposal search incomplete/).waitFor();
+  await page.locator('.review-checks').getByText(/Cross-proposal search incomplete/).waitFor();
   assert.ok((await page.locator('.review-checks').textContent()).includes('Checked the exact node identities'));
-  assert.doesNotMatch(await page.locator('.review-checks').textContent(), /Previous Governance observation/);
+  assert.doesNotMatch(await page.locator('.review-checks').textContent(), /Showing earlier observation/);
   await activity.getByRole('button', { name: 'All subnets', exact: true }).click();
   assert.equal(await activity.locator('.activity-subnet').count(), 98);
+  assert.match(await activity.locator('.activity-total').textContent(), /affected subnets · 98 Registry subnets/);
   await page.locator('.review-header').getByRole('link', { name: '#990001', exact: true }).waitFor();
   await activity.screenshot({ path: resolve(output, 'recorded-burst-navigator.png') });
   failDiscovery = true;
@@ -273,7 +277,7 @@ try {
   failDiscovery = false;
   await activity.getByRole('button', { name: 'Retry discovery', exact: true }).click();
   await activity.getByRole('button', { name: 'Refresh discovery', exact: true }).waitFor({ timeout: 90000 });
-  await activity.getByText(/Governance check incomplete/).waitFor();
+  await activity.getByText(/Cross-proposal search incomplete/).waitFor();
   await page.setViewportSize({ width: 390, height: 800 });
   await page.getByRole('button', { name: 'Back to subnet list', exact: true }).click();
   const header = await page.locator('.masthead').boundingBox();

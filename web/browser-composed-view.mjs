@@ -86,6 +86,7 @@ try {
   const denied = [], errors = [], calls = [];
   let rejectActivity = false;
   let holdMembership;
+  let holdChecks;
   const origins = new Set([...producerOrigins, performanceOrigin, widgets[5].origin, widgets[6].origin]);
   const reviewers = new Set([host.reviewer, execFileSync('dfx', ['canister', 'id', '--network', 'local', 'reviewer_second'], {
     cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' }, encoding: 'utf8',
@@ -101,6 +102,13 @@ try {
       if (rejectActivity && url.origin === widgets[5].origin && url.pathname.endsWith('/call')
           && Cbor.decode(new Uint8Array(req.postDataBuffer())).content.method_name === 'subnet_activity') {
         return route.fulfill({ status: 403, body: 'Simulated discovery failure' });
+      }
+      if (holdChecks && url.origin === widgets[6].origin && url.pathname.endsWith('/call')
+          && Cbor.decode(new Uint8Array(req.postDataBuffer())).content.method_name === 'subnet_activity_cached') {
+        const held = holdChecks;
+        holdChecks = undefined;
+        held.arrived();
+        return held.release.then(() => route.continue());
       }
       if (holdMembership && url.origin === widgets[6].origin && url.pathname.endsWith('/call')
           && Cbor.decode(new Uint8Array(req.postDataBuffer())).content.method_name === 'begin_membership_review') {
@@ -290,7 +298,7 @@ try {
   await activity.getByText('Checking Governance proposals and resolving affected subnets against the Registry.').waitFor();
   timings.initialProgressMs = measure(cold);
   await page.screenshot({ path: resolve(directory, 'activity-cold-arrival.png') });
-  await activity.getByText(/1 proposals? · 1 confirmed subnets?/).waitFor();
+  await activity.getByText(/1 proposals? · 1 affected subnets?/).waitFor();
   timings.coldDiscoveryMs = measure(cold);
   for (const definition of ['inspector', 'map', 'performance']) {
     await page.locator('#current > section:not([hidden])').getByLabel('Add widget').selectOption(definition);
@@ -305,13 +313,13 @@ try {
   await connect('Performance', 'filter', 'Membership inspector · filter');
   await page.getByRole('button', { name: 'Save dashboard' }).click();
   await page.getByText('Dashboard saved in this browser.', { exact: true }).waitFor();
-  await activity.getByText(/1 proposals? · 1 confirmed subnets?/).waitFor();
+  await activity.getByText(/1 proposals? · 1 affected subnets?/).waitFor();
   const arrival = now();
   const beforeWarm = calls.length;
   await page.reload();
   await page.getByLabel('Dashboard', { exact: true }).getByRole('option', { name: 'Guest review workspace' }).waitFor({ state: 'attached' });
   assert.equal(await page.getByRole('button', { name: 'Subnet proposal review' }).getAttribute('aria-pressed'), 'true');
-  await activity.getByText(/1 proposals? · 1 confirmed subnets?/).waitFor();
+  await activity.getByText(/1 proposals? · 1 affected subnets?/).waitFor();
   timings.warmArrivalMs = measure(arrival);
   assert.equal(calls.length, beforeWarm);
   assert.equal(await page.locator('#current > section:not([hidden]) .widgets.sidebar').count(), 1);
@@ -321,7 +329,7 @@ try {
   const shared = now();
   const beforeShared = calls.length;
   await page.reload();
-  await activity.getByText(/1 proposals? · 1 confirmed subnets?/).waitFor();
+  await activity.getByText(/1 proposals? · 1 affected subnets?/).waitFor();
   timings.sharedObservationMs = measure(shared);
   assert.equal(await activity.locator('.observation-time time').getAttribute('datetime'), observedAt);
   const sharedReads = calls.slice(beforeShared).filter(row => row.method.startsWith('subnet_activity'));
@@ -329,6 +337,16 @@ try {
   assert.equal(sharedReads[0].method, 'subnet_activity_cached');
   assert.match(await activity.locator('details').first().textContent(), /0 new reads.*reused receipts/);
   workflow.sharedActivityObservation = true;
+  const beforeClock = calls.length;
+  await activity.locator('body').evaluate(() => {
+    const now = Date.now;
+    Date.now = () => now() + 120_000;
+    document.dispatchEvent(new Event('visibilitychange'));
+    Date.now = now;
+  });
+  await activity.locator('.observation-time').getByText(/minutes ago/).waitFor();
+  assert.equal(calls.length, beforeClock);
+  workflow.clockWithoutRequests = true;
 
   await inspector.getByText('Select a proposal or subnet to inspect.', { exact: true }).waitFor();
   assert.equal(calls.filter(row => row.origin === widgets[6].origin && row.method === 'begin_membership_review').length, 0);
@@ -382,6 +400,11 @@ try {
   assert.ok(boxes[0].x < boxes[1].x && boxes[0].height > 800);
   assert.ok(boxes.slice(1).every(box => box.x === boxes[1].x && box.width === boxes[1].width));
   assert.ok(boxes[1].y < boxes[2].y && boxes[2].y < boxes[3].y);
+  const desktopJump = page.getByRole('navigation', { name: 'Jump to widget' });
+  await desktopJump.getByRole('button', { name: 'Performance' }).click();
+  assert.equal(await desktopJump.isVisible(), true);
+  assert.equal(calls.length, stable);
+  await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: resolve(directory, 'activity-review-desktop.png') });
   const retryStart = calls.length;
   await performance.locator('#performance-form button').click();
@@ -413,6 +436,10 @@ try {
 
   await inspector.getByRole('button', { name: 'Generate review', exact: true }).first().click();
   await inspector.getByRole('textbox', { name: 'Reviewer summary' }).fill('Review conclusion from the embedded rehearsal.');
+  const vote = inspector.getByRole('textbox', { name: 'Reviewer vote' });
+  const attribution = inspector.getByRole('textbox', { name: 'Reviewer attribution' });
+  await vote.fill('Abstain in rehearsal');
+  await attribution.fill('Rehearsal reviewer');
   await inspector.getByRole('button', { name: 'Copy Markdown' }).click();
   const copied = inspector.getByText('Review Markdown copied.');
   const fallback = inspector.getByText('Select and copy the generated Markdown from the field.');
@@ -465,7 +492,35 @@ try {
   await activity.getByRole('button', { name: 'Refresh discovery' }).click();
   await activity.getByRole('button', { name: 'Refresh discovery' }).waitFor();
   start = calls.length;
-  await review('144940');
+  const distinctStart = now();
+  let checksArrived, releaseChecks;
+  const pendingChecks = new Promise(resolve => { checksArrived = resolve; });
+  holdChecks = { arrived: checksArrived, release: new Promise(resolve => { releaseChecks = resolve; }) };
+  const updateChecks = inspector.getByRole('button', { name: 'Update review checks' });
+  const generatedMarkdown = inspector.locator('textarea[aria-label="Generated Markdown"]');
+  try {
+    await review('144940');
+    await membershipStatus().waitFor();
+    timings.distinctMembershipReadyMs = measure(distinctStart);
+    await inspector.getByRole('button', { name: 'Generate review', exact: true }).first().click();
+    await inspector.getByRole('textbox', { name: 'Reviewer summary' }).fill('Draft written while cross-proposal checks were pending.');
+    await vote.fill('Abstain in rehearsal');
+    await attribution.fill('Rehearsal reviewer');
+    await Promise.race([pendingChecks, new Promise((_, reject) => setTimeout(() => reject(new Error('No isolated checks request')), 15000))]);
+    assert.equal(await updateChecks.isVisible(), false);
+    assert.match(await generatedMarkdown.inputValue(), /Cross-proposal search was pending/);
+  } finally {
+    holdChecks = undefined;
+    releaseChecks();
+  }
+  await updateChecks.waitFor();
+  await updateChecks.click();
+  assert.equal(await vote.inputValue(), 'Abstain in rehearsal');
+  assert.equal(await attribution.inputValue(), 'Rehearsal reviewer');
+  assert.equal(await inspector.getByRole('textbox', { name: 'Reviewer summary' }).inputValue(),
+    'Draft written while cross-proposal checks were pending.');
+  assert.doesNotMatch(await generatedMarkdown.inputValue(), /Cross-proposal search was pending/);
+  workflow.updatedChecksPreservedDraft = true;
   const { state } = await assertConnected(start, 'multiple-changes', '144940');
   start = calls.length;
   await scope.selectOption('proposed-membership');
@@ -487,7 +542,7 @@ try {
 
   fixture('untargeted-two-subnets');
   await activity.getByRole('button', { name: 'Refresh discovery' }).click();
-  await activity.getByText(/1 proposals? · 2 confirmed subnets/).waitFor();
+  await activity.getByText(/1 proposals? · 2 affected subnets/).waitFor();
   await activity.getByRole('button', { name: 'Undecided', exact: true }).click();
   const targetButtons = activity.locator('.activity-direct button');
   const [firstTarget, secondTarget] = Object.keys(expected.cases['untargeted-two-subnets'].baselines);

@@ -41,7 +41,8 @@ test('missing rows remain unknown and a demonstrated reset contributes qualified
   assert.equal(actual[2].failed, 1n);
   assert.match(actual[3].issue, /Incompatible/);
   assert.equal(actual[4].proposed, 0n);
-  assert.equal(result.rate, undefined);
+  assert.equal(result.rate, 14.29);
+  assert.equal(result.compatibleFailures, 1n);
   assert.equal(series([sample(1, { a: [10, 2] })]).intervals[0].issue, 'Baseline unavailable');
   assert.match(series([sample(-1, { a: [2, 0] }), sample(1, { a: [4, 0] })]).intervals[0].issue, /straddles/);
   assert.equal(series([sample(0, { a: [0, 0] }), sample(1, { a: [0, 0] })]).rate, undefined);
@@ -68,4 +69,17 @@ test('publication describes the 13-node modeled margins without changing the war
   assert.equal(publicationMargin(1), '1 additional fault tolerable while incoming nodes catch up.');
   assert.match(publicationMargin(0), /^No additional faults/);
   assert.equal(publicationMargin(-1), 'The modeled fault budget is already exceeded by 1 fault.');
+});
+
+test('compatible intervals yield an observed share despite a boundary gap and daily jitter', () => {
+  const next = sample(2, { a: [411107, 9] });
+  next.timestamp_nanos += 348_000_000n;
+  const result = series([sample(-1, { a: [0, 0] }), sample(1, { a: [1, 1] }), next]);
+  assert.match(result.intervals[0].issue, /straddles/);
+  assert.equal(result.intervals[1].note, undefined);
+  assert.equal(result.compatible, 1);
+  assert.equal(result.compatibleFailures, 8n);
+  assert.equal(result.rate, 0);
+  assert.equal(series([sample(0, { a: [0, 0] }), sample(1, { a: [111960, 276011] })]).rate, 71.14);
+  assert.equal(series([sample(0, { a: [0, 0] }), sample(1, { a: [14, 0] })]).compatibleFailures, 0n);
 });

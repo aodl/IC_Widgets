@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compositionDimensions, compositionRows, distanceSummary, memberEvidence, metricDelta, reviewReadiness, roleSummary } from '../src/detail-model.js';
 import { reviewZip } from '../src/review-export.js';
-import { reportSnapshot, reviewMarkdown, technicalMarkdown } from '../src/review-markdown.js';
+import { publicationCoverage, reportSnapshot, reviewMarkdown, technicalMarkdown } from '../src/review-markdown.js';
 import { fitLocations, mapLocations, mapProjection, mapScene, markerDiameter } from '../src/review-map.js';
 
 const group = (label, count) => [{ RegisteredLabel: label }, count];
@@ -199,4 +199,15 @@ test('publication marks each changed value and keeps material coverage with the 
   model.reviewChecks.interactions.findings.push({ proposal: '2', publication: 'A text reference to ' + add + ' requires context.' });
   assert.match(reviewMarkdown(model), /\[Proposal #2\].*text reference/s);
   assert.match(reviewMarkdown(model), /because discovery coverage was incomplete/);
+});
+
+
+test('publication distinguishes pending, failed, incomplete and complete search evidence', () => {
+  assert.match(publicationCoverage({ state: 'pending', findings: [] }), /pending/);
+  assert.doesNotMatch(publicationCoverage({ state: 'pending', findings: [] }), /No references/);
+  assert.match(publicationCoverage({ state: 'failed', findings: [] }), /unavailable/);
+  assert.match(publicationCoverage({ state: 'incomplete', findings: [] }), /No references observed within incomplete coverage/);
+  assert.match(publicationCoverage({ state: 'stale', findings: [], previousIncomplete: true }), /earlier search with incomplete coverage/);
+  assert.equal(publicationCoverage({ state: 'complete', findings: [] }), undefined);
+  assert.match(publicationCoverage({ state: 'incomplete', findings: [{}] }), /Other interactions may be unobserved/);
 });

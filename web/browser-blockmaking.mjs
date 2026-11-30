@@ -47,6 +47,9 @@ try {
     assert.equal(await page.locator('.blockmaking-plot').count(), 3);
     assert.ok(await page.locator('.blocks-failed').count() > days);
     assert.equal(await page.locator('.blockmaking-bar.partial').count(), 1);
+    assert.ok(await page.locator('.blockmaking-bar.has-failures').first().isVisible());
+    assert.ok(await page.getByText((days === 7 ? '3.69' : '5.70') + '% failed among compatible observed attempts.',
+      { exact: true }).isVisible());
     await page.getByText('Observed intervals', { exact: true }).first().click();
     assert.ok(await page.getByText('After counter restart', { exact: true }).first().isVisible());
     await page.getByText('Observed intervals', { exact: true }).first().click();

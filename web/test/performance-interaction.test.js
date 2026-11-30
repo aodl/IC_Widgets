@@ -17,6 +17,7 @@ test('the script-controlled embedded button and bounded retry keep the exact fin
     addEventListener(name, handler) { this.handlers[name] = handler; }
     reportValidity() { return true; }
     querySelector() { return this.button; }
+    querySelectorAll() { return []; }
   }
   globalThis.Node = Element;
   const selectors = new Map();
@@ -67,8 +68,11 @@ test('the script-controlled embedded button and bounded retry keep the exact fin
   assert.equal(form.button.textContent, 'Refresh blockmaking samples');
 
   busy = true;
+  const previous = get('#performance-result').children;
   form.button.handlers.click();
   await settle();
+  assert.equal(get('#performance-result').children, previous);
+  assert.match(get('#performance-status').textContent, /Showing the previous observation/);
   performance.follow({ ...scope, nodeIds: [] });
   t.mock.timers.tick(4000);
   await settle();
@@ -89,4 +93,19 @@ test('the script-controlled embedded button and bounded retry keep the exact fin
   form.elements.days.handlers.change();
   await settle();
   assert.equal(requests.length, 5);
+  const retained = get('#performance-result').children;
+  busy = true;
+  form.button.handlers.click();
+  await settle();
+  t.mock.timers.tick(4000);
+  await settle();
+  assert.equal(get('#performance-result').children, retained);
+  assert.match(get('#performance-status').textContent, /Showing the previous observation/);
+
+  busy = false;
+  performance.follow({ ...scope, scope: 'existing-membership', label: 'Current subnet' });
+  await settle();
+  const current = get('#performance-result').children;
+  assert.equal(current.find(node => node.tag === 'h3')?.children[0], 'Members (1)');
+  assert.ok(current.some(node => node.tag === 'article' && node.className === 'blockmaking-node'));
 });

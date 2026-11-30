@@ -3,7 +3,7 @@ import { comparisonFilterLabels, maxFilterSize, performanceMetadata, performance
 import { blockmakingCharts, dayNanos, performanceRequests } from './blockmaking.js';
 import { liveError, result } from './client.js';
 import { nodeSelectionProfile } from './node-snapshot.js';
-import { el, number, sourceReceipts } from './view.js';
+import { el, number, sourceReceipts, time } from './view.js';
 
 export function mountPerformance(call, { connected = false } = {}) {
   const section = document.querySelector('#performance');
@@ -21,6 +21,7 @@ export function mountPerformance(call, { connected = false } = {}) {
   let following = connected;
   let scopeKey;
   let cancelDelay;
+  let displayedKey;
   const observations = new Map();
   const freshFor = 120_000;
   const nodeIds = () => connected ? selection?.nodeIds : performanceNodes(selection, preset.value);
@@ -31,6 +32,7 @@ export function mountPerformance(call, { connected = false } = {}) {
     generation++;
     cancelDelay?.();
     output.replaceChildren();
+    displayedKey = undefined;
     if (following) subnetField.value = selection?.subnet ?? '';
     subnetField.readOnly = following;
     choices.hidden = connected || !following || selection?.kind === 'existing';
@@ -81,7 +83,8 @@ export function mountPerformance(call, { connected = false } = {}) {
     if (submit.disabled || !form.reportValidity()) return;
     const ticket = ++generation;
     const active = () => ticket === generation;
-    output.replaceChildren();
+    let showingPrevious = false;
+    const staged = el('div');
     submit.disabled = true;
     try {
       const ids = following ? nodeIds() : undefined;
@@ -93,9 +96,13 @@ export function mountPerformance(call, { connected = false } = {}) {
       const end = BigInt(Date.now()) * 1_000_000n;
       const start = end - BigInt(days) * dayNanos;
       const { requests, omitted } = performanceRequests(subnet, ids, metadata);
-      if (omitted.length) output.append(el('p', 'History from additional source subnets exceeds the four-subnet request limit.',
+      const keyScope = JSON.stringify([days, selection?.revision, requests.map(request => [request.subnet, request.nodeIds && [...request.nodeIds].sort()])]);
+      showingPrevious = displayedKey === keyScope;
+      if (!showingPrevious) output.replaceChildren();
+      const progress = message => message + (showingPrevious ? ' Showing the previous observation.' : '');
+      if (omitted.length) staged.append(el('p', 'History from additional source subnets exceeds the four-subnet request limit.',
         el('details', el('summary', 'Nodes without requested history'), ...omitted.map(id => el('p', el('code', id))))));
-      output.append(el('p', 'Green shows proposed blocks and red shows failed block proposals. Bars show observed intervals, which may span several days. Gaps indicate insufficient evidence.'));
+      staged.append(el('p', 'A red mark above a bar indicates at least one failure without changing its scale. Green shows proposed blocks and red shows failed block proposals. Bars show observed intervals, which may span several days. Gaps indicate insufficient evidence.'));
       let failed = false;
       let busy = false;
       let retries = 1;
@@ -105,12 +112,14 @@ export function mountPerformance(call, { connected = false } = {}) {
         const key = JSON.stringify([request.subnet, request.nodeIds && [...request.nodeIds].sort()]);
         const previous = observations.get(key);
         let data;
+        let viewEnd = end;
         if (automatic && previous?.days >= days && Date.now() - previous.observed < freshFor) {
           data = previous.data;
+          viewEnd = previous.end;
         } else {
-          status.textContent = 'Waiting for the review’s source calls to settle…';
+          status.textContent = progress('Waiting for the review’s source calls to settle…');
           const fetch = () => call(active, client => {
-            status.textContent = 'Reading blockmaking evidence…';
+            status.textContent = progress('Refreshing blockmaking evidence…');
             // Seek a baseline before the requested period without approaching the native 60-sample cap.
             return client.node_performance_on_demand(source, start - 2n * dayNanos, filter ? [filter] : []);
           });
@@ -118,7 +127,7 @@ export function mountPerformance(call, { connected = false } = {}) {
           if (!active() || !response) return;
           if (response.Err === 'another on-demand request is running' && retries > 0) {
             retries--;
-            status.textContent = 'Performance is waiting while the reviewer handles another request. Retrying shortly…';
+            status.textContent = progress('Performance is waiting while the reviewer handles another request. Retrying shortly…');
             await pause(4000);
             if (!active()) return;
             response = await fetch();
@@ -128,24 +137,35 @@ export function mountPerformance(call, { connected = false } = {}) {
           data = result(response);
           if ('Ok' in data.outcome) {
             observations.delete(key);
-            observations.set(key, { days, observed: Date.now(), data });
+            observations.set(key, { days, observed: Date.now(), data, end });
             while (observations.size > 4) observations.delete(observations.keys().next().value);
           }
         }
-        if ('Ok' in data.outcome) blockmakingCharts(data.outcome.Ok, request.nodeIds, metadata, start, end, output);
+        if ('Ok' in data.outcome) {
+          staged.append(el('p', 'Evidence observed ' + time(data.usage.finished_at)));
+          blockmakingCharts(data.outcome.Ok, request.nodeIds, metadata, viewEnd - BigInt(days) * dayNanos, viewEnd, staged,
+            { currentMembership: following && (selection.kind === 'existing' || selection.scope === 'existing-membership') });
+        }
         else {
           failed = true;
-          output.append(el('p', request.subnet + ' · ' + ('Source' in data.outcome.Err
+          staged.append(el('p', request.subnet + ' · ' + ('Source' in data.outcome.Err
             ? 'Blockmaking samples are unavailable for this subnet and period.' : liveError(data.outcome.Err))));
         }
-        output.append(sourceReceipts(data));
+        staged.append(sourceReceipts(data));
+      }
+      if (!failed || !showingPrevious) {
+        const opened = showingPrevious ? [...output.querySelectorAll('details')].map(detail => detail.open) : [];
+        output.replaceChildren(...staged.children);
+        if (opened.length) [...output.querySelectorAll('details')].forEach((detail, index) => { detail.open = !!opened[index]; });
+        displayedKey = failed ? undefined : keyScope;
       }
       status.textContent = busy ? 'Performance is temporarily unavailable because the reviewer is busy. You can retry this filter.'
         : failed ? 'Some blockmaking evidence is unavailable.' : '';
+      if (failed && showingPrevious) status.textContent += ' Showing the previous observation.';
       submit.textContent = failed ? 'Retry blockmaking samples' : 'Refresh blockmaking samples';
     } catch (error) {
       if (active()) {
-        status.textContent = error.message;
+        status.textContent = error.message + (showingPrevious ? ' Showing the previous observation.' : '');
         submit.textContent = 'Retry blockmaking samples';
       }
     } finally {

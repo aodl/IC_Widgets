@@ -161,6 +161,20 @@ export function technicalMarkdown(model, { vote = '', summary = '', attribution 
   return blocks.filter(Boolean).join('\n\n') + '\n';
 }
 
+export function publicationCoverage(checks) {
+  if (!checks) return undefined;
+  const count = checks.findings.length;
+  switch (checks.state) {
+    case 'pending': return 'Cross-proposal search was pending when this report was prepared.';
+    case 'failed': return 'Cross-proposal search unavailable when this report was prepared.';
+    case 'stale': return 'Cross-proposal refresh failed. This report uses the earlier search'
+      + (checks.previousIncomplete ? ' with incomplete coverage.' : '.');
+    case 'complete': return count ? 'Cross-proposal search complete within the supported evidence.' : undefined;
+    default: return count ? 'Cross-proposal search incomplete. Other interactions may be unobserved because discovery coverage was incomplete.'
+      : 'Cross-proposal search incomplete. No references observed within incomplete coverage.';
+  }
+}
+
 export function reviewMarkdown(model, { vote = '', summary = '', attribution = '' } = {}) {
   const { scope, members, dimensions, distances, geography, reviewChecks } = model;
   const [before, after] = [model.beforeCount, model.selectedCount];
@@ -175,9 +189,9 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
     return [
       ...row.publication.concerns.map(text => prefix + text),
       ...relevant.flatMap(item => [
-        prefix + (item.remaining === undefined ? 'Modeled fault margin unavailable.' : publicationMargin(item.remaining)),
+        prefix + (item.remaining === undefined ? 'Modelled fault margin unavailable.' : 'Conditional modelled margin · ' + publicationMargin(item.remaining) + ' This model does not establish actual liveness.'),
         item.cumulative !== undefined && (item.cumulative < item.remaining || item.cumulative < 1)
-          ? prefix + 'With earlier arrivals also assumed unavailable, ' + publicationMargin(item.cumulative).replace(/^./, c => c.toLowerCase()) : '',
+          ? prefix + 'Conditional cumulative margin with earlier arrivals assumed unavailable · ' + publicationMargin(item.cumulative).replace(/^./, c => c.toLowerCase()) : '',
       ]),
     ].filter(Boolean);
   });
@@ -186,11 +200,13 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
     ...concernLines.map(text => '- ' + escape(text)),
     ...findings.map(item => '- ' + markdownLink('proposal', item.proposal, 'Proposal #' + item.proposal)
       + ' · ' + escape(item.publication ?? item.text)),
-    ...(findings.length && reviewChecks.interactions.limited ? ['- Other interactions may be unobserved because discovery coverage was incomplete.'] : []),
+    ...[publicationCoverage(reviewChecks?.interactions)].filter(Boolean).map(text => '- ' + escape(text)),
   ];
   const blocks = [
     '# Proposal review · ' + scope.ids.map(id => markdownLink('proposal', id, '#' + id)).join(' + '),
     escape(reportScope(model)), 'Subnet ' + markdownLink('subnet', scope.subnet),
+    scope.registry && 'Registry ' + scope.registry + (reviewChecks?.interactions.observedAt
+      ? ' · Cross-proposal checks observed ' + escape(reviewChecks.interactions.observedAt) : ''),
     model.replay && escape(replayLabel(model.replay)),
     model.replay?.roleSupplement && 'Synthetic role evidence supplements this recorded comparison.',
     vote.trim() && '## Reviewer vote\n\n' + escape(vote.trim()),

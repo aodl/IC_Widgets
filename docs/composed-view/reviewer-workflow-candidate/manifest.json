@@ -1,0 +1,116 @@
+{
+  "candidate": "Reviewer publication, draft retention, Activity and blockmaking workflow",
+  "productionBaseline": "2715a9cf3a2762a25e76336e8c1066dddee790f8",
+  "hostProductionBaseline": "f03c48e2f4ae6ca512aea8569a74ab06e136eb6e",
+  "runtimeSources": {
+    "widgets": "7e7edfb00212fe8f09b2c2a6b2f172cf01adf4ca",
+    "host": "81829e048e5ddd709d8c643c4fa611158c7b46e8"
+  },
+  "verificationSource": "fbbc39aad69f3de3f9a807c2f895f594bf315e13",
+  "widgetContract": "network-nexus/0.1",
+  "nodeFilterProfile": "urn:ic-widgets:node-filter@1",
+  "changedCanistersInProposedInstallOrder": [
+    {
+      "profile": "activity",
+      "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+      "canonicalOrigin": "https://mdoiw-yaaaa-aaaas-am2ca-cai.icp.net",
+      "subnet": "European application",
+      "sourceRevision": "7e7edfb00212fe8f09b2c2a6b2f172cf01adf4ca",
+      "gzip": {
+        "path": "packages/nx_activity.wasm.gz",
+        "bytes": 530821,
+        "sha256": "ee3fbfe58d5d18e4432badf911a258999b4541f0bd363883540751217e0019b8"
+      },
+      "wasm": {
+        "bytes": 1619117,
+        "sha256": "8b20731c6723ed00397d1b736f8bd98c0aabcdb517daef980dc89291d2ae5d49"
+      },
+      "publicInterface": "interfaces/nx_activity.did",
+      "exactRollback": {
+        "repositoryPath": "docs/composed-view/layout-blockmaking-candidate/packages/nx_activity.wasm.gz",
+        "bytes": 530543,
+        "sha256": "22fc1c68d2e194f4f9721737c6b53e34a5380058708371792515d91d5da64de1"
+      }
+    },
+    {
+      "profile": "inspector",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "canonicalOrigin": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+      "subnet": "European application",
+      "sourceRevision": "7e7edfb00212fe8f09b2c2a6b2f172cf01adf4ca",
+      "gzip": {
+        "path": "packages/nx_inspector.wasm.gz",
+        "bytes": 787613,
+        "sha256": "f05a20bf753c8af290ad3ecb93c76b8920f750463207d708c77a207fbf933065"
+      },
+      "wasm": {
+        "bytes": 2104109,
+        "sha256": "d98ad0e884dd72ca741659e524f3581fa8599ea9e7e9ce0d34c384b1bb4a3fdd"
+      },
+      "publicInterface": "interfaces/nx_inspector.did",
+      "exactRollback": {
+        "repositoryPath": "docs/composed-view/layout-blockmaking-candidate/packages/nx_inspector.wasm.gz",
+        "bytes": 786707,
+        "sha256": "1c2cec52be23a0316f27df565f1cd29b62a566d4ba9f31d58c443bf3adc52794"
+      }
+    },
+    {
+      "profile": "performance",
+      "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
+      "canonicalOrigin": "https://mkndk-oiaaa-aaaas-am2dq-cai.icp.net",
+      "subnet": "European application",
+      "sourceRevision": "7e7edfb00212fe8f09b2c2a6b2f172cf01adf4ca",
+      "gzip": {
+        "path": "packages/nx_performance.wasm.gz",
+        "bytes": 787623,
+        "sha256": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c"
+      },
+      "wasm": {
+        "bytes": 2104109,
+        "sha256": "39964305588ff43d188ab653d85d9ce93c284f18448b731fc4e5bd4bfc2f2db7"
+      },
+      "publicInterface": "interfaces/nx_performance.did",
+      "exactRollback": {
+        "repositoryPath": "docs/composed-view/layout-blockmaking-candidate/packages/nx_performance.wasm.gz",
+        "bytes": 786712,
+        "sha256": "4a4ea2a3ae4f445986e7ad4b5e6b7ae366c704d53e1410e2f44de088d678d61c"
+      }
+    },
+    {
+      "profile": "host",
+      "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "canonicalOrigin": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+      "subnet": "Fiduciary",
+      "sourceRevision": "81829e048e5ddd709d8c643c4fa611158c7b46e8",
+      "gzip": {
+        "path": "packages/nx_host.wasm.gz",
+        "bytes": 448620,
+        "sha256": "2ed7035bb45a71a18c0ff1d607b90e984c466380baa0ca4151b19d647bd38fe1"
+      },
+      "wasm": {
+        "bytes": 1371116,
+        "sha256": "88f4b1217d78ceecfddbce939e677799fc0754aec18ab76a801e50ef8c37329d"
+      },
+      "publicInterface": "interfaces/nx_host.did",
+      "exactRollback": {
+        "repositoryPath": "docs/composed-view/layout-blockmaking-release-gate-20261129/packages/nx_host.wasm.gz",
+        "bytes": 448442,
+        "sha256": "edf712ebd3ec14e277e9425f6ff7159b0a6f6e24a96e9cb19011d68ca2c63648"
+      }
+    }
+  ],
+  "unchangedCanisters": [
+    {
+      "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+      "installedSha256": "be49747fbd8a16a3c1bd7cb30c5cb3c1671987b1c5e73da7512c9b19bfac92d4"
+    },
+    {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "installedSha256": "7021654e151f8a1af9fc0381ae7121b67f3100d4830351ee66e668c40c45cd72"
+    },
+    {
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "installedSha256": "f64a81cd9d00bf734d1f992f5976b6a3d0405924b75e7273f9c6fddb3388e2e3"
+    }
+  ]
+}

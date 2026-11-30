@@ -128,8 +128,12 @@ export function interactionChecks(observation) {
     ...(receipts.length ? ['Sources ' + [...new Set(receipts.map(row => row.source.toText()))].join(', ') + ' · ' + usage.calls + ' new reads' + (reused ? ' · ' + reused + ' reused receipts' : '')] : []),
     'Discovery observed ' + time(start) + ' to ' + time(end),
   ] : [];
-  if (!observation?.response?.outcome?.Ok) return { overview: observation?.error
-    ? 'Governance check incomplete · ' + observation.error : 'Governance check pending.', observations: timing, findings: [], proposals: [], receipts: [], limited: true };
+  if (!observation?.response?.outcome?.Ok) {
+    const state = observation?.error ? 'failed' : 'pending';
+    return { state, overview: state === 'failed'
+      ? 'Cross-proposal search unavailable · ' + observation.error : 'Cross-proposal search pending.',
+      observations: timing, findings: [], proposals: [], receipts: [], limited: true };
+  }
   const { coverage, complete, matches, proposals } = outcome.Ok;
   const byId = new Map(proposals.map(row => [String(row.id), row]));
   const findings = matches.map(match => {
@@ -148,9 +152,13 @@ export function interactionChecks(observation) {
       + ' · ' + observed + ' · ' + roles[role] + ' in the other proposal. ' + explanation, match.other),
       publication: affected + ' (' + roles[requestedRole] + ' in #' + match.proposal + '). ' + explanation };
   });
+  const limited = !complete || !!observation.truncated;
+  const state = observation.stale ? 'stale' : limited ? 'incomplete' : 'complete';
   return {
-    overview: (observation.stale ? 'Previous Governance observation · ' + observation.error + (complete ? '' : ' · Previous coverage incomplete') : complete ? 'Governance check complete within the supported evidence' : 'Governance check incomplete')
-      + ' · ' + findings.length + (findings.length === 1 ? ' reference found' : ' references found'),
+    state, observedAt: end === undefined ? undefined : time(end), previousIncomplete: limited,
+    overview: (state === 'stale' ? 'Cross-proposal refresh failed · Showing earlier observation' + (limited ? ' with incomplete coverage' : '')
+      : limited ? 'Cross-proposal search incomplete' : 'Cross-proposal search complete within the supported evidence')
+      + ' · ' + findings.length + (findings.length === 1 ? ' reference observed' : ' references observed'),
     observations: [
       ...timing,
       'Pagination ' + (coverage.pagination_complete ? 'complete' : 'incomplete') + ' · ' + coverage.pages + ' pages'
@@ -166,15 +174,15 @@ export function interactionChecks(observation) {
       ...(observation.truncated ? ['The findings limit omitted references for this review.'] : []),
       ...coverage.issues,
     ],
-    findings, limited: !complete || !!observation.stale || !!observation.truncated, receipts: receipts.map(evidenceReceipt),
+    findings, limited: state !== 'complete', receipts: receipts.map(evidenceReceipt),
     proposals: proposals.map(row => ({ ...row, action: actionName(row), observedLifecycle: lifecycle[branch(row.lifecycle)] })),
   };
 }
 
 export function reviewCheckSummary(rows, order, observation) {
-  const { overview, observations, findings, receipts, limited } = interactionChecks(observation);
+  const { overview, observations, findings, receipts, limited, state, observedAt, previousIncomplete } = interactionChecks(observation);
   return { instructions: (rows ?? []).filter(row => branch(row.scenario) === order).map(integrity),
-    assumption: transitionAssumption, interactions: { overview, observations, findings, receipts, limited } };
+    assumption: transitionAssumption, interactions: { overview, observations, findings, receipts, limited, state, observedAt, previousIncomplete } };
 }
 
 const renderLine = row => row.proposal ? [row.text, ' ', dashboardLink('proposal', row.proposal, 'Other proposal ' + row.label)] : row.text;

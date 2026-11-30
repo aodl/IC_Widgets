@@ -1,0 +1,65 @@
+
+> test
+> node --test
+
+✔ recorded burst maps to five registered subnets without filling unobserved counts (15.627912ms)
+✔ multi-subnet removals appear under each target and retain unresolved associations (4.965436ms)
+✔ earliest voting deadline excludes closed proposals and separately counts adopted work (0.511503ms)
+✔ a synthetic 23-proposal queue distinguishes affected subnets from the 98-entry roster (15.620011ms)
+✔ display clocks advance from the original observations and deadlines (0.441303ms)
+✔ discovery findings bind to the accepted executable function and payload in every selected proposal (1.102508ms)
+✔ a successful scan missing the selection marks earlier finds stale and late attempts cannot replace them (0.514604ms)
+✔ a refresh can check accepted node identities even after the proposal leaves the list (3.131823ms)
+✔ native deltas retain nat64 precision, sparse timestamps and distinct 7/30-day windows (14.567514ms)
+✔ missing rows remain unknown and a demonstrated reset contributes qualified new-generation counts (4.950939ms)
+✔ history uses only selected IDs and deduplicates established incoming subnets (2.709021ms)
+✔ publication describes the 13-node modeled margins without changing the warning boundary (7.144056ms)
+✔ compatible intervals yield an observed share despite a boundary gap and daily jitter (0.562004ms)
+✔ bundled replay uses the normal review session and rejects IDs outside its captured case (2374.454385ms)
+✔ country presentation retains the registered token and resolves explicit display aliases (16.879475ms)
+✔ country shading uses accepted counts, retains zeros and keeps ambiguous aliases separate (27.624523ms)
+✔ incomplete country evidence leaves all directional fills neutral (8.647738ms)
+✔ simplified map-unit geometry retains separate nondegenerate Hong Kong and Isle of Man polygons (46.608807ms)
+✔ dashboard destinations use supported routes and full registered IDs (9.31727ms)
+✔ co-located nodes keep each recorded provider and identify missing metadata (3.571827ms)
+✔ embedded production accepts only freshly built, hash-named assets (4015.90199ms)
+✔ the script-controlled embedded button and bounded retry keep the exact finite filter (24.39544ms)
+✔ Performance uses the exact finite before/proposed union and preserves explicit scopes (11.606266ms)
+✔ keeps Candid nat64 IDs exact when the agent returns a typed array (1.395608ms)
+✔ proposer statements support headings and lists without creating active content or resource URLs (7.267941ms)
+✔ the summary leads with the proposer’s stated reason and leaves technical appendices in full text (2.965417ms)
+✔ development ingress passes the signed reviewer request and strips unneeded fields (5.30603ms)
+✔ development ingress keeps other canisters, controller methods and arbitrary read-state paths private (7.435042ms)
+✔ a written draft survives more than 12 scenes and is tied to the exact payload and scene (2.351414ms)
+✔ a shared-slot request settles before the latest eligible request is sent (34.011895ms)
+✔ switching orders during a source page prioritizes the selected order and reuses its evidence (36.054307ms)
+✔ progress counts settled records and stays active until both ordered comparisons settle (25.060144ms)
+✔ retry targets failed metadata, keeps successful observations and copies accepted inputs (14.947486ms)
+✔ a confirmed Governance change blocks later enrichment for the same preview (27.116955ms)
+✔ returning to a calculated subnet while another loads settles the Governance gate (46.943869ms)
+✔ stop waits for the accepted page and schedules no follow-up calls (3.964923ms)
+✔ stop leaves an accepted comparison out of the stopped workspace (15.334988ms)
+✔ shortened principals remain distinct when both ends collide (5.873234ms)
+✔ the affected Performance scope includes transient nodes but excludes untouched members and other subnets (1.084906ms)
+✔ Governance lifecycle keeps prospective, executed, rejected, and failed outcomes distinct (6.632238ms)
+✔ view anchors are typed separately and preserve exact proposal IDs (9.258368ms)
+✔ both variants share a finite Performance selection contract, including ready-empty (0.930106ms)
+✔ connected Performance gets only the exact finite producer filter, including ready-empty (10.837479ms)
+✔ inspection subjects preserve exact selection, including target context and proposal order (5.892442ms)
+✔ recorded grouping preserves every tie and uses strict one-third coefficients on a six-member subnet (8.36736ms)
+✔ distance formatting keeps exact evidence, tiny changes, zero and absent pairs distinct (12.481891ms)
+✔ settled loading, accepted calculations and Governance verification report separate outcomes (0.617004ms)
+✔ co-location retains identities and facility counts without moving nearby or overlapping locations (3.440625ms)
+✔ missing owner and coordinate evidence preserve known provider and operator (1.184409ms)
+✔ snapshot binds scope and accepted digest to a deterministic all-role scene and report (8.608263ms)
+✔ archive puts the exact Markdown and PNG bytes at their relative paths (4.25843ms)
+✔ publication marks each changed value and keeps material coverage with the finding (10.281575ms)
+✔ publication distinguishes pending, failed, incomplete and complete search evidence (3.182823ms)
+ℹ tests 53
+ℹ suites 0
+ℹ pass 53
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16103.739228
