@@ -1,0 +1,61 @@
+{
+  "runtimeRevision": "6bf1cd9172a600a0bf9ba315529e92685d8c9b77",
+  "sourceBaseline": "5c1d94aaac1a90eb7467b7c371a1e82534ab7d98",
+  "target": "wasm32-unknown-unknown",
+  "network": "ic",
+  "installAuthorization": "None for this candidate.",
+  "packages": [
+    {
+      "name": "nx_inspector",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "package": {
+        "bytes": 804882,
+        "sha256": "55bcbc5c6d151bccad92d945817fabe86a4ee457d01acb95896bd6e97ffabde0",
+        "file": "packages/nx_inspector.wasm.gz"
+      },
+      "uncompressed": {
+        "bytes": 2153773,
+        "sha256": "549d6fb142a57ab30df7d0fcd06945721359cc819d16b686d64808f8b52dc3d1"
+      },
+      "rollback": {
+        "publication": "f516d0d078cd5ccefd25f3cbcda9b8be8d8f70bd",
+        "directory": "docs/composed-view/api-boundary-candidate",
+        "package": {
+          "file": "packages/nx_inspector.wasm.gz",
+          "bytes": 796198,
+          "sha256": "0097ede0d3246d92ffedde21af541edb004dc29ea38f69da639d6a9ab9ad91c9"
+        },
+        "uncompressed": {
+          "bytes": 2127149,
+          "sha256": "b7fbb7149626da93bbd3256b05356d2d62fd982267ad8300fa452d2846e92b05"
+        }
+      }
+    },
+    {
+      "name": "standalone",
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "package": {
+        "bytes": 1184700,
+        "sha256": "6dc43e3880e8ff33c68c6d415045506570e948ae90411efb90847c47da8665e1",
+        "file": "packages/standalone.wasm.gz"
+      },
+      "uncompressed": {
+        "bytes": 3171427,
+        "sha256": "041936b7eb8b1b3239bc6ea9078f0930c138e398c50a408596315e4a2fd304c0"
+      },
+      "rollback": {
+        "publication": "f516d0d078cd5ccefd25f3cbcda9b8be8d8f70bd",
+        "directory": "docs/composed-view/api-boundary-candidate",
+        "package": {
+          "file": "packages/standalone.wasm.gz",
+          "bytes": 1176186,
+          "sha256": "0303b16edb235eb0029cc33405d0dc073fdf1d2c6b990c69f803b1f1fd58b9c2"
+        },
+        "uncompressed": {
+          "bytes": 3144803,
+          "sha256": "d34e0220fb404c9219603bfdbb8a79261c6db911ba68785bf7af453b32e10c8a"
+        }
+      }
+    }
+  ]
+}

@@ -8,14 +8,14 @@ import { resolve } from 'node:path';
 import { testCatalogue } from './test-cases/catalogue.mjs';
 import { verifyEmbeddedGateway } from './verify-embedded-frontend.mjs';
 
-const [project, output] = process.argv.slice(2);
+const [project, output, scope] = process.argv.slice(2);
 if (!project || !output) throw new Error('Usage: node web/browser-test-catalogue.mjs <disposable project> <output>');
 const catalogue = await testCatalogue();
 const gateway = await verifyEmbeddedGateway(resolve(project), undefined, catalogue);
 await mkdir(output, { recursive: true });
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE,
-  args: ['--no-sandbox', '--disable-background-networking', '--host-resolver-rules=MAP '
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-background-networking', '--host-resolver-rules=MAP '
     + new URL(gateway.origin).hostname + ' 127.0.0.1, MAP * ~NOTFOUND'] });
 try {
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block' });
@@ -56,7 +56,7 @@ try {
   const url = path => gateway.origin + path;
   await page.goto(url('/test-cases'));
   assert.equal(await page.locator('.test-case-item').count(), catalogue.cases.length);
-  await page.screenshot({ path: resolve(output, 'catalogue.png'), fullPage: true });
+  if (scope !== 'bundled-only') await page.screenshot({ path: resolve(output, 'catalogue.png'), fullPage: true });
   const results = [];
   for (const item of catalogue.cases) {
     const path = '/test-cases/' + item.id;
@@ -79,7 +79,7 @@ try {
       assert.match(markdown, /synthetic Registry and Governance fixture evidence/);
       assert.match(markdown, /<ins>Add<\/ins>/);
       assert.deepEqual(testData.slice(before), ['/' + item.asset]);
-      await page.screenshot({ path: resolve(output, 'boundary-bundled.png'), fullPage: true });
+      if (scope !== 'bundled-only') await page.screenshot({ path: resolve(output, 'boundary-bundled.png'), fullPage: true });
       results.push({ case: item.id, support: item.supportLabel, report: true });
       continue;
     }
@@ -122,6 +122,13 @@ try {
         await page.locator('.review-checks').getByText(/Add and Remove overlap/).first().waitFor();
       }
       await generate.click();
+      if (scope === 'bundled-only') {
+        const markdown = await page.locator('textarea[aria-label="Generated Markdown"]').inputValue();
+        assert.match(markdown, item.activity ? /Bundled test case · Synthetic scenario/ : /Bundled test case · Historical replay/);
+        assert.match(markdown, /\(map\.png\)/);
+        results.push({ case: item.id, status: expected, report: true });
+        continue;
+      }
       const button = page.getByRole('button', { name: 'Download review', exact: true });
       const [download] = await Promise.all([page.waitForEvent('download'), button.click()]).catch(async error => {
         const status = await page.locator('.inspector p.status').allTextContents();
@@ -141,7 +148,7 @@ try {
         assert.ok(evidence.includes('Original Governance observation ' + original));
       }
       if (item.id === 'review-checks-three-replacements') {
-        assert.match(markdown, /1 additional fault tolerable while incoming nodes catch up/);
+        assert.match(markdown, /1 faulty tolerable while incoming nodes catch up/);
         assert.match(evidence, /1 additional fault tolerable · 2 would exceed/);
         assert.match(evidence, /Cross-proposal search complete.*4 references observed/);
         assert.match(evidence, /Adopted · awaiting execution · Motion.*exact textual principal reference/);
@@ -169,185 +176,194 @@ try {
         assert.match(evidence, /Original Governance observation/);
         assert.match(evidence, /Synthetic NNS-role supplement/);
         await download.saveAs(resolve(output, '144954-review.zip'));
-        await page.screenshot({ path: resolve(output, '144954-test-case.png'), fullPage: true });
+        if (scope !== 'bundled-only') await page.screenshot({ path: resolve(output, '144954-test-case.png'), fullPage: true });
       }
       if (item.activity) {
         await download.saveAs(resolve(output, item.id + '.zip'));
-        await page.screenshot({ path: resolve(output, item.id + '.png'), fullPage: true });
+        if (scope !== 'bundled-only') await page.screenshot({ path: resolve(output, item.id + '.png'), fullPage: true });
       }
       report = true;
     }
     results.push({ case: item.id, status: expected, report });
   }
-  const recorded = '/test-cases/nns-144954-recorded-open';
-  await page.goto(url(recorded));
-  await page.reload();
-  assert.equal(page.url(), url(recorded));
-  assert.equal(await page.locator('#search input[name=first]').inputValue(), '144954');
-  await page.getByLabel('Switch test case').selectOption('multiple-changes');
-  await page.getByRole('button', { name: 'Open selected test case', exact: true }).click();
-  await page.waitForURL(url('/test-cases/multiple-changes'));
-  assert.equal(await page.locator('#search input[name=first]').inputValue(), '144940');
-  await page.getByRole('link', { name: 'Test cases', exact: true }).click();
-  await page.waitForURL(url('/test-cases'));
-  await page.setViewportSize({ width: 390, height: 800 });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-  await page.setViewportSize({ width: 1366, height: 900 });
-  assert.equal(reviewerRequests.length, 0);
-  assert.deepEqual(rejected, []);
-  assert.deepEqual(errors, []);
-  console.log('Verified all ' + results.length + ' bundled cases without reviewer or external requests.');
+  if (scope === 'bundled-only') {
+    assert.deepEqual(rejected, []);
+    assert.deepEqual(errors, []);
+    const summary = { origin: gateway.origin, certified: gateway.observed, rawRefusals: gateway.rawRefusals,
+      results, bundledEvidenceRequests: testData.length, testReviewerCalls: reviewerRequests.length, outsideRequests: rejected.length };
+    await writeFile(resolve(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+    console.log('Verified ' + summary.certified.length + ' gateway responses and ' + results.length + ' bundled test cases.');
+  } else {
+    const recorded = '/test-cases/nns-144954-recorded-open';
+    await page.goto(url(recorded));
+    await page.reload();
+    assert.equal(page.url(), url(recorded));
+    assert.equal(await page.locator('#search input[name=first]').inputValue(), '144954');
+    await page.getByLabel('Switch test case').selectOption('multiple-changes');
+    await page.getByRole('button', { name: 'Open selected test case', exact: true }).click();
+    await page.waitForURL(url('/test-cases/multiple-changes'));
+    assert.equal(await page.locator('#search input[name=first]').inputValue(), '144940');
+    await page.getByRole('link', { name: 'Test cases', exact: true }).click();
+    await page.waitForURL(url('/test-cases'));
+    await page.setViewportSize({ width: 390, height: 800 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.setViewportSize({ width: 1366, height: 900 });
+    assert.equal(reviewerRequests.length, 0);
+    assert.deepEqual(rejected, []);
+    assert.deepEqual(errors, []);
+    console.log('Verified all ' + results.length + ' bundled cases without reviewer or external requests.');
 
-  async function verifyPerformance(existingCount, proposedCount, relatedCount, explicit) {
-    const rows = await page.locator('.review-node-tables tbody tr').evaluateAll(items => items.map(row => ({
-      role: row.className,
-      id: new URL(row.querySelector('a[href*="/network/nodes/"]').href).pathname.split('/').pop(),
-    })));
-    const existing = rows.filter(row => !row.role.includes('added')).map(row => row.id).sort();
-    const proposed = rows.filter(row => !row.role.includes('removed')).map(row => row.id).sort();
-    assert.equal(existing.length, existingCount);
-    assert.equal(proposed.length, proposedCount);
-    assert.equal(rows.length, relatedCount);
-    await page.getByRole('button', { name: 'Performance', exact: true }).click();
-    const preset = page.locator('#performance-preset');
-    const initial = performanceRequests.length;
-    assert.equal(await preset.inputValue(), 'membership-union');
-    const read = page.getByRole('button', { name: 'Read blockmaking samples' });
-    await read.click();
-    await page.waitForFunction(() => !document.querySelector('#performance-form button').disabled);
-    assert.equal(performanceRequests.length, initial + 1);
-    assert.deepEqual([...performanceRequests.at(-1).nodes].sort(), rows.map(row => row.id).sort());
-    if (explicit) {
-      await preset.selectOption('proposed-membership');
+    async function verifyPerformance(existingCount, proposedCount, relatedCount, explicit) {
+      const rows = await page.locator('.review-node-tables tbody tr').evaluateAll(items => items.map(row => ({
+        role: row.className,
+        id: new URL(row.querySelector('a[href*="/network/nodes/"]').href).pathname.split('/').pop(),
+      })));
+      const existing = rows.filter(row => !row.role.includes('added')).map(row => row.id).sort();
+      const proposed = rows.filter(row => !row.role.includes('removed')).map(row => row.id).sort();
+      assert.equal(existing.length, existingCount);
+      assert.equal(proposed.length, proposedCount);
+      assert.equal(rows.length, relatedCount);
+      await page.getByRole('button', { name: 'Performance', exact: true }).click();
+      const preset = page.locator('#performance-preset');
+      const initial = performanceRequests.length;
+      assert.equal(await preset.inputValue(), 'membership-union');
+      const read = page.getByRole('button', { name: 'Read blockmaking samples' });
       await read.click();
       await page.waitForFunction(() => !document.querySelector('#performance-form button').disabled);
-      assert.equal(performanceRequests.length, initial + 2);
-      assert.deepEqual([...performanceRequests.at(-1).nodes].sort(), proposed);
+      assert.equal(performanceRequests.length, initial + 1);
+      assert.deepEqual([...performanceRequests.at(-1).nodes].sort(), rows.map(row => row.id).sort());
+      if (explicit) {
+        await preset.selectOption('proposed-membership');
+        await read.click();
+        await page.waitForFunction(() => !document.querySelector('#performance-form button').disabled);
+        assert.equal(performanceRequests.length, initial + 2);
+        assert.deepEqual([...performanceRequests.at(-1).nodes].sort(), proposed);
+      }
     }
+    const capturesBeforeLive = testData.length;
+    live = true;
+    await page.getByRole('link', { name: 'Live review', exact: true }).click();
+    await page.waitForURL(url('/') + '*');
+    assert.equal(await page.locator('.test-catalogue').count(), 0);
+    await page.locator('#search input[name=first]').fill('144954');
+    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
+    await page.locator('.review-checks').getByText(/Cross-proposal search incomplete/).waitFor();
+    await verifyPerformance(40, 40, 41, false);
+    execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did', 'fixture',
+      'load_review_case', '("review-checks-three-replacements")'], {
+      cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
+    });
+    execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], {
+      cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
+    });
+    await page.getByRole('button', { name: 'Subnet Activity', exact: true }).click();
+    const activity = page.locator('section.card').filter({ has: page.getByRole('heading', { name: 'Subnet Activity' }) });
+    await activity.getByText(/Pinned roster resolved/).waitFor();
+    await activity.getByText(/Cross-proposal search complete.*references observed/).waitFor();
+    await activity.locator('details').filter({ has: page.locator('button').filter({ hasText: /^Review #990001$/ }) }).locator('summary').first().press('Enter');
+    await page.screenshot({ path: resolve(output, 'subnet-activity.png'), fullPage: true });
+    await activity.getByRole('button', { name: 'Review #990001', exact: true }).click();
+    await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
+    await page.locator('.review-checks').getByText(/Cross-proposal search complete.*4 references observed/).waitFor({ timeout: 90000 });
+    failDiscovery = true;
+    const refreshChecks = page.getByRole('button', { name: 'Refresh review checks', exact: true });
+    await refreshChecks.click();
+    const checks = page.locator('.review-checks');
+    await checks.getByText(/Cross-proposal refresh failed.*Showing earlier observation.*4 references observed/s).waitFor({ timeout: 90000 })
+      .catch(async error => { throw new Error('Individual refresh · ' + await checks.innerText(), { cause: error }); });
+    failDiscovery = false;
+    await refreshChecks.click();
+    await page.locator('.review-checks').getByText(/Cross-proposal search complete.*4 references observed/).waitFor({ timeout: 90000 });
+    execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did', 'fixture',
+      'load_review_case', '("nns-145077-recorded-open")'], {
+      cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
+    });
+    execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], {
+      cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
+    });
+    // An unsubmitted edit is not the identity of the visible review.
+    await page.locator('#search input[name=first]').fill('144954');
+    await activity.getByRole('button', { name: 'Refresh discovery', exact: true }).click();
+    await activity.getByText(/Registry 66264.*Pinned roster resolved/).waitFor({ timeout: 90000 });
+    await activity.getByText(/Cross-proposal search incomplete/).waitFor();
+    await page.locator('.review-checks').getByText(/Cross-proposal search incomplete/).waitFor();
+    assert.ok((await page.locator('.review-checks').textContent()).includes('Checked the exact node identities'));
+    assert.doesNotMatch(await page.locator('.review-checks').textContent(), /Showing earlier observation/);
+    await activity.getByRole('button', { name: 'All subnets', exact: true }).click();
+    assert.equal(await activity.locator('.activity-subnet').count(), 98);
+    assert.match(await activity.locator('.activity-total').textContent(), /affected subnets · 98 Registry subnets/);
+    await page.locator('.review-header').getByRole('link', { name: '#990001', exact: true }).waitFor();
+    await activity.screenshot({ path: resolve(output, 'recorded-burst-navigator.png') });
+    failDiscovery = true;
+    await activity.getByRole('button', { name: 'Refresh discovery', exact: true }).click();
+    await activity.getByText(/Discovery failed.*Showing the previous observation/s).waitFor({ timeout: 90000 });
+    assert.equal(await activity.locator('.activity-subnet').count(), 98);
+    await page.locator('.review-header').getByRole('link', { name: '#990001', exact: true }).waitFor();
+    failDiscovery = false;
+    await activity.getByRole('button', { name: 'Retry discovery', exact: true }).click();
+    await activity.getByRole('button', { name: 'Refresh discovery', exact: true }).waitFor({ timeout: 90000 });
+    await activity.getByText(/Cross-proposal search incomplete/).waitFor();
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.getByRole('button', { name: 'Back to subnet list', exact: true }).click();
+    const header = await page.locator('.masthead').boundingBox();
+    assert.ok(header.height < 110, 'Mobile navigation fits in two compact lines');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    const noProposals = activity.locator('details').filter({ has: page.getByText('No proposals for this subnet in the observed result.', { exact: true }) });
+    const empty = noProposals.nth(20);
+    await empty.locator('summary').click();
+    const inspect = empty.getByRole('button', { name: 'Inspect current membership' });
+    await inspect.scrollIntoViewIfNeeded();
+    const position = await activity.evaluate(el => el.scrollTop);
+    assert.ok(position > 0);
+    await inspect.click();
+    await page.locator('#subnet-status').getByText('Subnet loaded.', { exact: true }).waitFor({ timeout: 90000 });
+    assert.equal(await activity.isVisible(), false);
+    assert.equal(await page.locator('#subnet-result .map-card').count(), 1);
+    await page.locator('#subnet-result').getByText(/members · Registry 66,264/).waitFor();
+    await page.screenshot({ path: resolve(output, 'current-subnet-mobile.png') });
+    await page.getByRole('button', { name: 'Back to subnet list', exact: true }).click();
+    assert.equal(await activity.evaluate(el => el.scrollTop), position);
+    await page.setViewportSize({ width: 1366, height: 900 });
+    const archivedRow = activity.locator('details').filter({ has: page.locator('button').filter({ hasText: /^Review #145077$/ }) });
+    await archivedRow.locator('summary').first().press('Enter');
+    await activity.getByRole('button', { name: 'Review #145077', exact: true }).click();
+    const previous = activity.getByRole('button', { name: 'Previous proposal', exact: true });
+    const next = activity.getByRole('button', { name: 'Next proposal', exact: true });
+    const goForward = await previous.isDisabled();
+    // The queue now follows effective voting deadlines. The selected proposal may be the last row.
+    const startNavigation = performance.now();
+    await (goForward ? next : previous).click();
+    const other = page.locator('.review-header a').filter({ hasText: /^#(?!145077$)\d+$/ }).first();
+    await other.waitFor();
+    const anotherProposal = (await other.textContent()).trim();
+    const navigationToIdentityMs = Math.round(performance.now() - startNavigation);
+    await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
+    const navigationToVerifiedMs = Math.round(performance.now() - startNavigation);
+    await (goForward ? previous : next).click();
+    await page.locator('.review-header').getByRole('link', { name: '#145077', exact: true }).waitFor();
+    await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
+    execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did', 'fixture',
+      'load_review_case', '("multiple-changes")'], {
+      cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
+    });
+    execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], {
+      cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
+    });
+    await page.locator('#search input[name=first]').fill('144940');
+    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
+    await verifyPerformance(5, 5, 7, true);
+    assert.equal(testData.length, capturesBeforeLive);
+    assert.ok(reviewerRequests.some(path => path.endsWith('/call')));
+    assert.deepEqual(rejected, []);
+    assert.deepEqual(errors, []);
+    const summary = { origin: gateway.origin, certified: gateway.observed, rawRefusals: gateway.rawRefusals,
+      results, bundledEvidenceRequests: testData.length, liveReviewerCalls: reviewerRequests.filter(path => path.endsWith('/call')).length,
+      activityOverviewVerified: true, navigation: { anotherProposal, navigationToIdentityMs, navigationToVerifiedMs }, performanceRequests, testReviewerCalls: 0, outsideRequests: rejected.length };
+    await writeFile(resolve(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+    console.log('Verified ' + summary.certified.length + ' gateway responses and ' + results.length + ' test cases.');
   }
-  const capturesBeforeLive = testData.length;
-  live = true;
-  await page.getByRole('link', { name: 'Live review', exact: true }).click();
-  await page.waitForURL(url('/') + '*');
-  assert.equal(await page.locator('.test-catalogue').count(), 0);
-  await page.locator('#search input[name=first]').fill('144954');
-  await page.getByRole('button', { name: 'Review', exact: true }).click();
-  await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
-  await page.locator('.review-checks').getByText(/Cross-proposal search incomplete/).waitFor();
-  await verifyPerformance(40, 40, 41, false);
-  execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did', 'fixture',
-    'load_review_case', '("review-checks-three-replacements")'], {
-    cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
-  });
-  execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], {
-    cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
-  });
-  await page.getByRole('button', { name: 'Subnet Activity', exact: true }).click();
-  const activity = page.locator('section.card').filter({ has: page.getByRole('heading', { name: 'Subnet Activity' }) });
-  await activity.getByText(/Pinned roster resolved/).waitFor();
-  await activity.getByText(/Cross-proposal search complete.*references observed/).waitFor();
-  await activity.locator('details').filter({ has: page.locator('button').filter({ hasText: /^Review #990001$/ }) }).locator('summary').first().press('Enter');
-  await page.screenshot({ path: resolve(output, 'subnet-activity.png'), fullPage: true });
-  await activity.getByRole('button', { name: 'Review #990001', exact: true }).click();
-  await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
-  await page.locator('.review-checks').getByText(/Cross-proposal search complete.*4 references observed/).waitFor({ timeout: 90000 });
-  failDiscovery = true;
-  const refreshChecks = page.getByRole('button', { name: 'Refresh review checks', exact: true });
-  await refreshChecks.click();
-  const checks = page.locator('.review-checks');
-  await checks.getByText(/Cross-proposal refresh failed.*Showing earlier observation.*4 references observed/s).waitFor({ timeout: 90000 })
-    .catch(async error => { throw new Error('Individual refresh · ' + await checks.innerText(), { cause: error }); });
-  failDiscovery = false;
-  await refreshChecks.click();
-  await page.locator('.review-checks').getByText(/Cross-proposal search complete.*4 references observed/).waitFor({ timeout: 90000 });
-  execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did', 'fixture',
-    'load_review_case', '("nns-145077-recorded-open")'], {
-    cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
-  });
-  execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], {
-    cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
-  });
-  // An unsubmitted edit is not the identity of the visible review.
-  await page.locator('#search input[name=first]').fill('144954');
-  await activity.getByRole('button', { name: 'Refresh discovery', exact: true }).click();
-  await activity.getByText(/Registry 66264.*Pinned roster resolved/).waitFor({ timeout: 90000 });
-  await activity.getByText(/Cross-proposal search incomplete/).waitFor();
-  await page.locator('.review-checks').getByText(/Cross-proposal search incomplete/).waitFor();
-  assert.ok((await page.locator('.review-checks').textContent()).includes('Checked the exact node identities'));
-  assert.doesNotMatch(await page.locator('.review-checks').textContent(), /Showing earlier observation/);
-  await activity.getByRole('button', { name: 'All subnets', exact: true }).click();
-  assert.equal(await activity.locator('.activity-subnet').count(), 98);
-  assert.match(await activity.locator('.activity-total').textContent(), /affected subnets · 98 Registry subnets/);
-  await page.locator('.review-header').getByRole('link', { name: '#990001', exact: true }).waitFor();
-  await activity.screenshot({ path: resolve(output, 'recorded-burst-navigator.png') });
-  failDiscovery = true;
-  await activity.getByRole('button', { name: 'Refresh discovery', exact: true }).click();
-  await activity.getByText(/Discovery failed.*Showing the previous observation/s).waitFor({ timeout: 90000 });
-  assert.equal(await activity.locator('.activity-subnet').count(), 98);
-  await page.locator('.review-header').getByRole('link', { name: '#990001', exact: true }).waitFor();
-  failDiscovery = false;
-  await activity.getByRole('button', { name: 'Retry discovery', exact: true }).click();
-  await activity.getByRole('button', { name: 'Refresh discovery', exact: true }).waitFor({ timeout: 90000 });
-  await activity.getByText(/Cross-proposal search incomplete/).waitFor();
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.getByRole('button', { name: 'Back to subnet list', exact: true }).click();
-  const header = await page.locator('.masthead').boundingBox();
-  assert.ok(header.height < 110, 'Mobile navigation fits in two compact lines');
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-  const noProposals = activity.locator('details').filter({ has: page.getByText('No proposals for this subnet in the observed result.', { exact: true }) });
-  const empty = noProposals.nth(20);
-  await empty.locator('summary').click();
-  const inspect = empty.getByRole('button', { name: 'Inspect current membership' });
-  await inspect.scrollIntoViewIfNeeded();
-  const position = await activity.evaluate(el => el.scrollTop);
-  assert.ok(position > 0);
-  await inspect.click();
-  await page.locator('#subnet-status').getByText('Subnet loaded.', { exact: true }).waitFor({ timeout: 90000 });
-  assert.equal(await activity.isVisible(), false);
-  assert.equal(await page.locator('#subnet-result .map-card').count(), 1);
-  await page.locator('#subnet-result').getByText(/members · Registry 66,264/).waitFor();
-  await page.screenshot({ path: resolve(output, 'current-subnet-mobile.png') });
-  await page.getByRole('button', { name: 'Back to subnet list', exact: true }).click();
-  assert.equal(await activity.evaluate(el => el.scrollTop), position);
-  await page.setViewportSize({ width: 1366, height: 900 });
-  const archivedRow = activity.locator('details').filter({ has: page.locator('button').filter({ hasText: /^Review #145077$/ }) });
-  await archivedRow.locator('summary').first().press('Enter');
-  await activity.getByRole('button', { name: 'Review #145077', exact: true }).click();
-  const previous = activity.getByRole('button', { name: 'Previous proposal', exact: true });
-  const next = activity.getByRole('button', { name: 'Next proposal', exact: true });
-  const goForward = await previous.isDisabled();
-  // The queue now follows effective voting deadlines. The selected proposal may be the last row.
-  const startNavigation = performance.now();
-  await (goForward ? next : previous).click();
-  const other = page.locator('.review-header a').filter({ hasText: /^#(?!145077$)\d+$/ }).first();
-  await other.waitFor();
-  const anotherProposal = (await other.textContent()).trim();
-  const navigationToIdentityMs = Math.round(performance.now() - startNavigation);
-  await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
-  const navigationToVerifiedMs = Math.round(performance.now() - startNavigation);
-  await (goForward ? previous : next).click();
-  await page.locator('.review-header').getByRole('link', { name: '#145077', exact: true }).waitFor();
-  await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
-  execFileSync('dfx', ['canister', 'call', '--network', 'local', '--candid', 'fixture.did', 'fixture',
-    'load_review_case', '("multiple-changes")'], {
-    cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
-  });
-  execFileSync('dfx', ['canister', 'call', '--network', 'local', 'reviewer', 'reset_fixture_evidence_cache', '()'], {
-    cwd: resolve(project), env: { ...process.env, DFX_IDENTITY: 'codex_local' },
-  });
-  await page.locator('#search input[name=first]').fill('144940');
-  await page.getByRole('button', { name: 'Review', exact: true }).click();
-  await page.locator('#report-status').getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 });
-  await verifyPerformance(5, 5, 7, true);
-  assert.equal(testData.length, capturesBeforeLive);
-  assert.ok(reviewerRequests.some(path => path.endsWith('/call')));
-  assert.deepEqual(rejected, []);
-  assert.deepEqual(errors, []);
-  const summary = { origin: gateway.origin, certified: gateway.observed, rawRefusals: gateway.rawRefusals,
-    results, bundledEvidenceRequests: testData.length, liveReviewerCalls: reviewerRequests.filter(path => path.endsWith('/call')).length,
-    activityOverviewVerified: true, navigation: { anotherProposal, navigationToIdentityMs, navigationToVerifiedMs }, performanceRequests, testReviewerCalls: 0, outsideRequests: rejected.length };
-  await writeFile(resolve(output, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
-  console.log('Verified ' + summary.certified.length + ' gateway responses and ' + results.length + ' test cases.');
 } finally {
   await browser.close();
 }

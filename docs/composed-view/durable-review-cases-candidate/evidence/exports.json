@@ -1,0 +1,83 @@
+{
+  "clipboardMatchesReview": true,
+  "caseId": "bfb701e77a9a3f725644a5f25e6b5bf4a962f5685453111d0618d57100c129d3",
+  "mapPngBytes": 432291,
+  "markdownBytes": 10350,
+  "verifiedManifest": {
+    "schema": "ic-widgets-review-package/1",
+    "rendering": "ic-widgets-review-map/1",
+    "caseSha256": "bfb701e77a9a3f725644a5f25e6b5bf4a962f5685453111d0618d57100c129d3",
+    "proposalIds": [
+      "145077"
+    ],
+    "subnet": "5kdm2-62fc6-fwnja-hutkz-ycsnm-4z33i-woh43-4cenu-ev7mi-gii6t-4ae",
+    "registry": "66264",
+    "selectedComparison": {
+      "order": "A",
+      "step": 1,
+      "state": "After proposal #145077"
+    },
+    "observedNs": {
+      "145077": "1795854958247170936"
+    },
+    "calculationInputSha256": "e378f37bc77fa8b4707b082f390545f7749eb456f4331df04a566acd72f0eb83",
+    "files": {
+      "review.md": "62629be8d3a8f1ca103c09a45c838d8813b79cb984b034c4d1e89d3ecef9e8ee",
+      "map.png": "36245e479d905e417e0d513abfdff6d4b82961386a848543f9105a59742966a4"
+    }
+  },
+  "bulkIndex": {
+    "completed": [
+      {
+        "folder": "proposal-145077/bfb701e77a9a3f725644a5f25e6b5bf4a962f5685453111d0618d57100c129d3",
+        "manifest": {
+          "schema": "ic-widgets-review-package/1",
+          "rendering": "ic-widgets-review-map/1",
+          "caseSha256": "bfb701e77a9a3f725644a5f25e6b5bf4a962f5685453111d0618d57100c129d3",
+          "proposalIds": [
+            "145077"
+          ],
+          "subnet": "5kdm2-62fc6-fwnja-hutkz-ycsnm-4z33i-woh43-4cenu-ev7mi-gii6t-4ae",
+          "registry": "66264",
+          "selectedComparison": {
+            "order": "A",
+            "step": 1,
+            "state": "After proposal #145077"
+          },
+          "observedNs": {
+            "145077": "1795854958247170936"
+          },
+          "calculationInputSha256": "e378f37bc77fa8b4707b082f390545f7749eb456f4331df04a566acd72f0eb83",
+          "files": {
+            "review.md": "62629be8d3a8f1ca103c09a45c838d8813b79cb984b034c4d1e89d3ecef9e8ee",
+            "map.png": "36245e479d905e417e0d513abfdff6d4b82961386a848543f9105a59742966a4"
+          }
+        }
+      }
+    ],
+    "excluded": [
+      {
+        "proposalIds": [
+          "990430"
+        ],
+        "caseSha256": "bed6ac7d0c7ad5f6bd61ee694d0304d7b7174cb97a160d49c35702695eaf807b",
+        "state": "Package pending"
+      }
+    ],
+    "queue": [
+      {
+        "domain": "subnet",
+        "id": "145077",
+        "state": "Comparison verified \u00b7 package pending",
+        "caseId": "bfb701e77a9a3f725644a5f25e6b5bf4a962f5685453111d0618d57100c129d3"
+      },
+      {
+        "domain": "boundary",
+        "id": "990430",
+        "state": "Comparison verified \u00b7 package pending",
+        "caseId": "bed6ac7d0c7ad5f6bd61ee694d0304d7b7174cb97a160d49c35702695eaf807b"
+      }
+    ]
+  },
+  "longDashTemplateNormalized": true
+}

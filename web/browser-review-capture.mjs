@@ -24,7 +24,7 @@ const bundle = await build({
             window.calls.push(method);
             const ids = args[0];
             if (method === 'api_boundary_review' && window.delayBoundary) {
-              return new Promise(resolve => setTimeout(resolve, 3500)).then(() => fixtures[1][method](...args));
+              return new Promise(() => {});
             }
             if (method === 'subnet_activity_cached' && window.executed) {
               return Promise.resolve({ Ok: { outcome: { Ok: { proposals: [{ id: BigInt(window.executed),
@@ -50,7 +50,7 @@ const server = createServer(async (req, res) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const url = 'http://127.0.0.1:' + server.address().port;
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 try {
   const context = await browser.newContext({ viewport: { width: 1350, height: 930 }, acceptDownloads: true,
     permissions: ['clipboard-read', 'clipboard-write'] });
@@ -80,6 +80,7 @@ try {
   await page.getByText('Comparison retained', { exact: false }).first().waitFor();
   timings.captureMs = Math.round(performance.now() - started);
   await page.getByText('#990430 · API Boundary · Capturing').waitFor();
+  await page.waitForFunction(() => window.calls.includes('api_boundary_review'));
   const calls = await page.evaluate(() => window.calls);
   const exportCase = page.waitForEvent('download');
   await button('Export case').click();
@@ -90,13 +91,27 @@ try {
   await page.screenshot({ path: resolve(directory, 'capture-desktop.png') });
   await page.reload();
   await library().locator(':scope > summary').click();
+  await library().getByText('#990430 · API Boundary · Capturing', { exact: true }).waitFor();
   await button('Capture or resume').click();
-  await library().getByText(/#990430.*Comparison retained/).waitFor();
+  await library().getByText('#990430 · Registry 70000 · Comparison retained', { exact: false }).waitFor();
   const resumedCalls = await page.evaluate(() => window.calls);
   assert.deepEqual(resumedCalls, ['api_boundary_review']);
+  await library().getByText('Publication template and ledger', { exact: true }).click();
+  await page.waitForFunction(() => {
+    const label = [...document.querySelectorAll('label')].find(element => element.textContent.startsWith('Template JSON'));
+    return label?.querySelector('textarea')?.value;
+  });
+  await page.getByLabel('Template JSON').fill(JSON.stringify({
+    heading: 'Sample — reviewer', vote: 'Example only', footer: 'Local draft – fixture only',
+    mapPlaceholder: '[Map link]', neuronLinks: 'https://dashboard.internetcomputer.org/neuron/123',
+  }));
+  await button('Save publication preparation').evaluate(control => control.click());
+  await page.getByText('Publication preparation saved locally.').waitFor();
+  await library().getByText('Publication template and ledger', { exact: true }).click();
   await library().getByRole('listitem').filter({ hasText: new RegExp('#' + subject + '.*Registry') })
     .filter({ has: page.getByRole('button', { name: 'Open historical review', exact: true }) }).first().getByRole('button', { name: 'Open historical review' }).click();
   await page.getByRole('heading', { name: /Historical capture/ }).waitFor();
+  assert.equal(await page.getByLabel('Reviewer vote').inputValue(), '');
   await page.getByLabel('Reviewer summary').fill('Original evidence is preserved.');
   await page.evaluate(id => { window.executed = id; }, subject);
   await button('Check current lifecycle').click();
@@ -115,7 +130,11 @@ try {
   await button('Download review').click();
   await (await download).saveAs(resolve(directory, 'review.zip'));
   await button('Copy Markdown').click();
-  await writeFile(resolve(directory, 'clipboard.md'), await page.evaluate(() => navigator.clipboard.readText()));
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(copied, /Sample - reviewer/);
+  assert.doesNotMatch(copied, /[–—]/);
+  assert.doesNotMatch(copied, /Example only/);
+  await writeFile(resolve(directory, 'clipboard.md'), copied);
   const saved = page.waitForEvent('download');
   await button('Download prepared package').click();
   await (await saved).saveAs(resolve(directory, 'redownload.zip'));
@@ -126,10 +145,29 @@ try {
   await page.getByRole('heading', { name: /Historical capture/ }).scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth).slice(0, 10).map(el => el.className))));
   await page.screenshot({ path: resolve(directory, 'capture-mobile.png') });
+  const bulk = page.waitForEvent('download');
+  await button('Download completed reviews').click();
+  await (await bulk).saveAs(resolve(directory, 'bulk.zip'));
+  const other = await browser.newContext({ acceptDownloads: true });
+  try {
+    const fresh = await other.newPage();
+    await fresh.goto(url);
+    const imported = fresh.locator('.review-library');
+    await imported.locator(':scope > summary').click();
+    const upload = imported.getByLabel('Import historical review case');
+    await upload.setInputFiles(resolve(directory, 'case.json'));
+    await fresh.getByText(/Historical case imported/).waitFor();
+    await imported.getByRole('button', { name: 'Open historical review', exact: true }).click();
+    await fresh.getByRole('heading', { name: /Imported historical case/ }).waitFor();
+    const altered = JSON.stringify({ ...retained, body: retained.body + ' ' });
+    await upload.setInputFiles({ name: 'altered.json', mimeType: 'application/json', buffer: Buffer.from(altered) });
+    await fresh.getByText(/review case hash does not match/).waitFor();
+    assert.deepEqual(await fresh.evaluate(() => window.calls), []);
+  } finally { await other.close(); }
   assert.deepEqual(external, []);
   assert.deepEqual(errors, []);
   await writeFile(resolve(directory, 'browser.json'), JSON.stringify({ subject, calls, timings, resumedCalls, caseBytes, packageBytes: zip.length, sourceUsage: evidence.sourceUsage,
-    redownloadMatches: true, external, errors }, null, 2) + '\n');
+    redownloadMatches: true, portableImport: true, malformedImportRejected: true, external, errors }, null, 2) + '\n');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

@@ -1,0 +1,56 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/api-boundary-production/durable-catalogue-gateway.jk3S6EtO/dfx.json
+Replica API running in the background on 127.0.0.1:4989
+frontend canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+reviewer canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+Installed code for canister frontend, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x6dc43e3880e8ff33c68c6d415045506570e948ae90411efb90847c47da8665e1
+Checking nns-144954-recorded-open
+Checking nns-144954-slow-locations
+Checking nns-144954-missing-gps
+Checking nns-144954-location-reject
+Checking nns-144954-open-then-executed
+Checking nns-144954-final-governance-failure
+Checking nns-144954-executed
+Checking multiple-changes
+Checking three-added
+Checking six-removed
+Checking unequal-change
+Checking rejected-139792
+Checking failed-140988
+Checking invalid-140988
+Checking separate-add-remove
+Checking untargeted-one-subnet
+Checking untargeted-two-subnets
+Checking untargeted-no-matches
+Checking untargeted-incomplete
+Checking three-added-adopted
+Checking three-added-chunked-location
+Checking three-added-corrupt-chunk
+Checking boundary-software-144909
+Checking review-checks-three-replacements
+Checking review-checks-four-replacements
+Checking review-checks-combined
+Checking nns-145077-recorded-open
+Checking nns-145076-recorded-open
+Checking nns-145075-recorded-open
+Checking nns-145071-recorded-open
+Checking nns-145063-recorded-open
+Checking classification-142743
+Checking classification-144939
+Checking classification-144681
+Checking classification-143100
+Checking classification-144850
+Checking classification-144865
+Checking classification-48615
+Checking classification-130714
+Checking classification-134902
+Checking classification-134993
+Checking classification-134994
+Checking classification-135310
+Checking classification-140279
+Checking classification-140280
+Checking boundary-synthetic-roles
+Verified 129 gateway responses and 46 bundled test cases.
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/api-boundary-production/durable-catalogue-gateway.jk3S6EtO/dfx.json
+All local network processes stopped
