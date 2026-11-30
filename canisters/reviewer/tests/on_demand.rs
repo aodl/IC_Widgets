@@ -225,7 +225,7 @@ fn public_sessions_are_isolated_and_share_a_finite_work_budget() {
     assert!(finish(b, b0).is_err());
     assert!(finish(a, a1).is_err());
     context(id(90, 34));
-    pic.advance_time(Duration::from_secs(768 * 30));
+    pic.advance_time(Duration::from_secs(96 * 30));
     assert!(
         review(&pic, reviewer, anonymous, &[144_954])
             .outcome
@@ -248,18 +248,13 @@ fn public_sessions_are_isolated_and_share_a_finite_work_budget() {
         )
     };
     let mut charged = 0;
-    loop {
-        let row = page(id(91, charged), 24).unwrap();
-        if matches!(row.outcome, Err(LiveError::PublicBudget)) {
-            charged += row.usage.calls as u16;
-            break;
-        }
-        assert!(row.outcome.is_ok());
+    for _ in 0..33 {
+        let row = page(a, 24).unwrap();
+        assert!(row.outcome.is_ok(), "{:?}", row.outcome.err());
         assert_eq!(row.usage.calls, 24);
-        charged += 24;
-        assert!(charged <= 768);
+        charged += row.usage.calls;
     }
-    assert!((752..=768).contains(&charged));
+    assert_eq!(charged, 792);
     let mut exhausted = false;
     for index in 0..96 {
         if let Err(reason) = page(id(92, index), 8) {

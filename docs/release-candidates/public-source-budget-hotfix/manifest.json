@@ -1,0 +1,23 @@
+{
+  "runtimeRevision": "7b2a407167b2151bdfff6f6b3120699b5b1d53f6",
+  "maintainedBaseline": "727915ec5305f8512f4d88062f28ba57c04e5981",
+  "runtimeScope": "Remove the cumulative public physical-source-read allowance and its dispatch check.",
+  "interface": "Byte-identical Candid, including the PublicBudget variant.",
+  "packages": [
+    {
+      "alias": "reviewer",
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "previousInstalledModuleSha256": "7021654e151f8a1af9fc0381ae7121b67f3100d4830351ee66e668c40c45cd72",
+      "rollbackPackage": "../reviewer-batch-throughput/reviewer.wasm.gz",
+      "installPackage": {
+        "file": "reviewer.wasm.gz",
+        "bytes": 1016663,
+        "sha256": "3387a412dc662ec395e4fe2a9c1f5eb330cf8d09b4d739a4a6d035cc4bc0bb0e"
+      },
+      "uncompressedWasm": {
+        "bytes": 5358287,
+        "sha256": "a3325f88aef42a8b0f2da398f166348e65b82b44649d899c7d18078ae6dd149f"
+      }
+    }
+  ]
+}

@@ -52,7 +52,6 @@ const NODE_LIMIT: usize = 128;
 thread_local! {
     static BUSY_UNTIL: Cell<u64> = const { Cell::new(0) };
     static PUBLIC_UPDATES: RefCell<Allowance> = const { RefCell::new(Allowance::new(96, 30 * SECOND)) };
-    static PUBLIC_SOURCE_CALLS: RefCell<Allowance> = const { RefCell::new(Allowance::new(768, 30 * SECOND)) };
 }
 
 #[derive(Debug, CandidType, Deserialize)]
@@ -692,11 +691,6 @@ impl Request {
             let reservation = calls.iter().map(Call::get_cost).sum::<u128>();
             if canister_liquid_cycle_balance() < reservation.saturating_add(FLOOR) {
                 return Err(LiveError::CycleBalance);
-            }
-            if !PUBLIC_SOURCE_CALLS
-                .with_borrow_mut(|budget| budget.consume(time(), batch.len() as u64))
-            {
-                return Err(LiveError::PublicBudget);
             }
             self.peak_batch_reservation = self.peak_batch_reservation.max(reservation);
             self.physical_calls += batch.len() as u32;
