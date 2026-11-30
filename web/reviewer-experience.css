@@ -68,3 +68,9 @@
   border-radius: 50%;
   background: #a72c39;
 }
+
+/* Boundary companions may have long titles in the independent sidebar. */
+.activity-navigator .boundary-combination {
+  inline-size: 100%;
+  min-inline-size: 0;
+}

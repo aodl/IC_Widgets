@@ -160,10 +160,10 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
       const stages = el('select');
       orders.addEventListener('change', () => { orderIndex = Number(orders.value); stage = 0; render(); });
       stages.addEventListener('change', () => { stage = Number(stages.value); render(); });
-      content.replaceChildren(status, styled('div', 'actions',
+      content.replaceChildren(...[status, styled('div', 'actions',
         evidence.scenarios.length > 1 ? el('label', 'Hypothetical order', orders) : null,
         evidence.scenarios.length > 1 ? el('label', 'Comparison state', stages) : null,
-        ids.length ? generate : null), reviewFields, body, ids.length ? checkPanel : null, sourceReceipts(live));
+        ids.length ? generate : null), reviewFields, body, ids.length ? checkPanel : null, sourceReceipts(live)].filter(Boolean));
       render();
       if (ids.length) void loadChecks();
 
@@ -192,7 +192,8 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
           ...messages,
         ].filter(Boolean);
         scene = { ...model, notes, stateLabel, proposed, version: pool.registry_version,
-          replay: replay?.name ?? (local ? 'Disposable rehearsal' : undefined),
+          replay: replay ?? (local ? { compositionFixture: true, registryVersion: String(pool.registry_version) } : undefined),
+          fixtureLabel: replay?.name ?? (local ? 'Disposable rehearsal' : undefined),
           scope: { pool: boundaryPool, ids: order, step: stage + 1, registry: String(pool.registry_version), inputHash },
           membership: 'Registered Boundary pool · ' + model.selectedCount + ' nodes',
           geography: mapLocations(model.members, model.countries), rosterObservation: pool.roster_observation,
@@ -202,11 +203,16 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
         status.textContent = 'Registry ' + pool.registry_version + ' · ' + (ids.length
           ? verified ? 'Selected proposals verified after calculation.' : 'Final Governance verification unavailable' + (final?.Err ? ' · ' + liveError(final.Err) : '.')
           : 'Registered role roster checked at the pinned version.' + (rosterReceipt ? ' Observed ' + time(rosterReceipt.observed_at) + '.' : ''));
-        body.replaceChildren(el('h3', stateLabel),
+        body.replaceChildren(...[el('h3', stateLabel),
           el('p', 'Registered pool · ', deltaNode({ text: model.beforeCount === model.selectedCount ? String(model.selectedCount) : undefined,
             before: model.beforeCount === model.selectedCount ? undefined : String(model.beforeCount),
             after: String(model.selectedCount), accessible: model.beforeCount + ' before, ' + model.selectedCount + ' proposed',
             direction: model.selectedCount - model.beforeCount }), ' nodes'),
+          proposed ? styled('div', 'boundary-changes', [['Added', 'Add'], ['Removed', 'Remove']].map(([role, label]) => {
+            const changed = model.members.filter(node => node.role === role);
+            return changed.length ? el('p', el('strong', label + ' (' + changed.length + ')'), ' · ',
+              changed.flatMap((node, index) => [index ? ', ' : null, dashboardLink('node', node.id)])) : null;
+          })) : null,
           notes.length ? el('ul', notes.map(text => el('li', text))) : null,
           coverage ? el('p', 'Consensus assignments · ' + coverage.checked + ' of ' + coverage.listed + ' listed subnets checked.') : null,
           step && generate.disabled ? el('p', 'Verified publication requires complete eligibility evidence and fresh Governance verification.') : null,
@@ -217,7 +223,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
             table(['Registered group', 'Distinct represented', 'Largest group'],
               model.dimensions.map(row => [row.label, deltaNode(row.distinct), deltaNode(row.largest)])),
             table(model.distances.columns.map(col => col.label), [model.distances.columns.map(col => deltaNode(col.delta))]),
-            el('p', model.distances.coverage)));
+            el('p', model.distances.coverage))].filter(Boolean));
         if (map) body.append(map.section);
         const revision = [inputHash, orderIndex, stage].join('/');
         emit({ kind: 'ready', profile: boundaryMapProfile, revision, value: JSON.parse(JSON.stringify({

@@ -25,7 +25,7 @@ export function boundaryPublication(model, { vote = '', summary = '', attributio
   return [
     '# API Boundary membership review · ' + scope.ids.map(link).join(' + '),
     escape(reportScope(model)),
-    model.replay && escape(model.replay + ' · synthetic Registry and Governance fixture evidence.'),
+    model.fixtureLabel && escape(model.fixtureLabel + ' · synthetic Registry and Governance fixture evidence.'),
     'Registry ' + scope.registry + ' · Selected Governance verification ' +
       time(model.final.reduce((last, row) => row.observed_at_nanos > last ? row.observed_at_nanos : last, 0n)) +
       (interactions.observedAt ? ' · Cross-proposal checks observed ' + interactions.observedAt : ''),

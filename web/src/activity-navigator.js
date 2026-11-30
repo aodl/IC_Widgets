@@ -245,7 +245,7 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     previous.disabled = index <= 0;
     next.disabled = index < 0 || index >= queue.length - 1;
     const companions = memberActions.filter(row => row.id !== selected?.id && [1, 3].includes(option(row.decision)));
-    const combination = el('select', el('option', 'Choose another proposal'), companions.map(row =>
+    const combination = styled('select', 'boundary-combination', el('option', 'Choose another proposal'), companions.map(row =>
       Object.assign(el('option', '#' + row.id + ' · ' + (option(row.title) ?? 'Boundary membership')), { value: String(row.id) })));
     combination.addEventListener('change', () => {
       if (related && /^\d+$/.test(combination.value)) combine(related.id, BigInt(combination.value));
