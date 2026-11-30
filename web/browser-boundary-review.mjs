@@ -253,8 +253,7 @@ await writeFile(resolve(directory, 'boundary-capture.json'), JSON.stringify(bund
 for (const modeId of [1, 2, 3, 4]) {
   mode(modeId);
   const failed = await reply([]);
-  assert.ok(failed.Ok?.outcome.Err, 'Invalid roster mode ' + modeId + ' must fail closed: '
-    + JSON.stringify(failed.Ok?.outcome.Err ?? failed.Err));
+  assert.ok(failed.Ok?.outcome.Err, 'Invalid roster mode ' + modeId + ' must fail closed');
 
 }
 for (const modeId of [5, 6, 7, 8, 9, 10, 11, 13]) {
