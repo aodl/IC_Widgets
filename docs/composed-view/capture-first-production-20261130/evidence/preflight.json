@@ -1,0 +1,142 @@
+{
+  "nx_inspector": {
+    "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+    "placement": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "moduleSha256": "0097ede0d3246d92ffedde21af541edb004dc29ea38f69da639d6a9ab9ad91c9",
+    "controllerSets": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "total": 401383784231,
+    "reserved": 0,
+    "liquid": 401383784231,
+    "idle": 936603904,
+    "freeze": 28098117120,
+    "fullInstallPrepayment": 300005000000,
+    "fullFallbackPrepayment": 300005000000,
+    "costProvision": 13000000000,
+    "floor": 0,
+    "estimatedAdditionalIdleDays": 64.36,
+    "minimumLiquid": 354215571776
+  },
+  "nx_activity": {
+    "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+    "placement": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "moduleSha256": "91b752373246a51d67ef17ca53c7783c10eaf6c7a274ba9728209e7a8286b8bb",
+    "controllerSets": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "total": 400915613694,
+    "reserved": 0,
+    "liquid": 400915613694,
+    "idle": 916475727,
+    "freeze": 27494271810,
+    "fullInstallPrepayment": 300005000000,
+    "fullFallbackPrepayment": 300005000000,
+    "costProvision": 13000000000,
+    "floor": 0,
+    "estimatedAdditionalIdleDays": 65.92,
+    "minimumLiquid": 353329931988
+  },
+  "nx_performance": {
+    "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
+    "placement": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "moduleSha256": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c",
+    "controllerSets": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "total": 406924795637,
+    "reserved": 0,
+    "liquid": 406924795637,
+    "idle": 936370114,
+    "freeze": 28091103420,
+    "fullInstallPrepayment": 0,
+    "fullFallbackPrepayment": 300005000000,
+    "costProvision": 0,
+    "floor": 0,
+    "estimatedAdditionalIdleDays": 84.19,
+    "minimumLiquid": 341205285016
+  },
+  "reviewer": {
+    "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "placement": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "moduleSha256": "143bfe5f0f4d130be2e53dfbe2f66cc4eda6a62a8fa175ada00243e007aa743f",
+    "controllerSets": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "total": 2401844056209,
+    "reserved": 0,
+    "liquid": 2401844056209,
+    "idle": 14790126515,
+    "freeze": 443703795450,
+    "fullInstallPrepayment": 784628461538,
+    "fullFallbackPrepayment": 784628461538,
+    "costProvision": 784628461538,
+    "floor": 50000000000,
+    "estimatedAdditionalIdleDays": 22.91,
+    "minimumLiquid": 2270022489736
+  },
+  "nx_host": {
+    "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+    "placement": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "moduleSha256": "e39d1fd11851d3e79fd9bf64916594f83d89cb4588f465adf160993e2aa0dae4",
+    "controllerSets": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "total": 2311413872865,
+    "reserved": 0,
+    "liquid": 2311413872865,
+    "idle": 2378177507,
+    "freeze": 71345325210,
+    "fullInstallPrepayment": 0,
+    "fullFallbackPrepayment": 784628461538,
+    "costProvision": 0,
+    "floor": 0,
+    "estimatedAdditionalIdleDays": 612.0,
+    "minimumLiquid": 889268271846
+  },
+  "nx_map": {
+    "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+    "placement": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "moduleSha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+    "controllerSets": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "total": 411630861147,
+    "reserved": 0,
+    "liquid": 411630861147,
+    "idle": 918778627,
+    "freeze": 27563358810,
+    "fullInstallPrepayment": 0,
+    "fullFallbackPrepayment": 300005000000,
+    "costProvision": 0,
+    "floor": 0,
+    "estimatedAdditionalIdleDays": 91.49,
+    "minimumLiquid": 340431259588
+  },
+  "standalone": {
+    "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+    "placement": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "moduleSha256": "0303b16edb235eb0029cc33405d0dc073fdf1d2c6b990c69f803b1f1fd58b9c2",
+    "controllerSets": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "total": 2557694604886,
+    "reserved": 0,
+    "liquid": 2557694604886,
+    "idle": 2606328076,
+    "freeze": 78189842280,
+    "fullInstallPrepayment": 784628461538,
+    "fullFallbackPrepayment": 784628461538,
+    "costProvision": 34000000000,
+    "floor": 0,
+    "estimatedAdditionalIdleDays": 637.25,
+    "minimumLiquid": 933306896882
+  }
+}

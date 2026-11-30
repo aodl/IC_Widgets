@@ -1,0 +1,74 @@
+[
+  {
+    "alias": "nx_inspector",
+    "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "moduleSha256": "b3017a29a505f5318d15fd827169700f43121cd1f9e60177e5e25e2d0537004e",
+    "balanceAfter": 395731636054,
+    "reservedAfter": 0,
+    "balanceBefore": 401379563765,
+    "observedCycleDelta": 5647927711,
+    "installedUtc": "2026-11-30T18:25:27Z",
+    "additionalIdleDaysAfterFreezingFallbackAndFloor": 72.21
+  },
+  {
+    "alias": "nx_activity",
+    "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "moduleSha256": "146492fd99288347a06840370cb299d3a656ed9f693184da6a7f69acd5552bc1",
+    "balanceAfter": 395884045953,
+    "reservedAfter": 0,
+    "balanceBefore": 400911643696,
+    "observedCycleDelta": 5027597743,
+    "installedUtc": "2026-11-30T18:25:21Z",
+    "additionalIdleDaysAfterFreezingFallbackAndFloor": 74.62
+  },
+  {
+    "alias": "nx_performance",
+    "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "moduleSha256": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c",
+    "balanceAfter": 406918310691,
+    "reservedAfter": 0
+  },
+  {
+    "alias": "reviewer",
+    "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "moduleSha256": "8252df32f6ea5e850815f34ba488ca82bdcd10ab5a01012fb8ace1582bf9cbc7",
+    "balanceAfter": 2353557501444,
+    "reservedAfter": 0,
+    "balanceBefore": 2401617190995,
+    "observedCycleDelta": 48059689551,
+    "installedUtc": "2026-11-30T18:25:03Z",
+    "additionalIdleDaysAfterFreezingFallbackAndFloor": 72.7
+  },
+  {
+    "alias": "nx_host",
+    "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+    "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "moduleSha256": "e39d1fd11851d3e79fd9bf64916594f83d89cb4588f465adf160993e2aa0dae4",
+    "balanceAfter": 2311397118167,
+    "reservedAfter": 0
+  },
+  {
+    "alias": "nx_map",
+    "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "moduleSha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+    "balanceAfter": 411624461501,
+    "reservedAfter": 0
+  },
+  {
+    "alias": "standalone",
+    "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+    "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "moduleSha256": "9f4878fdc5b5fc8efab642b4aad48d1149cc4a77538bda1deb1b6ad24826172d",
+    "balanceAfter": 2540055191335,
+    "reservedAfter": 0,
+    "balanceBefore": 2557683065380,
+    "observedCycleDelta": 17627874045,
+    "installedUtc": "2026-11-30T18:25:36Z",
+    "additionalIdleDaysAfterFreezingFallbackAndFloor": 643.52
+  }
+]

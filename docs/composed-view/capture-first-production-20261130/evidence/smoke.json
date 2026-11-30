@@ -1,0 +1,14 @@
+{
+  "utc": "2026-11-30T18:27:22.130Z",
+  "methods": [
+    "subnet_activity_cached",
+    "capture_membership_baseline",
+    "captured_membership_baseline",
+    "enrich_membership_baseline",
+    "check_captured_incoming_assignments"
+  ],
+  "boundaryView": true,
+  "scope": "live queue",
+  "proposal": "#145087 · Undecided · Voting open · Execution not observed · Voting deadline 2026-12-04 13:26:49 UTC",
+  "queue": "#145087 · Subnet · Comparison verified · package pending Original Registry 66340 · Observed open · Voting deadline 2026-12-04 13:26:49 UTC"
+}

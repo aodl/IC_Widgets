@@ -1,0 +1,51 @@
+{
+  "manifest": {
+    "schema": "ic-widgets-review-package/1",
+    "rendering": "ic-widgets-review-map/1",
+    "caseSha256": "449512961cba86d9915b34f4b6ddc202b133fcc87fa219b2ef872ea95fcbc6d8",
+    "proposalIds": [
+      "145087"
+    ],
+    "subnet": "fuqsr-in2lc-zbcjj-ydmcw-pzq7h-4xm2z-pto4i-dcyee-5z4rz-x63ji-nae",
+    "registry": "66340",
+    "selectedComparison": {
+      "order": "A",
+      "step": 1,
+      "state": "After proposal #145087"
+    },
+    "observedNs": {
+      "145087": "1796063290492864706"
+    },
+    "calculationInputSha256": "422bf51fe08d789ee0d4ae511fded6e8b0e720674186ec223057a40b87b59c0f",
+    "portableCalculationInputSha256": "422bf51fe08d789ee0d4ae511fded6e8b0e720674186ec223057a40b87b59c0f",
+    "acceptedDigestIncludesOriginalContext": false,
+    "files": {
+      "review.md": "ebb38bd52ac15c0b880659f6d369aebed4880e23cf960c6d55bf01597563539f",
+      "map.png": "6478822f49151238cbb79ae509f72c54cbea1bdf4e087a633b8aa37281989f6b",
+      "assignments.json": "fcfa3707e66f97961f834f2fc1f1ff4829474bccdc78d40d419cedec8bfe9df4"
+    }
+  },
+  "assignmentCoverage": {
+    "checked": 100,
+    "listed": 100,
+    "results": [
+      [
+        {
+          "__principal__": "4i64c-7p2wc-yotet-r64av-qwt2b-hp3hm-v3wad-bp5md-aeotm-gsofp-jqe"
+        },
+        {
+          "RegisteredUnassigned": null
+        }
+      ]
+    ]
+  },
+  "packageSha256": "baeef5038b7f5099646131c445ad707c8b07a6b585dcb28b65920704ba64eea6",
+  "packageBytes": 514968,
+  "methods": [
+    "subnet_activity_cached",
+    "capture_membership_baseline",
+    "captured_membership_baseline",
+    "enrich_membership_baseline",
+    "check_captured_incoming_assignments"
+  ]
+}
