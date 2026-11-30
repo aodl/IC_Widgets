@@ -1,5 +1,6 @@
+import { captureSelection } from './capture-selection.js';
 import { mountReviewLibrary } from './review-library.js';
-import { isBoundaryMode } from './boundary-scope.js';
+import { boundarySubjectProfile, isBoundaryMode } from './boundary-scope.js';
 import { mountBoundaryInspector } from './boundary-inspector.js';
 import { mountActivityNavigator } from './activity-navigator.js';
 import { activeReplay, bundledCase, connect, liveError, replays, result, testCases } from './client.js';
@@ -10,7 +11,7 @@ import { mountReviewWorkspace } from './membership-details.js';
 import { mountPerformance } from './performance.js';
 import { nodeMap } from './map-interaction.js';
 import { mountSubnetOverview } from './subnet-overview.js';
-import { proposalInput, proposalInputProfile, readInspectionSubject, subnetInputProfile } from './view-inputs.js';
+import { inspectionSubjectProfile, proposalInput, proposalInputProfile, readInspectionSubject, subnetInputProfile } from './view-inputs.js';
 import { comparisonFilterLabels, composedOutputs, hasProfile, readNodeFilter } from './composed-scope.js';
 import { acceptNexusHost } from './widget-frame.js';
 import { reviewDrafts } from './review-drafts.js';
@@ -435,6 +436,17 @@ if (widget) {
     let subjectKey, boundary;
     acceptNexusHost(widget.host, (values, publish) => {
       boundaryMode = isBoundaryMode(values.boundaryMode);
+      try {
+        const profile = boundaryMode ? boundarySubjectProfile : inspectionSubjectProfile;
+        const proposals = captureSelection(values.subject, profile, boundaryMode ? 'boundary' : 'subnet');
+        if (proposals) {
+          void library?.addObserved(proposals);
+          return;
+        }
+      } catch (error) {
+        reportStatus.textContent = error.message;
+        return;
+      }
       if (boundaryMode) {
         if (!boundary) {
           changeView('proposal', false, true);
@@ -574,6 +586,7 @@ if (!widget && !bundledCase && !FIXTURE_REPLAY && !location.pathname.startsWith(
     target.focus({ preventScroll: true });
   });
   const navigator = mountActivityNavigator(remote, {
+    capture: rows => void library?.addObserved(rows.map(row => ({ ...row, domain: 'subnet' }))),
     open(id, subnet, observation) {
       changeView('proposal', false);
       search.elements.first.value = String(id);
@@ -633,6 +646,7 @@ if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.st
     document.querySelector('#proposal-search').hidden = true;
     reportStatus.textContent = '';
     navigator = mountActivityNavigator(remote, {
+      ...(library && { capture: rows => void library.addObserved(rows.map(row => ({ ...row, domain: 'boundary' }))) }),
       inspectPool: () => boundary.select([]),
       open: id => boundary.select([String(id)]),
       combine: (first, second) => boundary.select([String(first), String(second)]),

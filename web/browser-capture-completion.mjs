@@ -1,0 +1,178 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { createServer } from 'node:http';
+import { promisify } from 'node:util';
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { build } from 'esbuild';
+
+const [project, output, port] = process.argv.slice(2);
+const dfx = (...args) => promisify(execFile)('dfx', [...args, '--network', 'local'], { cwd: project });
+const reviewer = (await dfx('canister', 'id', 'reviewer')).stdout.trim();
+const gateway = 'http://127.0.0.1:' + port;
+const bundle = await build({
+  stdin: { resolveDir: new URL('.', import.meta.url).pathname, loader: 'js', contents: `
+    import { Actor, HttpAgent } from '@icp-sdk/core/agent';
+    import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
+    import { mountActivityNavigator } from './src/activity-navigator.js';
+    import { mountReviewLibrary } from './src/review-library.js';
+    import { readCases } from './src/review-case-store.js';
+    import { idlFactory } from './src/reviewer.did.js';
+    import { captureSelection } from './src/capture-selection.js';
+    import { inspectionSubjectProfile } from './src/view-inputs.js';
+    const agent = await HttpAgent.create({ host: location.origin, shouldFetchRootKey: true, identity: Ed25519KeyIdentity.generate() });
+    const actor = Actor.createActor(idlFactory, { agent, canisterId: ${JSON.stringify(reviewer)} });
+    window.calls = [];
+    window.saved = readCases;
+    let injected = false;
+    const run = (active, invoke) => !active() ? undefined : invoke(new Proxy({}, {
+      get(_, method) {
+        return async (...args) => {
+          if (method === 'capture_membership_baseline' && window.hold && args[0][0] !== 880000n) return new Promise(() => {});
+          if (method === 'capture_membership_baseline' && args[0][0] === 880021n && !injected) {
+            injected = true;
+            if (!(await fetch('/fixture/incomplete', {method:'POST'})).ok) throw new Error('Could not advance fixture.');
+          }
+          window.calls.push(method);
+          return actor[method](...args);
+        };
+      },
+    }));
+    const library = mountReviewLibrary(run, () => {}, () => 'subnet', true);
+    const navigator = mountActivityNavigator(run, { open() {}, inspectSubnet() {},
+      capture: proposals => library.addObserved(captureSelection({ kind:'ready', profile:inspectionSubjectProfile,
+        value:{ kind:'capture-queue', domain:'subnet', proposals } }, inspectionSubjectProfile, 'subnet')),
+    });
+    document.body.append(navigator.section, library.section);
+    if (!sessionStorage.beforeReload) navigator.show();
+  ` }, bundle: true, format: 'esm', write: false,
+});
+const server = createServer(async (req, res) => {
+  try {
+    if (req.url === '/fixture/incomplete' && req.method === 'POST') {
+      await dfx('canister', 'call', 'fixture', 'transition_capture_batch', '(2:nat8)');
+      res.end('advanced'); return;
+    }
+    if (req.url.startsWith('/api/')) {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const reply = await fetch(gateway + req.url, { method: req.method, headers: req.method === 'POST' ? { 'content-type': 'application/cbor' } : {},
+        ...(req.method === 'POST' && {body:Buffer.concat(chunks)}) });
+      res.writeHead(reply.status, { 'content-type': reply.headers.get('content-type') ?? 'application/octet-stream' });
+      res.end(Buffer.from(await reply.arrayBuffer())); return;
+    }
+    if (req.url === '/app.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); res.end(bundle.outputFiles[0].contents); }
+    else if (req.url === '/styles.css') { res.writeHead(200, { 'content-type': 'text/css' }); res.end(
+      (await readFile(new URL('./styles.css', import.meta.url), 'utf8')) + await readFile(new URL('./review-library.css', import.meta.url), 'utf8')); }
+    else if (req.url === '/') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/styles.css"><h1>23-proposal disposable capture rehearsal</h1><script type="module" src="/app.js"></script>'); }
+    else { res.statusCode = 404; res.end(); }
+  } catch (error) { res.statusCode = 500; res.end(error.message); }
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const url = 'http://127.0.0.1:' + server.address().port;
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE,
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-background-networking'] });
+let page;
+try {
+  const context = await browser.newContext({ viewport: { width: 1350, height: 930 }, acceptDownloads: true });
+  const external = [], errors = [];
+  await context.route('**/*', route => {
+    if (route.request().url().startsWith(url + '/')) return route.continue();
+    external.push(route.request().url());
+    return route.abort();
+  });
+  page = await context.newPage();
+  page.on('pageerror', error => { errors.push(error.message); console.log('Browser error: ' + error.message); });
+  await page.goto(url);
+  const library = page.locator('.review-library');
+  const button = name => library.getByRole('button', { name, exact: true });
+  const wait = { timeout: 240_000 };
+  await page.getByText('Select proposals to capture', { exact: true }).click({ timeout: 45_000 });
+  await page.getByRole('button', { name: 'Select up to 32' }).click();
+  await page.getByRole('button', { name: 'Add selected to capture queue' }).click();
+  await library.getByText('Queue saved on this browser.').waitFor();
+  console.log('Observed Activity selection saved.');
+  assert.equal(await library.locator('ol li').count(), 23);
+  await page.evaluate(() => { window.hold = true; });
+  const started = performance.now();
+  await button('Capture or resume').click();
+  await library.locator('ol li').filter({ hasText: /#880000.*Verified pre-execution baseline/ }).waitFor(wait);
+  const prior = await page.evaluate(async () => ({
+    calls: window.calls, job: (await window.saved()).find(row => row.key === 'queue').jobs.find(job => job.id === '880000'),
+  }));
+  console.log('Retained #880000 at Registry ' + prior.job.registry);
+  await button('Pause after current request').click();
+  await page.evaluate(() => { sessionStorage.beforeReload = 'true'; });
+  await dfx('canister', 'call', 'fixture', 'transition_capture_batch', '(1:nat8)');
+  await dfx('canister', 'install', '--mode', 'upgrade', '--wasm', 'reviewer.wasm', 'reviewer');
+  await page.reload();
+  await library.locator(':scope > summary').click();
+  await library.locator('ol li').filter({ hasText: /#880000.*Verified pre-execution baseline/ }).waitFor();
+  await button('Capture or resume').click();
+  await library.getByText(/Capture pass finished/).waitFor(wait);
+  const captured = await page.evaluate(async () => {
+    const rows = await window.saved();
+    return {
+      calls: window.calls, jobs: rows.find(row => row.key === 'queue').jobs,
+      cases: rows.filter(row => row.key.startsWith('case/')).map(row => ({ id: row.id, ids: row.ids, pin: row.registry,
+        bytes: row.bytes, sources: JSON.parse(row.body).sourceUsage })),
+      assignments: rows.filter(row => row.key.startsWith('assignments/')).map(row => JSON.parse(row.details)),
+      storage: rows.reduce((sum, row) => sum + row.bytes, 0),
+    };
+  });
+  assert.equal(captured.cases.length, 22);
+  assert.equal(captured.cases.find(row => row.ids[0] === '880000').pin, prior.job.registry);
+  assert.equal(captured.jobs.filter(row => row.terminal).length, 1);
+  assert.ok(captured.assignments.some(row => row.coverage.checked === 98));
+  assert.ok(captured.assignments.some(row => row.coverage.checked === 97));
+  assert.ok(captured.assignments.some(row => (row.sourceUsage.cache?.record_hits ?? 0) >= 90));
+  console.log('Captured 22 comparisons. Preparing packages.');
+  const captureMs = Math.round(performance.now() - started);
+  await library.getByText('Publication template and ledger', { exact: true }).click();
+  await library.getByLabel('Review heading', { exact: true }).fill('Review');
+  await library.getByLabel(/Labelled neuron links/).fill('Example reviewer | https://dashboard.internetcomputer.org/neuron/1\nExample co-reviewer | https://dashboard.internetcomputer.org/neuron/2');
+  await library.getByLabel('Footer Markdown').fill('**Fixture** — [Dashboard](https://dashboard.internetcomputer.org/)\n\n<details>\n<summary>More</summary>\n\nExample only.\n\n</details>');
+  await library.getByLabel('Forum map link or placeholder').fill('[Insert verified map link]');
+  await button('Save publication preparation').click();
+  await library.getByText('Publication preparation saved locally.').waitFor();
+  await library.getByText('Publication template and ledger', { exact: true }).click();
+  await page.evaluate(() => {
+    let injected = false;
+    const render = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
+      if (!injected) { injected = true; callback(null); } else render.call(this, callback, ...args);
+    };
+  });
+  const packageStart = performance.now();
+  await button('Prepare selected reviews').click();
+  await library.getByText(/21 packages saved locally.*Failed, retry available/).waitFor(wait);
+  await button('Prepare selected reviews').click();
+  await library.getByText('1 packages saved locally.', { exact: true }).waitFor(wait);
+  const packageMs = Math.round(performance.now() - packageStart);
+  const download = page.waitForEvent('download');
+  await button('Download completed reviews').click();
+  await (await download).saveAs(resolve(output, 'complete-batch.zip'));
+  const final = await page.evaluate(async () => {
+    const rows = await window.saved();
+    return { calls: window.calls, storage: rows.reduce((sum, row) => sum + row.bytes, 0),
+      packages: rows.filter(row => row.key.startsWith('package/')).map(row => ({ ids: row.ids, bytes: row.zip.size })) };
+  });
+  assert.deepEqual(final.calls, captured.calls);
+  assert.deepEqual(external, []);
+  assert.deepEqual(errors, []);
+  await page.screenshot({ path: resolve(output, 'capture-desktop.png') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.screenshot({ path: resolve(output, 'capture-mobile.png') });
+  await writeFile(resolve(output, 'browser.json'), JSON.stringify({ prior, captured, final, captureMs, packageMs, external, errors }, null, 2) + '\n');
+} catch (error) {
+  if (page) {
+    console.log((await page.locator('body').innerText().catch(() => '')).slice(-7000));
+    console.log(await page.evaluate(() => window.calls).catch(() => []));
+  }
+  throw error;
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}

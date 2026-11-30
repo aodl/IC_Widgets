@@ -12,8 +12,8 @@ publicationPreview.renderer.rules.html_inline = (tokens, i) => inlineTags.has(to
 publicationPreview.renderer.rules.html_block = (tokens, i) => {
   const content = tokens[i].content.trim();
   if (content === '</details>') return content;
-  const otherNodes = /^<details>\s*<summary>Other Nodes \(([0-9]+)\)<\/summary>$/.exec(content);
-  return otherNodes ? '<details><summary>Other Nodes (' + otherNodes[1] + ')</summary>' : '';
+  const detail = /^<details>\s*<summary>([^<>\n]{1,240})<\/summary>$/.exec(content);
+  return detail ? '<details><summary>' + publicationPreview.utils.escapeHtml(detail[1]) + '</summary>' : '';
 };
 publicationPreview.renderer.rules.image = (tokens, i) => tokens[i].attrGet('src') === 'map.png' ? '<span data-report-map></span>' : '';
 
@@ -110,8 +110,39 @@ export function reviewZip(files) {
   return new Blob([...entries, ...directory, end.buffer], { type: 'application/zip' });
 }
 
+export function publicationVariant(markdown, mapLink) {
+  if (!mapLink) return markdown;
+  const text = String(mapLink).replace(/[–—]/g, '-').replace(/[\r\n]+/g, ' ');
+  return markdown.replace(/^!\[[^\n]*\]\(map\.png\)$/m, () => text);
+}
+
+export async function prepareReviewPackage(record, markdown, mapLink, renderedMap, assignment) {
+  const snapshot = record.data.report;
+  const map = renderedMap ?? await new Promise(resolve => reportMap(snapshot).toBlob(resolve, 'image/png'));
+  if (!map) throw new Error('Could not generate the map image. Try again.');
+  const encoder = new TextEncoder();
+  const markdownBytes = encoder.encode(markdown);
+  const mapBytes = new Uint8Array(await map.arrayBuffer());
+  const identity = packageManifest(record, await sha256(markdownBytes), await sha256(mapBytes));
+  const files = [['review.md', markdownBytes], ['map.png', mapBytes]];
+  if (assignment) {
+    const evidence = JSON.parse(assignment);
+    if (evidence.caseSha256 !== record.id || evidence.registry !== snapshot.scope.registry) throw new Error('Assignment evidence belongs to a different case or pin.');
+    const bytes = encoder.encode(assignment);
+    identity.files['assignments.json'] = await sha256(bytes);
+    files.push(['assignments.json', bytes]);
+  }
+  const manifest = JSON.stringify(identity, null, 2) + '\n';
+  files.push(['manifest.json', encoder.encode(manifest)]);
+  const zip = reviewZip(files);
+  const forum = publicationVariant(markdown, mapLink);
+  return { key: 'package/' + record.id, id: record.id, ids: snapshot.scope.ids, zip,
+    map, markdown: new Blob([markdownBytes]), forum, manifest, assignment,
+    bytes: zip.size + map.size + markdownBytes.length + manifest.length + encoder.encode(forum).length + (assignment ? encoder.encode(assignment).length : 0) };
+}
+
 export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
-  { publication = reviewMarkdown, technical = technicalMarkdown, captured, capture, packageSaved, mapPlaceholder, suggestedVote } = {}) {
+  { publication = reviewMarkdown, technical = technicalMarkdown, captured, capture, packageSaved, mapPlaceholder, suggestedVote, suggestedSummary, assignmentEvidence } = {}) {
   let image, png, capturePromise;
   try { image = reportMap(snapshot); } catch { /* Offer a retry in the package action. */ }
   const ensureCapture = () => captured ?? (capturePromise ??= capture?.().catch(error => { capturePromise = undefined; throw error; }));
@@ -157,9 +188,8 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
       }),
       mapPlaceholder && action('Copy X publication Markdown', async () => {
         if (!isCurrent()) return;
-        const placeholder = String(mapPlaceholder).replace(/[–—]/g, '-').replace(/[\r\n]+/g, ' ');
         try {
-          await navigator.clipboard.writeText(raw.value.replace(/^!\[[^\n]*\]\(map\.png\)$/m, () => placeholder));
+          await navigator.clipboard.writeText(publicationVariant(raw.value, mapPlaceholder));
           status.textContent = 'X publication Markdown copied with your map-link placeholder.';
         } catch { status.textContent = 'Clipboard access was unavailable.'; }
       }),
@@ -178,23 +208,18 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           const map = await png;
           if (!isCurrent()) return;
           if (!map) { png = undefined; throw new Error('Could not generate the map image. Try again.'); }
-          const bytes = new Uint8Array(await map.arrayBuffer());
-          if (!isCurrent()) return;
-          const markdownBytes = new TextEncoder().encode(markdown);
-          const files = [['review.md', markdownBytes], ['map.png', bytes]];
           let content;
           if (record) {
-            const manifest = JSON.stringify(packageManifest(record, await sha256(markdownBytes), await sha256(bytes)), null, 2) + '\n';
-            files.push(['manifest.json', new TextEncoder().encode(manifest)]);
-            const zip = content = reviewZip(files);
-            const row = { key: 'package/' + record.id, id: record.id, ids: snapshot.scope.ids, zip,
-              map, markdown: new Blob([markdownBytes]), manifest, bytes: zip.size + map.size + markdownBytes.length + manifest.length };
+            const row = await prepareReviewPackage(record, markdown, mapPlaceholder, map, assignmentEvidence);
+            if (!isCurrent()) return;
             await writeCaseRows(row);
             await packageSaved?.();
             status.textContent = 'Package saved locally. Reopen saved reviews to download it again.';
             if (!isCurrent()) return;
+            content = row.zip;
+          } else {
+            content = reviewZip([['review.md', new TextEncoder().encode(markdown)], ['map.png', new Uint8Array(await map.arrayBuffer())]]);
           }
-          content ??= reviewZip(files);
           saveFile('proposal-' + snapshot.scope.ids.join('-') + (snapshot.scope.ids.length > 1 ? '-after-' + snapshot.scope.step : '') + '-review.zip', content, 'application/zip');
           status.textContent = record ? 'Verified package saved locally and sent to your browser’s downloads.'
             : 'Review package sent to your browser’s downloads.';
@@ -215,6 +240,7 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
       }), el('span', 'Attach map.png when posting.')), status,
     styled('div', 'markdown-fields', el('label', 'Reviewer vote', vote,
       suggestedVote && action('Apply saved vote', () => { vote.value = suggestedVote; update(); })), el('label', 'Reviewer summary', summary),
-      el('label', 'Reviewer attribution', attribution)),
+      el('label', 'Reviewer attribution', attribution)), suggestedSummary
+      ? action('Apply saved TLDR', () => { summary.value = suggestedSummary; update(); }) : null,
     preview, source);
 }

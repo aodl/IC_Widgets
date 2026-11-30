@@ -2,6 +2,7 @@ import { IDL } from '@icp-sdk/core/candid';
 import { idlFactory } from './reviewer.did.js';
 import { Principal } from '@icp-sdk/core/principal';
 import { hex, principal } from './view.js';
+import { memberEvidence } from './detail-model.js';
 import { mapLocations } from './review-map.js';
 
 export const caseSchema = 'ic-widgets-review-case/1';
@@ -30,6 +31,34 @@ const deserialize = text => JSON.parse(text, (_, data) => {
 function validPrincipal(value) {
   try { return value.length <= 63 && Principal.fromText(value).toText() === value; }
   catch { return false; }
+}
+
+const sameIds = (left, right) => left.length === right.length && left.every((value, i) => value === right[i]);
+const rowMap = rows => new Map(rows.map(row => [row[0].toText?.() ?? row[0], row]));
+
+function verifyMapMembers(report, evidence) {
+  const keys = ['dc', 'provider', 'operatorId', 'owner', 'region'];
+  for (const member of report.members) {
+    const source = memberEvidence(evidence, member.id, member.role, { work: 'settled' });
+    if (keys.some(key => source[key] !== member[key]) || source.point?.lat !== member.point?.lat || source.point?.lon !== member.point?.lon) {
+      throw new Error('The stored map and registered node metadata do not match the captured records.');
+    }
+  }
+}
+
+function boundaryInputType() {
+  const record = value => IDL.Variant({ Present: IDL.Record({ value }), Missing: IDL.Null,
+    Deleted: IDL.Reserved, Unavailable: IDL.Reserved });
+  const node = IDL.Record({ metadata: IDL.Record({ operator: IDL.Opt(IDL.Principal) }) });
+  const center = IDL.Record({ registered_owner: IDL.Text, registered_region: IDL.Text,
+    coordinates: IDL.Opt(IDL.Record({ longitude_e7: IDL.Int32, latitude_e7: IDL.Int32 })) });
+  const operator = IDL.Record({ provider: IDL.Opt(IDL.Principal), data_center: IDL.Text });
+  const roster = IDL.Record({ registry_version: IDL.Nat64, roster: IDL.Vec(IDL.Principal),
+    nodes: IDL.Vec(IDL.Tuple(IDL.Principal, record(node))),
+    operators: IDL.Vec(IDL.Tuple(IDL.Principal, record(operator))),
+    data_centers: IDL.Vec(IDL.Tuple(IDL.Text, record(center))) });
+  const proposal = IDL.Record({ id: IDL.Nat64, function: IDL.Int32, payload_hash: IDL.Vec(IDL.Nat8) });
+  return IDL.Tuple(roster, IDL.Vec(IDL.Tuple(proposal, IDL.Vec(IDL.Principal), IDL.Opt(IDL.Text))));
 }
 
 export function proposalQueue(value) {
@@ -106,6 +135,12 @@ export async function verifyCase(record) {
     }
   }
   if (!scope.pool) {
+    const order = scope.order;
+    if (!(scope.ids.length === 1 ? ['A', 'B'] : ['AThenB', 'BThenA']).includes(order)
+        || report.stateLabel !== 'After proposal #' + scope.ids[scope.step - 1]
+        || (scope.state !== undefined && report.stateLabel !== scope.state)) {
+      throw new Error('The captured scenario order or comparison step is inconsistent.');
+    }
     const [type] = idlFactory({ IDL }).fieldsAsObject().compare_membership_context.argTypes;
     let selected;
     try { [selected] = IDL.decode([type], input); }
@@ -119,20 +154,54 @@ export async function verifyCase(record) {
           : after.has(node.id) ? 'Added' : undefined))) {
       throw new Error('The captured Subnet scope and membership do not match the calculation input.');
     }
+    verifyMapMembers(report, { Nodes: rowMap(selected.nodes), Operators: rowMap(selected.operators),
+      DataCenters: rowMap(selected.data_centers) });
   } else {
-    const rosterType = IDL.Record({ registry_version: IDL.Nat64, roster: IDL.Vec(IDL.Principal) });
-    const proposal = IDL.Record({ id: IDL.Nat64, payload_hash: IDL.Vec(IDL.Nat8) });
-    const inputType = IDL.Tuple(rosterType, IDL.Vec(IDL.Tuple(proposal, IDL.Vec(IDL.Principal), IDL.Opt(IDL.Text))));
     let roster, proposals;
-    try { [[roster, proposals]] = IDL.decode([inputType], input); }
+    try { [[roster, proposals]] = IDL.decode([boundaryInputType()], input); }
     catch { throw new Error('The case cannot decode the captured Boundary calculation input.'); }
     const before = new Set(roster.roster.map(principal));
     const presented = new Set(report.members.filter(row => row.role !== 'Added').map(row => row.id));
+    const ordered = scope.ids.map(id => proposals.find(([row]) => String(row.id) === id));
+    const payloadType = fn => IDL.Record({ node_ids: IDL.Vec(IDL.Principal), ...(fn === 43 && { version: IDL.Text }) });
+    if (!data.payloads || ordered.some(item => !item) || (report.proposed && report.stateLabel !== 'After proposal #' + scope.ids[scope.step - 1])) {
+      throw new Error('The captured Boundary order or selected step is inconsistent.');
+    }
+    for (const [row, nodes, requestedVersion] of ordered) {
+      if (![43, 44].includes(row.function)) throw new Error('The captured Boundary payload is not a membership action.');
+      let action;
+      try { [action] = IDL.decode([payloadType(row.function)], data.payloads.find(item => item.id === String(row.id)).bytes); }
+      catch { throw new Error('The captured Boundary membership payload cannot be decoded.'); }
+      if (!sameIds(action.node_ids.map(principal), nodes.map(principal)) || action.version !== requestedVersion[0]) {
+        throw new Error('The captured Boundary instruction disagrees with its payload.');
+      }
+    }
     if (String(roster.registry_version) !== scope.registry || proposals.length !== scope.ids.length
         || proposals.some(([row]) => initial.find(item => item.id === String(row.id))?.payloadSha256 !== hex(row.payload_hash))
         || before.size !== presented.size || [...before].some(id => !presented.has(id))) {
       throw new Error('The captured Boundary scope and roster do not match the calculation input.');
     }
+    const after = new Set(before);
+    if (report.proposed) {
+      for (const [proposal, nodes] of ordered.slice(0, scope.step)) {
+        for (const node of nodes.map(principal)) {
+          if (proposal.function === 43) {
+            if (after.has(node)) throw new Error('The captured Boundary action was inapplicable in its selected order.');
+            after.add(node);
+          } else if (!after.delete(node)) throw new Error('The captured Boundary action was inapplicable in its selected order.');
+        }
+      }
+    }
+    if (report.beforeCount !== before.size || report.selectedCount !== after.size
+        || report.members.length !== new Set([...before, ...after]).size
+        || report.members.some(row => row.role !== (before.has(row.id)
+          ? after.has(row.id) ? 'Retained' : 'Removed' : after.has(row.id) ? 'Added' : undefined))) {
+      throw new Error('The stored Boundary roles do not match the selected executable instructions.');
+    }
+    const nodes = roster.nodes.map(([id, row]) => [id, row.Present
+      ? { Present: { value: row.Present.value.metadata } } : row]);
+    verifyMapMembers(report, { Nodes: rowMap(nodes), Operators: rowMap(roster.operators), DataCenters: rowMap(roster.data_centers) });
+
   }
   report.geography = mapLocations(report.members, report.countries);
   return { id: record.id, body: record.body, bytes: bytes.length, data };
@@ -146,6 +215,8 @@ export function packageManifest(captured, markdownHash, mapHash) {
     selectedComparison: { order: scope.order ?? scope.ids, step: scope.step, state: scope.state },
     observedNs: Object.fromEntries(final.map(row => [row.id, row.observedNs])),
     calculationInputSha256: scope.inputHash,
+    portableCalculationInputSha256: captured.data.inputSha256,
+    acceptedDigestIncludesOriginalContext: captured.data.inputIncludesContext,
     files: { 'review.md': markdownHash, 'map.png': mapHash },
   };
 }

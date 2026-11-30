@@ -2,6 +2,7 @@
 #![cfg(target_arch = "wasm32")]
 
 mod boundary;
+mod capture_batch;
 mod historical;
 mod proposal_fixture;
 mod registry_fixture;
@@ -122,6 +123,9 @@ fn set_delay_target(target: Principal) {
 }
 
 fn list(request: ListRequest) -> ListResponse {
+    if let Some(batch) = capture_batch::list(&request) {
+        return batch;
+    }
     let before = request.before_proposal.map_or(u64::MAX, |id| id.id);
     let extended = proposal_fixture::ENABLED.get();
     let first = if extended { 94 } else { 100 };
@@ -292,6 +296,10 @@ fn set_demo_proposal(id: u64, reply: Vec<u8>) {
 #[cfg_attr(feature = "boundary-fixture", ic_cdk::update(manual_reply = true))]
 #[cfg_attr(not(feature = "boundary-fixture"), ic_cdk::query(manual_reply = true))]
 fn get_proposal_info(id: u64) {
+    if let Some(row) = capture_batch::find(id) {
+        msg_reply(encode_one(Some(row)).unwrap());
+        return;
+    }
     if let Some(row) = boundary::individual(id) {
         msg_reply(encode_one(row).expect("Boundary fixture reply"));
         return;

@@ -17,6 +17,7 @@ const mount = boundary => mountActivityNavigator(async (active, run) => {
 }, {
   initial: cachedActivity(),
   read: readActivity,
+  capture: proposals => choose({ kind: 'capture-queue', domain: boundary ? 'boundary' : 'subnet', proposals }),
   ...(boundary && {
     inspectPool: () => choose({ pool: boundaryPool, proposalIds: [] }),
     combine: (first, second) => choose({ pool: boundaryPool, proposalIds: [String(first), String(second)] }),

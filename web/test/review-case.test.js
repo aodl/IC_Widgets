@@ -4,7 +4,7 @@ import { testCatalogue } from '../test-cases/catalogue.mjs';
 import { openBundledReplay } from '../src/bundled-replay.js';
 import { captureQueuedProposal } from '../src/review-capture.js';
 import { packageManifest, proposalQueue, sha256, verifyCase } from '../src/review-case.js';
-import { normalizedTemplate, publicationFlags, verifyLedger } from '../src/publication-preparation.js';
+import { normalizedTemplate, publicationFlags, publicationReview, verifyLedger } from '../src/publication-preparation.js';
 import { reviewZip } from '../src/review-export.js';
 
 const encode = value => new TextEncoder().encode(value);
@@ -33,6 +33,12 @@ test('retains the captured Subnet comparison and map inputs without the caller t
   altered.report.scope.registry = '1';
   const body = JSON.stringify(altered);
   await assert.rejects(verifyCase({ body, id: await sha256(encode(body)) }), /scope and membership/);
+  const shifted = JSON.parse(capture.body);
+  const location = shifted.report.members.find(row => row.point);
+  assert.ok(location, 'rehearsal has mapped nodes');
+  location.point.lat = location.point.lat > 89 ? 88 : location.point.lat + 1;
+  const moved = JSON.stringify(shifted);
+  await assert.rejects(verifyCase({ body: moved, id: await sha256(encode(moved)) }), /do not match the captured records/);
   const png = Uint8Array.from([137, 80, 78, 71]);
   const markdown = encode('Example publication');
   const manifest = packageManifest(reopened, await sha256(markdown), await sha256(png));
@@ -80,4 +86,31 @@ test('publication records flag an existing reply without a backlink, a duplicate
   assert.throws(() => verifyLedger([{ ...row, forumReply: 'https://example.com/t/test' }]), /Invalid/);
   assert.equal(normalizedTemplate({}).vote, '');
   assert.equal(normalizedTemplate({ vote: 'YES' }).vote, 'YES');
+});
+
+test('publication template controls the title, preserves footer structure and leaves vote explicit', () => {
+  const template = normalizedTemplate({ heading: 'Review', vote: 'YES',
+    neuronLinks: 'Sample reviewer | https://dashboard.internetcomputer.org/neuron/123',
+    footer: '**Footer** — [Link](https://dashboard.internetcomputer.org/)\n\n<details>\n<summary>Notes</summary>\n</details>' });
+  const render = () => '# Default title\n\n| Factual table |';
+  const result = publicationReview(render, { scope: { ids: ['145052'] } }, { summary: 'Explicit TLDR' }, template);
+  assert.match(result, /^# Proposal \[145052\].*Review \| \[Sample reviewer\]/);
+  assert.match(result, /\*\*TLDR\*\*: Explicit TLDR/);
+  assert.match(result, /\*\*Footer\*\* - \[Link\]/);
+  assert.match(result, /<summary>Notes<\/summary>/);
+  assert.match(result, /\| Factual table \|/);
+  assert.doesNotMatch(result, /YES|[–—]|Default title/);
+});
+
+test('publication ledger accepts a forum reply without a map and checks encoded identifiers', () => {
+  const entry = { proposal: '145052', pool: 'api-boundary', forumReply: 'https://forum.dfinity.org/t/topic/42/5',
+    backlink: 'missing', provenance: 'imported' };
+  const [row] = verifyLedger([entry]);
+  assert.equal(row.replyId, '5');
+  assert.equal(row.topicId, '42');
+  assert.equal(row.mapSha256, undefined);
+  assert.equal(row.provenance, 'imported');
+  assert.throws(() => verifyLedger([{ ...entry, topicId: '8' }]), /mismatched/);
+  assert.throws(() => verifyLedger([{ ...entry, replyId: '6' }]), /mismatched/);
+  assert.throws(() => verifyLedger([{ ...entry, xPostId: '2', xPhoto: 'https://x.com/user/status/1/photo/1' }]), /mismatched/);
 });

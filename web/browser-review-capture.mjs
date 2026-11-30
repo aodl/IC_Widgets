@@ -33,7 +33,7 @@ const bundle = await build({
             return fixtures[method === 'api_boundary_review' ? 1 : 0][method](...args);
           };
         },
-      })) : undefined, () => {}, () => 'subnet', true);
+      })) : undefined, () => {}, () => 'subnet', true, true);
       document.body.append(library.section);
       window.ready = true;
     `,
@@ -97,14 +97,11 @@ try {
   const resumedCalls = await page.evaluate(() => window.calls);
   assert.deepEqual(resumedCalls, ['api_boundary_review']);
   await library().getByText('Publication template and ledger', { exact: true }).click();
-  await page.waitForFunction(() => {
-    const label = [...document.querySelectorAll('label')].find(element => element.textContent.startsWith('Template JSON'));
-    return label?.querySelector('textarea')?.value;
-  });
-  await page.getByLabel('Template JSON').fill(JSON.stringify({
-    heading: 'Sample — reviewer', vote: 'Example only', footer: 'Local draft – fixture only',
-    mapPlaceholder: '[Map link]', neuronLinks: 'https://dashboard.internetcomputer.org/neuron/123',
-  }));
+  await page.getByLabel('Review heading', { exact: true }).fill('Sample — reviewer');
+  await page.getByLabel(/Labelled neuron links/).fill('Example reviewer | https://dashboard.internetcomputer.org/neuron/123');
+  await page.getByLabel('Suggested vote, applied only when requested').fill('Example only');
+  await page.getByLabel('Footer Markdown').fill('Local draft – fixture only');
+  await page.getByLabel('Forum map link or placeholder').fill('[Map link]');
   await button('Save publication preparation').evaluate(control => control.click());
   await page.getByText('Publication preparation saved locally.').waitFor();
   await library().getByText('Publication template and ledger', { exact: true }).click();

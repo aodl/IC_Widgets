@@ -1,103 +1,199 @@
 import { action, el, saveFile, styled } from './view.js';
+import { subnetInput } from './view-inputs.js';
+import { dashboardUrl } from './dashboard.js';
+import { escape } from './review-markdown.js';
 import { readCases, writeCaseRows } from './review-case-store.js';
 
 const encoder = new TextEncoder();
 const fields = [
-  ['heading', 'Reviewer heading'], ['attribution', 'Reviewer attribution'], ['neuronLinks', 'Neuron links (one URL per line)'],
-  ['vote', 'Suggested vote, applied only when requested'], ['summary', 'TLDR starting text'], ['mapPlaceholder', 'X map-link placeholder'], ['footer', 'Footer'],
+  ['heading', 'Review heading'], ['attribution', 'Reviewer attribution'],
+  ['neuronLinks', 'Labelled neuron links, one Label | URL per line'],
+  ['vote', 'Suggested vote, applied only when requested'], ['summary', 'TLDR starting text'],
+  ['mapPlaceholder', 'Forum map link or placeholder'], ['footer', 'Footer Markdown'],
 ];
 const maxBytes = 96 * 1024;
 const id = /^[1-9][0-9]{0,19}$/;
 const hash = /^[a-f0-9]{64}$/;
+const ordinary = text => String(text ?? '').replace(/[–—]/g, '-');
+const neuron = /^https:\/\/dashboard\.internetcomputer\.org\/neuron\/[0-9]+\/?$/;
+
+function neuronLinks(text) {
+  return text.split(/\r?\n/).filter(line => line.trim()).map(line => {
+    const index = line.lastIndexOf('|');
+    const label = index < 0 ? 'Neuron' : line.slice(0, index).trim();
+    const url = (index < 0 ? line : line.slice(index + 1)).trim();
+    if (!label || !neuron.test(url)) throw new Error('Use Label | HTTPS Dashboard neuron URL for each attribution link.');
+    return { label, url };
+  });
+}
 
 export function normalizedTemplate(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid publication template.');
   const out = Object.fromEntries(fields.map(([key]) => {
     const text = value[key] ?? '';
-    if (typeof text !== 'string' || text.length > 2_000) throw new Error('Invalid or oversized template field.');
+    if (typeof text !== 'string' || text.length > (key === 'footer' ? 12_000 : 2_000)) throw new Error('Invalid or oversized template field.');
     return [key, text];
   }));
-  for (const link of out.neuronLinks.split(/\s+/).filter(Boolean)) {
-    if (!/^https:\/\/dashboard\.internetcomputer\.org\/neuron\/[0-9]+\/?$/.test(link)) {
-      throw new Error('Neuron links must be HTTPS Dashboard neuron URLs.');
-    }
-  }
+  neuronLinks(out.neuronLinks);
   return out;
 }
 
-const validLink = (text, domain, path) => {
-  try {
-    const url = new URL(text);
-    return url.protocol === 'https:' && domain.includes(url.hostname) && !url.port && !url.username && !url.password
-      && path.test(url.pathname);
-  } catch { return false; }
+export function publicationReview(renderer, snapshot, draft, template, originalBasis) {
+  const base = renderer(snapshot, template ? {} : draft).trim();
+  if (!template) return [originalBasis, base].filter(Boolean).join('\n\n') + '\n';
+  const placement = template.heading.startsWith('## ') ? template.heading.slice(3) : template.heading;
+  const title = '# Proposal ' + snapshot.scope.ids.map(id => '[' + id + '](' + dashboardUrl('proposal', id) + ')').join(' + ')
+    + '  ' + escape(ordinary(placement.trim() || 'Review'));
+  const links = neuronLinks(template.neuronLinks).map(({ label, url }) => '[' + escape(ordinary(label)) + '](' + url + ')');
+  const footer = template.footer.split('\n').map(line => line.startsWith('>') ? line : line
+    .split(/(https?:\/\/[^\s>\])]+)/).map(part => /^https?:\/\//.test(part) ? part : ordinary(part)).join('')).join('\n').trim();
+  return [
+    title + (links.length ? ' | ' + links.join(' - ') : ''),
+    draft.vote?.trim() && '**VOTE**: ' + escape(ordinary(draft.vote.trim())),
+    draft.summary?.trim() && '**TLDR**: ' + escape(ordinary(draft.summary.trim())),
+    (draft.attribution || template.attribution) && '**Reviewer attribution** ' + escape(ordinary(draft.attribution || template.attribution)),
+    originalBasis, base.slice(base.indexOf('\n') + 1).trim(), footer,
+  ].filter(Boolean).join('\n\n') + '\n';
+}
+
+function urlParts(text, hosts, pattern) {
+  if (!text) return undefined;
+  let url;
+  try { url = new URL(text); } catch { throw new Error('Invalid publication URL.'); }
+  const match = url.pathname.match(pattern);
+  if (url.protocol !== 'https:' || !hosts.includes(url.hostname) || url.port || url.username || url.password || !match) {
+    throw new Error('Invalid publication URL or URL path.');
+  }
+  return match;
+}
+
+const forum = text => urlParts(text, ['forum.dfinity.org'], /^\/t\/(?:[^/]+\/)?([1-9]\d*)(?:\/([1-9]\d*))?\/?$/);
+const xPost = text => urlParts(text, ['x.com', 'twitter.com'], /^\/(?:[^/]+|i\/web)\/status\/([1-9]\d*)(?:\/photo\/([1-9]\d*))?\/?$/);
+const canonicalSubnet = value => {
+  try { return typeof value === 'string' && subnetInput(value).value === value; }
+  catch { return false; }
 };
 
 export function verifyLedger(value) {
   if (!Array.isArray(value) || value.length > 100) throw new Error('The ledger must be an array of up to 100 entries.');
   return value.map(row => {
+    const topic = forum(row?.forumTopic), reply = forum(row?.forumReply), post = xPost(row?.xPost), photo = xPost(row?.xPhoto);
+    const consistent = values => new Set(values.filter(Boolean)).size <= 1;
     if (!row || typeof row.proposal !== 'string' || !id.test(row.proposal)
-        || !([row.subnet, row.pool].filter(Boolean).length === 1)
-        || (row.subnet && !/^[a-z2-7-]{13,63}$/.test(row.subnet)) || (row.pool && row.pool !== 'api-boundary')
-        || !hash.test(row.caseSha256) || !hash.test(row.mapSha256)
-        || (row.topicId && !id.test(row.topicId)) || (row.replyId && !id.test(row.replyId))
-        || (row.xPostId && !id.test(row.xPostId))
-        || (row.forumTopic && !validLink(row.forumTopic, ['forum.dfinity.org'], /^\/t\//))
-        || (row.forumReply && !validLink(row.forumReply, ['forum.dfinity.org'], /^\/t\//))
-        || (row.xPost && !validLink(row.xPost, ['x.com', 'twitter.com'], /\/status\/\d+/))
-        || (row.xPhoto && !validLink(row.xPhoto, ['x.com', 'twitter.com'], /\/status\/\d+\/photo\/\d+$/))
+        || (row.pool ? row.pool !== 'api-boundary' || !!row.subnet : !canonicalSubnet(row.subnet))
+        || (row.caseSha256 && !hash.test(row.caseSha256)) || (row.mapSha256 && !hash.test(row.mapSha256))
+        || (!row.caseSha256 && !reply) || (row.mapSha256 && !row.caseSha256)
+        || [row.topicId, row.replyId, row.xPostId].some(value => value && !id.test(value))
+        || (topic && topic[2]) || (reply && !reply[2]) || (photo && !photo[2])
+        || !consistent([row.topicId, topic?.[1], reply?.[1]]) || !consistent([row.replyId, reply?.[2]])
+        || !consistent([row.xPostId, post?.[1], photo?.[1]])
         || !['confirmed', 'missing', 'unknown'].includes(row.backlink ?? 'unknown')) {
-      throw new Error('Invalid publication ledger entry for proposal ' + String(row?.proposal ?? '').slice(0, 20) + '.');
+      throw new Error('Invalid or mismatched publication fields for proposal ' + String(row?.proposal ?? '').slice(0, 20) + '.');
     }
     return {
-      proposal: row.proposal, subnet: row.subnet, pool: row.pool, caseSha256: row.caseSha256, mapSha256: row.mapSha256,
-      topicId: row.topicId, forumTopic: row.forumTopic, replyId: row.replyId, forumReply: row.forumReply,
-      xPostId: row.xPostId, xPost: row.xPost, xPhoto: row.xPhoto, backlink: row.backlink ?? 'unknown',
-      provenance: row.provenance === 'user-confirmed' ? 'user-confirmed' : 'user-entered',
+      proposal: row.proposal, subnet: row.subnet || undefined, pool: row.pool || undefined,
+      caseSha256: row.caseSha256 || undefined, mapSha256: row.mapSha256 || undefined,
+      topicId: row.topicId || topic?.[1] || reply?.[1], forumTopic: row.forumTopic,
+      replyId: row.replyId || reply?.[2], forumReply: row.forumReply,
+      xPostId: row.xPostId || post?.[1] || photo?.[1], xPost: row.xPost, xPhoto: row.xPhoto,
+      backlink: row.backlink ?? 'unknown',
+      provenance: ['user-confirmed', 'imported'].includes(row.provenance) ? row.provenance : 'user-entered',
     };
   });
 }
 
 export function publicationFlags(rows) {
+  const imageIdentity = value => value ? xPost(value)?.slice(1).join('/') : undefined;
   return rows.flatMap((row, index) => [
     rows.some((other, i) => i !== index && other.proposal === row.proposal) && 'Duplicate proposal #' + row.proposal,
-    row.xPhoto && rows.some(other => other.xPhoto === row.xPhoto && other.caseSha256 !== row.caseSha256)
-      && 'Verify shared X photo for proposal #' + row.proposal,
+    row.xPhoto && rows.some(other => imageIdentity(other.xPhoto) === imageIdentity(row.xPhoto)
+      && (other.proposal !== row.proposal || other.caseSha256 !== row.caseSha256)) && 'Verify shared X photo for proposal #' + row.proposal,
     row.forumReply && row.backlink !== 'confirmed' && 'Backlink unconfirmed for proposal #' + row.proposal,
+    row.forumReply && (!row.mapSha256 || !row.xPhoto) && 'Map association incomplete for proposal #' + row.proposal,
   ].filter(Boolean));
 }
 
 export function templatePanel() {
-  const template = el('textarea'); template.rows = 8;
-  template.spellcheck = false;
-  const ledger = el('textarea'); ledger.rows = 9; ledger.spellcheck = false;
+  const inputs = Object.fromEntries(fields.map(([key]) => [key, key === 'footer' || key === 'neuronLinks'
+    ? Object.assign(el('textarea'), { rows: key === 'footer' ? 5 : 2 }) : el('input')]));
+  const ledger = el('textarea'); ledger.rows = 6;
   const status = el('p'); status.setAttribute('role', 'status');
   const file = Object.assign(el('input'), { type: 'file', accept: '.json,application/json' });
   const flags = el('ul');
   const panel = el('details', el('summary', 'Publication template and ledger'),
-    el('p', 'Your template starts without a vote. The ledger records links you enter or confirm. No forum or X requests are made.'),
-    el('label', 'Template JSON', template), el('label', 'Publication ledger JSON', ledger),
+    el('p', 'Vote and TLDR are reviewer choices. Publication links are entered or confirmed locally.'),
+    fields.map(([key, label]) => el('label', label, inputs[key])),
+    el('details', el('summary', 'Portable publication ledger'), el('label', 'Publication ledger JSON', ledger)),
     el('label', 'Import publication preparation', file), flags, status);
   const respond = async run => {
     try { await run(); } catch (error) { status.textContent = error.message; }
   };
+  let topics = {}, populated = false;
+  function show(value) {
+    const template = normalizedTemplate(value?.template ?? {});
+    for (const [key] of fields) inputs[key].value = template[key];
+    ledger.value = JSON.stringify(value?.ledger ?? [], null, 2);
+    topics = value?.topics ?? {};
+    flags.replaceChildren(...publicationFlags(value?.ledger ?? []).map(text => el('li', text)));
+    populated = true;
+  }
   file.addEventListener('change', () => void respond(async () => {
-    const imported = file.files[0];
-    file.value = '';
+    const imported = file.files[0]; file.value = '';
     if (!imported) return;
     if (imported.size > maxBytes) throw new Error('Publication data exceeds the local limit.');
     const input = JSON.parse(await imported.text());
     if (input?.schema !== 'ic-widgets-publication/1') throw new Error('Unsupported publication preparation format.');
-    template.value = JSON.stringify(normalizedTemplate(input.template), null, 2);
-    ledger.value = JSON.stringify(verifyLedger(input.ledger), null, 2);
+    for (const [principal, topic] of Object.entries(input.topics ?? {})) {
+      if (!canonicalSubnet(principal) || !forum(topic) || forum(topic)[2]) throw new Error('Invalid saved subnet forum topic.');
+    }
+    show({ ...input, ledger: verifyLedger(input.ledger).map(row => ({ ...row, provenance: 'imported' })) });
     status.textContent = 'Imported. Review the fields and save to retain them on this browser.';
   }));
-  panel.append(styled('div', 'actions', action('Save publication preparation', () => void respond(async () => {
-    if (template.value.length + ledger.value.length > maxBytes) throw new Error('Publication data exceeds the local limit.');
-    const value = { template: normalizedTemplate(JSON.parse(template.value)), ledger: verifyLedger(JSON.parse(ledger.value)) };
+  function editor(record, selectedPackage) {
+    const scope = record.data.report.scope;
+    const proposal = el('select', scope.ids.map(id => Object.assign(el('option', '#' + id), { value: id })));
+    const entry = Object.fromEntries(['forumTopic', 'forumReply', 'xPost', 'xPhoto'].map(key => [key, el('input')]));
+    const confirmed = Object.assign(el('input'), { type: 'checkbox' });
+    const backlink = el('select', ['unknown', 'missing', 'confirmed'].map(value => Object.assign(el('option', value), { value })));
+    const notice = el('p');
+    void readCases().then(rows => {
+      entry.forumTopic.value = rows.find(row => row.key === 'publication')?.value.topics?.[scope.subnet] ?? '';
+    }).catch(error => { notice.textContent = error.message; });
+    return el('details', el('summary', 'Record publication for this case'), el('label', 'Proposal', proposal),
+      Object.entries({ forumTopic: 'Forum topic URL', forumReply: 'Forum reply URL', xPost: 'X post URL', xPhoto: 'X photo URL' })
+        .map(([key, label]) => el('label', label, entry[key])),
+      el('label', 'Backlink', backlink), el('label', confirmed, ' I confirmed the entered links'),
+      action('Save publication record', async () => {
+        try {
+          const current = (await readCases()).find(row => row.key === 'publication')?.value ?? {};
+          const prepared = await selectedPackage();
+          const mapSha256 = prepared && JSON.parse(prepared.manifest).files['map.png'];
+          const existing = current.ledger ?? [];
+          const row = verifyLedger([{
+            proposal: proposal.value, subnet: scope.subnet, pool: scope.pool, caseSha256: record.id, mapSha256,
+            ...Object.fromEntries(Object.entries(entry).map(([key, field]) => [key, field.value.trim()])),
+            backlink: backlink.value, provenance: confirmed.checked ? 'user-confirmed' : 'user-entered',
+          }])[0];
+          const mapping = { ...current.topics };
+          if (scope.subnet && row.forumTopic) mapping[scope.subnet] = row.forumTopic;
+          const same = previous => previous.proposal === row.proposal && previous.caseSha256 === row.caseSha256;
+          const value = { template: current.template, ledger: [...existing.filter(previous => !same(previous)), row], topics: mapping };
+          await persist(value);
+          if (panel.open) show(value); else populated = false;
+          notice.textContent = mapSha256 && row.xPhoto ? 'Publication record saved.' : 'Publication record saved with incomplete map association.';
+        } catch (error) { notice.textContent = error.message; }
+      }), notice);
+  }
+  async function persist(value) {
     const bytes = encoder.encode(JSON.stringify(value)).length;
+    if (bytes > maxBytes || value.ledger.length > 100) throw new Error('Publication data exceeds the local limit.');
     await writeCaseRows({ key: 'publication', value, bytes });
-    flags.replaceChildren(...publicationFlags(value.ledger).map(text => el('li', text)));
+  }
+  panel.append(styled('div', 'actions', action('Save publication preparation', () => void respond(async () => {
+    if (ledger.value.length > maxBytes) throw new Error('Publication data exceeds the local limit.');
+    const value = { template: normalizedTemplate(Object.fromEntries(Object.entries(inputs).map(([key, field]) => [key, field.value]))),
+      ledger: verifyLedger(JSON.parse(ledger.value || '[]')), topics };
+    await persist(value); show(value);
     status.textContent = 'Publication preparation saved locally.';
   })), action('Export publication preparation', () => void respond(async () => {
     const saved = (await readCases()).find(row => row.key === 'publication')?.value;
@@ -112,13 +208,7 @@ export function templatePanel() {
     saveFile('publication-round-up.md', body, 'text/markdown');
   }))));
   panel.addEventListener('toggle', () => {
-    if (!panel.open) return;
-    void respond(async () => {
-      const current = (await readCases()).find(row => row.key === 'publication')?.value;
-      template.value = JSON.stringify(current?.template ?? normalizedTemplate({}), null, 2);
-      ledger.value = JSON.stringify(current?.ledger ?? [], null, 2);
-      flags.replaceChildren(...publicationFlags(current?.ledger ?? []).map(text => el('li', text)));
-    });
+    if (panel.open && !populated) void respond(async () => show((await readCases()).find(row => row.key === 'publication')?.value));
   });
-  return panel;
+  return { panel, editor };
 }

@@ -67,18 +67,18 @@ struct BoundaryProposal {
 }
 
 #[derive(Clone, CandidType)]
-enum Assignment {
+pub(super) enum Assignment {
     ConsensusSubnet(Principal),
     CheckedAbsent,
     Incomplete,
 }
 
 #[derive(CandidType)]
-struct AssignmentCoverage {
-    listed: u32,
-    checked: u32,
-    assignments: BTreeMap<Principal, Assignment>,
-    missing_subnets: Vec<Principal>,
+pub(super) struct AssignmentCoverage {
+    pub(super) listed: u32,
+    pub(super) checked: u32,
+    pub(super) assignments: BTreeMap<Principal, Assignment>,
+    pub(super) missing_subnets: Vec<Principal>,
 }
 
 #[derive(CandidType)]
@@ -337,7 +337,7 @@ fn project_node(details: Details) -> Option<BoundaryNode> {
     }
 }
 
-async fn assignments(
+pub(super) async fn assignments(
     resolver: &mut Resolver<'_>,
     incoming: &BTreeSet<Principal>,
 ) -> Result<AssignmentCoverage, LiveError> {
