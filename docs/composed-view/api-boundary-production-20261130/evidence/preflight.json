@@ -1,0 +1,229 @@
+{
+  "canisters": {
+    "nx_host": {
+      "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "utc": "2026-11-30T12:05:59Z",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "moduleSha256": "2ed7035bb45a71a18c0ff1d607b90e984c466380baa0ca4151b19d647bd38fe1",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Status": "Running",
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "balance": 2324550098176,
+      "reserved": 0,
+      "liquid": 2324550098176,
+      "idlePerDay": 2378147708,
+      "freeze": 71344431240,
+      "fullInstallPrepayment": 784628461538,
+      "fullFallbackPrepayment": 784628461538,
+      "installCostProvision": 35000000000,
+      "liquidFloor": 0,
+      "minimumLiquid": 924266960690,
+      "additionalIdleDays": 602.81,
+      "shortfall": 0
+    },
+    "nx_activity": {
+      "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+      "utc": "2026-11-30T12:05:59Z",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "moduleSha256": "ee3fbfe58d5d18e4432badf911a258999b4541f0bd363883540751217e0019b8",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Status": "Running",
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "balance": 406183691962,
+      "reserved": 0,
+      "liquid": 406183691962,
+      "idlePerDay": 916419700,
+      "freeze": 27492591000,
+      "fullInstallPrepayment": 300005000000,
+      "fullFallbackPrepayment": 300005000000,
+      "installCostProvision": 13000000000,
+      "liquidFloor": 0,
+      "minimumLiquid": 353327466800,
+      "additionalIdleDays": 71.68,
+      "shortfall": 0
+    },
+    "nx_inspector": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "utc": "2026-11-30T12:05:59Z",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "moduleSha256": "f05a20bf753c8af290ad3ecb93c76b8920f750463207d708c77a207fbf933065",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Status": "Running",
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "balance": 407242829013,
+      "reserved": 0,
+      "liquid": 407242829013,
+      "idlePerDay": 936379669,
+      "freeze": 28091390070,
+      "fullInstallPrepayment": 300005000000,
+      "fullFallbackPrepayment": 300005000000,
+      "installCostProvision": 13000000000,
+      "liquidFloor": 0,
+      "minimumLiquid": 354205705436,
+      "additionalIdleDays": 70.64,
+      "shortfall": 0
+    },
+    "nx_map": {
+      "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+      "utc": "2026-11-30T12:05:59Z",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "moduleSha256": "be49747fbd8a16a3c1bd7cb30c5cb3c1671987b1c5e73da7512c9b19bfac92d4",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Status": "Running",
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "balance": 417079828170,
+      "reserved": 0,
+      "liquid": 417079828170,
+      "idlePerDay": 918768663,
+      "freeze": 27563059890,
+      "fullInstallPrepayment": 300005000000,
+      "fullFallbackPrepayment": 300005000000,
+      "installCostProvision": 13000000000,
+      "liquidFloor": 0,
+      "minimumLiquid": 353430821172,
+      "additionalIdleDays": 83.28,
+      "shortfall": 0
+    },
+    "nx_performance": {
+      "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
+      "utc": "2026-11-30T12:05:59Z",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "moduleSha256": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Status": "Running",
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "balance": 407170051441,
+      "reserved": 0,
+      "liquid": 407170051441,
+      "idlePerDay": 936370114,
+      "freeze": 28091103420,
+      "fullInstallPrepayment": 0,
+      "fullFallbackPrepayment": 300005000000,
+      "installCostProvision": 0,
+      "liquidFloor": 0,
+      "minimumLiquid": 341205285016,
+      "additionalIdleDays": 84.45,
+      "shortfall": 0
+    },
+    "reviewer": {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "utc": "2026-11-30T12:05:59Z",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "moduleSha256": "3387a412dc662ec395e4fe2a9c1f5eb330cf8d09b4d739a4a6d035cc4bc0bb0e",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Status": "Running",
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "public"
+      },
+      "balance": 2456382385001,
+      "reserved": 0,
+      "liquid": 2456382385001,
+      "idlePerDay": 13101004011,
+      "freeze": 393030120330,
+      "fullInstallPrepayment": 784628461538,
+      "fullFallbackPrepayment": 784628461538,
+      "installCostProvision": 784628461538,
+      "liquidFloor": 50000000000,
+      "minimumLiquid": 2195701099560,
+      "additionalIdleDays": 33.9,
+      "shortfall": 0
+    },
+    "standalone": {
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "utc": "2026-11-30T12:05:59Z",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "moduleSha256": "f64a81cd9d00bf734d1f992f5976b6a3d0405924b75e7273f9c6fddb3388e2e3",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Status": "Running",
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "public"
+      },
+      "balance": 2575917591071,
+      "reserved": 0,
+      "liquid": 2575917591071,
+      "idlePerDay": 2583117524,
+      "freeze": 77493525720,
+      "fullInstallPrepayment": 784628461538,
+      "fullFallbackPrepayment": 784628461538,
+      "installCostProvision": 35000000000,
+      "liquidFloor": 0,
+      "minimumLiquid": 933285632594,
+      "additionalIdleDays": 649.91,
+      "shortfall": 0
+    }
+  },
+  "account": "0.01122351 ICP"
+}

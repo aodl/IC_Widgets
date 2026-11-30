@@ -1,0 +1,20 @@
+{
+  "utc": "2026-11-30T12:14:56.126Z",
+  "calls": [
+    {
+      "stage": "Boundary pool",
+      "method": "subnet_activity_cached",
+      "utc": "2026-11-30T12:14:58.838Z"
+    },
+    {
+      "stage": "Boundary pool",
+      "method": "api_boundary_review",
+      "utc": "2026-11-30T12:15:00.889Z"
+    }
+  ],
+  "denied": [],
+  "checks": {
+    "pool": "API Boundary Membership\n\nThe network-wide registered API Boundary routing pool. Registered domains, addresses and configured versions do not establish reachability, traffic serving or health.\n\nRegistry 66322 · Registered role roster checked at the pinned version. Observed 2026-11-30 12:15:06.338 UTC.\n\nCurrent registered pool\n\nRegistered pool · 22 nodes\n\nRegistered nodes and roles\nRegistered concentration and distances\nSource receipts",
+    "queue": "Refresh discovery\nUndecided\nVoting open\nInspect registered Boundary pool\n\n0 Boundary membership proposals\n\n2026-11-30 12:13:39.589 UTC · 1 minute ago\n\nVoting pagination complete\n\nCross-proposal search incomplete · 0 references observed\n\nNo matching Boundary membership proposals were observed in the checked coverage."
+  }
+}

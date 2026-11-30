@@ -1,0 +1,29 @@
+{
+  "utc": "2026-11-30T12:16:08.035Z",
+  "calls": [
+    {
+      "stage": "Bundled Boundary",
+      "method": "subnet_activity_cached",
+      "utc": "2026-11-30T12:16:10.556Z"
+    },
+    {
+      "stage": "Subnet",
+      "method": "subnet_snapshot_on_demand",
+      "utc": "2026-11-30T12:16:37.746Z"
+    },
+    {
+      "stage": "Subnet",
+      "method": "node_performance_on_demand",
+      "utc": "2026-11-30T12:16:54.214Z"
+    }
+  ],
+  "denied": [],
+  "checks": {
+    "pool": "API Boundary Membership\n\nThe network-wide registered API Boundary routing pool. Registered domains, addresses and configured versions do not establish reachability, traffic serving or health.\n\nRegistry 66322 · Registered role roster checked at the pinned version. Observed 2026-11-30 12:15:06.338 UTC.\n\nCurrent registered pool\n\nRegistered pool · 22 nodes\n\nRegistered nodes and roles\nRegistered concentration and distances\nSource receipts",
+    "queue": "Refresh discovery\nUndecided\nVoting open\nInspect registered Boundary pool\n\n0 Boundary membership proposals\n\n2026-11-30 12:13:39.589 UTC · 1 minute ago\n\nVoting pagination complete\n\nCross-proposal search incomplete · 0 references observed\n\nNo matching Boundary membership proposals were observed in the checked coverage.",
+    "bundled": true,
+    "subnet": "Subnet loaded.\n\nSubnet re2t4-faa75-v3vhk-kdmdr-uyrkl-aik2l-ixd6u-p3fyr-zlfkc-6c5af-zae\n\n7 members · Registry 66,322\n\nRegistry evidence observed 2026-11-30 12:16:52.749 UTC\n\nSource receipts",
+    "map": "Registered subnet membership · Registry 66,322\n\nMap\nMember\n\n7 registered members · 7/7 located",
+    "performance": "Node performance\n\nBlockmaking counter coverage describes the observed samples. Uptime and health remain unverified.\n\nSubnet principal\nObservation period\nLast 7 days\nLast 30 days\nRefresh blockmaking samples\n\nRegistered subnet membership · Existing · Registry 66,322 · 7 nodes.\n\nA red mark above a bar indicates at least one failure without changing its scale. Green shows proposed blocks and red shows failed block proposals. Bars show observed intervals, which may span several days. Gaps indicate insufficient evidence.\n\nEvidence observed 2026-11-30 12:17:00.249 UTC\n\nSource subnet re2t4-faa75-v3vhk-kdmdr-uyrkl-aik2l-ixd6u-p3fyr-zlfkc-6c5af-zae · 2026-11-23 to 2026-11-30 UTC · Common scale 0–29,682 per interval\n\nMembers (7)\napmj3-7pb2c-n22hc-gg74y-llwbh-ydeej-gktiw-wx5ye-n32xx-ogxcw-xae\n\n175,001 proposed · 9 failed in observed intervals.\n\n0.01% failed among compatible observed attempts.\n\n6 compatible of 7 displayed intervals.\n2026-11-23\n2026-11-30\nObserved intervals\nfv7pn-jvb6l-vezr4-4rk5e-4fdr5-pgmhj-bssxs-44lla-qajcc-dcycg-3qe\n\n174,256 proposed · 79 failed in observed intervals.\n\n0.05% failed among compatible observed attempts.\n\n6 compatible of 7 displayed intervals.\n2026-11-23\n2026-11-30\nObserved intervals\ng75ol-eu444-h65jf-ddman-edmen-johle-s2bim-a3yn6-gkpat-5c32o-7ae\n\n174,232 proposed · 57 failed in observed intervals.\n\n0.03% failed among compatible observed attempts.\n\n6 compati"
+  }
+}

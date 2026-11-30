@@ -1,0 +1,65 @@
+{
+  "origin": "https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net",
+  "certified": [
+    {
+      "method": "GET",
+      "path": "/",
+      "requestPath": "/?release-check=mx385a0o",
+      "status": 200,
+      "version": 2,
+      "sha256": "2f4933140e97c805407c3f03233e519f1807f1fa35961663efd9e4f9e52bf131",
+      "bytes": 3735,
+      "mime": "text/html; charset=utf-8",
+      "cacheControl": "public, no-cache, no-store",
+      "contentSecurityPolicy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    },
+    {
+      "method": "GET",
+      "path": "/styles.c9ef770e7b9758d98100f20d29f8bf6972171c40b6d84961fd815c4375dedeed.css",
+      "requestPath": "/styles.c9ef770e7b9758d98100f20d29f8bf6972171c40b6d84961fd815c4375dedeed.css?release-check=mx385a0o",
+      "status": 200,
+      "version": 2,
+      "sha256": "c9ef770e7b9758d98100f20d29f8bf6972171c40b6d84961fd815c4375dedeed",
+      "bytes": 26046,
+      "mime": "text/css; charset=utf-8",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "contentSecurityPolicy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    },
+    {
+      "method": "GET",
+      "path": "/app.4f90a1b240b78356c7e6e33337dfb200c194e01ae68947e468933526aa402216.js",
+      "requestPath": "/app.4f90a1b240b78356c7e6e33337dfb200c194e01ae68947e468933526aa402216.js?release-check=mx385a0o",
+      "status": 200,
+      "version": 2,
+      "sha256": "4f90a1b240b78356c7e6e33337dfb200c194e01ae68947e468933526aa402216",
+      "bytes": 793579,
+      "mime": "text/javascript; charset=utf-8",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "contentSecurityPolicy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    },
+    {
+      "method": "GET",
+      "path": "/test-cases",
+      "requestPath": "/test-cases?release-check=mx385a0o",
+      "status": 200,
+      "version": 2,
+      "sha256": "8fae5b0b33a79418f91486342733f6aa175a23faf9ae155baed2925809dcba5e",
+      "bytes": 3733,
+      "mime": "text/html; charset=utf-8",
+      "cacheControl": "public, no-cache, no-store",
+      "contentSecurityPolicy": "default-src 'self'; connect-src 'self';     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    },
+    {
+      "method": "GET",
+      "path": "/test-cases/nns-144954-recorded-open",
+      "requestPath": "/test-cases/nns-144954-recorded-open?release-check=mx385a0o",
+      "status": 200,
+      "version": 2,
+      "sha256": "8fae5b0b33a79418f91486342733f6aa175a23faf9ae155baed2925809dcba5e",
+      "bytes": 3733,
+      "mime": "text/html; charset=utf-8",
+      "cacheControl": "public, no-cache, no-store",
+      "contentSecurityPolicy": "default-src 'self'; connect-src 'self';     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    }
+  ]
+}
