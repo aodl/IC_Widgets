@@ -321,7 +321,10 @@ async fn activity(
             *id == 0
                 || !matches!(
                     role,
-                    NodeReferenceRole::Incoming | NodeReferenceRole::Outgoing
+                    NodeReferenceRole::Incoming
+                        | NodeReferenceRole::Outgoing
+                        | NodeReferenceRole::BoundaryAddition
+                        | NodeReferenceRole::BoundaryRemoval
                 )
                 || (!selected.is_empty() && !selected.contains(id))
         })

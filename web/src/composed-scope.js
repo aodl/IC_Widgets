@@ -1,4 +1,5 @@
 import { Principal } from '@icp-sdk/core/principal';
+import { boundaryMapProfile, boundaryPool } from './boundary-scope.js';
 
 export const mapSceneProfile = Object.freeze({ id: 'urn:ic-widgets:map-scene', major: 1 });
 export const nodeFilterProfile = Object.freeze({ id: 'urn:ic-widgets:node-filter', major: 1 });
@@ -74,10 +75,10 @@ function canonicalPrincipal(text) {
   return typeof text === 'string' && Principal.fromText(text).toText() === text;
 }
 
-function checked(input, profile) {
+function checked(input, profile, checkScope = value => canonicalPrincipal(value.subnet)) {
   const value = input?.value;
   if (input?.kind !== 'ready' || !hasProfile(input, profile) || !value || typeof input.revision !== 'string'
-    || !input.revision.length || input.revision.length > 240 || !canonicalPrincipal(value.subnet)
+    || !input.revision.length || input.revision.length > 240 || !checkScope(value)
     || typeof value.label !== 'string' || value.label.length > 240 || typeof value.registryVersion !== 'string'
     || !/^\d{1,20}$/.test(value.registryVersion) || BigInt(value.registryVersion) > 18_446_744_073_709_551_615n) {
     throw new Error('Invalid widget evidence.');
@@ -111,7 +112,14 @@ export function readNodeFilter(input) {
 }
 
 export function readMapScene(input) {
-  const value = checked(input, mapSceneProfile);
+  return checkedMap(checked(input, mapSceneProfile));
+}
+
+export function readBoundaryMapScene(input) {
+  return checkedMap(checked(input, boundaryMapProfile, value => value.pool === boundaryPool && !Object.hasOwn(value, 'subnet')));
+}
+
+function checkedMap(value) {
   const { kind, members, countries } = value;
   const roles = kind === 'existing' ? ['Retained'] : ['Added', 'Removed', 'Retained'];
   const validPoint = point => point === undefined || (point && Number.isFinite(point.lat) && Math.abs(point.lat) <= 90

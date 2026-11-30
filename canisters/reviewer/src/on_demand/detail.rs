@@ -136,13 +136,13 @@ async fn read_subnet(
 }
 
 #[derive(Default)]
-struct RegistryGraph {
-    nodes: BTreeMap<Principal, Record<Node>>,
-    operators: BTreeMap<Principal, Record<Operator>>,
-    data_centers: BTreeMap<String, Record<DataCenter>>,
+pub(super) struct RegistryGraph {
+    pub(super) nodes: BTreeMap<Principal, Record<Node>>,
+    pub(super) operators: BTreeMap<Principal, Record<Operator>>,
+    pub(super) data_centers: BTreeMap<String, Record<DataCenter>>,
 }
 
-enum ExecutionError {
+pub(super) enum ExecutionError {
     Source(LiveError),
     Session(String),
 }
@@ -201,6 +201,14 @@ impl RegistryGraph {
             token,
         )
         .await?;
+        self.resolve_locations(resolver, token).await
+    }
+
+    pub(super) async fn resolve_locations(
+        &mut self,
+        resolver: &mut Resolver<'_>,
+        token: Option<Hash>,
+    ) -> Result<(), ExecutionError> {
         let operators = self
             .nodes
             .values()

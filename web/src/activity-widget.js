@@ -1,3 +1,4 @@
+import { boundaryPool, boundarySubjectProfile, isBoundaryMode } from './boundary-scope.js';
 import { cachedActivity, readActivity } from './activity-cache.js';
 import { mountActivityNavigator } from './activity-navigator.js';
 import { connect } from './client.js';
@@ -5,8 +6,8 @@ import { inspectionSubjectProfile } from './view-inputs.js';
 import { option, styled } from './view.js';
 import { acceptNexusHost } from './widget-frame.js';
 
-let connection, selection, publish;
-const navigator = mountActivityNavigator(async (active, run) => {
+let connection, selection, publish, navigator, boundary;
+const mount = boundary => mountActivityNavigator(async (active, run) => {
   connection ??= connect().catch(error => {
     connection = undefined;
     throw error;
@@ -16,9 +17,13 @@ const navigator = mountActivityNavigator(async (active, run) => {
 }, {
   initial: cachedActivity(),
   read: readActivity,
+  ...(boundary && {
+    inspectPool: () => choose({ pool: boundaryPool, proposalIds: [] }),
+    combine: (first, second) => choose({ pool: boundaryPool, proposalIds: [String(first), String(second)] }),
+  }),
   open(id, subnet, _, row) {
     const deadline = option(row.deadline);
-    choose({ kind: 'proposals', proposalIds: [String(id)], ...(subnet && { subnet }) }, {
+    choose(boundary ? { pool: boundaryPool, proposalIds: [String(id)] } : { kind: 'proposals', proposalIds: [String(id)], ...(subnet && { subnet }) }, {
       proposal: String(id),
       title: (option(row.title) ?? '').slice(0, 400),
       observed: String(row.observed_at),
@@ -31,7 +36,7 @@ const navigator = mountActivityNavigator(async (active, run) => {
 });
 
 function choose(value, display) {
-  selection = { kind: 'ready', profile: inspectionSubjectProfile, value, revision: JSON.stringify(value),
+  selection = { kind: 'ready', profile: boundary ? boundarySubjectProfile : inspectionSubjectProfile, value, revision: JSON.stringify(value),
     ...(display && { display }) };
   publish?.({ subject: selection });
 }
@@ -39,9 +44,17 @@ function choose(value, display) {
 document.body.classList.add('embedded', 'embed-activity');
 const main = document.querySelector('main');
 if (LOCAL_REPLICA) main.append(styled('p', 'local-note', 'Disposable rehearsal · fixture discovery, not live Governance.'));
-main.append(navigator.section);
-acceptNexusHost(EMBED_WIDGET.host, (_, output) => {
+acceptNexusHost(EMBED_WIDGET.host, (values, output) => {
   publish = output;
+  const mode = isBoundaryMode(values.boundaryMode);
+  if (!navigator || boundary !== mode) {
+    navigator?.dispose();
+    navigator?.section.remove();
+    selection = undefined;
+    boundary = mode;
+    navigator = mount(boundary);
+    main.append(navigator.section);
+  }
   if (selection) publish({ subject: selection });
   if (navigator.section.hidden) navigator.show();
 });

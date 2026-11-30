@@ -1,6 +1,7 @@
 //! Synthetic, test-only wire endpoints. Installed on a different subnet from the probe.
 #![cfg(target_arch = "wasm32")]
 
+mod boundary;
 mod historical;
 mod proposal_fixture;
 mod registry_fixture;
@@ -83,13 +84,15 @@ fn proposal(id: u64, full: bool) -> ProposalInfo {
 #[cfg(not(feature = "slow-governance"))]
 #[ic_cdk::query]
 fn list_proposals(request: ListRequest) -> ListResponse {
-    replay::activity(&request).unwrap_or_else(|| list(request))
+    boundary::list(&request)
+        .or_else(|| replay::activity(&request))
+        .unwrap_or_else(|| list(request))
 }
 
 #[cfg(feature = "slow-governance")]
 #[ic_cdk::update]
 async fn list_proposals(request: ListRequest) -> ListResponse {
-    if let Some(reply) = replay::activity(&request) {
+    if let Some(reply) = boundary::list(&request).or_else(|| replay::activity(&request)) {
         return reply;
     }
     let target = DELAY_TARGET
@@ -286,6 +289,10 @@ fn set_demo_proposal(id: u64, reply: Vec<u8>) {
 
 #[ic_cdk::query(manual_reply = true)]
 fn get_proposal_info(id: u64) {
+    if let Some(row) = boundary::individual(id) {
+        msg_reply(encode_one(row).expect("Boundary fixture reply"));
+        return;
+    }
     if replay::governance(id) {
         return;
     }
@@ -345,7 +352,10 @@ extern "C" fn latest() {
     );
     let captured =
         VOTING_REGISTRY.with_borrow(|registry| registry.as_ref().map(|fixture| fixture.version));
-    let version = if let Some(version) = captured.or_else(registry_fixture::direct_head) {
+    let version = if let Some(version) = boundary::head()
+        .or(captured)
+        .or_else(registry_fixture::direct_head)
+    {
         version
     } else if registry_fixture::MODE.get() == 0 {
         5
@@ -442,6 +452,10 @@ fn decode_value_request(bytes: Vec<u8>) -> RegistryGetValueRequest {
 
 fn reply_value(request: RegistryGetValueRequest) {
     use high_capacity_registry_get_value_response::Content;
+    if let Some(reply) = boundary::value(&request) {
+        msg_reply(reply.encode_to_vec());
+        return;
+    }
     if VOTING_REGISTRY.with_borrow(|registry| {
         let Some(registry) = registry else {
             return false;

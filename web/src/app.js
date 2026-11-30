@@ -1,3 +1,5 @@
+import { isBoundaryMode } from './boundary-scope.js';
+import { mountBoundaryInspector } from './boundary-inspector.js';
 import { mountActivityNavigator } from './activity-navigator.js';
 import { activeReplay, bundledCase, connect, liveError, replays, result, testCases } from './client.js';
 import { proposalHeading } from './dashboard.js';
@@ -419,8 +421,23 @@ if (widget) {
     search.hidden = true;
     document.querySelector('#subnet-search').hidden = true;
     performance.visible(false);
-    let subjectKey;
+    let subjectKey, boundary;
     acceptNexusHost(widget.host, (values, publish) => {
+      if (isBoundaryMode(values.boundaryMode)) {
+        if (!boundary) {
+          changeView('proposal', false, true);
+          reportStatus.textContent = '';
+          boundary = mountBoundaryInspector(remote, { embedded: true, local: LOCAL_REPLICA });
+          reportContainer.replaceChildren(boundary.section);
+          subjectKey = undefined;
+        }
+        boundary.configure(values.subject, publish);
+        return;
+      }
+      if (boundary) {
+        boundary.clear();
+        boundary = undefined;
+      }
       const input = values.subject;
       let subject, issue;
       try {
@@ -521,7 +538,7 @@ if (widget) {
 
 if (testCases.length) {
   showTestCatalogue(testCases, bundledCase);
-  if (bundledCase?.asset) {
+  if (bundledCase?.asset && !bundledCase.boundary) {
     search.elements.first.value = bundledCase.proposalIds[0];
     search.elements.second.value = bundledCase.proposalIds[1] ?? '';
     search.elements.first.readOnly = true;
@@ -585,4 +602,37 @@ if (!widget && !bundledCase && !FIXTURE_REPLAY && !location.pathname.startsWith(
     layout.classList.remove('activity-inspecting');
     navigator.show();
   });
+}
+
+if (!widget && (!activeReplay || bundledCase?.boundary)) {
+  const boundary = mountBoundaryInspector(remote, { local: LOCAL_REPLICA, replay: bundledCase?.boundary ? bundledCase : undefined });
+  let navigator;
+  const leaveBoundary = () => {
+    navigator?.dispose();
+    navigator = undefined;
+    boundary.clear();
+  };
+  const openBoundary = () => {
+    if (navigator) return;
+    changeView('proposal', false, true);
+    document.querySelector('#proposal-search').hidden = true;
+    reportStatus.textContent = '';
+    navigator = mountActivityNavigator(remote, {
+      inspectPool: () => boundary.select([]),
+      open: id => boundary.select([String(id)]),
+      combine: (first, second) => boundary.select([String(first), String(second)]),
+    });
+    reportContainer.replaceChildren(navigator.section, boundary.section);
+    notice.textContent = '';
+    navigator.show();
+  };
+  if (bundledCase?.boundary) {
+    document.querySelector('#view-switch').hidden = true;
+    document.querySelector('#proposal-search').hidden = true;
+    performance.visible(false);
+    openBoundary();
+  } else {
+    for (const button of Object.values(switches)) button.addEventListener('click', leaveBoundary);
+    document.querySelector('#view-switch').append(action('API Boundary Membership', openBoundary));
+  }
 }

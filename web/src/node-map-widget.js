@@ -1,4 +1,5 @@
-import { readMapScene } from './composed-scope.js';
+import { boundaryMapProfile, hasBoundaryProfile } from './boundary-scope.js';
+import { readBoundaryMapScene, readMapScene } from './composed-scope.js';
 import { nodeMap } from './map-interaction.js';
 import { number } from './view.js';
 import { acceptNexusHost } from './widget-frame.js';
@@ -12,7 +13,7 @@ acceptNexusHost(EMBED_WIDGET.host, ({ scene }) => {
       clear(scene?.reason ?? 'Waiting for resolved map evidence.');
       return;
     }
-    const value = readMapScene(scene);
+    const value = hasBoundaryProfile(scene, boundaryMapProfile) ? readBoundaryMapScene(scene) : readMapScene(scene);
     if (kind !== value.kind) {
       map?.dispose();
       kind = value.kind;
@@ -20,7 +21,7 @@ acceptNexusHost(EMBED_WIDGET.host, ({ scene }) => {
       host.replaceChildren(status, map.section);
     }
     status.textContent = value.label + ' · Registry ' + number(BigInt(value.registryVersion));
-    map.update({ key: [value.subnet, value.kind, scene.revision].join('/'), members: value.members, countries: value.countries });
+    map.update({ key: [value.pool ?? value.subnet, value.kind, scene.revision].join('/'), members: value.members, countries: value.countries });
   } catch (error) {
     clear(error.message);
   }

@@ -72,6 +72,17 @@ try {
       results.push({ case: item.id, support: item.supportLabel });
       continue;
     }
+    if (item.boundary) {
+      await page.getByRole('button', { name: /#990430 · Add a Boundary role/ }).click();
+      await page.getByRole('button', { name: 'Generate review', exact: true }).click();
+      const markdown = await page.getByRole('textbox', { name: 'Generated Markdown' }).inputValue();
+      assert.match(markdown, /synthetic Registry and Governance fixture evidence/);
+      assert.match(markdown, /<ins>Add<\/ins>/);
+      assert.deepEqual(testData.slice(before), ['/' + item.asset]);
+      await page.screenshot({ path: resolve(output, 'boundary-bundled.png'), fullPage: true });
+      results.push({ case: item.id, support: item.supportLabel, report: true });
+      continue;
+    }
     assert.equal(await page.locator('#search input[name=first]').inputValue(), item.proposalIds[0]);
     assert.equal(await page.getByRole('button', { name: 'Subnet overview', exact: true }).isVisible(), false);
     await page.getByRole('button', { name: 'Review', exact: true }).click();

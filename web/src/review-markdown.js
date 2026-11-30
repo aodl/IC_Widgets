@@ -39,7 +39,7 @@ export function reportScope(model) {
   return second ? 'Assuming proposal #' + first + ' is executed before proposal #' + second + ' · ' + model.stateLabel : '';
 }
 
-function escape(text) {
+export function escape(text) {
   return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replace(/[\\`*_{}\[\]|]/g, '\\$&').replace(/[\r\n]+/g, ' ');
 }
@@ -55,12 +55,12 @@ function markdownCell(cell) {
   return cell?.role ? '<' + cell.role + '>' + text + '</' + cell.role + '>' : text;
 }
 
-function change(delta) {
+export function change(delta) {
   return delta?.before === undefined || delta.changed === false ? escape(delta?.text ?? 'Unavailable')
     : '<del>' + escape(delta.before) + '</del> → <ins>' + escape(delta.after) + '</ins>';
 }
 
-function nodeRows(nodes, markChanges = false) {
+export function nodeRows(nodes, markChanges = false) {
   return nodes.map(node => {
     const cells = [node.role === 'Retained' ? '' : roles[node.role].label,
       ...nodeFields(node).map(field => field.country ? countryMarkdown(field.value, field.text)

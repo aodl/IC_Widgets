@@ -1,5 +1,6 @@
 //! Bounded, request-local source reads. No archive or collector participates.
 mod activity;
+mod boundary;
 mod detail;
 mod policy;
 mod registry;
@@ -10,6 +11,7 @@ use std::{
 };
 
 pub use activity::{LiveSubnetActivity, ObservedPurpose, RequestedReference};
+pub use boundary::BoundaryReview;
 pub use detail::{
     DetailComparisonInput, DetailKeys, DetailRecords, LiveMembershipComparison, LiveSubnetSnapshot,
     VerifiedMembershipExecution,
