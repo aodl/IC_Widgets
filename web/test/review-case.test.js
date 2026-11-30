@@ -62,6 +62,10 @@ test('captures the checked Boundary scope with the original payload and lifecycl
   assert.equal(data.payloads[0].id, '990430');
   assert.equal(data.final[0].payloadSha256, await sha256(data.payloads[0].bytes));
   assert.equal(data.report.members.filter(row => row.role === 'Added').length, 1);
+  const forged = JSON.parse(capture.body);
+  forged.report.members.find(row => row.role === 'Added').role = 'Retained';
+  const forgedBody = JSON.stringify(forged);
+  await assert.rejects(verifyCase({ body: forgedBody, id: await sha256(encode(forgedBody)) }), /Boundary scope and roster|Boundary roles/);
   const changed = JSON.parse(capture.body);
   changed.final[0].lifecycle = 4;
   const body = JSON.stringify(changed);

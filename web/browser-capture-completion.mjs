@@ -150,7 +150,7 @@ try {
   await library.getByText('Record publication for this case', { exact: true }).click();
   await library.getByLabel('Forum topic URL').fill('https://forum.dfinity.org/t/fixture/42');
   await library.getByLabel('Forum reply URL').fill('https://forum.dfinity.org/t/fixture/42/5');
-  await library.getByLabel('Backlink', { exact: true }).selectOption('missing');
+  await library.getByLabel(/^Backlink/).selectOption('missing');
   await button('Save publication record').click();
   await library.getByText('Publication record saved with incomplete map association.').waitFor();
   const exported = page.waitForEvent('download');

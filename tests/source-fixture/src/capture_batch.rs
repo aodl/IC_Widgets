@@ -119,7 +119,7 @@ pub(super) fn list(request: &ListRequest) -> Option<ListResponse> {
     READY.get().then(|| ListResponse {
         proposal_info: (880_000..=880_022)
             .rev()
-            .filter(|id| request.before_proposal.map_or(true, |end| *id < end.id))
+            .filter(|id| request.before_proposal.is_none_or(|end| *id < end.id))
             .filter_map(find)
             .take(request.limit as usize)
             .collect(),
