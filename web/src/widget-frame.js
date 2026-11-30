@@ -1,5 +1,5 @@
 // Network Nexus draft 0.1. The deployment pins the host origin at build time.
-const protocol = 'network-nexus/0.1';
+export const protocol = 'network-nexus/0.1';
 function bounded(value) {
   try {
     return new TextEncoder().encode(JSON.stringify(value)).length <= 131072;

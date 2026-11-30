@@ -1,0 +1,354 @@
+{
+  "qualification": "Disposable IC Widgets build with fixture reviewer, canonical test origins mapped to the local gateway",
+  "localRootKey": "MIGCMB0GDSsGAQQBgtx8BQMBAgEGDCsGAQQBgtx8BQMCAQNhAItStJlPlMfOS+HBVC18gdx5/qF9Se/o+kLoVmNzWB1LlpxKWelqDvUbcR/lAn7AFgEYJRnQp4j0v+OI5ZO5fNHX5EkE3nlCJDC8poasjCEwWzOXtbpNcDfReHcxL7fuNA==",
+  "proof": {
+    "/.well-known/network-nexus-widgets.json": {
+      "source": "https://uqqxf-5h777-77774-qaaaa-cai.icp.net/.well-known/network-nexus-widgets.json",
+      "capturedAtMs": 1796081443347,
+      "status_code": 200,
+      "headers": [
+        [
+          "access-control-allow-origin",
+          "*"
+        ],
+        [
+          "access-control-expose-headers",
+          "accept-ranges,content-length,content-range,x-request-id,x-ic-canister-id"
+        ],
+        [
+          "cache-control",
+          "public, no-cache, no-store"
+        ],
+        [
+          "content-length",
+          "282"
+        ],
+        [
+          "content-security-policy",
+          "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+        ],
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "cross-origin-embedder-policy",
+          "require-corp"
+        ],
+        [
+          "cross-origin-opener-policy",
+          "same-origin"
+        ],
+        [
+          "cross-origin-resource-policy",
+          "same-origin"
+        ],
+        [
+          "date",
+          "Mon, 30 Nov 2026 23:30:43 GMT"
+        ],
+        [
+          "ic-certificate",
+          "certificate=:2dn3o2R0cmVlgwGDAYMBggRYICZ9EIuCUUnIiSJ/IgyiAROM5iHDHHw88XQRfnAVEQu3gwJIY2FuaXN0ZXKDAYMBgwJK//////+QAAABAYMBgwGDAk5jZXJ0aWZpZWRfZGF0YYIDWCAmKAadS4YoLy0njPkUpOGj+uhMNJrh7exU67H2Vjvq/IIEWCC2d68Sy+Xq38j989vNqL28vf1AiSsB0bAtaB8gaPumx4IEWCD3YD4ca47vpWBXiySbphAxKqRoTRgQNfc7+hNsjzp/nYIEWCCXmylAZQvCluZTwijbVV46v96l4ZaWWzlyZgUAbzf9S4IEWCCFohM2FEtiM2lv7nhEpnQR6LU1VTgPrd0DNgOOwdxuLIIEWCCV0MN8OG4JUsiMaNqWPuaUClZLuphi3PqzdFqq546zXIMBggRYIBC3kmGZBwe+aWjBuCK988zWBdDg4i3Fdk6m9+DY7197gwGCBFggtNUIRTxxnWlynBBqOvP4wZr9+uE+8zIvHI/KIP13U8aDAkR0aW1lggNJ38SQ3ebRvfYYaXNpZ25hdHVyZVgwkGlQ2IdgtMQw7XklvftVKOQdm41YcUyJRpuBpXapbBuTJO5SXmLGJSYdrGyGlV1hamRlbGVnYXRpb26iaXN1Ym5ldF9pZFgdZdJlxPHTbwTyBUUfPTpW4ETyWveKp8OhkShL6wJrY2VydGlmaWNhdGVZAgvZ2feiZHRyZWWDAYIEWCDHUnR+QLx/sE5SsMxSvgLRZvjG11W7Rpn02YjBVkTGt4MBggRYIIB+IdlhsXvo+SQmV/1DIGq5wXHmqjcLKttO73YnvP9UgwGDAkZzdWJuZXSDAYMBgwGCBFggUH5rq/LKRKhmgj05wU04iOBJOCgIlyAi2Z0K7HthpXuDAlgdZdJlxPHTbwTyBUUfPTpW4ETyWveKp8OhkShL6wKDAYMCT2NhbmlzdGVyX3Jhbmdlc4IDWBvZ2feBgkr//////5AAAAEBSv//////n///AQGDAkpwdWJsaWNfa2V5ggNYhTCBgjAdBg0rBgEEAYLcfAUDAQIBBgwrBgEEAYLcfAUDAgEDYQCJ5ZVsVFq1htAzEBoM3J6xUmsngCpWCbjp6CuBiZwNko01YkQcmNehEaC4rWrznVMIaC6HWqwfSyRicrk9NXXlBWIza2Edy7c7JjG3TXrrs6+7WCDpeZEmj7fI9wQdipmCBFgg8hi0bAX8uRp0pVCozkJPq4M9nwGO0guaMakcBYLa8Y2CBFggsNl5CVSSObTh+orNNvPC6vbAyHCJLq1lTsT7HZBs1ZeDAkR0aW1lggNJ38SQ3ebRvfYYaXNpZ25hdHVyZVgwljNnTwBlvi+yp9MiUTTzJ7789mbq27UrONQouC0YOMpvmMOMvDp5yicZj6S8xhw0:, tree=:2dn3gwJJaHR0cF9leHBygwGDAYMBggRYIC16madwDMFHaXJGwihwm6HtMJRL0Y08ONLUCaauL4ElgwJLLndlbGwta25vd26DAYIEWCCZDOug/TnR1pA/T6HlQ67lfwTeo23fUcbG0WZSMyfEn4MCWBpuZXR3b3JrLW5leHVzLXdpZGdldHMuanNvboMCQzwkPoMCWCBkn257DIencBE0XpNgKQVX2VV8A83h2MzPTPTZE9KvN4MBggRYIKDxkqcwTmJ+TiW9EFu+knSwJohDCD2GNInPvtlXrCFKgwJYIGvHTtoVXrGXb4aD1BvH+OW26d0CtLUdA43LP+42N6xpgwJYIErxdqt2eD1B6ifV5CIHKo7GpJ9W83H0sJZcwAccTWUTggNAggRYIHIBuuP8fRsUT3Pcdwl+KKkTEspmkz335DfBovJRg/H+ggRYIBGZ7KdcEmgCGxqceA08yrirAQMqMFyeyOSAKZEaWTzj:, expr_path=:2dn3hGlodHRwX2V4cHJrLndlbGwta25vd254Gm5ldHdvcmstbmV4dXMtd2lkZ2V0cy5qc29uYzwkPg==:, version=2"
+        ],
+        [
+          "ic-certificateexpression",
+          "default_certification(ValidationArgs{certification:Certification{request_certification:RequestCertification{certified_request_headers:[],certified_query_parameters:[]},response_certification:ResponseCertification{response_header_exclusions:ResponseHeaderList{headers:[]}}}})"
+        ],
+        [
+          "permissions-policy",
+          "camera=(), geolocation=(), microphone=()"
+        ],
+        [
+          "referrer-policy",
+          "no-referrer"
+        ],
+        [
+          "strict-transport-security",
+          "max-age=31536000; includeSubDomains"
+        ],
+        [
+          "vary",
+          "origin, access-control-request-method, access-control-request-headers"
+        ],
+        [
+          "x-content-type-options",
+          "nosniff"
+        ],
+        [
+          "x-ic-canister-id",
+          "uqqxf-5h777-77774-qaaaa-cai"
+        ],
+        [
+          "x-request-id",
+          "01a22ecb-e1fa-7de2-ad4d-2b90147db5d9"
+        ]
+      ],
+      "body": "ewogICJzY2hlbWFWZXJzaW9uIjogMSwKICAicHVibGlzaGVyIjogInVxcXhmLTVoNzc3LTc3Nzc0LXFhYWFhLWNhaSIsCiAgIndpZGdldHMiOiBbCiAgICB7CiAgICAgICJ3aWRnZXRJZCI6ICJhY3Rpdml0eSIsCiAgICAgICJwYXRoIjogIi8ud2VsbC1rbm93bi9uZXR3b3JrLW5leHVzLXdpZGdldHMvYWN0aXZpdHkuanNvbiIsCiAgICAgICJzaGEyNTYiOiAiMzUyYTQ2YTcxY2U0ZmEyYzgzNmMxNzBjMGFkYmEzMDJjMTZlNmFiOGMzYmJiODQ5ZGRkZWRjMWFhMWI5ZjU1MiIKICAgIH0KICBdCn0K"
+    },
+    "/.well-known/network-nexus-widgets/activity.json": {
+      "source": "https://uqqxf-5h777-77774-qaaaa-cai.icp.net/.well-known/network-nexus-widgets/activity.json",
+      "capturedAtMs": 1796081443406,
+      "status_code": 200,
+      "headers": [
+        [
+          "access-control-allow-origin",
+          "*"
+        ],
+        [
+          "access-control-expose-headers",
+          "accept-ranges,content-length,content-range,x-request-id,x-ic-canister-id"
+        ],
+        [
+          "cache-control",
+          "public, no-cache, no-store"
+        ],
+        [
+          "content-length",
+          "633"
+        ],
+        [
+          "content-security-policy",
+          "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+        ],
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "cross-origin-embedder-policy",
+          "require-corp"
+        ],
+        [
+          "cross-origin-opener-policy",
+          "same-origin"
+        ],
+        [
+          "cross-origin-resource-policy",
+          "same-origin"
+        ],
+        [
+          "date",
+          "Mon, 30 Nov 2026 23:30:43 GMT"
+        ],
+        [
+          "ic-certificate",
+          "certificate=:2dn3o2R0cmVlgwGDAYMBggRYICZ9EIuCUUnIiSJ/IgyiAROM5iHDHHw88XQRfnAVEQu3gwJIY2FuaXN0ZXKDAYMBgwJK//////+QAAABAYMBgwGDAk5jZXJ0aWZpZWRfZGF0YYIDWCAmKAadS4YoLy0njPkUpOGj+uhMNJrh7exU67H2Vjvq/IIEWCC2d68Sy+Xq38j989vNqL28vf1AiSsB0bAtaB8gaPumx4IEWCD3YD4ca47vpWBXiySbphAxKqRoTRgQNfc7+hNsjzp/nYIEWCCXmylAZQvCluZTwijbVV46v96l4ZaWWzlyZgUAbzf9S4IEWCCFohM2FEtiM2lv7nhEpnQR6LU1VTgPrd0DNgOOwdxuLIIEWCDJSscR2iN6xjd9okdwG91HGvuazISm9/u8a5WZNR0mS4MBggRYIBC3kmGZBwe+aWjBuCK988zWBdDg4i3Fdk6m9+DY7197gwGCBFggtNUIRTxxnWlynBBqOvP4wZr9+uE+8zIvHI/KIP13U8aDAkR0aW1lggNJ5pDpuefRvfYYaXNpZ25hdHVyZVgwk1rNEs70Pq8h8aose6f3CCR2GzMl0wnD0kPS+NI+UAOsKDFWSHlf2BGxSOFK4RmuamRlbGVnYXRpb26iaXN1Ym5ldF9pZFgdZdJlxPHTbwTyBUUfPTpW4ETyWveKp8OhkShL6wJrY2VydGlmaWNhdGVZAgvZ2feiZHRyZWWDAYIEWCAwKb7HvIeYD6WFBfFdk1ZHXFWezezY/m+v9aHNOapTeoMBggRYIIB+IdlhsXvo+SQmV/1DIGq5wXHmqjcLKttO73YnvP9UgwGDAkZzdWJuZXSDAYMBgwGCBFggUH5rq/LKRKhmgj05wU04iOBJOCgIlyAi2Z0K7HthpXuDAlgdZdJlxPHTbwTyBUUfPTpW4ETyWveKp8OhkShL6wKDAYMCT2NhbmlzdGVyX3Jhbmdlc4IDWBvZ2feBgkr//////5AAAAEBSv//////n///AQGDAkpwdWJsaWNfa2V5ggNYhTCBgjAdBg0rBgEEAYLcfAUDAQIBBgwrBgEEAYLcfAUDAgEDYQCJ5ZVsVFq1htAzEBoM3J6xUmsngCpWCbjp6CuBiZwNko01YkQcmNehEaC4rWrznVMIaC6HWqwfSyRicrk9NXXlBWIza2Edy7c7JjG3TXrrs6+7WCDpeZEmj7fI9wQdipmCBFgg8hi0bAX8uRp0pVCozkJPq4M9nwGO0guaMakcBYLa8Y2CBFggsNl5CVSSObTh+orNNvPC6vbAyHCJLq1lTsT7HZBs1ZeDAkR0aW1lggNJ5pDpuefRvfYYaXNpZ25hdHVyZVgwudhH5HQTvFEM0BLCaelJ9um2yl6KQwNMoEWNKCl3Ieod0KYx518MNKLIFR3B3ZLO:, tree=:2dn3gwJJaHR0cF9leHBygwGDAYMBggRYIC16madwDMFHaXJGwihwm6HtMJRL0Y08ONLUCaauL4ElgwJLLndlbGwta25vd26DAYMCVW5ldHdvcmstbmV4dXMtd2lkZ2V0c4MCTWFjdGl2aXR5Lmpzb26DAkM8JD6DAlggZJ9uewyHp3ARNF6TYCkFV9lVfAPN4djMz0z02RPSrzeDAYIEWCB3w1hJrSi0xKJmUawo1B9iBcbQUsCIqSLFaUfm24tsfoMCWCBrx07aFV6xl2+Gg9Qbx/jltundArS1HQONyz/uNjesaYMCWCBJplHyP22/Hh/qHX+XJ4qfCioMK+QmViM+Va+7bh2S54IDQIIEWCC4BPvZZDoBFDs1c/dGfh3/mv/tJHaW1ypu1XXt+EEPk4IEWCByAbrj/H0bFE9z3HcJfiipExLKZpM99+Q3waLyUYPx/oIEWCARmeynXBJoAhsanHgNPMq4qwEDKjBcnsjkgCmRGlk84w==:, expr_path=:2dn3hWlodHRwX2V4cHJrLndlbGwta25vd251bmV0d29yay1uZXh1cy13aWRnZXRzbWFjdGl2aXR5Lmpzb25jPCQ+:, version=2"
+        ],
+        [
+          "ic-certificateexpression",
+          "default_certification(ValidationArgs{certification:Certification{request_certification:RequestCertification{certified_request_headers:[],certified_query_parameters:[]},response_certification:ResponseCertification{response_header_exclusions:ResponseHeaderList{headers:[]}}}})"
+        ],
+        [
+          "permissions-policy",
+          "camera=(), geolocation=(), microphone=()"
+        ],
+        [
+          "referrer-policy",
+          "no-referrer"
+        ],
+        [
+          "strict-transport-security",
+          "max-age=31536000; includeSubDomains"
+        ],
+        [
+          "vary",
+          "origin, access-control-request-method, access-control-request-headers"
+        ],
+        [
+          "x-content-type-options",
+          "nosniff"
+        ],
+        [
+          "x-ic-canister-id",
+          "uqqxf-5h777-77774-qaaaa-cai"
+        ],
+        [
+          "x-request-id",
+          "01a22ecb-e223-7dc0-9cb3-fad660c356d9"
+        ]
+      ],
+      "body": "ewogICJzY2hlbWFWZXJzaW9uIjogMSwKICAid2lkZ2V0SWQiOiAiYWN0aXZpdHkiLAogICJ2ZXJzaW9uIjogIjEuMC4wIiwKICAidGl0bGUiOiAiU3VibmV0IEFjdGl2aXR5IiwKICAib3JpZ2luIjogImh0dHBzOi8vdXFxeGYtNWg3NzctNzc3NzQtcWFhYWEtY2FpLmljcC5uZXQiLAogICJlbnRyeVBhdGgiOiAiL2VtYmVkIiwKICAicHJvdG9jb2wiOiAibmV0d29yay1uZXh1cy8wLjEiLAogICJlbWJlZGRpbmdPcmlnaW5zIjogWwogICAgImh0dHBzOi8vNWkzcXItdHlhYWEtYWFhYXItcWNqYXEtY2FpLmljcC5uZXQiCiAgXSwKICAiaW5wdXRzIjogW10sCiAgIm91dHB1dHMiOiBbCiAgICB7CiAgICAgICJpZCI6ICJzdWJqZWN0IiwKICAgICAgInByb2ZpbGUiOiB7CiAgICAgICAgImlkIjogInVybjppYy13aWRnZXRzOmluc3BlY3Rpb24tc3ViamVjdCIsCiAgICAgICAgIm1ham9yIjogMQogICAgICB9CiAgICB9CiAgXSwKICAiY29uZmlndXJhdGlvbiI6IHsKICAgICJ2ZXJzaW9uIjogMSwKICAgICJzY2hlbWEiOiB7CiAgICAgICJ0eXBlIjogIm9iamVjdCIsCiAgICAgICJwcm9wZXJ0aWVzIjoge30KICAgIH0sCiAgICAiZGVmYXVsdHMiOiB7fQogIH0sCiAgInJlcXVlc3RlZENhcGFiaWxpdGllcyI6IFtdCn0K"
+    }
+  },
+  "index": {
+    "widgetId": "activity",
+    "path": "/.well-known/network-nexus-widgets/activity.json",
+    "sha256": "352a46a71ce4fa2c836c170c0adba302c16e6ab8c3bbb849dddedc1aa1b9f552",
+    "qualifiedId": "uqqxf-5h777-77774-qaaaa-cai/activity"
+  },
+  "proposal": {
+    "kind": "network-nexus/catalogue-proposal",
+    "version": 1,
+    "requiresReview": true,
+    "descriptor": {
+      "publisher": "uqqxf-5h777-77774-qaaaa-cai",
+      "widgetId": "activity",
+      "qualifiedId": "uqqxf-5h777-77774-qaaaa-cai/activity",
+      "version": "1.0.0",
+      "sha256": "352a46a71ce4fa2c836c170c0adba302c16e6ab8c3bbb849dddedc1aa1b9f552",
+      "verification": {
+        "status": "certified",
+        "source": "https://uqqxf-5h777-77774-qaaaa-cai.icp.net/.well-known/network-nexus-widgets/activity.json",
+        "verifiedAt": "2026-11-30T23:30:43.406Z"
+      }
+    },
+    "embeddingOrigins": [
+      "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    ],
+    "status": "active",
+    "requestedCapabilities": [],
+    "approvedCapabilities": [],
+    "suggestedEntry": {
+      "definition": "activity",
+      "publisherWidgetId": "uqqxf-5h777-77774-qaaaa-cai/activity",
+      "title": "Subnet Activity",
+      "origin": "https://uqqxf-5h777-77774-qaaaa-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "subject",
+          "profile": {
+            "id": "urn:ic-widgets:inspection-subject",
+            "major": 1
+          }
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "alias": "activity",
+    "compatible": true,
+    "previous": {
+      "definition": "activity",
+      "title": "Subnet Activity",
+      "origin": "https://uqqxf-5h777-77774-qaaaa-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "subject",
+          "profile": {
+            "id": "urn:ic-widgets:inspection-subject",
+            "major": 1
+          }
+        }
+      ]
+    },
+    "changes": [
+      "publisherWidgetId"
+    ],
+    "previousPermissions": [],
+    "requestedPermissions": []
+  },
+  "approval": {
+    "kind": "network-nexus/catalogue-approval",
+    "version": 1,
+    "descriptor": {
+      "publisher": "uqqxf-5h777-77774-qaaaa-cai",
+      "widgetId": "activity",
+      "qualifiedId": "uqqxf-5h777-77774-qaaaa-cai/activity",
+      "version": "1.0.0",
+      "sha256": "352a46a71ce4fa2c836c170c0adba302c16e6ab8c3bbb849dddedc1aa1b9f552",
+      "verification": {
+        "status": "certified",
+        "source": "https://uqqxf-5h777-77774-qaaaa-cai.icp.net/.well-known/network-nexus-widgets/activity.json",
+        "verifiedAt": "2026-11-30T23:30:43.406Z"
+      }
+    },
+    "comparison": {
+      "alias": "activity",
+      "compatible": true,
+      "previous": {
+        "definition": "activity",
+        "title": "Subnet Activity",
+        "origin": "https://uqqxf-5h777-77774-qaaaa-cai.icp.net",
+        "path": "/embed",
+        "configuration": {
+          "version": 1,
+          "value": {}
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "subject",
+            "profile": {
+              "id": "urn:ic-widgets:inspection-subject",
+              "major": 1
+            }
+          }
+        ]
+      },
+      "changes": [
+        "publisherWidgetId"
+      ],
+      "previousPermissions": [],
+      "requestedPermissions": []
+    },
+    "approvedCapabilities": [],
+    "catalogueEntry": {
+      "definition": "activity",
+      "publisherWidgetId": "uqqxf-5h777-77774-qaaaa-cai/activity",
+      "title": "Subnet Activity",
+      "origin": "https://uqqxf-5h777-77774-qaaaa-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "subject",
+          "profile": {
+            "id": "urn:ic-widgets:inspection-subject",
+            "major": 1
+          }
+        }
+      ]
+    }
+  },
+  "subject": {
+    "kind": "ready",
+    "profile": {
+      "id": "urn:ic-widgets:inspection-subject",
+      "major": 1
+    },
+    "value": {
+      "kind": "proposals",
+      "proposalIds": [
+        "144954"
+      ],
+      "subnet": "tdb26-jop6k-aogll-7ltgs-eruif-6kk7m-qpktf-gdiqx-mxtrf-vb5e6-eqe"
+    },
+    "revision": "{\"kind\":\"proposals\",\"proposalIds\":[\"144954\"],\"subnet\":\"tdb26-jop6k-aogll-7ltgs-eruif-6kk7m-qpktf-gdiqx-mxtrf-vb5e6-eqe\"}",
+    "display": {
+      "proposal": "144954",
+      "title": "Replace a node in subnet tdb26",
+      "observed": "1796081446931479715",
+      "deadline": "1795781329"
+    }
+  },
+  "boundarySubject": {
+    "kind": "ready",
+    "profile": {
+      "id": "urn:ic-widgets:boundary-subject",
+      "major": 1
+    },
+    "value": {
+      "pool": "api-boundary",
+      "proposalIds": []
+    },
+    "revision": "{\"pool\":\"api-boundary\",\"proposalIds\":[]}"
+  },
+  "outside": []
+}

@@ -18,6 +18,8 @@ static CERTIFICATE_VERSIONS: [u8; 1] = *b"2";
 static ASSETS: Dir<'_> = include_dir!("$NEXUS_EMBEDDED_ASSETS");
 const MISSING: &str = "404.html";
 const TESTS: &str = "test-cases.html";
+const PUBLISHER_INDEX: &str = ".well-known/network-nexus-widgets.json";
+const ACTIVITY_DESCRIPTOR: &str = ".well-known/network-nexus-widgets/activity.json";
 const TEST_ROUTES: &str = "test-case-routes.txt";
 const CSP: &str = "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors";
 
@@ -48,7 +50,8 @@ fn asset_headers(name: &str) -> Vec<HeaderField> {
     } else {
         csp
     };
-    let cache = if name.ends_with(".html") {
+    let cache = if name.ends_with(".html") || matches!(name, PUBLISHER_INDEX | ACTIVITY_DESCRIPTOR)
+    {
         "public, no-cache, no-store"
     } else {
         "public, max-age=31536000, immutable"
@@ -77,6 +80,7 @@ fn asset_headers(name: &str) -> Vec<HeaderField> {
 fn content_type(name: &str) -> &'static str {
     match name {
         "index.html" | TESTS | MISSING => "text/html; charset=utf-8",
+        PUBLISHER_INDEX | ACTIVITY_DESCRIPTOR => "application/json",
         _ if name.starts_with("replay.") && name.ends_with(".json") => "application/json",
         _ if name.starts_with("app.") && name.ends_with(".js") => "text/javascript; charset=utf-8",
         _ if name.starts_with("styles.") && name.ends_with(".css") => "text/css; charset=utf-8",
@@ -111,7 +115,10 @@ fn certify_assets() {
     let mut heads = BTreeMap::new();
     let mut missing_head = None;
 
-    for file in ASSETS.files() {
+    let publications = [PUBLISHER_INDEX, ACTIVITY_DESCRIPTOR]
+        .into_iter()
+        .filter_map(|path| ASSETS.get_file(path));
+    for file in ASSETS.files().chain(publications) {
         let name = file.path().to_str().expect("UTF-8 embedded filename");
         if name == TEST_ROUTES {
             continue;
