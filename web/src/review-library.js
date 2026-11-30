@@ -221,7 +221,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     const lifecycle = captured.data.final.map(item => '#' + item.id + ' ' + ({ 1: 'Open', 3: 'Adopted' }[item.lifecycle])
       + ' at ' + time(BigInt(item.observedNs))).join(', ');
     const basis = '**' + provenance + '**. Original verification: ' + lifecycle + '.'
-      + (assignment ? '\n\n' + assignment.summary : '');
+      + (assignment ? '\n\nSeparate check after the original comparison. ' + assignment.summary : '');
     return publicationReview(snapshot.scope.pool ? boundaryPublication : reviewMarkdown, snapshot, draft, template, basis);
   }
 

@@ -129,10 +129,13 @@ export function templatePanel() {
     try { await run(); } catch (error) { status.textContent = error.message; }
   };
   let topics = {}, populated = false;
-  function show(value) {
+  const edited = new Set();
+  for (const [key, input] of Object.entries(inputs)) input.addEventListener('input', () => edited.add(key));
+  ledger.addEventListener('input', () => edited.add('ledger'));
+  function show(value, preserveEdits = false) {
     const template = normalizedTemplate(value?.template ?? {});
-    for (const [key] of fields) inputs[key].value = template[key];
-    ledger.value = JSON.stringify(value?.ledger ?? [], null, 2);
+    for (const [key] of fields) if (!preserveEdits || !edited.has(key)) inputs[key].value = template[key];
+    if (!preserveEdits || !edited.has('ledger')) ledger.value = JSON.stringify(value?.ledger ?? [], null, 2);
     topics = value?.topics ?? {};
     flags.replaceChildren(...publicationFlags(value?.ledger ?? []).map(text => el('li', text)));
     populated = true;
@@ -208,7 +211,10 @@ export function templatePanel() {
     saveFile('publication-round-up.md', body, 'text/markdown');
   }))));
   panel.addEventListener('toggle', () => {
-    if (panel.open && !populated) void respond(async () => show((await readCases()).find(row => row.key === 'publication')?.value));
+    if (panel.open && !populated) void respond(async () => {
+      const saved = (await readCases()).find(row => row.key === 'publication')?.value;
+      if (!populated) show(saved, true);
+    });
   });
   return { panel, editor };
 }
