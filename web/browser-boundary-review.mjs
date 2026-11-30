@@ -78,12 +78,13 @@ if (scope !== 'source-only') {
   const calls = [];
   const blocked = [];
   const errors = [];
-  let copied;
+  let copied, recovered;
   try {
     const page = await browser.newPage({ viewport: { width: 1348, height: 926 }, serviceWorkers: 'block', acceptDownloads: true });
     page.setDefaultTimeout(45_000);
     page.on('pageerror', error => errors.push(error.message));
     const origins = new Set(widgets.map(widget => widget.origin));
+    let rejectBoundary = false;
     await page.route('**/*', route => {
       const req = route.request(), url = new URL(req.url());
       if (allowed.has(req.url()) && req.method() === 'GET') return route.continue();
@@ -91,7 +92,11 @@ if (scope !== 'source-only') {
       if (origins.has(url.origin) && ((protocol?.[1] === host.reviewer && req.method() === 'POST')
           || (url.pathname === '/api/v2/status' && req.method() === 'GET'))) {
         if (protocol?.[2] === 'call' || protocol?.[2] === 'query') {
-          calls.push({ transport: protocol[2], method: Cbor.decode(new Uint8Array(req.postDataBuffer())).content.method_name });
+          const method = Cbor.decode(new Uint8Array(req.postDataBuffer())).content.method_name;
+          if (rejectBoundary && method === 'api_boundary_review') {
+            return route.fulfill({ status: 403, body: 'Injected review transport failure' });
+          }
+          calls.push({ transport: protocol[2], method });
         }
         return route.continue();
       }
@@ -200,6 +205,17 @@ if (scope !== 'source-only') {
     await inspector.getByText(/already holds a Boundary role/).waitFor();
     await comparison.selectOption('1');
     await inspector.getByText(/earlier operation in this hypothetical order/).waitFor();
+    rejectBoundary = true;
+    await openProposal('990430');
+    const retry = inspector.getByRole('button', { name: 'Retry Boundary evidence' });
+    await retry.waitFor();
+    assert.equal(await generate.count(), 0);
+    assert.equal(await inspector.getByRole('button', { name: 'Download review', exact: true }).count(), 0);
+    rejectBoundary = false;
+    await retry.click();
+    await generate.click();
+    assert.equal(await summary.inputValue(), wording);
+    recovered = true;
     assert.deepEqual(blocked, []);
     assert.deepEqual(errors, []);
   } catch (error) {
@@ -212,7 +228,7 @@ if (scope !== 'source-only') {
     throw error;
   } finally {
     await browser.close();
-    await writeFile(resolve(directory, 'browser.json'), JSON.stringify({ certified, timings, calls, copied, blocked, errors }, null, 2));
+    await writeFile(resolve(directory, 'browser.json'), JSON.stringify({ certified, timings, calls, copied, recovered, blocked, errors }, null, 2));
   }
 
 }
