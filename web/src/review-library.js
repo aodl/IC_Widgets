@@ -217,6 +217,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
               value, bytes: encoder.encode(JSON.stringify(value)).length });
           }, fixture);
           await change('Comparison verified · package pending', captured);
+          await refresh();
         } catch (error) {
           await change(active() ? 'Blocked · ' + error.message : 'Paused');
           if (/cycle|allowance|budget|another on-demand request|storage/i.test(error.message)) break;
