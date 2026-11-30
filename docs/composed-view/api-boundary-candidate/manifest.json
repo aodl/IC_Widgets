@@ -1,16 +1,16 @@
 {
   "releaseStatus": "Candidate. No production changes.",
   "baselineMaintained": {
-    "IC_Widgets": "727915ec5305f8512f4d88062f28ba57c04e5981",
+    "IC_Widgets": "b55de52a4ce385273e7eac9bd5d8713a279009ae",
     "Network_Nexus": "709ba7b35ad0bff061f9400ccc725c2c3621ba49"
   },
-  "widgetsRuntime": "0bfb41575703068ce1691715b33d438c53834a50",
-  "widgetsVerification": "38de82dce389c739c5dda2b7389fc9201ff87690",
+  "widgetsRuntime": "f57cb3fc0aef2a736a7e5437ee31e8efe87f5902",
+  "widgetsVerification": "f57cb3fc0aef2a736a7e5437ee31e8efe87f5902",
   "hostRuntime": "9ed0d666dc5cf353f5183a3ecf557a6c25d969fc",
   "reviewerInterface": "canisters/reviewer/reviewer.did",
   "productionReviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
   "productionHostOrigin": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
-  "reproducibility": "Both runtime checkouts built with locked dependencies. Reviewer Wasm used the committed path-remapping wrapper after cleaning reviewer workspace crates. The compressed packages matched byte for byte.",
+  "reproducibility": "Each package reproduced from separate checkouts of its recorded runtime. This refresh rebuilt only the reviewer with the committed path-remapping wrapper.",
   "tools": {
     "rust": "rustc 1.96.0 (ac68faa20 2026-05-25)",
     "node": "v24.15.0",
@@ -22,15 +22,26 @@
       "alias": "reviewer",
       "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
       "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
-      "previousInstalledModuleSha256": "7021654e151f8a1af9fc0381ae7121b67f3100d4830351ee66e668c40c45cd72",
+      "previousInstalledModuleSha256": "3387a412dc662ec395e4fe2a9c1f5eb330cf8d09b4d739a4a6d035cc4bc0bb0e",
       "installPackage": {
         "file": "packages/reviewer.wasm.gz",
-        "bytes": 1064890,
-        "sha256": "851e754ebb4d0697f49bac81d42dbd2ecc120b891233f538f8c676952740dd7a"
+        "bytes": 1064774,
+        "sha256": "143bfe5f0f4d130be2e53dfbe2f66cc4eda6a62a8fa175ada00243e007aa743f"
       },
       "uncompressedWasm": {
-        "bytes": 5695095,
-        "sha256": "9f60eb4402247b6871f19439320d06f579dc8e5cd7e1cf90df357641a5e18860"
+        "bytes": 5694764,
+        "sha256": "825e378051bbbfab9599a1707f5fbae8e1acee50929a1e802502d6b80c90e200"
+      },
+      "runtimeRevision": "f57cb3fc0aef2a736a7e5437ee31e8efe87f5902",
+      "rollbackPackage": {
+        "file": "../../release-candidates/public-source-budget-hotfix/reviewer.wasm.gz",
+        "bytes": 1016663,
+        "sha256": "3387a412dc662ec395e4fe2a9c1f5eb330cf8d09b4d739a4a6d035cc4bc0bb0e",
+        "runtimeRevision": "7b2a407167b2151bdfff6f6b3120699b5b1d53f6",
+        "uncompressedWasm": {
+          "bytes": 5358287,
+          "sha256": "a3325f88aef42a8b0f2da398f166348e65b82b44649d899c7d18078ae6dd149f"
+        }
       }
     },
     {
@@ -46,7 +57,8 @@
       "uncompressedWasm": {
         "bytes": 1625645,
         "sha256": "c930a5c735e1b46ebb77c7c787a3ea8716a0c40a70f60799e742b546a51aef7a"
-      }
+      },
+      "runtimeRevision": "0bfb41575703068ce1691715b33d438c53834a50"
     },
     {
       "alias": "nx_inspector",
@@ -61,7 +73,8 @@
       "uncompressedWasm": {
         "bytes": 2127149,
         "sha256": "b7fbb7149626da93bbd3256b05356d2d62fd982267ad8300fa452d2846e92b05"
-      }
+      },
+      "runtimeRevision": "0bfb41575703068ce1691715b33d438c53834a50"
     },
     {
       "alias": "nx_map",
@@ -76,7 +89,8 @@
       "uncompressedWasm": {
         "bytes": 1612333,
         "sha256": "e0a7b79e0a1d1affd10a14aed7886c1dd8fb5380c6ea389bfe1f5e04144a5393"
-      }
+      },
+      "runtimeRevision": "0bfb41575703068ce1691715b33d438c53834a50"
     },
     {
       "alias": "standalone",
@@ -91,7 +105,8 @@
       "uncompressedWasm": {
         "bytes": 3144803,
         "sha256": "d34e0220fb404c9219603bfdbb8a79261c6db911ba68785bf7af453b32e10c8a"
-      }
+      },
+      "runtimeRevision": "0bfb41575703068ce1691715b33d438c53834a50"
     },
     {
       "alias": "nx_host",
@@ -106,7 +121,8 @@
       "uncompressedWasm": {
         "bytes": 1376620,
         "sha256": "dd9a7f9e0bd578fad6bd9c85cc06cdce539c380db72b8383281b03c622170867"
-      }
+      },
+      "runtimeRevision": "9ed0d666dc5cf353f5183a3ecf557a6c25d969fc"
     }
   ],
   "installOrder": [
@@ -129,5 +145,6 @@
     "alias": "nx_performance",
     "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
     "installedModuleSha256": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c"
-  }
+  },
+  "verificationRecord": "evidence/hotfix-reviewer-rollback.log"
 }
