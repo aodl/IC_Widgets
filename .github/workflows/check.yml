@@ -59,3 +59,14 @@ jobs:
           candid-extractor target/wasm32-unknown-unknown/release/nexus_frontend.wasm > .local/frontend.did
           didc check .local/frontend.did canisters/frontend/frontend.did
           didc check canisters/frontend/frontend.did .local/frontend.did
+      - name: Build the publication-enabled Activity frontend
+        env:
+          DFX_NETWORK: ic
+          CANISTER_ID_REVIEWER: s34gv-3qaaa-aaaar-qcifa-cai
+          IC_WIDGET_EMBED_VIEW: activity
+          IC_WIDGET_HOST_ORIGIN: https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net
+          IC_WIDGET_PUBLISHER_CANISTER_ID: mdoiw-yaaaa-aaaas-am2ca-cai
+        run: |
+          bash scripts/build-frontend-wasm.sh
+          candid-extractor target/wasm32-unknown-unknown/release/nexus_frontend.wasm > .local/activity.did
+          diff -u .local/frontend.did .local/activity.did

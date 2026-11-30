@@ -1,0 +1,24 @@
+    Finished `release` profile [optimized] target(s) in 0.43s
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/activity-publication-evidence/activity.Wv7XvPFw/dfx.json
+Replica API running in the background on 127.0.0.1:4975
+activity canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+fixture canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+reviewer canister created with canister id: u6s2n-gx777-77774-qaaba-cai
+    Finished `release` profile [optimized] target(s) in 0.22s
+1629924 /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 533834 /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2163758 total
+e6650b3d87534e23463b8f4d440b730f2c52e87ae9734808ae8980dae207f80f  /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+44a4662f8d83a64098d9176e610025fcfae98c9d8fca9dc292208e5cd2a530be  /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+Building canister 'reviewer'.
+Building canister 'activity'.
+Building canister 'fixture'.
+Finished building canisters.
+Installed code for canister fixture, with canister ID uxrrr-q7777-77774-qaaaq-cai
+()
+Installed code for canister reviewer, with canister ID u6s2n-gx777-77774-qaaba-cai
+Installed code for canister activity, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Verified certified Activity index, descriptor and embed, approved the unchanged alias, and observed typed proposal selection.
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/activity-publication-evidence/activity.Wv7XvPFw/dfx.json
+All local network processes stopped
