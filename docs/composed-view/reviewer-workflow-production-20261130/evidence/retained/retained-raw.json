@@ -1,0 +1,20 @@
+[
+  {
+    "observation": 14,
+    "method": "get_proposal_info",
+    "sha256": "d828d08364c68d3915e1931fe8eff1ddcbffa40f20b313893b71f928a319f5b0",
+    "bytes": 7267
+  },
+  {
+    "observation": 23,
+    "method": "get_proposal_info",
+    "sha256": "496c408ab9d3c13f29d9f1992a1184f32877e34eec7d6472d5d28875df37ffd5",
+    "bytes": 7267
+  },
+  {
+    "observation": 24,
+    "method": "list_proposals",
+    "sha256": "31433d6b105e0485c7e7c9562c631dcacdd49937657ff00f350b87fc8df32a76",
+    "bytes": null
+  }
+]

@@ -1,0 +1,2355 @@
+{
+  "Ok": {
+    "outcome": {
+      "Ok": {
+        "samples": [
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32579",
+                "num_blocks_proposed_total": "10131761"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "72616",
+                "num_blocks_proposed_total": "10104304"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94342",
+                "num_blocks_proposed_total": "10297365"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85495",
+                "num_blocks_proposed_total": "10305775"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101957",
+                "num_blocks_proposed_total": "10040338"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73728",
+                "num_blocks_proposed_total": "12461248"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97386",
+                "num_blocks_proposed_total": "11896935"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "158710",
+                "num_blocks_proposed_total": "10134369"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18387",
+                "num_blocks_proposed_total": "9326266"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14810",
+                "num_blocks_proposed_total": "8526949"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352491",
+                "num_blocks_proposed_total": "11280562"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110157",
+                "num_blocks_proposed_total": "10054249"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73357",
+                "num_blocks_proposed_total": "9267446"
+              }
+            ],
+            "timestamp_nanos": "1793318399877904703"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32579",
+                "num_blocks_proposed_total": "10146856"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73212",
+                "num_blocks_proposed_total": "10118465"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94347",
+                "num_blocks_proposed_total": "10312134"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85496",
+                "num_blocks_proposed_total": "10320632"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101957",
+                "num_blocks_proposed_total": "10055262"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73830",
+                "num_blocks_proposed_total": "12476107"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97395",
+                "num_blocks_proposed_total": "11911908"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "158899",
+                "num_blocks_proposed_total": "10149152"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18387",
+                "num_blocks_proposed_total": "9341164"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14817",
+                "num_blocks_proposed_total": "8541845"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352502",
+                "num_blocks_proposed_total": "11295300"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110183",
+                "num_blocks_proposed_total": "10069251"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73357",
+                "num_blocks_proposed_total": "9282358"
+              }
+            ],
+            "timestamp_nanos": "1793404799952487868"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32579",
+                "num_blocks_proposed_total": "10161973"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73445",
+                "num_blocks_proposed_total": "10133316"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94347",
+                "num_blocks_proposed_total": "10327551"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85496",
+                "num_blocks_proposed_total": "10335723"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101957",
+                "num_blocks_proposed_total": "10070488"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73830",
+                "num_blocks_proposed_total": "12491038"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97398",
+                "num_blocks_proposed_total": "11926935"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159105",
+                "num_blocks_proposed_total": "10163846"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18387",
+                "num_blocks_proposed_total": "9356110"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14817",
+                "num_blocks_proposed_total": "8556820"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352519",
+                "num_blocks_proposed_total": "11310278"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110232",
+                "num_blocks_proposed_total": "10084109"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73360",
+                "num_blocks_proposed_total": "9297345"
+              }
+            ],
+            "timestamp_nanos": "1793491199690437806"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32580",
+                "num_blocks_proposed_total": "10176992"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73465",
+                "num_blocks_proposed_total": "10148332"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94348",
+                "num_blocks_proposed_total": "10342733"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85496",
+                "num_blocks_proposed_total": "10350695"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101957",
+                "num_blocks_proposed_total": "10085702"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73833",
+                "num_blocks_proposed_total": "12506116"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97415",
+                "num_blocks_proposed_total": "11941876"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159210",
+                "num_blocks_proposed_total": "10178800"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18387",
+                "num_blocks_proposed_total": "9370899"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14826",
+                "num_blocks_proposed_total": "8571891"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352524",
+                "num_blocks_proposed_total": "11325351"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110234",
+                "num_blocks_proposed_total": "10098935"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73372",
+                "num_blocks_proposed_total": "9312277"
+              }
+            ],
+            "timestamp_nanos": "1793577599978626139"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32580",
+                "num_blocks_proposed_total": "10192024"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73526",
+                "num_blocks_proposed_total": "10163390"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94356",
+                "num_blocks_proposed_total": "10357723"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85497",
+                "num_blocks_proposed_total": "10365565"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101957",
+                "num_blocks_proposed_total": "10100916"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73838",
+                "num_blocks_proposed_total": "12521147"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97422",
+                "num_blocks_proposed_total": "11956914"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159240",
+                "num_blocks_proposed_total": "10193790"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18387",
+                "num_blocks_proposed_total": "9386088"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14831",
+                "num_blocks_proposed_total": "8586718"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352539",
+                "num_blocks_proposed_total": "11340369"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110241",
+                "num_blocks_proposed_total": "10113932"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73374",
+                "num_blocks_proposed_total": "9327525"
+              }
+            ],
+            "timestamp_nanos": "1793663999597547967"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32580",
+                "num_blocks_proposed_total": "10207221"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73526",
+                "num_blocks_proposed_total": "10178446"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94371",
+                "num_blocks_proposed_total": "10372780"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85500",
+                "num_blocks_proposed_total": "10380653"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101957",
+                "num_blocks_proposed_total": "10116138"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73840",
+                "num_blocks_proposed_total": "12536403"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97441",
+                "num_blocks_proposed_total": "11972016"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159289",
+                "num_blocks_proposed_total": "10208971"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18387",
+                "num_blocks_proposed_total": "9401213"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14832",
+                "num_blocks_proposed_total": "8601902"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352544",
+                "num_blocks_proposed_total": "11355575"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110241",
+                "num_blocks_proposed_total": "10129070"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73377",
+                "num_blocks_proposed_total": "9342714"
+              }
+            ],
+            "timestamp_nanos": "1793750399772425216"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32584",
+                "num_blocks_proposed_total": "10222397"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73528",
+                "num_blocks_proposed_total": "10193332"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94371",
+                "num_blocks_proposed_total": "10387880"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85550",
+                "num_blocks_proposed_total": "10395936"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101957",
+                "num_blocks_proposed_total": "10131711"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73900",
+                "num_blocks_proposed_total": "12551507"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97459",
+                "num_blocks_proposed_total": "11987101"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159298",
+                "num_blocks_proposed_total": "10224161"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18388",
+                "num_blocks_proposed_total": "9416373"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8617043"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352546",
+                "num_blocks_proposed_total": "11370687"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110312",
+                "num_blocks_proposed_total": "10144083"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73383",
+                "num_blocks_proposed_total": "9357681"
+              }
+            ],
+            "timestamp_nanos": "1793836799730824641"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32585",
+                "num_blocks_proposed_total": "10237665"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73528",
+                "num_blocks_proposed_total": "10208223"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94371",
+                "num_blocks_proposed_total": "10403141"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85550",
+                "num_blocks_proposed_total": "10411413"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101957",
+                "num_blocks_proposed_total": "10146905"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73901",
+                "num_blocks_proposed_total": "12566682"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97465",
+                "num_blocks_proposed_total": "12002467"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159308",
+                "num_blocks_proposed_total": "10239657"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18388",
+                "num_blocks_proposed_total": "9431781"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8632185"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352558",
+                "num_blocks_proposed_total": "11386032"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110312",
+                "num_blocks_proposed_total": "10159346"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73384",
+                "num_blocks_proposed_total": "9372892"
+              }
+            ],
+            "timestamp_nanos": "1793923199868034979"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32585",
+                "num_blocks_proposed_total": "10253139"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73528",
+                "num_blocks_proposed_total": "10223366"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94371",
+                "num_blocks_proposed_total": "10418457"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85550",
+                "num_blocks_proposed_total": "10426748"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101957",
+                "num_blocks_proposed_total": "10162069"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73901",
+                "num_blocks_proposed_total": "12582039"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97472",
+                "num_blocks_proposed_total": "12017962"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159310",
+                "num_blocks_proposed_total": "10254920"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18388",
+                "num_blocks_proposed_total": "9446929"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8647607"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352567",
+                "num_blocks_proposed_total": "11401401"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110312",
+                "num_blocks_proposed_total": "10174744"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73385",
+                "num_blocks_proposed_total": "9387933"
+              }
+            ],
+            "timestamp_nanos": "1794009599846731281"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32585",
+                "num_blocks_proposed_total": "10268242"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73528",
+                "num_blocks_proposed_total": "10238581"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94371",
+                "num_blocks_proposed_total": "10433871"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85551",
+                "num_blocks_proposed_total": "10442150"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101957",
+                "num_blocks_proposed_total": "10177075"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73913",
+                "num_blocks_proposed_total": "12597387"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97488",
+                "num_blocks_proposed_total": "12033375"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159310",
+                "num_blocks_proposed_total": "10270090"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18388",
+                "num_blocks_proposed_total": "9462169"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8663123"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352591",
+                "num_blocks_proposed_total": "11416667"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110318",
+                "num_blocks_proposed_total": "10190055"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73388",
+                "num_blocks_proposed_total": "9402981"
+              }
+            ],
+            "timestamp_nanos": "1794095999963629724"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32585",
+                "num_blocks_proposed_total": "10283667"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73528",
+                "num_blocks_proposed_total": "10253829"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94373",
+                "num_blocks_proposed_total": "10449029"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85551",
+                "num_blocks_proposed_total": "10457384"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10192423"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73913",
+                "num_blocks_proposed_total": "12612789"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97516",
+                "num_blocks_proposed_total": "12048490"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159312",
+                "num_blocks_proposed_total": "10285377"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18388",
+                "num_blocks_proposed_total": "9477579"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8678291"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352620",
+                "num_blocks_proposed_total": "11431743"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110318",
+                "num_blocks_proposed_total": "10205511"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73388",
+                "num_blocks_proposed_total": "9418303"
+              }
+            ],
+            "timestamp_nanos": "1794182399710745686"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32588",
+                "num_blocks_proposed_total": "10298930"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73528",
+                "num_blocks_proposed_total": "10268988"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94374",
+                "num_blocks_proposed_total": "10464373"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85553",
+                "num_blocks_proposed_total": "10472749"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10207566"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73913",
+                "num_blocks_proposed_total": "12628153"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97523",
+                "num_blocks_proposed_total": "12063788"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159312",
+                "num_blocks_proposed_total": "10300610"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18388",
+                "num_blocks_proposed_total": "9493086"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8693699"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352687",
+                "num_blocks_proposed_total": "11447205"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110318",
+                "num_blocks_proposed_total": "10220814"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73388",
+                "num_blocks_proposed_total": "9433485"
+              }
+            ],
+            "timestamp_nanos": "1794268799825473172"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "32588",
+                "num_blocks_proposed_total": "10314139"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73528",
+                "num_blocks_proposed_total": "10284291"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94374",
+                "num_blocks_proposed_total": "10479490"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85557",
+                "num_blocks_proposed_total": "10488098"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10222932"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73914",
+                "num_blocks_proposed_total": "12643202"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97530",
+                "num_blocks_proposed_total": "12078818"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159312",
+                "num_blocks_proposed_total": "10315995"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18388",
+                "num_blocks_proposed_total": "9508381"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8708941"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352704",
+                "num_blocks_proposed_total": "11462434"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110318",
+                "num_blocks_proposed_total": "10236176"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73398",
+                "num_blocks_proposed_total": "9448750"
+              }
+            ],
+            "timestamp_nanos": "1794355199941737643"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "33691",
+                "num_blocks_proposed_total": "10327837"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73528",
+                "num_blocks_proposed_total": "10299211"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94374",
+                "num_blocks_proposed_total": "10494465"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85598",
+                "num_blocks_proposed_total": "10503101"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10237661"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "73949",
+                "num_blocks_proposed_total": "12658229"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97559",
+                "num_blocks_proposed_total": "12093712"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159319",
+                "num_blocks_proposed_total": "10330985"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18393",
+                "num_blocks_proposed_total": "9523345"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8723942"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "352709",
+                "num_blocks_proposed_total": "11477215"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110326",
+                "num_blocks_proposed_total": "10251208"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73404",
+                "num_blocks_proposed_total": "9463892"
+              }
+            ],
+            "timestamp_nanos": "1794441599104328231"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38933",
+                "num_blocks_proposed_total": "10336471"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73529",
+                "num_blocks_proposed_total": "10313639"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94388",
+                "num_blocks_proposed_total": "10508795"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85601",
+                "num_blocks_proposed_total": "10517318"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10251952"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74108",
+                "num_blocks_proposed_total": "12672337"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97563",
+                "num_blocks_proposed_total": "12107895"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159323",
+                "num_blocks_proposed_total": "10345390"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18395",
+                "num_blocks_proposed_total": "9537693"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8738336"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353412",
+                "num_blocks_proposed_total": "11490880"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110327",
+                "num_blocks_proposed_total": "10265493"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73405",
+                "num_blocks_proposed_total": "9478153"
+              }
+            ],
+            "timestamp_nanos": "1794527999729675573"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38934",
+                "num_blocks_proposed_total": "10351680"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73529",
+                "num_blocks_proposed_total": "10329045"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94388",
+                "num_blocks_proposed_total": "10523969"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85615",
+                "num_blocks_proposed_total": "10532583"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10267053"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74137",
+                "num_blocks_proposed_total": "12687424"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97569",
+                "num_blocks_proposed_total": "12123240"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159340",
+                "num_blocks_proposed_total": "10360831"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18395",
+                "num_blocks_proposed_total": "9552827"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8753556"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353419",
+                "num_blocks_proposed_total": "11506068"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110327",
+                "num_blocks_proposed_total": "10280547"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73405",
+                "num_blocks_proposed_total": "9493276"
+              }
+            ],
+            "timestamp_nanos": "1794614399603514409"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38934",
+                "num_blocks_proposed_total": "10367008"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73529",
+                "num_blocks_proposed_total": "10344418"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94388",
+                "num_blocks_proposed_total": "10539238"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85723",
+                "num_blocks_proposed_total": "10547614"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10282347"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74147",
+                "num_blocks_proposed_total": "12702533"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97574",
+                "num_blocks_proposed_total": "12138427"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159340",
+                "num_blocks_proposed_total": "10376098"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18400",
+                "num_blocks_proposed_total": "9568226"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14833",
+                "num_blocks_proposed_total": "8768796"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353420",
+                "num_blocks_proposed_total": "11521349"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110327",
+                "num_blocks_proposed_total": "10295787"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73405",
+                "num_blocks_proposed_total": "9508667"
+              }
+            ],
+            "timestamp_nanos": "1794700799715246241"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38934",
+                "num_blocks_proposed_total": "10382229"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73534",
+                "num_blocks_proposed_total": "10359566"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94388",
+                "num_blocks_proposed_total": "10554519"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85840",
+                "num_blocks_proposed_total": "10562926"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10297541"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74185",
+                "num_blocks_proposed_total": "12717703"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97592",
+                "num_blocks_proposed_total": "12153900"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159341",
+                "num_blocks_proposed_total": "10391545"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18400",
+                "num_blocks_proposed_total": "9583334"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14835",
+                "num_blocks_proposed_total": "8784069"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353425",
+                "num_blocks_proposed_total": "11536562"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110327",
+                "num_blocks_proposed_total": "10310959"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73405",
+                "num_blocks_proposed_total": "9523773"
+              }
+            ],
+            "timestamp_nanos": "1794787199919472218"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38934",
+                "num_blocks_proposed_total": "10397507"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73537",
+                "num_blocks_proposed_total": "10374714"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94388",
+                "num_blocks_proposed_total": "10569788"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85869",
+                "num_blocks_proposed_total": "10578025"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10312634"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74185",
+                "num_blocks_proposed_total": "12732893"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97600",
+                "num_blocks_proposed_total": "12169239"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159344",
+                "num_blocks_proposed_total": "10406942"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18400",
+                "num_blocks_proposed_total": "9598587"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14835",
+                "num_blocks_proposed_total": "8799269"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353432",
+                "num_blocks_proposed_total": "11551839"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110328",
+                "num_blocks_proposed_total": "10326243"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73410",
+                "num_blocks_proposed_total": "9538997"
+              }
+            ],
+            "timestamp_nanos": "1794873599807243546"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38934",
+                "num_blocks_proposed_total": "10412792"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73537",
+                "num_blocks_proposed_total": "10390048"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94398",
+                "num_blocks_proposed_total": "10585076"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "85869",
+                "num_blocks_proposed_total": "10593288"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10328103"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74185",
+                "num_blocks_proposed_total": "12747941"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97606",
+                "num_blocks_proposed_total": "12184738"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159344",
+                "num_blocks_proposed_total": "10422165"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18400",
+                "num_blocks_proposed_total": "9614089"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14835",
+                "num_blocks_proposed_total": "8814723"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353437",
+                "num_blocks_proposed_total": "11567051"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110328",
+                "num_blocks_proposed_total": "10341523"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73417",
+                "num_blocks_proposed_total": "9554172"
+              }
+            ],
+            "timestamp_nanos": "1794959999783750560"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38938",
+                "num_blocks_proposed_total": "10428047"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73538",
+                "num_blocks_proposed_total": "10405069"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94399",
+                "num_blocks_proposed_total": "10600045"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86005",
+                "num_blocks_proposed_total": "10608399"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101960",
+                "num_blocks_proposed_total": "10343084"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74186",
+                "num_blocks_proposed_total": "12763093"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97615",
+                "num_blocks_proposed_total": "12200043"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159488",
+                "num_blocks_proposed_total": "10436904"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18402",
+                "num_blocks_proposed_total": "9629277"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14835",
+                "num_blocks_proposed_total": "8829981"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353445",
+                "num_blocks_proposed_total": "11582169"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110341",
+                "num_blocks_proposed_total": "10356605"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73468",
+                "num_blocks_proposed_total": "9569292"
+              }
+            ],
+            "timestamp_nanos": "1795046399792826666"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38938",
+                "num_blocks_proposed_total": "10443001"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73543",
+                "num_blocks_proposed_total": "10420436"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94399",
+                "num_blocks_proposed_total": "10615301"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86005",
+                "num_blocks_proposed_total": "10623669"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101963",
+                "num_blocks_proposed_total": "10358478"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74186",
+                "num_blocks_proposed_total": "12778266"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97622",
+                "num_blocks_proposed_total": "12215211"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159580",
+                "num_blocks_proposed_total": "10451944"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18403",
+                "num_blocks_proposed_total": "9644606"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14842",
+                "num_blocks_proposed_total": "8845150"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353457",
+                "num_blocks_proposed_total": "11597321"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110341",
+                "num_blocks_proposed_total": "10371824"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73536",
+                "num_blocks_proposed_total": "9584441"
+              }
+            ],
+            "timestamp_nanos": "1795132799558505244"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38942",
+                "num_blocks_proposed_total": "10458217"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73544",
+                "num_blocks_proposed_total": "10435913"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94403",
+                "num_blocks_proposed_total": "10630212"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86006",
+                "num_blocks_proposed_total": "10638911"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101963",
+                "num_blocks_proposed_total": "10373623"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74186",
+                "num_blocks_proposed_total": "12793731"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97628",
+                "num_blocks_proposed_total": "12230413"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159587",
+                "num_blocks_proposed_total": "10467150"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18403",
+                "num_blocks_proposed_total": "9659877"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14843",
+                "num_blocks_proposed_total": "8860302"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353466",
+                "num_blocks_proposed_total": "11612440"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110341",
+                "num_blocks_proposed_total": "10386953"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73579",
+                "num_blocks_proposed_total": "9599712"
+              }
+            ],
+            "timestamp_nanos": "1795219199611708577"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38942",
+                "num_blocks_proposed_total": "10473455"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73544",
+                "num_blocks_proposed_total": "10451127"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94403",
+                "num_blocks_proposed_total": "10645600"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86014",
+                "num_blocks_proposed_total": "10653979"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101964",
+                "num_blocks_proposed_total": "10388650"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74200",
+                "num_blocks_proposed_total": "12808954"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97642",
+                "num_blocks_proposed_total": "12245515"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159591",
+                "num_blocks_proposed_total": "10482512"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18403",
+                "num_blocks_proposed_total": "9675079"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14845",
+                "num_blocks_proposed_total": "8875426"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353472",
+                "num_blocks_proposed_total": "11627812"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110341",
+                "num_blocks_proposed_total": "10402172"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73624",
+                "num_blocks_proposed_total": "9614677"
+              }
+            ],
+            "timestamp_nanos": "1795305599925403098"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38945",
+                "num_blocks_proposed_total": "10488567"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73544",
+                "num_blocks_proposed_total": "10466656"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94403",
+                "num_blocks_proposed_total": "10660885"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86014",
+                "num_blocks_proposed_total": "10669288"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101964",
+                "num_blocks_proposed_total": "10403932"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74222",
+                "num_blocks_proposed_total": "12824005"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97647",
+                "num_blocks_proposed_total": "12260444"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159596",
+                "num_blocks_proposed_total": "10497653"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18403",
+                "num_blocks_proposed_total": "9690372"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14846",
+                "num_blocks_proposed_total": "8890544"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353475",
+                "num_blocks_proposed_total": "11643055"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110341",
+                "num_blocks_proposed_total": "10417502"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73693",
+                "num_blocks_proposed_total": "9629839"
+              }
+            ],
+            "timestamp_nanos": "1795391999873206219"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38945",
+                "num_blocks_proposed_total": "10504040"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73550",
+                "num_blocks_proposed_total": "10481871"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94407",
+                "num_blocks_proposed_total": "10675924"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86016",
+                "num_blocks_proposed_total": "10684586"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101964",
+                "num_blocks_proposed_total": "10419233"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74224",
+                "num_blocks_proposed_total": "12839298"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97649",
+                "num_blocks_proposed_total": "12275628"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159601",
+                "num_blocks_proposed_total": "10513126"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18404",
+                "num_blocks_proposed_total": "9705536"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14846",
+                "num_blocks_proposed_total": "8905737"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353477",
+                "num_blocks_proposed_total": "11658212"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110342",
+                "num_blocks_proposed_total": "10432833"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73760",
+                "num_blocks_proposed_total": "9645048"
+              }
+            ],
+            "timestamp_nanos": "1795478399935305158"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38945",
+                "num_blocks_proposed_total": "10519373"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73551",
+                "num_blocks_proposed_total": "10497266"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94407",
+                "num_blocks_proposed_total": "10691169"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86016",
+                "num_blocks_proposed_total": "10700020"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101965",
+                "num_blocks_proposed_total": "10434416"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74225",
+                "num_blocks_proposed_total": "12854414"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97649",
+                "num_blocks_proposed_total": "12291030"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159603",
+                "num_blocks_proposed_total": "10528579"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18404",
+                "num_blocks_proposed_total": "9720842"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14846",
+                "num_blocks_proposed_total": "8920790"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353482",
+                "num_blocks_proposed_total": "11673473"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110349",
+                "num_blocks_proposed_total": "10448037"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73811",
+                "num_blocks_proposed_total": "9660060"
+              }
+            ],
+            "timestamp_nanos": "1795564799879531300"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38946",
+                "num_blocks_proposed_total": "10534690"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73556",
+                "num_blocks_proposed_total": "10512320"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94407",
+                "num_blocks_proposed_total": "10706534"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86279",
+                "num_blocks_proposed_total": "10714855"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101980",
+                "num_blocks_proposed_total": "10449699"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74225",
+                "num_blocks_proposed_total": "12869617"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97651",
+                "num_blocks_proposed_total": "12306219"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159613",
+                "num_blocks_proposed_total": "10543792"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18405",
+                "num_blocks_proposed_total": "9736232"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14846",
+                "num_blocks_proposed_total": "8936001"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353501",
+                "num_blocks_proposed_total": "11688651"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110349",
+                "num_blocks_proposed_total": "10462992"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73841",
+                "num_blocks_proposed_total": "9675220"
+              }
+            ],
+            "timestamp_nanos": "1795651199837950192"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38946",
+                "num_blocks_proposed_total": "10549913"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73567",
+                "num_blocks_proposed_total": "10527546"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94407",
+                "num_blocks_proposed_total": "10721781"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86320",
+                "num_blocks_proposed_total": "10730280"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101980",
+                "num_blocks_proposed_total": "10464986"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74230",
+                "num_blocks_proposed_total": "12884926"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97651",
+                "num_blocks_proposed_total": "12321196"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159614",
+                "num_blocks_proposed_total": "10559070"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18407",
+                "num_blocks_proposed_total": "9751577"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14846",
+                "num_blocks_proposed_total": "8951373"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353505",
+                "num_blocks_proposed_total": "11703978"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110361",
+                "num_blocks_proposed_total": "10478059"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73842",
+                "num_blocks_proposed_total": "9690548"
+              }
+            ],
+            "timestamp_nanos": "1795737599641146650"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38946",
+                "num_blocks_proposed_total": "10565208"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73599",
+                "num_blocks_proposed_total": "10542791"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94407",
+                "num_blocks_proposed_total": "10737063"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86324",
+                "num_blocks_proposed_total": "10745644"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101980",
+                "num_blocks_proposed_total": "10480289"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74230",
+                "num_blocks_proposed_total": "12900130"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97651",
+                "num_blocks_proposed_total": "12336515"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159615",
+                "num_blocks_proposed_total": "10574437"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18407",
+                "num_blocks_proposed_total": "9766837"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14846",
+                "num_blocks_proposed_total": "8966617"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353521",
+                "num_blocks_proposed_total": "11719338"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110361",
+                "num_blocks_proposed_total": "10493276"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73842",
+                "num_blocks_proposed_total": "9705873"
+              }
+            ],
+            "timestamp_nanos": "1795823999989566594"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38946",
+                "num_blocks_proposed_total": "10580658"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73651",
+                "num_blocks_proposed_total": "10558072"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94407",
+                "num_blocks_proposed_total": "10752201"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86325",
+                "num_blocks_proposed_total": "10760929"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101980",
+                "num_blocks_proposed_total": "10495388"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74230",
+                "num_blocks_proposed_total": "12915299"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97651",
+                "num_blocks_proposed_total": "12352016"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159615",
+                "num_blocks_proposed_total": "10589871"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18407",
+                "num_blocks_proposed_total": "9781947"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14846",
+                "num_blocks_proposed_total": "8981807"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353539",
+                "num_blocks_proposed_total": "11734726"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110362",
+                "num_blocks_proposed_total": "10508584"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73842",
+                "num_blocks_proposed_total": "9721226"
+              }
+            ],
+            "timestamp_nanos": "1795910399686940347"
+          },
+          {
+            "node_metrics": [
+              {
+                "node_id": "um4so-2axl2-74745-lhyhn-afhgh-yog7e-pcsso-mxxho-7x5ev-x65uz-eqe",
+                "num_block_failures_total": "38946",
+                "num_blocks_proposed_total": "10595790"
+              },
+              {
+                "node_id": "r4642-fjh73-ltnlt-qhdcr-kfujl-v3up4-5pnci-o7zqi-set7a-pvi3p-5qe",
+                "num_block_failures_total": "73652",
+                "num_blocks_proposed_total": "10573444"
+              },
+              {
+                "node_id": "56ovz-lrvyd-gggsl-qtenl-uuokx-p7t3t-rg6mc-6lc5l-usfqb-fygiv-aqe",
+                "num_block_failures_total": "94408",
+                "num_blocks_proposed_total": "10767448"
+              },
+              {
+                "node_id": "5v4on-bsceg-rdgxe-zcqqf-l5wnq-fpxw7-x3ktj-3x4fs-o2cny-uzhor-vqe",
+                "num_block_failures_total": "86327",
+                "num_blocks_proposed_total": "10776179"
+              },
+              {
+                "node_id": "c3xxv-clwfo-3pfn3-srt75-3wxn7-twfzm-7o5g6-pfvhd-rvsuj-47d3c-2qe",
+                "num_block_failures_total": "101980",
+                "num_blocks_proposed_total": "10510693"
+              },
+              {
+                "node_id": "pdo46-iehoo-x2gfu-t5qu5-y3e64-cdymo-eioop-h6f4a-zebwa-fenb4-xae",
+                "num_block_failures_total": "74230",
+                "num_blocks_proposed_total": "12930667"
+              },
+              {
+                "node_id": "bptaj-nejw4-osqqa-zwrej-ysl2o-5ffgj-hkjr6-2w6fi-jczex-vjutw-iae",
+                "num_block_failures_total": "97653",
+                "num_blocks_proposed_total": "12367209"
+              },
+              {
+                "node_id": "cpywp-n4j5f-ja44p-oykxm-umz7h-fk6v2-rowix-bkwc4-ly4fw-tvu6c-mae",
+                "num_block_failures_total": "159615",
+                "num_blocks_proposed_total": "10605082"
+              },
+              {
+                "node_id": "u6j47-wepye-qtjf3-vkvnv-q6nfc-a3wky-grxp6-wbjuy-xejgs-qalg4-4ae",
+                "num_block_failures_total": "18407",
+                "num_blocks_proposed_total": "9797338"
+              },
+              {
+                "node_id": "l3uqp-kuy6u-q7og4-oibsy-aisla-vu46q-hh3jr-fkmcb-cwthd-hymfj-cae",
+                "num_block_failures_total": "14846",
+                "num_blocks_proposed_total": "8997142"
+              },
+              {
+                "node_id": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae",
+                "num_block_failures_total": "353553",
+                "num_blocks_proposed_total": "11749867"
+              },
+              {
+                "node_id": "uzy2p-nvzre-vqaov-qj7vj-bznwn-mllrr-t25mo-lbody-dgyf4-o5rj7-sqe",
+                "num_block_failures_total": "110362",
+                "num_blocks_proposed_total": "10523952"
+              },
+              {
+                "node_id": "23kbh-5xqrz-2avco-tddeh-p6724-shtvz-rg3nq-d7rhu-ztedb-vki46-dqe",
+                "num_block_failures_total": "73849",
+                "num_blocks_proposed_total": "9736433"
+              }
+            ],
+            "timestamp_nanos": "1795996799822312245"
+          }
+        ],
+        "start_at_timestamp_nanos": "1793259282000000000",
+        "subnet": "lhg73-sax6z-2zank-6oer2-575lz-zgbxx-ptudx-5korm-fy7we-kh4hl-pqe"
+      }
+    },
+    "receipts": [
+      {
+        "argument_hash": [
+          45,
+          78,
+          210,
+          186,
+          181,
+          105,
+          29,
+          33,
+          228,
+          7,
+          38,
+          147,
+          73,
+          64,
+          190,
+          48,
+          82,
+          108,
+          34,
+          238,
+          221,
+          250,
+          197,
+          29,
+          131,
+          121,
+          54,
+          166,
+          82,
+          19,
+          7,
+          230
+        ],
+        "id": "1",
+        "item": "lhg73-sax6z-2zank-6oer2-575lz-zgbxx-ptudx-5korm-fy7we-kh4hl-pqe",
+        "method": "node_metrics_history",
+        "observed_at": "1796024255124625302",
+        "reject": [],
+        "reply_bytes": "19885",
+        "reply_hash": [
+          [
+            175,
+            10,
+            4,
+            53,
+            186,
+            130,
+            122,
+            44,
+            248,
+            110,
+            151,
+            22,
+            244,
+            99,
+            92,
+            139,
+            194,
+            125,
+            231,
+            56,
+            197,
+            80,
+            33,
+            117,
+            61,
+            131,
+            116,
+            118,
+            36,
+            246,
+            73,
+            54
+          ]
+        ],
+        "reused": [],
+        "source": "aaaaa-aa"
+      }
+    ],
+    "registry_version": [],
+    "usage": {
+      "balance_after": "2_454_890_757_959",
+      "balance_before": "2_454_966_346_183",
+      "cache": [
+        {
+          "evictions": 0,
+          "record_hits": 0,
+          "record_misses": 0,
+          "retained_record_bytes": "0",
+          "reused_receipts": 0,
+          "reused_reply_bytes": "0"
+        }
+      ],
+      "calls": 1,
+      "finished_at": "1796024255124625302",
+      "instructions": "16610602",
+      "peak_batch_reservation": "110_114_207_229",
+      "source_bytes": "19885",
+      "started_at": "1796024252939918678"
+    }
+  }
+}

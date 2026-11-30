@@ -1,0 +1,19 @@
+Canister status call result for mkndk-oiaaa-aaaas-am2dq-cai.
+Status: Running
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe
+Memory allocation: 0 Bytes
+Compute allocation: 0 %
+Freezing threshold: 2_592_000 Seconds
+Idle cycles burned per day: 934_667_618 Cycles
+Memory Size: 2_766_068 Bytes
+Balance: 412_949_938_992 Cycles
+Reserved: 0 Cycles
+Reserved cycles limit: 5_000_000_000_000 Cycles
+Wasm memory limit: 3_221_225_472 Bytes
+Wasm memory threshold: 0 Bytes
+Module hash: 0x4a4ea2a3ae4f445986e7ad4b5e6b7ae366c704d53e1410e2f44de088d678d61c
+Number of queries: 520
+Instructions spent in queries: 765_215_152
+Total query request payload size: 278_720 Bytes
+Total query response payload size: 3_297_658 Bytes
+Log visibility: controllers

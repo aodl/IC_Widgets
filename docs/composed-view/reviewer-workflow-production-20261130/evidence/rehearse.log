@@ -1,0 +1,33 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/workflow-live/rehearsal/dfx.json
+Replica API running in the background on 127.0.0.1:4994
+nx_activity canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+nx_host canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+nx_inspector canister created with canister id: u6s2n-gx777-77774-qaaba-cai
+nx_performance canister created with canister id: uzt4z-lp777-77774-qaabq-cai
+Installed code for canister nx_activity, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x22fc1c68d2e194f4f9721737c6b53e34a5380058708371792515d91d5da64de1
+Installed code for canister nx_inspector, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0x1c2cec52be23a0316f27df565f1cd29b62a566d4ba9f31d58c443bf3adc52794
+Installed code for canister nx_performance, with canister ID uzt4z-lp777-77774-qaabq-cai
+Module hash: 0x4a4ea2a3ae4f445986e7ad4b5e6b7ae366c704d53e1410e2f44de088d678d61c
+Installed code for canister nx_host, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0xedf712ebd3ec14e277e9425f6ff7159b0a6f6e24a96e9cb19011d68ca2c63648
+Upgraded code for canister nx_activity, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0xee3fbfe58d5d18e4432badf911a258999b4541f0bd363883540751217e0019b8
+Upgraded code for canister nx_inspector, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0xf05a20bf753c8af290ad3ecb93c76b8920f750463207d708c77a207fbf933065
+Upgraded code for canister nx_performance, with canister ID uzt4z-lp777-77774-qaabq-cai
+Module hash: 0xdf7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c
+Upgraded code for canister nx_host, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x2ed7035bb45a71a18c0ff1d607b90e984c466380baa0ca4151b19d647bd38fe1
+Upgraded code for canister nx_host, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0xedf712ebd3ec14e277e9425f6ff7159b0a6f6e24a96e9cb19011d68ca2c63648
+Upgraded code for canister nx_performance, with canister ID uzt4z-lp777-77774-qaabq-cai
+Module hash: 0x4a4ea2a3ae4f445986e7ad4b5e6b7ae366c704d53e1410e2f44de088d678d61c
+Upgraded code for canister nx_inspector, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0x1c2cec52be23a0316f27df565f1cd29b62a566d4ba9f31d58c443bf3adc52794
+Upgraded code for canister nx_activity, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x22fc1c68d2e194f4f9721737c6b53e34a5380058708371792515d91d5da64de1
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/workflow-live/rehearsal/dfx.json
+All local network processes stopped

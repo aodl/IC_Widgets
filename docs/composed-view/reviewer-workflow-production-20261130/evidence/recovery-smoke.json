@@ -1,0 +1,122 @@
+{
+  "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "startedAt": "2026-11-30T07:36:08.936Z",
+  "calls": [
+    {
+      "stage": "Open prepared example",
+      "kind": "call",
+      "method": "subnet_activity_cached",
+      "at": "2026-11-30T07:36:11.267Z",
+      "ticks": 3162.795884,
+      "settledAt": "2026-11-30T07:36:48.347Z",
+      "transportMs": 37081,
+      "usage": {
+        "balance_after": "2455204242291",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "245240",
+            "record_misses": 1,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 15,
+        "balance_before": "2456812872203",
+        "instructions": "223380548",
+        "source_bytes": "335384",
+        "peak_batch_reservation": "220228576612",
+        "started_at": "1796024172220164054",
+        "finished_at": "1796024204535569563"
+      },
+      "logicalReceipts": 15,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Live membership review",
+      "kind": "query",
+      "method": "observed_proposal_purpose",
+      "at": "2026-11-30T07:36:48.754Z",
+      "ticks": 40650.156374
+    },
+    {
+      "stage": "Live membership review",
+      "kind": "call",
+      "method": "begin_membership_review",
+      "at": "2026-11-30T07:36:48.759Z",
+      "ticks": 40655.540795,
+      "settledAt": "2026-11-30T07:37:09.622Z",
+      "transportMs": 20862,
+      "usage": {
+        "balance_after": "2455015728930",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "0",
+            "record_misses": 0,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 2,
+        "balance_before": "2455108444124",
+        "instructions": "18069511",
+        "source_bytes": "8175",
+        "peak_batch_reservation": "110114084306",
+        "started_at": "1796024209799814092",
+        "finished_at": "1796024226053029978"
+      },
+      "logicalReceipts": 2,
+      "outcome": "Err"
+    }
+  ],
+  "denied": [],
+  "errors": [],
+  "checks": {
+    "savedDashboard": {
+      "legacyUnchanged": true,
+      "preparedLayout": "stack",
+      "preference": "sidebar"
+    },
+    "activity": {
+      "summary": "23 proposals · 23 affected subnets",
+      "observedAt": "2026-11-30T07:36:44.535Z",
+      "coverage": "Cross-proposal search incomplete · 0 references observedSources rrkah-fqaaa-aaaaa-aaaaq-cai, rwlgt-iiaaa-aaaaa-aaaaa-cai · 15 new readsDiscovery observed 2026-11-30 07:36:12.220 UTC to 2026-11-30 07:36:44.535 UTCPagination complete · 6 pages · oldest listed #340 · Open 29 · Adopted awaiting execution 21Title, summary and supported motion text checked for 50 proposals · Supported actions decoded 23 · Hydrated 0 · Lifecycle changed 0Unsupported actions 27 · Missing payloads 0 · Malformed payloads 0 · Omitted findings 0Voting discovery · Decided voting rows: 27 unsupported actions, 0 unavailable actions or payloads, 0 malformed payloads."
+    },
+    "desktopGeometry": [
+      {
+        "x": 28.796875,
+        "y": 207.359375,
+        "width": 345.59375,
+        "height": 937.203125
+      },
+      {
+        "x": 387.1875,
+        "y": 207.359375,
+        "width": 1024.015625,
+        "height": 723.203125
+      },
+      {
+        "x": 387.1875,
+        "y": 943.359375,
+        "width": 1024.015625,
+        "height": 595.203125
+      },
+      {
+        "x": 387.1875,
+        "y": 1551.359375,
+        "width": 1024.015625,
+        "height": 595.203125
+      }
+    ],
+    "proposal": "145052",
+    "firstIdentityMs": 165,
+    "reviewStatus": "Could not produce a review · Source observation 2 is unavailable. call rejected: 6 - Call deadline has expired.",
+    "firstReviewMs": 21053
+  },
+  "accountingErrors": [],
+  "completed": true,
+  "finishedAt": "2026-11-30T07:37:09.684Z"
+}

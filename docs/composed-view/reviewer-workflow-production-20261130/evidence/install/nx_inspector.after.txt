@@ -1,0 +1,19 @@
+Canister status call result for mepoc-vyaaa-aaaas-am2cq-cai.
+Status: Running
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe
+Memory allocation: 0 Bytes
+Compute allocation: 0 %
+Freezing threshold: 2_592_000 Seconds
+Idle cycles burned per day: 936_379_669 Cycles
+Memory Size: 2_833_081 Bytes
+Balance: 407_430_739_500 Cycles
+Reserved: 0 Cycles
+Reserved cycles limit: 5_000_000_000_000 Cycles
+Wasm memory limit: 3_221_225_472 Bytes
+Wasm memory threshold: 0 Bytes
+Module hash: 0xf05a20bf753c8af290ad3ecb93c76b8920f750463207d708c77a207fbf933065
+Number of queries: 572
+Instructions spent in queries: 858_363_987
+Total query request payload size: 343_239 Bytes
+Total query response payload size: 4_023_994 Bytes
+Log visibility: controllers
