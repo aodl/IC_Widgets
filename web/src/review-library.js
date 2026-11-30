@@ -89,9 +89,9 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     catch (error) { message.textContent = error.message; }
   }
 
-  function renderJobs() {
+  function renderJobs(packages = new Set()) {
     jobs.replaceChildren(...(jobsRecord?.jobs ?? []).map(job => el('li',
-      '#' + job.id + ' · ' + (job.domain === 'boundary' ? 'API Boundary' : 'Subnet') + ' · ' + job.state)));
+      '#' + job.id + ' · ' + (job.domain === 'boundary' ? 'API Boundary' : 'Subnet') + ' · ' + (packages.has(job.caseId) ? 'Package complete' : job.state))));
   }
 
   async function persist(items, captured, before) {
@@ -104,10 +104,12 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   async function refresh() {
     const rows = await readCases();
     jobsRecord = rows.find(row => row.key === 'queue');
-    renderJobs();
+    const packages = new Map(rows.filter(row => row.key.startsWith('package/')).map(row => [row.id, row]));
+    renderJobs(new Set(packages.keys()));
     const stored = rows.filter(row => row.key.startsWith('case/'));
     partial.replaceChildren(...rows.filter(row => row.key.startsWith('before/')).map(row => el('li',
-      '#' + row.value.proposalIds.join(' + #') + ' · Registry ' + row.value.registry + ' · Retained before-state only',
+      '#' + row.value.proposalIds.join(' + #') + ' · Registry ' + row.value.registry + ' · ' + (stored.some(item => item.registry === row.value.registry && item.ids.includes(row.value.proposalIds[0]))
+        ? 'Retained preview' : 'Retained before-state only'),
       styled('div', 'actions',
         action('Export before-state', () => saveFile('review-before-' + row.value.proposalIds.join('-') + '.json',
           JSON.stringify(row.value, null, 2), 'application/json')),
@@ -116,7 +118,6 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           await deleteCaseRow(row.key);
           await refresh();
         }))))));
-    const packages = new Map(rows.filter(row => row.key.startsWith('package/')).map(row => [row.id, row]));
     cases.replaceChildren(...stored.map(row => {
       const prepared = packages.has(row.id);
       return el('li', '#' + row.ids.join(' + #') + ' · Registry ' + row.registry + ' · ' + (prepared ? 'Package complete' : 'Comparison retained'),

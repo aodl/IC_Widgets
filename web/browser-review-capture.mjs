@@ -23,6 +23,9 @@ const bundle = await build({
           return (...args) => {
             window.calls.push(method);
             const ids = args[0];
+            if (method === 'api_boundary_review' && window.delayBoundary) {
+              return new Promise(resolve => setTimeout(resolve, 3500)).then(() => fixtures[1][method](...args));
+            }
             if (method === 'subnet_activity_cached' && window.executed) {
               return Promise.resolve({ Ok: { outcome: { Ok: { proposals: [{ id: BigInt(window.executed),
                 lifecycle: { Executed: null }, observed_at: BigInt(Date.now()) * 1000000n }] } } } });
@@ -68,14 +71,31 @@ try {
   await button('Add to capture queue').click();
   await page.getByText('Queue saved on this browser.').waitFor();
   const started = performance.now();
+  await library().getByLabel('Review domain').selectOption({label:'API Boundary Membership'});
+  await library().getByLabel('Proposal IDs from Activity').fill('990430');
+  await button('Add to capture queue').click();
+  await page.getByText('#990430 · API Boundary · Awaiting capture').waitFor();
+  await page.evaluate(() => { window.delayBoundary = true; });
   await button('Capture or resume').click();
   await page.getByText('Comparison retained', { exact: false }).first().waitFor();
   timings.captureMs = Math.round(performance.now() - started);
+  await page.getByText('#990430 · API Boundary · Capturing').waitFor();
   const calls = await page.evaluate(() => window.calls);
+  const exportCase = page.waitForEvent('download');
+  await button('Export case').click();
+  await (await exportCase).saveAs(resolve(directory, 'case.json'));
+  const retained = JSON.parse(await readFile(resolve(directory, 'case.json'), 'utf8'));
+  const evidence = JSON.parse(retained.body);
+  const caseBytes = Buffer.byteLength(retained.body);
   await page.screenshot({ path: resolve(directory, 'capture-desktop.png') });
   await page.reload();
   await library().locator(':scope > summary').click();
-  await button('Open historical review').click();
+  await button('Capture or resume').click();
+  await library().getByText(/#990430.*Comparison retained/).waitFor();
+  const resumedCalls = await page.evaluate(() => window.calls);
+  assert.deepEqual(resumedCalls, ['api_boundary_review']);
+  await library().getByRole('listitem').filter({ hasText: new RegExp('#' + subject + '.*Registry') })
+    .filter({ has: page.getByRole('button', { name: 'Open historical review', exact: true }) }).first().getByRole('button', { name: 'Open historical review' }).click();
   await page.getByRole('heading', { name: /Historical capture/ }).waitFor();
   await page.getByLabel('Reviewer summary').fill('Original evidence is preserved.');
   await page.evaluate(id => { window.executed = id; }, subject);
@@ -101,14 +121,14 @@ try {
   await (await saved).saveAs(resolve(directory, 'redownload.zip'));
   const zip = await readFile(resolve(directory, 'review.zip'));
   assert.deepEqual(zip, await readFile(resolve(directory, 'redownload.zip')));
-  assert.deepEqual(await page.evaluate(() => window.calls), ['subnet_activity_cached']);
+  assert.deepEqual(await page.evaluate(() => window.calls), ['api_boundary_review', 'subnet_activity_cached']);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('heading', { name: /Historical capture/ }).scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth).slice(0, 10).map(el => el.className))));
   await page.screenshot({ path: resolve(directory, 'capture-mobile.png') });
   assert.deepEqual(external, []);
   assert.deepEqual(errors, []);
-  await writeFile(resolve(directory, 'browser.json'), JSON.stringify({ subject, calls, timings, packageBytes: zip.length,
+  await writeFile(resolve(directory, 'browser.json'), JSON.stringify({ subject, calls, timings, resumedCalls, caseBytes, packageBytes: zip.length, sourceUsage: evidence.sourceUsage,
     redownloadMatches: true, external, errors }, null, 2) + '\n');
 } finally {
   await browser.close();
