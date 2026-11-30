@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Principal } from '@icp-sdk/core/principal';
 import { build } from 'esbuild';
-import { widgetBuild } from './widget-build.mjs';
+import { activityPublication, widgetBuild } from './widget-build.mjs';
 import { testCatalogue } from './test-cases/catalogue.mjs';
 
 const [, , mode, embedOutput, ...extra] = process.argv;
@@ -12,6 +12,9 @@ if (mode && (mode !== '--embed' || !embedOutput || extra.length)) {
 }
 const embedded = mode === '--embed';
 const widget = widgetBuild();
+if (process.env.IC_WIDGET_PUBLISHER_CANISTER_ID && (!embedded || widget?.view !== 'activity')) {
+  throw new Error('Descriptor publication requires the embedded Activity build.');
+}
 if (widget && !embedded) throw new Error('Widget frame profiles require an embedded frontend build.');
 if (embedded && (process.env.NEXUS_REPLAY_MANIFEST || process.env.NEXUS_REPLAY_OUTPUT)) {
   throw new Error('Embedded frontend builds refuse replay inputs.');
@@ -63,8 +66,10 @@ if (embedded) {
     + '<h1>Page not found</h1><a href="/">Open IC Widgets</a></html>\n';
   const testPage = index.replace('./' + script, '/' + script).replace('./' + style, '/' + style);
   const routes = ['/test-cases', '/test-cases/', ...catalogue.cases.map(row => '/test-cases/' + row.id)].join('\n') + '\n';
+  const publication = activityPublication(widget, template);
   await mkdir(embedOutput);
-  await Promise.all(Object.entries({ [script]: javascript, [style]: stylesheet, 'index.html': index, '404.html': notFound,
+  if (Object.keys(publication).length) await mkdir(join(embedOutput, '.well-known/network-nexus-widgets'), { recursive: true });
+  await Promise.all(Object.entries({ [script]: javascript, [style]: stylesheet, 'index.html': index, '404.html': notFound, ...publication,
     ...(!widget && { 'test-cases.html': testPage, 'test-case-routes.txt': routes, ...catalogue.assets }) })
     .map(([name, bytes]) => writeFile(join(embedOutput, name), bytes, { flag: 'wx' })));
 } else {

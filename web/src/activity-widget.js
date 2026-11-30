@@ -2,7 +2,7 @@ import { boundaryPool, boundarySubjectProfile, isBoundaryMode } from './boundary
 import { cachedActivity, readActivity } from './activity-cache.js';
 import { mountActivityNavigator } from './activity-navigator.js';
 import { connect } from './client.js';
-import { inspectionSubjectProfile } from './view-inputs.js';
+import { activitySubjectPort } from './view-inputs.js';
 import { option, styled } from './view.js';
 import { acceptNexusHost } from './widget-frame.js';
 
@@ -37,9 +37,9 @@ const mount = boundary => mountActivityNavigator(async (active, run) => {
 });
 
 function choose(value, display) {
-  selection = { kind: 'ready', profile: boundary ? boundarySubjectProfile : inspectionSubjectProfile, value, revision: JSON.stringify(value),
+  selection = { kind: 'ready', profile: boundary ? boundarySubjectProfile : activitySubjectPort.profile, value, revision: JSON.stringify(value),
     ...(display && { display }) };
-  publish?.({ subject: selection });
+  publish?.({ [activitySubjectPort.id]: selection });
 }
 
 document.body.classList.add('embedded', 'embed-activity');
@@ -56,6 +56,6 @@ acceptNexusHost(EMBED_WIDGET.host, (values, output) => {
     navigator = mount(boundary);
     main.append(navigator.section);
   }
-  if (selection) publish({ subject: selection });
+  if (selection) publish({ [activitySubjectPort.id]: selection });
   if (navigator.section.hidden) navigator.show();
 });

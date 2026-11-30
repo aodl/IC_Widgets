@@ -20,6 +20,7 @@ export function proposalInput(first, second) {
 }
 
 export const inspectionSubjectProfile = Object.freeze({ id: 'urn:ic-widgets:inspection-subject', major: 1 });
+export const activitySubjectPort = Object.freeze({ id: 'subject', profile: inspectionSubjectProfile });
 
 export function readInspectionSubject(input) {
   const value = input?.value;

@@ -8,6 +8,7 @@ fn main() {
         "NEXUS_REPLAY_OUTPUT",
         "IC_WIDGET_EMBED_VIEW",
         "IC_WIDGET_HOST_ORIGIN",
+        "IC_WIDGET_PUBLISHER_CANISTER_ID",
     ] {
         println!("cargo:rerun-if-env-changed={name}");
     }
