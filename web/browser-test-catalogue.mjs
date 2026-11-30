@@ -75,7 +75,7 @@ try {
     if (item.boundary) {
       await page.getByRole('button', { name: /#990430 · Add a Boundary role/ }).click();
       await page.getByRole('button', { name: 'Generate review', exact: true }).click();
-      const markdown = await page.getByRole('textbox', { name: 'Generated Markdown' }).inputValue();
+      const markdown = await page.locator('textarea[aria-label="Generated Markdown"]').inputValue();
       assert.match(markdown, /synthetic Registry and Governance fixture evidence/);
       assert.match(markdown, /<ins>Add<\/ins>/);
       assert.deepEqual(testData.slice(before), ['/' + item.asset]);

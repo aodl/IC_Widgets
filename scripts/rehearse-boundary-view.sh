@@ -15,7 +15,7 @@ jq -n --arg port "$port" '{version:1,networks:{local:{bind:("127.0.0.1:"+$port),
   candid:(if .=="fixture" or .=="reviewer" then .+".did" else "frontend.did" end),wasm:(.+".wasm.gz")}})|from_entries)}' > "$project/dfx.json"
 target="$root/target/wasm32-unknown-unknown/release"
 cargo build --offline --locked --release --target wasm32-unknown-unknown \
-  -p nexus-reviewer -p nexus-source-fixture --features nexus-reviewer/local-fixtures
+  -p nexus-reviewer -p nexus-source-fixture --features nexus-reviewer/local-fixtures,nexus-source-fixture/boundary-fixture
 gzip -n -c "$target/nexus_reviewer.wasm" > "$project/reviewer.wasm.gz"
 gzip -n -c "$target/nexus_source_fixture.wasm" > "$project/fixture.wasm.gz"
 candid-extractor "$target/nexus_source_fixture.wasm" > "$project/fixture.did"

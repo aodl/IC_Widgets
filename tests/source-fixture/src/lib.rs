@@ -287,7 +287,10 @@ fn set_demo_proposal(id: u64, reply: Vec<u8>) {
     DEMO_PROPOSAL.replace(Some((id, reply)));
 }
 
-#[ic_cdk::query(manual_reply = true)]
+// In the Boundary rehearsal, fault modes advance counters between replicated
+// calls. The default fixture keeps the canonical query signature.
+#[cfg_attr(feature = "boundary-fixture", ic_cdk::update(manual_reply = true))]
+#[cfg_attr(not(feature = "boundary-fixture"), ic_cdk::query(manual_reply = true))]
 fn get_proposal_info(id: u64) {
     if let Some(row) = boundary::individual(id) {
         msg_reply(encode_one(row).expect("Boundary fixture reply"));
@@ -344,7 +347,14 @@ fn large() -> LargeValueChunkKeys {
     }
 }
 
-#[unsafe(export_name = "canister_query get_latest_version")]
+#[cfg_attr(
+    feature = "boundary-fixture",
+    unsafe(export_name = "canister_update get_latest_version")
+)]
+#[cfg_attr(
+    not(feature = "boundary-fixture"),
+    unsafe(export_name = "canister_query get_latest_version")
+)]
 extern "C" fn latest() {
     assert!(
         msg_arg_data().is_empty(),
