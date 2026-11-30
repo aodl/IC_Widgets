@@ -604,7 +604,7 @@ if (!widget && !bundledCase && !FIXTURE_REPLAY && !location.pathname.startsWith(
   });
 }
 
-if (!widget && (!activeReplay || bundledCase?.boundary)) {
+if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.startsWith('/test-cases')))) {
   const boundary = mountBoundaryInspector(remote, { local: LOCAL_REPLICA, replay: bundledCase?.boundary ? bundledCase : undefined });
   let navigator;
   const leaveBoundary = () => {
