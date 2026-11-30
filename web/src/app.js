@@ -1,3 +1,4 @@
+import { mountReviewLibrary } from './review-library.js';
 import { isBoundaryMode } from './boundary-scope.js';
 import { mountBoundaryInspector } from './boundary-inspector.js';
 import { mountActivityNavigator } from './activity-navigator.js';
@@ -412,6 +413,16 @@ function unavailable(reason) {
   publishEvidence(undefined, undefined, reason ?? 'Membership evidence is unavailable.');
 }
 
+let boundaryMode = false;
+const library = (!widget || inspectorWidget) && !bundledCase && !activeReplay ? mountReviewLibrary(remote, async () => {
+  const pending = current?.session;
+  if (request?.stopped === false) request.stopped = true;
+  pending?.stop();
+  await previewTask;
+  await pending?.settled();
+}, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA) : undefined;
+if (library) reportContainer.before(library.section);
+
 if (widget) {
   document.body.classList.add('embedded', 'embed-' + widget.view);
   document.querySelector('.masthead').hidden = true;
@@ -423,7 +434,8 @@ if (widget) {
     performance.visible(false);
     let subjectKey, boundary;
     acceptNexusHost(widget.host, (values, publish) => {
-      if (isBoundaryMode(values.boundaryMode)) {
+      boundaryMode = isBoundaryMode(values.boundaryMode);
+      if (boundaryMode) {
         if (!boundary) {
           changeView('proposal', false, true);
           reportStatus.textContent = '';
@@ -453,6 +465,7 @@ if (widget) {
         return;
       }
       subjectKey = key;
+      library?.pause();
       publishScope = undefined;
       connectedEvidence = undefined;
       connectedFilter.value = 'membership-union';
@@ -608,11 +621,13 @@ if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.st
   const boundary = mountBoundaryInspector(remote, { local: LOCAL_REPLICA, replay: bundledCase?.boundary ? bundledCase : undefined });
   let navigator;
   const leaveBoundary = () => {
+    boundaryMode = false;
     navigator?.dispose();
     navigator = undefined;
     boundary.clear();
   };
   const openBoundary = () => {
+    boundaryMode = true;
     if (navigator) return;
     changeView('proposal', false, true);
     document.querySelector('#proposal-search').hidden = true;

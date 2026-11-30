@@ -18,6 +18,7 @@ fn main() {
         "node-map.html",
         "activity.html",
         "reviewer-experience.css",
+        "review-library.css",
         "styles.css",
         "build.mjs",
         "widget-build.mjs",

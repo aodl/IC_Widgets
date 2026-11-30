@@ -1,0 +1,29 @@
+.review-library > summary {
+  font-weight: 600;
+}
+
+.review-library input,
+.review-library textarea {
+  max-width: 100%;
+}
+
+.review-library textarea {
+  width: 100%;
+}
+
+.review-library li {
+  overflow-wrap: anywhere;
+}
+
+.review-library .actions {
+  flex-wrap: wrap;
+}
+
+.review-library .markdown-preview {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.review-library .markdown-preview table {
+  min-width: max-content;
+}

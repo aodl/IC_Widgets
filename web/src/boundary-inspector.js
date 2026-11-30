@@ -1,19 +1,20 @@
 import { boundaryMapProfile, boundaryPool, readBoundarySubject } from './boundary-scope.js';
 import { boundaryPublication, boundaryTechnical } from './boundary-report.js';
 import { liveError, result } from './client.js';
-import { countryComparison, countryLabel } from './country-presentation.js';
+import { countryLabel } from './country-presentation.js';
 import { dashboardLink } from './dashboard.js';
-import { compositionDimensions, compositionRows, distanceSummary, lifecycle, memberEvidence, nodeFields, nodeHeaders } from './detail-model.js';
+import { lifecycle, nodeFields, nodeHeaders } from './detail-model.js';
 import { nodeMap } from './map-interaction.js';
 import { proposerStatement, statements } from './proposer-statement.js';
 import { acceptScopedActivity, interactionChecks, nextActivityAttempt } from './review-checks.js';
 import { draftsByScene } from './review-drafts.js';
+import { captureBoundarySnapshot } from './review-capture.js';
+import { saveReviewCase } from './review-case-store.js';
+import { boundaryModel } from './boundary-model.js';
 import { markdownEditor } from './review-export.js';
 import { mapLocations } from './review-map.js';
 import { action, branch, deltaNode, el, hex, option, principal, sourceReceipts, styled, table, time } from './view.js';
 
-const indexed = rows => new Map(rows.map(([id, row]) => [typeof id === 'string' ? id : principal(id), [id, row]]));
-const distributions = state => new Map(state.distributions.map(([group, distribution]) => [branch(group), distribution]));
 const description = 'The network-wide registered API Boundary routing pool. Registered domains, addresses and configured versions do not establish reachability, traffic serving or health.';
 const issueText = issue => {
   const [kind, value] = Object.entries(issue)[0];
@@ -34,30 +35,6 @@ const issueText = issue => {
     default: return 'An earlier operation in this hypothetical order did not establish an applicable state.';
   }
 };
-
-export function boundaryModel(pool, comparison, step) {
-  const { baseline, selected } = comparison;
-  const rawByNode = indexed(pool.nodes);
-  const nodes = indexed(pool.nodes.map(([id, row]) => [id, row.Present
-    ? { Present: { ...row.Present, value: row.Present.value.metadata } } : row]));
-  const evidence = { Nodes: nodes, Operators: indexed(pool.operators), DataCenters: indexed(pool.data_centers) };
-  const added = new Set(selected.added.map(principal));
-  const removed = new Set(selected.removed.map(principal));
-  const roles = indexed(pool.roles);
-  const configured = new Map((step?.configured_versions ?? []).map(([id, version]) => [principal(id), version]));
-  const members = [...new Set([...baseline.members, ...selected.members].map(principal))].map(id => {
-    const row = memberEvidence(evidence, id, added.has(id) ? 'Added' : removed.has(id) ? 'Removed' : 'Retained', { work: 'settled' });
-    const raw = rawByNode.get(id)?.[1].Present?.value;
-    const priorVersion = roles.get(id)?.[1].Present?.value;
-    return { ...row, label: id, priorVersion, domain: option(raw?.domain ?? []), address: option(raw?.http ?? []), ipv4: option(raw?.ipv4 ?? []),
-      version: configured.get(id) ?? priorVersion };
-  });
-  const before = distributions(baseline), after = distributions(selected);
-  const dimensions = compositionDimensions(before, after);
-  const countries = countryComparison(compositionRows(before, after), dimensions.find(item => item.key === 'RegisteredCountry'));
-  return { members, dimensions, countries, distances: distanceSummary(baseline.distances, selected.distances),
-    beforeCount: baseline.member_count, selectedCount: selected.member_count };
-}
 
 function presentNodes(members) {
   return table([...nodeHeaders, 'Registered domain', 'HTTP endpoint', 'IPv4', 'Configured version'], members.map(node => [
@@ -155,6 +132,16 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
       const update = action('Update review checks', () => prepare(true));
       update.hidden = true;
       const generate = action('Generate review', () => prepare(false));
+      const captureNotice = el('p');
+      const captureButton = action('Capture accepted evidence', async () => {
+        if (generate.disabled || !active()) return;
+        captureButton.disabled = true;
+        try {
+          await saveReviewCase(await captureBoundarySnapshot({ ...scene, interactions: interactionChecks(discovery) }, live));
+          captureNotice.textContent = 'Accepted evidence saved. Open Capture queue and saved reviews to replay it.';
+        } catch (error) { captureNotice.textContent = error.message; }
+        finally { captureButton.disabled = generate.disabled; }
+      });
       const orders = el('select', evidence.scenarios.map((scenario, i) => Object.assign(el('option',
         Array.from(scenario.order, id => '#' + id).join(' then ')), { value: String(i) })));
       const stages = el('select');
@@ -163,7 +150,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
       content.replaceChildren(...[status, styled('div', 'actions',
         evidence.scenarios.length > 1 ? el('label', 'Hypothetical order', orders) : null,
         evidence.scenarios.length > 1 ? el('label', 'Comparison state', stages) : null,
-        ids.length ? generate : null), reviewFields, body, ids.length ? checkPanel : null, sourceReceipts(live)].filter(Boolean));
+        ids.length ? generate : null, ids.length && !replay && !local ? captureButton : null, captureNotice), reviewFields, body, ids.length ? checkPanel : null, sourceReceipts(live)].filter(Boolean));
       render();
       if (ids.length) void loadChecks();
 
@@ -199,6 +186,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
           geography: mapLocations(model.members, model.countries), rosterObservation: pool.roster_observation,
           calculationInput: encoded, final: verified ?? [], proposals: evidence.proposals, receipts: live.receipts };
         generate.disabled = !verified || !step || incomplete;
+        captureButton.disabled = generate.disabled;
         const rosterReceipt = live.receipts.find(row => row.id === pool.roster_observation);
         status.textContent = 'Registry ' + pool.registry_version + ' · ' + (ids.length
           ? verified ? 'Selected proposals verified after calculation.' : 'Final Governance verification unavailable' + (final?.Err ? ' · ' + liveError(final.Err) : '.')
@@ -254,7 +242,8 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
         offered = discovery;
         note.textContent = snapshot.interactions.observedAt ? 'Report checks observed ' + snapshot.interactions.observedAt : snapshot.interactions.overview;
         const controls = markdownEditor(snapshot, draft.draft, () => active() && editor === snapshot && !generate.disabled,
-          draft.changed, { publication: boundaryPublication, technical: boundaryTechnical });
+          draft.changed, { publication: boundaryPublication, technical: boundaryTechnical,
+            capture: replay || local ? undefined : () => captureBoundarySnapshot(snapshot, live) });
         reviewFields.replaceChildren(el('h3', 'Prepare Boundary review'), note, update, controls);
         update.hidden = true;
         reviewFields.hidden = false;

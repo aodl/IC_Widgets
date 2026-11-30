@@ -169,9 +169,9 @@ export function publicationCoverage(checks) {
     case 'failed': return 'Cross-proposal search unavailable when this report was prepared.';
     case 'stale': return 'Cross-proposal refresh failed. This report uses the earlier search'
       + (checks.previousIncomplete ? ' with incomplete coverage.' : '.');
-    case 'complete': return count ? 'Cross-proposal search complete within the supported evidence.' : undefined;
-    default: return count ? 'Cross-proposal search incomplete. Other interactions may be unobserved because discovery coverage was incomplete.'
-      : 'Cross-proposal search incomplete. No references observed within incomplete coverage.';
+    case 'complete': return count ? 'Cross-proposal search complete within the supported evidence.'
+      : 'No conflicting proposals found in the completed search.';
+    default: return 'Cross-proposal discovery was incomplete.';
   }
 }
 

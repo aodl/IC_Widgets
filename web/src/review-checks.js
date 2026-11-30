@@ -50,7 +50,7 @@ export function publicationMargin(remaining) {
     return 'The modeled fault budget is already exceeded by ' + faults + (faults === 1 ? ' fault.' : ' faults.');
   }
   if (remaining === 0) return 'No additional faults tolerable while incoming nodes catch up.';
-  return remaining + (remaining === 1 ? ' additional fault tolerable' : ' additional faults tolerable') + ' while incoming nodes catch up.';
+  return remaining + ' faulty tolerable while incoming nodes catch up.';
 }
 
 export const receiptHeaders = ['ID', 'Method', 'Item', 'Canister', 'Observed at', 'Argument SHA-256', 'Reply SHA-256', 'Bytes', 'Rejection'];

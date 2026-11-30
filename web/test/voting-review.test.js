@@ -193,12 +193,12 @@ test('publication marks each changed value and keeps material coverage with the 
   assert.match(removed, /<del>Canada \(CA\)<\/del>/);
   assert.match(report, /<del>13<\/del> → <ins>12<\/ins>/);
   assert.match(report, /<del>2\.4 km<\/del> → <ins>3\.1 km<\/ins>/);
-  assert.match(report, /2 additional faults tolerable/);
+  assert.match(report, /2 faulty tolerable/);
   assert.match(report, /Distances use only node pairs with usable registered coordinates/);
   assert.doesNotMatch(report, /<script>|Governance check|Other interactions|3 would exceed|Step [0-9]/);
   model.reviewChecks.interactions.findings.push({ proposal: '2', publication: 'A text reference to ' + add + ' requires context.' });
   assert.match(reviewMarkdown(model), /\[Proposal #2\].*text reference/s);
-  assert.match(reviewMarkdown(model), /because discovery coverage was incomplete/);
+  assert.match(reviewMarkdown(model), /Cross-proposal discovery was incomplete/);
 });
 
 
@@ -206,8 +206,8 @@ test('publication distinguishes pending, failed, incomplete and complete search 
   assert.match(publicationCoverage({ state: 'pending', findings: [] }), /pending/);
   assert.doesNotMatch(publicationCoverage({ state: 'pending', findings: [] }), /No references/);
   assert.match(publicationCoverage({ state: 'failed', findings: [] }), /unavailable/);
-  assert.match(publicationCoverage({ state: 'incomplete', findings: [] }), /No references observed within incomplete coverage/);
+  assert.match(publicationCoverage({ state: 'incomplete', findings: [] }), /Cross-proposal discovery was incomplete/);
   assert.match(publicationCoverage({ state: 'stale', findings: [], previousIncomplete: true }), /earlier search with incomplete coverage/);
-  assert.equal(publicationCoverage({ state: 'complete', findings: [] }), undefined);
-  assert.match(publicationCoverage({ state: 'incomplete', findings: [{}] }), /Other interactions may be unobserved/);
+  assert.match(publicationCoverage({ state: 'complete', findings: [] }), /No conflicting proposals found in the completed search/);
+  assert.match(publicationCoverage({ state: 'incomplete', findings: [{}] }), /Cross-proposal discovery was incomplete/);
 });

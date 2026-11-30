@@ -4,6 +4,8 @@ import { assignmentCoverage, calculationNote, comparisonCaption, criteriaNote, d
   geographyNote, governanceText, metricDelta, replayRegistryText, reviewModel, reviewReadiness,
   scenarioName, shortIds, thresholdNote } from './detail-model.js';
 import { terminalOutcome } from './terminal-outcome.js';
+import { captureSubnetSnapshot } from './review-capture.js';
+import { saveReviewCase } from './review-case-store.js';
 import { markdownEditor } from './review-export.js';
 import { help } from './review-help.js';
 import { nodeTables } from './node-table.js';
@@ -148,12 +150,26 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
   const grid = styled('div', 'review-grid', styled('div', 'map-card', mapHost, nodes), topology);
   const section = styled('div', 'workspace', header, tools, overview, inspector, checks, grid, pane);
   const session = createReviewSession({ live, contexts, active, call, progress, updated: render });
+  const captureInput = () => [{ response: live }, ...session.receipts.filter(row => row.response)];
+  const snapshotFor = () => reportSnapshot(model, captureInput(),
+    reviewCheckSummary(body.review_checks?.[0], model.order, observation), proposalText);
+  const captureNotice = styled('p', 'status');
+  const captureButton = action('Capture accepted evidence', async () => {
+    if (exportReview.disabled || !active()) return;
+    captureButton.disabled = true;
+    try {
+      await saveReviewCase(await captureSubnetSnapshot(snapshotFor(), live, session.section(), model, captureInput()));
+      captureNotice.textContent = 'Accepted evidence saved. Open Capture queue and saved reviews to replay it.';
+    } catch (error) { captureNotice.textContent = error.message; }
+    finally { captureButton.disabled = exportReview.disabled; }
+  });
   function prepareReport() {
     if (exportReview.disabled || !active()) return;
-    const snapshot = reportSnapshot(model, [{ response: live }, ...session.receipts],
-      reviewCheckSummary(body.review_checks?.[0], model.order, observation), proposalText);
+    const snapshot = snapshotFor();
+    const acceptedModel = model, acceptedState = session.section(), stages = captureInput();
+    const capture = replay ? undefined : () => captureSubnetSnapshot(snapshot, live, acceptedState, acceptedModel, stages);
     const draft = inspection?.type === 'export' ? inspection.draft : draftFor?.(report, selected) ?? { draft: selected.draft };
-    inspect({ type: 'export', snapshot, observation, draft });
+    inspect({ type: 'export', snapshot, observation, draft, capture });
   }
   const exportReview = action('Generate review', prepareReport);
   const retry = action('Retry failed evidence', () => {
@@ -161,7 +177,7 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
     void loadActivity();
   });
   exportReview.classList.add('primary');
-  tools.append(exportReview, action('Sources & details', () => inspect({ type: 'sources' })), retry);
+  tools.append(exportReview, ...(!replay ? [captureButton, captureNotice] : []), action('Sources & details', () => inspect({ type: 'sources' })), retry);
   narrow.addEventListener('change', renderTables);
 
   const sorting = { changes: {}, other: {} };
@@ -302,7 +318,7 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
           const latest = action('Update review checks', prepareReport);
           inspection.latest = latest;
           inspection.editor = el('div', styled('div', 'review-snapshot-notice', notice, latest),
-            markdownEditor(snapshot, inspection.draft.draft, isCurrent, inspection.draft.changed));
+            markdownEditor(snapshot, inspection.draft.draft, isCurrent, inspection.draft.changed, { capture: inspection.capture }));
         }
         inspection.latest.hidden = inspection.observation === observation;
         content = inspection.editor;
@@ -372,6 +388,7 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
     const ready = model?.calculation && model.finalVerified && state.work === 'settled';
     // Historical fixture reporting keeps its established, deterministic evidence gates.
     exportReview.disabled = !ready || (!!replay && !replay.compositionFixture && !observation);
+    captureButton.disabled = exportReview.disabled;
     exportReview.title = exportReview.disabled ? 'Requires a settled calculation and selected-proposal verification.' : '';
     exportReview.setAttribute('aria-describedby', 'review-readiness');
     verification.id = 'review-readiness';
