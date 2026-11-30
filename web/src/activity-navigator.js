@@ -58,7 +58,7 @@ export function deadlineRemaining(deadlineMs, now = Date.now()) {
   return (hours >= 24 ? Math.floor(hours / 24) + 'd ' + hours % 24 + 'h' : hours + 'h ' + minutes % 60 + 'm') + ' left';
 }
 
-export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, references, showReview, initial, read, inspectPool, combine }) {
+export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, references, showReview, initial, read, inspectPool, combine, capture }) {
   const section = styled('section', 'card activity-navigator');
   section.setAttribute('aria-label', inspectPool ? 'API Boundary Activity' : 'Subnet Activity');
   section.hidden = true;
@@ -88,6 +88,28 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     render(true);
     open(row.id, subnet, observation, row);
     showReview?.();
+  }
+
+  function captureProposals(rows) {
+    if (!capture) return null;
+    const eligible = rows.filter(({ row }) => 'Open' in row.lifecycle || 'AdoptedPendingExecution' in row.lifecycle);
+    if (!eligible.length) return null;
+    const choices = eligible.map(({ row, subnet }) => {
+      const box = Object.assign(el('input'), { type: 'checkbox' });
+      const deadline = option(row.deadline);
+      return { box, label: el('label', box, ' #' + row.id + ' · ' + status(row)),
+        row: { id: String(row.id), observed: String(row.observed_at), lifecycle: Object.keys(row.lifecycle)[0],
+          ...(deadline !== undefined && { deadline: String(deadline) }), ...(subnet && { subnet }) } };
+    });
+    const notice = el('p', 'Adopted proposals are queued first. Execution can occur before the voting deadline.');
+    return el('details', el('summary', 'Select proposals to capture'),
+      action('Select up to 32', () => choices.forEach(({ box }, index) => { box.checked = index < 32; })),
+      action('Add selected to capture queue', () => {
+        const selected = choices.filter(({ box }) => box.checked).map(({ row }) => row);
+        if (selected.length < 1 || selected.length > 32) { notice.textContent = 'Select 1 to 32 proposals.'; return; }
+        capture(selected);
+        notice.textContent = 'Selection sent to the capture queue.';
+      }), notice, el('ul', choices.map(({ label }) => el('li', label))));
   }
 
   function render(focusSelection = false) {
@@ -132,6 +154,10 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     const sequence = [...reviewable.values()].sort((a, b) =>
       compareDeadline(rowSummary([a.row]).deadline, rowSummary([b.row]).deadline)
       || (a.row.id > b.row.id ? -1 : a.row.id < b.row.id ? 1 : 0));
+    const captureRows = [...sequence, ...payload.proposals.filter(row => supported(row) && 'AdoptedPendingExecution' in row.lifecycle
+      && !reviewable.has(row.id)).map(row => ({ row, subnet: option(row.target_subnet)?.toText() }))];
+    content.push(captureProposals(captureRows.sort((a, b) => Number('AdoptedPendingExecution' in b.row.lifecycle)
+      - Number('AdoptedPendingExecution' in a.row.lifecycle))));
     const index = sequence.findIndex(item => item.row.id === selected?.id);
     const move = offset => {
       const item = sequence[index + offset];
@@ -226,6 +252,7 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     const versions = payload.proposals.filter(row => [46, 47].includes(option(row.function)));
     const queue = memberActions.filter(row => filter === 'voting' ? option(row.voting_open) === true : option(row.decision) === 1)
       .sort((a, b) => compareDeadline(rowSummary([a]).deadline, rowSummary([b]).deadline) || (a.id < b.id ? -1 : 1));
+    content.push(captureProposals([...new Set([...pending, ...queue])].map(row => ({ row }))));
     const index = queue.findIndex(row => row.id === selected?.id);
     const related = memberActions.find(row => row.id === selected?.id);
     const item = row => {

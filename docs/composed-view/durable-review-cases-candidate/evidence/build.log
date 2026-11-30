@@ -1,0 +1,28 @@
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 14.73s
+2153773 target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 804882 target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2958655 total
+549d6fb142a57ab30df7d0fcd06945721359cc819d16b686d64808f8b52dc3d1  target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+55bcbc5c6d151bccad92d945817fabe86a4ee457d01acb95896bd6e97ffabde0  target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 12.65s
+3171427 target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+1184700 target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+4356127 total
+041936b7eb8b1b3239bc6ea9078f0930c138e398c50a408596315e4a2fd304c0  target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+6dc43e3880e8ff33c68c6d415045506570e948ae90411efb90847c47da8665e1  target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 12.45s
+2153773 target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 804882 target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2958655 total
+549d6fb142a57ab30df7d0fcd06945721359cc819d16b686d64808f8b52dc3d1  target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+55bcbc5c6d151bccad92d945817fabe86a4ee457d01acb95896bd6e97ffabde0  target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 16.59s
+3171427 target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+1184700 target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+4356127 total
+041936b7eb8b1b3239bc6ea9078f0930c138e398c50a408596315e4a2fd304c0  target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+6dc43e3880e8ff33c68c6d415045506570e948ae90411efb90847c47da8665e1  target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz

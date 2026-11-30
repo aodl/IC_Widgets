@@ -1,6 +1,8 @@
 //! Bounded, request-local source reads. No archive or collector participates.
 mod activity;
 mod boundary;
+mod capture;
+pub use capture::{BaselineReference, CapturedComparison, IncomingAssignment, IncomingCoverage};
 mod detail;
 mod policy;
 mod registry;
@@ -88,7 +90,7 @@ pub struct LiveReceipt {
     pub reused: Option<bool>,
 }
 
-#[derive(CandidType, Deserialize)]
+#[derive(Clone, CandidType, Deserialize)]
 pub struct LiveUsage {
     pub started_at: u64,
     pub finished_at: u64,
@@ -101,7 +103,7 @@ pub struct LiveUsage {
     pub cache: Option<CacheUsage>,
 }
 
-#[derive(Default, CandidType, Deserialize)]
+#[derive(Clone, Default, CandidType, Deserialize)]
 pub struct CacheUsage {
     pub record_hits: u32,
     pub record_misses: u32,
@@ -274,7 +276,9 @@ async fn preview(ids: Vec<u64>, contextual: bool) -> Result<LiveResponse<LiveRev
     } else {
         Sources::canonical()
     };
-    let mut outcome = review(&mut request, sources, &ids).await;
+    let mut outcome = review(&mut request, sources, &ids)
+        .await
+        .map(|(review, _)| review);
     if contextual
         && let Ok(review) = &mut outcome
         && review.report.manifest.proposals.iter().any(|row| {
@@ -329,7 +333,7 @@ async fn review(
     request: &mut Request,
     sources: Sources,
     ids: &[u64],
-) -> Result<LiveReview, LiveError> {
+) -> Result<(LiveReview, Vec<ProposalEvidence>), LiveError> {
     let initial = proposals(request, sources.governance, ids).await?;
     let instructions = initial
         .iter()
@@ -403,18 +407,21 @@ async fn review(
             }
         }
     }
-    Ok(LiveReview {
-        report,
-        listed_subnets,
-        total_listed_subnets,
-        assignments,
-        scopes,
-        proposal_text: Some(proposal_text),
-        subnet_rules: Some(subnet_rules),
-        review_context: None,
-        execution_subnet: None,
-        review_checks: Some(checks),
-    })
+    Ok((
+        LiveReview {
+            report,
+            listed_subnets,
+            total_listed_subnets,
+            assignments,
+            scopes,
+            proposal_text: Some(proposal_text),
+            subnet_rules: Some(subnet_rules),
+            review_context: None,
+            execution_subnet: None,
+            review_checks: Some(checks),
+        },
+        initial.into_iter().map(|(row, _)| row.evidence).collect(),
+    ))
 }
 
 fn check_proposal(before: &ProposalEvidence, after: &ProposalEvidence) -> Result<(), LiveError> {

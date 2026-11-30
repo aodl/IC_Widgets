@@ -2,6 +2,8 @@ import MarkdownIt from 'markdown-it';
 import { replayLabel, roles } from './detail-model.js';
 import { drawMap, fitLocations, mapCoverage, mapProjection, mapScene, siteLabel } from './review-map.js';
 import { reportScope, reviewMarkdown, technicalMarkdown } from './review-markdown.js';
+import { packageManifest, sha256 } from './review-case.js';
+import { caseRecord, writeCaseRows } from './review-case-store.js';
 import { action, el, number, saveFile, styled } from './view.js';
 
 const publicationPreview = new MarkdownIt({ html: true });
@@ -10,12 +12,12 @@ publicationPreview.renderer.rules.html_inline = (tokens, i) => inlineTags.has(to
 publicationPreview.renderer.rules.html_block = (tokens, i) => {
   const content = tokens[i].content.trim();
   if (content === '</details>') return content;
-  const otherNodes = /^<details>\s*<summary>Other Nodes \(([0-9]+)\)<\/summary>$/.exec(content);
-  return otherNodes ? '<details><summary>Other Nodes (' + otherNodes[1] + ')</summary>' : '';
+  const detail = /^<details>\s*<summary>([^<>\n]{1,240})<\/summary>$/.exec(content);
+  return detail ? '<details><summary>' + publicationPreview.utils.escapeHtml(detail[1]) + '</summary>' : '';
 };
 publicationPreview.renderer.rules.image = (tokens, i) => tokens[i].attrGet('src') === 'map.png' ? '<span data-report-map></span>' : '';
 
-function reportMap(snapshot) {
+export function reportMap(snapshot) {
   const view = { width: 1600, height: 790 };
   const projection = mapProjection(view, fitLocations(snapshot.geography.locations, view));
   const scene = mapScene(snapshot.geography, projection.project, view);
@@ -108,10 +110,42 @@ export function reviewZip(files) {
   return new Blob([...entries, ...directory, end.buffer], { type: 'application/zip' });
 }
 
+export function publicationVariant(markdown, mapLink) {
+  if (!mapLink) return markdown;
+  const text = String(mapLink).replace(/[–—]/g, '-').replace(/[\r\n]+/g, ' ');
+  return markdown.replace(/^!\[[^\n]*\]\(map\.png\)$/m, () => text);
+}
+
+export async function prepareReviewPackage(record, markdown, mapLink, renderedMap, assignment) {
+  const snapshot = record.data.report;
+  const map = renderedMap ?? await new Promise(resolve => reportMap(snapshot).toBlob(resolve, 'image/png'));
+  if (!map) throw new Error('Could not generate the map image. Try again.');
+  const encoder = new TextEncoder();
+  const markdownBytes = encoder.encode(markdown);
+  const mapBytes = new Uint8Array(await map.arrayBuffer());
+  const identity = packageManifest(record, await sha256(markdownBytes), await sha256(mapBytes));
+  const files = [['review.md', markdownBytes], ['map.png', mapBytes]];
+  if (assignment) {
+    const evidence = JSON.parse(assignment);
+    if (evidence.caseSha256 !== record.id || evidence.registry !== snapshot.scope.registry) throw new Error('Assignment evidence belongs to a different case or pin.');
+    const bytes = encoder.encode(assignment);
+    identity.files['assignments.json'] = await sha256(bytes);
+    files.push(['assignments.json', bytes]);
+  }
+  const manifest = JSON.stringify(identity, null, 2) + '\n';
+  files.push(['manifest.json', encoder.encode(manifest)]);
+  const zip = reviewZip(files);
+  const forum = publicationVariant(markdown, mapLink);
+  return { key: 'package/' + record.id, id: record.id, ids: snapshot.scope.ids, zip,
+    map, markdown: new Blob([markdownBytes]), forum, manifest, assignment,
+    bytes: zip.size + map.size + markdownBytes.length + manifest.length + encoder.encode(forum).length + (assignment ? encoder.encode(assignment).length : 0) };
+}
+
 export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
-  { publication = reviewMarkdown, technical = technicalMarkdown } = {}) {
-  const image = reportMap(snapshot);
-  const png = new Promise(resolve => image.toBlob(resolve, 'image/png'));
+  { publication = reviewMarkdown, technical = technicalMarkdown, captured, capture, packageSaved, mapPlaceholder, suggestedVote, suggestedSummary, assignmentEvidence } = {}) {
+  let image, png, capturePromise;
+  try { image = reportMap(snapshot); } catch { /* Offer a retry in the package action. */ }
+  const ensureCapture = () => captured ?? (capturePromise ??= capture?.().catch(error => { capturePromise = undefined; throw error; }));
   const vote = Object.assign(el('input'), { value: draft.vote ?? '' });
   const summary = Object.assign(el('textarea'), { rows: 3, value: draft.summary ?? '' });
   const attribution = Object.assign(el('input'), { value: draft.attribution ?? '' });
@@ -126,7 +160,7 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
     draftChanged?.();
     raw.value = publication(snapshot, draft);
     preview.innerHTML = publicationPreview.render(raw.value);
-    preview.querySelector('[data-report-map]')?.replaceWith(image);
+    if (image) preview.querySelector('[data-report-map]')?.replaceWith(image);
   }
   for (const input of [vote, summary, attribution]) input.addEventListener('input', update);
   update();
@@ -152,31 +186,61 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           } else status.textContent = 'Select and copy the generated Markdown from the field.';
         }
       }),
+      mapPlaceholder && action('Copy X publication Markdown', async () => {
+        if (!isCurrent()) return;
+        try {
+          await navigator.clipboard.writeText(publicationVariant(raw.value, mapPlaceholder));
+          status.textContent = 'X publication Markdown copied with your map-link placeholder.';
+        } catch { status.textContent = 'Clipboard access was unavailable.'; }
+      }),
       action('Download review', async event => {
         const button = event.currentTarget;
         button.disabled = true;
         status.textContent = 'Preparing review package…';
         try {
           const markdown = raw.value;
+          const record = await ensureCapture();
+          if (!isCurrent()) return;
+          if (record && !captured) await writeCaseRows(caseRecord(record));
+          image ??= reportMap(snapshot);
+          if (!image.isConnected) preview.querySelector('[data-report-map]')?.replaceWith(image);
+          png ??= new Promise(resolve => image.toBlob(resolve, 'image/png'));
           const map = await png;
           if (!isCurrent()) return;
-          if (!map) throw new Error('Could not generate the map image.');
-          const bytes = new Uint8Array(await map.arrayBuffer());
-          if (!isCurrent()) return;
-          const content = reviewZip([['review.md', new TextEncoder().encode(markdown)], ['map.png', bytes]]);
+          if (!map) { png = undefined; throw new Error('Could not generate the map image. Try again.'); }
+          let content;
+          if (record) {
+            const row = await prepareReviewPackage(record, markdown, mapPlaceholder, map, assignmentEvidence);
+            if (!isCurrent()) return;
+            await writeCaseRows(row);
+            await packageSaved?.();
+            status.textContent = 'Package saved locally. Reopen saved reviews to download it again.';
+            if (!isCurrent()) return;
+            content = row.zip;
+          } else {
+            content = reviewZip([['review.md', new TextEncoder().encode(markdown)], ['map.png', new Uint8Array(await map.arrayBuffer())]]);
+          }
           saveFile('proposal-' + snapshot.scope.ids.join('-') + (snapshot.scope.ids.length > 1 ? '-after-' + snapshot.scope.step : '') + '-review.zip', content, 'application/zip');
-          status.textContent = 'Review package sent to your browser’s downloads.';
+          status.textContent = record ? 'Verified package saved locally and sent to your browser’s downloads.'
+            : 'Review package sent to your browser’s downloads.';
         } catch (error) {
           status.textContent = 'Download failed · ' + error.message;
         } finally {
           button.disabled = false;
         }
       }),
-      action('Download technical evidence', () => {
+      action('Download technical evidence', async () => {
         if (!isCurrent()) return;
-        saveFile('proposal-' + snapshot.scope.ids.join('-') + '-evidence.md', technical(snapshot, draft), 'text/markdown');
+        try {
+          const record = await ensureCapture();
+          if (!isCurrent()) return;
+          const basis = record ? 'Review case SHA-256: `' + record.id + '`\n\n' : '';
+          saveFile('proposal-' + snapshot.scope.ids.join('-') + '-evidence.md', basis + technical(snapshot, draft), 'text/markdown');
+        } catch (error) { status.textContent = error.message; }
       }), el('span', 'Attach map.png when posting.')), status,
-    styled('div', 'markdown-fields', el('label', 'Reviewer vote', vote), el('label', 'Reviewer summary', summary),
-      el('label', 'Reviewer attribution', attribution)),
+    styled('div', 'markdown-fields', el('label', 'Reviewer vote', vote,
+      suggestedVote && action('Apply saved vote', () => { vote.value = suggestedVote; update(); })), el('label', 'Reviewer summary', summary),
+      el('label', 'Reviewer attribution', attribution)), suggestedSummary
+      ? action('Apply saved TLDR', () => { summary.value = suggestedSummary; update(); }) : null,
     preview, source);
 }

@@ -20,7 +20,7 @@ use super::{
 use crate::{Sources, budget::FLOOR, review_records, store};
 
 const PAGE_LIMIT: usize = 24;
-const COMPARISON_INPUT_BYTES: usize = 256 * 1024;
+pub(super) const COMPARISON_INPUT_BYTES: usize = 256 * 1024;
 
 #[derive(CandidType, Deserialize)]
 pub enum DetailKeys {
@@ -186,7 +186,7 @@ async fn resolve_graph_rows<K: Ord + Clone, T: CandidType>(
 }
 
 impl RegistryGraph {
-    async fn resolve(
+    pub(super) async fn resolve(
         &mut self,
         resolver: &mut Resolver<'_>,
         members: BTreeSet<Principal>,
@@ -517,7 +517,7 @@ fn calculate(input: DetailComparisonInput) -> Result<LiveMembershipComparison, S
     calculate_with_digest(input, sha256(&msg_arg_data()))
 }
 
-fn calculate_with_digest(
+pub(super) fn calculate_with_digest(
     input: DetailComparisonInput,
     input_hash: Hash,
 ) -> Result<LiveMembershipComparison, String> {

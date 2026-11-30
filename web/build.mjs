@@ -46,8 +46,10 @@ const bundle = await build({
 if (embedded) {
   const javascript = bundle.outputFiles[0].contents;
   const css = await readFile('styles.css');
-  const stylesheet = widget?.view === 'map' ? css
-    : Buffer.concat([css, Buffer.from('\n'), await readFile('reviewer-experience.css')]);
+  const styleSheets = [css];
+  if (widget?.view !== 'map') styleSheets.push(await readFile('reviewer-experience.css'));
+  if (!widget || widget.view === 'inspector') styleSheets.push(await readFile('review-library.css'));
+  const stylesheet = Buffer.from(styleSheets.join('\n'));
   const filename = (prefix, extension, bytes) =>
     prefix + '.' + createHash('sha256').update(bytes).digest('hex') + '.' + extension;
   const script = filename('app', 'js', javascript);
@@ -69,6 +71,6 @@ if (embedded) {
   await mkdir(output, { recursive: true });
   await Promise.all([
     ...['index.html', '.ic-assets.json5'].map(file => cp(file, join(output, file))),
-    writeFile(join(output, 'styles.css'), (await readFile('styles.css', 'utf8')) + '\n' + await readFile('reviewer-experience.css', 'utf8')),
+    writeFile(join(output, 'styles.css'), (await readFile('styles.css', 'utf8')) + '\n' + await readFile('reviewer-experience.css', 'utf8') + '\n' + await readFile('review-library.css', 'utf8')),
   ]);
 }

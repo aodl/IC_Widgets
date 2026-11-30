@@ -33,11 +33,12 @@ thread_local! {
 
 struct DirectRegistry {
     version: u64,
-    rows: BTreeMap<Vec<u8>, HighCapacityRegistryValue>,
+    first_version: u64,
+    rows: BTreeMap<Vec<u8>, Vec<(u64, Option<HighCapacityRegistryValue>)>>,
 }
 
 #[ic_cdk::update]
-fn prepare_direct_registry() {
+pub(super) fn prepare_direct_registry() {
     let version = head();
     let mut rows = BTreeMap::new();
     let deltas = changes(0).deltas.into_iter().chain(if version == 6 {
@@ -52,33 +53,33 @@ fn prepare_direct_registry() {
             .filter(|row| row.version <= version)
             .max_by_key(|row| row.version)
         {
-            rows.insert(delta.key, row);
+            rows.insert(delta.key, vec![(version, Some(row))]);
         }
     }
     // A synthetic reset is a new pinned observation. Never mutate an old pin.
     let version = direct_head().map_or(version, |before| before + 1);
-    DIRECT.set(Some(DirectRegistry { version, rows }));
+    DIRECT.set(Some(DirectRegistry {
+        version,
+        first_version: version,
+        rows,
+    }));
 }
 
 #[ic_cdk::update]
-fn set_direct_registry_record(key: String, bytes: Option<Vec<u8>>) {
+pub(super) fn set_direct_registry_record(key: String, bytes: Option<Vec<u8>>) {
     DIRECT.with_borrow_mut(|direct| {
         let direct = direct
             .as_mut()
             .expect("prepare the direct Registry fixture");
         direct.version += 1;
-        if let Some(bytes) = bytes {
-            direct.rows.insert(
-                key.into_bytes(),
-                HighCapacityRegistryValue {
-                    version: direct.version,
-                    content: Some(Content::Value(bytes)),
-                    timestamp_nanoseconds: direct.version * 10,
-                },
-            );
-        } else {
-            direct.rows.remove(key.as_bytes());
-        }
+        direct.rows.entry(key.into_bytes()).or_default().push((
+            direct.version,
+            bytes.map(|bytes| HighCapacityRegistryValue {
+                version: direct.version,
+                content: Some(Content::Value(bytes)),
+                timestamp_nanoseconds: direct.version * 10,
+            }),
+        ));
     });
 }
 
@@ -92,12 +93,17 @@ pub fn direct_value(
     use high_capacity_registry_get_value_response::Content as ReplyContent;
     DIRECT.with_borrow(|direct| {
         let direct = direct.as_ref()?;
-        assert_eq!(
-            request.version,
-            Some(direct.version),
-            "pinned Registry version"
+        let requested = request.version.expect("pinned Registry version");
+        assert!(
+            (direct.first_version..=direct.version).contains(&requested),
+            "valid pinned Registry version"
         );
-        let value = direct.rows.get(&request.key).and_then(|row| {
+        let value = direct.rows.get(&request.key).and_then(|rows| {
+            let (_, row) = rows
+                .iter()
+                .rev()
+                .find(|(version, _)| *version <= requested)?;
+            let row = row.as_ref()?;
             let content = match row.content.as_ref()? {
                 Content::Value(bytes) => ReplyContent::Value(bytes.clone()),
                 Content::LargeValueChunkKeys(hashes) => {

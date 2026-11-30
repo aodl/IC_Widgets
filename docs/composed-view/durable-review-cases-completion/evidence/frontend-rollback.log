@@ -1,0 +1,75 @@
+Disposable frontend project: /home/codexdev/src/IC_Widgets_Activity/.local/capture-frontend-gateway.oYyFCuEd
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/capture-frontend-gateway.oYyFCuEd/dfx.json
+Replica API running in the background on 127.0.0.1:4992
+frontend canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+nx_activity canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+nx_inspector canister created with canister id: u6s2n-gx777-77774-qaaba-cai
+reviewer canister created with canister id: uzt4z-lp777-77774-qaabq-cai
+Installed code for canister nx_activity, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x91b752373246a51d67ef17ca53c7783c10eaf6c7a274ba9728209e7a8286b8bb
+Upgraded code for canister nx_activity, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x146492fd99288347a06840370cb299d3a656ed9f693184da6a7f69acd5552bc1
+Installed code for canister nx_inspector, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0x0097ede0d3246d92ffedde21af541edb004dc29ea38f69da639d6a9ab9ad91c9
+Upgraded code for canister nx_inspector, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0xb3017a29a505f5318d15fd827169700f43121cd1f9e60177e5e25e2d0537004e
+Installed code for canister frontend, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x0303b16edb235eb0029cc33405d0dc073fdf1d2c6b990c69f803b1f1fd58b9c2
+Upgraded code for canister frontend, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x9f4878fdc5b5fc8efab642b4aad48d1149cc4a77538bda1deb1b6ad24826172d
+Checking nns-144954-recorded-open
+Checking nns-144954-slow-locations
+Checking nns-144954-missing-gps
+Checking nns-144954-location-reject
+Checking nns-144954-open-then-executed
+Checking nns-144954-final-governance-failure
+Checking nns-144954-executed
+Checking multiple-changes
+Checking three-added
+Checking six-removed
+Checking unequal-change
+Checking rejected-139792
+Checking failed-140988
+Checking invalid-140988
+Checking separate-add-remove
+Checking untargeted-one-subnet
+Checking untargeted-two-subnets
+Checking untargeted-no-matches
+Checking untargeted-incomplete
+Checking three-added-adopted
+Checking three-added-chunked-location
+Checking three-added-corrupt-chunk
+Checking boundary-software-144909
+Checking review-checks-three-replacements
+Checking review-checks-four-replacements
+Checking review-checks-combined
+Checking nns-145077-recorded-open
+Checking nns-145076-recorded-open
+Checking nns-145075-recorded-open
+Checking nns-145071-recorded-open
+Checking nns-145063-recorded-open
+Checking classification-142743
+Checking classification-144939
+Checking classification-144681
+Checking classification-143100
+Checking classification-144850
+Checking classification-144865
+Checking classification-48615
+Checking classification-130714
+Checking classification-134902
+Checking classification-134993
+Checking classification-134994
+Checking classification-135310
+Checking classification-140279
+Checking classification-140280
+Checking boundary-synthetic-roles
+Verified 129 gateway responses and 46 bundled test cases.
+Upgraded code for canister frontend, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x0303b16edb235eb0029cc33405d0dc073fdf1d2c6b990c69f803b1f1fd58b9c2
+Upgraded code for canister nx_inspector, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0x0097ede0d3246d92ffedde21af541edb004dc29ea38f69da639d6a9ab9ad91c9
+Upgraded code for canister nx_activity, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x91b752373246a51d67ef17ca53c7783c10eaf6c7a274ba9728209e7a8286b8bb
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/capture-frontend-gateway.oYyFCuEd/dfx.json
+All local network processes stopped

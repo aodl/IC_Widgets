@@ -1,5 +1,9 @@
 # Implementation status
 
+## Capture-first review candidate
+
+The release gate covers original-pin continuation, all-listed-subnet incoming assignment checks and bulk preparation of portable review packages. The specialist library owns local case and publication data. Network Nexus remains the generic host. The next major development milestone after capture-first acceptance is a practical canister fleet and cycle-management dashboard. [Candidate and acceptance evidence](composed-view/durable-review-cases-completion/README.md)
+
 ## Historical review fixtures
 
 The local launcher serves the ordinary frontend and reviewer with a named scenario selector. It uses the recorded 144954 snapshot and indexed actions adapted to explicit synthetic Registry and lifecycle cases. Boundary actions have offline payload coverage. [Setup and evidence matrix](review-fixtures/README.md)
@@ -120,3 +124,9 @@ Performance pagination binds the archived sample timestamp, or its absence, to t
 The first live replay stopped on its approved call limit at cursor 4,270, with fixed target 65,958 still unpublished. Sampled historical replies contain well-formed operator records with embedded principals that conflict with their keys, first observed at 48,021. The adapter retains these versions as opaque, with the original key, bytes, hash and observation, and omits their unavailable provider and data-center relationships. Later valid replacements take effect at their own versions. Structural membership and roster errors still block publication.
 
 The production-Wasm PocketIC regression upgrades a paused collector at cursor 4,270, verifies its retained evidence and publishes only after the fixed target is complete. A local replay applied 16 isolated live pages, including the page spanning 47,500–48,500 and the last sample through 65,378. This sampling exercise left the target unpublished. The staging upgrade, funding and next replay window each require approval.
+
+## Post-Boundary roadmap
+
+Complete the specialist durable capture, historical replay, verified package and user-controlled publication preparation workflow in IC Widgets. Large captures remain owned by the specialist browser origin while Network Nexus keeps its generic typed composition and dashboard configuration.
+
+Next use a non-NNS canister fleet and cycle dashboard to exercise generic attention signals, failure diagnostics, authorized balances, retry and remove behaviour, and user-initiated funding links. After that, develop public widget descriptors, discovery, third-party conformance, reusable view templates and optional authenticated dashboard storage incrementally.

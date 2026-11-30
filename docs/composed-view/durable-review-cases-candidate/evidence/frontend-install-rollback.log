@@ -1,0 +1,36 @@
+Disposable project: /home/codexdev/src/IC_Widgets_Activity/.local/api-boundary-production/durable-gateway.GPrIBwFB
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/api-boundary-production/durable-gateway.GPrIBwFB/dfx.json
+Replica API running in the background on 127.0.0.1:4989
+frontend canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+nx_inspector canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+reviewer canister created with canister id: u6s2n-gx777-77774-qaaba-cai
+install
+Installed code for canister frontend, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x0303b16edb235eb0029cc33405d0dc073fdf1d2c6b990c69f803b1f1fd58b9c2
+Installed code for canister nx_inspector, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x0097ede0d3246d92ffedde21af541edb004dc29ea38f69da639d6a9ab9ad91c9
+upgrade
+Upgraded code for canister nx_inspector, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x55bcbc5c6d151bccad92d945817fabe86a4ee457d01acb95896bd6e97ffabde0
+Upgraded code for canister frontend, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x6dc43e3880e8ff33c68c6d415045506570e948ae90411efb90847c47da8665e1
+Checking nns-144954-recorded-open
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.allTextContents: Target crashed 
+    at /home/codexdev/src/IC_Widgets_Activity/web/browser-test-catalogue.mjs:127:66
+    at async file:///home/codexdev/src/IC_Widgets_Activity/web/browser-test-catalogue.mjs:126:26 {
+  name: 'Error'
+}
+
+Node.js v24.15.0
+rollback
+Upgraded code for canister frontend, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x0303b16edb235eb0029cc33405d0dc073fdf1d2c6b990c69f803b1f1fd58b9c2
+Upgraded code for canister nx_inspector, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x0097ede0d3246d92ffedde21af541edb004dc29ea38f69da639d6a9ab9ad91c9
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Activity/.local/api-boundary-production/durable-gateway.GPrIBwFB/dfx.json
+All local network processes stopped

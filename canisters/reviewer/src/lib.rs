@@ -15,7 +15,7 @@ mod store;
 use candid::Principal;
 use nexus_domain::{Hash, MembershipAction};
 pub use nexus_ic_sources::projection::RecordKey;
-use nexus_review_engine::{ProposalEvidence, Review};
+use nexus_review_engine::{ProposalEvidence, Review, ScenarioId};
 
 pub use budget::{Limits, Stop, Usage};
 pub use diagnostics::{ProbeBudget, ReplyPage, Status};
@@ -30,7 +30,8 @@ pub use metrics_archive::{
 };
 pub use model::{Observation, ProbeRequest, Receipt, Sources};
 pub use on_demand::{
-    BoundaryReview, CandidateAssignment, DetailComparisonInput, DetailKeys, DetailRecords,
+    BaselineReference, BoundaryReview, CandidateAssignment, CapturedComparison,
+    DetailComparisonInput, DetailKeys, DetailRecords, IncomingAssignment, IncomingCoverage,
     LiveError, LiveMembershipComparison, LivePerformance, LiveReceipt, LiveResponse, LiveReview,
     LiveSubnetActivity, LiveSubnetSnapshot, LiveUsage, ObservedPurpose, PolicySnapshot,
     RegistryRole, RequestedReference, VerifiedMembershipExecution,
