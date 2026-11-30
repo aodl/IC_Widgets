@@ -1,0 +1,177 @@
+{
+  "certified": [
+    {
+      "url": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4995/",
+      "status": 200,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src http://*.localhost:*; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    },
+    {
+      "url": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4995/app.js",
+      "status": 200,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src http://*.localhost:*; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    },
+    {
+      "url": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4995/styles.css",
+      "status": 200,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src http://*.localhost:*; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    },
+    {
+      "url": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4995/bridge.js",
+      "status": 200,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src http://*.localhost:*; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    },
+    {
+      "url": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4995/composition.js",
+      "status": 200,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src http://*.localhost:*; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    },
+    {
+      "url": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4995/storage.js",
+      "status": 200,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src http://*.localhost:*; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    },
+    {
+      "url": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4995/catalogue.json",
+      "status": 200,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src http://*.localhost:*; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    },
+    {
+      "url": "http://uxrrr-q7777-77774-qaaaq-cai.localhost:4995/embed",
+      "status": 200,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://u6s2n-gx777-77774-qaaba-cai.localhost:4995"
+    },
+    {
+      "url": "http://uxrrr-q7777-77774-qaaaq-cai.localhost:4995/styles.c9ef770e7b9758d98100f20d29f8bf6972171c40b6d84961fd815c4375dedeed.css",
+      "status": 200,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://u6s2n-gx777-77774-qaaba-cai.localhost:4995"
+    },
+    {
+      "url": "http://uxrrr-q7777-77774-qaaaq-cai.localhost:4995/app.68d7ac52df3063b4abf65c701cabc9c523b18e7b4f05ad70f558443d35a0db29.js",
+      "status": 200,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://u6s2n-gx777-77774-qaaba-cai.localhost:4995"
+    },
+    {
+      "url": "http://uzt4z-lp777-77774-qaabq-cai.localhost:4995/embed",
+      "status": 200,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://u6s2n-gx777-77774-qaaba-cai.localhost:4995"
+    },
+    {
+      "url": "http://uzt4z-lp777-77774-qaabq-cai.localhost:4995/styles.c9ef770e7b9758d98100f20d29f8bf6972171c40b6d84961fd815c4375dedeed.css",
+      "status": 200,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://u6s2n-gx777-77774-qaaba-cai.localhost:4995"
+    },
+    {
+      "url": "http://uzt4z-lp777-77774-qaabq-cai.localhost:4995/app.d7c90737d31fd699b03625168fc5925bb36618f60a6e6116460680f9840679ad.js",
+      "status": 200,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://u6s2n-gx777-77774-qaaba-cai.localhost:4995"
+    },
+    {
+      "url": "http://umunu-kh777-77774-qaaca-cai.localhost:4995/embed",
+      "status": 200,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://u6s2n-gx777-77774-qaaba-cai.localhost:4995"
+    },
+    {
+      "url": "http://umunu-kh777-77774-qaaca-cai.localhost:4995/styles.65e2db98ce8bd110e74ac2a1eebd54e509f9c48970035956ac1db06aabe0fd31.css",
+      "status": 200,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://u6s2n-gx777-77774-qaaba-cai.localhost:4995"
+    },
+    {
+      "url": "http://umunu-kh777-77774-qaaca-cai.localhost:4995/app.acc897be62c4d9b213a20e331460fa9d58c850907cdbcb7772f6e1d88c8dee74.js",
+      "status": 200,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://u6s2n-gx777-77774-qaaba-cai.localhost:4995"
+    }
+  ],
+  "timings": {
+    "activity": 4633,
+    "pool": 2770,
+    "first": 3218,
+    "next": 2849,
+    "revisit": 3342
+  },
+  "calls": [
+    {
+      "transport": "call",
+      "method": "subnet_activity_cached"
+    },
+    {
+      "transport": "call",
+      "method": "api_boundary_review"
+    },
+    {
+      "transport": "query",
+      "method": "observed_proposal_purpose"
+    },
+    {
+      "transport": "call",
+      "method": "api_boundary_review"
+    },
+    {
+      "transport": "call",
+      "method": "subnet_activity_cached"
+    },
+    {
+      "transport": "query",
+      "method": "observed_proposal_purpose"
+    },
+    {
+      "transport": "call",
+      "method": "api_boundary_review"
+    },
+    {
+      "transport": "call",
+      "method": "subnet_activity_cached"
+    },
+    {
+      "transport": "query",
+      "method": "observed_proposal_purpose"
+    },
+    {
+      "transport": "call",
+      "method": "api_boundary_review"
+    },
+    {
+      "transport": "call",
+      "method": "subnet_activity_cached"
+    },
+    {
+      "transport": "query",
+      "method": "observed_proposal_purpose"
+    },
+    {
+      "transport": "call",
+      "method": "api_boundary_review"
+    },
+    {
+      "transport": "call",
+      "method": "subnet_activity_cached"
+    },
+    {
+      "transport": "call",
+      "method": "api_boundary_review"
+    },
+    {
+      "transport": "call",
+      "method": "subnet_activity_cached"
+    },
+    {
+      "transport": "query",
+      "method": "observed_proposal_purpose"
+    },
+    {
+      "transport": "query",
+      "method": "observed_proposal_purpose"
+    },
+    {
+      "transport": "call",
+      "method": "api_boundary_review"
+    },
+    {
+      "transport": "call",
+      "method": "subnet_activity_cached"
+    }
+  ],
+  "copied": "Clipboard read back",
+  "recovered": true,
+  "blocked": [],
+  "errors": []
+}

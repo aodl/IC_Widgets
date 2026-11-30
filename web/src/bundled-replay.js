@@ -3,6 +3,7 @@ import { idlFactory } from './reviewer.did.js';
 import { hex } from './view.js';
 
 const service = idlFactory({ IDL }).fieldsAsObject();
+const boundaryMethods = ['api_boundary_review', 'observed_proposal_purpose', 'subnet_activity', 'subnet_activity_cached'];
 const methodNames = ['begin_membership_review', 'membership_context_detail_page', 'membership_registry_role',
   'compare_membership_context', 'finalize_membership_review', 'subnet_activity'];
 
@@ -35,7 +36,7 @@ export async function openBundledReplay(test) {
   if (!response.ok) throw new Error('Certified test evidence is unavailable.');
   const bundle = await response.json();
   let token;
-  const client = Object.fromEntries(methodNames.map(name => [name, async (...args) => {
+  const client = Object.fromEntries((test.boundary ? boundaryMethods : methodNames).map(name => [name, async (...args) => {
     const bytes = IDL.encode(service[name].argTypes, args);
     const key = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
     const body = bundle.replies?.[name]?.[key];

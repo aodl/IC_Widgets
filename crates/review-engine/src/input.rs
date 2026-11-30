@@ -58,6 +58,18 @@ impl<T> Record<T> {
         }
     }
 
+    pub fn map<U>(self, project: impl FnOnce(T) -> U) -> Record<U> {
+        match self {
+            Self::Present { value, stamp } => Record::Present {
+                value: project(value),
+                stamp,
+            },
+            Self::Deleted(stamp) => Record::Deleted(stamp),
+            Self::Missing => Record::Missing,
+            Self::Unavailable { reason, stamp } => Record::Unavailable { reason, stamp },
+        }
+    }
+
     fn reference(&self) -> RecordReference {
         match self {
             Self::Present { stamp, .. } => RecordReference::Present(stamp.clone()),

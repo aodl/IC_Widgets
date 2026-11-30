@@ -124,6 +124,24 @@ pub fn compare_membership(
     after: &[Principal],
     kind: i32,
 ) -> MembershipComparison {
+    compare_registered_members(evidence, before, after, matches!(kind, 1 | 2 | 4))
+}
+
+/// Compare a registered routing pool using descriptive distributions only.
+pub fn compare_boundary_pool(
+    evidence: &TopologyEvidence<'_>,
+    before: &[Principal],
+    after: &[Principal],
+) -> MembershipComparison {
+    compare_registered_members(evidence, before, after, false)
+}
+
+fn compare_registered_members(
+    evidence: &TopologyEvidence<'_>,
+    before: &[Principal],
+    after: &[Principal],
+    consensus: bool,
+) -> MembershipComparison {
     let nodes: BTreeSet<_> = before.iter().chain(after).copied().collect();
     let metadata: BTreeMap<_, _> = nodes
         .into_iter()
@@ -138,11 +156,11 @@ pub fn compare_membership(
                     .or_insert(0) += 1;
             }
         }
-        distribution(groups, members.len() as u32, matches!(kind, 1 | 2 | 4))
+        distribution(groups, members.len() as u32, consensus)
     };
     MembershipComparison {
-        baseline: summarize(before, before, kind, Some(&metadata)),
-        selected: summarize(before, after, kind, Some(&metadata)),
+        baseline: summarize_registered(before, before, consensus, Some(&metadata)),
+        selected: summarize_registered(before, after, consensus, Some(&metadata)),
         registered_area_before: areas(before),
         registered_area_after: areas(after),
     }
@@ -276,6 +294,15 @@ pub(crate) fn summarize(
     kind: i32,
     metadata: Option<&BTreeMap<Principal, Metadata>>,
 ) -> MembershipState {
+    summarize_registered(baseline, members, matches!(kind, 1 | 2 | 4), metadata)
+}
+
+fn summarize_registered(
+    baseline: &[Principal],
+    members: &[Principal],
+    consensus: bool,
+    metadata: Option<&BTreeMap<Principal, Metadata>>,
+) -> MembershipState {
     let original: BTreeSet<_> = baseline.iter().copied().collect();
     let current: BTreeSet<_> = members.iter().copied().collect();
     let mut distributions = metadata
@@ -309,12 +336,7 @@ pub(crate) fn summarize(
         net_change: i64::from(member_count) - baseline.len() as i64,
         distributions: distributions
             .into_iter()
-            .map(|(dimension, groups)| {
-                (
-                    dimension,
-                    distribution(groups, member_count, matches!(kind, 1 | 2 | 4)),
-                )
-            })
+            .map(|(dimension, groups)| (dimension, distribution(groups, member_count, consensus)))
             .collect(),
         distances: distances(locations, member_count),
     }

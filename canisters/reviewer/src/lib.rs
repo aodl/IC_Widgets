@@ -30,8 +30,8 @@ pub use metrics_archive::{
 };
 pub use model::{Observation, ProbeRequest, Receipt, Sources};
 pub use on_demand::{
-    CandidateAssignment, DetailComparisonInput, DetailKeys, DetailRecords, LiveError,
-    LiveMembershipComparison, LivePerformance, LiveReceipt, LiveResponse, LiveReview,
+    BoundaryReview, CandidateAssignment, DetailComparisonInput, DetailKeys, DetailRecords,
+    LiveError, LiveMembershipComparison, LivePerformance, LiveReceipt, LiveResponse, LiveReview,
     LiveSubnetActivity, LiveSubnetSnapshot, LiveUsage, ObservedPurpose, PolicySnapshot,
     RegistryRole, RequestedReference, VerifiedMembershipExecution,
 };

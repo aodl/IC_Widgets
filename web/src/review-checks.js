@@ -142,11 +142,24 @@ export function interactionChecks(observation) {
     const observed = other ? lifecycle[branch(other.lifecycle)] + ' · ' + actionName(other) + ' · topic ' + other.topic
       + ' · observed ' + time(other.observed_at) : 'Proposal details unavailable';
     const requestedRole = branch(match.requested_role);
+    const boundaryRelation = (requestedRole === 'BoundaryAddition' && ['Incoming', 'NewSubnetMember', 'RecoveryReplacement'].includes(role))
+      || (requestedRole === 'Incoming' && role === 'BoundaryAddition')
+      ? 'A Boundary role and consensus assignment are incompatible for the same node.'
+      : (requestedRole === 'BoundaryRemoval' && role === 'Incoming')
+        || (requestedRole === 'BoundaryAddition' && role === 'Outgoing')
+        || (requestedRole === 'Incoming' && role === 'BoundaryRemoval')
+        || (requestedRole === 'Outgoing' && role === 'BoundaryAddition')
+        ? 'The departure must occur before the other proposed assignment can apply.'
+        : (requestedRole === 'BoundaryAddition' || requestedRole === 'BoundaryRemoval') && role === 'BoundaryVersionTarget'
+          ? 'The version deployment requires the Boundary role to exist when it executes.'
+          : (requestedRole === 'BoundaryAddition' || requestedRole === 'BoundaryRemoval') && role === 'RegistryRemoval'
+            ? 'Node deletion can change whether both instructions can apply. Boundary role removal alone leaves the NodeRecord registered.'
+            : undefined;
     const explanation = role === 'Textual' ? 'The principal appears in proposal text. Inspect its context.'
 
-      : (requestedRole === 'Incoming' && role === 'Outgoing') || (requestedRole === 'Outgoing' && role === 'Incoming')
+      : boundaryRelation ?? ((requestedRole === 'Incoming' && role === 'Outgoing') || (requestedRole === 'Outgoing' && role === 'Incoming')
         ? 'A requested departure and arrival concern the same node. Applicability could depend on execution order.'
-        : 'Both executable instructions reference this node. Inspect the proposed operations and their applicability.';
+        : 'Both executable instructions reference this node. Inspect the proposed operations and their applicability.');
     const affected = match.node.toText();
     return { ...line(affected + ' · ' + roles[requestedRole] + ' in #' + match.proposal
       + ' · ' + observed + ' · ' + roles[role] + ' in the other proposal. ' + explanation, match.other),

@@ -61,6 +61,18 @@ export async function testCatalogue() {
       purpose: row.purpose.join(' '), limits: row.limits.join(' '), supportLabel: 'Classification or automated coverage',
       actionEvidence: [{ id, kind: row.evidence.kind, at: row.evidence.observation_utc }], bundled: true });
   }
+  const boundary = await readFile(new URL('./boundary-capture.json', import.meta.url), 'utf8');
+  if (JSON.parse(boundary).version !== 1) throw new Error('Unsupported Boundary replay capture version.');
+  const asset = 'replay.' + hash(boundary) + '.json';
+  assets[asset] = boundary;
+  cases.push({ id: 'boundary-synthetic-roles', boundary: true, name: 'API Boundary role changes',
+    proposalIds: ['990430', '990440', '990431'], topic: 'API Boundary pool',
+    actions: ['Add API Boundary Nodes', 'Remove API Boundary Nodes'],
+    lifecycleLabel: 'Constructed open and adopted proposals', kind: 'Synthetic evidence',
+    purpose: 'Inspect the registered pool, review an addition or removal, and compare both orders for #990440 and #990431.',
+    provenance: 'Candid responses from a disposable reviewer and the synthetic Boundary source fixture.',
+    limits: 'Synthetic identities, Registry pin and Governance observations. Combined review uses the captured removal and restoration pair.',
+    registryVersion: '70000', actionEvidence: [], supportLabel: 'Interactive Boundary review', asset, bundled: true });
   if (new Set(cases.map(row => row.id)).size !== cases.length || cases.some(row => !/^[a-z0-9-]+$/.test(row.id))) {
     throw new Error('Invalid or duplicate test case route.');
   }

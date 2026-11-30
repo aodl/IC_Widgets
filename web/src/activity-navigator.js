@@ -58,9 +58,9 @@ export function deadlineRemaining(deadlineMs, now = Date.now()) {
   return (hours >= 24 ? Math.floor(hours / 24) + 'd ' + hours % 24 + 'h' : hours + 'h ' + minutes % 60 + 'm') + ' left';
 }
 
-export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, references, showReview, initial, read }) {
+export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, references, showReview, initial, read, inspectPool, combine }) {
   const section = styled('section', 'card activity-navigator');
-  section.setAttribute('aria-label', 'Subnet Activity');
+  section.setAttribute('aria-label', inspectPool ? 'API Boundary Activity' : 'Subnet Activity');
   section.hidden = true;
   let observation = initial && { response: initial.reply.Ok, attempt: nextActivityAttempt() };
   let issue, loading, selected, filter = 'undecided';
@@ -72,7 +72,7 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     const now = Date.now();
     for (const [node, label] of clocks) node.textContent = label(now);
   };
-  setInterval(tick, 15_000);
+  const ageTimer = setInterval(tick, 15_000);
   document.addEventListener('visibilitychange', tick);
   window.addEventListener('pageshow', tick);
 
@@ -83,7 +83,7 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
   }
 
   function choose(row, subnet) {
-    if (read && selected?.id === row.id && selected.subnet === subnet) return;
+    if (!inspectPool && read && selected?.id === row.id && selected.subnet === subnet) return;
     selected = { id: row.id, subnet };
     render(true);
     open(row.id, subnet, observation, row);
@@ -96,19 +96,30 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     const payload = observation?.response?.outcome?.Ok;
     const refresh = action(loading ? 'Checking…' : issue ? 'Retry discovery' : 'Refresh discovery', () => load(true));
     refresh.disabled = !!loading;
-    const filters = styled('div', 'controls', Object.entries({ undecided: 'Undecided', voting: 'Voting open', all: 'All subnets' }).map(([key, label]) => {
+    const filters = styled('div', 'controls', Object.entries({ undecided: 'Undecided', voting: 'Voting open', ...(inspectPool ? {} : { all: 'All subnets' }) }).map(([key, label]) => {
       const button = action(label, () => { filter = key; render(); });
       button.setAttribute('aria-pressed', key === filter);
       return button;
     }));
-    const content = [styled('div', 'activity-toolbar', el('h2', 'Subnet Activity'), refresh), filters,
+    const content = [styled('div', 'activity-toolbar', el('h2', inspectPool ? 'API Boundary Activity' : 'Subnet Activity'), refresh), filters,
       loading ? styled('p', 'activity-progress', payload ? 'Showing the previous observation while checking again.'
         : 'Checking Governance proposals and resolving affected subnets against the Registry.') : null,
       issue ? el('p', 'Discovery failed · ' + issue + (payload ? ' · Showing the previous observation.' : ' · No evidence available.')) : null];
     if (loading) content.at(2).setAttribute('role', 'status');
+    if (inspectPool) content.push(action('Inspect registered Boundary pool', () => {
+      selected = undefined;
+      render();
+      inspectPool();
+    }));
     if (!payload) { section.replaceChildren(...content.filter(Boolean)); return; }
     const coverage = interactionChecks(observation);
     refresh.setAttribute('aria-label', loading ? 'Checking activity' : refresh.textContent);
+    if (inspectPool) {
+      renderBoundary(content, payload, coverage);
+      section.replaceChildren(...content.filter(Boolean));
+      section.scrollTop = top;
+      return;
+    }
     const rows = activityRows(payload, filter);
     const renderProposal = (row, subnet) => el('li', dashboardLink('proposal', row.id, '#' + row.id), ' · ',
       option(row.title) ?? 'Subnet action', el('div', status(row)),
@@ -208,6 +219,51 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     }
   }
 
+  function renderBoundary(content, payload, coverage) {
+    const observed = activityWindow(observation.response)[1];
+    const memberActions = payload.proposals.filter(row => [43, 44].includes(option(row.function)));
+    const pending = memberActions.filter(row => 'AdoptedPendingExecution' in row.lifecycle);
+    const versions = payload.proposals.filter(row => [46, 47].includes(option(row.function)));
+    const queue = memberActions.filter(row => filter === 'voting' ? option(row.voting_open) === true : option(row.decision) === 1)
+      .sort((a, b) => compareDeadline(rowSummary([a]).deadline, rowSummary([b]).deadline) || (a.id < b.id ? -1 : 1));
+    const index = queue.findIndex(row => row.id === selected?.id);
+    const related = memberActions.find(row => row.id === selected?.id);
+    const item = row => {
+      const deadline = option(row.deadline);
+      return styled('div', 'activity-direct', action([
+        styled('strong', 'activity-title', '#' + row.id + ' · ' + (option(row.title) ?? 'API Boundary membership')),
+        styled('small', 'activity-row-meta', option(row.function) === 43 ? 'Add Boundary role' : 'Remove Boundary role',
+          ' · ' + (decisions[option(row.decision)] ?? 'Decision unavailable'),
+          deadline ? [' · ', clock(now => deadlineRemaining(Number(deadline * 1000n), now)),
+            ' · ', el('time', time(deadline * 1_000_000_000n))] : null),
+      ], () => choose(row)));
+    };
+    const previous = action('Previous', () => choose(queue[index - 1]));
+    const next = action('Next', () => choose(queue[index + 1]));
+    previous.setAttribute('aria-label', 'Previous proposal');
+    next.setAttribute('aria-label', 'Next proposal');
+    previous.disabled = index <= 0;
+    next.disabled = index < 0 || index >= queue.length - 1;
+    const companions = memberActions.filter(row => row.id !== selected?.id && [1, 3].includes(option(row.decision)));
+    const combination = styled('select', 'boundary-combination', el('option', 'Choose another proposal'), companions.map(row =>
+      Object.assign(el('option', '#' + row.id + ' · ' + (option(row.title) ?? 'Boundary membership')), { value: String(row.id) })));
+    combination.addEventListener('change', () => {
+      if (related && /^\d+$/.test(combination.value)) combine(related.id, BigInt(combination.value));
+    });
+    content.push(styled('p', 'activity-total', queue.length + (queue.length === 1 ? ' Boundary membership proposal' : ' Boundary membership proposals')),
+      styled('p', 'observation-time', el('time', time(observed)), ' · ', clock(now => observationAge(Number(observed / 1_000_000n), now))),
+      el('p', 'Voting pagination ' + (option(payload.voting_pagination_complete) ? 'complete' : 'incomplete')),
+      styled('details', 'activity-coverage', el('summary', coverage.overview), el('ul', coverage.observations.map(text => el('li', text)))),
+      related ? styled('div', 'controls activity-current', el('strong', 'Selected #' + related.id),
+        index < 0 ? el('small', 'Outside this filter') : el('small', (index + 1) + ' of ' + queue.length),
+        styled('div', 'activity-navigation', previous, next)) : null,
+      related && companions.length ? el('label', 'Combine with', combination) : null,
+      ...(queue.length ? queue.map(item) : [el('p', 'No matching Boundary membership proposals were observed in the checked coverage.')]),
+      pending.length ? el('details', el('summary', 'Adopted awaiting execution (' + pending.length + ')'), pending.map(item)) : null,
+      versions.length ? el('details', el('summary', 'Related version actions (' + versions.length + ')'), el('ul', versions.map(row =>
+        el('li', dashboardLink('proposal', row.id, '#' + row.id), ' · ', option(row.title) ?? 'Boundary version action', ' · ' + status(row))))) : null);
+  }
+
   async function load(refresh = false) {
     if (loading) return;
     const ticket = ++generation;
@@ -239,7 +295,12 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
       if (active()) { loading = false; render(); }
     }
   }
-  return { section, show() {
+  return { section, dispose() {
+    ++generation;
+    clearInterval(ageTimer);
+    document.removeEventListener('visibilitychange', tick);
+    window.removeEventListener('pageshow', tick);
+  }, show() {
     section.hidden = !section.hidden;
     if (section.hidden) return;
     if (!loading && (!observation || (!initial?.fresh && observation.response === initial?.reply.Ok && !issue))) void load();

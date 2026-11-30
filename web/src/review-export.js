@@ -22,7 +22,7 @@ function reportMap(snapshot) {
   const lines = [
     'Proposal review · ' + snapshot.scope.ids.map(id => '#' + id).join(' + '),
     reportScope(snapshot),
-    'Registry ' + number(snapshot.version) + ' · Subnet ' + snapshot.scope.subnet,
+    'Registry ' + number(snapshot.version) + ' · ' + (snapshot.scope.pool ? 'API Boundary pool' : 'Subnet ' + snapshot.scope.subnet),
     snapshot.replay && replayLabel(snapshot.replay),
     snapshot.membership + ' · ' + mapCoverage(snapshot.geography),
     'Calculation input SHA-256 ' + snapshot.scope.inputHash,
@@ -108,7 +108,8 @@ export function reviewZip(files) {
   return new Blob([...entries, ...directory, end.buffer], { type: 'application/zip' });
 }
 
-export function markdownEditor(snapshot, draft, isCurrent, draftChanged) {
+export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
+  { publication = reviewMarkdown, technical = technicalMarkdown } = {}) {
   const image = reportMap(snapshot);
   const png = new Promise(resolve => image.toBlob(resolve, 'image/png'));
   const vote = Object.assign(el('input'), { value: draft.vote ?? '' });
@@ -123,7 +124,7 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged) {
   function update() {
     Object.assign(draft, { vote: vote.value, summary: summary.value, attribution: attribution.value });
     draftChanged?.();
-    raw.value = reviewMarkdown(snapshot, draft);
+    raw.value = publication(snapshot, draft);
     preview.innerHTML = publicationPreview.render(raw.value);
     preview.querySelector('[data-report-map]')?.replaceWith(image);
   }
@@ -173,7 +174,7 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged) {
       }),
       action('Download technical evidence', () => {
         if (!isCurrent()) return;
-        saveFile('proposal-' + snapshot.scope.ids.join('-') + '-evidence.md', technicalMarkdown(snapshot, draft), 'text/markdown');
+        saveFile('proposal-' + snapshot.scope.ids.join('-') + '-evidence.md', technical(snapshot, draft), 'text/markdown');
       }), el('span', 'Attach map.png when posting.')), status,
     styled('div', 'markdown-fields', el('label', 'Reviewer vote', vote), el('label', 'Reviewer summary', summary),
       el('label', 'Reviewer attribution', attribution)),

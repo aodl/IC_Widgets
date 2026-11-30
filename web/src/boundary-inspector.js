@@ -1,0 +1,298 @@
+import { boundaryMapProfile, boundaryPool, readBoundarySubject } from './boundary-scope.js';
+import { boundaryPublication, boundaryTechnical } from './boundary-report.js';
+import { liveError, result } from './client.js';
+import { countryComparison, countryLabel } from './country-presentation.js';
+import { dashboardLink } from './dashboard.js';
+import { compositionDimensions, compositionRows, distanceSummary, lifecycle, memberEvidence, nodeFields, nodeHeaders } from './detail-model.js';
+import { nodeMap } from './map-interaction.js';
+import { proposerStatement, statements } from './proposer-statement.js';
+import { acceptScopedActivity, interactionChecks, nextActivityAttempt } from './review-checks.js';
+import { draftsByScene } from './review-drafts.js';
+import { markdownEditor } from './review-export.js';
+import { mapLocations } from './review-map.js';
+import { action, branch, deltaNode, el, hex, option, principal, sourceReceipts, styled, table, time } from './view.js';
+
+const indexed = rows => new Map(rows.map(([id, row]) => [typeof id === 'string' ? id : principal(id), [id, row]]));
+const distributions = state => new Map(state.distributions.map(([group, distribution]) => [branch(group), distribution]));
+const description = 'The network-wide registered API Boundary routing pool. Registered domains, addresses and configured versions do not establish reachability, traffic serving or health.';
+const issueText = issue => {
+  const [kind, value] = Object.entries(issue)[0];
+  const display = id => id.toText();
+  switch (kind) {
+    case 'DuplicateInstruction': return 'Duplicate instruction for ' + display(value) + '.';
+    case 'AlreadyBoundary': return display(value) + ' already holds a Boundary role.';
+    case 'MissingBoundaryRole': return display(value) + ' has no Boundary role in this hypothetical state.';
+    case 'MissingNode': return display(value) + ' has no registered node record at this pin.';
+    case 'DomainRequired': return 'Required registered domain is missing for ' + display(value) + '.';
+    case 'DuplicateDomain': return 'The proposed pool would repeat a domain for ' + value.map(display).join(' and ') + '.';
+    case 'InvalidHttpIpv6': return 'Required HTTP endpoint with valid IPv6 is missing or invalid for ' + display(value) + '.';
+    case 'InvalidIpv4': return 'Recorded optional IPv4 is invalid for ' + display(value) + '.';
+    case 'ConsensusAssignment': return display(value[0]) + ' is already assigned to consensus subnet ' + display(value[1]) + '.';
+    case 'UncheckedAssignment': return 'Consensus assignments remain incompletely checked for ' + display(value) + '.';
+    case 'UnelectedVersion': return 'Requested version is not elected at the Registry pin · ' + (value || 'empty version') + '.';
+    case 'UnavailableVersion': return 'Election evidence is unavailable for ' + value + '.';
+    default: return 'An earlier operation in this hypothetical order did not establish an applicable state.';
+  }
+};
+
+export function boundaryModel(pool, comparison, step) {
+  const { baseline, selected } = comparison;
+  const rawByNode = indexed(pool.nodes);
+  const nodes = indexed(pool.nodes.map(([id, row]) => [id, row.Present
+    ? { Present: { ...row.Present, value: row.Present.value.metadata } } : row]));
+  const evidence = { Nodes: nodes, Operators: indexed(pool.operators), DataCenters: indexed(pool.data_centers) };
+  const added = new Set(selected.added.map(principal));
+  const removed = new Set(selected.removed.map(principal));
+  const roles = indexed(pool.roles);
+  const configured = new Map((step?.configured_versions ?? []).map(([id, version]) => [principal(id), version]));
+  const members = [...new Set([...baseline.members, ...selected.members].map(principal))].map(id => {
+    const row = memberEvidence(evidence, id, added.has(id) ? 'Added' : removed.has(id) ? 'Removed' : 'Retained', { work: 'settled' });
+    const raw = rawByNode.get(id)?.[1].Present?.value;
+    const priorVersion = roles.get(id)?.[1].Present?.value;
+    return { ...row, label: id, priorVersion, domain: option(raw?.domain ?? []), address: option(raw?.http ?? []), ipv4: option(raw?.ipv4 ?? []),
+      version: configured.get(id) ?? priorVersion };
+  });
+  const before = distributions(baseline), after = distributions(selected);
+  const dimensions = compositionDimensions(before, after);
+  const countries = countryComparison(compositionRows(before, after), dimensions.find(item => item.key === 'RegisteredCountry'));
+  return { members, dimensions, countries, distances: distanceSummary(baseline.distances, selected.distances),
+    beforeCount: baseline.member_count, selectedCount: selected.member_count };
+}
+
+function presentNodes(members) {
+  return table([...nodeHeaders, 'Registered domain', 'HTTP endpoint', 'IPv4', 'Configured version'], members.map(node => [
+    { Added: 'Add', Removed: 'Remove', Retained: 'Unchanged' }[node.role],
+    ...nodeFields(node).map(field => field.country ? countryLabel(field.value, field.text, true)
+      : field.entity && field.value ? dashboardLink(field.entity, field.value, field.text) : field.text),
+    node.domain || 'Unavailable', node.address ? '[' + node.address.ip + ']:' + node.address.port : 'Unavailable',
+    node.ipv4 ?? 'Not recorded', node.version || 'Unavailable',
+  ]));
+}
+
+export function mountBoundaryInspector(call, { embedded = false, local = false, replay } = {}) {
+  const section = styled('section', 'card boundary-review');
+  const header = el('div');
+  const content = el('div');
+  const map = !embedded ? nodeMap({ existing: false }) : undefined;
+  const editDraft = draftsByScene();
+  section.append(el('h2', 'API Boundary Membership'), el('p', description),
+    ...(local ? [styled('p', 'local-note', 'Fixture Registry and Governance evidence · disposable rehearsal.')] : []), header, content);
+  let generation = 0, key = null, published, send;
+
+  function select(ids, publish, force = false) {
+    send = publish;
+    const subject = JSON.stringify(ids);
+    if (subject === key && !force) {
+      if (published) send?.({ scene: published });
+      return;
+    }
+    key = subject;
+    const ticket = ++generation;
+    const active = () => ticket === generation;
+    const emit = value => {
+      published = value;
+      send?.({ scene: value });
+      if (map) {
+        if (value.kind === 'ready') map.update({ key: value.revision, members: value.value.members, countries: value.value.countries });
+        else map.update(undefined, value.reason ?? 'Waiting for registered Boundary evidence.');
+      }
+    };
+    header.replaceChildren(el('p', ids?.length ? ids.map(id => '#' + id).join(' + ') : 'Registered pool'));
+    if (!ids) {
+      emit({ kind: 'waiting' });
+      content.replaceChildren(el('p', 'Select a Boundary proposal or inspect the registered pool.'));
+      return;
+    }
+    emit({ kind: 'loading', message: 'Resolving the exact Boundary Registry pin.' });
+    content.replaceChildren(el('p', 'Checking the authoritative role roster and pinned records…'));
+    // A recent source-observed statement is useful while the complete comparison runs.
+    if (ids.length === 1) void call(active, client => client.observed_proposal_purpose(BigInt(ids[0])))
+      .then(reply => {
+        const early = option(reply ?? []);
+        if (active() && early && header.childElementCount === 1) header.append(
+          el('p', 'Earlier Governance observation · ' + time(early.observed_at)),
+          proposerStatement(statements([[early.proposal]])[0]));
+      }).catch(() => {});
+    void run().catch(error => {
+      if (!active()) return;
+      emit({ kind: 'unavailable', retryable: true, reason: error.message });
+      content.replaceChildren(el('p', error.message), action('Retry Boundary evidence', () => select(ids, send, true)));
+    });
+
+    async function run() {
+      const reply = await call(active, client => client.api_boundary_review(ids.map(BigInt)));
+      if (!active() || !reply) return;
+      const live = result(reply);
+      if ('Err' in live.outcome) throw new Error(liveError(live.outcome.Err));
+      const evidence = live.outcome.Ok;
+      const texts = statements([evidence.proposals.map(row => row.text)]);
+      header.replaceChildren(...evidence.proposals.map((row, i) => el('div',
+        el('h3', dashboardLink('proposal', String(row.evidence.id), '#' + row.evidence.id), ' · ' + (texts[i].title ?? 'Boundary membership')),
+        el('p', (lifecycle[row.evidence.lifecycle_status] ?? 'Lifecycle unavailable') + ' · observed ' + time(row.evidence.observed_at_nanos)),
+        option(row.failure) ? el('p', option(row.failure)) : null, proposerStatement(texts[i]))));
+      const pool = option(evidence.pool);
+      if (!pool) {
+        emit({ kind: 'unavailable', retryable: false, reason: 'This proposal has a decided or executed outcome. Historical pool evidence is unavailable.' });
+        content.replaceChildren(el('p', 'Current Registry membership cannot establish the historical before/proposed pool.'),
+          sourceReceipts(live));
+        return;
+      }
+      const final = option(evidence.final_verification);
+      const verified = final?.Ok;
+      const inputHash = hex(option(evidence.input_hash) ?? []);
+      const encoded = Uint8Array.from(option(evidence.calculation_input) ?? []);
+      if (hex(new Uint8Array(await crypto.subtle.digest('SHA-256', encoded))) !== inputHash) {
+        throw new Error('The Boundary comparison input did not match its accepted digest.');
+      }
+      if (!active()) return;
+      let orderIndex = 0, stage = 0, discovery, editor, offered, scene;
+      const body = el('div');
+      const checkPanel = el('div');
+      const note = el('p');
+      const status = el('p');
+      const reviewFields = el('section');
+      reviewFields.hidden = true;
+      const update = action('Update review checks', () => prepare(true));
+      update.hidden = true;
+      const generate = action('Generate review', () => prepare(false));
+      const orders = el('select', evidence.scenarios.map((scenario, i) => Object.assign(el('option',
+        Array.from(scenario.order, id => '#' + id).join(' then ')), { value: String(i) })));
+      const stages = el('select');
+      orders.addEventListener('change', () => { orderIndex = Number(orders.value); stage = 0; render(); });
+      stages.addEventListener('change', () => { stage = Number(stages.value); render(); });
+      content.replaceChildren(...[status, styled('div', 'actions',
+        evidence.scenarios.length > 1 ? el('label', 'Hypothetical order', orders) : null,
+        evidence.scenarios.length > 1 ? el('label', 'Comparison state', stages) : null,
+        ids.length ? generate : null), reviewFields, body, ids.length ? checkPanel : null, sourceReceipts(live)].filter(Boolean));
+      render();
+      if (ids.length) void loadChecks();
+
+      function render() {
+        reviewFields.hidden = true;
+        editor = offered = undefined;
+        const scenario = evidence.scenarios[orderIndex];
+        if (scenario) {
+          stages.replaceChildren(...scenario.steps.map((step, i) => Object.assign(el('option', 'After proposal #' + step.proposal),
+            { value: String(i), selected: i === stage })));
+        }
+        const step = scenario?.steps[stage];
+        const comparison = option(step?.comparison ?? []) ?? option(evidence.current);
+        const model = boundaryModel(pool, comparison, step);
+        const issues = scenario?.steps.slice(0, stage + 1).flatMap(row => row.issues) ?? [];
+        const messages = issues.map(issueText);
+        const incomplete = issues.some(issue => 'UncheckedAssignment' in issue || 'UnavailableVersion' in issue);
+        const proposed = !!option(step?.comparison ?? []);
+        const order = Array.from(scenario?.order ?? [], String);
+        const stateLabel = proposed ? 'After proposal #' + step.proposal : 'Current registered pool';
+        const coverage = option(pool.assignments);
+        const notes = [
+          coverage && coverage.checked !== coverage.listed && ('Consensus assignment scan covered ' + coverage.checked + ' of ' + coverage.listed + ' listed subnets.'),
+          ...model.members.filter(row => row.role === 'Retained' && row.version !== row.priorVersion)
+            .map(row => 'Configured version changes for ' + row.id + ' · ' + row.priorVersion + ' → ' + row.version + '.'),
+          ...messages,
+        ].filter(Boolean);
+        scene = { ...model, notes, stateLabel, proposed, version: pool.registry_version,
+          replay: replay ?? (local ? { compositionFixture: true, registryVersion: String(pool.registry_version) } : undefined),
+          fixtureLabel: replay?.name ?? (local ? 'Disposable rehearsal' : undefined),
+          scope: { pool: boundaryPool, ids: order, step: stage + 1, registry: String(pool.registry_version), inputHash },
+          membership: 'Registered Boundary pool · ' + model.selectedCount + ' nodes',
+          geography: mapLocations(model.members, model.countries), rosterObservation: pool.roster_observation,
+          calculationInput: encoded, final: verified ?? [], proposals: evidence.proposals, receipts: live.receipts };
+        generate.disabled = !verified || !step || incomplete;
+        const rosterReceipt = live.receipts.find(row => row.id === pool.roster_observation);
+        status.textContent = 'Registry ' + pool.registry_version + ' · ' + (ids.length
+          ? verified ? 'Selected proposals verified after calculation.' : 'Final Governance verification unavailable' + (final?.Err ? ' · ' + liveError(final.Err) : '.')
+          : 'Registered role roster checked at the pinned version.' + (rosterReceipt ? ' Observed ' + time(rosterReceipt.observed_at) + '.' : ''));
+        body.replaceChildren(...[el('h3', stateLabel),
+          el('p', 'Registered pool · ', deltaNode({ text: model.beforeCount === model.selectedCount ? String(model.selectedCount) : undefined,
+            before: model.beforeCount === model.selectedCount ? undefined : String(model.beforeCount),
+            after: String(model.selectedCount), accessible: model.beforeCount + ' before, ' + model.selectedCount + ' proposed',
+            direction: model.selectedCount - model.beforeCount }), ' nodes'),
+          proposed ? styled('div', 'boundary-changes', [['Added', 'Add'], ['Removed', 'Remove']].map(([role, label]) => {
+            const changed = model.members.filter(node => node.role === role);
+            return changed.length ? el('p', el('strong', label + ' (' + changed.length + ')'), ' · ',
+              changed.flatMap((node, index) => [index ? ', ' : null, dashboardLink('node', node.id)])) : null;
+          })) : null,
+          notes.length ? el('ul', notes.map(text => el('li', text))) : null,
+          coverage ? el('p', 'Consensus assignments · ' + coverage.checked + ' of ' + coverage.listed + ' listed subnets checked.') : null,
+          step && generate.disabled ? el('p', 'Verified publication requires complete eligibility evidence and fresh Governance verification.') : null,
+          step && !proposed && !incomplete ? el('p', 'The selected change is inapplicable. The map and statistics show the current registered baseline.') : null,
+          el('details', Object.assign(el('summary', 'Registered nodes and roles'), { tabIndex: 0 }), presentNodes(model.members)),
+          el('details', el('summary', 'Registered concentration and distances'),
+            el('p', 'Group statistics describe registered entities. They carry no subnet consensus or Boundary availability threshold.'),
+            table(['Registered group', 'Distinct represented', 'Largest group'],
+              model.dimensions.map(row => [row.label, deltaNode(row.distinct), deltaNode(row.largest)])),
+            table(model.distances.columns.map(col => col.label), [model.distances.columns.map(col => deltaNode(col.delta))]),
+            el('p', model.distances.coverage))].filter(Boolean));
+        if (map) body.append(map.section);
+        const revision = [inputHash, orderIndex, stage].join('/');
+        emit({ kind: 'ready', profile: boundaryMapProfile, revision, value: JSON.parse(JSON.stringify({
+          pool: boundaryPool, kind: proposed ? 'comparison' : 'existing', registryVersion: String(pool.registry_version),
+          label: 'API Boundary pool · ' + stateLabel, members: model.members.map(node => ({
+            id: node.id, role: node.role, label: node.label, point: node.point, dc: node.dc, region: node.region,
+            owner: node.owner, provider: node.provider, operatorId: node.operatorId, locationIssue: node.locationIssue,
+          })), countries: model.countries,
+        })) });
+        updateChecks();
+      }
+
+      function updateChecks() {
+        const checks = interactionChecks(discovery);
+        checkPanel.replaceChildren(el('h3', 'Cross-proposal search'), el('p', checks.overview),
+          el('ul', checks.findings.map(row => el('li', row.text, ' ', dashboardLink('proposal', row.proposal, row.label)))),
+          el('details', el('summary', 'Discovery coverage'), el('ul', checks.observations.map(text => el('li', text)))));
+        update.hidden = !editor || offered === discovery;
+      }
+
+      function prepare(refresh) {
+        if (!active() || generate.disabled) return;
+        const snapshot = { ...scene, interactions: interactionChecks(discovery) };
+        const draftKey = JSON.stringify([boundaryPool, evidence.proposals.map(row => [String(row.evidence.id), hex(row.evidence.payload_hash)]),
+          scene.scope.ids, scene.scope.step]);
+        const draft = editDraft(draftKey);
+        editor = snapshot;
+        offered = discovery;
+        note.textContent = snapshot.interactions.observedAt ? 'Report checks observed ' + snapshot.interactions.observedAt : snapshot.interactions.overview;
+        const controls = markdownEditor(snapshot, draft.draft, () => active() && editor === snapshot && !generate.disabled,
+          draft.changed, { publication: boundaryPublication, technical: boundaryTechnical });
+        reviewFields.replaceChildren(el('h3', 'Prepare Boundary review'), note, update, controls);
+        update.hidden = true;
+        reviewFields.hidden = false;
+        if (!refresh) {
+          const field = controls.querySelector('input');
+          field?.focus({ preventScroll: true });
+          field?.scrollIntoView({ block: 'center' });
+        }
+      }
+
+      async function loadChecks() {
+        const attempt = nextActivityAttempt();
+        const refs = evidence.proposals.flatMap(row => [...new Set(row.nodes.map(principal))].map(id =>
+          [row.evidence.id, row.nodes.find(node => principal(node) === id),
+            row.evidence.function === 43 ? { BoundaryAddition: null } : { BoundaryRemoval: null }]));
+        const proposals = evidence.proposals.map(row => row.evidence);
+        try {
+          const reply = await call(active, client => client.subnet_activity_cached(proposals.map(row => row.id), refs.length ? [refs] : []));
+          if (!active() || !reply) return;
+          const response = result(reply);
+          discovery = acceptScopedActivity(discovery, { attempt, response,
+            ...('Err' in response.outcome && { error: liveError(response.outcome.Err) }) }, proposals, refs);
+        } catch (error) {
+          if (active()) discovery = { attempt, error: error.message };
+        }
+        if (active()) updateChecks();
+      }
+    }
+  }
+
+  return { section, select,
+    configure(value, publish) {
+      try { select(value?.kind === 'ready' ? readBoundarySubject(value) : undefined, publish); }
+      catch (error) {
+        select(undefined, publish, true);
+        content.replaceChildren(el('p', error.message));
+      }
+    },
+    clear() { select(undefined, undefined, true); },
+  };
+}
