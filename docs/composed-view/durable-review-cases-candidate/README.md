@@ -1,5 +1,7 @@
 # Durable review cases candidate
 
+This record describes the original candidate. The [capture-first completion release gate](../durable-review-cases-completion/README.md) carries the current candidate packages and integrated verification.
+
 This release gate covers the IC Widgets inspector and standalone application. The live API Boundary release and the source-read hotfix are its baseline. The reviewer, Network Nexus host, Activity, map, and Performance packages are outside this candidate.
 
 ## Workflow and responsibilities

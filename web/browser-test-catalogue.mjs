@@ -13,9 +13,12 @@ if (!project || !output) throw new Error('Usage: node web/browser-test-catalogue
 const catalogue = await testCatalogue();
 const gateway = await verifyEmbeddedGateway(resolve(project), undefined, catalogue);
 await mkdir(output, { recursive: true });
+if (scope === 'bundled-only') await writeFile(resolve(output, 'certified.json'), JSON.stringify({
+  certified: gateway.observed, rawRefusals: gateway.rawRefusals,
+}, null, 2) + '\n');
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE,
-  args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-background-networking', '--host-resolver-rules=MAP '
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-background-networking', '--disable-gpu', '--disk-cache-size=1048576', '--host-resolver-rules=MAP '
     + new URL(gateway.origin).hostname + ' 127.0.0.1, MAP * ~NOTFOUND'] });
 try {
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block' });
@@ -51,8 +54,12 @@ try {
     rejected.push(request.url());
     return route.abort();
   });
-  const page = await context.newPage({ acceptDownloads: true });
-  page.on('pageerror', error => errors.push(error.message));
+  const openPage = async () => {
+    const page = await context.newPage();
+    page.on('pageerror', error => errors.push(error.message));
+    return page;
+  };
+  let page = await openPage();
   const url = path => gateway.origin + path;
   await page.goto(url('/test-cases'));
   assert.equal(await page.locator('.test-case-item').count(), catalogue.cases.length);
@@ -61,6 +68,10 @@ try {
   for (const item of catalogue.cases) {
     const path = '/test-cases/' + item.id;
     console.log('Checking ' + item.id);
+    if (scope === 'bundled-only') {
+      await page.close();
+      page = await openPage();
+    }
     const before = testData.length;
     await page.goto(url(path));
     assert.match(await page.locator('.test-catalogue h1').textContent(), new RegExp(item.proposalIds[0]));

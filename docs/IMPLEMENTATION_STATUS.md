@@ -1,5 +1,9 @@
 # Implementation status
 
+## Capture-first review candidate
+
+The release gate covers original-pin continuation, all-listed-subnet incoming assignment checks and bulk preparation of portable review packages. The specialist library owns local case and publication data. Network Nexus remains the generic host. The next major development milestone after capture-first acceptance is a practical canister fleet and cycle-management dashboard. [Candidate and acceptance evidence](composed-view/durable-review-cases-completion/README.md)
+
 ## Historical review fixtures
 
 The local launcher serves the ordinary frontend and reviewer with a named scenario selector. It uses the recorded 144954 snapshot and indexed actions adapted to explicit synthetic Registry and lifecycle cases. Boundary actions have offline payload coverage. [Setup and evidence matrix](review-fixtures/README.md)

@@ -1,0 +1,62 @@
+Reviewer and Activity reproducibility plus the preceding inspector and standalone builds. The final runtime only changes the inspector and standalone embedded assets.
+
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/reviewer)
+    Finished `release` profile [optimized] target(s) in 47.81s
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 12.55s
+1628205 target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 533490 target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2161695 total
+d2bf5107ddbe0813e27028d74cbede1f0e8cf8b992e0da616c5a40dbc89e958d  target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+146492fd99288347a06840370cb299d3a656ed9f693184da6a7f69acd5552bc1  target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 12.51s
+2173101 target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 811552 target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2984653 total
+e61aede1adaed2a1d5470d9a6aff29ba319194962f8a1c6ccb91d08618eb75ab  target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ad687db203277f9d6cd6d25a1d8825b87ef9d8935d5e5084b289e3c92a4779e8  target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 12.45s
+3190627 target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+1191231 target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+4381858 total
+d75161223bb6c2b2ba2f36661e8c6b63875f53582d92dfe64d2a0fb6effac844  target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+3c53b7794787759d69bc322144bd603f10f86d569b14bc43389094bc4f8eee25  target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+    Finished `release` profile [optimized] target(s) in 0.13s
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 13.74s
+1628205 target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 533490 target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2161695 total
+d2bf5107ddbe0813e27028d74cbede1f0e8cf8b992e0da616c5a40dbc89e958d  target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+146492fd99288347a06840370cb299d3a656ed9f693184da6a7f69acd5552bc1  target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 28.05s
+2173101 target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 811552 target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2984653 total
+e61aede1adaed2a1d5470d9a6aff29ba319194962f8a1c6ccb91d08618eb75ab  target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ad687db203277f9d6cd6d25a1d8825b87ef9d8935d5e5084b289e3c92a4779e8  target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 12.46s
+3190627 target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+1191231 target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+4381858 total
+d75161223bb6c2b2ba2f36661e8c6b63875f53582d92dfe64d2a0fb6effac844  target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+3c53b7794787759d69bc322144bd603f10f86d569b14bc43389094bc4f8eee25  target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+146492fd99288347a06840370cb299d3a656ed9f693184da6a7f69acd5552bc1  /home/codexdev/src/IC_Widgets_Activity/.local/capture-completion/packages/nx_activity.wasm.gz
+ad687db203277f9d6cd6d25a1d8825b87ef9d8935d5e5084b289e3c92a4779e8  /home/codexdev/src/IC_Widgets_Activity/.local/capture-completion/packages/nx_inspector.wasm.gz
+8252df32f6ea5e850815f34ba488ca82bdcd10ab5a01012fb8ace1582bf9cbc7  /home/codexdev/src/IC_Widgets_Activity/.local/capture-completion/packages/reviewer.wasm.gz
+3c53b7794787759d69bc322144bd603f10f86d569b14bc43389094bc4f8eee25  /home/codexdev/src/IC_Widgets_Activity/.local/capture-completion/packages/standalone.wasm.gz
+
+Final exact runtime 1f9a67e142638b4a5b1b0680884213032bdfc6f0
+Two locked offline builds, deterministic gzip, byte comparison passed. Reviewer and Activity bytes were unchanged.
+reviewer 1105340 8252df32f6ea5e850815f34ba488ca82bdcd10ab5a01012fb8ace1582bf9cbc7 gzip
+reviewer 6009769 6d4cc1371c66032e9c8af0221a9cba289bf6adb2e2489067557bbb90888f1d7d wasm
+nx_activity 533490 146492fd99288347a06840370cb299d3a656ed9f693184da6a7f69acd5552bc1 gzip
+nx_activity 1628205 d2bf5107ddbe0813e27028d74cbede1f0e8cf8b992e0da616c5a40dbc89e958d wasm
+nx_inspector 811579 b3017a29a505f5318d15fd827169700f43121cd1f9e60177e5e25e2d0537004e gzip
+nx_inspector 2173357 ab0db2b048e0c29f0dbab58f945582e43266e5c21a02af12c0ca92cd25fb2323 wasm
+standalone 1191326 9f4878fdc5b5fc8efab642b4aad48d1149cc4a77538bda1deb1b6ad24826172d gzip
+standalone 3190883 8f1901359bde638290073574c002eac63c0679c79fdf1879cc7dddc67eb7064a wasm

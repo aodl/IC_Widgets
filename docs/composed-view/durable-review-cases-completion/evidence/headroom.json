@@ -1,0 +1,124 @@
+{
+  "deploymentAccount": "0.01122351 ICP",
+  "canisters": {
+    "nx_inspector": {
+      "utc": "2026-11-30T15:21:59Z",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "moduleSha256": "0097ede0d3246d92ffedde21af541edb004dc29ea38f69da639d6a9ab9ad91c9",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "cycles": 401500397086,
+      "reserved": 0,
+      "idlePerDay": 936603904,
+      "projectedIdlePerDay": 936603904,
+      "installationPrepayment": 300005000000,
+      "rollbackPrepayment": 300005000000,
+      "conservativeIdleDaysAfterReserves": 64.49
+    },
+    "nx_activity": {
+      "utc": "2026-11-30T15:21:59Z",
+      "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+      "moduleSha256": "91b752373246a51d67ef17ca53c7783c10eaf6c7a274ba9728209e7a8286b8bb",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "cycles": 401029761889,
+      "reserved": 0,
+      "idlePerDay": 916475727,
+      "projectedIdlePerDay": 916475727,
+      "installationPrepayment": 300005000000,
+      "rollbackPrepayment": 300005000000,
+      "conservativeIdleDaysAfterReserves": 66.05
+    },
+    "nx_performance": {
+      "utc": "2026-11-30T15:21:59Z",
+      "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
+      "moduleSha256": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "cycles": 407041379552,
+      "reserved": 0,
+      "idlePerDay": 936370114,
+      "projectedIdlePerDay": 936370114,
+      "installationPrepayment": 300005000000,
+      "rollbackPrepayment": 300005000000,
+      "conservativeIdleDaysAfterReserves": 84.31
+    },
+    "reviewer": {
+      "utc": "2026-11-30T15:21:59Z",
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "moduleSha256": "143bfe5f0f4d130be2e53dfbe2f66cc4eda6a62a8fa175ada00243e007aa743f",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "cycles": 2403388314170,
+      "reserved": 0,
+      "idlePerDay": 12548088054,
+      "projectedIdlePerDay": 14790126515,
+      "installationPrepayment": 784628461538,
+      "rollbackPrepayment": 784628461538,
+      "conservativeIdleDaysAfterReserves": 23.02
+    },
+    "nx_host": {
+      "utc": "2026-11-30T15:21:59Z",
+      "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "moduleSha256": "e39d1fd11851d3e79fd9bf64916594f83d89cb4588f465adf160993e2aa0dae4",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "cycles": 2311710668761,
+      "reserved": 0,
+      "idlePerDay": 2378177507,
+      "projectedIdlePerDay": 2378177507,
+      "installationPrepayment": 784628461538,
+      "rollbackPrepayment": 784628461538,
+      "conservativeIdleDaysAfterReserves": 612.12
+    },
+    "nx_map": {
+      "utc": "2026-11-30T15:21:59Z",
+      "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+      "moduleSha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "cycles": 411745291599,
+      "reserved": 0,
+      "idlePerDay": 918778627,
+      "projectedIdlePerDay": 918778627,
+      "installationPrepayment": 300005000000,
+      "rollbackPrepayment": 300005000000,
+      "conservativeIdleDaysAfterReserves": 91.62
+    },
+    "standalone": {
+      "utc": "2026-11-30T15:21:59Z",
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "moduleSha256": "0303b16edb235eb0029cc33405d0dc073fdf1d2c6b990c69f803b1f1fd58b9c2",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "cycles": 2558019386280,
+      "reserved": 0,
+      "idlePerDay": 2606328076,
+      "projectedIdlePerDay": 2606328076,
+      "installationPrepayment": 784628461538,
+      "rollbackPrepayment": 784628461538,
+      "conservativeIdleDaysAfterReserves": 636.99
+    }
+  }
+}
