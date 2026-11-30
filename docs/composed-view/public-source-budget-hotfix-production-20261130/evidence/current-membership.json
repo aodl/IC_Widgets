@@ -1,0 +1,103 @@
+{
+  "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "startedAt": "2026-11-30T10:15:56.391Z",
+  "calls": [
+    {
+      "stage": "Cold arrival",
+      "kind": "call",
+      "method": "subnet_activity_cached",
+      "at": "2026-11-30T10:15:58.968Z",
+      "ticks": 3406.174305,
+      "settledAt": "2026-11-30T10:16:25.901Z",
+      "transportMs": 26933,
+      "usage": {
+        "balance_after": "2355375535019",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "25922",
+            "record_misses": 1,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 11,
+        "balance_before": "2356379888583",
+        "instructions": "131648007",
+        "source_bytes": "203441",
+        "peak_batch_reservation": "220228576612",
+        "started_at": "1796033759412720573",
+        "finished_at": "1796033783346113788"
+      },
+      "logicalReceipts": 11,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Current subnet verification",
+      "kind": "call",
+      "method": "subnet_snapshot_on_demand",
+      "at": "2026-11-30T10:16:26.695Z",
+      "ticks": 31133.151436,
+      "settledAt": "2026-11-30T10:16:50.354Z",
+      "transportMs": 23659,
+      "usage": {
+        "balance_after": "2354890113874",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "44448",
+            "record_misses": 22,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 23,
+        "balance_before": "2355310820808",
+        "instructions": "38652516",
+        "source_bytes": "3198",
+        "peak_batch_reservation": "770799853369",
+        "started_at": "1796033787197595898",
+        "finished_at": "1796033806458141502"
+      },
+      "logicalReceipts": 23,
+      "outcome": "Ok"
+    },
+    {
+      "stage": "Current subnet verification",
+      "kind": "call",
+      "method": "node_performance_on_demand",
+      "at": "2026-11-30T10:16:50.441Z",
+      "ticks": 54879.000761,
+      "subnet": "re2t4-faa75-v3vhk-kdmdr-uyrkl-aik2l-ixd6u-p3fyr-zlfkc-6c5af-zae",
+      "startNs": "1795256210373000000",
+      "nodes": [
+        "apmj3-7pb2c-n22hc-gg74y-llwbh-ydeej-gktiw-wx5ye-n32xx-ogxcw-xae",
+        "fv7pn-jvb6l-vezr4-4rk5e-4fdr5-pgmhj-bssxs-44lla-qajcc-dcycg-3qe",
+        "g75ol-eu444-h65jf-ddman-edmen-johle-s2bim-a3yn6-gkpat-5c32o-7ae",
+        "m5mj2-rta3p-n4zze-flubl-liaay-3tffk-5nl6d-k5ckv-6mdrg-acnrh-rae",
+        "65owm-iqsih-pdllo-5hh6y-oplj4-exf26-d3ep3-nuj7t-vscte-2i7hd-tqe",
+        "tenun-rw6z7-bdcoj-l7lyb-jufsa-ewglz-dqvf4-infmt-krxim-5undw-gae",
+        "bcxo3-fdcxc-3oeqe-wuexk-fkyg3-jj76w-jxexv-v6nyt-fkly4-rx7m2-2ae"
+      ]
+    }
+  ],
+  "denied": [],
+  "errors": [],
+  "checks": {
+    "activity": {
+      "summary": "0 proposals · 0 affected subnets",
+      "observedAt": "2026-11-30T10:16:23.346Z",
+      "coverage": "Cross-proposal search incomplete · 0 references observedSources rrkah-fqaaa-aaaaa-aaaaq-cai, rwlgt-iiaaa-aaaaa-aaaaa-cai · 11 new readsDiscovery observed 2026-11-30 10:15:59.412 UTC to 2026-11-30 10:16:23.346 UTCPagination complete · 4 pages · oldest listed #340 · Open 4 · Adopted awaiting execution 21Title, summary and supported motion text checked for 25 proposals · Supported actions decoded 0 · Hydrated 0 · Lifecycle changed 0Unsupported actions 25 · Missing payloads 0 · Malformed payloads 0 · Omitted findings 0Voting discovery · Decided voting rows: 13 unsupported actions, 0 unavailable actions or payloads, 0 malformed payloads."
+    },
+    "reviewStatus": "No eligible proposal in the observed queue",
+    "currentSubnet": {
+      "subnet": "re2t4-faa75-v3vhk-kdmdr-uyrkl-aik2l-ixd6u-p3fyr-zlfkc-6c5af-zae",
+      "map": "Registered subnet membership · Registry 66,321"
+    }
+  },
+  "accountingErrors": [],
+  "completed": true,
+  "finishedAt": "2026-11-30T10:16:50.606Z"
+}

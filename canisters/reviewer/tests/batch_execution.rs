@@ -15,7 +15,8 @@ use nexus_ic_sources::{
 use nexus_review_engine::{MembershipComparison, ProposalEvidence, data_center_key};
 use nexus_reviewer::{
     DetailComparisonInput, DetailKeys, DetailRecords, LiveMembershipComparison, LiveReceipt,
-    LiveResponse, LiveReview, RegistryRole, Sources, VerifiedMembershipExecution,
+    LiveResponse, LiveReview, LiveSubnetActivity, RegistryRole, RequestedReference, Sources,
+    VerifiedMembershipExecution,
 };
 use pocket_ic::{PocketIc, PocketIcBuilder};
 use prost::Message;
@@ -224,7 +225,7 @@ impl Rig {
                 work,
             )?
             .outcome
-            .unwrap();
+            .map_err(|error| format!("{error:?}"))?;
         let token = preview.review_context.unwrap();
         let view = &preview.report.scenarios[0].subnets[&subnet];
         let after = &view.after_steps[0].as_ref().unwrap().members;
@@ -235,9 +236,11 @@ impl Rig {
                 encode_args((token, subnet)).unwrap(),
                 work,
             )?;
-            let execution = response.outcome.unwrap();
+            let execution = response.outcome.map_err(|error| format!("{error:?}"))?;
             let start = execution.final_receipt_start as usize;
-            let final_rows = execution.final_verification.unwrap();
+            let final_rows = execution
+                .final_verification
+                .map_err(|error| format!("{error:?}"))?;
             assert_eq!(final_rows[0].id, id);
             assert_eq!(response.receipts[start].method, "get_proposal_info");
             assert_ne!(response.receipts[start].reused, Some(true));
@@ -492,4 +495,70 @@ fn execution_rejects_cross_caller_wrong_scope_and_stale_or_changed_proposal() {
 
 fn id_for_other_caller() -> Principal {
     id(90, 2)
+}
+
+#[test]
+#[ignore = "compare exact production and hotfix packages in disposable PocketIC"]
+fn complete_batch_crosses_previous_physical_source_allowance() {
+    let previous =
+        support::wasm("docs/release-candidates/reviewer-batch-throughput/reviewer.wasm.gz");
+    let candidate = std::fs::read(std::env::var_os("NEXUS_REHEARSAL_NEW").unwrap()).unwrap();
+
+    let run = |package, hotfix| {
+        let rig = Rig::new(package);
+        let starting_balance = rig.pic.cycle_balance(rig.reviewer);
+        let mut work = Work::default();
+        let mut completed = Vec::new();
+        let mut stopped = None;
+        rig.live::<LiveSubnetActivity>(
+            "subnet_activity_cached",
+            encode_args((Vec::<u64>::new(), None::<Vec<RequestedReference>>)).unwrap(),
+            &mut work,
+        )
+        .unwrap()
+        .outcome
+        .unwrap();
+        for case in 0..23 {
+            // Unrelated changes create different valid Registry pins while
+            // leaving membership evidence unchanged. This exercises ordinary
+            // exact-version cache misses without disabling cache or admission.
+            rig.registry("unrelated_test_key".into(), Some(vec![case as u8]));
+            match rig.review(case, true, &mut work) {
+                Ok(comparison) => completed.push(encode_one(comparison).unwrap()),
+                Err(error) => {
+                    stopped = Some(error);
+                    break;
+                }
+            }
+            let id = 880_000 + case as u64;
+            let activity = rig
+                .live::<LiveSubnetActivity>(
+                    "subnet_activity_cached",
+                    encode_args((vec![id], None::<Vec<RequestedReference>>)).unwrap(),
+                    &mut work,
+                )
+                .unwrap();
+            if let Err(error) = activity.outcome {
+                stopped = Some(format!("{error:?}"));
+                break;
+            }
+        }
+        println!(
+            "hotfix={hotfix} complete={} stopped={stopped:?} cycles={} {work:?}",
+            completed.len(),
+            starting_balance - rig.pic.cycle_balance(rig.reviewer)
+        );
+        (completed, stopped, work)
+    };
+
+    let (old, stopped, old_work) = run(previous, false);
+    let (new, new_error, new_work) = run(candidate, true);
+    assert_eq!(stopped.as_deref(), Some("PublicBudget"));
+    assert!(!old.is_empty() && old.len() < 23);
+    assert!(old_work.calls <= 768);
+    assert_eq!(new_error, None);
+    assert_eq!(new.len(), 23);
+    assert_eq!(old, new[..old.len()]);
+    assert!(new_work.calls > 768);
+    assert_eq!(new_work.updates, 70);
 }

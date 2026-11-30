@@ -1,0 +1,50 @@
+{
+  "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "startedAt": "2026-11-30T10:12:45.166Z",
+  "calls": [
+    {
+      "stage": "Cold arrival",
+      "kind": "call",
+      "method": "subnet_activity_cached",
+      "at": "2026-11-30T10:12:48.211Z",
+      "ticks": 3932.83847,
+      "settledAt": "2026-11-30T10:13:11.045Z",
+      "transportMs": 22834,
+      "usage": {
+        "balance_after": "2356987908252",
+        "cache": [
+          {
+            "record_hits": 0,
+            "retained_record_bytes": "3698",
+            "record_misses": 1,
+            "evictions": 0,
+            "reused_reply_bytes": "0",
+            "reused_receipts": 0
+          }
+        ],
+        "calls": 11,
+        "balance_before": "2357978272104",
+        "instructions": "127222236",
+        "source_bytes": "203441",
+        "peak_batch_reservation": "220228576612",
+        "started_at": "1796033568666296141",
+        "finished_at": "1796033587844017893"
+      },
+      "logicalReceipts": 11,
+      "outcome": "Ok"
+    }
+  ],
+  "denied": [],
+  "errors": [],
+  "checks": {
+    "activity": {
+      "summary": "0 proposals · 0 affected subnets",
+      "observedAt": "2026-11-30T10:13:07.844Z",
+      "coverage": "Cross-proposal search incomplete · 0 references observedSources rrkah-fqaaa-aaaaa-aaaaq-cai, rwlgt-iiaaa-aaaaa-aaaaa-cai · 11 new readsDiscovery observed 2026-11-30 10:12:48.666 UTC to 2026-11-30 10:13:07.844 UTCPagination complete · 4 pages · oldest listed #340 · Open 4 · Adopted awaiting execution 21Title, summary and supported motion text checked for 25 proposals · Supported actions decoded 0 · Hydrated 0 · Lifecycle changed 0Unsupported actions 25 · Missing payloads 0 · Malformed payloads 0 · Omitted findings 0Voting discovery · Decided voting rows: 13 unsupported actions, 0 unavailable actions or payloads, 0 malformed payloads."
+    },
+    "reviewStatus": "No eligible proposal in the observed queue"
+  },
+  "accountingErrors": [],
+  "completed": true,
+  "finishedAt": "2026-11-30T10:13:11.630Z"
+}
