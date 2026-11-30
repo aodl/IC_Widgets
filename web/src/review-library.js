@@ -114,7 +114,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       job.registry ? el('small', ' Original Registry ' + job.registry) : null,
       job.lifecycle ? el('small', ' · Observed ' + (job.lifecycle === 'AdoptedPendingExecution' ? 'adopted, awaiting execution' : 'open')
         + (job.deadline ? ' · Voting deadline ' + time(BigInt(job.deadline) * 1_000_000_000n) : '')) : null,
-      !running && !job.caseId && (job.baseline || job.partial) ? action('Start new live capture', () => void attempt(async () => {
+      !running && !job.caseId && (job.baseline || job.partial || job.attempted) ? action('Start new live capture', () => void attempt(async () => {
         await persist(jobsRecord.jobs.map(row => row === job
           ? { id: row.id, domain: row.domain, subnet: row.subnet, state: 'Awaiting new live capture', restart: true } : row));
         message.textContent = 'A new live capture will obtain a new baseline if the proposal is still eligible.';
@@ -284,13 +284,13 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       for (let index = 0; index < entries.length && active(); index++) {
         const job = entries[index];
         if (job.caseId || job.baseline || job.terminal) continue;
-        if (!legacyReplay && !job.restart && existing.some(row => row.key.startsWith('before/' + job.id + '/'))) {
+        if (!legacyReplay && !job.restart && (job.attempted || existing.some(row => row.key.startsWith('before/' + job.id + '/')))) {
           await update(index, { partial: true, state: 'Partial observation. Start a new live capture explicitly if still eligible.' });
           continue;
         }
         if (job.partial && !job.restart) continue;
         try {
-          await update(index, { state: 'Capturing' });
+          await update(index, { state: 'Capturing', attempted: true, restart: false });
           if (legacyReplay) {
             const captured = await captureQueuedProposal(job.domain, job.id, call, active, async (text, value) => {
               message.textContent = text;

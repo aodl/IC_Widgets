@@ -102,13 +102,17 @@ try {
     calls: window.calls, job: (await window.saved()).find(row => row.key === 'queue').jobs.find(job => job.id === '880000'),
   }));
   console.log('Retained #880000 at Registry ' + prior.job.registry);
+  await library.locator('ol li').filter({ hasText: /#880001.*Capturing/ }).waitFor();
   await button('Pause after current request').click();
   await page.evaluate(() => { sessionStorage.beforeReload = 'true'; });
   await dfx('canister', 'call', 'fixture', 'transition_capture_batch', '(1:nat8)');
-  await dfx('canister', 'install', '--mode', 'upgrade', '--wasm', 'reviewer.wasm', 'reviewer');
+  await dfx('canister', 'install', '--mode', 'upgrade', '--upgrade-unchanged', '--wasm', 'reviewer.wasm', 'reviewer');
   await page.reload();
   await library.locator(':scope > summary').click();
   await library.locator('ol li').filter({ hasText: /#880000.*Verified pre-execution baseline/ }).waitFor();
+  const uncertain = library.locator('ol li').filter({ hasText: /#880001.*Capturing/ });
+  await uncertain.getByRole('button', { name: 'Start new live capture', exact: true }).click();
+  await library.locator('ol li').filter({ hasText: /#880001.*Awaiting new live capture/ }).waitFor();
   await button('Capture or resume').click();
   await library.getByText(/Capture pass finished/).waitFor(wait);
   const captured = await page.evaluate(async () => {
@@ -137,6 +141,34 @@ try {
   await button('Save publication preparation').click();
   await library.getByText('Publication preparation saved locally.').waitFor();
   await library.getByText('Publication template and ledger', { exact: true }).click();
+  const original = library.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Open historical review' }) })
+    .filter({ hasText: /#880000 · Registry 104/ }).first();
+  await original.getByRole('button', { name: 'Open historical review' }).click();
+  await library.getByRole('heading', { name: 'Historical capture · #880000' }).waitFor();
+  await library.getByLabel('Reviewer vote', { exact: true }).fill('Example vote');
+  await library.getByLabel('Reviewer summary', { exact: true }).fill('Fixture evidence at the original Registry pin.');
+  await library.getByText('Record publication for this case', { exact: true }).click();
+  await library.getByLabel('Forum topic URL').fill('https://forum.dfinity.org/t/fixture/42');
+  await library.getByLabel('Forum reply URL').fill('https://forum.dfinity.org/t/fixture/42/5');
+  await library.getByLabel('Backlink', { exact: true }).selectOption('missing');
+  await button('Save publication record').click();
+  await library.getByText('Publication record saved with incomplete map association.').waitFor();
+  const exported = page.waitForEvent('download');
+  await original.getByRole('button', { name: 'Export case', exact: true }).click();
+  await (await exported).saveAs(resolve(output, 'original-case.json'));
+  const fresh = await browser.newContext();
+  try {
+    const other = await fresh.newPage();
+    await other.addInitScript(() => { sessionStorage.beforeReload = 'true'; });
+    await other.goto(url);
+    const imported = other.locator('.review-library');
+    await imported.locator(':scope > summary').click();
+    await imported.getByLabel('Import historical review case').setInputFiles(resolve(output, 'original-case.json'));
+    await imported.getByText(/Historical case imported/).waitFor();
+    await imported.getByRole('button', { name: 'Open historical review' }).click();
+    await imported.getByRole('heading', { name: 'Imported historical case · #880000' }).waitFor();
+    assert.deepEqual(await other.evaluate(() => window.calls), []);
+  } finally { await fresh.close(); }
   await page.evaluate(() => {
     let injected = false;
     const render = HTMLCanvasElement.prototype.toBlob;
@@ -153,12 +185,20 @@ try {
   const download = page.waitForEvent('download');
   await button('Download completed reviews').click();
   await (await download).saveAs(resolve(output, 'complete-batch.zip'));
+  const redownload = page.waitForEvent('download');
+  await original.getByRole('button', { name: 'Download prepared package', exact: true }).click();
+  await (await redownload).saveAs(resolve(output, 'original-package.zip'));
   const final = await page.evaluate(async () => {
     const rows = await window.saved();
     return { calls: window.calls, storage: rows.reduce((sum, row) => sum + row.bytes, 0),
-      packages: rows.filter(row => row.key.startsWith('package/')).map(row => ({ ids: row.ids, bytes: row.zip.size })) };
+      packages: rows.filter(row => row.key.startsWith('package/')).map(row => ({ ids: row.ids, bytes: row.zip.size })),
+      publication: rows.find(row => row.key === 'publication')?.value.ledger };
   });
   assert.deepEqual(final.calls, captured.calls);
+  assert.equal(final.publication[0].proposal, '880000');
+  assert.equal(final.publication[0].replyId, '5');
+  assert.equal(final.publication[0].mapSha256, undefined);
+  assert.equal(final.publication[0].backlink, 'missing');
   assert.deepEqual(external, []);
   assert.deepEqual(errors, []);
   await page.screenshot({ path: resolve(output, 'capture-desktop.png') });

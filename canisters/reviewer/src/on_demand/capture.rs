@@ -10,7 +10,9 @@ use ic_cdk::api::time;
 use ic_stable_structures::StableBTreeMap;
 use nexus_domain::{Hash, sha256};
 use nexus_ic_sources::projection::RecordKey;
-use nexus_review_engine::{ProposalEvidence, Record, ScenarioId, requested_nodes};
+use nexus_review_engine::{
+    MembershipAction, ProposalEvidence, Record, ScenarioId, requested_nodes,
+};
 use serde::Deserialize;
 
 use super::{
@@ -181,6 +183,7 @@ fn selection(
     scenario: ScenarioId,
     subnet: Principal,
     step: u8,
+    require_after: bool,
 ) -> Result<(DetailComparisonInput, BTreeSet<Principal>), String> {
     let live = baseline
         .preview
@@ -201,8 +204,11 @@ fn selection(
     let after = view
         .after_steps
         .get(index)
-        .and_then(Option::as_ref)
-        .ok_or("The selected comparison has no modeled after-state.")?;
+        .ok_or("Invalid comparison step.")?
+        .as_ref();
+    if require_after && after.is_none() {
+        return Err("The selected comparison has no modeled after-state.".into());
+    }
     let rules = live
         .subnet_rules
         .as_deref()
@@ -213,8 +219,17 @@ fn selection(
     let incoming: BTreeSet<_> = scenario.steps[..=index]
         .iter()
         .flat_map(|row| {
-            let (nodes, _) = requested_nodes(&row.requested);
-            nodes.iter().copied()
+            match &row.requested {
+                MembershipAction::Add { subnet: target, .. }
+                | MembershipAction::Change { subnet: target, .. }
+                    if *target == subnet =>
+                {
+                    requested_nodes(&row.requested).0
+                }
+                _ => &[],
+            }
+            .iter()
+            .copied()
         })
         .collect();
     if incoming.len() > NODE_LIMIT {
@@ -226,7 +241,7 @@ fn selection(
             subnet,
             preview_revision: live.report.revision,
             before: view.baseline.members.clone(),
-            after: after.members.clone(),
+            after: after.unwrap_or(&view.baseline).members.clone(),
             kind: rules.kind,
             nodes: BTreeMap::new(),
             operators: BTreeMap::new(),
@@ -249,7 +264,7 @@ async fn enrich_membership_baseline(
     step: u8,
 ) -> Result<LiveResponse<CapturedComparison>, String> {
     let saved = baseline(id)?;
-    let (mut input, _) = selection(&saved, scenario, subnet, step)?;
+    let (mut input, _) = selection(&saved, scenario, subnet, step, true)?;
     let guard = RequestGuard::acquire()?;
     let mut request = Request::new(guard.0);
     request.version = Some(input.registry_version);
@@ -317,7 +332,7 @@ async fn check_captured_incoming_assignments(
     subnet: Principal,
     step: u8,
 ) -> Result<LiveResponse<IncomingCoverage>, String> {
-    let (input, incoming) = selection(&baseline(id)?, scenario, subnet, step)?;
+    let (input, incoming) = selection(&baseline(id)?, scenario, subnet, step, false)?;
     let guard = RequestGuard::acquire()?;
     let mut request = Request::new(guard.0);
     request.version = Some(input.registry_version);
