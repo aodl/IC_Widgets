@@ -1,13 +1,20 @@
 import { publicationReview, templatePanel } from './publication-preparation.js';
 import { action, el, saveFile, styled, time } from './view.js';
 import { boundaryPublication, boundaryTechnical } from './boundary-report.js';
-import { captureQueuedProposal, continueQueuedProposal, observeQueuedBaseline, verifyCapturedAssignments } from './review-capture.js';
-import { maxCaseBytes, proposalQueue, verifyCase } from './review-case.js';
+import { captureQueuedProposal, capturedDiscoveryBinding, checkCapturedDiscovery, continueQueuedProposal, observeQueuedBaseline, verifyCapturedAssignments } from './review-capture.js';
+import { maxCaseBytes, proposalQueue, sha256, verifyCase } from './review-case.js';
 import { caseRecord, deleteCaseRow, readCases, writeCaseRows } from './review-case-store.js';
-import { reviewMarkdown, technicalMarkdown } from './review-markdown.js';
-import { markdownEditor, prepareReviewPackage, publicationVariant, reviewZip } from './review-export.js';
+import { assignmentStatus, diagnosisMarkdown, evidenceJSON, evidenceStatus } from './review-diagnosis.js';
+import { publicationCoverage, reviewMarkdown, technicalMarkdown } from './review-markdown.js';
+import { markdownEditor, prepareReviewPackage, publicationVariant, reviewZip, savePreparedPackage } from './review-export.js';
 
 const encoder = new TextEncoder();
+const discoveryMarkdown = observation => {
+  const checks = observation?.summary ?? { state: 'pending', findings: [] };
+  return [publicationCoverage(checks), ...checks.findings.map(finding =>
+    '- [Proposal #' + finding.proposal + '](https://dashboard.internetcomputer.org/proposal/' + finding.proposal + ') - '
+    + (finding.publication ?? finding.text))];
+};
 const caseKey = id => 'case/' + id;
 export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false) {
   const form = el('input');
@@ -23,9 +30,17 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   const editor = el('div');
   const publicationPreferences = templatePanel();
   const selection = new Map();
+  let queueWrites = Promise.resolve();
+  let observedPackages = new Set();
   let jobsRecord, running = false, preparing = false, generation = 0, renderTicket = 0, selectedCase;
 
-  async function addRows(rows) {
+  function addRows(rows) {
+    const next = queueWrites.then(() => mergeRows(rows));
+    queueWrites = next.catch(() => {});
+    return next;
+  }
+
+  async function mergeRows(rows) {
     if (running) throw new Error('Pause the active capture before adding proposals.');
     const current = new Map(((await readCases()).find(row => row.key === 'queue')?.jobs ?? [])
       .map(job => [job.domain + '/' + job.id, job]));
@@ -57,7 +72,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   stopPreparation.disabled = true;
   const clear = action('Clear queue', async () => {
     if (running) return;
-    await attempt(async () => { await deleteCaseRow('queue'); jobsRecord = undefined; renderJobs(); });
+    await attempt(async () => { await queueWrites; if (running) return; await deleteCaseRow('queue'); jobsRecord = undefined; renderJobs(); });
   });
   const bulk = action('Download completed reviews', () => void attempt(async () => {
     const stored = await readCases();
@@ -67,12 +82,14 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     for (const row of rows) {
       const folder = 'proposal-' + row.ids.join('-') + '/' + row.id;
       files.push([folder + '/review.md', new Uint8Array(await row.markdown.arrayBuffer())],
-        [folder + '/map.png', new Uint8Array(await row.map.arrayBuffer())],
         [folder + '/manifest.json', encoder.encode(row.manifest)]);
+      if (row.map) files.push([folder + '/map.png', new Uint8Array(await row.map.arrayBuffer())]);
+      if (row.discovery) files.push([folder + '/discovery.json', encoder.encode(row.discovery)]);
+      if (row.evidence) files.push([folder + '/baseline.json', encoder.encode(row.evidence)]);
       if (row.assignment) files.push([folder + '/assignments.json', encoder.encode(row.assignment)]);
       index.push({ folder, manifest: JSON.parse(row.manifest) });
     }
-    const excluded = stored.filter(row => row.key.startsWith('case/') && !rows.some(pkg => pkg.id === row.id))
+    const excluded = stored.filter(row => /^(?:case|diagnosis)\//.test(row.key) && !rows.some(pkg => pkg.id === row.id))
       .map(row => ({ proposalIds: row.ids, caseSha256: row.id,
         state: selection.get(row.id) === false ? 'Not selected' : 'Package pending' }));
     files.push(['batch-index.json', encoder.encode(JSON.stringify({ completed: index, excluded, queue: jobsRecord?.jobs ?? [] }, null, 2) + '\n')]);
@@ -107,10 +124,13 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     catch (error) { message.textContent = error.message; }
   }
 
-  function renderJobs(packages = new Set()) {
+  function renderJobs(packages = observedPackages) {
     jobs.replaceChildren(...(jobsRecord?.jobs ?? []).map(job => el('li',
       '#' + job.id + ' · ' + (job.domain === 'boundary' ? 'API Boundary' : 'Subnet') + ' · '
-      + (packages.has(job.caseId) ? 'Package complete' : job.state),
+      + job.state,
+      el('small', ' · Baseline: ' + (job.baseline ? 'retained' : job.partial ? 'partial' : job.caseId ? 'retained in saved case' : 'unavailable')
+        + ' · Assignment: ' + (job.assignmentState ?? (job.assignmentsComplete ? 'Complete (retained)' : 'pending or unavailable'))
+        + ' · Discovery: ' + (job.discoveryState ?? 'pending') + ' · Package: ' + (packages.has(job.caseId) ? 'saved' : 'not prepared')),
       job.registry ? el('small', ' Original Registry ' + job.registry) : null,
       job.lifecycle ? el('small', ' · Observed ' + (job.lifecycle === 'AdoptedPendingExecution' ? 'adopted, awaiting execution' : 'open')
         + (job.deadline ? ' · Voting deadline ' + time(BigInt(job.deadline) * 1_000_000_000n) : '')) : null,
@@ -132,8 +152,10 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     const rows = await readCases();
     jobsRecord = rows.find(row => row.key === 'queue');
     const packages = new Map(rows.filter(row => row.key.startsWith('package/')).map(row => [row.id, row]));
-    renderJobs(new Set(packages.keys()));
-    const stored = rows.filter(row => row.key.startsWith('case/'));
+    observedPackages = new Set(packages.keys());
+    renderJobs();
+    const stored = rows.filter(row => /^(?:case|diagnosis)\//.test(row.key));
+    const byKey = new Map(rows.map(row => [row.key, row]));
     partial.replaceChildren(...rows.filter(row => row.key.startsWith('before/')).map(row => el('li',
       '#' + row.value.proposalIds.join(' + #') + ' · Registry ' + row.value.registry + ' · ' + (stored.some(item => item.registry === row.value.registry && item.ids.includes(row.value.proposalIds[0]))
         ? 'Retained preview' : 'Retained before-state only'),
@@ -149,10 +171,13 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       const prepared = packages.has(row.id);
       const selected = Object.assign(el('input'), { type: 'checkbox', checked: selection.get(row.id) !== false });
       selected.addEventListener('change', () => selection.set(row.id, selected.checked));
-      return el('li', el('label', selected, ' #' + row.ids.join(' + #') + ' · Registry ' + row.registry + ' · ' + (prepared ? 'Package complete' : 'Comparison retained')),
+      const stages = evidenceStatus(row, byKey.get('assignments/' + row.id), byKey.get('discovery/' + row.id));
+      const versions = rows.filter(item => item.key.startsWith('package-version/' + row.id + '/'));
+      return el('li', el('label', selected, ' #' + row.ids.join(' + #') + ' · ' + stages.baseline + ' · ' + stages.comparison),
+        el('p', 'Assignment: ' + stages.assignments + ' · Discovery: ' + stages.discovery + ' · Package: ' + (prepared ? 'saved' : 'not prepared')),
         styled('div', 'actions',
-          action('Open historical review', () => void attempt(() => open(row))),
-          action('Export case', () => saveFile('review-case-' + row.id + '.json', JSON.stringify({ id: row.id, body: row.body }), 'application/json')),
+          action('Open historical review', () => void attempt(() => row.evidence ? openDiagnosis(row) : open(row))),
+          action('Export case', () => saveFile('review-case-' + row.id + '.json', row.evidence ?? JSON.stringify({ id: row.id, body: row.body }), 'application/json')),
           prepared ? action('Download prepared package', () => saveFile('review-' + row.ids.join('-') + '.zip', packages.get(row.id).zip, 'application/zip')) : null,
           action('Delete local case', () => void attempt(async () => {
             if (!globalThis.confirm('Delete this local case? Export a portable copy first if you need to keep it.')) return;
@@ -162,6 +187,14 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           })),
           prepared && packages.get(row.id).forum ? action('Download forum Markdown', () =>
             saveFile('proposal-' + row.ids.join('-') + '-forum.md', packages.get(row.id).forum, 'text/markdown')) : null,
+          versions.length ? el('details', el('summary', 'Earlier prepared versions (' + versions.length + ')'),
+            versions.map((version, index) => el('div',
+              action('Download earlier version ' + (index + 1), () => saveFile('review-version-' + (index + 1) + '.zip', version.zip, 'application/zip')),
+              action('Delete earlier version ' + (index + 1), () => void attempt(async () => {
+                if (!globalThis.confirm('Delete this local package version?')) return;
+                await deleteCaseRow(version.key);
+                await refresh();
+              }))))) : null,
           prepared ? action('Delete local package', () => void attempt(async () => {
             if (!globalThis.confirm('Delete this local review package?')) return;
             await deleteCaseRow(packages.get(row.id).key);
@@ -170,15 +203,66 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     }));
   }
 
+  async function openDiagnosis(row) {
+    if (await sha256(encoder.encode(row.evidence)) !== row.id) throw new Error('The retained baseline digest does not match.');
+    selectedCase = row.id;
+    const rows = await readCases();
+    const assignment = rows.find(item => item.key === 'assignments/' + row.id);
+    const discovery = rows.find(item => item.key === 'discovery/' + row.id);
+    const conclusion = Object.assign(el('textarea'), {
+      value: rows.find(item => item.key === 'draft/' + row.id)?.draft.conclusion ?? '', maxLength: 16000,
+    });
+    const text = Object.assign(el('textarea'), { readOnly: true, rows: 14 });
+    const markdown = () => diagnosisMarkdown(row, assignment, discoveryMarkdown(discovery), conclusion.value);
+    text.value = markdown();
+    conclusion.addEventListener('input', () => { text.value = markdown(); });
+    conclusion.addEventListener('change', () => void attempt(() => writeCaseRows({
+      key: 'draft/' + row.id, draft: { conclusion: conclusion.value }, bytes: encoder.encode(conclusion.value).length,
+    })));
+    editor.replaceChildren(el('h3', 'Retained review - #' + row.ids[0]), el('p', row.state),
+      el('p', 'Registry ' + row.registry + ' - Original observation: ' + row.observed),
+      el('ul', row.findings.map(finding => el('li', finding))),
+      el('p', assignment?.summary ?? 'Incoming assignment coverage is unavailable.'),
+      el('p', discoveryMarkdown(discovery)[0]),
+      el('label', 'Reviewer conclusion', conclusion), el('label', 'Review Markdown', text),
+      styled('div', 'actions',
+        action('Copy Markdown', () => void attempt(() => navigator.clipboard.writeText(markdown()))),
+        action('Download review', () => void attempt(async () => {
+          const pkg = await diagnosisPackage(row, markdown(), assignment, discovery);
+          await savePreparedPackage(pkg);
+          saveFile('review-' + row.ids[0] + '.zip', pkg.zip, 'application/zip');
+          await refresh();
+        }))));
+  }
+
+  async function diagnosisPackage(row, markdown, assignment, discovery) {
+    const body = encoder.encode(markdown);
+    const files = [['review.md', body], ['baseline.json', encoder.encode(row.evidence)]];
+    if (assignment) files.push(['assignments.json', encoder.encode(assignment.details)]);
+    if (discovery) files.push(['discovery.json', encoder.encode(discovery.details)]);
+    const manifest = JSON.stringify({
+      schema: 'ic-widgets-membership-diagnosis-package/1', proposalIds: row.ids, registryVersion: row.registry,
+      scope: row.scope, observed: row.observed, caseSha256: row.id, checks: evidenceStatus(row, assignment, discovery),
+      files: Object.fromEntries(await Promise.all(files.map(async ([name, content]) => [name, await sha256(content)]))),
+    }, null, 2) + '\n';
+    const zip = reviewZip([...files, ['manifest.json', encoder.encode(manifest)]]);
+    return { key: 'package/' + row.id, id: row.id, ids: row.ids, zip, markdown: new Blob([body]), manifest,
+      assignment: assignment?.details, discovery: discovery?.details, evidence: row.evidence,
+      bytes: zip.size + body.length + encoder.encode(manifest + row.evidence + (assignment?.details ?? '') + (discovery?.details ?? '')).length };
+  }
+
   async function open(row) {
     const captured = await verifyCase(row);
-    const snapshot = captured.data.report;
+    const stored = await readCases();
+    const discovery = stored.find(item => item.key === 'discovery/' + captured.id);
+    const snapshot = withDiscovery(captured.data.report, discovery);
     selectedCase = captured.id;
-    const draft = (await readCases()).find(item => item.key === 'draft/' + captured.id)?.draft ?? {};
+    const draft = stored.find(item => item.key === 'draft/' + captured.id)?.draft ?? {};
     const initialState = captured.data.initial.map(item => '#' + item.id + ' ' + ({ 1: 'Open', 3: 'Adopted' }[item.lifecycle])
       + ' at ' + time(BigInt(item.observedNs))).join(', ');
     const lifecycle = captured.data.final.map(item => '#' + item.id + ' ' + ({ 1: 'Open', 3: 'Adopted' }[item.lifecycle])
       + ' at ' + time(BigInt(item.observedNs))).join(', ');
+    let lifecycleObservation;
     const status = el('p', 'Current lifecycle has not been checked.');
     const check = action('Check current lifecycle', async () => {
       check.disabled = true;
@@ -186,11 +270,16 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         const reply = await call(() => selectedCase === captured.id, client =>
           client.subnet_activity_cached(snapshot.scope.ids.map(BigInt), []));
         const observed = reply?.Ok?.outcome?.Ok?.proposals ?? [];
-        status.textContent = 'Current observation: ' + snapshot.scope.ids.map(id => {
+        if (selectedCase !== captured.id) return;
+        if (!snapshot.scope.ids.every(id => observed.some(item => String(item.id) === id))) throw new Error('Lifecycle evidence unavailable.');
+        lifecycleObservation = 'Current observation: ' + snapshot.scope.ids.map(id => {
           const proposal = observed.find(item => String(item.id) === id);
           return '#' + id + ' ' + (proposal ? Object.keys(proposal.lifecycle)[0] + ' at ' + time(proposal.observed_at) : 'unavailable');
         }).join(', ');
-      } catch { status.textContent = 'Current lifecycle observation unavailable.'; }
+        status.textContent = lifecycleObservation;
+      } catch {
+        status.textContent = lifecycleObservation ? lifecycleObservation + ' - Latest refresh failed.' : 'Current lifecycle observation unavailable.';
+      }
       finally { check.disabled = false; }
     });
     const saveDraft = () => {
@@ -201,22 +290,34 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       else void attempt(() => deleteCaseRow('draft/' + captured.id));
     };
     const prefix = row.imported ? 'Imported historical case' : 'Historical capture';
-    const template = (await readCases()).find(row => row.key === 'publication')?.value.template;
-    const assignment = (await readCases()).find(item => item.key === 'assignments/' + captured.id);
-    const publication = (snapshot, draft) => renderPublication(captured, row, template, draft, assignment);
+    const template = stored.find(row => row.key === 'publication')?.value.template;
+    const assignment = stored.find(item => item.key === 'assignments/' + captured.id);
+    const publication = (snapshot, draft) => renderPublication(captured, row, template, draft, assignment, discovery);
     const technical = snapshot.scope.pool ? boundaryTechnical : technicalMarkdown;
     editor.replaceChildren(el('h3', prefix + ' · #' + row.ids.join(' + #')), el('p', 'Original Registry ' + row.registry + ' · ' + lifecycle),
       el('p', 'Initial observation: ' + initialState), status, check,
       assignment ? el('p', assignment.summary) : null,
       publicationPreferences.editor(captured, async () => (await readCases()).find(item => item.key === 'package/' + captured.id)),
       markdownEditor(snapshot, draft, () => selectedCase === captured.id, saveDraft, {
-        captured, assignmentEvidence: assignment?.details, mapPlaceholder: template?.mapPlaceholder, suggestedVote: template?.vote, suggestedSummary: template?.summary, publication,
+        captured, assignmentEvidence: assignment?.details, discoveryEvidence: discovery?.details, mapPlaceholder: template?.mapPlaceholder, suggestedVote: template?.vote, suggestedSummary: template?.summary, publication,
         technical: (snapshot, draft) => technical(snapshot, draft) + (assignment ? '\n\nIncoming assignments at the original pin\n\n```json\n' + assignment.details + '\n```\n' : ''), packageSaved: refresh,
       }));
   }
 
-  function renderPublication(captured, row, template, draft, assignment) {
-    const snapshot = captured.data.report;
+  function withDiscovery(snapshot, discovery) {
+    if (!discovery) return { ...snapshot };
+    return snapshot.reviewChecks
+      ? { ...snapshot, reviewChecks: { ...snapshot.reviewChecks, interactions: discovery.summary } }
+      : { ...snapshot, interactions: discovery.summary };
+  }
+
+  function renderPublication(captured, row, template, draft, assignment, discovery) {
+    const snapshot = withDiscovery(captured.data.report, discovery);
+    if (assignmentStatus(assignment) === 'Complete' && snapshot.reviewChecks) {
+      snapshot.reviewChecks = { ...snapshot.reviewChecks, instructions: snapshot.reviewChecks.instructions.map(item => !item.publication ? item : ({
+        ...item, publication: { ...item.publication, concerns: item.publication.concerns.filter(text => text !== 'Incoming assignments outside the checked Registry records remain unverified.') },
+      })) };
+    }
     const provenance = row.imported ? 'Imported historical case' : 'Historical capture';
     const lifecycle = captured.data.final.map(item => '#' + item.id + ' ' + ({ 1: 'Open', 3: 'Adopted' }[item.lifecycle])
       + ' at ' + time(BigInt(item.observedNs))).join(', ');
@@ -237,20 +338,23 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       const rows = await readCases();
       const template = rows.find(row => row.key === 'publication')?.value.template;
       const byKey = new Map(rows.map(row => [row.key, row]));
-      for (const row of rows.filter(row => row.key.startsWith('case/') && selection.get(row.id) !== false)) {
+      for (const row of rows.filter(row => /^(?:case|diagnosis)\//.test(row.key) && selection.get(row.id) !== false)) {
         if (ticket !== renderTicket || !section.isConnected) break;
         try {
-          const captured = await verifyCase(row);
           const draft = byKey.get('draft/' + row.id)?.draft ?? {};
           const assignment = byKey.get('assignments/' + row.id);
-          const markdown = renderPublication(captured, row, template, draft, assignment);
+          const discovery = byKey.get('discovery/' + row.id);
+          const captured = row.evidence ? undefined : await verifyCase(row);
+          const markdown = captured ? renderPublication(captured, row, template, draft, assignment, discovery)
+            : diagnosisMarkdown(row, assignment, discoveryMarkdown(discovery), draft.conclusion);
           const previous = byKey.get('package/' + row.id);
           if (previous && await previous.markdown.text() === markdown
-              && previous.assignment === assignment?.details
-              && (previous.forum ?? markdown) === publicationVariant(markdown, template?.mapPlaceholder)) continue;
+              && previous.assignment === assignment?.details && previous.discovery === discovery?.details
+              && (!captured || (previous.forum ?? markdown) === publicationVariant(markdown, template?.mapPlaceholder))) continue;
           message.textContent = 'Preparing #' + row.ids.join(' + #');
-          const pkg = await prepareReviewPackage(captured, markdown, template?.mapPlaceholder, undefined, assignment?.details);
-          await writeCaseRows(pkg);
+          const pkg = captured ? await prepareReviewPackage(captured, markdown, template?.mapPlaceholder, undefined, assignment?.details, discovery?.details)
+            : await diagnosisPackage(row, markdown, assignment, discovery);
+          await savePreparedPackage(pkg);
           created++;
         } catch (error) {
           failed.push('#' + row.ids.join(' + #') + ': ' + error.message);
@@ -266,11 +370,13 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   async function run() {
     if (running || preparing || !jobsRecord?.jobs.length) return;
     running = true;
+    await queueWrites;
     const ticket = ++generation;
     const active = () => ticket === generation && section.isConnected;
     pause.disabled = false;
     start.disabled = enqueue.disabled = clear.disabled = prepare.disabled = true;
-    const entries = jobsRecord.jobs.slice();
+    const entries = (jobsRecord?.jobs ?? []).slice();
+    const bindings = new Map();
     const update = async (index, changes, capture, extra) => {
       entries[index] = { ...entries[index], ...changes };
       await persist(entries, capture, extra);
@@ -317,8 +423,10 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         if (!job.baseline || job.caseId) continue;
         try {
           await update(index, { state: 'Enriching the original verified baseline' });
-          const { capture, scope } = await continueQueuedProposal(job, call, active, fixture);
-          await update(index, { caseId: capture.id, scope, state: 'Comparison verified · package pending' }, capture);
+          const { capture, scope, diagnosis, discovery } = await continueQueuedProposal(job, call, active, fixture);
+          bindings.set(job.id, discovery);
+          await update(index, { caseId: capture?.id ?? diagnosis.id, scope,
+            state: diagnosis?.state ?? 'Comparison verified' }, capture, diagnosis);
           await refresh();
         } catch (error) {
           await update(index, { state: 'Verified baseline retained · ' + error.message });
@@ -342,12 +450,34 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           const findings = coverage.assignments.filter(([, value]) => !('RegisteredUnassigned' in value))
             .map(([node, value]) => node.toText() + ' ' + label(value) + '.');
           const summary = 'Incoming assignments at Registry ' + job.registry + ': ' + counts + (findings.length ? ' ' + findings.join(' ') : '');
-          const details = JSON.stringify({ caseSha256: job.caseId, registry: job.registry, ...result }, (_, item) => typeof item === 'bigint' ? String(item) : item);
-          await update(index, { assignmentsComplete: complete,
-            state: complete ? 'Comparison verified · package pending' : 'Comparison verified · incomplete assignment coverage' },
-            undefined, { key: 'assignments/' + job.caseId, summary, details, bytes: encoder.encode(summary + details).length });
+          const state = complete ? 'Complete' : 'Incomplete or inconsistent';
+          const details = evidenceJSON({ caseSha256: job.caseId, registry: job.registry, scope: job.scope, state, ...result });
+          await update(index, { assignmentState: state, assignmentsComplete: complete }, undefined,
+            { key: 'assignments/' + job.caseId, state, summary, details, bytes: encoder.encode(summary + details).length });
+
         } catch (error) {
-          await update(index, { state: 'Comparison verified · assignment scan unavailable: ' + error.message });
+          await update(index, { assignmentState: (job.assignmentState ? job.assignmentState + ' (earlier observation retained)' : 'Unavailable') + ': ' + error.message });
+          if (resourceLimit(error)) { halted = true; break; }
+        }
+      }
+      for (let index = 0; index < entries.length && active() && !halted; index++) {
+        const job = entries[index];
+        if (!job.caseId || !job.baseline || job.discoveryState === 'complete') continue;
+        try {
+          const binding = bindings.get(job.id) ?? await capturedDiscoveryBinding(job, call, active);
+          let summary = await checkCapturedDiscovery(binding, call, active);
+          if (!active()) break;
+          const previous = existing.find(row => row.key === 'discovery/' + job.caseId)?.summary;
+          if (summary.state === 'failed' && previous && ['complete', 'incomplete', 'stale'].includes(previous.state)) {
+            summary = { ...previous, state: 'stale', overview: 'Discovery refresh failed. Earlier observation retained.',
+              observations: [...previous.observations, summary.overview] };
+          }
+          const details = evidenceJSON({ caseSha256: job.caseId, registry: job.registry, scope: job.scope,
+            proposals: binding.proposals.map(({ id, function: fn, payload_hash }) => ({ id, function: fn, payloadSha256: payload_hash })), summary });
+          await update(index, { discoveryState: summary.state }, undefined,
+            { key: 'discovery/' + job.caseId, summary, details, bytes: encoder.encode(details + evidenceJSON(summary)).length });
+        } catch (error) {
+          await update(index, { discoveryState: 'Unavailable: ' + error.message });
           if (resourceLimit(error)) break;
         }
       }

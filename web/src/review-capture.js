@@ -5,8 +5,9 @@ import { executionComparison, liveError, result } from './client.js';
 import { reviewModel } from './detail-model.js';
 import { statements } from './proposer-statement.js';
 import { captureCase } from './review-case.js';
-import { interactionChecks, reviewCheckSummary } from './review-checks.js';
+import { acceptScopedActivity, discoveryScope, interactionChecks, nextActivityAttempt, reviewCheckSummary } from './review-checks.js';
 import { reportSnapshot } from './review-markdown.js';
+import { retainedDiagnosis } from './review-diagnosis.js';
 import { mapLocations } from './review-map.js';
 import { createReviewSession, recordKey, reviewContexts } from './review-session.js';
 import { idlFactory } from './reviewer.did.js';
@@ -135,7 +136,8 @@ async function resumeSubnet(job, call, active, fixture) {
   const contexts = reviewContexts(report, option(subnet_rules ?? []) ?? []);
   const matches = contexts.filter(row => row.index === 1 && row.rules && row.state
     && (!job.subnet || principal(row.subnet) === job.subnet));
-  if (matches.length !== 1) throw new Error('The retained baseline does not have a unique applicable subnet comparison.');
+  const discovery = { proposals: report.manifest.proposals, references: discoveryScope(report) };
+  if (matches.length !== 1) return { ...await retainedDiagnosis({ job, lookup, contexts }), discovery };
   const context = matches[0];
   const selection = [bytes(key), context.scenario.id, context.subnet, context.index];
   const acquired = unpack(await call(active, client => client.enrich_membership_baseline(...selection)));
@@ -163,7 +165,33 @@ async function resumeSubnet(job, call, active, fixture) {
   // Commit the enriched case before starting the independently bounded assignment scan.
   return { capture: await captureCase(snapshot, { initial, final, input: calculation.bytes,
     sourceUsage: sourceUsage(stages), receipts: stages.map(({ type, response }) => ({ type, rows: response.receipts })) }),
-    baseline: key, registry: String(input.registry_version), scope: { subnet: principal(context.subnet), order: branch(context.scenario.id), step: context.index } };
+    discovery, baseline: key, registry: String(input.registry_version), scope: { subnet: principal(context.subnet), order: branch(context.scenario.id), step: context.index } };
+}
+
+export async function checkCapturedDiscovery(binding, call, active) {
+  const { proposals, references } = binding;
+  const attempt = nextActivityAttempt();
+  let received;
+  try {
+    const reply = await call(active, client => client.subnet_activity_cached(proposals.map(row => row.id), references.length ? [references] : []));
+    if (!reply) throw new Error('Discovery paused.');
+    received = result(reply);
+    if ('Err' in received.outcome) throw new Error(liveError(received.outcome.Err));
+  } catch (error) {
+    return interactionChecks({ attempt, failedResponse: received, error: error.message });
+  }
+  // The cached observation returns an exact projection instead of re-fetching
+  // the captured instruction. The projection is checked against the retained
+  // payload's references; the saved attachment records its original hashes.
+  return interactionChecks(acceptScopedActivity(undefined, { attempt, response: received }, proposals, references));
+}
+
+export async function capturedDiscoveryBinding(job, call, active) {
+  const lookup = unpack(await call(active, client => client.captured_membership_baseline(bytes(job.baseline))));
+  const { report } = lookup.outcome.Ok;
+  if (report.manifest.registry_version !== BigInt(job.registry) || report.manifest.proposals.length !== 1
+      || report.manifest.proposals[0].id !== BigInt(job.id)) throw new Error('Discovery belongs to a different retained baseline.');
+  return { proposals: report.manifest.proposals, references: discoveryScope(report) };
 }
 
 export async function verifyCapturedAssignments(job, call, active) {

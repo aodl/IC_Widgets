@@ -108,7 +108,7 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
         const selected = choices.filter(({ box }) => box.checked).map(({ row }) => row);
         if (selected.length < 1 || selected.length > 32) { notice.textContent = 'Select 1 to 32 proposals.'; return; }
         capture(selected);
-        notice.textContent = 'Selection sent to the capture queue.';
+        notice.textContent = 'Selection submitted. Check the inspector queue for the saved entries.';
       }), notice, el('ul', choices.map(({ label }) => el('li', label))));
   }
 

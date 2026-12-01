@@ -1,0 +1,646 @@
+[
+  {
+    "proposal": "145087",
+    "registry": "66344",
+    "scope": "fuqsr-in2lc-zbcjj-ydmcw-pzq7h-4xm2z-pto4i-dcyee-5z4rz-x63ji-nae",
+    "operation": "Change",
+    "subnetRecordVersion": "66334",
+    "outcome": "Applied",
+    "beforeMemberCount": 13,
+    "findings": [],
+    "requestedRemovalsOutsideTarget": [],
+    "requestedAdditionsAlreadyInTarget": [],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "5fpvj-plxyb-bsyji-b4pp5-j47gg-vlkor-q6bhy-5bhmp-kjtu6-fqkjh-iqe"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "fuqsr-in2lc-zbcjj-ydmcw-pzq7h-4xm2z-pto4i-dcyee-5z4rz-x63ji-nae"
+          }
+        }
+      ],
+      [
+        {
+          "__principal__": "4i64c-7p2wc-yotet-r64av-qwt2b-hp3hm-v3wad-bp5md-aeotm-gsofp-jqe"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145087",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796045209"
+        ],
+        "observed_at_nanos": "1796081450915483732",
+        "executed_at_seconds": [],
+        "observation": "9",
+        "raw_hash": "16d522ccdd6fdb5766d4e400486d54b05ebd112bac5f16a4d024fdc6be9ef3de",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "49c100119b26c16ed8ed15ece90d92f0a6fd721da566cd486fcd89fc71a9784a"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "8068be4d728c27b229e20a4a7497de1708dcfcf6a834100b80fdccb843c1a82d"
+  },
+  {
+    "proposal": "145088",
+    "registry": "66344",
+    "scope": "jtdsg-3h6gi-hs7o5-z2soi-43w3z-soyl3-ajnp3-ekni5-sw553-5kw67-nqe",
+    "operation": "Change",
+    "subnetRecordVersion": "66099",
+    "outcome": "Applied",
+    "beforeMemberCount": 13,
+    "findings": [],
+    "requestedRemovalsOutsideTarget": [],
+    "requestedAdditionsAlreadyInTarget": [],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "jlb2x-vto3e-r2yf4-adrqu-3gult-4fpun-besaz-4nynm-gcmht-nziru-lae"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ],
+      [
+        {
+          "__principal__": "pym4f-y6zlv-feua6-7y7ao-cbvlp-hkwfn-hqzjd-5sdiu-rsv33-y7245-nqe"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "jtdsg-3h6gi-hs7o5-z2soi-43w3z-soyl3-ajnp3-ekni5-sw553-5kw67-nqe"
+          }
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145088",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796045429"
+        ],
+        "observed_at_nanos": "1796081468692005573",
+        "executed_at_seconds": [],
+        "observation": "9",
+        "raw_hash": "5f276ad16fa9733d66ade804f80928bfb78f6feceafcf49ef8db34fca67e72a9",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "d2c2344cc4359d54eaca4941bcb98706d9a1d29dc335e48978477ddfac990aac"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "f0d00f3b4903ddf63794f5e5d87b2d716297524dca763894a7f0d12834cf8bdb"
+  },
+  {
+    "proposal": "145091",
+    "registry": "66344",
+    "scope": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "operation": "Change",
+    "subnetRecordVersion": "66309",
+    "outcome": "Rejected",
+    "beforeMemberCount": 34,
+    "findings": [
+      "RemovalOutsideTarget"
+    ],
+    "requestedRemovalsOutsideTarget": [
+      "j6uir-h4bk3-chdqr-hxnkr-3jp7o-yb3el-skdsd-7oejj-eubk5-5onvy-zae"
+    ],
+    "requestedAdditionsAlreadyInTarget": [
+      "oauho-ofmnf-bq3eu-z47lj-j3fkh-r7odv-zkh4r-lmia2-vhkl6-r6mgh-cqe"
+    ],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "j6uir-h4bk3-chdqr-hxnkr-3jp7o-yb3el-skdsd-7oejj-eubk5-5onvy-zae"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ],
+      [
+        {
+          "__principal__": "oauho-ofmnf-bq3eu-z47lj-j3fkh-r7odv-zkh4r-lmia2-vhkl6-r6mgh-cqe"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae"
+          }
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145091",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796047320"
+        ],
+        "observed_at_nanos": "1796081486150011372",
+        "executed_at_seconds": [],
+        "observation": "9",
+        "raw_hash": "f22f41a82e5c5bf5d3dfaa48a309bbcff3b15af7a9e7682aa453307a2f1255e2",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "a3a1cc550027697836608b4f95f209d70b3dcba05cf967f31df4998d34aa9fc7"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "f486da4b2a1c0ad41e9330c1851394d36a3e51b845cb38e9c36dc33b73493ac0"
+  },
+  {
+    "proposal": "145092",
+    "registry": "66344",
+    "scope": "qdvhd-os4o2-zzrdw-xrcv4-gljou-eztdp-bj326-e6jgr-tkhuc-ql6v2-yqe",
+    "operation": "Change",
+    "subnetRecordVersion": "66310",
+    "outcome": "Rejected",
+    "beforeMemberCount": 13,
+    "findings": [
+      "RemovalOutsideTarget"
+    ],
+    "requestedRemovalsOutsideTarget": [
+      "ozzf3-fgu6i-zazyu-53tna-6zxsi-6vh22-fvvuq-omtpr-hjrqn-n3ufz-cae"
+    ],
+    "requestedAdditionsAlreadyInTarget": [
+      "nrz3y-3qhvi-mhz6v-zlvpg-wvwn3-fsmom-wtkla-p67ly-fgsl2-sf5g4-bae"
+    ],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "nrz3y-3qhvi-mhz6v-zlvpg-wvwn3-fsmom-wtkla-p67ly-fgsl2-sf5g4-bae"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "qdvhd-os4o2-zzrdw-xrcv4-gljou-eztdp-bj326-e6jgr-tkhuc-ql6v2-yqe"
+          }
+        }
+      ],
+      [
+        {
+          "__principal__": "ozzf3-fgu6i-zazyu-53tna-6zxsi-6vh22-fvvuq-omtpr-hjrqn-n3ufz-cae"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145092",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796047331"
+        ],
+        "observed_at_nanos": "1796081505709666824",
+        "executed_at_seconds": [],
+        "observation": "9",
+        "raw_hash": "65e680abe051aa79557a2bc12aea28747902bc9dd9d9447231c8b7129b7eec1f",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "e3530d1dcda1ae31615fc28c386443cd53e13bfc47a6264a6b652212abea5983"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "295071e9bf513363378dbbda7b7089a187da86be90c64ee3632ed8dae121df83"
+  },
+  {
+    "proposal": "145093",
+    "registry": "66344",
+    "scope": "qxesv-zoxpm-vc64m-zxguk-5sj74-35vrb-tbgwg-pcird-5gr26-62oxl-cae",
+    "operation": "Change",
+    "subnetRecordVersion": "66311",
+    "outcome": "Rejected",
+    "beforeMemberCount": 13,
+    "findings": [
+      "RemovalOutsideTarget"
+    ],
+    "requestedRemovalsOutsideTarget": [
+      "4vzqk-sugue-telln-ixzna-ujcsw-6llis-gcsbd-lbadw-tstbd-a7el7-kqe",
+      "ys5ct-b73ij-z33xq-y4tej-vby6a-pwzjk-t7ob5-y5nub-oe4vo-alrjn-oae"
+    ],
+    "requestedAdditionsAlreadyInTarget": [
+      "7vhhj-2qrcv-n5spd-aiff6-pjrke-jetz4-trolr-icnee-yirwt-4pgtp-5ae",
+      "exk6f-v2scl-a77ea-mmykb-rmogm-66rct-usltz-x6pdc-5g3y5-yiw7w-3ae"
+    ],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "7vhhj-2qrcv-n5spd-aiff6-pjrke-jetz4-trolr-icnee-yirwt-4pgtp-5ae"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "qxesv-zoxpm-vc64m-zxguk-5sj74-35vrb-tbgwg-pcird-5gr26-62oxl-cae"
+          }
+        }
+      ],
+      [
+        {
+          "__principal__": "exk6f-v2scl-a77ea-mmykb-rmogm-66rct-usltz-x6pdc-5g3y5-yiw7w-3ae"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "qxesv-zoxpm-vc64m-zxguk-5sj74-35vrb-tbgwg-pcird-5gr26-62oxl-cae"
+          }
+        }
+      ],
+      [
+        {
+          "__principal__": "4vzqk-sugue-telln-ixzna-ujcsw-6llis-gcsbd-lbadw-tstbd-a7el7-kqe"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ],
+      [
+        {
+          "__principal__": "ys5ct-b73ij-z33xq-y4tej-vby6a-pwzjk-t7ob5-y5nub-oe4vo-alrjn-oae"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145093",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796047340"
+        ],
+        "observed_at_nanos": "1796081526228215081",
+        "executed_at_seconds": [],
+        "observation": "13",
+        "raw_hash": "2d936957edcaaaa2cdfe8b9354bce5c08f2209e96a02a58c792af0b4027bae42",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "7a54e71a3af45e6c83e64bc6bc2891bcc81b127f54113d5c5c13a3660fa890a9"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "abccc3b6b6e79d68e9c9cdf9bbc943af59dc0f1919c27c6825bb58c6431a08ee"
+  },
+  {
+    "proposal": "145094",
+    "registry": "66344",
+    "scope": "uzr34-akd3s-xrdag-3ql62-ocgoh-ld2ao-tamcv-54e7j-krwgb-2gm4z-oqe",
+    "operation": "Change",
+    "subnetRecordVersion": "66313",
+    "outcome": "Rejected",
+    "beforeMemberCount": 34,
+    "findings": [
+      "RemovalOutsideTarget"
+    ],
+    "requestedRemovalsOutsideTarget": [
+      "g4avo-ecrmg-ki3ol-dxah7-zksar-suefa-26fco-fudva-ajioq-xvhmq-4ae"
+    ],
+    "requestedAdditionsAlreadyInTarget": [
+      "34vxs-3ebd4-x454e-jacqp-5rxv3-lfna4-xtoua-vzulm-lwh77-zu5fq-lqe"
+    ],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "g4avo-ecrmg-ki3ol-dxah7-zksar-suefa-26fco-fudva-ajioq-xvhmq-4ae"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ],
+      [
+        {
+          "__principal__": "34vxs-3ebd4-x454e-jacqp-5rxv3-lfna4-xtoua-vzulm-lwh77-zu5fq-lqe"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "uzr34-akd3s-xrdag-3ql62-ocgoh-ld2ao-tamcv-54e7j-krwgb-2gm4z-oqe"
+          }
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145094",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796047349"
+        ],
+        "observed_at_nanos": "1796081545169964502",
+        "executed_at_seconds": [],
+        "observation": "9",
+        "raw_hash": "98c87d9c578610e26ddd0aa0211dee928922da9cb1725eef6020081df97f01f5",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "561d07d98b0530e1e32bec4c0af2d6caf5cf42e956d7be60bfe79b063b0283b7"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "3c87ae82478a8c9e2c75d4337b41d1176d533da77a180fbad4f0941df5a3b3b8"
+  },
+  {
+    "proposal": "145095",
+    "registry": "66344",
+    "scope": "w4rem-dv5e3-widiz-wbpea-kbttk-mnzfm-tzrc7-svcj3-kbxyb-zamch-hqe",
+    "operation": "Change",
+    "subnetRecordVersion": "66314",
+    "outcome": "Rejected",
+    "beforeMemberCount": 13,
+    "findings": [
+      "RemovalOutsideTarget"
+    ],
+    "requestedRemovalsOutsideTarget": [
+      "ihb24-7542u-a5hwt-le3wd-ion4f-wbduk-yawte-kaxrd-bv5kf-7jyld-bqe"
+    ],
+    "requestedAdditionsAlreadyInTarget": [
+      "aua6w-bsesz-mtbpv-xu3yb-5xwkt-gvhhq-3sxjk-paebx-xiq3f-atlo3-vae"
+    ],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "aua6w-bsesz-mtbpv-xu3yb-5xwkt-gvhhq-3sxjk-paebx-xiq3f-atlo3-vae"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "w4rem-dv5e3-widiz-wbpea-kbttk-mnzfm-tzrc7-svcj3-kbxyb-zamch-hqe"
+          }
+        }
+      ],
+      [
+        {
+          "__principal__": "ihb24-7542u-a5hwt-le3wd-ion4f-wbduk-yawte-kaxrd-bv5kf-7jyld-bqe"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145095",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796047358"
+        ],
+        "observed_at_nanos": "1796081569776302835",
+        "executed_at_seconds": [],
+        "observation": "9",
+        "raw_hash": "ab593501583e24eb1a48e207733c351ef7f43da0c39094705df4f86eeff172e2",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "3153faf0fc639a02ad8e3ee5a028ded763187a8ebf5560b3ea77dd9306a8ef33"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "169053d86069df5b71afc24a8068135ad5eb9e569a2bfcbbaf259ad030882487"
+  },
+  {
+    "proposal": "145098",
+    "registry": "66344",
+    "scope": "c4isl-65rwf-emhk5-5ta5m-ngl73-rgrl3-tcc56-2hkja-4erqd-iivmy-7ae",
+    "operation": "Change",
+    "subnetRecordVersion": "66040",
+    "outcome": "Applied",
+    "beforeMemberCount": 13,
+    "findings": [],
+    "requestedRemovalsOutsideTarget": [],
+    "requestedAdditionsAlreadyInTarget": [],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "gp2km-rzw5z-latpo-vp2m3-jdfqv-khn3m-i7l3z-nygeu-q2bfb-7aw5i-uqe"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "c4isl-65rwf-emhk5-5ta5m-ngl73-rgrl3-tcc56-2hkja-4erqd-iivmy-7ae"
+          }
+        }
+      ],
+      [
+        {
+          "__principal__": "cafm2-w5pj4-74zoz-e6ltm-daszu-hjgnz-v5gpi-ljqxl-q3sas-i6vkq-dae"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145098",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796054269"
+        ],
+        "observed_at_nanos": "1796081589569369464",
+        "executed_at_seconds": [],
+        "observation": "9",
+        "raw_hash": "7a099b29194e1aecb5644a514687a5672713bd8490ae863a7f671e9454d3fd53",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "664de65603faf9e0945befae1f7bd80f9b399d97a58c8ae4a53db33f1d190098"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "e8c0048e3bb89e255d4e72f6f269e3a29bf626e16ad1195fb949beaa991a8a9c"
+  },
+  {
+    "proposal": "145101",
+    "registry": "66344",
+    "scope": "nl6hn-ja4yw-wvmpy-3z2jx-ymc34-pisx3-3cp5z-3oj4a-qzzny-jbsv3-4qe",
+    "operation": "Change",
+    "subnetRecordVersion": "66111",
+    "outcome": "Applied",
+    "beforeMemberCount": 13,
+    "findings": [],
+    "requestedRemovalsOutsideTarget": [],
+    "requestedAdditionsAlreadyInTarget": [],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "k2dew-yan2e-q6mzr-flizg-jqndd-3zcln-zg35a-ejv2j-waiff-le2rt-6qe"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "nl6hn-ja4yw-wvmpy-3z2jx-ymc34-pisx3-3cp5z-3oj4a-qzzny-jbsv3-4qe"
+          }
+        }
+      ],
+      [
+        {
+          "__principal__": "4jw4w-tfndm-owhae-xvmpp-cy6z4-6oyia-yi47r-3bmlb-ok557-hlfzc-rqe"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145101",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796064000"
+        ],
+        "observed_at_nanos": "1796081607360295406",
+        "executed_at_seconds": [],
+        "observation": "9",
+        "raw_hash": "f147a59d6733a8a9c4aa170fe221f70383bc8df448183e694d0cbd11b87f0e13",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "5bb17335cc5a514a136c3e5e79a488d79c6714ded0c2014289e2767cdc3574cd"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "372200f91d1c9172a5843dde98a42f371f0335228a3b1ddc452c6914c048756f"
+  },
+  {
+    "proposal": "145102",
+    "registry": "66344",
+    "scope": "tdb26-jop6k-aogll-7ltgs-eruif-6kk7m-qpktf-gdiqx-mxtrf-vb5e6-eqe",
+    "operation": "Change",
+    "subnetRecordVersion": "66293",
+    "outcome": "Applied",
+    "beforeMemberCount": 40,
+    "findings": [],
+    "requestedRemovalsOutsideTarget": [],
+    "requestedAdditionsAlreadyInTarget": [],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "jyh32-azcnn-mwosu-urewl-m3pyx-6pmlq-lu5fu-vqjyl-gwx3j-zqrjr-gae"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "tdb26-jop6k-aogll-7ltgs-eruif-6kk7m-qpktf-gdiqx-mxtrf-vb5e6-eqe"
+          }
+        }
+      ],
+      [
+        {
+          "__principal__": "ihttm-45oz5-an5mg-i2jtb-fayst-s47j6-vmuwr-fqotf-mp2il-n5s5x-cae"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145102",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796064009"
+        ],
+        "observed_at_nanos": "1796081625085970461",
+        "executed_at_seconds": [],
+        "observation": "9",
+        "raw_hash": "094808634ca00d29b4f924f4ea0e21bbcb283bc0062ef4cb47b8ecaeadbb041d",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "cb9a5316496bd7d45ad8bdc3065428ccc07c29b908921615aa8cc89f463f0f81"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "6a2ab4723d8623470bba455f53dc472c1b89f47cbd78f90dff859461f6aa690c"
+  },
+  {
+    "proposal": "145103",
+    "registry": "66344",
+    "scope": "3hhby-wmtmw-umt4t-7ieyg-bbiig-xiylg-sblrt-voxgt-bqckd-a75bf-rqe",
+    "operation": "Change",
+    "subnetRecordVersion": "66110",
+    "outcome": "Applied",
+    "beforeMemberCount": 13,
+    "findings": [],
+    "requestedRemovalsOutsideTarget": [],
+    "requestedAdditionsAlreadyInTarget": [],
+    "incomingAssignmentBaseline": [
+      [
+        {
+          "__principal__": "7h3aw-y3ygk-37mdb-cbuj7-ric2q-b7pgf-xwspg-bxzq5-cxid3-lqqwi-nae"
+        },
+        {
+          "ListedSubnet": {
+            "__principal__": "3hhby-wmtmw-umt4t-7ieyg-bbiig-xiylg-sblrt-voxgt-bqckd-a75bf-rqe"
+          }
+        }
+      ],
+      [
+        {
+          "__principal__": "4kbnf-27ifo-lijcx-4wavq-b6qpi-4hbk3-rkqam-xkci7-shjut-amlrr-eqe"
+        },
+        {
+          "UnknownOutsideListedSubnets": null
+        }
+      ]
+    ],
+    "listedSubnets": [
+      101
+    ],
+    "originalGovernanceObservations": [
+      {
+        "id": "145103",
+        "function": 31,
+        "proposed_at_seconds": [
+          "1796064017"
+        ],
+        "observed_at_nanos": "1796081645059468755",
+        "executed_at_seconds": [],
+        "observation": "9",
+        "raw_hash": "924794ab075e8f5c7397716745e6d4a978e312293dabe5a2ee2a69221218abfa",
+        "decoder": "on-demand-governance-v1",
+        "lifecycle_status": 1,
+        "payload_hash": "cb0a0bdc766fbf99f6e58b2a9921f8ab1e98d1ae75c42e8c672e92640e816b39"
+      }
+    ],
+    "separateAssignmentScanRecovered": false,
+    "separateDiscoveryRecovered": false,
+    "reviewerReplySha256": "90eb14b113078bd4b79aac1163bec183c5f2577cb788698ee3ffdc8aaec3fea1"
+  }
+]

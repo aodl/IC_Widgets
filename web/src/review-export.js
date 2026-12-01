@@ -2,8 +2,9 @@ import MarkdownIt from 'markdown-it';
 import { replayLabel, roles } from './detail-model.js';
 import { drawMap, fitLocations, mapCoverage, mapProjection, mapScene, siteLabel } from './review-map.js';
 import { reportScope, reviewMarkdown, technicalMarkdown } from './review-markdown.js';
+import { assignmentStatus } from './review-diagnosis.js';
 import { packageManifest, sha256 } from './review-case.js';
-import { caseRecord, writeCaseRows } from './review-case-store.js';
+import { caseRecord, readCases, writeCaseRows } from './review-case-store.js';
 import { action, el, number, saveFile, styled } from './view.js';
 
 const publicationPreview = new MarkdownIt({ html: true });
@@ -116,7 +117,7 @@ export function publicationVariant(markdown, mapLink) {
   return markdown.replace(/^!\[[^\n]*\]\(map\.png\)$/m, () => text);
 }
 
-export async function prepareReviewPackage(record, markdown, mapLink, renderedMap, assignment) {
+export async function prepareReviewPackage(record, markdown, mapLink, renderedMap, assignment, discovery) {
   const snapshot = record.data.report;
   const map = renderedMap ?? await new Promise(resolve => reportMap(snapshot).toBlob(resolve, 'image/png'));
   if (!map) throw new Error('Could not generate the map image. Try again.');
@@ -132,17 +133,39 @@ export async function prepareReviewPackage(record, markdown, mapLink, renderedMa
     identity.files['assignments.json'] = await sha256(bytes);
     files.push(['assignments.json', bytes]);
   }
+  if (discovery) {
+    const observation = JSON.parse(discovery);
+    if (observation.caseSha256 !== record.id || observation.registry !== snapshot.scope.registry) throw new Error('Discovery evidence belongs to a different case or pin.');
+    const bytes = encoder.encode(discovery);
+    identity.files['discovery.json'] = await sha256(bytes);
+    files.push(['discovery.json', bytes]);
+  }
+  identity.checks = {
+    baseline: 'Verified comparison at the original pin',
+    assignments: assignmentStatus(assignment && { details: assignment }) ?? (snapshot.scope.pool ? 'See captured Boundary checks' : 'Pending or unavailable'),
+    discovery: discovery ? JSON.parse(discovery).summary.state : snapshot.reviewChecks?.interactions.state ?? snapshot.interactions?.state ?? 'pending',
+  };
   const manifest = JSON.stringify(identity, null, 2) + '\n';
   files.push(['manifest.json', encoder.encode(manifest)]);
   const zip = reviewZip(files);
   const forum = publicationVariant(markdown, mapLink);
   return { key: 'package/' + record.id, id: record.id, ids: snapshot.scope.ids, zip,
-    map, markdown: new Blob([markdownBytes]), forum, manifest, assignment,
-    bytes: zip.size + map.size + markdownBytes.length + manifest.length + encoder.encode(forum).length + (assignment ? encoder.encode(assignment).length : 0) };
+    map, markdown: new Blob([markdownBytes]), forum, manifest, assignment, discovery,
+    bytes: zip.size + map.size + markdownBytes.length + manifest.length + encoder.encode(forum).length + (assignment ? encoder.encode(assignment).length : 0) + (discovery ? encoder.encode(discovery).length : 0) };
+}
+
+export async function savePreparedPackage(row, captured) {
+  const previous = (await readCases()).find(item => item.key === row.key);
+  const related = captured ? [caseRecord(captured)] : [];
+  if (previous && previous.manifest !== row.manifest) {
+    const digest = await sha256(new TextEncoder().encode(previous.manifest));
+    related.push({ ...previous, key: 'package-version/' + previous.id + '/' + digest });
+  }
+  await writeCaseRows(...related, row);
 }
 
 export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
-  { publication = reviewMarkdown, technical = technicalMarkdown, captured, capture, packageSaved, mapPlaceholder, suggestedVote, suggestedSummary, assignmentEvidence } = {}) {
+  { publication = reviewMarkdown, technical = technicalMarkdown, captured, capture, packageSaved, mapPlaceholder, suggestedVote, suggestedSummary, assignmentEvidence, discoveryEvidence } = {}) {
   let image, png, capturePromise;
   try { image = reportMap(snapshot); } catch { /* Offer a retry in the package action. */ }
   const ensureCapture = () => captured ?? (capturePromise ??= capture?.().catch(error => { capturePromise = undefined; throw error; }));
@@ -210,9 +233,9 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           if (!map) { png = undefined; throw new Error('Could not generate the map image. Try again.'); }
           let content;
           if (record) {
-            const row = await prepareReviewPackage(record, markdown, mapPlaceholder, map, assignmentEvidence);
+            const row = await prepareReviewPackage(record, markdown, mapPlaceholder, map, assignmentEvidence, discoveryEvidence);
             if (!isCurrent()) return;
-            await writeCaseRows(row);
+            await savePreparedPackage(row);
             await packageSaved?.();
             status.textContent = 'Package saved locally. Reopen saved reviews to download it again.';
             if (!isCurrent()) return;

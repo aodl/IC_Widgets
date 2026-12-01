@@ -7,6 +7,7 @@ import { option, styled } from './view.js';
 import { acceptNexusHost } from './widget-frame.js';
 
 let connection, selection, publish, navigator, boundary;
+let revision = 0;
 const mount = boundary => mountActivityNavigator(async (active, run) => {
   connection ??= connect().catch(error => {
     connection = undefined;
@@ -37,7 +38,7 @@ const mount = boundary => mountActivityNavigator(async (active, run) => {
 });
 
 function choose(value, display) {
-  selection = { kind: 'ready', profile: boundary ? boundarySubjectProfile : inspectionSubjectProfile, value, revision: JSON.stringify(value),
+  selection = { kind: 'ready', profile: boundary ? boundarySubjectProfile : inspectionSubjectProfile, value, revision: String(++revision),
     ...(display && { display }) };
   publish?.({ subject: selection });
 }
