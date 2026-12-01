@@ -76,7 +76,7 @@ async function acquire(id) {
   status.textContent = 'Capturing individual Governance and pinned Registry evidence for #' + id + '.';
   const response = callReport(await (await client()).capture_firewall_review(BigInt(id)));
   const input = firewallInput(response);
-  const row = await rowFor(input, 'Retained reviewer observation');
+  const row = await rowFor(input, LOCAL_REPLICA ? 'Disposable fixture observation' : 'Retained reviewer observation');
   await writeCaseRows(row);
   await show(input, row.provenance, row);
   await stored();
