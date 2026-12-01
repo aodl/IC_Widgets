@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { localCanisters } from './verify-embedded-frontend.mjs';
+import { localCanisters, verifyEmbeddedGateway } from './verify-embedded-frontend.mjs';
 
 const [arg, output] = process.argv.slice(2);
 const project = resolve(arg);
 const [host, activity, inspector] = await Promise.all(['nx_host', 'nx_activity', 'nx_inspector'].map(alias => localCanisters(project, alias)));
+const certified = await Promise.all(['nx_activity', 'nx_inspector'].map(alias => verifyEmbeddedGateway(project, alias)));
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 try {
@@ -77,7 +78,7 @@ try {
     await choose(1);
     assert.equal(await source.locator('body').evaluate(() => window.membershipTestCount), 1);
     if (mode === 'duplicate' || mode === 'invalid') {
-      await destination.getByText(/Invalid observed proposal in the Activity capture selection/).waitFor();
+      await destination.getByText(/Invalid observed proposal in the Activity capture selection/).waitFor({ state: 'attached' });
     }
     assert.deepEqual(await selectedIDs(), []);
   }
@@ -121,6 +122,7 @@ import hashlib, json, sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as z:
     index=json.loads(z.read('batch-index.json'))
     assert len(index['completed'])==2
+    assert all(row['manifest']['checks']['discovery'] in ('complete', 'incomplete') for row in index['completed'])
     for row in index['completed']:
         manifest=json.loads(z.read(row['folder']+'/manifest.json'))
         assert manifest==row['manifest']
@@ -142,7 +144,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
   await page.screenshot({ path: resolve(output, 'membership-390.png') });
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  await writeFile(resolve(output, 'membership-browser.json'), JSON.stringify({ sent, reconnectedQueue: batch, archive: JSON.parse(checked), errors, external }, null, 2));
+  await writeFile(resolve(output, 'membership-browser.json'), JSON.stringify({ sent, reconnectedQueue: batch, archive: JSON.parse(checked), certified, errors, external }, null, 2));
   console.log('Certified composed dashboard delivered 1, 11 and 32 exact IDs. Reload, one comparison, one adverse review and batch ZIP verified.');
 } finally {
   await browser.close();

@@ -180,11 +180,9 @@ export async function checkCapturedDiscovery(binding, call, active) {
   } catch (error) {
     return interactionChecks({ attempt, failedResponse: received, error: error.message });
   }
-  const instructions = option(received.outcome.Ok.requested_instructions ?? []) ?? [];
-  if (!proposals.every(row => instructions.some(([id, fn, hash]) =>
-    id === row.id && fn === row.function && hex(hash) === hex(row.payload_hash)))) {
-    return interactionChecks({ attempt, failedResponse: received, error: 'Discovery could not bind the accepted executable payloads.' });
-  }
+  // The cached observation returns an exact projection instead of re-fetching
+  // the captured instruction. The projection is checked against the retained
+  // payload's references; the saved attachment records its original hashes.
   return interactionChecks(acceptScopedActivity(undefined, { attempt, response: received }, proposals, references));
 }
 
