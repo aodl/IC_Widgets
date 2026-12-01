@@ -125,7 +125,8 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     }));
     const content = [styled('div', 'activity-toolbar', el('h2', inspectPool ? 'API Boundary Activity' : 'Subnet Activity'), refresh), filters,
       loading ? styled('p', 'activity-progress', payload ? 'Showing the previous observation while checking again.'
-        : 'Checking Governance proposals and resolving affected subnets against the Registry.') : null,
+        : inspectPool ? 'Checking Governance proposals for API Boundary roles.'
+          : 'Checking Governance proposals and resolving affected subnets against the Registry.') : null,
       issue ? el('p', 'Discovery failed · ' + issue + (payload ? ' · Showing the previous observation.' : ' · No evidence available.')) : null];
     if (loading) content.at(2).setAttribute('role', 'status');
     if (inspectPool) content.push(action('Inspect registered Boundary pool', () => {

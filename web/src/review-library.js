@@ -16,7 +16,13 @@ const discoveryMarkdown = observation => {
     + (finding.publication ?? finding.text))];
 };
 const caseKey = id => 'case/' + id;
-export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false) {
+const caseLabel = row => {
+  const counts = row.beforeCount === undefined ? '' : ' · ' + row.beforeCount
+    + (row.beforeCount === row.selectedCount ? '' : ' → ' + row.selectedCount) + ' roles';
+  const step = row.ids.length > 1 ? ' · after #' + row.ids[(row.scope?.step ?? 1) - 1] : '';
+  return row.ids.map(id => '#' + id).join(' → ') + step + ' · Registry ' + row.registry + counts;
+};
+export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false, historical) {
   const form = el('input');
   form.placeholder = '145052, 145053';
   form.maxLength = 750;
@@ -87,6 +93,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       if (row.discovery) files.push([folder + '/discovery.json', encoder.encode(row.discovery)]);
       if (row.evidence) files.push([folder + '/baseline.json', encoder.encode(row.evidence)]);
       if (row.assignment) files.push([folder + '/assignments.json', encoder.encode(row.assignment)]);
+      if (row.technical) files.push([folder + '/technical-evidence.md', encoder.encode(row.technical)]);
       index.push({ folder, manifest: JSON.parse(row.manifest) });
     }
     const excluded = stored.filter(row => /^(?:case|diagnosis)\//.test(row.key) && !rows.some(pkg => pkg.id === row.id))
@@ -167,13 +174,18 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           await deleteCaseRow(row.key);
           await refresh();
         }))))));
+    partial.append(...rows.filter(row => row.key.startsWith('boundary-before/')).map(row => el('li',
+      caseLabel(row) + ' · Original roster checkpoint. This is not a verified comparison.',
+      action('Export Boundary checkpoint', () => saveFile('boundary-checkpoint-' + row.ids.join('-') + '.json',
+        row.evidence, 'application/json')))));
     cases.replaceChildren(...stored.map(row => {
       const prepared = packages.has(row.id);
       const selected = Object.assign(el('input'), { type: 'checkbox', checked: selection.get(row.id) !== false });
       selected.addEventListener('change', () => selection.set(row.id, selected.checked));
       const stages = evidenceStatus(row, byKey.get('assignments/' + row.id), byKey.get('discovery/' + row.id));
       const versions = rows.filter(item => item.key.startsWith('package-version/' + row.id + '/'));
-      return el('li', el('label', selected, ' #' + row.ids.join(' + #') + ' · ' + stages.baseline + ' · ' + stages.comparison),
+      return el('li', el('label', selected, row.scope?.pool ? ' ' + caseLabel(row) + ' · ' + stages.comparison
+        : ' #' + row.ids.join(' + #') + ' · ' + stages.baseline + ' · ' + stages.comparison),
         el('p', 'Assignment: ' + stages.assignments + ' · Discovery: ' + stages.discovery + ' · Package: ' + (prepared ? 'saved' : 'not prepared')),
         styled('div', 'actions',
           action('Open historical review', () => void attempt(() => row.evidence ? openDiagnosis(row) : open(row))),
@@ -251,11 +263,15 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       bytes: zip.size + body.length + encoder.encode(manifest + row.evidence + (assignment?.details ?? '') + (discovery?.details ?? '')).length };
   }
 
+  let openTicket = 0;
   async function open(row) {
+    const ticket = ++openTicket;
     const captured = await verifyCase(row);
     const stored = await readCases();
     const discovery = stored.find(item => item.key === 'discovery/' + captured.id);
     const snapshot = withDiscovery(captured.data.report, discovery);
+    if (ticket !== openTicket) return;
+    if (snapshot.scope.pool) historical?.(snapshot, captured.id);
     selectedCase = captured.id;
     const draft = stored.find(item => item.key === 'draft/' + captured.id)?.draft ?? {};
     const initialState = captured.data.initial.map(item => '#' + item.id + ' ' + ({ 1: 'Open', 3: 'Adopted' }[item.lifecycle])
@@ -302,6 +318,12 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         captured, assignmentEvidence: assignment?.details, discoveryEvidence: discovery?.details, mapPlaceholder: template?.mapPlaceholder, suggestedVote: template?.vote, suggestedSummary: template?.summary, publication,
         technical: (snapshot, draft) => technical(snapshot, draft) + (assignment ? '\n\nIncoming assignments at the original pin\n\n```json\n' + assignment.details + '\n```\n' : ''), packageSaved: refresh,
       }));
+    if (snapshot.scope.pool) {
+      const heading = editor.querySelector('h3');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function withDiscovery(snapshot, discovery) {
@@ -352,7 +374,8 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
               && previous.assignment === assignment?.details && previous.discovery === discovery?.details
               && (!captured || (previous.forum ?? markdown) === publicationVariant(markdown, template?.mapPlaceholder))) continue;
           message.textContent = 'Preparing #' + row.ids.join(' + #');
-          const pkg = captured ? await prepareReviewPackage(captured, markdown, template?.mapPlaceholder, undefined, assignment?.details, discovery?.details)
+          const pkg = captured ? await prepareReviewPackage(captured, markdown, template?.mapPlaceholder, undefined, assignment?.details, discovery?.details,
+              row.scope?.pool ? boundaryTechnical(withDiscovery(captured.data.report, discovery), draft) : undefined)
             : await diagnosisPackage(row, markdown, assignment, discovery);
           await savePreparedPackage(pkg);
           created++;

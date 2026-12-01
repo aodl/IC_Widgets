@@ -117,7 +117,7 @@ export function publicationVariant(markdown, mapLink) {
   return markdown.replace(/^!\[[^\n]*\]\(map\.png\)$/m, () => text);
 }
 
-export async function prepareReviewPackage(record, markdown, mapLink, renderedMap, assignment, discovery) {
+export async function prepareReviewPackage(record, markdown, mapLink, renderedMap, assignment, discovery, technical) {
   const snapshot = record.data.report;
   const map = renderedMap ?? await new Promise(resolve => reportMap(snapshot).toBlob(resolve, 'image/png'));
   if (!map) throw new Error('Could not generate the map image. Try again.');
@@ -126,6 +126,14 @@ export async function prepareReviewPackage(record, markdown, mapLink, renderedMa
   const mapBytes = new Uint8Array(await map.arrayBuffer());
   const identity = packageManifest(record, await sha256(markdownBytes), await sha256(mapBytes));
   const files = [['review.md', markdownBytes], ['map.png', mapBytes]];
+  if (snapshot.scope.pool) {
+    identity.publicationRevision = 'boundary-membership/2';
+    if (technical) {
+      const bytes = encoder.encode(technical);
+      identity.files['technical-evidence.md'] = await sha256(bytes);
+      files.push(['technical-evidence.md', bytes]);
+    }
+  }
   if (assignment) {
     const evidence = JSON.parse(assignment);
     if (evidence.caseSha256 !== record.id || evidence.registry !== snapshot.scope.registry) throw new Error('Assignment evidence belongs to a different case or pin.');
@@ -151,7 +159,8 @@ export async function prepareReviewPackage(record, markdown, mapLink, renderedMa
   const forum = publicationVariant(markdown, mapLink);
   return { key: 'package/' + record.id, id: record.id, ids: snapshot.scope.ids, zip,
     map, markdown: new Blob([markdownBytes]), forum, manifest, assignment, discovery,
-    bytes: zip.size + map.size + markdownBytes.length + manifest.length + encoder.encode(forum).length + (assignment ? encoder.encode(assignment).length : 0) + (discovery ? encoder.encode(discovery).length : 0) };
+    technical: snapshot.scope.pool ? technical : undefined,
+    bytes: zip.size + map.size + markdownBytes.length + manifest.length + encoder.encode(forum).length + (technical ? encoder.encode(technical).length : 0) + (assignment ? encoder.encode(assignment).length : 0) + (discovery ? encoder.encode(discovery).length : 0) };
 }
 
 export async function savePreparedPackage(row, captured) {
@@ -233,7 +242,8 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           if (!map) { png = undefined; throw new Error('Could not generate the map image. Try again.'); }
           let content;
           if (record) {
-            const row = await prepareReviewPackage(record, markdown, mapPlaceholder, map, assignmentEvidence, discoveryEvidence);
+            const row = await prepareReviewPackage(record, markdown, mapPlaceholder, map, assignmentEvidence, discoveryEvidence,
+              snapshot.scope.pool ? technical(snapshot, draft) : undefined);
             if (!isCurrent()) return;
             await savePreparedPackage(row);
             await packageSaved?.();

@@ -57,6 +57,8 @@ export function writeCaseRows(...rows) {
 export const caseRecord = (captured, imported = false) => ({
   key: 'case/' + captured.id, id: captured.id, body: captured.body, bytes: captured.bytes, imported,
   ids: captured.data.report.scope.ids, registry: captured.data.report.scope.registry, scope: captured.data.report.scope,
+  ...(captured.data.report.scope.pool && { beforeCount: captured.data.report.beforeCount,
+    selectedCount: captured.data.report.selectedCount }),
   observedNs: captured.data.final.map(row => row.observedNs).at(-1),
 });
 

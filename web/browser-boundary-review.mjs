@@ -60,7 +60,7 @@ async function verify(canister, path) {
   return reply.body.toString();
 }
 
-for (const path of ['/', '/app.js', '/styles.css', '/bridge.js', '/composition.js', '/storage.js', '/catalogue.json']) {
+for (const path of ['/', '/app.js', '/styles.css', '/bridge.js', '/composition.js', '/storage.js', '/presentation.js', '/catalogue.json']) {
   await verify(host, path);
 }
 for (const widget of widgets) {
@@ -114,7 +114,8 @@ if (scope !== 'source-only') {
     const activity = widget('API Boundary Activity');
     const inspector = widget('API Boundary Membership');
     const map = widget('IC Node Map');
-    const generate = inspector.getByRole('button', { name: 'Generate review', exact: true });
+    const live = inspector.locator('.boundary-review');
+    const generate = live.getByRole('button', { name: 'Generate review', exact: true });
     const openProposal = id => activity.getByRole('button', { name: new RegExp('#' + id) }).click();
     const screenshot = file => page.screenshot({ path: resolve(directory, file + '.png') });
     await activity.getByText('2 Boundary membership proposals', { exact: true }).waitFor();
@@ -135,7 +136,7 @@ if (scope !== 'source-only') {
     await screenshot('desktop-map');
     await page.getByRole('button', { name: 'API Boundary Membership', exact: true }).click();
     await generate.click();
-    const summary = inspector.getByRole('textbox', { name: 'Reviewer summary' });
+    const summary = live.getByRole('textbox', { name: 'Reviewer summary' });
     const wording = 'Verify the registered Boundary role and domain before executing this fixture.';
     await summary.fill(wording);
     await inspector.getByRole('textbox', { name: 'Reviewer vote' }).fill('Abstain in rehearsal');
@@ -205,12 +206,26 @@ if (scope !== 'source-only') {
     await inspector.getByText(/already holds a Boundary role/).waitFor();
     await comparison.selectOption('1');
     await inspector.getByText(/earlier operation in this hypothetical order/).waitFor();
+    if (process.env.NEXUS_BOUNDARY_RETAINED_CASE) {
+      const library = inspector.locator('.review-library');
+      await library.getByText('Capture queue and saved reviews', { exact: true }).click();
+      await library.getByLabel('Import historical review case').setInputFiles(process.env.NEXUS_BOUNDARY_RETAINED_CASE);
+      await library.getByRole('button', { name: 'Open historical review', exact: true }).click();
+      await library.getByRole('heading', { name: /Imported historical case.*145096/ }).waitFor();
+      await map.getByText(/Historical API Boundary pool.*145096.*66,565/).waitFor();
+      await openProposal('990430');
+      await map.getByText(/Historical API Boundary pool.*145096.*66,565/).waitFor();
+      await inspector.getByRole('button', { name: 'Return to live Boundary review' }).click();
+      await map.getByText(/API Boundary pool.*990430.*70,000/).waitFor();
+      await openProposal('990440');
+      await inspector.getByRole('heading', { name: 'After proposal #990440', exact: true }).waitFor();
+    }
     rejectBoundary = true;
     await openProposal('990430');
     const retry = inspector.getByRole('button', { name: 'Retry Boundary evidence' });
     await retry.waitFor();
     assert.equal(await generate.count(), 0);
-    assert.equal(await inspector.getByRole('button', { name: 'Download review', exact: true }).count(), 0);
+    assert.equal(await live.getByRole('button', { name: 'Download review', exact: true }).count(), 0);
     rejectBoundary = false;
     await retry.click();
     await generate.click();
@@ -242,6 +257,27 @@ const mode = value => {
   dfx(['--candid', 'fixture.did', 'fixture', 'load_boundary_fixture', '(' + value + ':nat8)']);
   dfx(['reviewer', 'reset_fixture_evidence_cache']);
 };
+mode(0);
+const acquired = await actor.capture_boundary_baseline([990430n]);
+const checkpoint = acquired.Ok?.outcome.Ok?.[0];
+assert.ok(checkpoint, 'The pre-enrichment reference must be retained');
+assert.equal(checkpoint.registry_version, 70000n);
+assert.equal(acquired.Ok.usage.calls, 4);
+mode(1);
+const resumed = await actor.resume_boundary_review(checkpoint.id);
+assert.equal(resumed.Ok?.outcome.Ok?.pool[0]?.registry_version, checkpoint.registry_version);
+assert.ok(resumed.Ok.outcome.Ok.final_verification[0]?.Ok);
+assert.ok(resumed.Ok.receipts.filter(row => row.method === 'get_api_boundary_node_ids')
+  .every(row => row.reused?.[0] === true));
+assert.equal(resumed.Ok.receipts.filter(row => row.method === 'get_api_boundary_node_ids').length, 1);
+mode(5);
+const changedPayload = await actor.resume_boundary_review(checkpoint.id);
+assert.ok(changedPayload.Ok?.outcome.Ok?.final_verification[0]?.Err, 'Changed instruction must fail the final check');
+assert.ok((await actor.resume_boundary_review(new Uint8Array(32))).Err);
+await writeFile(resolve(directory, 'checkpoint.json'), JSON.stringify({
+  pin: String(checkpoint.registry_version), physicalCheckpointCalls: acquired.Ok.usage.calls,
+  physicalResumeCalls: resumed.Ok.usage.calls, reusedRoster: true, scopeVerified: true, changedPayloadRejected: true,
+}, null, 2));
 mode(0);
 const results = [];
 const service = idlFactory({ IDL }).fieldsAsObject();

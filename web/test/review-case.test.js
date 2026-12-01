@@ -54,7 +54,7 @@ test('captures the checked Boundary scope with the original payload and lifecycl
   const row = catalogue.cases.find(item => item.boundary);
   t.mock.method(globalThis, 'fetch', async () => new Response(catalogue.assets[row.asset]));
   const client = await openBundledReplay(row);
-  const capture = await captureQueuedProposal('boundary', '990430', (_, run) => run(client), () => true, () => {});
+  const capture = await captureQueuedProposal('boundary', '990430', (_, run) => run(client), () => true, () => {}, true);
   const { data } = await verifyCase(capture);
   assert.equal(data.report.scope.pool, 'api-boundary');
   assert.equal(data.report.scope.subnet, undefined);

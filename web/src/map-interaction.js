@@ -20,7 +20,6 @@ function siteTitle(site, links = false) {
 }
 const uniqueCount = (nodes, existing) => nodes.length + ' unique ' + (nodes.length === 1 ? 'node' : 'nodes') + (existing ? ' at this location' : ' represented across the two states');
 const locationTitle = location => location.sites.map(siteHeading).join(' / ');
-const siteCounts = site => site.count ? 'Subnet members: ' + site.count.text : '';
 
 export function siteIdentities(nodes) {
   const owners = new Set(), providers = new Map();
@@ -73,7 +72,8 @@ let nextId = 0;
  * Mount an IC Node Map with a producer-defined geographic scope. The map only
  * receives registered nodes, optional comparison country groups and a view key.
  */
-export function nodeMap({ existing = false } = {}) {
+export function nodeMap({ existing = false, membershipLabel = 'Subnet members' } = {}) {
+  const siteCounts = site => site.count ? membershipLabel + ': ' + site.count.text : '';
   const roleLabel = role => existing ? 'Member' : roles[role].label;
   let geography = mapLocations([]);
   let view = world;
@@ -194,7 +194,7 @@ export function nodeMap({ existing = false } = {}) {
       }) : el('p', 'Country · ' + (records.find(node => node.centerIssue)?.centerIssue ?? absent));
       return styled('section', 'map-popup-site',
         location.sites.length > 1 ? el('h5', siteTitle(site, true)) : null,
-        site.count ? el('strong', 'Subnet members: ', deltaNode(site.count)) : null,
+        site.count ? el('strong', membershipLabel + ': ', deltaNode(site.count)) : null,
         countryRows,
         ...siteEvidence(site, labels, true),
         existing ? null : el('p', roleSummary(records)), el('p', uniqueCount(records, existing)),
