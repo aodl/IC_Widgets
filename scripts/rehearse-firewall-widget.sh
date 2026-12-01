@@ -39,7 +39,7 @@ jq --arg origin "$(origin nx_firewall)" '
   {definition:"firewall",title:"Firewall Review",origin:$origin,path:"/firewall",
     configuration:{version:1,value:{}},downloads:true,
     inputs:[{id:"proposals",profile:{id:"urn:ic-widgets:proposal-ids",major:1}}],outputs:[]} as $widget
-  | {widgets:[$widget],dashboard:{id:"firewall",title:"Firewall Review",views:[{id:"firewall",title:"Firewall Review",
+  | {widgets:[$widget],dashboard:{version:1,revision:0,id:"firewall",title:"Firewall Review",views:[{id:"firewall",title:"Firewall Review",
     layout:"stack",inputs:[],widgets:[$widget|del(.origin,.path,.downloads)|. + {id:"firewall"}],bindings:[]}]}}
   ' -n > "$project/catalogue.json"
 (cd "$host" && CARGO_TARGET_DIR="$root/target" NEXUS_HOST_CATALOGUE="$project/catalogue.json"   cargo build --offline --locked --release --target wasm32-unknown-unknown)
