@@ -84,7 +84,8 @@ try {
       ...assigned, caseSha256: record.id, registry: anchor.registry, state: 'Complete',
       summary: 'Incoming assignment check at Registry ' + anchor.registry + ' - ' + assigned.coverage.checked + '/' + assigned.coverage.listed
         + ' listed subnets checked. ' + assigned.coverage.assignments.map(([principal, kind]) =>
-          principal.__principal__ + ': ' + Object.keys(kind)[0].replace(/([a-z])([A-Z])/g, '$1 $2')).join('; ') + '.',
+          principal.__principal__ + ' is ' + ({ RegisteredUnassigned: 'registered and unassigned', TargetSubnet: 'already assigned to the target subnet' }
+            [Object.keys(kind)[0]] ?? Object.keys(kind)[0])).join('. ') + '.',
     };
     const reviewerReply = await readFile(join(baselineDir, id + '-baseline.did.bin'));
     assert.equal(sha(reviewerReply), anchor.reviewerReplySha256);
