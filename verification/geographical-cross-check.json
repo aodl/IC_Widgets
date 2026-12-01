@@ -1,0 +1,33 @@
+{
+  "references": [
+    "at2",
+    "bc1",
+    "br1",
+    "bu1",
+    "fr2",
+    "ge2",
+    "hu1",
+    "jb3",
+    "jv1",
+    "kr2",
+    "lv1",
+    "nd1",
+    "or1",
+    "pk-is-001",
+    "pk-lh-001",
+    "pl2",
+    "sg1",
+    "sg2",
+    "sj2",
+    "wa3",
+    "zh5",
+    "zh6"
+  ],
+  "combinedCases": 4,
+  "keptOutgoingLocations": [
+    "bu1",
+    "lv1"
+  ],
+  "distinctDataCentreAlternatives": true,
+  "affiliationUnknownIsSeparate": true
+}

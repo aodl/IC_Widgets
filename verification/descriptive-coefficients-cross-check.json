@@ -1,0 +1,192 @@
+[
+  {
+    "name": "145096-portable.json",
+    "caseSha256": "a17ee870477ad0f0ea98bbcf9ff1eeca51f5cdcb4f62a7925ddcbd1aee1cc34e",
+    "registry": "66565",
+    "ids": [
+      "145096"
+    ],
+    "step": 1,
+    "states": [
+      {
+        "population": 22,
+        "threshold": 8,
+        "continent": 1,
+        "country": 2,
+        "dataCentre": 7,
+        "owner": 4,
+        "provider": 4,
+        "operator": 7
+      },
+      {
+        "population": 23,
+        "threshold": 8,
+        "continent": 1,
+        "country": 2,
+        "dataCentre": 7,
+        "owner": 4,
+        "provider": 4,
+        "operator": 7
+      }
+    ]
+  },
+  {
+    "name": "145097-portable.json",
+    "caseSha256": "4f1b166d514fba89bf6c4cd9c4541c5682ccabbf2a4eafa4de82187185192057",
+    "registry": "66565",
+    "ids": [
+      "145097"
+    ],
+    "step": 1,
+    "states": [
+      {
+        "population": 22,
+        "threshold": 8,
+        "continent": 1,
+        "country": 2,
+        "dataCentre": 7,
+        "owner": 4,
+        "provider": 4,
+        "operator": 7
+      },
+      {
+        "population": 20,
+        "threshold": 7,
+        "continent": 1,
+        "country": 2,
+        "dataCentre": 6,
+        "owner": 3,
+        "provider": 3,
+        "operator": 6
+      }
+    ]
+  },
+  {
+    "name": "combined-0-step-1-portable.json",
+    "caseSha256": "75858146d262944b0b10ab42a217277ec371ee9a5fc0efa3047f10e90dd1becb",
+    "registry": "66565",
+    "ids": [
+      "145096",
+      "145097"
+    ],
+    "step": 1,
+    "states": [
+      {
+        "population": 22,
+        "threshold": 8,
+        "continent": 1,
+        "country": 2,
+        "dataCentre": 7,
+        "owner": 4,
+        "provider": 4,
+        "operator": 7
+      },
+      {
+        "population": 23,
+        "threshold": 8,
+        "continent": 1,
+        "country": 2,
+        "dataCentre": 7,
+        "owner": 4,
+        "provider": 4,
+        "operator": 7
+      }
+    ]
+  },
+  {
+    "name": "combined-0-step-2-portable.json",
+    "caseSha256": "472b8f491065086613315a7cdf44ef2de10e1a9c6cb29203d263340021691fd3",
+    "registry": "66565",
+    "ids": [
+      "145096",
+      "145097"
+    ],
+    "step": 2,
+    "states": [
+      {
+        "population": 22,
+        "threshold": 8,
+        "continent": 1,
+        "country": 2,
+        "dataCentre": 7,
+        "owner": 4,
+        "provider": 4,
+        "operator": 7
+      },
+      {
+        "population": 21,
+        "threshold": 8,
+        "continent": 2,
+        "country": 2,
+        "dataCentre": 7,
+        "owner": 4,
+        "provider": 4,
+        "operator": 7
+      }
+    ]
+  },
+  {
+    "name": "combined-1-step-1-portable.json",
+    "caseSha256": "f3a9ebc90d41568b2c9bdeb86259194cf2da8a94f023ccc5f3a986a40b8d740d",
+    "registry": "66565",
+    "ids": [
+      "145097",
+      "145096"
+    ],
+    "step": 1,
+    "states": [
+      {
+        "population": 22,
+        "threshold": 8,
+        "continent": 1,
+        "country": 2,
+        "dataCentre": 7,
+        "owner": 4,
+        "provider": 4,
+        "operator": 7
+      },
+      {
+        "population": 20,
+        "threshold": 7,
+        "continent": 1,
+        "country": 2,
+        "dataCentre": 6,
+        "owner": 3,
+        "provider": 3,
+        "operator": 6
+      }
+    ]
+  },
+  {
+    "name": "combined-1-step-2-portable.json",
+    "caseSha256": "ad5c080561d86dbb882a753bc52bae64efc4ac72c931772f579f3e7200f8c358",
+    "registry": "66565",
+    "ids": [
+      "145097",
+      "145096"
+    ],
+    "step": 2,
+    "states": [
+      {
+        "population": 22,
+        "threshold": 8,
+        "continent": 1,
+        "country": 2,
+        "dataCentre": 7,
+        "owner": 4,
+        "provider": 4,
+        "operator": 7
+      },
+      {
+        "population": 21,
+        "threshold": 8,
+        "continent": 2,
+        "country": 2,
+        "dataCentre": 7,
+        "owner": 4,
+        "provider": 4,
+        "operator": 7
+      }
+    ]
+  }
+]

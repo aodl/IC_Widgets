@@ -1,0 +1,176 @@
+{
+  "observed": "2026-12-01 around 17:04 UTC",
+  "requiredAdditionalIdleDays": 14,
+  "components": [
+    {
+      "component": "reviewer",
+      "file": "reviewer.wasm.gz",
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "gzip_sha256": "199ec91b0d27e59f6004422f9da712baac41f4fa3aac0832fa680b01a1600eda",
+      "gzip_bytes": 1125833,
+      "wasm_sha256": "5aafe64596ba483662074609f7fb3ee1afadc46e5adb43abd3942d6bd64b50da",
+      "wasm_bytes": 6124497,
+      "predecessor_sha256": "3fa1f04a2756dba59cc97101ad1889ce7135b23e2aa074d4457fe7682fd011a5",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "public"
+      },
+      "liquid": 2240572823193,
+      "idle": 13173167464,
+      "freezing": 395195023920,
+      "floor": 50000000000,
+      "prepaymentEach": 784628461538,
+      "bothPrepaymentsPlusReserves": 2198876291492,
+      "headroom": 41696531701,
+      "additionalDays": 17.16526240290723,
+      "passes": true
+    },
+    {
+      "component": "activity",
+      "file": "activity.wasm.gz",
+      "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+      "gzip_sha256": "da8d9945bc2eb4097d49d8e82542e3bbd20d560be5eb30572a05464a21148eb6",
+      "gzip_bytes": 533629,
+      "wasm_sha256": "58a82a7ff1d891894add99c22136724d3c92d1f507404bc238ce2956daee5d2a",
+      "wasm_bytes": 1629844,
+      "predecessor_sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "liquid": 689986591390,
+      "idle": 916503063,
+      "freezing": 27495091890,
+      "floor": 0,
+      "prepaymentEach": 300005000000,
+      "bothPrepaymentsPlusReserves": 640336134772,
+      "headroom": 49650456618,
+      "additionalDays": 68.17380325547259,
+      "passes": true
+    },
+    {
+      "component": "inspector",
+      "file": "inspector.wasm.gz",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "gzip_sha256": "c71c4de269b93dc4fbeeee690b05ff868dee6543eddf93ccd99781d72576a1c0",
+      "gzip_bytes": 819437,
+      "wasm_sha256": "a036d5c679cad801c4b50eaa35489b8f85db4df1008f292d76253902c3ae366b",
+      "wasm_bytes": 2196500,
+      "predecessor_sha256": "04d0530874aca2f4cab06aee259f202d736a29e2bfe2f94698f06fe03461d777",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "liquid": 689185554997,
+      "idle": 938768513,
+      "freezing": 28163055390,
+      "floor": 0,
+      "prepaymentEach": 300005000000,
+      "bothPrepaymentsPlusReserves": 641315814572,
+      "headroom": 47869740425,
+      "additionalDays": 64.9920600894717,
+      "passes": true
+    },
+    {
+      "component": "map",
+      "file": "map.wasm.gz",
+      "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+      "gzip_sha256": "9ebd8f343c7a7dc57426ac815136d6aa998cdc0d9d7d45db3529b4548a25b7c8",
+      "gzip_bytes": 624044,
+      "wasm_sha256": "a31753bf33c35e019fe703d58b9f7befe55ba445e7698311b280b1e03bbe246c",
+      "wasm_bytes": 1613076,
+      "predecessor_sha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "liquid": 410776348853,
+      "idle": 918778627,
+      "freezing": 27563358810,
+      "floor": 0,
+      "prepaymentEach": 300005000000,
+      "bothPrepaymentsPlusReserves": 640436259588,
+      "headroom": -229659910735,
+      "additionalDays": -235.96218238650866,
+      "passes": false
+    },
+    {
+      "component": "standalone",
+      "file": "standalone.wasm.gz",
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "gzip_sha256": "cae2ffc5852c330d7aba4f9875ec2da05df52a1bfd88688507c619a957339009",
+      "gzip_bytes": 1346102,
+      "wasm_sha256": "938f28e622839759a0e79bed669fc227871758842f4af54b8db09a745850d752",
+      "wasm_bytes": 3655620,
+      "predecessor_sha256": "00929f3b2306223740c82e8cc667251d4204758380bafb29e5acf9e1bb2612f8",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "public"
+      },
+      "liquid": 2519012023471,
+      "idle": 2652510708,
+      "freezing": 79575321240,
+      "floor": 0,
+      "prepaymentEach": 784628461538,
+      "bothPrepaymentsPlusReserves": 1685967394228,
+      "headroom": 833044629243,
+      "additionalDays": 328.0589128370071,
+      "passes": true
+    }
+  ]
+}
