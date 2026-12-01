@@ -452,3 +452,19 @@ fn historical_operator_changes(after: u64) -> HighCapacityRegistryGetChangesSinc
         deltas,
     }
 }
+
+/// Populate the isolated replica with exact ordered rule bytes at a synthetic pin.
+#[ic_cdk::update]
+fn prepare_firewall_record(raw: Vec<u8>) {
+    assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
+    let key = "firewall_rules_replica_nodes";
+    let record = nexus_ic_sources::registry::decode_value_for_name(&raw, key, u64::MAX)
+        .expect("valid recorded Registry response")
+        .expect("stored rule record");
+    let nexus_ic_sources::registry::ValueContent::Inline(bytes) = record.content else {
+        panic!("fixture requires an inline record")
+    };
+    MODE.set(1);
+    prepare_direct_registry();
+    set_direct_registry_record(key.into(), Some(bytes));
+}

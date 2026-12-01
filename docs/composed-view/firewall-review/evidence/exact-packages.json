@@ -1,0 +1,131 @@
+{
+  "activity": {
+    "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+    "candidate": {
+      "publication": "cff5c094b94eba9b9dd80f7404eb358ea3ae4e4f",
+      "directory": "docs/composed-view/membership-reliability",
+      "package": {
+        "file": "packages/nx_activity.wasm.gz",
+        "bytes": 533508,
+        "sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d"
+      },
+      "uncompressed": {
+        "bytes": 1628205,
+        "sha256": "09570464788effd11fef2cb41358d4523b50a17482029131faad18b018edf47b"
+      }
+    },
+    "predecessor": {
+      "publication": "751884e2d98b33e1199d310fb5b0211864d5cc46",
+      "directory": "docs/composed-view/durable-review-cases-completion",
+      "package": {
+        "file": "packages/nx_activity.wasm.gz",
+        "bytes": 533490,
+        "sha256": "146492fd99288347a06840370cb299d3a656ed9f693184da6a7f69acd5552bc1"
+      },
+      "uncompressed": {
+        "bytes": 1628205,
+        "sha256": "d2bf5107ddbe0813e27028d74cbede1f0e8cf8b992e0da616c5a40dbc89e958d"
+      }
+    }
+  },
+  "inspector": {
+    "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+    "candidate": {
+      "publication": "cff5c094b94eba9b9dd80f7404eb358ea3ae4e4f",
+      "directory": "docs/composed-view/membership-reliability",
+      "package": {
+        "file": "packages/nx_inspector.wasm.gz",
+        "bytes": 815005,
+        "sha256": "04d0530874aca2f4cab06aee259f202d736a29e2bfe2f94698f06fe03461d777"
+      },
+      "uncompressed": {
+        "bytes": 2183725,
+        "sha256": "acca000f6f2cc71a10fe38f4156476a66104833be573c71b98ac71d57a0fb9ca"
+      }
+    },
+    "predecessor": {
+      "publication": "751884e2d98b33e1199d310fb5b0211864d5cc46",
+      "directory": "docs/composed-view/durable-review-cases-completion",
+      "package": {
+        "file": "packages/nx_inspector.wasm.gz",
+        "bytes": 811579,
+        "sha256": "b3017a29a505f5318d15fd827169700f43121cd1f9e60177e5e25e2d0537004e"
+      },
+      "uncompressed": {
+        "bytes": 2173357,
+        "sha256": "ab0db2b048e0c29f0dbab58f945582e43266e5c21a02af12c0ca92cd25fb2323"
+      }
+    }
+  },
+  "reviewer": {
+    "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "candidate": {
+      "publication": "22b1b6a82f35d68d735a141b693bfc9288cc8a79",
+      "directory": "docs/composed-view/firewall-review",
+      "package": {
+        "file": "packages/reviewer.wasm.gz",
+        "bytes": 1113624,
+        "sha256": "3fa1f04a2756dba59cc97101ad1889ce7135b23e2aa074d4457fe7682fd011a5"
+      },
+      "uncompressed": {
+        "bytes": 6051063,
+        "sha256": "77b32c4200ab7005ff6307ef47175082a25cc660a12e35febbc2c0b9415e0808"
+      }
+    },
+    "predecessor": {
+      "publication": "751884e2d98b33e1199d310fb5b0211864d5cc46",
+      "directory": "docs/composed-view/durable-review-cases-completion",
+      "package": {
+        "file": "packages/reviewer.wasm.gz",
+        "bytes": 1105340,
+        "sha256": "8252df32f6ea5e850815f34ba488ca82bdcd10ab5a01012fb8ace1582bf9cbc7"
+      },
+      "uncompressed": {
+        "bytes": 6009769,
+        "sha256": "6d4cc1371c66032e9c8af0221a9cba289bf6adb2e2489067557bbb90888f1d7d"
+      }
+    }
+  },
+  "standalone": {
+    "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+    "candidate": {
+      "publication": "22b1b6a82f35d68d735a141b693bfc9288cc8a79",
+      "directory": "docs/composed-view/firewall-review",
+      "package": {
+        "file": "packages/standalone.wasm.gz",
+        "bytes": 1342685,
+        "sha256": "00929f3b2306223740c82e8cc667251d4204758380bafb29e5acf9e1bb2612f8"
+      },
+      "uncompressed": {
+        "bytes": 3643332,
+        "sha256": "85b7179718db6bffd63ddd96d760581930a1f05ee8cd503907553b9770fad6ea"
+      }
+    },
+    "predecessor": {
+      "publication": "751884e2d98b33e1199d310fb5b0211864d5cc46",
+      "directory": "docs/composed-view/durable-review-cases-completion",
+      "package": {
+        "file": "packages/standalone.wasm.gz",
+        "bytes": 1191326,
+        "sha256": "9f4878fdc5b5fc8efab642b4aad48d1149cc4a77538bda1deb1b6ad24826172d"
+      },
+      "uncompressed": {
+        "bytes": 3190883,
+        "sha256": "8f1901359bde638290073574c002eac63c0679c79fdf1879cc7dddc67eb7064a"
+      }
+    },
+    "intermediate": {
+      "publication": "cff5c094b94eba9b9dd80f7404eb358ea3ae4e4f",
+      "directory": "docs/composed-view/membership-reliability",
+      "package": {
+        "file": "packages/standalone.wasm.gz",
+        "bytes": 1195047,
+        "sha256": "4297e636f1a4f5cf555469ff143d60ac761c6ccef897af64dc1240b819955564"
+      },
+      "uncompressed": {
+        "bytes": 3201251,
+        "sha256": "6c23df59042698c2ad9f396347fb2e34a0c441e5602ab6648d5e502ddf8757a7"
+      }
+    }
+  }
+}

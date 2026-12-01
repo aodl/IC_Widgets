@@ -1,0 +1,169 @@
+{
+  "verified": {
+    "port": "4963",
+    "frontend": "uxrrr-q7777-77774-qaaaq-cai",
+    "reviewer": "uzt4z-lp777-77774-qaabq-cai",
+    "origin": "http://uxrrr-q7777-77774-qaaaq-cai.localhost:4963",
+    "paths": [
+      "/styles.dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc.css",
+      "/app.3743ba10ea873bb3a929133d3aef8bbf57bf593066d617c6eb4dcdad3817df90.js"
+    ],
+    "observed": [
+      {
+        "method": "GET",
+        "path": "/",
+        "status": 200,
+        "certification": 2,
+        "bytes": 3735
+      },
+      {
+        "method": "GET",
+        "path": "/index.html",
+        "status": 200,
+        "certification": 2,
+        "bytes": 3735
+      },
+      {
+        "method": "GET",
+        "path": "/styles.dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc.css",
+        "status": 200,
+        "certification": 2,
+        "bytes": 26460
+      },
+      {
+        "method": "HEAD",
+        "path": "/styles.dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc.css",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.3743ba10ea873bb3a929133d3aef8bbf57bf593066d617c6eb4dcdad3817df90.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 850207
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.3743ba10ea873bb3a929133d3aef8bbf57bf593066d617c6eb4dcdad3817df90.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "HEAD",
+        "path": "/",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.js",
+        "status": 404,
+        "certification": 2,
+        "bytes": 152
+      },
+      {
+        "method": "GET",
+        "path": "/.ic-assets.json5",
+        "status": 404,
+        "certification": 2,
+        "bytes": 152
+      },
+      {
+        "method": "GET",
+        "path": "/unmatched/nested/path",
+        "status": 404,
+        "certification": 2,
+        "bytes": 152
+      },
+      {
+        "method": "HEAD",
+        "path": "/unmatched/nested/path",
+        "status": 404,
+        "certification": 2,
+        "bytes": 0
+      }
+    ],
+    "rawOrigin": "http://uxrrr-q7777-77774-qaaaq-cai.raw.localhost:4963",
+    "rawRefusals": [
+      {
+        "method": "GET",
+        "path": "/",
+        "status": 403
+      },
+      {
+        "method": "HEAD",
+        "path": "/",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/styles.dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc.css",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/app.3743ba10ea873bb3a929133d3aef8bbf57bf593066d617c6eb4dcdad3817df90.js",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/?canisterId=uxrrr-q7777-77774-qaaaq-cai",
+        "status": 503,
+        "origin": "http://raw.localhost:4963"
+      }
+    ]
+  },
+  "checkedRoutes": [
+    {
+      "path": "/",
+      "frameAncestors": "'none'",
+      "bytes": 3735,
+      "certified": 2
+    },
+    {
+      "path": "/firewall",
+      "frameAncestors": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4963",
+      "bytes": 529,
+      "certified": 2
+    },
+    {
+      "path": "/styles.dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc.css",
+      "frameAncestors": "'none'",
+      "bytes": 26460,
+      "certified": 2
+    },
+    {
+      "path": "/app.6d28ff011b0ad0f7d3e10a919d6ee5cac37073b96404bd22dc12dbcf7a88bc43.js",
+      "frameAncestors": "'none'",
+      "bytes": 440349,
+      "certified": 2
+    }
+  ],
+  "methods": [
+    "capture_firewall_review"
+  ],
+  "manifest": {
+    "schema": "ic-widgets-firewall-package/1",
+    "caseSha256": "dbd49dea0ba8c20eb4de7705efd2b071183c10f5ce09b463a7266712d4ab251b",
+    "proposalId": "145100",
+    "registryVersion": "6",
+    "scope": "firewall_rules_replica_nodes",
+    "analysis": "ic-widgets-firewall-analysis/1",
+    "provenance": "Disposable fixture observation",
+    "baselineSha256": "7BBFBD617DAECCE06ACB930ABD535BAD5DDCB76064E8D2C3DE864773DF392F18",
+    "expectedSha256": "D72C727E524AF4FAAD574C377A46C1E1C82F9930ABFDCF02358134D5DB1B253F",
+    "resultSha256": "D72C727E524AF4FAAD574C377A46C1E1C82F9930ABFDCF02358134D5DB1B253F",
+    "matched": true,
+    "files": {
+      "review.md": "08af73d4d25f11035ead6155b8e392930a812e9b302f3b13b64894f5cf53c8a6",
+      "case.json": "a11f37f16fef536c6d7a4317c4fcc29bd4ae6904c8970b4f788d0f1aef4eabd5"
+    }
+  },
+  "copyStatus": "Review Markdown copied.",
+  "external": [],
+  "errors": []
+}
