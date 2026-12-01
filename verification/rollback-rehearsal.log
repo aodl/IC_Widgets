@@ -1,0 +1,18 @@
+Blocking waiting for file lock on build directory
+    Finished `release` profile [optimized] target(s) in 7m 56s
+
+running 1 test
+Installed reviewer; preceding reviewer method remains callable
+Installed map; preceding reviewer method remains callable
+Installed activity; preceding reviewer method remains callable
+Installed inspector; preceding reviewer method remains callable
+Installed standalone; preceding reviewer method remains callable
+Restored standalone; preceding reviewer method remains callable
+Restored inspector; preceding reviewer method remains callable
+Restored activity; preceding reviewer method remains callable
+Restored map; preceding reviewer method remains callable
+Restored reviewer; preceding reviewer method remains callable
+Exact rollback preserved incomplete checkpoint through older reviewer; re-upgrade resumed at original pin
+test exact_boundary_release_and_reverse_rollback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 57.00s

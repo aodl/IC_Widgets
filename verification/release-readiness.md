@@ -27,3 +27,21 @@ The 1 December 2026 sample at approximately 17:04 UTC matched all five predecess
 The five-package production release is blocked on Map headroom. Reviewer also has finite headroom, with 17.17 additional estimated idle days at sampling. Recheck immediately before a separately authorized rollout. The release plan does not alter controller or management settings. The preceding compressed bytes are retrieved and SHA-256 checked before rehearsal. [Machine-readable preflight](production-preflight.json) · [Exact candidate and predecessor hashes](../package-manifest.json)
 
 The live reviewer still reports all 24 previously archived observation records with matching digests. Its Registry ingest cursor remains 4,270 with fixed target 65,958. The collector is disabled, with no active lease. Historic browser packages are separate from reviewer stable state.
+
+## Hosted verification
+
+The [pull request run](https://github.com/aodl/IC_Widgets/actions/runs/46698749047) passed formatting, both Clippy targets, the M0 suite, and frontend binding and bundle checks. The checked merge tree, `7903aa4339037404626d56a04512be21ca47bb46`, equals the exact candidate's Git tree. No source changes or rebuilt packages distinguish it from the candidate reviewed here. A duplicate [push-triggered run](https://github.com/aodl/IC_Widgets/actions/runs/46698737381) stopped before tests because a tool download returned HTTP 618. The full PR run completed on the same tree.
+
+## Disposable retained-state upgrade
+
+The repository's exact deployed-module upgrade test passed with the published predecessor and candidate Reviewer packages. It preserved all nine seeded retained observations, sampled Governance bytes, the 4,270 Registry cursor and its 65,958 target, controller settings, and a disabled and unleased collector over 24 hours of disposable time. The fixture observations are independent of the 24 production observations checked read-only.
+
+## Exact-package installation and rollback rehearsal
+
+A disposable replica installed each preceding compressed module, installed the five exact candidates in the planned order, then restored each exact predecessor in reverse. It verified management-observed module digests and unchanged controllers after every change. The preceding review Candid endpoint completed a fixture review at each mixed-version step. The frontend HTTP assets and content-addressed bundles were fetched from each installed Wasm. The Standalone Firewall route remained available.
+
+An incomplete checkpoint created with the candidate Reviewer survived the predecessor Reviewer, which has no continuation endpoint. Re-upgrading resumed the original fixture pin and passed final verification. The experiment restored the predecessor again and checked the collector, Registry checkpoint and durable evidence invariants. [Exact installation and rollback log](rollback-rehearsal.log) · [Retained-state test log](retained-reviewer-state.log)
+
+All six revised packages were generated offline from the original captured inputs. Their comparison identifiers and package hashes are recorded alongside the original package hashes. [Offline regeneration verification](offline-regeneration.json)
+
+Chromium opened the exact previously installed Standalone, the candidate, and the rollback assets against the same disposable browser library. The six original ZIPs downloaded byte-for-byte before and after upgrade. Re-preparing #145096 saved a separate revision and retained the earlier version. Both survived rollback and were downloadable with their expected hashes. The browser also imported #145096 into the exact candidate Inspector, then passed the historical scene to the exact preceding Map through the existing Network Nexus host. Source API traffic was blocked throughout. [Exact-asset browser verification](exact-browser.json)

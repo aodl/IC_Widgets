@@ -1,0 +1,117 @@
+{
+  "exactAssets": [
+    {
+      "name": "standalone",
+      "phase": "previous",
+      "file": "index.html",
+      "sha": "f7844f2a884c67b287d328fc961ccd8784c18d1cf9bd377484f6577db7514358"
+    },
+    {
+      "name": "standalone",
+      "phase": "previous",
+      "file": "styles.dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc.css",
+      "sha": "dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc"
+    },
+    {
+      "name": "standalone",
+      "phase": "previous",
+      "file": "app.4103a78d3180270e5dabbe872a6491dd89454ee49315754cba22a6500f18744b.js",
+      "sha": "4103a78d3180270e5dabbe872a6491dd89454ee49315754cba22a6500f18744b"
+    },
+    {
+      "name": "standalone",
+      "phase": "candidate",
+      "file": "index.html",
+      "sha": "ff920e167f7d6e872711ffda3930d40420a52d6ec7800ceaf3168f2a3033d62b"
+    },
+    {
+      "name": "standalone",
+      "phase": "candidate",
+      "file": "styles.dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc.css",
+      "sha": "dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc"
+    },
+    {
+      "name": "standalone",
+      "phase": "candidate",
+      "file": "app.0278c36d0d5f8ed509bd7e0d1176215028f4996d3bbb5ab0a42282e4a9db34d3.js",
+      "sha": "0278c36d0d5f8ed509bd7e0d1176215028f4996d3bbb5ab0a42282e4a9db34d3"
+    },
+    {
+      "name": "standalone",
+      "phase": "rollback",
+      "file": "index.html",
+      "sha": "f7844f2a884c67b287d328fc961ccd8784c18d1cf9bd377484f6577db7514358"
+    },
+    {
+      "name": "standalone",
+      "phase": "rollback",
+      "file": "styles.dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc.css",
+      "sha": "dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc"
+    },
+    {
+      "name": "standalone",
+      "phase": "rollback",
+      "file": "app.4103a78d3180270e5dabbe872a6491dd89454ee49315754cba22a6500f18744b.js",
+      "sha": "4103a78d3180270e5dabbe872a6491dd89454ee49315754cba22a6500f18744b"
+    },
+    {
+      "name": "activity",
+      "phase": "previous",
+      "file": "index.html",
+      "sha": "9d2e6b33ba7db31213cc83a3bb1c2d119a5d4edbc9f63cb6a8bd218faa2f9e3e"
+    },
+    {
+      "name": "inspector",
+      "phase": "candidate",
+      "file": "index.html",
+      "sha": "fd85b4b7ef8287dc6946ea65a826d7535ca23ce28c0a3db7b3a3b1ec305871e2"
+    },
+    {
+      "name": "map",
+      "phase": "previous",
+      "file": "index.html",
+      "sha": "12e399d8e486fad0fde3547df473551b9b8bde20fdb3af4c51da25c0abe1415d"
+    },
+    {
+      "name": "activity",
+      "phase": "previous",
+      "file": "styles.c9ef770e7b9758d98100f20d29f8bf6972171c40b6d84961fd815c4375dedeed.css",
+      "sha": "c9ef770e7b9758d98100f20d29f8bf6972171c40b6d84961fd815c4375dedeed"
+    },
+    {
+      "name": "activity",
+      "phase": "previous",
+      "file": "app.831f9789e2459b93d419e6d742b5e6a1c62a3db0cf0ae2812fa4c5d8d1108196.js",
+      "sha": "831f9789e2459b93d419e6d742b5e6a1c62a3db0cf0ae2812fa4c5d8d1108196"
+    },
+    {
+      "name": "inspector",
+      "phase": "candidate",
+      "file": "styles.dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc.css",
+      "sha": "dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc"
+    },
+    {
+      "name": "inspector",
+      "phase": "candidate",
+      "file": "app.105c981dc56fdc1478498d781c5a81b7872e450f1db4c18a2865c1895cb8d750.js",
+      "sha": "105c981dc56fdc1478498d781c5a81b7872e450f1db4c18a2865c1895cb8d750"
+    },
+    {
+      "name": "map",
+      "phase": "previous",
+      "file": "styles.65e2db98ce8bd110e74ac2a1eebd54e509f9c48970035956ac1db06aabe0fd31.css",
+      "sha": "65e2db98ce8bd110e74ac2a1eebd54e509f9c48970035956ac1db06aabe0fd31"
+    },
+    {
+      "name": "map",
+      "phase": "previous",
+      "file": "app.56b139d41516e54564671212c7f426d6f95551ab389fb978053499527fe10942.js",
+      "sha": "56b139d41516e54564671212c7f426d6f95551ab389fb978053499527fe10942"
+    }
+  ],
+  "originalArchives": 6,
+  "revisedArchivePreservedAfterRollback": true,
+  "originalArchivedVersionPreserved": true,
+  "candidateInspectorToPrecedingMap": true,
+  "networkSourceReadsAllowed": false
+}
