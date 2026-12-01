@@ -1,0 +1,29 @@
+{
+  "component": "reviewer",
+  "started": "2026-12-01T20:05:39.421472+00:00",
+  "settled": "2026-12-01T20:05:45.306363+00:00",
+  "returncode": 0,
+  "before": {
+    "liquid": 2238543237544,
+    "idle": 13173167464,
+    "freezing": 395195023920,
+    "floor": 50000000000,
+    "prepaymentEach": 784628461538,
+    "required": 2198876291492,
+    "margin": 39666946052,
+    "idleDays": 17.011192726457242,
+    "sha256": "3fa1f04a2756dba59cc97101ad1889ce7135b23e2aa074d4457fe7682fd011a5"
+  },
+  "after": {
+    "liquid": 2189601393534,
+    "idle": 13082025437,
+    "freezing": 392460763110,
+    "floor": 50000000000,
+    "prepaymentEach": 784628461538,
+    "required": 1410237580766,
+    "margin": 779363812768,
+    "idleDays": 73.57516414573838,
+    "sha256": "6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e"
+  },
+  "observedCycleDecrease": 48941844010
+}

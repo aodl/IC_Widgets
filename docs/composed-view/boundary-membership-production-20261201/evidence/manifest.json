@@ -1,0 +1,85 @@
+{
+  "source_revision": "64d056ef196fb350b40f2feeeb7395b07c702948",
+  "exact_two_build_comparison": true,
+  "proposed_install_order": [
+    "reviewer",
+    "inspector",
+    "standalone"
+  ],
+  "rollback_order": [
+    "standalone",
+    "inspector",
+    "reviewer"
+  ],
+  "deferred": [
+    "activity",
+    "map"
+  ],
+  "packages": [
+    {
+      "file": "reviewer.wasm.gz",
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "gzip_sha256": "6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e",
+      "gzip_bytes": 1125845,
+      "wasm_sha256": "201a887fab4595b67f540fd634ad3e885385e36a4d3cf93bd29238dc65e0a9c8",
+      "wasm_bytes": 6124527,
+      "predecessor_sha256": "3fa1f04a2756dba59cc97101ad1889ce7135b23e2aa074d4457fe7682fd011a5",
+      "current_installed_sha256": "3fa1f04a2756dba59cc97101ad1889ce7135b23e2aa074d4457fe7682fd011a5",
+      "proposed_installed_sha256": "6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e",
+      "rollout": "install",
+      "current_release_record": "docs/composed-view/membership-firewall-production-20261201/README.md"
+    },
+    {
+      "file": "activity.wasm.gz",
+      "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+      "gzip_sha256": "da8d9945bc2eb4097d49d8e82542e3bbd20d560be5eb30572a05464a21148eb6",
+      "gzip_bytes": 533629,
+      "wasm_sha256": "58a82a7ff1d891894add99c22136724d3c92d1f507404bc238ce2956daee5d2a",
+      "wasm_bytes": 1629844,
+      "predecessor_sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+      "current_installed_sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+      "proposed_installed_sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+      "rollout": "defer",
+      "current_release_record": "docs/composed-view/membership-firewall-production-20261201/README.md"
+    },
+    {
+      "file": "inspector.wasm.gz",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "gzip_sha256": "e58f769c16f810b282bea32b27058ed2a6fbf9aa1d1712149bce2e77c5673681",
+      "gzip_bytes": 819786,
+      "wasm_sha256": "ea3b7e4c7afbf9f805dbfa0fe6bd2086469bd42b130be7449aff7f62e92938b0",
+      "wasm_bytes": 2197524,
+      "predecessor_sha256": "04d0530874aca2f4cab06aee259f202d736a29e2bfe2f94698f06fe03461d777",
+      "current_installed_sha256": "04d0530874aca2f4cab06aee259f202d736a29e2bfe2f94698f06fe03461d777",
+      "proposed_installed_sha256": "e58f769c16f810b282bea32b27058ed2a6fbf9aa1d1712149bce2e77c5673681",
+      "rollout": "install",
+      "current_release_record": "docs/composed-view/membership-firewall-production-20261201/README.md"
+    },
+    {
+      "file": "map.wasm.gz",
+      "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+      "gzip_sha256": "9ebd8f343c7a7dc57426ac815136d6aa998cdc0d9d7d45db3529b4548a25b7c8",
+      "gzip_bytes": 624044,
+      "wasm_sha256": "a31753bf33c35e019fe703d58b9f7befe55ba445e7698311b280b1e03bbe246c",
+      "wasm_bytes": 1613076,
+      "predecessor_sha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+      "current_installed_sha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+      "proposed_installed_sha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+      "rollout": "defer",
+      "current_release_record": "docs/composed-view/api-boundary-production-20261130/README.md"
+    },
+    {
+      "file": "standalone.wasm.gz",
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "gzip_sha256": "25898df7f5c88a41a99cdc8dfc2d6a1bbda8d47553c32cf729df37dea960df4e",
+      "gzip_bytes": 1346516,
+      "wasm_sha256": "228940dcd7630391bfb68a60e8a8a30a961bcb39d33fcb0623cfbe1438301831",
+      "wasm_bytes": 3656644,
+      "predecessor_sha256": "00929f3b2306223740c82e8cc667251d4204758380bafb29e5acf9e1bb2612f8",
+      "current_installed_sha256": "00929f3b2306223740c82e8cc667251d4204758380bafb29e5acf9e1bb2612f8",
+      "proposed_installed_sha256": "25898df7f5c88a41a99cdc8dfc2d6a1bbda8d47553c32cf729df37dea960df4e",
+      "rollout": "install",
+      "current_release_record": "docs/composed-view/membership-firewall-production-20261201/README.md"
+    }
+  ]
+}

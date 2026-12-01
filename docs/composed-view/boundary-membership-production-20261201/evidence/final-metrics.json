@@ -1,0 +1,65 @@
+{
+  "reviewer": {
+    "liquid": 2187701877736,
+    "idle": 13108299327,
+    "freezing": 393248979810,
+    "floor": 50000000000,
+    "prepaymentEach": 784628461538,
+    "required": 1411393631926,
+    "margin": 776308245810,
+    "idleDays": 73.22265172957933,
+    "sha256": "6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e"
+  },
+  "activity": {
+    "liquid": 689864733110,
+    "idle": 916503063,
+    "freezing": 27495091890,
+    "floor": 0,
+    "prepaymentEach": 300005000000,
+    "required": 40326134772,
+    "margin": 649538598338,
+    "idleDays": 722.7140507876295,
+    "sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d"
+  },
+  "inspector": {
+    "liquid": 683388157992,
+    "idle": 938895563,
+    "freezing": 28166866890,
+    "floor": 0,
+    "prepaymentEach": 300005000000,
+    "required": 341316404772,
+    "margin": 342071753220,
+    "idleDays": 378.334188700389,
+    "sha256": "e58f769c16f810b282bea32b27058ed2a6fbf9aa1d1712149bce2e77c5673681"
+  },
+  "map": {
+    "liquid": 410654202161,
+    "idle": 918778627,
+    "freezing": 27563358810,
+    "floor": 0,
+    "prepaymentEach": 300005000000,
+    "required": 40426259588,
+    "margin": 370227942573,
+    "idleDays": 416.9566336146389,
+    "sha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804"
+  },
+  "standalone": {
+    "liquid": 2500042912518,
+    "idle": 2652779517,
+    "freezing": 79583385510,
+    "floor": 0,
+    "prepaymentEach": 784628461538,
+    "required": 901350760286,
+    "margin": 1598692152232,
+    "idleDays": 616.6479554697195,
+    "sha256": "25898df7f5c88a41a99cdc8dfc2d6a1bbda8d47553c32cf729df37dea960df4e"
+  },
+  "host": {
+    "sha256": "d4f0e5a28b26ac4508463e065fd3974629a540e77c80748bff6b61c7983f5668",
+    "liquid": 2271311416724
+  },
+  "performance": {
+    "sha256": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c",
+    "liquid": 405933513378
+  }
+}

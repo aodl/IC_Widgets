@@ -1,0 +1,15 @@
+{
+  "currentPool": "Registry 66575 · Registered role roster checked at the pinned version. Observed 2026-12-01 20:10:13.294 UTC.",
+  "coefficients": [
+    "1",
+    "2",
+    "7",
+    "4",
+    "4",
+    "7"
+  ],
+  "calls": [
+    "api_boundary_review"
+  ],
+  "evidence": "Current registered roles only. No proposal before-state reacquired."
+}

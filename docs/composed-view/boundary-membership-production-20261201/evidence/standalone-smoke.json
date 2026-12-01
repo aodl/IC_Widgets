@@ -1,0 +1,52 @@
+{
+  "mode": "standalone",
+  "manifest": {
+    "schema": "ic-widgets-firewall-package/1",
+    "caseSha256": "2663642d0f7b9560cd17e8c99fc4b88ac356c77ab36876fe1e1c1c40f099d0d3",
+    "proposalId": "145100",
+    "registryVersion": "66344",
+    "scope": "firewall_rules_replica_nodes",
+    "analysis": "ic-widgets-firewall-analysis/1",
+    "provenance": "Recorded signed observations",
+    "baselineSha256": "7BBFBD617DAECCE06ACB930ABD535BAD5DDCB76064E8D2C3DE864773DF392F18",
+    "expectedSha256": "D72C727E524AF4FAAD574C377A46C1E1C82F9930ABFDCF02358134D5DB1B253F",
+    "resultSha256": "D72C727E524AF4FAAD574C377A46C1E1C82F9930ABFDCF02358134D5DB1B253F",
+    "matched": true,
+    "files": {
+      "review.md": "62eeeea12784af6bb1ec5b132ab5c7df54f55bf75d6b7793dfd0db70256c60c5",
+      "case.json": "4c4edbfea076992640ad4144bfc2e8593d5e859013dd933ccb2a8379fb8f423e"
+    }
+  },
+  "recordedCalls": 0,
+  "calls": [],
+  "subnet": {
+    "schema": "ic-widgets-review-package/1",
+    "rendering": "ic-widgets-review-map/1",
+    "caseSha256": "2a0ea20d00d9208590789ae7ade3775260e8bf733dd13638b78447bd4dc2f046",
+    "proposalIds": [
+      "145087"
+    ],
+    "subnet": "fuqsr-in2lc-zbcjj-ydmcw-pzq7h-4xm2z-pto4i-dcyee-5z4rz-x63ji-nae",
+    "registry": "66344",
+    "selectedComparison": {
+      "order": "A",
+      "step": 1,
+      "state": "After proposal #145087"
+    },
+    "observedNs": {
+      "145087": "1796081450915483732"
+    },
+    "calculationInputSha256": "9eecc05c0f612577207c7b82417fbeb484d3c129050e7facccc80b26b169e053",
+    "portableCalculationInputSha256": "9eecc05c0f612577207c7b82417fbeb484d3c129050e7facccc80b26b169e053",
+    "acceptedDigestIncludesOriginalContext": false,
+    "files": {
+      "review.md": "a7a22cf1cf4b40c8ad238045c26ae561f786e4896826457f105dbe4d92831a6d",
+      "map.png": "81630bc8d70cd92061dad2534bfb0194ba5bbf188e06ed5f7d9d9ae697090af0"
+    },
+    "checks": {
+      "baseline": "Verified comparison at the original pin",
+      "assignments": "Pending or unavailable",
+      "discovery": "pending"
+    }
+  }
+}
