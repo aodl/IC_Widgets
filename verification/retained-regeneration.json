@@ -1,0 +1,5537 @@
+{
+  "requests": [],
+  "results": [
+    {
+      "name": "145096",
+      "count": [
+        22,
+        23
+      ],
+      "registry": "66565",
+      "assignments": {
+        "checked": 101,
+        "listed": 101
+      },
+      "geography": {
+        "regions": [
+          {
+            "region": "Africa",
+            "roles": {
+              "text": "1",
+              "after": "1"
+            },
+            "sites": {
+              "text": "1",
+              "after": "1"
+            },
+            "note": "One represented data centre"
+          },
+          {
+            "region": "Asia",
+            "roles": {
+              "text": "7",
+              "after": "7"
+            },
+            "sites": {
+              "text": "7",
+              "after": "7"
+            },
+            "note": ""
+          },
+          {
+            "region": "Europe",
+            "roles": {
+              "text": "6 → 7",
+              "before": "6",
+              "after": "7",
+              "changed": true,
+              "direction": 1,
+              "accessible": "6 before, 7 proposed"
+            },
+            "sites": {
+              "text": "6 → 7",
+              "before": "6",
+              "after": "7",
+              "changed": true,
+              "direction": 1,
+              "accessible": "6 before, 7 proposed"
+            },
+            "note": ""
+          },
+          {
+            "region": "North America",
+            "roles": {
+              "text": "8",
+              "after": "8"
+            },
+            "sites": {
+              "text": "7",
+              "after": "7"
+            },
+            "note": ""
+          },
+          {
+            "region": "Oceania",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          },
+          {
+            "region": "South America",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          }
+        ],
+        "rows": [
+          {
+            "location": "at2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bc1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "br1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "wa3",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "fr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "ge2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "hu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jb3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "kr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "lv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "nd1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "or1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-is-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-lh-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pl2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "sg1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sg2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sj2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "wa3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "bu1",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "zh5",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "zh6",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          }
+        ],
+        "affected": [
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "wa3",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "wa3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "bu1",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          }
+        ],
+        "worstPrimary": [
+          885169,
+          0
+        ],
+        "worstAlternative": [
+          6973463,
+          6973463
+        ]
+      },
+      "manifest": {
+        "schema": "ic-widgets-review-package/1",
+        "rendering": "ic-widgets-review-map/1",
+        "caseSha256": "a17ee870477ad0f0ea98bbcf9ff1eeca51f5cdcb4f62a7925ddcbd1aee1cc34e",
+        "proposalIds": [
+          "145096"
+        ],
+        "pool": "api-boundary",
+        "registry": "66565",
+        "selectedComparison": {
+          "order": [
+            "145096"
+          ],
+          "step": 1
+        },
+        "observedNs": {
+          "145096": "1796134275530047935"
+        },
+        "calculationInputSha256": "f5de99ba9eaa70cf6a75d7e2840ecf85e59cd4786fc8a89c2ff8935f6bad699b",
+        "portableCalculationInputSha256": "f5de99ba9eaa70cf6a75d7e2840ecf85e59cd4786fc8a89c2ff8935f6bad699b",
+        "acceptedDigestIncludesOriginalContext": false,
+        "files": {
+          "review.md": "5f5fcab1c9e22301edbf1f69f7c213cc51d5b934dbfcdfa17d2810e41968d3b6",
+          "map.png": "ab74cd540f1e0a79f1f0158c0ff0a761d56016e8ae524d061d47723fe7bf3a5c",
+          "technical-evidence.md": "64399d9bf8c3ee65c465cdc78877cb4c2d564069fad495579c70470cbff7deb1"
+        },
+        "publicationRevision": "boundary-membership/2",
+        "checks": {
+          "baseline": "Verified comparison at the original pin",
+          "assignments": "See captured Boundary checks",
+          "discovery": "pending"
+        }
+      },
+      "newZip": "bd7e3571ea6878fe199816ed54e8c26a3451093440067394b591ae0d08d0e70e",
+      "originalZip": "a85b59dc33ee3136f5ccaafe851790be8cce079e6607883e1c6183beb3259241"
+    },
+    {
+      "name": "145097",
+      "count": [
+        22,
+        20
+      ],
+      "registry": "66565",
+      "geography": {
+        "regions": [
+          {
+            "region": "Africa",
+            "roles": {
+              "text": "1",
+              "after": "1"
+            },
+            "sites": {
+              "text": "1",
+              "after": "1"
+            },
+            "note": "One represented data centre"
+          },
+          {
+            "region": "Asia",
+            "roles": {
+              "text": "7",
+              "after": "7"
+            },
+            "sites": {
+              "text": "7",
+              "after": "7"
+            },
+            "note": ""
+          },
+          {
+            "region": "Europe",
+            "roles": {
+              "text": "6 → 5",
+              "before": "6",
+              "after": "5",
+              "changed": true,
+              "direction": -1,
+              "accessible": "6 before, 5 proposed"
+            },
+            "sites": {
+              "text": "6 → 5",
+              "before": "6",
+              "after": "5",
+              "changed": true,
+              "direction": -1,
+              "accessible": "6 before, 5 proposed"
+            },
+            "note": ""
+          },
+          {
+            "region": "North America",
+            "roles": {
+              "text": "8 → 7",
+              "before": "8",
+              "after": "7",
+              "changed": true,
+              "direction": -1,
+              "accessible": "8 before, 7 proposed"
+            },
+            "sites": {
+              "text": "7 → 6",
+              "before": "7",
+              "after": "6",
+              "changed": true,
+              "direction": -1,
+              "accessible": "7 before, 6 proposed"
+            },
+            "note": ""
+          },
+          {
+            "region": "Oceania",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          },
+          {
+            "region": "South America",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          }
+        ],
+        "rows": [
+          {
+            "location": "at2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bc1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "br1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "fr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "ge2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "hu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jb3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "kr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "lv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1605060
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "nd1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "or1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-is-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-lh-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pl2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "sg1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sg2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sj2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "zh5",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "zh6",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          }
+        ],
+        "affected": [
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "lv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1605060
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "sj2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          }
+        ],
+        "worstPrimary": [
+          0,
+          1396993
+        ],
+        "worstAlternative": [
+          6973463,
+          6973463
+        ]
+      },
+      "manifest": {
+        "schema": "ic-widgets-review-package/1",
+        "rendering": "ic-widgets-review-map/1",
+        "caseSha256": "4f1b166d514fba89bf6c4cd9c4541c5682ccabbf2a4eafa4de82187185192057",
+        "proposalIds": [
+          "145097"
+        ],
+        "pool": "api-boundary",
+        "registry": "66565",
+        "selectedComparison": {
+          "order": [
+            "145097"
+          ],
+          "step": 1
+        },
+        "observedNs": {
+          "145097": "1796134247369976181"
+        },
+        "calculationInputSha256": "6a564d2a0312ff5724e52152394b93a37c21d1dc41355e043a7c9df4854421e8",
+        "portableCalculationInputSha256": "6a564d2a0312ff5724e52152394b93a37c21d1dc41355e043a7c9df4854421e8",
+        "acceptedDigestIncludesOriginalContext": false,
+        "files": {
+          "review.md": "856da3183eac92233c0d68906d3ef3bcc688395d149530c35f7026bb3551159b",
+          "map.png": "075ed72ab3ad34134920d6fa6e9ae70bb60780db06dbaf7e23a1adcd769bd0f8",
+          "technical-evidence.md": "92a0df4c69847c0d2ce7857ba215877f71ed5e05bb4a589dea53ef06cc6be2a1"
+        },
+        "publicationRevision": "boundary-membership/2",
+        "checks": {
+          "baseline": "Verified comparison at the original pin",
+          "assignments": "See captured Boundary checks",
+          "discovery": "pending"
+        }
+      },
+      "newZip": "e41e67bf84022dd6feddda2ea1520e926904166b06d0796d9b149d269429a2f5",
+      "originalZip": "c3da9ff95bd7133849712325ca8247d44051ff7d304f0382bbdfa125b448df24"
+    },
+    {
+      "name": "combined-0-step-1",
+      "count": [
+        22,
+        23
+      ],
+      "registry": "66565",
+      "assignments": {
+        "checked": 101,
+        "listed": 101
+      },
+      "geography": {
+        "regions": [
+          {
+            "region": "Africa",
+            "roles": {
+              "text": "1",
+              "after": "1"
+            },
+            "sites": {
+              "text": "1",
+              "after": "1"
+            },
+            "note": "One represented data centre"
+          },
+          {
+            "region": "Asia",
+            "roles": {
+              "text": "7",
+              "after": "7"
+            },
+            "sites": {
+              "text": "7",
+              "after": "7"
+            },
+            "note": ""
+          },
+          {
+            "region": "Europe",
+            "roles": {
+              "text": "6 → 7",
+              "before": "6",
+              "after": "7",
+              "changed": true,
+              "direction": 1,
+              "accessible": "6 before, 7 proposed"
+            },
+            "sites": {
+              "text": "6 → 7",
+              "before": "6",
+              "after": "7",
+              "changed": true,
+              "direction": 1,
+              "accessible": "6 before, 7 proposed"
+            },
+            "note": ""
+          },
+          {
+            "region": "North America",
+            "roles": {
+              "text": "8",
+              "after": "8"
+            },
+            "sites": {
+              "text": "7",
+              "after": "7"
+            },
+            "note": ""
+          },
+          {
+            "region": "Oceania",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          },
+          {
+            "region": "South America",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          }
+        ],
+        "rows": [
+          {
+            "location": "at2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bc1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "br1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "wa3",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "fr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "ge2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "hu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jb3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "kr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "lv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "nd1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "or1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-is-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-lh-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pl2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "sg1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sg2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sj2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "wa3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "bu1",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "zh5",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "zh6",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          }
+        ],
+        "affected": [
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "wa3",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "wa3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "bu1",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          }
+        ],
+        "worstPrimary": [
+          885169,
+          0
+        ],
+        "worstAlternative": [
+          6973463,
+          6973463
+        ]
+      },
+      "manifest": {
+        "schema": "ic-widgets-review-package/1",
+        "rendering": "ic-widgets-review-map/1",
+        "caseSha256": "75858146d262944b0b10ab42a217277ec371ee9a5fc0efa3047f10e90dd1becb",
+        "proposalIds": [
+          "145096",
+          "145097"
+        ],
+        "pool": "api-boundary",
+        "registry": "66565",
+        "selectedComparison": {
+          "order": [
+            "145096",
+            "145097"
+          ],
+          "step": 1
+        },
+        "observedNs": {
+          "145096": "1796134813468283629",
+          "145097": "1796134813468283629"
+        },
+        "calculationInputSha256": "7297c5d5227a02da2da0ca600d625ac5d6a27f8b3b10b8d0ad1a32c1e0cd9900",
+        "portableCalculationInputSha256": "7297c5d5227a02da2da0ca600d625ac5d6a27f8b3b10b8d0ad1a32c1e0cd9900",
+        "acceptedDigestIncludesOriginalContext": false,
+        "files": {
+          "review.md": "c2e624d10d731ca478add49d6320e822653d37503cceb1cfb8721c3f0215c600",
+          "map.png": "e8eda5f42d8cd70cfaef3731b4da10101f0fa7207a5eb1e0b61da3846af00980",
+          "technical-evidence.md": "3713be7fbc1c4d30f09e205233fabc883baa2797d8b929cc2f7b83f9b7c54a81"
+        },
+        "publicationRevision": "boundary-membership/2",
+        "checks": {
+          "baseline": "Verified comparison at the original pin",
+          "assignments": "See captured Boundary checks",
+          "discovery": "pending"
+        }
+      },
+      "newZip": "4457fafe8f3179156325755186893f77fdd10d54deb4f69686c0c88769e03e55",
+      "originalZip": "2f59c2da293a48db3a5f5703599b01a6b013e36e56c03dbd3764bf8f61ebed83"
+    },
+    {
+      "name": "combined-0-step-2",
+      "count": [
+        22,
+        21
+      ],
+      "registry": "66565",
+      "assignments": {
+        "checked": 101,
+        "listed": 101
+      },
+      "geography": {
+        "regions": [
+          {
+            "region": "Africa",
+            "roles": {
+              "text": "1",
+              "after": "1"
+            },
+            "sites": {
+              "text": "1",
+              "after": "1"
+            },
+            "note": "One represented data centre"
+          },
+          {
+            "region": "Asia",
+            "roles": {
+              "text": "7",
+              "after": "7"
+            },
+            "sites": {
+              "text": "7",
+              "after": "7"
+            },
+            "note": ""
+          },
+          {
+            "region": "Europe",
+            "roles": {
+              "text": "6",
+              "after": "6"
+            },
+            "sites": {
+              "text": "6",
+              "after": "6"
+            },
+            "note": ""
+          },
+          {
+            "region": "North America",
+            "roles": {
+              "text": "8 → 7",
+              "before": "8",
+              "after": "7",
+              "changed": true,
+              "direction": -1,
+              "accessible": "8 before, 7 proposed"
+            },
+            "sites": {
+              "text": "7 → 6",
+              "before": "7",
+              "after": "6",
+              "changed": true,
+              "direction": -1,
+              "accessible": "7 before, 6 proposed"
+            },
+            "note": ""
+          },
+          {
+            "region": "Oceania",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          },
+          {
+            "region": "South America",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          }
+        ],
+        "rows": [
+          {
+            "location": "at2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bc1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "br1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 945031
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "fr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "ge2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "hu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jb3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "kr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "lv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1605060
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "nd1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "or1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-is-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-lh-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pl2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "sg1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sg2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sj2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "wa3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "bu1",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "zh5",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "zh6",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          }
+        ],
+        "affected": [
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 945031
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "lv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1605060
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "sj2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "wa3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "bu1",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          }
+        ],
+        "worstPrimary": [
+          885169,
+          945031
+        ],
+        "worstAlternative": [
+          6973463,
+          6973463
+        ]
+      },
+      "manifest": {
+        "schema": "ic-widgets-review-package/1",
+        "rendering": "ic-widgets-review-map/1",
+        "caseSha256": "472b8f491065086613315a7cdf44ef2de10e1a9c6cb29203d263340021691fd3",
+        "proposalIds": [
+          "145096",
+          "145097"
+        ],
+        "pool": "api-boundary",
+        "registry": "66565",
+        "selectedComparison": {
+          "order": [
+            "145096",
+            "145097"
+          ],
+          "step": 2
+        },
+        "observedNs": {
+          "145096": "1796134813468283629",
+          "145097": "1796134813468283629"
+        },
+        "calculationInputSha256": "7297c5d5227a02da2da0ca600d625ac5d6a27f8b3b10b8d0ad1a32c1e0cd9900",
+        "portableCalculationInputSha256": "7297c5d5227a02da2da0ca600d625ac5d6a27f8b3b10b8d0ad1a32c1e0cd9900",
+        "acceptedDigestIncludesOriginalContext": false,
+        "files": {
+          "review.md": "c76ae936eb3c595983e48dcc87935a010154a839bd437b58d38ec4c3e8b463aa",
+          "map.png": "51e1f85fd88947bd2c4463fdc4c755c01c799cb4c813c8987085c0a96c80b03d",
+          "technical-evidence.md": "8b16ce965414b7c90d157145506de92b5b5c58a0d56c1d23c444fa9c3f9644eb"
+        },
+        "publicationRevision": "boundary-membership/2",
+        "checks": {
+          "baseline": "Verified comparison at the original pin",
+          "assignments": "See captured Boundary checks",
+          "discovery": "incomplete"
+        }
+      },
+      "newZip": "5c2ad879d794766f6c47ac1bd13f18d5026e0305ec1c698f59e3e18d51d1b02e",
+      "originalZip": "ed0356b0cd90cea86ad3d7dcfc9f34bbd0acb81279cf50b1b56f7b5c4510f484"
+    },
+    {
+      "name": "combined-1-step-1",
+      "count": [
+        22,
+        20
+      ],
+      "registry": "66565",
+      "assignments": {
+        "checked": 101,
+        "listed": 101
+      },
+      "geography": {
+        "regions": [
+          {
+            "region": "Africa",
+            "roles": {
+              "text": "1",
+              "after": "1"
+            },
+            "sites": {
+              "text": "1",
+              "after": "1"
+            },
+            "note": "One represented data centre"
+          },
+          {
+            "region": "Asia",
+            "roles": {
+              "text": "7",
+              "after": "7"
+            },
+            "sites": {
+              "text": "7",
+              "after": "7"
+            },
+            "note": ""
+          },
+          {
+            "region": "Europe",
+            "roles": {
+              "text": "6 → 5",
+              "before": "6",
+              "after": "5",
+              "changed": true,
+              "direction": -1,
+              "accessible": "6 before, 5 proposed"
+            },
+            "sites": {
+              "text": "6 → 5",
+              "before": "6",
+              "after": "5",
+              "changed": true,
+              "direction": -1,
+              "accessible": "6 before, 5 proposed"
+            },
+            "note": ""
+          },
+          {
+            "region": "North America",
+            "roles": {
+              "text": "8 → 7",
+              "before": "8",
+              "after": "7",
+              "changed": true,
+              "direction": -1,
+              "accessible": "8 before, 7 proposed"
+            },
+            "sites": {
+              "text": "7 → 6",
+              "before": "7",
+              "after": "6",
+              "changed": true,
+              "direction": -1,
+              "accessible": "7 before, 6 proposed"
+            },
+            "note": ""
+          },
+          {
+            "region": "Oceania",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          },
+          {
+            "region": "South America",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          }
+        ],
+        "rows": [
+          {
+            "location": "at2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bc1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "br1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "fr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "ge2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "hu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jb3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "kr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "lv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1605060
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "nd1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "or1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-is-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-lh-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pl2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "sg1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sg2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sj2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "wa3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "bu1",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1037157
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "zh5",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "zh6",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          }
+        ],
+        "affected": [
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "lv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1605060
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "sj2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "wa3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "bu1",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1037157
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          }
+        ],
+        "worstPrimary": [
+          885169,
+          1396993
+        ],
+        "worstAlternative": [
+          6973463,
+          6973463
+        ]
+      },
+      "manifest": {
+        "schema": "ic-widgets-review-package/1",
+        "rendering": "ic-widgets-review-map/1",
+        "caseSha256": "f3a9ebc90d41568b2c9bdeb86259194cf2da8a94f023ccc5f3a986a40b8d740d",
+        "proposalIds": [
+          "145097",
+          "145096"
+        ],
+        "pool": "api-boundary",
+        "registry": "66565",
+        "selectedComparison": {
+          "order": [
+            "145097",
+            "145096"
+          ],
+          "step": 1
+        },
+        "observedNs": {
+          "145096": "1796134813468283629",
+          "145097": "1796134813468283629"
+        },
+        "calculationInputSha256": "7297c5d5227a02da2da0ca600d625ac5d6a27f8b3b10b8d0ad1a32c1e0cd9900",
+        "portableCalculationInputSha256": "7297c5d5227a02da2da0ca600d625ac5d6a27f8b3b10b8d0ad1a32c1e0cd9900",
+        "acceptedDigestIncludesOriginalContext": false,
+        "files": {
+          "review.md": "2f0c5296f449fe7dbb2005ed0adab3e19a702a265da1bc8ed18e477dd6d9c431",
+          "map.png": "acdee8ba550dabe6946c811afd462f2c6fdeac127f780068340c036743f77d81",
+          "technical-evidence.md": "5884778506cef09b65643aafa8ec885619a387c5da5819c68882c492dff376a9"
+        },
+        "publicationRevision": "boundary-membership/2",
+        "checks": {
+          "baseline": "Verified comparison at the original pin",
+          "assignments": "See captured Boundary checks",
+          "discovery": "incomplete"
+        }
+      },
+      "newZip": "453b055eeeac1b2a91e99295f03e20351d984d5a79aab0b057f51e0363559f51",
+      "originalZip": "a2917ca650737f4645a8d1817611d8cda103580547886e69c967454bae6f2241"
+    },
+    {
+      "name": "combined-1-step-2",
+      "count": [
+        22,
+        21
+      ],
+      "registry": "66565",
+      "assignments": {
+        "checked": 101,
+        "listed": 101
+      },
+      "geography": {
+        "regions": [
+          {
+            "region": "Africa",
+            "roles": {
+              "text": "1",
+              "after": "1"
+            },
+            "sites": {
+              "text": "1",
+              "after": "1"
+            },
+            "note": "One represented data centre"
+          },
+          {
+            "region": "Asia",
+            "roles": {
+              "text": "7",
+              "after": "7"
+            },
+            "sites": {
+              "text": "7",
+              "after": "7"
+            },
+            "note": ""
+          },
+          {
+            "region": "Europe",
+            "roles": {
+              "text": "6",
+              "after": "6"
+            },
+            "sites": {
+              "text": "6",
+              "after": "6"
+            },
+            "note": ""
+          },
+          {
+            "region": "North America",
+            "roles": {
+              "text": "8 → 7",
+              "before": "8",
+              "after": "7",
+              "changed": true,
+              "direction": -1,
+              "accessible": "8 before, 7 proposed"
+            },
+            "sites": {
+              "text": "7 → 6",
+              "before": "7",
+              "after": "6",
+              "changed": true,
+              "direction": -1,
+              "accessible": "7 before, 6 proposed"
+            },
+            "note": ""
+          },
+          {
+            "region": "Oceania",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          },
+          {
+            "region": "South America",
+            "roles": {
+              "text": "0",
+              "after": "0"
+            },
+            "sites": {
+              "text": "0",
+              "after": "0"
+            },
+            "note": ""
+          }
+        ],
+        "rows": [
+          {
+            "location": "at2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "at2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 465804
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bc1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bc1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "br1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "br1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 315838
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 945031
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "fr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 304712
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "ge2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "ge2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 224793
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "hu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "hu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "at2",
+                  "metres": 1135003
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jb3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jb3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pl2",
+                  "metres": 6973463
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "jv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "jv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "or1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "kr2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "kr2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 4662831
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "lv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1605060
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "nd1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "nd1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 434040
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "or1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "or1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "jv1",
+                  "metres": 195908
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-is-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-is-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-lh-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pk-lh-001",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pk-lh-001",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "pk-is-001",
+                  "metres": 270300
+                },
+                "provider": "Shared",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "pl2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "pl2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "nd1",
+                  "metres": 1161835
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "sg1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg2",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sg2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sg2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sg1",
+                  "metres": 5854
+                },
+                "provider": "Shared",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "sj2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "wa3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "bu1",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "zh5",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          },
+          {
+            "location": "zh6",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "zh5",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh6",
+                  "metres": 0
+                },
+                "provider": "Different registered labels",
+                "owner": "Shared"
+              }
+            ]
+          }
+        ],
+        "affected": [
+          {
+            "location": "bu1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "bu1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 945031
+                },
+                "alternative": {
+                  "dc": "zh5",
+                  "metres": 1396993
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "lv1",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "lv1",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 616464
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1605060
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "sj2",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "lv1",
+                  "metres": 616464
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "sj2",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "bc1",
+                  "metres": 1338206
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          },
+          {
+            "location": "wa3",
+            "states": [
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "alternative": {
+                  "dc": "bu1",
+                  "metres": 945031
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              },
+              {
+                "coverage": "Complete",
+                "primary": {
+                  "dc": "wa3",
+                  "metres": 0
+                },
+                "alternative": {
+                  "dc": "fr2",
+                  "metres": 885169
+                },
+                "provider": "Different registered labels",
+                "owner": "Different registered labels"
+              }
+            ]
+          }
+        ],
+        "worstPrimary": [
+          885169,
+          945031
+        ],
+        "worstAlternative": [
+          6973463,
+          6973463
+        ]
+      },
+      "manifest": {
+        "schema": "ic-widgets-review-package/1",
+        "rendering": "ic-widgets-review-map/1",
+        "caseSha256": "ad5c080561d86dbb882a753bc52bae64efc4ac72c931772f579f3e7200f8c358",
+        "proposalIds": [
+          "145097",
+          "145096"
+        ],
+        "pool": "api-boundary",
+        "registry": "66565",
+        "selectedComparison": {
+          "order": [
+            "145097",
+            "145096"
+          ],
+          "step": 2
+        },
+        "observedNs": {
+          "145096": "1796134813468283629",
+          "145097": "1796134813468283629"
+        },
+        "calculationInputSha256": "7297c5d5227a02da2da0ca600d625ac5d6a27f8b3b10b8d0ad1a32c1e0cd9900",
+        "portableCalculationInputSha256": "7297c5d5227a02da2da0ca600d625ac5d6a27f8b3b10b8d0ad1a32c1e0cd9900",
+        "acceptedDigestIncludesOriginalContext": false,
+        "files": {
+          "review.md": "45f89a9f2e6df64c0b986e8644593ea47fbeacf122df139b48900d5ce0b77d64",
+          "map.png": "c9ce4575645189eaf6dccc0fa1aac55f4cc639e1dd099e1e35fc7eb638e8cf02",
+          "technical-evidence.md": "7ac2448d59caffe740fd1054ef86a7fb2ac4903dabbcfb16e57aa79a6eb9ad89"
+        },
+        "publicationRevision": "boundary-membership/2",
+        "checks": {
+          "baseline": "Verified comparison at the original pin",
+          "assignments": "See captured Boundary checks",
+          "discovery": "incomplete"
+        }
+      },
+      "newZip": "d691468e45f86daee4eec1b79bb98044ea9d7228cbd791ae5e74a1b997d86c00",
+      "originalZip": "8701e68ff27e3846541390a060dcf8884ac51ccd1daa4aacceffac4331dfbf18"
+    }
+  ]
+}
