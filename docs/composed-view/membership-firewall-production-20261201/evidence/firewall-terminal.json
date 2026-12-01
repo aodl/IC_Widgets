@@ -1,0 +1,7 @@
+{
+  "proposal": "128294",
+  "outcome": "Source observation 1 is unavailable. no matching individual Governance observation",
+  "calls": [
+    "/api/v4/canister/s34gv-3qaaa-aaaar-qcifa-cai/call"
+  ]
+}

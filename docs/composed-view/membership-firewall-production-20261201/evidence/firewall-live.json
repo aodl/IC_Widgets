@@ -1,0 +1,42 @@
+{
+  "mode": "standalone",
+  "manifest": {
+    "schema": "ic-widgets-firewall-package/1",
+    "caseSha256": "2663642d0f7b9560cd17e8c99fc4b88ac356c77ab36876fe1e1c1c40f099d0d3",
+    "proposalId": "145100",
+    "registryVersion": "66344",
+    "scope": "firewall_rules_replica_nodes",
+    "analysis": "ic-widgets-firewall-analysis/1",
+    "provenance": "Recorded signed observations",
+    "baselineSha256": "7BBFBD617DAECCE06ACB930ABD535BAD5DDCB76064E8D2C3DE864773DF392F18",
+    "expectedSha256": "D72C727E524AF4FAAD574C377A46C1E1C82F9930ABFDCF02358134D5DB1B253F",
+    "resultSha256": "D72C727E524AF4FAAD574C377A46C1E1C82F9930ABFDCF02358134D5DB1B253F",
+    "matched": true,
+    "files": {
+      "review.md": "62eeeea12784af6bb1ec5b132ab5c7df54f55bf75d6b7793dfd0db70256c60c5",
+      "case.json": "4c4edbfea076992640ad4144bfc2e8593d5e859013dd933ccb2a8379fb8f423e"
+    }
+  },
+  "recordedCalls": 0,
+  "discovery": "1 observed firewall proposals. Shared discovery was incomplete. Observed 2026-12-01 11:17:05.606 UTC to 2026-12-01 11:17:31.794 UTC.",
+  "live": {
+    "label": "#145100 - Allow DFINITY data centers to read replica metrics",
+    "summary": "Expected result hash matches. 6 to 7 ordered rules at Registry 66538."
+  },
+  "calls": [
+    "/api/v4/canister/s34gv-3qaaa-aaaar-qcifa-cai/call",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v4/canister/s34gv-3qaaa-aaaar-qcifa-cai/call",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+    "/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state"
+  ]
+}

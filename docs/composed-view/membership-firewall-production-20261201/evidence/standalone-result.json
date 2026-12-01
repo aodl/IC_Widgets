@@ -1,0 +1,28 @@
+{
+  "target": "s45ab-wiaaa-aaaar-qcifq-cai",
+  "before": {
+    "liquid": 2538235295197,
+    "idle": 2611731510,
+    "freeze": 78351945300,
+    "floor": 0,
+    "prepayment": 784628461538,
+    "required": 1684173109516,
+    "margin": 854062185681,
+    "additionalIdleDays": 341.0099481554289
+  },
+  "started": "2026-12-01T11:15:37.745207+00:00",
+  "settled": "2026-12-01T11:15:43.472854+00:00",
+  "exit": 0,
+  "installed": "0x00929f3b2306223740c82e8cc667251d4204758380bafb29e5acf9e1bb2612f8",
+  "after": {
+    "liquid": 2519646587112,
+    "idle": 2652510708,
+    "freeze": 79575321240,
+    "floor": 0,
+    "prepayment": 784628461538,
+    "required": 901338932690,
+    "margin": 1618307654422,
+    "additionalIdleDays": 624.1040985588361
+  },
+  "observedDecrease": 18588708085
+}

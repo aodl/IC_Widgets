@@ -1,0 +1,28 @@
+{
+  "target": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "before": {
+    "liquid": 2318099325260,
+    "idle": 13190129871,
+    "freeze": 395703896130,
+    "floor": 50000000000,
+    "prepayment": 784628461538,
+    "required": 2199622637400,
+    "margin": 118476687860,
+    "additionalIdleDays": 22.982222996945957
+  },
+  "started": "2026-12-01T11:13:49.454005+00:00",
+  "settled": "2026-12-01T11:13:54.361904+00:00",
+  "exit": 0,
+  "installed": "0x3fa1f04a2756dba59cc97101ad1889ce7135b23e2aa074d4457fe7682fd011a5",
+  "after": {
+    "liquid": 2269718780465,
+    "idle": 13081208857,
+    "freeze": 392436265710,
+    "floor": 50000000000,
+    "prepayment": 784628461538,
+    "required": 1410201651246,
+    "margin": 859517129219,
+    "additionalIdleDays": 79.70624615928033
+  },
+  "observedDecrease": 48380544795
+}
