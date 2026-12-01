@@ -1,0 +1,28 @@
+{
+  "target": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "before": {
+    "liquid": 695047858242,
+    "idle": 938676080,
+    "freeze": 28160282400,
+    "floor": 0,
+    "prepayment": 300005000000,
+    "required": 641311747520,
+    "margin": 53736110722,
+    "additionalIdleDays": 71.2467029542289
+  },
+  "started": "2026-12-01T11:44:06.457936+00:00",
+  "settled": "2026-12-01T11:44:09.992175+00:00",
+  "exit": 0,
+  "installed": "0x04d0530874aca2f4cab06aee259f202d736a29e2bfe2f94698f06fe03461d777",
+  "after": {
+    "liquid": 689391680984,
+    "idle": 938768513,
+    "freeze": 28163055390,
+    "floor": 0,
+    "prepayment": 300005000000,
+    "required": 341310814572,
+    "margin": 348080866412,
+    "additionalIdleDays": 384.7845561411581
+  },
+  "observedDecrease": 5656177258
+}

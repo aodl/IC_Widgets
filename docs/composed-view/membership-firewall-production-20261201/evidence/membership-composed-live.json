@@ -1,0 +1,64 @@
+{
+  "discovered": 11,
+  "selected": [
+    "145087",
+    "145088",
+    "145091",
+    "145092",
+    "145093",
+    "145094",
+    "145095",
+    "145098",
+    "145101",
+    "145102",
+    "145103"
+  ],
+  "receivedAfterReload": [
+    "145087",
+    "145088",
+    "145091",
+    "145092",
+    "145093",
+    "145094",
+    "145095",
+    "145098",
+    "145101",
+    "145102",
+    "145103"
+  ],
+  "manifest": {
+    "schema": "ic-widgets-review-package/1",
+    "rendering": "ic-widgets-review-map/1",
+    "caseSha256": "2a0ea20d00d9208590789ae7ade3775260e8bf733dd13638b78447bd4dc2f046",
+    "proposalIds": [
+      "145087"
+    ],
+    "subnet": "fuqsr-in2lc-zbcjj-ydmcw-pzq7h-4xm2z-pto4i-dcyee-5z4rz-x63ji-nae",
+    "registry": "66344",
+    "selectedComparison": {
+      "order": "A",
+      "step": 1,
+      "state": "After proposal #145087"
+    },
+    "observedNs": {
+      "145087": "1796081450915483732"
+    },
+    "calculationInputSha256": "9eecc05c0f612577207c7b82417fbeb484d3c129050e7facccc80b26b169e053",
+    "portableCalculationInputSha256": "9eecc05c0f612577207c7b82417fbeb484d3c129050e7facccc80b26b169e053",
+    "acceptedDigestIncludesOriginalContext": false,
+    "files": {
+      "review.md": "a7a22cf1cf4b40c8ad238045c26ae561f786e4896826457f105dbe4d92831a6d",
+      "map.png": "81630bc8d70cd92061dad2534bfb0194ba5bbf188e06ed5f7d9d9ae697090af0"
+    },
+    "checks": {
+      "baseline": "Verified comparison at the original pin",
+      "assignments": "Pending or unavailable",
+      "discovery": "pending"
+    }
+  },
+  "methods": [
+    "subnet_activity_cached"
+  ],
+  "errors": [],
+  "blocked": []
+}

@@ -1,0 +1,34 @@
+{
+  "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+  "signingNodes": 13,
+  "rows": [
+    {
+      "path": "/",
+      "sha256": "db281fa1a6984dab41010502b6d528f8525bd3c20c4663c27b0da31d5f836046",
+      "bytes": 3735,
+      "version": 2,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "db281fa1a6984dab41010502b6d528f8525bd3c20c4663c27b0da31d5f836046",
+      "bytes": 3735,
+      "version": 2,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/styles.dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc.css",
+      "sha256": "dfbfe8d22154aa68cc60a5099205fa2af9cf5cce58c2bf07c028b954722a9ebc",
+      "bytes": 26460,
+      "version": 2,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/app.0ccfee085fd3ceb1248031cc28d147c49a1c993f6d29fb0b056a7c5f162b29ba.js",
+      "sha256": "0ccfee085fd3ceb1248031cc28d147c49a1c993f6d29fb0b056a7c5f162b29ba",
+      "bytes": 811063,
+      "version": 2,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    }
+  ]
+}

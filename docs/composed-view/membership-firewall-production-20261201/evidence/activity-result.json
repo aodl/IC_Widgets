@@ -1,0 +1,28 @@
+{
+  "target": "mdoiw-yaaaa-aaaas-am2ca-cai",
+  "before": {
+    "liquid": 695214910480,
+    "idle": 916497698,
+    "freeze": 27494930940,
+    "floor": 0,
+    "prepayment": 300005000000,
+    "required": 640335898712,
+    "margin": 54879011768,
+    "additionalIdleDays": 73.87905031050062
+  },
+  "started": "2026-12-01T11:45:10.741811+00:00",
+  "settled": "2026-12-01T11:45:13.974385+00:00",
+  "exit": 0,
+  "installed": "0x92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+  "after": {
+    "liquid": 690187269389,
+    "idle": 916503063,
+    "freeze": 27495091890,
+    "floor": 0,
+    "prepayment": 300005000000,
+    "required": 340331134772,
+    "margin": 349856134617,
+    "additionalIdleDays": 395.72936757222817
+  },
+  "observedDecrease": 5027641091
+}

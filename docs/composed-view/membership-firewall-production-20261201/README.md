@@ -1,6 +1,6 @@
 # Membership reliability and Firewall Review production record
 
-On 1 December 2026, Reviewer and combined Standalone were upgraded in that order. Network Nexus followed after verification of the certified Firewall route and a bounded live walkthrough. Activity and Inspector remain on their preceding production packages, pending the user's funding decision and installation authorization.
+On 1 December 2026, Reviewer and combined Standalone were upgraded in that order. Network Nexus followed after verification of the certified Firewall route and a bounded live walkthrough. After funding and separate authorization, Inspector and Activity were upgraded in that order.
 
 | Component | Canister | Installed gzip SHA-256 | Settled at UTC |
 | --- | --- | --- | --- |
@@ -31,9 +31,20 @@ Open the [Standalone review library](https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net
 
 The separately packaged diagnoses for #145091 through #145095 explain each failed removal prerequisite and already-present addition at Registry 66,344. Use these as historical evidence without a projected membership or map. The production library opened all five authentic diagnosis rows in an isolated browser seeded with the recovered records and exported a verified five-case batch without maps or reviewer calls. The archived diagnoses can be read directly from the ZIP. The comparison importer was exercised on the six portable comparisons. The live reviewer returned all eleven original-pin baselines. Separately signed Governance observations still showed all eleven Open during this walkthrough. Completed incoming-assignment and cross-proposal discovery evidence for the batch remains unavailable. All eleven reviews still require reviewer judgement. [Adverse batch](../membership-reliability/evidence/recovered-adverse-reviews.zip), [Adverse browser evidence](evidence/adverse-library.json), [Original-pin queries](evidence/recovered-pins.txt), [Separate Governance observations](evidence/governance-lifecycles.json)
 
-## Funding hold
+## Inspector and Activity follow-up
 
-At the post-walkthrough sample, Activity had 395,240,120,000 liquid cycles and needed **245,095,778,712 more**. Inspector had 395,072,569,865 and needed **246,239,177,655 more**. Each calculation includes two 300,005,000,000-cycle prepayments and 44 days of observed idle burn. The suggested 300 billion cycles each covers those sampled gaps. Funding and new installation authorization are pending. Recheck both prepayments after funding and release Inspector before Activity. [Activity status](evidence/activity-final.txt), [Inspector status](evidence/inspector-final.txt)
+Two top-ups credited 300,000,000,360 cycles each. Activity used ledger block `40822197` and Inspector used `40822201`. The combined deployment-account debit was 0.40563280 ICP including fees. The account retained 0.60559071 ICP. [Activity funding receipt](evidence/activity-settlement), [Inspector funding receipt](evidence/inspector-settlement), [Settled ICP balance](evidence/funding-account-after.txt)
+
+| Component | Installed gzip SHA-256 | Settled UTC | Observed balance decrease | Settled liquid cycles | Estimated idle days after freezing and fallback |
+| --- | --- | --- | ---: | ---: | ---: |
+| Inspector | `04d0530874aca2f4cab06aee259f202d736a29e2bfe2f94698f06fe03461d777` | 11:44:09.992 | 5,656,177,258 | 689,391,680,984 | 384.78 |
+| Activity | `92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d` | 11:45:13.974 | 5,027,641,091 | 690,187,269,389 | 395.73 |
+
+Both canisters retained their controllers, settings and certified European application subnet placement. Each cleared two full prepayments of 300,005,000,000 cycles, freezing, and 14 additional idle days before installation. Each retained a full fallback provision after its installation. The installation-window balance decreases include ordinary use. [Inspector installation](evidence/inspector-result.json), [Activity installation](evidence/activity-result.json)
+
+The entry documents and their referenced JavaScript and CSS passed certification v2 for each widget. Their documents retain the exact Network Nexus frame ancestor. The preceding exact gzip artifacts remain available for rollback with the preceding hashes verified against management status. [Inspector certification](evidence/inspector-certification.json), [Activity certification](evidence/activity-certification.json), [Exact packages and rollback rehearsal](../firewall-review/RELEASE-GATES.md)
+
+The live Network Nexus Activity view discovered 11 eligible proposals. Selecting all 11 sent the exact IDs to Inspector and the browser-local queue retained them after reload. An existing portable case for #145087 reopened in the composed Inspector at Registry 66,344. Its downloaded bulk ZIP contained the matching Markdown and map and verified both file hashes. The walkthrough made no new Membership capture or Governance vote. [Composed browser evidence](evidence/membership-composed-live.json), [Screenshot](evidence/membership-composed-live.png)
 
 ## Repository integration
 
