@@ -1,5 +1,7 @@
 # API Boundary Membership review artifacts
 
+[See the corrected candidate and three-component release proposal](corrected/README.md). The items below document the first candidate revision.
+
 These are inspection artifacts for [IC Widgets PR #23](https://github.com/aodl/IC_Widgets/pull/23), exact runtime `c687aaa6e1113bcd874b1889fc5c1ea81f972b1f`, built from proof retained at Registry 66,565. These files record no reviewer vote, attribution or conclusion.
 
 | Proposal | Read | Map | Rendered proof | Exact review package |

@@ -18,3 +18,5 @@ The six scenarios assert the strict one-third threshold and coefficient for each
 [Affected and deferred packages with exact hashes](package-manifest.json) · [Candidate Wasm](candidate-wasm.zip) · [Exact preceding Wasm](preceding-wasm.zip)
 
 The proposed rollout installs Reviewer, Inspector, then Standalone. Rollback reverses that order. Earlier Activity and Map modules remain installed alongside the new candidate. The optional five-component rollout uses the same verified candidate bytes for those two widgets and requires separate authorization and reserve provision for Map. The repository revision describes candidate sources while the manifest identifies which exact modules the proposal would install. Replacement inventory remains deferred under the [recorded source assessment](../verification/current-inventory.md).
+
+[Release readiness, preflight and rehearsal](readiness.md)

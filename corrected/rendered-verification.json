@@ -7,7 +7,16 @@
     "changedCells": 9,
     "collapsedOtherNodes": true,
     "decentralisationTables": 4,
-    "neutral": true
+    "neutral": true,
+    "coefficients": [
+      "1",
+      "2",
+      "7",
+      "4",
+      "4",
+      "7"
+    ],
+    "maximum": "8."
   },
   {
     "id": "145097",
@@ -17,6 +26,15 @@
     "changedCells": 18,
     "collapsedOtherNodes": true,
     "decentralisationTables": 4,
-    "neutral": true
+    "neutral": true,
+    "coefficients": [
+      "1",
+      "2",
+      "7 → 6",
+      "4 → 3",
+      "4 → 3",
+      "7 → 6"
+    ],
+    "maximum": "8 → 7."
   }
 ]

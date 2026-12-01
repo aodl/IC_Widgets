@@ -1,0 +1,14 @@
+    Finished `release` profile [optimized] target(s) in 2m 50s
+running 1 test
+Exact Reviewer evaluated both combined orders quantitatively without consensus thresholds
+Installed reviewer; preceding reviewer method remains callable
+Retained map at its preceding installed digest
+Retained activity at its preceding installed digest
+Installed inspector; preceding reviewer method remains callable
+Installed standalone; preceding reviewer method remains callable
+Restored standalone; preceding reviewer method remains callable
+Restored inspector; preceding reviewer method remains callable
+Restored reviewer; preceding reviewer method remains callable
+Exact rollback preserved incomplete checkpoint through older reviewer; re-upgrade resumed at original pin
+test exact_boundary_release_and_reverse_rollback ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.70s

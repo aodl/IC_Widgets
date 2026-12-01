@@ -1,0 +1,26 @@
+test review_checks::tests::growth_shrinkage_small_and_nonstandard_sizes_use_both_states ... ok
+test review_checks::tests::overlapping_steps_count_earlier_arrivals_once_even_when_departing ... ok
+test review_checks::tests::thirteen_nodes_with_three_four_or_five_replacements_distinguish_margins ... ok
+test target_topology::tests::numbers_come_from_the_adopted_table_and_qualifiers_are_validated ... ok
+test target_topology::tests::partial_bounds_require_an_upper_bound_for_compliance ... ok
+test target_topology::tests::unchanged_maximum_does_not_hide_new_group_breach_and_exception_is_conditional ... ok
+test topology::tests::co_location_contributes_zero_and_unknown_pairs_do_not_enter_the_mean ... ok
+test topology::tests::strict_third_and_fault_budget_thresholds_differ_at_a_multiple_of_three ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test blockmaking_contract_preserves_coverage_and_scope ... ok
+test both_orders_show_independent_and_intermediate_memberships ... ok
+test evidence_policy_and_order_change_revision_independently ... ok
+test boundary_and_hardware_checks_use_registered_state ... ok
+test exact_change_and_registered_topology ... ok
+test executed_hypothesis_requires_opt_in_and_binds_the_explicit_baseline ... ok
+test invalid_target_and_missing_dc_do_not_create_fallbacks ... ok
+test manifests_validate_dependencies_capture_kind_and_previous_registry_state ... ok
+test membership_rules_preserve_order_and_reject_invalid_steps ... ok
+test recorded_region_tokens_preserve_spelling_and_blank_fields ... ok
+test removal_spans_subnets_and_keeps_unknown_candidates_visible ... ok
+test replicated_checks_preserve_raw_duplicates_and_use_each_immediate_state ... ok
+test scoped_baseline_supports_targeted_preview_only ... ok
+test scopes_only_narrow_and_keep_revision_and_step_identity ... ok
+test untargeted_removal_uses_the_membership_after_the_first_step ... ok
+test membership_set_invariants_for_all_small_valid_changes ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
