@@ -31,10 +31,10 @@ pub use metrics_archive::{
 pub use model::{Observation, ProbeRequest, Receipt, Sources};
 pub use on_demand::{
     BaselineReference, BoundaryReview, CandidateAssignment, CapturedComparison,
-    DetailComparisonInput, DetailKeys, DetailRecords, IncomingAssignment, IncomingCoverage,
-    LiveError, LiveMembershipComparison, LivePerformance, LiveReceipt, LiveResponse, LiveReview,
-    LiveSubnetActivity, LiveSubnetSnapshot, LiveUsage, ObservedPurpose, PolicySnapshot,
-    RegistryRole, RequestedReference, VerifiedMembershipExecution,
+    DetailComparisonInput, DetailKeys, DetailRecords, FirewallCapture, IncomingAssignment,
+    IncomingCoverage, LiveError, LiveMembershipComparison, LivePerformance, LiveReceipt,
+    LiveResponse, LiveReview, LiveSubnetActivity, LiveSubnetSnapshot, LiveUsage, ObservedPurpose,
+    PolicySnapshot, RegistryRole, RequestedReference, VerifiedMembershipExecution,
 };
 pub use registry_sync::{
     Assignment, KeyPage, ProviderPage, RecordAt, RecordEvidence, RegistryBlock, RegistryLimit,

@@ -4,6 +4,8 @@ mod boundary;
 mod capture;
 pub use capture::{BaselineReference, CapturedComparison, IncomingAssignment, IncomingCoverage};
 mod detail;
+mod firewall;
+pub use firewall::FirewallCapture;
 mod policy;
 mod registry;
 
