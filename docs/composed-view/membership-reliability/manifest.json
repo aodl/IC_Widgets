@@ -1,0 +1,105 @@
+{
+  "runtimeRevision": "af72dba4b9ac3205076ea9e1a9e53f2a117535c1",
+  "productionBaseline": "d4ed624032b6697a2b27115483c70b95610a5324",
+  "target": "wasm32-unknown-unknown",
+  "mainnetAuthorization": false,
+  "build": {
+    "rust": "1.96.0",
+    "node": "24.15.0",
+    "network": "ic",
+    "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+    "command": "scripts/build-frontend-wasm.sh",
+    "gzip": "gzip -n -c",
+    "pathRemapping": "scripts/release-rustc.sh",
+    "cargoIncremental": false,
+    "activityView": "activity",
+    "inspectorView": "inspector"
+  },
+  "packages": [
+    {
+      "name": "nx_activity",
+      "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+      "package": {
+        "file": "packages/nx_activity.wasm.gz",
+        "bytes": 533508,
+        "sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d"
+      },
+      "uncompressed": {
+        "bytes": 1628205,
+        "sha256": "09570464788effd11fef2cb41358d4523b50a17482029131faad18b018edf47b"
+      },
+      "rollback": {
+        "publication": "751884e2d98b33e1199d310fb5b0211864d5cc46",
+        "directory": "docs/composed-view/durable-review-cases-completion",
+        "package": {
+          "file": "packages/nx_activity.wasm.gz",
+          "bytes": 533490,
+          "sha256": "146492fd99288347a06840370cb299d3a656ed9f693184da6a7f69acd5552bc1"
+        },
+        "uncompressed": {
+          "bytes": 1628205,
+          "sha256": "d2bf5107ddbe0813e27028d74cbede1f0e8cf8b992e0da616c5a40dbc89e958d"
+        }
+      }
+    },
+    {
+      "name": "nx_inspector",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "package": {
+        "file": "packages/nx_inspector.wasm.gz",
+        "bytes": 815005,
+        "sha256": "04d0530874aca2f4cab06aee259f202d736a29e2bfe2f94698f06fe03461d777"
+      },
+      "uncompressed": {
+        "bytes": 2183725,
+        "sha256": "acca000f6f2cc71a10fe38f4156476a66104833be573c71b98ac71d57a0fb9ca"
+      },
+      "rollback": {
+        "publication": "751884e2d98b33e1199d310fb5b0211864d5cc46",
+        "directory": "docs/composed-view/durable-review-cases-completion",
+        "package": {
+          "file": "packages/nx_inspector.wasm.gz",
+          "bytes": 811579,
+          "sha256": "b3017a29a505f5318d15fd827169700f43121cd1f9e60177e5e25e2d0537004e"
+        },
+        "uncompressed": {
+          "bytes": 2173357,
+          "sha256": "ab0db2b048e0c29f0dbab58f945582e43266e5c21a02af12c0ca92cd25fb2323"
+        }
+      }
+    },
+    {
+      "name": "standalone",
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "package": {
+        "file": "packages/standalone.wasm.gz",
+        "bytes": 1195047,
+        "sha256": "4297e636f1a4f5cf555469ff143d60ac761c6ccef897af64dc1240b819955564"
+      },
+      "uncompressed": {
+        "bytes": 3201251,
+        "sha256": "6c23df59042698c2ad9f396347fb2e34a0c441e5602ab6648d5e502ddf8757a7"
+      },
+      "rollback": {
+        "publication": "751884e2d98b33e1199d310fb5b0211864d5cc46",
+        "directory": "docs/composed-view/durable-review-cases-completion",
+        "package": {
+          "file": "packages/standalone.wasm.gz",
+          "bytes": 1191326,
+          "sha256": "9f4878fdc5b5fc8efab642b4aad48d1149cc4a77538bda1deb1b6ad24826172d"
+        },
+        "uncompressed": {
+          "bytes": 3190883,
+          "sha256": "8f1901359bde638290073574c002eac63c0679c79fdf1879cc7dddc67eb7064a"
+        }
+      }
+    }
+  ],
+  "verification": {
+    "rebuilds": 2,
+    "pairedGzipDigestsMatched": true,
+    "sourceProbe": "evidence/recovery-index.json",
+    "browser": "evidence/membership-browser.json"
+  }
+}

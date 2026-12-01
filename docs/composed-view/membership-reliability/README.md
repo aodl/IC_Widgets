@@ -25,3 +25,24 @@ Signed individual Governance queries identified the executable function and payl
 Each of the five adverse results concerns its own target and retained instructions. The findings do not establish a Governance rejection, duplication of an earlier proposal, causation, later execution or network-wide assignment status.
 
 The first disposable Chromium pass delivered 1, 11 and 32 IDs through actual cross-origin MessagePorts. It prepared and validated a bulk ZIP with one applicable comparison and one adverse baseline. The fixture is synthetic. See the manifest for the tested package inputs and the candidate gate.
+
+The follow-up Chromium pass used maintained Network Nexus main at `0a879f5`. It checked exact recipient IDs, duplicate and invalid payload rejection, an oversized revision, a stale generation, rapid sequential handoff, reload, adverse review reopening, independent check statuses and byte-identical bulk re-download. The signed gateway proved the widget documents and content-addressed assets. The batch index and every listed ZIP entry were read back and checked. The adverse package omitted the map, and the applicable package contained a valid PNG signature. Screenshots were captured at desktop and 390 pixels.
+
+- [Browser verification](evidence/membership-browser.json)
+- [Desktop](evidence/membership-desktop.png)
+- [390-pixel view](evidence/membership-390.png)
+- [Verified disposable batch ZIP](evidence/membership-batch.zip)
+
+## Operational observations
+
+Fresh read-only management status showed Activity at 395,626,756,307 liquid cycles, Inspector at 395,468,373,920, standalone at 2,539,322,057,390, and reviewer at 2,325,440,318,952. Reserved balances were zero. These are samples, not a future release preflight.
+
+The preceding release used a 300,005,000,000-cycle full install prepayment estimate for each European frontend. The sampled Activity and Inspector balances each cover one such prepayment, freezing and more than 14 idle days, but each falls short of carrying two full prepayments concurrently. For any later installation authorization, recheck the separately timed fallbacks against actual settled installation expenditure. A release policy requiring both full amounts simultaneously would require a funding decision. The standalone estimate on the Fiduciary subnet was 784,628,461,538 for each full prepayment. None of these samples authorizes installation or funding.
+
+The Membership candidate changes only Activity, Inspector and the standalone frontend. The reviewer interface and stable state are unchanged. The local database keeps its current schema revision. A downgrade can read the existing comparison cases and ignore new diagnosis rows and older package versions. Export any new diagnoses before rollback if they need to be accessed from the older UI.
+
+The [recovery index](evidence/recovery-index.json) records exact targets, node identities, record mutation versions, retained assignment observations and each raw reply digest. Separate completed assignment and discovery results were unavailable for this incident recovery. The visible results in the disposable ZIP come from a synthetic rehearsal.
+
+The [exact-package rehearsal](evidence/exact-upgrade-rollback.log) installed the preceding Activity, Inspector and standalone packages, upgraded each exact candidate, then restored the preceding packages and checked all six module-digest transitions. The [catalogue verification](evidence/catalogue.json) checked 129 gateway responses and all 46 bundled cases with Chromium on the exact candidate standalone package. The recorded cases made zero reviewer or external calls.
+
+The [recovered adverse reviews ZIP](evidence/recovered-adverse-reviews.zip) contains a concise diagnosis for each of the five proposals, its original pinned reviewer response, the exact Governance payload and a manifest with per-file digests. These offline diagnoses derive from the signed recovery inputs. They leave reviewer judgement open and identify unavailable supporting checks. The batch index and every packaged digest were verified.
