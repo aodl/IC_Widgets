@@ -118,13 +118,30 @@ impl<'a> From<&'a RegistryBaseline> for TopologyEvidence<'a> {
     }
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum Concentration {
+    None,
+    Descriptive,
+    Consensus,
+}
+
+impl Concentration {
+    fn for_subnet(kind: i32) -> Self {
+        if matches!(kind, 1 | 2 | 4) {
+            Self::Consensus
+        } else {
+            Self::None
+        }
+    }
+}
+
 pub fn compare_membership(
     evidence: &TopologyEvidence<'_>,
     before: &[Principal],
     after: &[Principal],
     kind: i32,
 ) -> MembershipComparison {
-    compare_registered_members(evidence, before, after, matches!(kind, 1 | 2 | 4))
+    compare_registered_members(evidence, before, after, Concentration::for_subnet(kind))
 }
 
 /// Compare a registered routing pool using descriptive distributions only.
@@ -133,14 +150,14 @@ pub fn compare_boundary_pool(
     before: &[Principal],
     after: &[Principal],
 ) -> MembershipComparison {
-    compare_registered_members(evidence, before, after, false)
+    compare_registered_members(evidence, before, after, Concentration::Descriptive)
 }
 
 fn compare_registered_members(
     evidence: &TopologyEvidence<'_>,
     before: &[Principal],
     after: &[Principal],
-    consensus: bool,
+    concentration: Concentration,
 ) -> MembershipComparison {
     let nodes: BTreeSet<_> = before.iter().chain(after).copied().collect();
     let metadata: BTreeMap<_, _> = nodes
@@ -156,11 +173,11 @@ fn compare_registered_members(
                     .or_insert(0) += 1;
             }
         }
-        distribution(groups, members.len() as u32, consensus)
+        distribution(groups, members.len() as u32, concentration)
     };
     MembershipComparison {
-        baseline: summarize_registered(before, before, consensus, Some(&metadata)),
-        selected: summarize_registered(before, after, consensus, Some(&metadata)),
+        baseline: summarize_registered(before, before, concentration, Some(&metadata)),
+        selected: summarize_registered(before, after, concentration, Some(&metadata)),
         registered_area_before: areas(before),
         registered_area_after: areas(after),
     }
@@ -294,13 +311,13 @@ pub(crate) fn summarize(
     kind: i32,
     metadata: Option<&BTreeMap<Principal, Metadata>>,
 ) -> MembershipState {
-    summarize_registered(baseline, members, matches!(kind, 1 | 2 | 4), metadata)
+    summarize_registered(baseline, members, Concentration::for_subnet(kind), metadata)
 }
 
 fn summarize_registered(
     baseline: &[Principal],
     members: &[Principal],
-    consensus: bool,
+    concentration: Concentration,
     metadata: Option<&BTreeMap<Principal, Metadata>>,
 ) -> MembershipState {
     let original: BTreeSet<_> = baseline.iter().copied().collect();
@@ -336,7 +353,9 @@ fn summarize_registered(
         net_change: i64::from(member_count) - baseline.len() as i64,
         distributions: distributions
             .into_iter()
-            .map(|(dimension, groups)| (dimension, distribution(groups, member_count, consensus)))
+            .map(|(dimension, groups)| {
+                (dimension, distribution(groups, member_count, concentration))
+            })
             .collect(),
         distances: distances(locations, member_count),
     }
@@ -345,7 +364,7 @@ fn summarize_registered(
 pub(crate) fn distribution(
     groups: BTreeMap<Group, u32>,
     total: u32,
-    conventional: bool,
+    concentration: Concentration,
 ) -> Distribution {
     let mut counts: Vec<_> = groups.values().copied().collect();
     counts.sort_unstable_by(|a, b| b.cmp(a));
@@ -372,8 +391,10 @@ pub(crate) fn distribution(
         smallest: counts.last().copied(),
         largest: counts.first().copied(),
         mean_ratio: (!counts.is_empty()).then_some((known, counts.len() as u32)),
-        greater_than_one_third: (conventional && total > 0).then(|| threshold(total / 3 + 1)),
-        fault_budget_plus_one: (conventional && total > 0).then(|| threshold((total - 1) / 3 + 1)),
+        greater_than_one_third: (!matches!(concentration, Concentration::None) && total > 0)
+            .then(|| threshold(total / 3 + 1)),
+        fault_budget_plus_one: (matches!(concentration, Concentration::Consensus) && total > 0)
+            .then(|| threshold((total - 1) / 3 + 1)),
     }
 }
 
@@ -425,7 +446,7 @@ mod tests {
         let groups = [("A", 2), ("B", 2), ("C", 2)]
             .map(|(label, count)| (Group::RegisteredLabel(label.into()), count))
             .into();
-        let row = distribution(groups, 6, true);
+        let row = distribution(groups, 6, Concentration::Consensus);
         assert_eq!(
             row.greater_than_one_third,
             Some(Threshold {
@@ -440,13 +461,26 @@ mod tests {
                 groups_to_reach: Some(1)
             }),
         );
-        let partial = distribution(row.groups, 7, true);
+        let partial = distribution(row.groups.clone(), 7, Concentration::Consensus);
         assert_eq!(partial.unknown, 1);
         assert_eq!(
             partial.greater_than_one_third.unwrap().groups_to_reach,
             None
         );
-        let cloud_engine = distribution(partial.groups, 6, false);
+        let boundary = distribution(row.groups, 6, Concentration::Descriptive);
+        assert_eq!(boundary.greater_than_one_third, row.greater_than_one_third);
+        assert!(boundary.fault_budget_plus_one.is_none());
+        let incomplete = distribution(boundary.groups, 7, Concentration::Descriptive);
+        assert_eq!(incomplete.unknown, 1);
+        assert_eq!(
+            incomplete.greater_than_one_third,
+            Some(Threshold {
+                nodes_required: 3,
+                groups_to_reach: None,
+            })
+        );
+        assert!(incomplete.fault_budget_plus_one.is_none());
+        let cloud_engine = distribution(partial.groups, 6, Concentration::for_subnet(3));
         assert!(cloud_engine.greater_than_one_third.is_none());
     }
 

@@ -384,7 +384,7 @@ mod tests {
     }
     #[test]
     fn unchanged_maximum_does_not_hide_new_group_breach_and_exception_is_conditional() {
-        use crate::topology::distribution;
+        use crate::topology::{Concentration, distribution};
         use Assessment::*;
         let state = |counts: &[(&str, u32)]| {
             distribution(
@@ -393,7 +393,7 @@ mod tests {
                     .map(|(key, count)| (Group::RegisteredLabel((*key).into()), *count))
                     .collect(),
                 counts.iter().map(|(_, count)| count).sum(),
-                true,
+                Concentration::Consensus,
             )
         };
         let before = state(&[

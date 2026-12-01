@@ -1,5 +1,6 @@
 import { Principal } from '@icp-sdk/core/principal';
 import { IDL } from '@icp-sdk/core/candid';
+import { acquireBoundary } from './boundary-acquisition.js';
 import { boundaryModel } from './boundary-model.js';
 import { executionComparison, liveError, result } from './client.js';
 import { reviewModel } from './detail-model.js';
@@ -84,7 +85,7 @@ export function captureBoundarySnapshot(snapshot, live) {
 }
 
 async function boundaryCase(ids, call, active, fixture) {
-  const live = unpack(await call(active, client => client.api_boundary_review(ids.map(BigInt))));
+  const live = unpack(await acquireBoundary(call, active, ids, { legacy: fixture }));
   const evidence = live.outcome.Ok;
   const pool = option(evidence.pool), final = option(evidence.final_verification)?.Ok;
   const scenario = evidence.scenarios[0], step = scenario?.steps[0];
@@ -93,8 +94,8 @@ async function boundaryCase(ids, call, active, fixture) {
       || step.issues.length) {
     throw new Error('Required Boundary comparison or final verification was unavailable. Open the proposal to inspect the evidence.');
   }
-  const model = boundaryModel(pool, comparison, step);
-  const snapshot = { ...model, fixtureLabel: fixture ? 'Disposable rehearsal' : undefined, notes: [], proposed: true, stateLabel: 'After proposal #' + ids[0],
+  const model = boundaryModel(pool, comparison, step, evidence.scenarios);
+  const snapshot = { ...model, fixtureLabel: fixture ? 'Disposable rehearsal' : undefined, notes: model.configurationFindings, proposed: true, stateLabel: 'After proposal #' + ids[0],
     version: pool.registry_version, scope: { pool: 'api-boundary', ids, step: 1, registry: String(pool.registry_version),
       inputHash: hex(option(evidence.input_hash) ?? []) },
     membership: 'Registered Boundary pool: ' + model.selectedCount + ' nodes',

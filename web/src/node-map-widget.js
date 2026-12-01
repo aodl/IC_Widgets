@@ -6,7 +6,7 @@ import { acceptNexusHost } from './widget-frame.js';
 
 const host = document.querySelector('main');
 const status = document.querySelector('#map-widget-status');
-let map, kind;
+let map, kind, domain;
 acceptNexusHost(EMBED_WIDGET.host, ({ scene }) => {
   try {
     if (scene?.kind !== 'ready') {
@@ -14,10 +14,11 @@ acceptNexusHost(EMBED_WIDGET.host, ({ scene }) => {
       return;
     }
     const value = hasBoundaryProfile(scene, boundaryMapProfile) ? readBoundaryMapScene(scene) : readMapScene(scene);
-    if (kind !== value.kind) {
+    if (kind !== value.kind || domain !== value.pool) {
       map?.dispose();
       kind = value.kind;
-      map = nodeMap({ existing: kind === 'existing' });
+      domain = value.pool;
+      map = nodeMap({ existing: kind === 'existing', membershipLabel: domain ? 'Registered Boundary roles' : undefined });
       host.replaceChildren(status, map.section);
     }
     status.textContent = value.label + ' · Registry ' + number(BigInt(value.registryVersion));

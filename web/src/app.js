@@ -414,14 +414,15 @@ function unavailable(reason) {
   publishEvidence(undefined, undefined, reason ?? 'Membership evidence is unavailable.');
 }
 
-let boundaryMode = false;
+let boundaryMode = false, historicalBoundary;
 const library = (!widget || inspectorWidget) && !bundledCase && !activeReplay ? mountReviewLibrary(remote, async () => {
   const pending = current?.session;
   if (request?.stopped === false) request.stopped = true;
   pending?.stop();
   await previewTask;
   await pending?.settled();
-}, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA) : undefined;
+}, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA, false,
+(snapshot, id) => historicalBoundary?.showHistorical(snapshot, id)) : undefined;
 if (library) reportContainer.before(library.section);
 
 if (widget) {
@@ -453,6 +454,7 @@ if (widget) {
           reportStatus.textContent = '';
           boundary = mountBoundaryInspector(remote, { embedded: true, local: LOCAL_REPLICA });
           reportContainer.replaceChildren(boundary.section);
+          historicalBoundary = boundary;
           subjectKey = undefined;
         }
         boundary.configure(values.subject, publish);
@@ -460,7 +462,7 @@ if (widget) {
       }
       if (boundary) {
         boundary.clear();
-        boundary = undefined;
+        boundary = historicalBoundary = undefined;
       }
       const input = values.subject;
       let subject, issue;
@@ -638,6 +640,7 @@ if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.st
     navigator?.dispose();
     navigator = undefined;
     boundary.clear();
+    historicalBoundary = undefined;
   };
   const openBoundary = () => {
     boundaryMode = true;
@@ -652,6 +655,7 @@ if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.st
       combine: (first, second) => boundary.select([String(first), String(second)]),
     });
     reportContainer.replaceChildren(navigator.section, boundary.section);
+    historicalBoundary = boundary;
     notice.textContent = '';
     navigator.show();
   };

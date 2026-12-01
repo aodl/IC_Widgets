@@ -3,6 +3,8 @@ import { idlFactory } from './reviewer.did.js';
 import { Principal } from '@icp-sdk/core/principal';
 import { hex, principal } from './view.js';
 import { memberEvidence } from './detail-model.js';
+import { boundaryMembers, retainedBoundaryDimensions } from './boundary-model.js';
+import { boundaryConfiguration } from './boundary-configuration.js';
 import { mapLocations } from './review-map.js';
 
 export const caseSchema = 'ic-widgets-review-case/1';
@@ -49,11 +51,16 @@ function verifyMapMembers(report, evidence) {
 function boundaryInputType() {
   const record = value => IDL.Variant({ Present: IDL.Record({ value }), Missing: IDL.Null,
     Deleted: IDL.Reserved, Unavailable: IDL.Reserved });
-  const node = IDL.Record({ metadata: IDL.Record({ operator: IDL.Opt(IDL.Principal) }) });
+  const node = IDL.Record({ metadata: IDL.Record({ operator: IDL.Opt(IDL.Principal) }),
+    ipv4: IDL.Opt(IDL.Text), domain: IDL.Opt(IDL.Text),
+    http: IDL.Opt(IDL.Record({ ip: IDL.Text, port: IDL.Nat32 })) });
   const center = IDL.Record({ registered_owner: IDL.Text, registered_region: IDL.Text,
     coordinates: IDL.Opt(IDL.Record({ longitude_e7: IDL.Int32, latitude_e7: IDL.Int32 })) });
   const operator = IDL.Record({ provider: IDL.Opt(IDL.Principal), data_center: IDL.Text });
   const roster = IDL.Record({ registry_version: IDL.Nat64, roster: IDL.Vec(IDL.Principal),
+    roles: IDL.Vec(IDL.Tuple(IDL.Principal, record(IDL.Text))),
+    assignments: IDL.Opt(IDL.Record({ listed: IDL.Nat32, checked: IDL.Nat32, assignments: IDL.Vec(IDL.Tuple(IDL.Principal,
+      IDL.Variant({ CheckedAbsent: IDL.Null, ConsensusSubnet: IDL.Principal, Incomplete: IDL.Null }))) })),
     nodes: IDL.Vec(IDL.Tuple(IDL.Principal, record(node))),
     operators: IDL.Vec(IDL.Tuple(IDL.Principal, record(operator))),
     data_centers: IDL.Vec(IDL.Tuple(IDL.Text, record(center))) });
@@ -201,7 +208,31 @@ export async function verifyCase(record) {
     const nodes = roster.nodes.map(([id, row]) => [id, row.Present
       ? { Present: { value: row.Present.value.metadata } } : row]);
     verifyMapMembers(report, { Nodes: rowMap(nodes), Operators: rowMap(roster.operators), DataCenters: rowMap(roster.data_centers) });
-
+    const all = boundaryMembers(roster);
+    const byId = new Map(all.map(node => [node.id, node]));
+    const dimensions = retainedBoundaryDimensions(report.dimensions, byId, before, after);
+    if (dimensions.some((row, index) => row !== report.dimensions[index])) {
+      report.dimensions = dimensions;
+      report.concentrationRecomputed = true;
+    }
+    report.members = report.members.map(node => {
+      const evidence = byId.get(node.id);
+      return { ...evidence, ...node, domain: evidence?.domain, ipv4: evidence?.ipv4, address: evidence?.address,
+        configurationKnown: !!evidence?.configurationKnown };
+    });
+    // New snapshots retain the union of all applicable states. A legacy snapshot
+    // may only establish its own before/proposed union; callers with all accepted
+    // stages can supply the cross-order reference set for a new report revision.
+    const refs = report.referenceMembers?.map(node => node.id) ?? report.members.map(node => node.id);
+    if (refs.some(id => !byId.has(id)) || report.members.some(node => !refs.includes(node.id))) {
+      throw new Error('Boundary geographic references do not match the captured records.');
+    }
+    report.referenceMembers = [...new Set(refs)].map(id => byId.get(id));
+    const coverage = roster.assignments[0];
+    if (coverage) report.assignmentCoverage = { checked: coverage.checked, listed: coverage.listed };
+    const configuration = boundaryConfiguration(report.members, coverage && coverage.checked === coverage.listed
+      && coverage.assignments.every(([, assignment]) => 'CheckedAbsent' in assignment));
+    report.notes = [...new Set([...(report.notes ?? []), ...configuration])];
   }
   report.geography = mapLocations(report.members, report.countries);
   return { id: record.id, body: record.body, bytes: bytes.length, data };

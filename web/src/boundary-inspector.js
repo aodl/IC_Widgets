@@ -1,9 +1,11 @@
 import { boundaryMapProfile, boundaryPool, readBoundarySubject } from './boundary-scope.js';
-import { boundaryPublication, boundaryTechnical } from './boundary-report.js';
+import { boundaryCoverageTables, boundaryPublication, boundaryTechnical } from './boundary-report.js';
 import { liveError, result } from './client.js';
+import { acquireBoundary } from './boundary-acquisition.js';
+import { configurationText } from './boundary-configuration.js';
 import { countryLabel } from './country-presentation.js';
 import { dashboardLink } from './dashboard.js';
-import { lifecycle, nodeFields, nodeHeaders } from './detail-model.js';
+import { distributionTables, distanceTitle, lifecycle, metricDelta, nodeFields, nodeHeaders } from './detail-model.js';
 import { nodeMap } from './map-interaction.js';
 import { proposerStatement, statements } from './proposer-statement.js';
 import { acceptScopedActivity, interactionChecks, nextActivityAttempt } from './review-checks.js';
@@ -36,13 +38,19 @@ const issueText = issue => {
   }
 };
 
+const scopeMessage = pool => 'Opening the registered API Boundary role pool at Registry ' + pool + '.';
+
+function sectionTable({ headers, rows }) {
+  return table(headers, rows.map(row => row.map(cell => cell?.delta ? deltaNode(cell.delta) : cell)));
+}
+
 function presentNodes(members) {
   return table([...nodeHeaders, 'Registered domain', 'HTTP endpoint', 'IPv4', 'Configured version'], members.map(node => [
     { Added: 'Add', Removed: 'Remove', Retained: 'Unchanged' }[node.role],
     ...nodeFields(node).map(field => field.country ? countryLabel(field.value, field.text, true)
       : field.entity && field.value ? dashboardLink(field.entity, field.value, field.text) : field.text),
-    node.domain || 'Unavailable', node.address ? '[' + node.address.ip + ']:' + node.address.port : 'Unavailable',
-    node.ipv4 ?? 'Not recorded', node.version || 'Unavailable',
+    configurationText(node).domain, node.address ? '[' + node.address.ip + ']:' + node.address.port : 'Unavailable',
+    configurationText(node).ipv4, node.version || 'Unavailable',
   ]));
 }
 
@@ -50,14 +58,50 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
   const section = styled('section', 'card boundary-review');
   const header = el('div');
   const content = el('div');
-  const map = !embedded ? nodeMap({ existing: false }) : undefined;
+  const map = !embedded ? nodeMap({ membershipLabel: 'Registered Boundary roles' }) : undefined;
   const editDraft = draftsByScene();
   section.append(el('h2', 'API Boundary Membership'), el('p', description),
     ...(local ? [styled('p', 'local-note', 'Fixture Registry and Governance evidence · disposable rehearsal.')] : []), header, content);
-  let generation = 0, key = null, published, send;
+  let generation = 0, key = null, published, send, latest, historical;
+
+  function deliver(value) {
+    published = value;
+    send?.({ scene: value });
+    if (map) {
+      if (value.kind === 'ready') map.update({ key: value.revision, members: value.value.members, countries: value.value.countries });
+      else map.update(undefined, value.reason ?? 'Waiting for registered Boundary evidence.');
+    }
+  }
+
+  function showScene(model, revision, label) {
+    deliver({ kind: 'ready', profile: boundaryMapProfile, revision, value: JSON.parse(JSON.stringify({
+      pool: boundaryPool, kind: model.proposed ? 'comparison' : 'existing', registryVersion: String(model.version),
+      label, members: model.members.map(node => ({
+        id: node.id, role: node.role, label: node.label, point: node.point, dc: node.dc, region: node.region,
+        owner: node.owner, provider: node.provider, operatorId: node.operatorId, locationIssue: node.locationIssue,
+      })), countries: model.countries,
+    })) });
+  }
+
+  function showHistorical(snapshot, id) {
+    historical = true;
+    generation++;
+    header.replaceChildren(el('p', scopeMessage(snapshot.scope.registry)));
+    content.replaceChildren(el('p', 'Historical comparison #' + snapshot.scope.ids.join(' + #') + ' · ' + snapshot.stateLabel),
+      action('Return to live Boundary review', () => {
+        historical = false;
+        select(latest, send, true);
+      }), ...(map ? [map.section] : []));
+    showScene(snapshot, 'historical/' + id, 'Historical API Boundary pool · ' + snapshot.stateLabel);
+  }
 
   function select(ids, publish, force = false) {
     send = publish;
+    latest = ids;
+    if (historical) {
+      if (published) deliver(published);
+      return;
+    }
     const subject = JSON.stringify(ids);
     if (subject === key && !force) {
       if (published) send?.({ scene: published });
@@ -66,14 +110,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
     key = subject;
     const ticket = ++generation;
     const active = () => ticket === generation;
-    const emit = value => {
-      published = value;
-      send?.({ scene: value });
-      if (map) {
-        if (value.kind === 'ready') map.update({ key: value.revision, members: value.value.members, countries: value.value.countries });
-        else map.update(undefined, value.reason ?? 'Waiting for registered Boundary evidence.');
-      }
-    };
+    const emit = deliver;
     header.replaceChildren(el('p', ids?.length ? ids.map(id => '#' + id).join(' + ') : 'Registered pool'));
     if (!ids) {
       emit({ kind: 'waiting' });
@@ -97,7 +134,12 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
     });
 
     async function run() {
-      const reply = await call(active, client => client.api_boundary_review(ids.map(BigInt)));
+      const progress = el('p', 'Checking the authoritative role roster and pinned records…');
+      content.replaceChildren(progress);
+      const reply = await acquireBoundary(call, active, ids, { legacy: local || !!replay,
+        waiting: () => { progress.textContent = 'Waiting for the reviewer to finish its current request…'; },
+        checkpoint: pin => { progress.textContent = 'Original Boundary roster checkpoint retained at Registry ' + pin
+          + '. Checking pinned records and final Governance evidence…'; } });
       if (!active() || !reply) return;
       const live = result(reply);
       if ('Err' in live.outcome) throw new Error(liveError(live.outcome.Err));
@@ -164,7 +206,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
         }
         const step = scenario?.steps[stage];
         const comparison = option(step?.comparison ?? []) ?? option(evidence.current);
-        const model = boundaryModel(pool, comparison, step);
+        const model = boundaryModel(pool, comparison, step, evidence.scenarios);
         const issues = scenario?.steps.slice(0, stage + 1).flatMap(row => row.issues) ?? [];
         const messages = issues.map(issueText);
         const incomplete = issues.some(issue => 'UncheckedAssignment' in issue || 'UnavailableVersion' in issue);
@@ -177,6 +219,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
           ...model.members.filter(row => row.role === 'Retained' && row.version !== row.priorVersion)
             .map(row => 'Configured version changes for ' + row.id + ' · ' + row.priorVersion + ' → ' + row.version + '.'),
           ...messages,
+          ...(proposed && verified && !issues.length ? model.configurationFindings : []),
         ].filter(Boolean);
         scene = { ...model, notes, stateLabel, proposed, version: pool.registry_version,
           replay: replay ?? (local ? { compositionFixture: true, registryVersion: String(pool.registry_version) } : undefined),
@@ -185,12 +228,13 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
           membership: 'Registered Boundary pool · ' + model.selectedCount + ' nodes',
           geography: mapLocations(model.members, model.countries), rosterObservation: pool.roster_observation,
           calculationInput: encoded, final: verified ?? [], proposals: evidence.proposals, receipts: live.receipts };
-        generate.disabled = !verified || !step || incomplete;
+        generate.disabled = !verified || !step || !proposed || !!issues.length;
         captureButton.disabled = generate.disabled;
         const rosterReceipt = live.receipts.find(row => row.id === pool.roster_observation);
         status.textContent = 'Registry ' + pool.registry_version + ' · ' + (ids.length
           ? verified ? 'Selected proposals verified after calculation.' : 'Final Governance verification unavailable' + (final?.Err ? ' · ' + liveError(final.Err) : '.')
           : 'Registered role roster checked at the pinned version.' + (rosterReceipt ? ' Observed ' + time(rosterReceipt.observed_at) + '.' : ''));
+        const tables = boundaryCoverageTables(scene, true);
         body.replaceChildren(...[el('h3', stateLabel),
           el('p', 'Registered pool · ', deltaNode({ text: model.beforeCount === model.selectedCount ? String(model.selectedCount) : undefined,
             before: model.beforeCount === model.selectedCount ? undefined : String(model.beforeCount),
@@ -204,23 +248,27 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
           notes.length ? el('ul', notes.map(text => el('li', text))) : null,
           coverage ? el('p', 'Consensus assignments · ' + coverage.checked + ' of ' + coverage.listed + ' listed subnets checked.') : null,
           step && generate.disabled ? el('p', 'Verified publication requires complete eligibility evidence and fresh Governance verification.') : null,
-          step && !proposed && !incomplete ? el('p', 'The selected change is inapplicable. The map and statistics show the current registered baseline.') : null,
-          el('details', Object.assign(el('summary', 'Registered nodes and roles'), { tabIndex: 0 }), presentNodes(model.members)),
-          el('details', el('summary', 'Registered concentration and distances'),
-            el('p', 'Group statistics describe registered entities. They carry no subnet consensus or Boundary availability threshold.'),
-            table(['Registered group', 'Distinct represented', 'Largest group'],
-              model.dimensions.map(row => [row.label, deltaNode(row.distinct), deltaNode(row.largest)])),
+          step && (!proposed || !verified || incomplete) ? el('p', 'The map shows the registered baseline until the selected proposal evidence is verified.') : null,
+          el('details', Object.assign(el('summary', 'Registered nodes and configuration'), { tabIndex: 0 }), presentNodes(model.members)),
+          el('details', el('summary', 'Decentralisation'),
+            el('p', 'Registered groupings describe concentration. Service resilience and independent ownership remain unverified.'),
+            ...distributionTables.map(({ key, title }) => el('div', el('h4', title),
+              key === 'coefficient' ? el('p', 'Minimum registered groups holding strictly more than one-third of roles. Maximum: ',
+                deltaNode(metricDelta(Math.floor(model.beforeCount / 3) + 1, Math.floor(model.selectedCount / 3) + 1))) : null,
+              table(model.dimensions.map(row => row.label), [model.dimensions.map(row => deltaNode(row[key]))]))),
+            el('h4', distanceTitle),
             table(model.distances.columns.map(col => col.label), [model.distances.columns.map(col => deltaNode(col.delta))]),
-            el('p', model.distances.coverage))].filter(Boolean));
+            el('p', model.distances.coverage)),
+          el('details', el('summary', 'Geographical coverage and redundancy'),
+            el('p', 'Distances compare fixed registered reference locations. Alternatives require a different registered data centre.'),
+            sectionTable(tables.regions),
+            sectionTable(tables.summary),
+            sectionTable(tables.locations))].filter(Boolean));
         if (map) body.append(map.section);
-        const revision = [inputHash, orderIndex, stage].join('/');
-        emit({ kind: 'ready', profile: boundaryMapProfile, revision, value: JSON.parse(JSON.stringify({
-          pool: boundaryPool, kind: proposed ? 'comparison' : 'existing', registryVersion: String(pool.registry_version),
-          label: 'API Boundary pool · ' + stateLabel, members: model.members.map(node => ({
-            id: node.id, role: node.role, label: node.label, point: node.point, dc: node.dc, region: node.region,
-            owner: node.owner, provider: node.provider, operatorId: node.operatorId, locationIssue: node.locationIssue,
-          })), countries: model.countries,
-        })) });
+        if (step && (!verified || issues.length)) {
+          const baseline = boundaryModel(pool, option(evidence.current), undefined, evidence.scenarios);
+          showScene({ ...baseline, version: pool.registry_version }, inputHash + '/baseline', 'API Boundary pool · Registered baseline');
+        } else showScene(scene, [inputHash, orderIndex, stage].join('/'), 'API Boundary pool · ' + stateLabel);
         updateChecks();
       }
 
@@ -274,7 +322,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
     }
   }
 
-  return { section, select,
+  return { section, select, showHistorical,
     configure(value, publish) {
       try { select(value?.kind === 'ready' ? readBoundarySubject(value) : undefined, publish); }
       catch (error) {
@@ -282,6 +330,6 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
         content.replaceChildren(el('p', error.message));
       }
     },
-    clear() { select(undefined, undefined, true); },
+    clear() { historical = false; select(undefined, undefined, true); },
   };
 }

@@ -15,7 +15,7 @@ use std::{
 };
 
 pub use activity::{LiveSubnetActivity, ObservedPurpose, RequestedReference};
-pub use boundary::BoundaryReview;
+pub use boundary::{BoundaryReference, BoundaryReview};
 pub use detail::{
     DetailComparisonInput, DetailKeys, DetailRecords, LiveMembershipComparison, LiveSubnetSnapshot,
     VerifiedMembershipExecution,

@@ -1,10 +1,13 @@
 //! On-demand evidence for the network-wide API Boundary role pool.
 use std::{
+    cell::RefCell,
     collections::{BTreeMap, BTreeSet},
     net::{Ipv4Addr, Ipv6Addr},
 };
 
 use candid::{CandidType, Principal, encode_one};
+use ic_cdk::api::time;
+use ic_stable_structures::StableBTreeMap;
 use nexus_domain::{Hash, sha256};
 use nexus_ic_sources::{
     decode_candid,
@@ -18,12 +21,16 @@ use nexus_review_engine::{
 use serde::Deserialize;
 
 use super::{
-    LiveError, LiveResponse, NODE_LIMIT, ProposalText, Request, RequestGuard, check_proposal,
+    LiveError, LiveReceipt, LiveResponse, NODE_LIMIT, ProposalText, Request, RequestGuard, SECOND,
+    check_proposal,
     detail::{ExecutionError, RegistryGraph},
     registry::{Resolver, pinned_head},
     source_error,
 };
-use crate::{Sources, review_records, store};
+use crate::{
+    Sources, review_records,
+    store::{self, Memory, V1},
+};
 
 #[derive(CandidType)]
 struct RosterRequest {}
@@ -56,7 +63,7 @@ struct FailureReason {
     error_message: String,
 }
 
-#[derive(CandidType)]
+#[derive(CandidType, Deserialize)]
 struct BoundaryProposal {
     evidence: ProposalEvidence,
     text: ProposalText,
@@ -146,19 +153,195 @@ pub struct BoundaryReview {
     final_verification: Option<Result<Vec<ProposalEvidence>, LiveError>>,
 }
 
+const CHECKPOINT_RETENTION: u64 = 14 * 24 * 60 * 60 * SECOND;
+const CHECKPOINT_CAPACITY: u64 = 64;
+const CHECKPOINT_BYTES: usize = 192 * 1024;
+
+#[derive(CandidType, Deserialize)]
+struct BoundaryCheckpoint {
+    expires_at: u64,
+    registry_version: u64,
+    roster_observation: u64,
+    roster: Vec<Principal>,
+    proposals: Vec<BoundaryProposal>,
+    receipts: Vec<LiveReceipt>,
+}
+
+#[derive(CandidType)]
+pub struct BoundaryReference {
+    id: Hash,
+    registry_version: u64,
+    expires_at: u64,
+    roster: Vec<Principal>,
+    roster_observation: u64,
+    initial: Vec<ProposalEvidence>,
+    payloads: Vec<Vec<u8>>,
+    receipts: Vec<LiveReceipt>,
+}
+
+thread_local! {
+    // Independent append-only memory ID; deployed Membership continuations use 23.
+    static BOUNDARY_BASELINES: RefCell<StableBTreeMap<Hash, V1<BoundaryCheckpoint>, Memory>> =
+        RefCell::new(StableBTreeMap::init(store::memory(24)));
+}
+
+impl BoundaryCheckpoint {
+    fn reference(&self, id: Hash) -> BoundaryReference {
+        BoundaryReference {
+            id,
+            registry_version: self.registry_version,
+            expires_at: self.expires_at,
+            roster: self.roster.clone(),
+            roster_observation: self.roster_observation,
+            initial: self
+                .proposals
+                .iter()
+                .map(|row| row.evidence.clone())
+                .collect(),
+            payloads: self
+                .proposals
+                .iter()
+                .map(|row| row.payload.clone())
+                .collect(),
+            receipts: self.receipts.clone(),
+        }
+    }
+}
+
+fn sources() -> Sources {
+    if cfg!(feature = "local-fixtures") {
+        store::config().sources
+    } else {
+        Sources::canonical()
+    }
+}
+
+fn open_before_execution(proposals: &[BoundaryProposal]) -> bool {
+    proposals.iter().all(|row| {
+        matches!(row.evidence.lifecycle_status, 1 | 3) && row.evidence.executed_at_seconds.is_none()
+    })
+}
+
+fn valid_selection(ids: &[u64]) -> bool {
+    ids.len() <= 2 && !ids.contains(&0) && (ids.len() != 2 || ids[0] != ids[1])
+}
+
+#[ic_cdk::query]
+fn boundary_request_busy() -> bool {
+    super::BUSY_UNTIL.get() > time()
+}
+
+#[ic_cdk::update]
+async fn capture_boundary_baseline(
+    ids: Vec<u64>,
+) -> Result<LiveResponse<Option<BoundaryReference>>, String> {
+    if ids.is_empty() || !valid_selection(&ids) {
+        return Err("Select one or two distinct positive proposal IDs.".into());
+    }
+    let guard = RequestGuard::acquire()?;
+    let mut request = Request::new(guard.0);
+    let sources = sources();
+    let outcome = async {
+        let proposals = read_proposals(&mut request, sources.governance, &ids).await?;
+        if !open_before_execution(&proposals) {
+            // Let the existing review path report terminal lifecycle, without assigning a roster.
+            return Ok(None);
+        }
+        let (registry_version, roster_observation, roster) =
+            read_roster(&mut request, sources.registry).await?;
+        let checkpoint = BoundaryCheckpoint {
+            expires_at: time() + CHECKPOINT_RETENTION,
+            registry_version,
+            roster_observation,
+            roster,
+            proposals,
+            receipts: request.receipts.clone(),
+        };
+        let actions: Vec<_> = checkpoint
+            .proposals
+            .iter()
+            .map(|row| {
+                (
+                    row.evidence.id,
+                    row.evidence.function,
+                    row.evidence.payload_hash,
+                )
+            })
+            .collect();
+        let id = sha256(
+            &encode_one((registry_version, &checkpoint.roster, actions))
+                .expect("checkpoint identity"),
+        );
+        if encode_one(&checkpoint).expect("checkpoint encoding").len() > CHECKPOINT_BYTES {
+            return Err(LiveError::ResultLimit);
+        }
+        BOUNDARY_BASELINES.with_borrow_mut(|rows| {
+            let now = time();
+            if now >= request.deadline {
+                return Err(LiveError::Deadline);
+            }
+            if let Some(V1(saved)) = rows.get(&id)
+                && saved.expires_at > now
+            {
+                return Ok(Some(saved.reference(id)));
+            }
+            let expired: Vec<_> = rows
+                .iter()
+                .filter(|row| row.value().0.expires_at <= now)
+                .map(|row| *row.key())
+                .collect();
+            for key in expired {
+                rows.remove(&key);
+            }
+            if rows.len() >= CHECKPOINT_CAPACITY {
+                return Err(source_error(
+                    roster_observation,
+                    "Boundary checkpoint store is full. Existing checkpoints are retained.",
+                ));
+            }
+            let reference = checkpoint.reference(id);
+            rows.insert(id, V1(checkpoint));
+            Ok(Some(reference))
+        })
+    }
+    .await;
+    Ok(request.finish(outcome))
+}
+
+#[ic_cdk::update]
+async fn resume_boundary_review(id: Hash) -> Result<LiveResponse<BoundaryReview>, String> {
+    let guard = RequestGuard::acquire()?;
+    let mut request = Request::new(guard.0);
+    let checkpoint = BOUNDARY_BASELINES
+        .with_borrow(|rows| rows.get(&id))
+        .map(|row| row.0)
+        .filter(|row| row.expires_at > time())
+        .ok_or("The original Boundary roster checkpoint is unavailable or expired.")?;
+    request.version = Some(checkpoint.registry_version);
+    // This is a new, empty request. The retained receipt IDs remain unchanged.
+    if let Err(error) = request.reuse_receipts(&checkpoint.receipts) {
+        return Ok(request.finish(Err(error)));
+    }
+    let outcome = complete(
+        &mut request,
+        sources(),
+        checkpoint.proposals,
+        checkpoint.registry_version,
+        checkpoint.roster_observation,
+        checkpoint.roster,
+    )
+    .await;
+    Ok(request.finish(outcome))
+}
+
 #[ic_cdk::update]
 async fn api_boundary_review(ids: Vec<u64>) -> Result<LiveResponse<BoundaryReview>, String> {
-    if ids.len() > 2 || ids.contains(&0) || (ids.len() == 2 && ids[0] == ids[1]) {
+    if !valid_selection(&ids) {
         return Err("Select up to two distinct positive proposal IDs.".into());
     }
     let guard = RequestGuard::acquire()?;
     let mut request = Request::new(guard.0);
-    let sources = if cfg!(feature = "local-fixtures") {
-        store::config().sources
-    } else {
-        Sources::canonical()
-    };
-    let outcome = review(&mut request, sources, &ids).await;
+    let outcome = review(&mut request, sources(), &ids).await;
     Ok(request.finish(outcome))
 }
 
@@ -392,10 +575,7 @@ async fn review(
     ids: &[u64],
 ) -> Result<BoundaryReview, LiveError> {
     let proposals = read_proposals(request, sources.governance, ids).await?;
-    if proposals.iter().any(|row| {
-        !matches!(row.evidence.lifecycle_status, 1 | 3)
-            || row.evidence.executed_at_seconds.is_some()
-    }) {
+    if !open_before_execution(&proposals) {
         return Ok(BoundaryReview {
             proposals,
             pool: None,
@@ -407,6 +587,18 @@ async fn review(
         });
     }
     let (version, observation, roster) = read_roster(request, sources.registry).await?;
+    complete(request, sources, proposals, version, observation, roster).await
+}
+
+async fn complete(
+    request: &mut Request,
+    sources: Sources,
+    proposals: Vec<BoundaryProposal>,
+    version: u64,
+    observation: u64,
+    roster: Vec<Principal>,
+) -> Result<BoundaryReview, LiveError> {
+    let ids: Vec<_> = proposals.iter().map(|row| row.evidence.id).collect();
     let mut resolver = Resolver {
         request,
         source: sources.registry,
@@ -560,7 +752,7 @@ async fn review(
     } else {
         Some(
             async {
-                let fresh = read_proposals(request, sources.governance, ids).await?;
+                let fresh = read_proposals(request, sources.governance, &ids).await?;
                 for (before, after) in proposals.iter().zip(&fresh) {
                     check_proposal(&before.evidence, &after.evidence)?;
                 }
@@ -614,13 +806,13 @@ fn simulate(
                     if proposed.insert(id, version.clone()).is_some() {
                         issues.push(Issue::AlreadyBoundary(id));
                     }
-                    if let Some(a) = assignments.and_then(|a| a.assignments.get(&id)) {
-                        match a {
-                            Assignment::ConsensusSubnet(subnet) => {
-                                issues.push(Issue::ConsensusAssignment(id, *subnet))
-                            }
-                            Assignment::Incomplete => issues.push(Issue::UncheckedAssignment(id)),
-                            Assignment::CheckedAbsent => {}
+                    match assignments.and_then(|a| a.assignments.get(&id)) {
+                        Some(Assignment::ConsensusSubnet(subnet)) => {
+                            issues.push(Issue::ConsensusAssignment(id, *subnet))
+                        }
+                        Some(Assignment::CheckedAbsent) => {}
+                        Some(Assignment::Incomplete) | None => {
+                            issues.push(Issue::UncheckedAssignment(id))
                         }
                     }
                 } else if proposed.remove(&id).is_none() {

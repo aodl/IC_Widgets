@@ -30,7 +30,7 @@ pub use metrics_archive::{
 };
 pub use model::{Observation, ProbeRequest, Receipt, Sources};
 pub use on_demand::{
-    BaselineReference, BoundaryReview, CandidateAssignment, CapturedComparison,
+    BaselineReference, BoundaryReference, BoundaryReview, CandidateAssignment, CapturedComparison,
     DetailComparisonInput, DetailKeys, DetailRecords, FirewallCapture, IncomingAssignment,
     IncomingCoverage, LiveError, LiveMembershipComparison, LivePerformance, LiveReceipt,
     LiveResponse, LiveReview, LiveSubnetActivity, LiveSubnetSnapshot, LiveUsage, ObservedPurpose,
