@@ -1,0 +1,25 @@
+Disposable project: /home/codexdev/nx-gate.MQkSY3zl
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/nx-gate.MQkSY3zl/dfx.json
+Replica API running in the background on 127.0.0.1:4963
+fixture canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+nx_firewall canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+nx_host canister created with canister id: u6s2n-gx777-77774-qaaba-cai
+reviewer canister created with canister id: uzt4z-lp777-77774-qaabq-cai
+Installed code for canister fixture, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Installed code for canister reviewer, with canister ID uzt4z-lp777-77774-qaabq-cai
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+()
+Installed code for canister nx_firewall, with canister ID uxrrr-q7777-77774-qaaaq-cai
+   Compiling network-nexus-frontend v0.1.0 (/home/codexdev/nexus-maintained)
+    Finished `release` profile [optimized] target(s) in 14.38s
+Installed code for canister nx_host, with canister ID u6s2n-gx777-77774-qaaba-cai
+Certified standalone and composed firewall review, exact ZIP hashes and browser-local reopen verified.
+Using project-specific network 'local' defined in /home/codexdev/nx-gate.MQkSY3zl/dfx.json
+All local network processes stopped
