@@ -1,0 +1,83 @@
+Disposable exact-package project: /home/codexdev/nx-roll.JgaOzPMw
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/nx-roll.JgaOzPMw/dfx.json
+Replica API running in the background on 127.0.0.1:4965
+activity canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+fixture canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+frontend canister created with canister id: u6s2n-gx777-77774-qaaba-cai
+inspector canister created with canister id: uzt4z-lp777-77774-qaabq-cai
+reviewer canister created with canister id: umunu-kh777-77774-qaaca-cai
+Installed code for canister fixture, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Module hash: 0x8f0e6f8db3a78068b48e0ebcd412efd523d64d0fcf0c0220eba20f817f3b376a
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+()
+Installed code for canister reviewer, with canister ID umunu-kh777-77774-qaaca-cai
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+"104"
+Error: Failed to install wasm module to canister 'reviewer'.
+Caused by: Failed during wasm installation call
+Caused by: The replica returned a rejection error: reject code SysTransient, reject message Canister umunu-kh777-77774-qaaca-cai is rate limited because it executed too many instructions in the previous install_code messages. Please retry installation after several minutes.
+Retry the installation at a later time. See documentation: https://internetcomputer.org/docs/current/references/execution-errors#install-code-rate-limited, error code Some("IC0209")
+Upgraded code for canister reviewer, with canister ID umunu-kh777-77774-qaaca-cai
+Module hash: 0x8252df32f6ea5e850815f34ba488ca82bdcd10ab5a01012fb8ace1582bf9cbc7
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+Error: Failed to install wasm module to canister 'reviewer'.
+Caused by: Failed during wasm installation call
+Caused by: The replica returned a rejection error: reject code SysTransient, reject message Canister umunu-kh777-77774-qaaca-cai is rate limited because it executed too many instructions in the previous install_code messages. Please retry installation after several minutes.
+Retry the installation at a later time. See documentation: https://internetcomputer.org/docs/current/references/execution-errors#install-code-rate-limited, error code Some("IC0209")
+Upgraded code for canister reviewer, with canister ID umunu-kh777-77774-qaaca-cai
+Module hash: 0x3fa1f04a2756dba59cc97101ad1889ce7135b23e2aa074d4457fe7682fd011a5
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+Error: Failed to install wasm module to canister 'reviewer'.
+Caused by: Failed during wasm installation call
+Caused by: The replica returned a rejection error: reject code SysTransient, reject message Canister umunu-kh777-77774-qaaca-cai is rate limited because it executed too many instructions in the previous install_code messages. Please retry installation after several minutes.
+Retry the installation at a later time. See documentation: https://internetcomputer.org/docs/current/references/execution-errors#install-code-rate-limited, error code Some("IC0209")
+Upgraded code for canister reviewer, with canister ID umunu-kh777-77774-qaaca-cai
+Module hash: 0x8252df32f6ea5e850815f34ba488ca82bdcd10ab5a01012fb8ace1582bf9cbc7
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+Retained baseline Candid content matched under exact predecessor, candidate and restored reviewer.
+Installed code for canister frontend, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0x4297e636f1a4f5cf555469ff143d60ac761c6ccef897af64dc1240b819955564
+Upgraded code for canister frontend, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0xaf9a7e13dd86cae05ec2b6cbfd546be750c25c062cfde7c1dc30561a4d910880
+Upgraded code for canister frontend, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0x4297e636f1a4f5cf555469ff143d60ac761c6ccef897af64dc1240b819955564
+Using project-specific network 'local' defined in /home/codexdev/nx-roll.JgaOzPMw/dfx.json
+All local network processes stopped
