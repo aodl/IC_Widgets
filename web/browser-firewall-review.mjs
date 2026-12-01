@@ -90,7 +90,7 @@ try {
   assert.ok(methods.includes('capture_firewall_review'));
   await context.grantPermissions(['clipboard-read'], { origin: host.origin });
   await widget.getByRole('button', { name: 'Copy Markdown' }).click();
-  await widget.getByRole('status').getByText(/Review Markdown copied|Copy the selected review Markdown/).waitFor();
+  await widget.getByRole('status').filter({ hasText: /Review Markdown copied|Copy the selected review Markdown/ }).waitFor();
   const copyStatus = await widget.getByRole('status').textContent();
   const markdown = await widget.locator('textarea[readonly]').last().inputValue();
   if (copyStatus === 'Review Markdown copied.') {
