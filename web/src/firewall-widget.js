@@ -175,6 +175,25 @@ async function show(input, provenance, row) {
   ].filter(Boolean).join('\n\n') + '\n';
   const draft = Object.assign(el('textarea'), { value: state.draft, rows: 5, maxLength: 16000 });
   const report = Object.assign(el('textarea'), { value: markdown(), readOnly: true, rows: 14 });
+  const sourceText = details('Review Markdown', report);
+  const copy = action('Copy Markdown', () => task(async () => {
+    try {
+      await navigator.clipboard.writeText(report.value);
+      status.textContent = 'Review Markdown copied.';
+    } catch {
+      const wasOpen = sourceText.open;
+      sourceText.open = true;
+      report.focus();
+      report.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch { /* Keep the selected text available. */ }
+      if (copied) {
+        sourceText.open = wasOpen;
+        copy.focus({ preventScroll: true });
+        status.textContent = 'Review Markdown copied.';
+      } else status.textContent = 'Copy the selected review Markdown from the field.';
+    }
+  }));
   state.refreshMarkdown = () => { report.value = markdown(); };
   draft.addEventListener('input', () => { state.draft = draft.value; state.refreshMarkdown(); });
   draft.addEventListener('change', () => task(async () => {
@@ -223,10 +242,8 @@ async function show(input, provenance, row) {
     el('h3', 'Same-scope discovery'), discoverStatus,
     comparison && action('Check up to three other observed firewall proposals', () => task(() => dependencyCheck(state, discoverStatus))),
     el('label', 'Reviewer judgement', draft),
-    details('Review Markdown', report),
-    styled('div', 'actions', action('Copy Markdown', () => task(async () => {
-      await navigator.clipboard.writeText(markdown()); status.textContent = 'Review Markdown copied.';
-    })), action('Download evidence ZIP', () => task(exportZip)),
+    sourceText,
+    styled('div', 'actions', copy, action('Download evidence ZIP', () => task(exportZip)),
     action('Export portable case', () => saveFile('firewall-case-' + input.id + '.json', JSON.stringify({ id: row.id, body: row.body }), 'application/json'))));
 }
 

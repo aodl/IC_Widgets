@@ -88,6 +88,17 @@ try {
     throw error;
   }
   assert.ok(methods.includes('capture_firewall_review'));
+  await context.grantPermissions(['clipboard-read'], { origin: host.origin });
+  await widget.getByRole('button', { name: 'Copy Markdown' }).click();
+  await widget.getByRole('status').getByText(/Review Markdown copied|Copy the selected review Markdown/).waitFor();
+  const copyStatus = await widget.getByRole('status').textContent();
+  const markdown = await widget.locator('textarea[readonly]').last().inputValue();
+  if (copyStatus === 'Review Markdown copied.') {
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), markdown);
+  } else {
+    assert.equal(await widget.locator('textarea[readonly]').last().evaluate(field =>
+      field.value.slice(field.selectionStart, field.selectionEnd)), markdown);
+  }
   const zipEvent = page.waitForEvent('download');
   await widget.getByRole('button', { name: 'Download evidence ZIP' }).click();
   const archive = resolve(output, 'firewall-review-145100.zip');
@@ -99,9 +110,10 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     assert m['proposalId']=='145100' and m['matched']
     for name, digest in m['files'].items():
         assert hashlib.sha256(z.read(name)).hexdigest()==digest
+    assert hashlib.sha256(z.read('review.md')).hexdigest()==sys.argv[2]
     assert b'New scoped allowance: 2600:c00:2:100::/64' in z.read('review.md')
     print(json.dumps(m))
-`, archive], { encoding: 'utf8' }));
+`, archive, createHash('sha256').update(markdown).digest('hex')], { encoding: 'utf8' }));
   await page.screenshot({ path: resolve(output, 'firewall-composed.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: resolve(output, 'firewall-390.png') });
@@ -111,6 +123,6 @@ with zipfile.ZipFile(sys.argv[1]) as z:
   await widget.getByText(/Expected result hash matches/).waitFor();
   assert.deepEqual(external, []);
   assert.deepEqual(errors, []);
-  await writeFile(resolve(output, 'firewall-browser.json'), JSON.stringify({ verified, checkedRoutes, methods, manifest, external, errors }, null, 2));
+  await writeFile(resolve(output, 'firewall-browser.json'), JSON.stringify({ verified, checkedRoutes, methods, manifest, copyStatus, external, errors }, null, 2));
   console.log('Certified standalone and composed firewall review, exact ZIP hashes and browser-local reopen verified.');
 } finally { await browser.close(); }
