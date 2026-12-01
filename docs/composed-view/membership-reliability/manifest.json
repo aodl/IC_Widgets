@@ -10,7 +10,11 @@
     "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
     "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
     "command": "scripts/build-frontend-wasm.sh",
-    "gzip": "gzip -n -c"
+    "gzip": "gzip -n -c",
+    "pathRemapping": "scripts/release-rustc.sh",
+    "cargoIncremental": false,
+    "activityView": "activity",
+    "inspectorView": "inspector"
   },
   "packages": [
     {
@@ -91,5 +95,11 @@
         }
       }
     }
-  ]
+  ],
+  "verification": {
+    "rebuilds": 2,
+    "pairedGzipDigestsMatched": true,
+    "sourceProbe": "evidence/recovery-index.json",
+    "browser": "evidence/membership-browser.json"
+  }
 }
