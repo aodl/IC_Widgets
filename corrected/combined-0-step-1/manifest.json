@@ -1,0 +1,36 @@
+{
+  "schema": "ic-widgets-review-package/1",
+  "rendering": "ic-widgets-review-map/1",
+  "caseSha256": "75858146d262944b0b10ab42a217277ec371ee9a5fc0efa3047f10e90dd1becb",
+  "proposalIds": [
+    "145096",
+    "145097"
+  ],
+  "pool": "api-boundary",
+  "registry": "66565",
+  "selectedComparison": {
+    "order": [
+      "145096",
+      "145097"
+    ],
+    "step": 1
+  },
+  "observedNs": {
+    "145096": "1796134813468283629",
+    "145097": "1796134813468283629"
+  },
+  "calculationInputSha256": "7297c5d5227a02da2da0ca600d625ac5d6a27f8b3b10b8d0ad1a32c1e0cd9900",
+  "portableCalculationInputSha256": "7297c5d5227a02da2da0ca600d625ac5d6a27f8b3b10b8d0ad1a32c1e0cd9900",
+  "acceptedDigestIncludesOriginalContext": false,
+  "files": {
+    "review.md": "c7d3ed9e876b583be7b4eccce64e0d2195a7b477d25531ecd37cd1a4e3158787",
+    "map.png": "e8eda5f42d8cd70cfaef3731b4da10101f0fa7207a5eb1e0b61da3846af00980",
+    "technical-evidence.md": "76341d9c1044c6c65dc560817399fb7d73b087f67b96df691c289b82eb560cc7"
+  },
+  "publicationRevision": "boundary-membership/3",
+  "checks": {
+    "baseline": "Verified comparison at the original pin",
+    "assignments": "See captured Boundary checks",
+    "discovery": "pending"
+  }
+}

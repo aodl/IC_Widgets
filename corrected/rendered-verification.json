@@ -1,0 +1,22 @@
+[
+  {
+    "id": "145096",
+    "registry": "66565",
+    "markdown": "4c969abb943e128b4024eb5d596aadf5c4798c21e92cf860704997433549b2df",
+    "map": "ab74cd540f1e0a79f1f0158c0ff0a761d56016e8ae524d061d47723fe7bf3a5c",
+    "changedCells": 9,
+    "collapsedOtherNodes": true,
+    "decentralisationTables": 4,
+    "neutral": true
+  },
+  {
+    "id": "145097",
+    "registry": "66565",
+    "markdown": "e9405cef7ba4f2b29617e760b49ff078d6b2d4a158576eaa2b287571ddc1850f",
+    "map": "075ed72ab3ad34134920d6fa6e9ae70bb60780db06dbaf7e23a1adcd769bd0f8",
+    "changedCells": 18,
+    "collapsedOtherNodes": true,
+    "decentralisationTables": 4,
+    "neutral": true
+  }
+]
