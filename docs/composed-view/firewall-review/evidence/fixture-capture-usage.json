@@ -1,0 +1,10 @@
+{
+  "calls": 4,
+  "source_bytes": "10479",
+  "started_at": "1796088484001100456",
+  "finished_at": "1796088484001100456",
+  "instructions": "16429038",
+  "peak_batch_reservation": "42_102_455_000",
+  "localRegistry": "6",
+  "fixture": true
+}

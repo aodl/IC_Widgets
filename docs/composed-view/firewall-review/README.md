@@ -21,3 +21,19 @@ The retained rule record was written at 59067. Add position 6 produced seven rul
 The cited service and ownership statements are proposer attribution. The result hash verifies mechanical reproduction under the inspected implementation. It cannot establish the deployed firewall, operational need or owner identity.
 
 [Upstream mutation and hash](https://github.com/dfinity/ic/blob/e6b6bfd26f49173d007dea16d0b9b2f91c4009be/rs/registry/canister/src/mutations/firewall.rs) · [Protobuf schema](https://github.com/dfinity/ic/blob/e6b6bfd26f49173d007dea16d0b9b2f91c4009be/rs/protobuf/def/registry/firewall/v1/firewall.proto) · [Registry key mapping](https://github.com/dfinity/ic/blob/e6b6bfd26f49173d007dea16d0b9b2f91c4009be/rs/registry/keys/src/lib.rs) · [Orchestrator](https://github.com/dfinity/ic/blob/e6b6bfd26f49173d007dea16d0b9b2f91c4009be/rs/orchestrator/src/firewall.rs)
+
+## Disposable verification and release scope
+
+The certified rehearsal verified the ordinary standalone document, the Firewall document and both of its referenced content-addressed assets. Chromium replayed the recorded case without source calls. The actual sandboxed Nexus iframe then captured a fixture copy, generated its evidence ZIP and reopened the result after reload. File digests were verified after the browser download. The fixture reused the authentic wire instruction and rule content at a synthetic Registry pin. These observations are separate from the recorded Registry 66344 replay.
+
+- [Certified routes and browser results](evidence/firewall-browser.json)
+- [Independent widget](evidence/firewall-standalone.png)
+- [Composed view](evidence/firewall-composed.png)
+- [390-pixel view](evidence/firewall-390.png)
+- [Recorded portable case](evidence/firewall-case-145100.json)
+- [Disposable downloaded ZIP](evidence/firewall-review-145100.zip)
+- [Disposable source usage](evidence/fixture-capture-usage.json)
+
+The candidate targets the existing reviewer and standalone canisters after the separate Membership reliability gate. Upgrade order would be reviewer, then standalone. To roll back, restore the exact standalone predecessor before the reviewer. Browser-local retained evidence remains tied to the same origin. No stable migration is required and the additive service passed the reviewer Candid compatibility check. The Activity, Inspector, Map, Performance and Network Nexus host packages are outside the Firewall installation scope. A production composition would still need explicit trusted catalogue approval for the existing standalone origin and the new route.
+
+Fresh reviewer status was 2,325,440,318,952 liquid cycles at 13,181,371,907 idle cycles per day. The preceding Fiduciary provision of 784,628,461,538 cycles for each full install and fallback would leave about 23.58 additional idle days after a 30-day freezing reserve and the existing 50-billion liquid floor. This is an estimate based on the sampled balance and preceding provision. Refresh the budget and verify exact predecessor packages before any separately authorized release.
