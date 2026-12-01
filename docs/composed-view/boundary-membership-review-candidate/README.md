@@ -1,6 +1,6 @@
 # API Boundary Membership review candidate
 
-Boundary publication now uses the shared Membership renderer for linked headings, optional reviewer fields, maps, node-role markup, unchanged nodes and the six registered grouping dimensions. Boundary adds IPv4 and Domain to the publication table. The technical evidence keeps the HTTP endpoint, configured version, calculation inputs and receipts. It carries neither a consensus margin nor a service health claim.
+Boundary publication now uses the shared Membership renderer for linked headings, optional reviewer fields, maps, node-role markup, unchanged nodes and the six registered grouping dimensions. Boundary adds IPv4 and Domain to the publication table. The technical evidence keeps the HTTP endpoint, configured version, calculation inputs and receipts. The shared deterministic grouping engine supplies the descriptive strict one-third coefficient independently of its consensus calculations. Older saved reports have no derived threshold field. Their offline replay reconstructs it from the verified original pinned group labels, preserving unavailable values when grouping evidence is incomplete. The portable case and its prior packages keep their original bytes. The new technical report identifies the replay calculation separately from the original source evidence.
 
 ## Registry semantics and inventory
 
@@ -34,7 +34,7 @@ An append-only stable map uses memory ID 24, up to 64 entries of 192 KiB each fo
 
 An ordinary new review uses one additional reviewer ingress for the checkpoint and reuses the original acquisition receipts during resume, without another Registry or Governance source read in the normal path. Waiting performs bounded idle queries without source dispatch. No mainnet cycle expenditure was measured. Install prepayments, observed cycles, freezing and fallback reserves require separate release preflight.
 
-Opening a saved Boundary case selects historical map mode until the reviewer explicitly returns to live mode. Changing the Activity selection while historical keeps the historical map and records the latest live input for when the reviewer returns. Saved case labels carry the order, step and pin. Regeneration uses publication revision `boundary-membership/2` and preserves the portable case digest. An earlier prepared package remains downloadable byte-for-byte.
+Opening a saved Boundary case selects historical map mode until the reviewer explicitly returns to live mode. Changing the Activity selection while historical keeps the historical map and records the latest live input for when the reviewer returns. Saved case labels carry the order, step and pin. Regeneration uses publication revision `boundary-membership/3` and preserves the portable case digest. An earlier prepared package remains downloadable byte-for-byte.
 
 ## Validation artifacts
 
@@ -49,3 +49,5 @@ The earlier standalone and composed investigation established byte-identical re-
 Release scope: Reviewer, Inspector and Standalone for acquisition and publication; Activity and the shared Map for Boundary-specific wording. Host and Performance packages remain out of scope. A production deployment and rollback rehearsal using these exact gzip packages remain release gates.
 
 All 74 IC Widgets frontend tests and 18 Network Nexus tests passed. The candidate reviewer Candid interface was checked against its predecessor. Two builds produced matching gzip bytes for all five proposed packages.
+
+The focused release proposal upgrades Reviewer, Inspector and Standalone, in that order. It retains the installed Activity and Map revisions because their candidate changes are terminology only. Their exact packages remain deferred under the existing reserve requirements. Refer to the separate artifact manifest for the build revisions and rollout scope. Complete compiled packages for the deferred widgets may include the shared correction, but are outside the proposed three-component rollout.

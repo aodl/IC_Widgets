@@ -127,7 +127,7 @@ export async function prepareReviewPackage(record, markdown, mapLink, renderedMa
   const identity = packageManifest(record, await sha256(markdownBytes), await sha256(mapBytes));
   const files = [['review.md', markdownBytes], ['map.png', mapBytes]];
   if (snapshot.scope.pool) {
-    identity.publicationRevision = 'boundary-membership/2';
+    identity.publicationRevision = 'boundary-membership/3';
     if (technical) {
       const bytes = encoder.encode(technical);
       identity.files['technical-evidence.md'] = await sha256(bytes);

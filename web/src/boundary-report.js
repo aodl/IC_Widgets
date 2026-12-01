@@ -60,6 +60,7 @@ export function boundaryTechnical(model, draft) {
     'Network-wide API Boundary role roster at Registry ' + model.scope.registry + ' · source observation ' + model.rosterObservation + '.',
     model.assignmentCoverage && 'Consensus assignments: ' + model.assignmentCoverage.checked + ' of '
       + model.assignmentCoverage.listed + ' listed subnets checked at the original pin.',
+    model.concentrationRecomputed && 'Descriptive concentration recomputed from the original pinned registered grouping evidence.',
     'Calculation input SHA-256 `' + model.scope.inputHash + '`.',
     'Exact Candid calculation input (hex)\n\n`' + hex(model.calculationInput) + '`',
     '### Accepted executable payloads',

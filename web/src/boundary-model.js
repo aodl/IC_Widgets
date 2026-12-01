@@ -1,5 +1,5 @@
 import { countryComparison } from './country-presentation.js';
-import { compositionDimensions, compositionRows, distanceSummary, memberEvidence } from './detail-model.js';
+import { compositionDimensions, compositionRows, distanceSummary, memberEvidence, metricDelta } from './detail-model.js';
 import { boundaryConfiguration } from './boundary-configuration.js';
 import { branch, option, principal } from './view.js';
 
@@ -45,4 +45,43 @@ export function boundaryModel(pool, comparison, step, scenarios = []) {
     assignmentCoverage: coverage && { listed: coverage.listed, checked: coverage.checked },
     dimensions, countries, distances: distanceSummary(baseline.distances, selected.distances),
     beforeCount: baseline.member_count, selectedCount: selected.member_count };
+}
+
+// Packages captured before descriptive thresholds were emitted have no saved
+// coefficient. Reconstruct it offline from the verified, pinned member records.
+export function retainedBoundaryDimensions(dimensions, members, before, after) {
+  const groupLabels = {
+    RegisteredContinent: member => geographyLabel(member, 0),
+    RegisteredCountry: member => geographyLabel(member, 1),
+    DataCenter: member => member.dc,
+    RegisteredOwner: member => member.owner,
+    Provider: member => member.provider,
+    Operator: member => member.operatorId,
+  };
+  return dimensions.map(row => {
+    if (row.thresholds?.some(Number.isInteger)) return row;
+    const label = groupLabels[row.key];
+    if (!label) return row;
+    const values = [before, after].map(ids => {
+      if (!ids.size) return {};
+      const threshold = Math.floor(ids.size / 3) + 1;
+      const counts = new Map();
+      for (const id of ids) {
+        const member = members.get(id);
+        const key = member && label(member);
+        if (!key) return { threshold };
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      let sum = 0;
+      const index = [...counts.values()].sort((a, b) => b - a).findIndex(count => (sum += count) >= threshold);
+      return { threshold, coefficient: index + 1 };
+    });
+    return { ...row, thresholds: values.map(value => value.threshold),
+      coefficient: metricDelta(...values.map(value => value.coefficient)) };
+  });
+}
+
+function geographyLabel(member, index) {
+  const labels = member.region?.split(',');
+  return labels?.length >= 2 ? labels[index].trim() : undefined;
 }

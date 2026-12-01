@@ -35,7 +35,8 @@ window.revise = async (records) => {
     const pkg = await prepareReviewPackage(accepted, markdown, undefined, undefined, undefined, undefined, technical);
     output.push({ name, digest: accepted.id, report: markdown, technical, manifest: JSON.parse(pkg.manifest),
       png: await bytes(pkg.map), zip: await bytes(pkg.zip), count: [report.beforeCount, report.selectedCount],
-      registry: report.scope.registry, assignments: report.assignmentCoverage, geography: analysis });
+      registry: report.scope.registry, assignments: report.assignmentCoverage, geography: analysis,
+      coefficients: report.dimensions.map(row => row.coefficient.text), thresholds: report.dimensions.map(row => row.thresholds) });
   }
   return output;
 };
@@ -43,6 +44,14 @@ window.revise = async (records) => {
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-sandbox'] });
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const populations = {
+  22: { threshold: 8, coefficients: [1, 2, 7, 4, 4, 7] },
+  23: { threshold: 8, coefficients: [1, 2, 7, 4, 4, 7] },
+  20: { threshold: 7, coefficients: [1, 2, 6, 3, 3, 6] },
+  21: { threshold: 8, coefficients: [2, 2, 7, 4, 4, 7] },
+};
+const delta = (a, b) => a === b ? String(a) : a + ' → ' + b;
+const markup = (a, b) => a === b ? String(a) : '<del>' + a + '</del> → <ins>' + b + '</ins>';
 const expected = { '145096': [22, 23], '145097': [22, 20],
   'combined-0-step-1': [22, 23], 'combined-0-step-2': [22, 21],
   'combined-1-step-1': [22, 20], 'combined-1-step-2': [22, 21] };
@@ -61,16 +70,26 @@ try {
   const rendered = await page.evaluate(items => window.revise(items), records);
   await mkdir(output, { recursive: true });
   const results = [];
-  for (const { name, digest, report, technical, manifest, png, zip, count, registry, assignments, geography } of rendered) {
+  for (const { name, digest, report, technical, manifest, png, zip, count, registry, assignments, geography, coefficients, thresholds } of rendered) {
     assert.deepEqual(count, expected[name]);
     assert.equal(registry, '66565');
     if (name !== '145097') assert.deepEqual(assignments, { checked: 101, listed: 101 });
     assert.equal(manifest.caseSha256, digest);
-    assert.equal(manifest.publicationRevision, 'boundary-membership/2');
+    assert.equal(manifest.publicationRevision, 'boundary-membership/3');
     assert.match(report, /Subject: API Boundary Node pool/);
     assert.match(report, /\| IPv4 \| Domain \|/);
     assert.match(report, /<summary>Other Nodes/);
-    assert.match(report, /Nakamoto coefficients/);
+    const [before, after] = count.map(size => populations[size]);
+    assert.deepEqual(coefficients, before.coefficients.map((value, i) => delta(value, after.coefficients[i])), name);
+    assert.deepEqual(thresholds, before.coefficients.map(() => [before.threshold, after.threshold]), name);
+    const coefficientRow = '| ' + before.coefficients.map((value, i) => markup(value, after.coefficients[i])).join(' | ') + ' |';
+    const maximum = 'The maximum possible is ' + markup(before.threshold, after.threshold) + '.';
+    for (const text of [report, technical]) {
+      const section = text.split('### Nakamoto coefficients\n')[1]?.split('### Distances between registered node locations')[0];
+      assert.ok(section?.includes(coefficientRow), name + ': rendered coefficients');
+      assert.ok(section?.includes(maximum), name + ': rendered maximum');
+    }
+    assert.match(technical, /Descriptive concentration recomputed from the original pinned registered grouping evidence/);
     assert.match(report, /\]\(map\.png\)/);
     assert.doesNotMatch(report, /Reviewer vote|Reviewer attribution|fault margin|\| Configured version \|/);
     const image = Buffer.from(png);
@@ -89,7 +108,7 @@ try {
       assert.equal(hash(await readFile(resolve(folder, file))), digest);
     }
     const originalArchive = await readFile(resolve(input, name + '-review.zip'));
-    results.push({ name, count, registry, assignments, geography, manifest,
+    results.push({ name, count, registry, assignments, geography, manifest, coefficients, thresholds,
       newZip: hash(Buffer.from(zip)), originalZip: hash(originalArchive) });
   }
   const combined = results.filter(row => row.name.startsWith('combined'));

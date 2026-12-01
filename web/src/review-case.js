@@ -3,7 +3,7 @@ import { idlFactory } from './reviewer.did.js';
 import { Principal } from '@icp-sdk/core/principal';
 import { hex, principal } from './view.js';
 import { memberEvidence } from './detail-model.js';
-import { boundaryMembers } from './boundary-model.js';
+import { boundaryMembers, retainedBoundaryDimensions } from './boundary-model.js';
 import { boundaryConfiguration } from './boundary-configuration.js';
 import { mapLocations } from './review-map.js';
 
@@ -210,6 +210,11 @@ export async function verifyCase(record) {
     verifyMapMembers(report, { Nodes: rowMap(nodes), Operators: rowMap(roster.operators), DataCenters: rowMap(roster.data_centers) });
     const all = boundaryMembers(roster);
     const byId = new Map(all.map(node => [node.id, node]));
+    const dimensions = retainedBoundaryDimensions(report.dimensions, byId, before, after);
+    if (dimensions.some((row, index) => row !== report.dimensions[index])) {
+      report.dimensions = dimensions;
+      report.concentrationRecomputed = true;
+    }
     report.members = report.members.map(node => {
       const evidence = byId.get(node.id);
       return { ...evidence, ...node, domain: evidence?.domain, ipv4: evidence?.ipv4, address: evidence?.address,

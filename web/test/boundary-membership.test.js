@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { boundaryGeography, continents } from '../src/boundary-geography.js';
 import { boundaryConfiguration, configurationText, ipv4Quality, usableBoundaryDomain } from '../src/boundary-configuration.js';
 import { boundaryRequest } from '../src/boundary-acquisition.js';
+import { retainedBoundaryDimensions } from '../src/boundary-model.js';
 import { boundaryPublication } from '../src/boundary-report.js';
 
 const node = (id, dc, lon, role = 'Retained', extra = {}) => ({
@@ -105,4 +106,23 @@ test('Boundary publication reuses membership sections and roles without a consen
     proposed: true, beforeCount: 2, selectedCount: 3, notes: [], final: [], dimensions: [],
     geography: { mapped: 5, total: 5 } });
   assert.match(changed, /maximum possible is <del>1<\/del> → <ins>2<\/ins>/);
+});
+
+test('legacy Boundary replay with incomplete grouping keeps unknowns and honours saved thresholds', () => {
+  const members = new Map([
+    ['a', { dc: 'one', region: 'Europe, PL', provider: 'owner' }],
+    ['b', { dc: 'one', region: 'Europe, PL', provider: 'owner' }],
+    ['c', { dc: 'two', region: 'unstructured' }],
+  ]);
+  const present = { key: 'Operator', thresholds: [2, 1], coefficient: { text: '1' } };
+  const [site, provider, continent, saved] = retainedBoundaryDimensions(
+    [{ key: 'DataCenter' }, { key: 'Provider' }, { key: 'RegisteredContinent' }, present],
+    members, new Set(['a', 'b', 'c']), new Set(['a', 'b']),
+  );
+  assert.deepEqual(site.thresholds, [2, 1]);
+  assert.equal(site.coefficient.text, '1');
+  assert.deepEqual(provider.thresholds, [2, 1]);
+  assert.equal(provider.coefficient.text, '1 · Before unavailable');
+  assert.equal(continent.coefficient.text, '1 · Before unavailable');
+  assert.equal(saved, present);
 });
