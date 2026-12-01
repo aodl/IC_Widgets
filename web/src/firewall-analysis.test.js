@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { IDL } from '@icp-sdk/core/candid';
 import { analyzeFirewall, firewallHash, simulateFirewall } from './firewall-analysis.js';
 import { inspectFirewall } from './firewall-evidence.js';
 
@@ -30,6 +31,19 @@ test('a missing final observation, inconsistent pin and altered receipt cannot p
     assert.ok(report.limitation);
     assert.equal(report.comparison, undefined);
   }
+});
+
+
+test('execution during the bracket retains the original observation without accepting the before-state', async () => {
+  const [reply] = IDL.decode([IDL.Unknown], Buffer.from(original.final, 'hex'));
+  const label = '_' + Array.from('status').reduce((id, letter) => (Math.imul(223, id) + letter.charCodeAt(0)) >>> 0, 0) + '_';
+  reply[0][label] = 4;
+  const final = Buffer.from(IDL.encode([reply.type()], [reply])).toString('hex');
+  const result = await inspectFirewall({ ...original, final });
+  assert.equal(result.initial.state, 1);
+  assert.equal(result.final.state, 4);
+  assert.match(result.limitation, /not bracketed/);
+  assert.equal(result.comparison, undefined);
 });
 
 test('each mutation handles repeated positions in upstream order and keeps entire rules', () => {
