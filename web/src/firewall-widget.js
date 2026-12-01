@@ -230,10 +230,12 @@ async function show(input, provenance, row) {
     action('Export portable case', () => saveFile('firewall-case-' + input.id + '.json', JSON.stringify({ id: row.id, body: row.body }), 'application/json'))));
 }
 
-const form = el('form', el('label', 'Proposal ID', selector), Object.assign(el('button', 'Capture proposal'), { type: 'submit' }));
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  task(() => acquire(proposalInput(selector.value, '').value[0]));
+// Nexus omits allow-forms. Capture is a read-only button action in both contexts.
+const captureSelected = () => task(() => acquire(proposalInput(selector.value, '').value[0]));
+const selectorControls = styled('div', 'actions', el('label', 'Proposal ID', selector),
+  action('Capture proposal', captureSelected));
+selector.addEventListener('keydown', event => {
+  if (event.key === 'Enter') { event.preventDefault(); captureSelected(); }
 });
 inputFile.addEventListener('change', () => task(async () => {
   const file = inputFile.files[0];
@@ -250,7 +252,7 @@ inputFile.addEventListener('change', () => task(async () => {
   await stored();
 }));
 
-app.append(el('h1', 'Firewall Review'), form, styled('div', 'actions',
+app.append(el('h1', 'Firewall Review'), selectorControls, styled('div', 'actions',
   action('Discover firewall proposals', () => task(discover)),
   action('Open recorded #145100', () => task(async () => {
     const row = await rowFor(recorded, 'Recorded signed observations');
@@ -260,16 +262,21 @@ app.append(el('h1', 'Firewall Review'), form, styled('div', 'actions',
   }))), status, observedList, details('Saved firewall reviews', savedList, el('label', 'Import firewall case', inputFile)), review);
 task(stored);
 
+let boundId;
 if (window.parent !== window) acceptNexusHost(EMBED_WIDGET.host, values => {
   const input = values.proposals;
   if (input?.kind !== 'ready' || input.profile?.id !== proposalInputProfile.id
     || input.profile.major !== proposalInputProfile.major
     || !Array.isArray(input.value) || input.value.length !== 1 || typeof input.value[0] !== 'string') {
-    selector.value = '';
+    if (selector.value === boundId) selector.value = '';
+    boundId = undefined;
     return;
   }
   try {
     const id = proposalInput(input.value[0], '').value[0];
-    if (id === input.value[0]) selector.value = id;
-  } catch { selector.value = ''; }
+    if (id === input.value[0] && id !== boundId) selector.value = boundId = id;
+  } catch {
+    if (selector.value === boundId) selector.value = '';
+    boundId = undefined;
+  }
 });

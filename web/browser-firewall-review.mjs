@@ -80,7 +80,13 @@ try {
   const widget = page.frameLocator('iframe[title="Firewall Review"]');
   await widget.getByLabel('Proposal ID').fill('145100');
   await widget.getByRole('button', { name: 'Capture proposal' }).click();
-  await widget.getByText(/Expected result hash matches/).waitFor({ timeout: 60_000 });
+  try {
+    await widget.getByText(/Expected result hash matches/).waitFor({ timeout: 60_000 });
+  } catch (error) {
+    console.log('Widget text:', await widget.locator('main').innerText());
+    console.log('Methods:', methods, 'Errors:', errors);
+    throw error;
+  }
   assert.ok(methods.includes('capture_firewall_review'));
   const zipEvent = page.waitForEvent('download');
   await widget.getByRole('button', { name: 'Download evidence ZIP' }).click();
