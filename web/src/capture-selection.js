@@ -6,11 +6,13 @@ export function captureSelection(input, profile, domain) {
   const rows = input.value.proposals;
   if (!Array.isArray(rows) || !rows.length || rows.length > 32) throw new Error('Invalid Activity capture selection.');
   const seen = new Set();
-  return rows.map(({ id, observed, lifecycle, deadline, subnet }) => {
+  return rows.map(row => {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error('Invalid observed proposal in the Activity capture selection.');
+    const { id, observed, lifecycle, deadline, subnet } = row;
     if (typeof id !== 'string' || proposalInput(id, '').value[0] !== id || seen.has(id)
         || !['Open', 'AdoptedPendingExecution'].includes(lifecycle)
-        || typeof observed !== 'string' || !/^\d{1,20}$/.test(observed)
-        || (deadline !== undefined && (typeof deadline !== 'string' || !/^\d{1,20}$/.test(deadline)))
+        || typeof observed !== 'string' || (!/^\d{1,20}$/.test(observed) || BigInt(observed) > 0xffffffffffffffffn)
+        || (deadline !== undefined && (typeof deadline !== 'string' || !/^\d{1,20}$/.test(deadline) || BigInt(deadline) > 8640000000000n))
         || (subnet !== undefined && (domain !== 'subnet' || subnetInput(subnet).value !== subnet))) {
       throw new Error('Invalid observed proposal in the Activity capture selection.');
     }

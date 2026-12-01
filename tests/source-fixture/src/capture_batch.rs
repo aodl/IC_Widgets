@@ -13,7 +13,8 @@ use prost::Message;
 use super::registry_fixture::{MODE, id, prepare_direct_registry, set_direct_registry_record};
 
 thread_local! {
-    static READY: Cell<bool> = const { Cell::new(false) };
+    static COUNT: Cell<u64> = const { Cell::new(0) };
+    static INCLUDE_ADVERSE: Cell<bool> = const { Cell::new(false) };
     static EXECUTED: Cell<u8> = const { Cell::new(0) };
 }
 
@@ -26,6 +27,18 @@ struct Replacements {
 
 #[ic_cdk::update]
 fn prepare_capture_batch() {
+    prepare_capture_batch_inner(23, false);
+}
+
+#[ic_cdk::update]
+fn prepare_membership_reliability_batch(count: u8) {
+    assert!((1..=32).contains(&count));
+    prepare_capture_batch_inner(count, true);
+}
+
+fn prepare_capture_batch_inner(count: u8, include_adverse: bool) {
+    EXECUTED.set(0);
+    INCLUDE_ADVERSE.set(include_adverse);
     MODE.set(1);
     prepare_direct_registry();
     let roster = (0..98).map(|index| id(22, index)).collect::<Vec<_>>();
@@ -63,12 +76,12 @@ fn prepare_capture_batch() {
             ),
         );
     }
-    READY.set(true);
+    COUNT.set(u64::from(count));
 }
 
 #[ic_cdk::update]
 fn transition_capture_batch(mode: u8) {
-    assert!(READY.get());
+    assert!(COUNT.get() > 0);
     if mode == 1 {
         EXECUTED.set(1);
         set_direct_registry_record("unrelated_test_key".into(), Some(vec![1]));
@@ -78,7 +91,7 @@ fn transition_capture_batch(mode: u8) {
 }
 
 pub(super) fn find(proposal: u64) -> Option<ProposalInfo> {
-    if !READY.get() || !(880_000..=880_022).contains(&proposal) {
+    if !(880_000..880_000 + COUNT.get()).contains(&proposal) {
         return None;
     }
     let case = (proposal - 880_000) as u16;
@@ -88,9 +101,13 @@ pub(super) fn find(proposal: u64) -> Option<ProposalInfo> {
     let payload = Replacements {
         subnet_id: id(22, index),
         node_ids_add: (0..count).map(|n| id(21, 190 + (case + n) % 10)).collect(),
-        node_ids_remove: (0..count)
-            .map(|n| id(21, index * 50 + 1 + (case + n) % 12))
-            .collect(),
+        node_ids_remove: if INCLUDE_ADVERSE.get() && case == 1 {
+            vec![id(21, 191)]
+        } else {
+            (0..count)
+                .map(|n| id(21, index * 50 + 1 + (case + n) % 12))
+                .collect()
+        },
     };
     Some(ProposalInfo {
         id: Some(ProposalId { id: proposal }),
@@ -116,8 +133,8 @@ pub(super) fn find(proposal: u64) -> Option<ProposalInfo> {
 }
 
 pub(super) fn list(request: &ListRequest) -> Option<ListResponse> {
-    READY.get().then(|| ListResponse {
-        proposal_info: (880_000..=880_022)
+    (COUNT.get() > 0).then(|| ListResponse {
+        proposal_info: (880_000..880_000 + COUNT.get())
             .rev()
             .filter(|id| request.before_proposal.is_none_or(|end| *id < end.id))
             .filter_map(find)

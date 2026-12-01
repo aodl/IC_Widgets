@@ -1,0 +1,243 @@
+{
+  "sent": [
+    [
+      "880000"
+    ],
+    [
+      "880000",
+      "880001",
+      "880002",
+      "880003",
+      "880004",
+      "880005",
+      "880006",
+      "880007",
+      "880008",
+      "880009",
+      "880010"
+    ],
+    [
+      "880000",
+      "880001",
+      "880002",
+      "880003",
+      "880004",
+      "880005",
+      "880006",
+      "880007",
+      "880008",
+      "880009",
+      "880010",
+      "880011",
+      "880012",
+      "880013",
+      "880014",
+      "880015",
+      "880016",
+      "880017",
+      "880018",
+      "880019",
+      "880020",
+      "880021",
+      "880022",
+      "880023",
+      "880024",
+      "880025",
+      "880026",
+      "880027",
+      "880028",
+      "880029",
+      "880030",
+      "880031"
+    ]
+  ],
+  "reconnectedQueue": [
+    "880000",
+    "880001"
+  ],
+  "archive": {
+    "completed": [
+      {
+        "folder": "proposal-880001/326c51aa9fe6c5f474f8bb7ceed6cb26c688caeaacba25730e76178f9e560165",
+        "manifest": {
+          "schema": "ic-widgets-membership-diagnosis-package/1",
+          "proposalIds": [
+            "880001"
+          ],
+          "registryVersion": "104",
+          "scope": {
+            "subnet": "mn3ju-riaae-lbmfq-wcylb-mfqwc-ylbmf-qwcyl-bmfqw-cylbm-fqwcy-lae",
+            "order": "A",
+            "step": 1
+          },
+          "observed": "2026-12-01 01:04:05.475 UTC",
+          "caseSha256": "326c51aa9fe6c5f474f8bb7ceed6cb26c688caeaacba25730e76178f9e560165",
+          "checks": {
+            "baseline": "Original Registry 104",
+            "comparison": "Failed modeled precondition",
+            "assignments": "Complete",
+            "discovery": "failed"
+          },
+          "files": {
+            "review.md": "9b248b91f300d558e86b3e8dd77fb1ccedd70fc242094b07d2aec1275b33b472",
+            "baseline.json": "326c51aa9fe6c5f474f8bb7ceed6cb26c688caeaacba25730e76178f9e560165",
+            "assignments.json": "b97ab9c71ce09e79e5c1d8af0b65ab121b4e5c838dd7672333f8f0f384188e2c",
+            "discovery.json": "962b95c0e92688a070ec49b1c727ca77354516092bfd528db1384799c1b1e5c3"
+          }
+        }
+      },
+      {
+        "folder": "proposal-880000/4c7fd51f5f5bd9d5518a72688076ef173c9cc3cf8ffb33785a3fbeecbcecc01f",
+        "manifest": {
+          "schema": "ic-widgets-review-package/1",
+          "rendering": "ic-widgets-review-map/1",
+          "caseSha256": "4c7fd51f5f5bd9d5518a72688076ef173c9cc3cf8ffb33785a3fbeecbcecc01f",
+          "proposalIds": [
+            "880000"
+          ],
+          "subnet": "mlbwo-waaaa-lbmfq-wcylb-mfqwc-ylbmf-qwcyl-bmfqw-cylbm-fqwcy-lae",
+          "registry": "104",
+          "selectedComparison": {
+            "order": "A",
+            "step": 1,
+            "state": "After proposal #880000"
+          },
+          "observedNs": {
+            "880000": "1796087044790765759"
+          },
+          "calculationInputSha256": "6f3673b40d2189dd63c0aeba32e44864783ae9ed17a11540a1192b9062330e11",
+          "portableCalculationInputSha256": "6f3673b40d2189dd63c0aeba32e44864783ae9ed17a11540a1192b9062330e11",
+          "acceptedDigestIncludesOriginalContext": false,
+          "files": {
+            "review.md": "646a05096a201d9eee8af5715f3c2d5c325afc2054be5e396204f2c31d6bac82",
+            "map.png": "ce9ce1173d33eacb28492b926d714c196d8e77c71bafdeb9b47ad2ed19d53261",
+            "assignments.json": "4e5a766867d748037c999b1c9e0fc8aa5ce33b12befe81296ce7e64e5895cd8f",
+            "discovery.json": "a04c5719729cbf5311405352aae9a34c0c8266b9a0b9fa273c34de3d9e676b3d"
+          },
+          "checks": {
+            "baseline": "Verified comparison at the original pin",
+            "assignments": "Complete",
+            "discovery": "failed"
+          }
+        }
+      }
+    ],
+    "excluded": [],
+    "queue": [
+      {
+        "id": "880000",
+        "domain": "subnet",
+        "observed": "1796087021061125110",
+        "lifecycle": "Open",
+        "deadline": "1796087201",
+        "subnet": "mlbwo-waaaa-lbmfq-wcylb-mfqwc-ylbmf-qwcyl-bmfqw-cylbm-fqwcy-lae",
+        "state": "Comparison verified",
+        "attempted": true,
+        "restart": false,
+        "baseline": "f8e752daf0b3ae784d335e50dddc496fe1930bee04869f920e2326317eeb6a4b",
+        "registry": "104",
+        "expires": "1797296644790765759",
+        "initial": [
+          {
+            "id": "880000",
+            "status": 1,
+            "at": "1796087044790765759",
+            "payloadSha256": "236765c1ee445d18cafc8e4b28d9eebd00626e18553dd97d0602e86c8d84a599",
+            "receipt": "1"
+          }
+        ],
+        "final": [
+          {
+            "id": "880000",
+            "status": 1,
+            "at": "1796087044790765759",
+            "payloadSha256": "236765c1ee445d18cafc8e4b28d9eebd00626e18553dd97d0602e86c8d84a599",
+            "receipt": "9"
+          }
+        ],
+        "captureUsage": {
+          "physicalCalls": 8,
+          "logicalReceipts": 9,
+          "sourceBytes": "1818",
+          "durationNs": "0",
+          "cache": {
+            "record_hits": 1,
+            "retained_record_bytes": "7839",
+            "record_misses": 5,
+            "evictions": 0,
+            "reused_reply_bytes": "3045",
+            "reused_receipts": 1
+          }
+        },
+        "partial": false,
+        "caseId": "4c7fd51f5f5bd9d5518a72688076ef173c9cc3cf8ffb33785a3fbeecbcecc01f",
+        "scope": {
+          "subnet": "mlbwo-waaaa-lbmfq-wcylb-mfqwc-ylbmf-qwcyl-bmfqw-cylbm-fqwcy-lae",
+          "order": "A",
+          "step": 1
+        },
+        "assignmentState": "Complete",
+        "assignmentsComplete": true,
+        "discoveryState": "failed"
+      },
+      {
+        "id": "880001",
+        "domain": "subnet",
+        "observed": "1796087021061125110",
+        "lifecycle": "Open",
+        "deadline": "1796087202",
+        "subnet": "mn3ju-riaae-lbmfq-wcylb-mfqwc-ylbmf-qwcyl-bmfqw-cylbm-fqwcy-lae",
+        "state": "Failed modeled precondition",
+        "attempted": true,
+        "restart": false,
+        "baseline": "de29799d693f17b20e88cf3e34d3c688ed12ba04d1d449a1a6e6c18bad654614",
+        "registry": "104",
+        "expires": "1797296645475645328",
+        "initial": [
+          {
+            "id": "880001",
+            "status": 1,
+            "at": "1796087045475645328",
+            "payloadSha256": "b26c2729b47f95903fc3c8392289b3ace469e48341443785c6254d16a299d40d",
+            "receipt": "1"
+          }
+        ],
+        "final": [
+          {
+            "id": "880001",
+            "status": 1,
+            "at": "1796087045475645328",
+            "payloadSha256": "b26c2729b47f95903fc3c8392289b3ace469e48341443785c6254d16a299d40d",
+            "receipt": "9"
+          }
+        ],
+        "captureUsage": {
+          "physicalCalls": 8,
+          "logicalReceipts": 9,
+          "sourceBytes": "1882",
+          "durationNs": "0",
+          "cache": {
+            "record_hits": 1,
+            "retained_record_bytes": "11980",
+            "record_misses": 5,
+            "evictions": 0,
+            "reused_reply_bytes": "3045",
+            "reused_receipts": 1
+          }
+        },
+        "partial": false,
+        "caseId": "326c51aa9fe6c5f474f8bb7ceed6cb26c688caeaacba25730e76178f9e560165",
+        "scope": {
+          "subnet": "mn3ju-riaae-lbmfq-wcylb-mfqwc-ylbmf-qwcyl-bmfqw-cylbm-fqwcy-lae",
+          "order": "A",
+          "step": 1
+        },
+        "assignmentState": "Complete",
+        "assignmentsComplete": true,
+        "discoveryState": "failed"
+      }
+    ]
+  },
+  "errors": [],
+  "external": []
+}
