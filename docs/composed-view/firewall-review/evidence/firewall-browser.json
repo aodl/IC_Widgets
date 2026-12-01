@@ -137,9 +137,9 @@
       "certified": 2
     },
     {
-      "path": "/app.7af13150199b8244ecac6c65f69c08c082f5ed3a4626d01354f536f6944cab49.js",
+      "path": "/app.6d28ff011b0ad0f7d3e10a919d6ee5cac37073b96404bd22dc12dbcf7a88bc43.js",
       "frameAncestors": "'none'",
-      "bytes": 440072,
+      "bytes": 440349,
       "certified": 2
     }
   ],
@@ -148,7 +148,7 @@
   ],
   "manifest": {
     "schema": "ic-widgets-firewall-package/1",
-    "caseSha256": "0b4e95d0ba588f3b0c007d6bacdf97f1645cb27b369ac639436cc38846ac9c1c",
+    "caseSha256": "dbd49dea0ba8c20eb4de7705efd2b071183c10f5ce09b463a7266712d4ab251b",
     "proposalId": "145100",
     "registryVersion": "6",
     "scope": "firewall_rules_replica_nodes",
@@ -159,10 +159,11 @@
     "resultSha256": "D72C727E524AF4FAAD574C377A46C1E1C82F9930ABFDCF02358134D5DB1B253F",
     "matched": true,
     "files": {
-      "review.md": "4c663aa04af3a5b6ceaeb30658d0ee2ea7693ebb3e97686aac24e58c48740253",
-      "case.json": "3ef2c1e723e5195d76f7f7192943a9b518417ce6f291d7ccffac1d995c1c56cb"
+      "review.md": "08af73d4d25f11035ead6155b8e392930a812e9b302f3b13b64894f5cf53c8a6",
+      "case.json": "a11f37f16fef536c6d7a4317c4fcc29bd4ae6904c8970b4f788d0f1aef4eabd5"
     }
   },
+  "copyStatus": "Review Markdown copied.",
   "external": [],
   "errors": []
 }

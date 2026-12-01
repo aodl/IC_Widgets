@@ -1,0 +1,17 @@
+Disposable exact-package project: /home/codexdev/nx-roll.5IT4HCSV
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/nx-roll.5IT4HCSV/dfx.json
+Replica API running in the background on 127.0.0.1:4965
+activity canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+fixture canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+frontend canister created with canister id: u6s2n-gx777-77774-qaaba-cai
+inspector canister created with canister id: uzt4z-lp777-77774-qaabq-cai
+reviewer canister created with canister id: umunu-kh777-77774-qaaca-cai
+Installed code for canister frontend, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0x4297e636f1a4f5cf555469ff143d60ac761c6ccef897af64dc1240b819955564
+Upgraded code for canister frontend, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0x00929f3b2306223740c82e8cc667251d4204758380bafb29e5acf9e1bb2612f8
+Upgraded code for canister frontend, with canister ID u6s2n-gx777-77774-qaaba-cai
+Module hash: 0x4297e636f1a4f5cf555469ff143d60ac761c6ccef897af64dc1240b819955564
+Using project-specific network 'local' defined in /home/codexdev/nx-roll.5IT4HCSV/dfx.json
+All local network processes stopped
