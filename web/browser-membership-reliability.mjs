@@ -29,6 +29,7 @@ try {
     };
   });
   const page = await context.newPage();
+  page.setDefaultTimeout(45000);
   const errors = [], external = [];
   await context.route('**/*', route => {
     if ([host, activity, inspector].some(endpoint => route.request().url().startsWith(endpoint.origin + '/'))) return route.continue();
@@ -46,14 +47,11 @@ try {
     if (await list.getAttribute('open') === null) await list.locator('summary').click();
     const boxes = list.getByRole('checkbox');
     await boxes.last().waitFor({ timeout: 90_000 });
-    const ids = [];
-    for (let index = 0; index < await boxes.count(); index++) {
-      const box = boxes.nth(index);
-      const id = (await box.evaluate(input => input.parentElement.textContent)).match(/#(\d+)/)[1];
-      const checked = explicit ? explicit.includes(id) : index < count;
-      await box.setChecked(checked);
-      if (checked) ids.push(id);
-    }
+    const ids = await boxes.evaluateAll((items, { count, explicit }) => items.flatMap((box, index) => {
+      const id = box.parentElement.textContent.match(/#(\d+)/)[1];
+      box.checked = explicit ? explicit.includes(id) : index < count;
+      return box.checked ? [id] : [];
+    }), { count, explicit });
     await list.getByRole('button', { name: 'Add selected to capture queue' }).click();
     return ids.sort();
   };
@@ -63,6 +61,7 @@ try {
     await library.locator('ol > li').nth(count - 1).waitFor();
     assert.deepEqual(await selectedIDs(), ids);
     sent.push(ids);
+    console.log("Exact queue matched " + count + " proposals.");
     if (count === 32) {
       await choose(count);
       assert.deepEqual(await selectedIDs(), ids, 'emitting the same selection does not duplicate jobs');
@@ -81,6 +80,7 @@ try {
       await destination.getByText(/Invalid observed proposal in the Activity capture selection/).waitFor({ state: 'attached' });
     }
     assert.deepEqual(await selectedIDs(), []);
+    console.log("Rejected " + mode + " input.");
   }
   await source.locator('body').evaluate(() => { window.membershipTestMode = undefined; });
   await source.locator('body').evaluate(() => {

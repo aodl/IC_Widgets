@@ -4,7 +4,7 @@ import { boundaryPublication, boundaryTechnical } from './boundary-report.js';
 import { captureQueuedProposal, capturedDiscoveryBinding, checkCapturedDiscovery, continueQueuedProposal, observeQueuedBaseline, verifyCapturedAssignments } from './review-capture.js';
 import { maxCaseBytes, proposalQueue, sha256, verifyCase } from './review-case.js';
 import { caseRecord, deleteCaseRow, readCases, writeCaseRows } from './review-case-store.js';
-import { diagnosisMarkdown, evidenceJSON, evidenceStatus } from './review-diagnosis.js';
+import { assignmentStatus, diagnosisMarkdown, evidenceJSON, evidenceStatus } from './review-diagnosis.js';
 import { publicationCoverage, reviewMarkdown, technicalMarkdown } from './review-markdown.js';
 import { markdownEditor, prepareReviewPackage, publicationVariant, reviewZip, savePreparedPackage } from './review-export.js';
 
@@ -129,7 +129,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       '#' + job.id + ' · ' + (job.domain === 'boundary' ? 'API Boundary' : 'Subnet') + ' · '
       + job.state,
       el('small', ' · Baseline: ' + (job.baseline ? 'retained' : job.partial ? 'partial' : job.caseId ? 'retained in saved case' : 'unavailable')
-        + ' · Assignment: ' + (job.assignmentState ?? 'pending or unavailable')
+        + ' · Assignment: ' + (job.assignmentState ?? (job.assignmentsComplete ? 'Complete (retained)' : 'pending or unavailable'))
         + ' · Discovery: ' + (job.discoveryState ?? 'pending') + ' · Package: ' + (packages.has(job.caseId) ? 'saved' : 'not prepared')),
       job.registry ? el('small', ' Original Registry ' + job.registry) : null,
       job.lifecycle ? el('small', ' · Observed ' + (job.lifecycle === 'AdoptedPendingExecution' ? 'adopted, awaiting execution' : 'open')
@@ -313,7 +313,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
 
   function renderPublication(captured, row, template, draft, assignment, discovery) {
     const snapshot = withDiscovery(captured.data.report, discovery);
-    if (assignment?.state === 'Complete' && snapshot.reviewChecks) {
+    if (assignmentStatus(assignment) === 'Complete' && snapshot.reviewChecks) {
       snapshot.reviewChecks = { ...snapshot.reviewChecks, instructions: snapshot.reviewChecks.instructions.map(item => !item.publication ? item : ({
         ...item, publication: { ...item.publication, concerns: item.publication.concerns.filter(text => text !== 'Incoming assignments outside the checked Registry records remain unverified.') },
       })) };

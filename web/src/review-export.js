@@ -2,6 +2,7 @@ import MarkdownIt from 'markdown-it';
 import { replayLabel, roles } from './detail-model.js';
 import { drawMap, fitLocations, mapCoverage, mapProjection, mapScene, siteLabel } from './review-map.js';
 import { reportScope, reviewMarkdown, technicalMarkdown } from './review-markdown.js';
+import { assignmentStatus } from './review-diagnosis.js';
 import { packageManifest, sha256 } from './review-case.js';
 import { caseRecord, readCases, writeCaseRows } from './review-case-store.js';
 import { action, el, number, saveFile, styled } from './view.js';
@@ -141,7 +142,7 @@ export async function prepareReviewPackage(record, markdown, mapLink, renderedMa
   }
   identity.checks = {
     baseline: 'Verified comparison at the original pin',
-    assignments: assignment ? JSON.parse(assignment).state : snapshot.scope.pool ? 'See captured Boundary checks' : 'Pending or unavailable',
+    assignments: assignmentStatus(assignment && { details: assignment }) ?? (snapshot.scope.pool ? 'See captured Boundary checks' : 'Pending or unavailable'),
     discovery: discovery ? JSON.parse(discovery).summary.state : snapshot.reviewChecks?.interactions.state ?? snapshot.interactions?.state ?? 'pending',
   };
   const manifest = JSON.stringify(identity, null, 2) + '\n';

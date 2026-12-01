@@ -60,11 +60,22 @@ export function diagnosisMarkdown(row, check, discovery, conclusion = '') {
   ].filter(Boolean).join('\n\n') + '\n';
 }
 
+export function assignmentStatus(assignment) {
+  if (!assignment) return undefined;
+  if (assignment.state) return assignment.state;
+  // Earlier library records retained structured coverage without a separate state label.
+  const { state, coverage } = JSON.parse(assignment.details ?? '{}');
+  if (state) return state;
+  if (!coverage || !Array.isArray(coverage.assignments)) return 'Coverage unavailable';
+  return coverage.checked === coverage.listed && coverage.assignments.every(([, value]) =>
+    !('Incomplete' in value) && !('Inconsistent' in value)) ? 'Complete' : 'Incomplete or inconsistent';
+}
+
 export function evidenceStatus(record, assignment, discovery) {
   return {
     baseline: record.scope?.pool ? 'Boundary comparison verified' : 'Original Registry ' + record.registry,
     comparison: record.state ?? 'Comparison verified',
-    assignments: assignment?.state ?? (record.scope?.pool ? 'Boundary checks in the captured case' : 'Assignment scan pending or unavailable'),
+    assignments: assignmentStatus(assignment) ?? (record.scope?.pool ? 'Boundary checks in the captured case' : 'Assignment scan pending or unavailable'),
     discovery: discovery?.summary.state ?? 'pending',
   };
 }
