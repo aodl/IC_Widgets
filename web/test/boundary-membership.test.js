@@ -94,7 +94,7 @@ test('Boundary publication reuses membership sections and roles without a consen
   const markdown = boundaryPublication({ scope: { ids: ['145096'], registry: '66565', step: 1 }, members,
     proposed: true, beforeCount: 3, selectedCount: 4, notes: [], final: [], dimensions: [],
     geography: { mapped: 5, total: 5 } });
-  assert.match(markdown, /Subject: API Boundary Node pool/);
+  assert.match(markdown, /API Boundary Node pool/);
   assert.match(markdown, /<ins>Add<\/ins>/);
   assert.match(markdown, /<ins>8\.8\.4\.4<\/ins> \| <ins>custom\.example\.org<\/ins>/);
   assert.match(markdown, /<del>Not recorded<\/del> \| <del>Not recorded<\/del>/);

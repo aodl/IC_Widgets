@@ -119,7 +119,7 @@ try {
   assert.equal(input.suggestedFilename(), 'calculation-' + hash + '.didbin');
   await page.getByRole('button', { name: 'Generate review', exact: true }).click();
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download review', exact: true }).click();
+  await page.getByRole('button', { name: 'Download review package', exact: true }).click();
   const bundle = resolve(output, '144954-review.zip');
   await (await download).saveAs(bundle);
   const md = execFileSync('unzip', ['-p', bundle, 'review.md'], { encoding: 'utf8' });

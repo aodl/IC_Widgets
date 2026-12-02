@@ -121,10 +121,10 @@ try {
       else render.call(this, callback, ...rest);
     };
   });
-  await button('Download review').click();
+  await button('Download review package').click();
   await page.getByText(/Could not generate the map image/).waitFor();
   const download = page.waitForEvent('download');
-  await button('Download review').click();
+  await button('Download review package').click();
   await (await download).saveAs(resolve(directory, 'review.zip'));
   await button('Copy Markdown').click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());

@@ -1,7 +1,5 @@
 import { action, el, saveFile, styled } from './view.js';
 import { subnetInput } from './view-inputs.js';
-import { dashboardUrl } from './dashboard.js';
-import { escape } from './review-markdown.js';
 import { readCases, writeCaseRows } from './review-case-store.js';
 
 const encoder = new TextEncoder();
@@ -38,22 +36,14 @@ export function normalizedTemplate(value) {
   return out;
 }
 
-export function publicationReview(renderer, snapshot, draft, template, originalBasis) {
-  const base = renderer(snapshot, template ? {} : draft).trim();
-  if (!template) return [originalBasis, base].filter(Boolean).join('\n\n') + '\n';
-  const placement = template.heading.startsWith('## ') ? template.heading.slice(3) : template.heading;
-  const title = '# Proposal ' + snapshot.scope.ids.map(id => '[' + id + '](' + dashboardUrl('proposal', id) + ')').join(' + ')
-    + '  ' + escape(ordinary(placement.trim() || 'Review'));
-  const links = neuronLinks(template.neuronLinks).map(({ label, url }) => '[' + escape(ordinary(label)) + '](' + url + ')');
-  const footer = template.footer.split('\n').map(line => line.startsWith('>') ? line : line
+export function publicationReview(renderer, snapshot, draft = {}, template) {
+  const heading = ordinary(template?.heading?.trim()).replace(/^#+\s+/, '');
+  const links = neuronLinks(template?.neuronLinks ?? '').map(link => ({ ...link, label: ordinary(link.label) }));
+  const footer = (template?.footer ?? '').split('\n').map(line => line.startsWith('>') ? line : line
     .split(/(https?:\/\/[^\s>\])]+)/).map(part => /^https?:\/\//.test(part) ? part : ordinary(part)).join('')).join('\n').trim();
-  return [
-    title + (links.length ? ' | ' + links.join(' - ') : ''),
-    draft.vote?.trim() && '**VOTE**: ' + escape(ordinary(draft.vote.trim())),
-    draft.summary?.trim() && '**TLDR**: ' + escape(ordinary(draft.summary.trim())),
-    (draft.attribution || template.attribution) && '**Reviewer attribution** ' + escape(ordinary(draft.attribution || template.attribution)),
-    originalBasis, base.slice(base.indexOf('\n') + 1).trim(), footer,
-  ].filter(Boolean).join('\n\n') + '\n';
+  return renderer(snapshot, {
+    vote: ordinary(draft.vote), summary: ordinary(draft.summary), attribution: ordinary(draft.attribution),
+  }, { heading, links, attribution: ordinary(template?.attribution).trim(), footer });
 }
 
 function urlParts(text, hosts, pattern) {

@@ -460,7 +460,7 @@ try {
   await page.screenshot({ path: resolve(directory, 'review-export-editor.png'), fullPage: true });
   const download = page.waitForEvent('download');
   console.log('Verified clipboard action:', workflow.clipboard);
-  await inspector.getByRole('button', { name: 'Download review', exact: true }).click();
+  await inspector.getByRole('button', { name: 'Download review package', exact: true }).click();
   const archive = resolve(directory, 'activity-review-144954.zip');
   await (await download).saveAs(archive);
   const markdown = execFileSync('unzip', ['-p', archive, 'review.md'], { encoding: 'utf8' });
@@ -471,7 +471,7 @@ try {
   assert.equal(await inspector.locator('.markdown-preview tbody td ins').first().textContent(), 'Add');
   await writeFile(resolve(directory, 'activity-review-144954.md'), markdown);
   const technicalDownload = page.waitForEvent('download');
-  await inspector.getByRole('button', { name: 'Download technical evidence' }).click();
+  await inspector.getByRole('button', { name: 'Technical evidence' }).click();
   const technicalPath = resolve(directory, 'activity-review-144954-evidence.md');
   await (await technicalDownload).saveAs(technicalPath);
   assert.match(await readFile(technicalPath, 'utf8'), /Calculation input SHA-256/);

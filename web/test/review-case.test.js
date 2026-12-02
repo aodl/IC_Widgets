@@ -1,3 +1,4 @@
+import { reviewMarkdown } from '../src/review-markdown.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { testCatalogue } from '../test-cases/catalogue.mjs';
@@ -96,13 +97,13 @@ test('publication template controls the title, preserves footer structure and le
   const template = normalizedTemplate({ heading: 'Review', vote: 'YES',
     neuronLinks: 'Sample reviewer | https://dashboard.internetcomputer.org/neuron/123',
     footer: '**Footer** — [Link](https://dashboard.internetcomputer.org/)\n\n<details>\n<summary>Notes</summary>\n</details>' });
-  const render = () => '# Default title\n\n| Factual table |';
-  const result = publicationReview(render, { scope: { ids: ['145052'] } }, { summary: 'Explicit TLDR' }, template);
+  const snapshot = { scope: { ids: ['145052'], subnet: 'subnet' }, members: [], dimensions: [], geography: {} };
+  const result = publicationReview(reviewMarkdown, snapshot, { summary: 'Explicit TLDR' }, template);
   assert.match(result, /^# Proposal \[145052\].*Review \| \[Sample reviewer\]/);
   assert.match(result, /\*\*TLDR\*\*: Explicit TLDR/);
   assert.match(result, /\*\*Footer\*\* - \[Link\]/);
   assert.match(result, /<summary>Notes<\/summary>/);
-  assert.match(result, /\| Factual table \|/);
+  assert.match(result, /## Node changes/);
   assert.doesNotMatch(result, /YES|[–—]|Default title/);
 });
 
