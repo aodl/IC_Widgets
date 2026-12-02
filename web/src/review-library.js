@@ -7,7 +7,7 @@ import { caseRecord, deleteCaseRow, readCases, writeCaseRows } from './review-ca
 import { diagnosisMarkdown, evidenceJSON } from './review-diagnosis.js';
 import { assignmentComplete, assignmentLabel, resolveReviewEvidence, technicalReviewEvidence } from './review-evidence.js';
 import { publicationCoverage, publicationInteractions, technicalMarkdown } from './review-markdown.js';
-import { markdownEditor, membershipPublication, publicationRevision, publicationVariant, reviewZip, savePreparedPackage } from './review-export.js';
+import { markdownEditor, membershipPublication, prepareReviewPackage, publicationRevision, publicationVariant, reviewZip, savePreparedPackage } from './review-export.js';
 
 const encoder = new TextEncoder();
 function effectiveFindings({ assignment, discovery }) {
