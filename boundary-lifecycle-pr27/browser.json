@@ -1,0 +1,16 @@
+{
+  "fixture": "Synthetic terminal Governance replies and a later failure over retained case #145096 + #145097",
+  "original": "Original lifecycle: #145096 Open at 2026-12-01 14:20:13.468 UTC, #145097 Open at 2026-12-01 14:20:13.468 UTC",
+  "current": "Current observation: #145096 Rejected at 2026-12-02 14:20:01.575 UTC, #145097 Executed at 2026-12-02 14:20:01.575 UTC",
+  "registry": "66565",
+  "mapSha256": "51e1f85fd88947bd2c4463fdc4c755c01c799cb4c813c8987085c0a96c80b03d",
+  "unchangedFiles": [
+    "review.md",
+    "map.png",
+    "manifest.json"
+  ],
+  "requests": [],
+  "existingPackageByteIdentical": true,
+  "mismatchedExecutable": "Refresh rejected, previously accepted current observation retained",
+  "predecessorMethodMissing": "Qualified unavailable state, original lifecycle and package preserved"
+}

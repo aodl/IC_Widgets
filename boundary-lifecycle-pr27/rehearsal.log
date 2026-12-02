@@ -1,0 +1,21 @@
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/membership-reliability/canisters/reviewer)
+    Finished `release` profile [optimized] target(s) in 1m 44s
+     Running tests/boundary_lifecycle_release_gate.rs (target/release/deps/boundary_lifecycle_release_gate-899775e504267971)
+
+running 1 test
+Disposable retained observations before exact upgrade: 1
+Predecessor lifecycle rejection: PocketIC returned a rejection error: reject code CanisterError, reject message Error from Canister dllsh-pd777-77776-qaaaa-cai: Canister has no update method 'boundary_proposal_lifecycle'..
+Check that the method being called is exported by the target canister. See documentation: https://docs.internetcomputer.org/references/execution-errors#method-not-found, error code CanisterMethodNotFound
+Current lifecycle: one or two Governance reads, zero Registry reads, terminal functions 43/44 retain executable identities
+Exact Reviewer evaluated both combined orders quantitatively without consensus thresholds
+Installed reviewer; preceding reviewer method remains callable
+Installed inspector; preceding reviewer method remains callable
+Installed standalone; preceding reviewer method remains callable
+Restored standalone; preceding reviewer method remains callable
+Restored inspector; preceding reviewer method remains callable
+Restored reviewer; preceding reviewer method remains callable
+Exact reverse rollback preserved the original-pin predecessor checkpoint and retained state
+test exact_boundary_release_and_reverse_rollback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.70s
+
