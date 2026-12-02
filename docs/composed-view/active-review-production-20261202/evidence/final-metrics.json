@@ -1,0 +1,44 @@
+{
+  "reviewer": {
+    "sha256": "6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e",
+    "liquid": 2166421749665
+  },
+  "activity": {
+    "sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+    "liquid": 689249038705
+  },
+  "map": {
+    "sha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+    "liquid": 410037006299
+  },
+  "performance": {
+    "sha256": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c",
+    "liquid": 405304725095
+  },
+  "host": {
+    "sha256": "d4f0e5a28b26ac4508463e065fd3974629a540e77c80748bff6b61c7983f5668",
+    "liquid": 2269714393208
+  },
+  "inspector": {
+    "liquid": 671410211818,
+    "idle": 938926578,
+    "freezing": 28167797340,
+    "floor": 0,
+    "prepaymentEach": 300005000000,
+    "required": 341317769432,
+    "margin": 330092442386,
+    "idleDays": 365.56363673198734,
+    "sha256": "d6a1c3c32154575049eda472a8416de8140f300f14a0d831cdc5a5d89d5119b8"
+  },
+  "standalone": {
+    "liquid": 2461019129020,
+    "idle": 2652829965,
+    "freezing": 79584898950,
+    "floor": 0,
+    "prepaymentEach": 784628461538,
+    "required": 901352979998,
+    "margin": 1559666149022,
+    "idleDays": 601.925411579102,
+    "sha256": "641bfa655b9c4fa222a0e71e9392c266c55f9169fb0582bb0f2ca6f1efc6482d"
+  }
+}
