@@ -1,0 +1,32 @@
+{
+  "schema": "ic-widgets-review-package/1",
+  "rendering": "ic-widgets-review-map/1",
+  "caseSha256": "342ba3cf555d5fce353e914c4b4db10c746ef0dafe7e62cfa2f38d4a4b3b43c7",
+  "proposalIds": [
+    "145102"
+  ],
+  "subnet": "tdb26-jop6k-aogll-7ltgs-eruif-6kk7m-qpktf-gdiqx-mxtrf-vb5e6-eqe",
+  "registry": "66344",
+  "selectedComparison": {
+    "order": "A",
+    "step": 1,
+    "state": "After proposal #145102"
+  },
+  "observedNs": {
+    "145102": "1796081625085970461"
+  },
+  "calculationInputSha256": "59ee3033976e597ca97dbb30968029d27bcce0c9e3d00d4e82d9ffd42cc660b3",
+  "portableCalculationInputSha256": "59ee3033976e597ca97dbb30968029d27bcce0c9e3d00d4e82d9ffd42cc660b3",
+  "acceptedDigestIncludesOriginalContext": false,
+  "files": {
+    "review.md": "de46135179aa54cbb2920c5a24b593c9d90e7be0bd2eaa1e637fd7f0ff127c23",
+    "map.png": "fe8138ac8d0c85b4d46d60c6bae19188025afbc4be323cd60014bba5d84ba4ac",
+    "assignments.json": "ad9e9a3ace251877f64350b23a815ac6677828fa63986f4251c5621a3990d919"
+  },
+  "publicationRevision": "subnet-membership/1",
+  "checks": {
+    "baseline": "Verified comparison at the original pin",
+    "assignments": "Complete",
+    "discovery": "pending"
+  }
+}

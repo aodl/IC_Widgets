@@ -1,0 +1,75 @@
+{
+  "sampledUTC": "2026-12-02T09:08:28Z",
+  "observationsRetained": 24,
+  "collectorEnabled": false,
+  "checkpoint": 4270,
+  "target": 65958,
+  "canisters": {
+    "reviewer": {
+      "sha256": "6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e",
+      "liquid": 2170986244928,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ]
+    },
+    "activity": {
+      "sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+      "liquid": 689377585405,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ]
+    },
+    "inspector": {
+      "sha256": "e58f769c16f810b282bea32b27058ed2a6fbf9aa1d1712149bce2e77c5673681",
+      "liquid": 682889153807,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "freezing": 28166866890,
+      "idle": 938895563,
+      "minimum": 641321404772,
+      "headroom": 41567749035,
+      "idleDays": 58.27302745172308
+    },
+    "map": {
+      "sha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+      "liquid": 410165848367,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ]
+    },
+    "standalone": {
+      "sha256": "25898df7f5c88a41a99cdc8dfc2d6a1bbda8d47553c32cf729df37dea960df4e",
+      "liquid": 2498634773042,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "freezing": 79583385510,
+      "idle": 2652779517,
+      "minimum": 1685979221824,
+      "headroom": 812655551218,
+      "idleDays": 320.34115877712424
+    },
+    "host": {
+      "sha256": "d4f0e5a28b26ac4508463e065fd3974629a540e77c80748bff6b61c7983f5668",
+      "liquid": 2270048421034,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ]
+    },
+    "performance": {
+      "sha256": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c",
+      "liquid": 405435847659,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ]
+    }
+  }
+}
