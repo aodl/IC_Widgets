@@ -117,7 +117,7 @@ try {
   const upgraded = await dfx('canister', 'install', '--mode', 'upgrade', '--upgrade-unchanged', '--wasm', 'reviewer.wasm', 'reviewer');
   console.log(upgraded.stdout.trim() || upgraded.stderr.trim());
   await page.reload();
-  await library.locator(':scope > summary').click();
+  await library.getByText('Capture queue', { exact: true }).click();
   await library.locator('ol li').filter({ hasText: /#880000.*Verified pre-execution baseline/ }).waitFor();
   const uncertain = library.locator('ol li').filter({ hasText: /#880001.*Capturing/ });
   await uncertain.getByRole('button', { name: 'Start new live capture', exact: true }).click();
@@ -142,6 +142,7 @@ try {
   assert.ok(captured.assignments.some(row => (row.sourceUsage.cache?.record_hits ?? 0) >= 90));
   console.log('Captured 22 comparisons. Preparing packages.');
   const captureMs = Math.round(performance.now() - started);
+  await library.getByText('Saved reviews', { exact: true }).click();
   await library.getByText('Publication template and ledger', { exact: true }).click();
   await library.getByLabel('Review heading', { exact: true }).fill('Review');
   await library.getByLabel(/Labelled neuron links/).fill('Example reviewer | https://dashboard.internetcomputer.org/neuron/1\nExample co-reviewer | https://dashboard.internetcomputer.org/neuron/2');
@@ -199,7 +200,7 @@ try {
     await other.addInitScript(() => { sessionStorage.beforeReload = 'true'; });
     await other.goto(url);
     const imported = other.locator('.review-library');
-    await imported.locator(':scope > summary').click();
+    await imported.getByText('Saved reviews', { exact: true }).click();
     await imported.getByLabel('Import historical review case').setInputFiles(resolve(output, 'original-case.json'));
     await imported.getByText(/Historical case imported/).waitFor();
     await imported.getByText('Publication template and ledger', { exact: true }).evaluate(node => { node.parentElement.open = true; });

@@ -129,7 +129,7 @@ try {
   assert.equal(rows.length, 11);
   files.push(['batch-index.json', json(rows)]);
   files.push(['README.md', Buffer.from('# Recovered Membership reviews\n\n'
-    + 'Read each review.md and its manifest. Import a portable-case.json for any of the six applicable cases through Capture queue and saved reviews. '
+    + 'Read each review.md and its manifest. Import a portable-case.json for any of the six applicable cases through Saved reviews. '
     + 'The five adverse reviews have separate diagnostics and retained wire evidence. Each case uses Registry 66344. '
     + 'The dated lifecycle refresh and assignments are separate evidence. Discovery was unavailable for this restoration. All eleven require reviewer judgement.\n')]);
   const zip = reviewZip(files);

@@ -115,7 +115,7 @@ function evidenceView(live, state, session, context, model, replay) {
     (context?.failures ?? []).map(item => el('p', item.type ? stageLabel(item.type) + ' · ' + item.key + ' · ' : '', item.reason)));
 }
 
-export function mountReviewWorkspace({ live, contexts, map, mapHost, active, call, progress, performance, replay, discovered, preferredSubnet, draftFor, rememberReview }) {
+export function mountReviewWorkspace({ live, contexts, map, mapHost, active, call, progress, performance, replay, discovered, preferredSubnet, draftFor, rememberReview, onCapture }) {
   const body = live.outcome.Ok;
   const { report } = body;
   const { proposals, registry_version: version } = report.manifest;
@@ -159,7 +159,8 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
     captureButton.disabled = true;
     try {
       await saveReviewCase(await captureSubnetSnapshot(snapshotFor(), live, session.section(), model, captureInput()));
-      captureNotice.textContent = 'Accepted evidence saved. Open Capture queue and saved reviews to replay it.';
+      await onCapture?.();
+      captureNotice.textContent = 'Accepted evidence saved in Saved reviews.';
     } catch (error) { captureNotice.textContent = error.message; }
     finally { captureButton.disabled = exportReview.disabled; }
   });
@@ -318,7 +319,7 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
           const latest = action('Update review checks', prepareReport);
           inspection.latest = latest;
           inspection.editor = el('div', styled('div', 'review-snapshot-notice', notice, latest),
-            markdownEditor(snapshot, inspection.draft.draft, isCurrent, inspection.draft.changed, { capture: inspection.capture }));
+            markdownEditor(snapshot, inspection.draft.draft, isCurrent, inspection.draft.changed, { capture: inspection.capture, packageSaved: onCapture }));
         }
         inspection.latest.hidden = inspection.observation === observation;
         content = inspection.editor;

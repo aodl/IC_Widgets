@@ -50,7 +50,7 @@ const server = createServer(async (req, res) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const url = 'http://127.0.0.1:' + server.address().port;
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, ignoreDefaultArgs: ['--disable-dev-shm-usage'], args: ['--no-sandbox', '--disable-gpu', '--disk-cache-size=1048576'] });
 try {
   const context = await browser.newContext({ viewport: { width: 1350, height: 930 }, acceptDownloads: true,
     permissions: ['clipboard-read', 'clipboard-write'] });
@@ -66,7 +66,7 @@ try {
   const library = () => page.locator('.review-library');
   const button = name => library().getByRole('button', { name, exact: true });
   const subject = subnet.proposalIds[0];
-  await library().locator(':scope > summary').click();
+  await library().getByText('Capture queue', { exact: true }).click();
   await library().getByLabel('Proposal IDs from Activity').fill(subject);
   await button('Add to capture queue').click();
   await page.getByText('Queue saved on this browser.').waitFor();
@@ -76,8 +76,9 @@ try {
   await button('Add to capture queue').click();
   await page.getByText('#990430 · API Boundary · Awaiting capture').waitFor();
   await page.evaluate(() => { window.delayBoundary = true; });
+  await library().getByText('Saved reviews', { exact: true }).click();
   await button('Capture or resume').click();
-  await page.getByText('Comparison retained', { exact: false }).first().waitFor();
+  await library().locator('.saved-reviews').getByRole('button', { name: 'Open historical review', exact: true }).first().waitFor();
   timings.captureMs = Math.round(performance.now() - started);
   await page.getByText('#990430 · API Boundary · Capturing').waitFor();
   await page.waitForFunction(() => window.calls.includes('api_boundary_review'));
@@ -90,12 +91,13 @@ try {
   const caseBytes = Buffer.byteLength(retained.body);
   await page.screenshot({ path: resolve(directory, 'capture-desktop.png') });
   await page.reload();
-  await library().locator(':scope > summary').click();
-  await library().getByText('#990430 · API Boundary · Capturing', { exact: true }).waitFor();
+  await library().getByText('Capture queue', { exact: true }).click();
+  await library().locator('.capture-operations li').filter({ hasText: /^#990430 · API Boundary · Capturing/ }).waitFor();
   await button('Capture or resume').click();
-  await library().getByText('#990430 · Registry 70000 · Comparison retained', { exact: false }).waitFor();
+  await library().locator('.capture-operations li').filter({ hasText: /^#990430 · API Boundary · Comparison verified/ }).waitFor();
   const resumedCalls = await page.evaluate(() => window.calls);
   assert.deepEqual(resumedCalls, ['api_boundary_review']);
+  await library().getByText('Saved reviews', { exact: true }).click();
   await library().getByText('Publication template and ledger', { exact: true }).click();
   await page.getByLabel('Review heading', { exact: true }).fill('Sample — reviewer');
   await page.getByLabel(/Labelled neuron links/).fill('Example reviewer | https://dashboard.internetcomputer.org/neuron/123');
@@ -132,6 +134,18 @@ try {
   assert.doesNotMatch(copied, /[–—]/);
   assert.doesNotMatch(copied, /Example only/);
   await writeFile(resolve(directory, 'clipboard.md'), copied);
+  const editor = library().locator('.active-saved-review');
+  assert.doesNotMatch(await editor.innerText(), /(?:^|\n)null(?:\n|$)/);
+  const oldDownload = await button('Download map PNG').elementHandle();
+  await button('Return to live review').click();
+  assert.ok(!(await editor.isVisible()));
+  const staleDownload = page.waitForEvent('download', { timeout: 700 }).then(() => true, () => false);
+  await oldDownload.evaluate(node => node.click());
+  assert.equal(await staleDownload, false);
+  await library().getByRole('listitem').filter({ hasText: new RegExp('#' + subject + '.*Registry') })
+    .filter({ has: page.getByRole('button', { name: 'Open historical review', exact: true }) }).first().getByRole('button', { name: 'Open historical review' }).click();
+  assert.equal(await page.getByLabel('Reviewer summary').inputValue(), 'Original evidence is preserved.');
+  await library().getByText('Saved reviews', { exact: true }).click();
   const saved = page.waitForEvent('download');
   await button('Download prepared package').click();
   await (await saved).saveAs(resolve(directory, 'redownload.zip'));
@@ -150,7 +164,7 @@ try {
     const fresh = await other.newPage();
     await fresh.goto(url);
     const imported = fresh.locator('.review-library');
-    await imported.locator(':scope > summary').click();
+    await imported.getByText('Saved reviews', { exact: true }).click();
     const upload = imported.getByLabel('Import historical review case');
     await upload.setInputFiles(resolve(directory, 'case.json'));
     await fresh.getByText(/Historical case imported/).waitFor();

@@ -38,7 +38,6 @@ const issueText = issue => {
   }
 };
 
-const scopeMessage = pool => 'Opening the registered API Boundary role pool at Registry ' + pool + '.';
 
 function sectionTable({ headers, rows }) {
   return table(headers, rows.map(row => row.map(cell => cell?.delta ? deltaNode(cell.delta) : cell)));
@@ -54,7 +53,7 @@ function presentNodes(members) {
   ]));
 }
 
-export function mountBoundaryInspector(call, { embedded = false, local = false, replay } = {}) {
+export function mountBoundaryInspector(call, { embedded = false, local = false, replay, onCapture } = {}) {
   const section = styled('section', 'card boundary-review');
   const header = el('div');
   const content = el('div');
@@ -86,13 +85,14 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
   function showHistorical(snapshot, id) {
     historical = true;
     generation++;
-    header.replaceChildren(el('p', scopeMessage(snapshot.scope.registry)));
-    content.replaceChildren(el('p', 'Historical comparison #' + snapshot.scope.ids.join(' + #') + ' · ' + snapshot.stateLabel),
-      action('Return to live Boundary review', () => {
-        historical = false;
-        select(latest, send, true);
-      }), ...(map ? [map.section] : []));
+    header.replaceChildren();
+    content.replaceChildren();
+    if (!snapshot) {
+      deliver({ kind: 'waiting', message: 'No verified Boundary map for this retained review.' });
+      return;
+    }
     showScene(snapshot, 'historical/' + id, 'Historical API Boundary pool · ' + snapshot.stateLabel);
+    return map?.section;
   }
 
   function select(ids, publish, force = false) {
@@ -180,7 +180,8 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
         captureButton.disabled = true;
         try {
           await saveReviewCase(await captureBoundarySnapshot({ ...scene, interactions: interactionChecks(discovery) }, live));
-          captureNotice.textContent = 'Accepted evidence saved. Open Capture queue and saved reviews to replay it.';
+          await onCapture?.();
+          captureNotice.textContent = 'Accepted evidence saved in Saved reviews.';
         } catch (error) { captureNotice.textContent = error.message; }
         finally { captureButton.disabled = generate.disabled; }
       });
@@ -290,7 +291,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
         offered = discovery;
         note.textContent = snapshot.interactions.observedAt ? 'Report checks observed ' + snapshot.interactions.observedAt : snapshot.interactions.overview;
         const controls = markdownEditor(snapshot, draft.draft, () => active() && editor === snapshot && !generate.disabled,
-          draft.changed, { technical: boundaryTechnical,
+          draft.changed, { technical: boundaryTechnical, packageSaved: onCapture,
             capture: replay || local ? undefined : () => captureBoundarySnapshot(snapshot, live) });
         reviewFields.replaceChildren(el('h3', 'Prepare Boundary review'), note, update, controls);
         update.hidden = true;
@@ -323,6 +324,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
   }
 
   return { section, select, showHistorical,
+    returnToLive() { historical = false; select(latest, send, true); },
     configure(value, publish) {
       try { select(value?.kind === 'ready' ? readBoundarySubject(value) : undefined, publish); }
       catch (error) {

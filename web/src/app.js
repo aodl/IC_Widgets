@@ -12,7 +12,7 @@ import { mountPerformance } from './performance.js';
 import { nodeMap } from './map-interaction.js';
 import { mountSubnetOverview } from './subnet-overview.js';
 import { inspectionSubjectProfile, proposalInput, proposalInputProfile, readInspectionSubject, subnetInputProfile } from './view-inputs.js';
-import { comparisonFilterLabels, composedOutputs, hasProfile, readNodeFilter } from './composed-scope.js';
+import { comparisonFilterLabels, composedOutputs, hasProfile, mapSceneProfile, readNodeFilter } from './composed-scope.js';
 import { acceptNexusHost } from './widget-frame.js';
 import { reviewDrafts } from './review-drafts.js';
 import { reviewContexts, serializeCalls } from './review-session.js';
@@ -165,9 +165,11 @@ function status({ work, stage, counts, reason, remaining, selectedReady }) {
     timer = setInterval(tick, 1000);
   }
   if (!working && timer !== undefined) {
-    request.elapsed += Date.now() - request.segment;
-    request.segment = undefined;
-    tick();
+    if (request) {
+      request.elapsed += Date.now() - request.segment;
+      request.segment = undefined;
+      tick();
+    }
     clearInterval(timer);
     timer = undefined;
   }
@@ -209,6 +211,7 @@ function activityHint(input, proposal) {
 }
 
 function startReview(ids, discovered, preferredSubnet, hint) {
+  dismissHistorical();
   document.querySelector('#search-error').textContent = '';
   const key = JSON.stringify([ids.map(String), preferredSubnet]);
   const previous = connectedReview ? recentReviews.get(key) : undefined;
@@ -342,7 +345,7 @@ function startReview(ids, discovered, preferredSubnet, hint) {
             if (prior?.isConnected) prior.querySelector('h3').textContent = 'Previous accepted review · current verification unavailable';
           }
         }, performance: membershipPerformance, replay: reviewReplay, discovered: thisRequest.discovered, preferredSubnet,
-        draftFor: connectedReview ? draftFor : undefined, rememberReview: connectedReview ? rememberReview : undefined });
+        draftFor, onCapture: library?.refresh, rememberReview: connectedReview ? rememberReview : undefined });
       thisRequest.acceptActivity = current.acceptActivity;
       // Keep the previous result visible only while a matching executable proposal
       // is being recalculated. This snapshot can never supply a map, filter, or export.
@@ -372,6 +375,7 @@ const switches = {
   subnet: document.querySelector('#subnet-view'),
 };
 function changeView(view, focus = true, reset = false) {
+  dismissHistorical();
   if (activeView === view && !reset) return;
   activeView = view;
   for (const [name, button] of Object.entries(switches)) button.setAttribute('aria-pressed', String(view === name));
@@ -414,15 +418,62 @@ function unavailable(reason) {
   publishEvidence(undefined, undefined, reason ?? 'Membership evidence is unavailable.');
 }
 
-let boundaryMode = false, historicalBoundary;
+let boundaryMode = false, historicalBoundary, savedReview, resumeSubnet;
+const proposalSearch = document.querySelector('#proposal-search');
+const subnetOverview = document.querySelector('#subnet-overview');
+
+function dismissHistorical() {
+  library?.dismiss();
+  if (!savedReview) return;
+  const { searchWasHidden, overviewWasHidden } = savedReview;
+  savedReview = undefined;
+  reportContainer.hidden = false;
+  proposalSearch.hidden = searchWasHidden;
+  subnetOverview.hidden = overviewWasHidden;
+}
+
+function openHistorical(snapshot, id) {
+  savedReview ??= { searchWasHidden: proposalSearch.hidden, overviewWasHidden: subnetOverview.hidden };
+  generation++;
+  if (request) request.stopped = true;
+  current?.session.stop();
+  current?.dispose();
+  currentMap?.dispose();
+  current = currentMap = request = undefined;
+  status({ work: 'settled' });
+  elapsed.textContent = '';
+  reportContainer.hidden = proposalSearch.hidden = subnetOverview.hidden = true;
+  overview.clear();
+  connectedEvidence = undefined;
+  performance.visible(false);
+  if (historicalBoundary) return historicalBoundary.showHistorical(snapshot?.scope.pool ? snapshot : undefined, id);
+  reportContainer.replaceChildren();
+  if (!inspectorWidget) return;
+  const filter = { kind: 'waiting', message: 'Select a live comparison for Performance.' };
+  const scene = snapshot?.scope.subnet ? { kind: 'ready', profile: mapSceneProfile, revision: 'historical/' + id,
+    value: JSON.parse(JSON.stringify({ kind: 'comparison', subnet: snapshot.scope.subnet, registryVersion: snapshot.scope.registry,
+      label: 'Historical Subnet Membership · ' + snapshot.stateLabel, members: snapshot.members, countries: snapshot.countries })) }
+    : { kind: 'waiting', message: 'No verified map for this retained review.' };
+  publishOutputs({ scene, filter });
+}
+
+function returnToLive() {
+  dismissHistorical();
+  if (historicalBoundary || resumeSubnet) {
+    if (historicalBoundary) historicalBoundary.returnToLive();
+    else resumeSubnet();
+    library?.section.querySelector('.saved-reviews > summary').focus();
+  } else if (activeView === 'subnet') document.querySelector('#subnet-search input').focus();
+  else search.elements.first.focus();
+}
+
 const library = (!widget || inspectorWidget) && !bundledCase && !activeReplay ? mountReviewLibrary(remote, async () => {
   const pending = current?.session;
   if (request?.stopped === false) request.stopped = true;
   pending?.stop();
   await previewTask;
   await pending?.settled();
-}, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA, false,
-(snapshot, id) => historicalBoundary?.showHistorical(snapshot, id)) : undefined;
+}, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA, false, { openHistorical, returnToLive }) : undefined;
 if (library) reportContainer.before(library.section);
 
 if (widget) {
@@ -452,7 +503,7 @@ if (widget) {
         if (!boundary) {
           changeView('proposal', false, true);
           reportStatus.textContent = '';
-          boundary = mountBoundaryInspector(remote, { embedded: true, local: LOCAL_REPLICA });
+          boundary = mountBoundaryInspector(remote, { embedded: true, local: LOCAL_REPLICA, onCapture: library?.refresh });
           reportContainer.replaceChildren(boundary.section);
           historicalBoundary = boundary;
           subjectKey = undefined;
@@ -473,28 +524,37 @@ if (widget) {
         issue = error.message;
       }
       const key = subject && JSON.stringify(subject);
-      if (key && key === subjectKey) {
+      resumeSubnet = () => selectSubnet(true);
+      if (savedReview) {
         publishScope = publish;
         if (latestOutputs) publish(latestOutputs);
         return;
       }
-      subjectKey = key;
-      library?.pause();
-      publishScope = undefined;
-      connectedEvidence = undefined;
-      connectedFilter.value = 'membership-union';
-      changeView(subject?.kind === 'subnet' ? 'subnet' : 'proposal', false, true);
-      publishScope = publish;
-      if (!subject) {
-        reportStatus.textContent = issue ?? 'Select a proposal or subnet to inspect.';
-        publishEvidence(undefined, undefined, issue);
-        return;
+      selectSubnet();
+      function selectSubnet(resume = false) {
+        if (!resume && key && key === subjectKey) {
+          publishScope = publish;
+          if (latestOutputs) publish(latestOutputs);
+          return;
+        }
+        subjectKey = key;
+        library?.pause();
+        publishScope = undefined;
+        connectedEvidence = undefined;
+        connectedFilter.value = 'membership-union';
+        changeView(subject?.kind === 'subnet' ? 'subnet' : 'proposal', false, true);
+        publishScope = publish;
+        if (!subject) {
+          reportStatus.textContent = issue ?? 'Select a proposal or subnet to inspect.';
+          publishEvidence(undefined, undefined, issue);
+          return;
+        }
+        const loading = { kind: 'loading', message: 'Resolving authoritative membership evidence' };
+        publishOutputs({ scene: loading, filter: loading });
+        if (subject.kind === 'subnet') overview.load(subject.subnet);
+        else startReview(subject.proposalIds.map(BigInt), undefined, subject.subnet,
+          activityHint(input, subject.proposalIds.length === 1 ? subject.proposalIds[0] : undefined));
       }
-      const loading = { kind: 'loading', message: 'Resolving authoritative membership evidence' };
-      publishOutputs({ scene: loading, filter: loading });
-      if (subject.kind === 'subnet') overview.load(subject.subnet);
-      else startReview(subject.proposalIds.map(BigInt), undefined, subject.subnet,
-        activityHint(input, subject.proposalIds.length === 1 ? subject.proposalIds[0] : undefined));
     });
   } else if (widget.view === 'performance') {
     document.querySelector('#proposal-search').hidden = true;
@@ -633,7 +693,7 @@ if (!widget && !bundledCase && !FIXTURE_REPLAY && !location.pathname.startsWith(
 }
 
 if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.startsWith('/test-cases')))) {
-  const boundary = mountBoundaryInspector(remote, { local: LOCAL_REPLICA, replay: bundledCase?.boundary ? bundledCase : undefined });
+  const boundary = mountBoundaryInspector(remote, { local: LOCAL_REPLICA, onCapture: library?.refresh, replay: bundledCase?.boundary ? bundledCase : undefined });
   let navigator;
   const leaveBoundary = () => {
     boundaryMode = false;

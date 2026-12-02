@@ -208,14 +208,14 @@ if (scope !== 'source-only') {
     await inspector.getByText(/earlier operation in this hypothetical order/).waitFor();
     if (process.env.NEXUS_BOUNDARY_RETAINED_CASE) {
       const library = inspector.locator('.review-library');
-      await library.getByText('Capture queue and saved reviews', { exact: true }).click();
+      await library.getByText('Saved reviews', { exact: true }).click();
       await library.getByLabel('Import historical review case').setInputFiles(process.env.NEXUS_BOUNDARY_RETAINED_CASE);
       await library.getByRole('button', { name: 'Open historical review', exact: true }).click();
       await library.getByRole('heading', { name: /Imported historical case.*145096/ }).waitFor();
       await map.getByText(/Historical API Boundary pool.*145096.*66,565/).waitFor();
       await openProposal('990430');
       await map.getByText(/Historical API Boundary pool.*145096.*66,565/).waitFor();
-      await inspector.getByRole('button', { name: 'Return to live Boundary review' }).click();
+      await inspector.getByRole('button', { name: 'Return to live review' }).click();
       await map.getByText(/API Boundary pool.*990430.*70,000/).waitFor();
       await openProposal('990440');
       await inspector.getByRole('heading', { name: 'After proposal #990440', exact: true }).waitFor();
