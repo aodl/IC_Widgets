@@ -6,16 +6,10 @@ import { maxCaseBytes, proposalQueue, sha256, verifyCase } from './review-case.j
 import { caseRecord, deleteCaseRow, readCases, writeCaseRows } from './review-case-store.js';
 import { diagnosisMarkdown, evidenceJSON } from './review-diagnosis.js';
 import { assignmentComplete, assignmentLabel, resolveReviewEvidence, technicalReviewEvidence } from './review-evidence.js';
-import { publicationCoverage, technicalMarkdown } from './review-markdown.js';
+import { publicationCoverage, publicationInteractions, technicalMarkdown } from './review-markdown.js';
 import { markdownEditor, membershipPublication, publicationRevision, publicationVariant, reviewZip, savePreparedPackage } from './review-export.js';
 
 const encoder = new TextEncoder();
-const discoveryMarkdown = checks => {
-  return [publicationCoverage(checks), ...checks.findings.map(finding =>
-    '- [Proposal #' + finding.proposal + '](https://dashboard.internetcomputer.org/proposal/' + finding.proposal + ') - '
-    + (finding.publication ?? finding.text))];
-};
-
 function effectiveFindings({ assignment, discovery }) {
   return [el('p', assignment.summary), ...assignment.findings.map(text => el('p', text)),
     el('p', discovery.overview ?? publicationCoverage(discovery)),
@@ -299,7 +293,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       value: rows.find(item => item.key === 'draft/' + row.id)?.draft.conclusion ?? '', maxLength: 16000,
     });
     const text = Object.assign(el('textarea'), { readOnly: true, rows: 14 });
-    const markdown = () => diagnosisMarkdown(row, assignment, discoveryMarkdown(discovery), conclusion.value);
+    const markdown = () => diagnosisMarkdown(row, assignment, publicationInteractions(discovery), conclusion.value);
     text.value = markdown();
     conclusion.addEventListener('input', () => { text.value = markdown(); });
     conclusion.addEventListener('change', () => void attempt(() => writeCaseRows({
@@ -329,7 +323,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     if (assignment) files.push(['assignments.json', encoder.encode(assignment)]);
     if (discovery) files.push(['discovery.json', encoder.encode(discovery)]);
     const manifest = JSON.stringify({
-      schema: 'ic-widgets-membership-diagnosis-package/1', publicationRevision: 'membership-diagnosis/2', proposalIds: row.ids, registryVersion: row.registry,
+      schema: 'ic-widgets-membership-diagnosis-package/1', publicationRevision: 'membership-diagnosis/3', proposalIds: row.ids, registryVersion: row.registry,
       scope: row.scope, observed: row.observed, caseSha256: row.id, checks: evidence.checks,
       files: Object.fromEntries(await Promise.all(files.map(async ([name, content]) => [name, await sha256(content)]))),
     }, null, 2) + '\n';
@@ -414,10 +408,10 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           const evidence = await effectiveCase(row, byKey, captured);
           const { snapshot, assignment, discovery } = evidence;
           const markdown = captured ? membershipPublication(snapshot, draft, template)
-            : diagnosisMarkdown(row, assignment, discoveryMarkdown(discovery), draft.conclusion);
+            : diagnosisMarkdown(row, assignment, publicationInteractions(discovery), draft.conclusion);
           const previous = byKey.get('package/' + row.id);
           const previousManifest = previous && JSON.parse(previous.manifest);
-          if (previous && previousManifest.publicationRevision === (captured ? publicationRevision(snapshot.scope) : 'membership-diagnosis/2')
+          if (previous && previousManifest.publicationRevision === (captured ? publicationRevision(snapshot.scope) : 'membership-diagnosis/3')
               && await previous.markdown.text() === markdown
               && previous.assignment === assignment.details && previous.discovery === evidence.discoveryDetails
               && Object.entries(evidence.checks).every(([key, value]) => previousManifest.checks?.[key] === value)

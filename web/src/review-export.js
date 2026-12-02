@@ -119,7 +119,7 @@ export function publicationVariant(markdown, mapLink) {
   return markdown.replace(/^!\[[^\n]*\]\(map\.png\)$/m, () => text);
 }
 
-export const publicationRevision = scope => scope.pool ? 'boundary-membership/5' : 'subnet-membership/2';
+export const publicationRevision = scope => scope.pool ? 'boundary-membership/6' : 'subnet-membership/3';
 
 export function membershipPublication(snapshot, draft, template) {
   return publicationReview(snapshot.scope.pool ? boundaryPublication : reviewMarkdown, snapshot, draft, template);
