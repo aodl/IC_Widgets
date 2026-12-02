@@ -1,5 +1,5 @@
 import { boundaryMapProfile, boundaryPool, readBoundarySubject } from './boundary-scope.js';
-import { boundaryCoverageTables, boundaryPublication, boundaryTechnical } from './boundary-report.js';
+import { boundaryCoverageTables, boundaryTechnical } from './boundary-report.js';
 import { liveError, result } from './client.js';
 import { acquireBoundary } from './boundary-acquisition.js';
 import { configurationText } from './boundary-configuration.js';
@@ -290,7 +290,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
         offered = discovery;
         note.textContent = snapshot.interactions.observedAt ? 'Report checks observed ' + snapshot.interactions.observedAt : snapshot.interactions.overview;
         const controls = markdownEditor(snapshot, draft.draft, () => active() && editor === snapshot && !generate.disabled,
-          draft.changed, { publication: boundaryPublication, technical: boundaryTechnical,
+          draft.changed, { technical: boundaryTechnical,
             capture: replay || local ? undefined : () => captureBoundarySnapshot(snapshot, live) });
         reviewFields.replaceChildren(el('h3', 'Prepare Boundary review'), note, update, controls);
         update.hidden = true;

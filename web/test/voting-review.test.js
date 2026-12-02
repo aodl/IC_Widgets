@@ -1,3 +1,4 @@
+import { publicationSnapshot } from '../src/review-library.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compositionDimensions, compositionRows, distanceSummary, memberEvidence, metricDelta, reviewReadiness, roleSummary } from '../src/detail-model.js';
@@ -141,14 +142,14 @@ test('snapshot binds scope and accepted digest to a deterministic all-role scene
   assert.match(markdown, /Assuming proposal #1 is executed before proposal #2/);
   assert.match(markdown, /maximum possible is <del>5<\/del> → <ins>14<\/ins>/);
   assert.match(markdown, /<ins>Add<\/ins>/);
-  assert.doesNotMatch(markdown, /Step [0-9]|confirmed-digest|Proposer’s stated purpose|Evidence scope/);
+  assert.doesNotMatch(markdown, /Step [0-9]|confirmed-digest|Proposer’s stated purpose|Evidence scope|## Summary|## Review findings|Original verification/);
   assert.match(technicalMarkdown(snapshot), /confirmed-digest/);
   assert.match(markdown, /\]\(map\.png\)/);
   assert.match(markdown, /site \\\| &lt;test&gt;/);
   assert.match(markdown, /Other Nodes \(1\)/);
   assert.match(markdown, /^\|  \| two \|/m);
   assert.doesNotMatch(markdown, /Reviewer vote|Reviewer summary|Reviewer attribution|https:\/\/(?!dashboard\.internetcomputer\.org\/)/);
-  assert.match(reviewMarkdown(snapshot, { vote: 'Adopt', summary: 'Opinion', attribution: 'Reviewer' }), /Reviewer vote\n\nAdopt/);
+  assert.match(reviewMarkdown(snapshot, { vote: 'Adopt', summary: 'Opinion', attribution: 'Reviewer' }), /\*\*VOTE\*\*: Adopt/);
 });
 
 test('archive puts the exact Markdown and PNG bytes at their relative paths', async () => {
@@ -193,7 +194,7 @@ test('publication marks each changed value and keeps material coverage with the 
   assert.match(removed, /<del>Canada \(CA\)<\/del>/);
   assert.match(report, /<del>13<\/del> → <ins>12<\/ins>/);
   assert.match(report, /<del>2\.4 km<\/del> → <ins>3\.1 km<\/ins>/);
-  assert.match(report, /2 faulty tolerable/);
+  assert.match(report, /2 additional faults tolerable/);
   assert.match(report, /Distances use only node pairs with usable registered coordinates/);
   assert.doesNotMatch(report, /<script>|Governance check|Other interactions|3 would exceed|Step [0-9]/);
   model.reviewChecks.interactions.findings.push({ proposal: '2', publication: 'A text reference to ' + add + ' requires context.' });
@@ -210,4 +211,23 @@ test('publication distinguishes pending, failed, incomplete and complete search 
   assert.match(publicationCoverage({ state: 'stale', findings: [], previousIncomplete: true }), /earlier search with incomplete coverage/);
   assert.match(publicationCoverage({ state: 'complete', findings: [] }), /No conflicting proposals found in the completed search/);
   assert.match(publicationCoverage({ state: 'incomplete', findings: [{}] }), /Cross-proposal discovery was incomplete/);
+});
+
+test('publication keeps material checks as paragraphs and preserves the live structure on replay', () => {
+  const snapshot = {
+    scope: { ids: ['145102'], step: 1, registry: '66344', subnet: 'subnet' },
+    beforeCount: 13, selectedCount: 13, members: [], dimensions: [], geography: {},
+    reviewChecks: { instructions: [{ proposal: '145102', publication: {
+      concerns: ['Incoming assignments outside the checked Registry records remain unverified.'],
+      transitions: [{ subnet: 'subnet', remaining: 2 }],
+    } }], interactions: { state: 'incomplete', findings: [] } },
+  };
+  assert.equal(reviewMarkdown(snapshot), reviewMarkdown(publicationSnapshot(snapshot)));
+  const markdown = reviewMarkdown(publicationSnapshot(snapshot, { details: JSON.stringify({
+    state: 'Complete', coverage: { assignments: [[{ __principal__: 'incoming' }, { OtherSubnet: { __principal__: 'other' } }]] },
+  }) }));
+  assert.match(markdown, /Modelled margin: 2 additional faults tolerable[\s\S]*Incoming assignment concern for incoming: assigned to other\.\n\nCross-proposal discovery was incomplete\./);
+  assert.doesNotMatch(markdown, /unverified|## Summary|## Review findings|66344/);
+  assert.match(reviewMarkdown({ ...snapshot, replay: { kind: 'Recorded action with synthetic evidence' } }),
+    /This comparison uses synthetic evidence\./);
 });

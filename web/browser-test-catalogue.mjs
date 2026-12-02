@@ -140,7 +140,7 @@ try {
         results.push({ case: item.id, status: expected, report: true });
         continue;
       }
-      const button = page.getByRole('button', { name: 'Download review', exact: true });
+      const button = page.getByRole('button', { name: 'Download review package', exact: true });
       const [download] = await Promise.all([page.waitForEvent('download'), button.click()]).catch(async error => {
         const status = await page.locator('.inspector p.status').allTextContents();
         throw new Error(item.id + ' download · ' + [...status, ...errors].join(' · '), { cause: error });
@@ -149,7 +149,7 @@ try {
       const markdown = execFileSync('unzip', ['-p', zip, 'review.md'], { encoding: 'utf8' });
       assert.match(markdown, item.activity ? /Bundled test case · Synthetic scenario/ : /Bundled test case · Historical replay/);
       const [technical] = await Promise.all([page.waitForEvent('download'),
-        page.getByRole('button', { name: 'Download technical evidence' }).click()]);
+        page.getByRole('button', { name: 'Technical evidence' }).click()]);
       const evidence = (await readFile(await technical.path(), 'utf8'));
       assert.doesNotMatch(markdown, /## Evidence scope|Calculation input SHA-256|Step [0-9]/);
       assert.match(evidence, /Fixture backend observed/);

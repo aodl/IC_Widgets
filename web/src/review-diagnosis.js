@@ -1,3 +1,4 @@
+import { dashboardUrl } from './dashboard.js';
 import { sha256 } from './review-case.js';
 import { branch, hex, principal, time, words } from './view.js';
 
@@ -51,12 +52,12 @@ export async function retainedDiagnosis({ job, lookup, contexts }) {
 export function diagnosisMarkdown(row, check, discovery, conclusion = '') {
   return [
     '# Membership review - Proposal [' + row.ids[0] + '](https://dashboard.internetcomputer.org/proposal/' + row.ids[0] + ')',
-    'Registry ' + row.registry + (row.scope ? ' - Subnet `' + row.scope.subnet + '`' : '') + ' - Original observation: ' + row.observed,
+    row.scope && 'Subnet [' + row.scope.subnet + '](' + dashboardUrl('subnet', row.scope.subnet) + ')',
     '**' + row.state + '.** No projected membership is available at this pin.',
-    ...row.findings.map(item => '- ' + item),
+    ...row.findings,
     row.state === 'Failed modeled precondition' ? 'This is a prerequisite finding at the retained Registry state. Governance lifecycle is recorded separately.' : '',
     check?.summary ?? 'Incoming assignment coverage is unavailable for this review.',
-    ...[discovery].flat().filter(Boolean), '## Reviewer conclusion', conclusion.trim() || 'No conclusion recorded.',
+    ...[discovery].flat().filter(Boolean), conclusion.trim() && '**Reviewer conclusion:** ' + conclusion.trim(),
   ].filter(Boolean).join('\n\n') + '\n';
 }
 

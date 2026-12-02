@@ -1,4 +1,4 @@
-import { metricDelta, nodeHeaders } from './detail-model.js';
+import { metricDelta, nodeHeaders, replayLabel } from './detail-model.js';
 import { escape, markdownTable, nodeRows, reviewMarkdown } from './review-markdown.js';
 import { configurationText } from './boundary-configuration.js';
 import { boundaryGeography } from './boundary-geography.js';
@@ -42,12 +42,12 @@ export function boundaryCoverageTables(model, detailed = false) {
   };
 }
 
-export function boundaryPublication(model, draft) {
+export function boundaryPublication(model, draft, style) {
   const tables = boundaryCoverageTables(model);
-  return reviewMarkdown(model, draft, { headers: configs, fields, sections: [
+  return reviewMarkdown(model, draft, style, { headers: configs, fields, sections: [
     '## Geographical coverage and redundancy',
     markdownTable(tables.regions),
-    'Distances compare registered locations at ' + tables.referenceCount + ' fixed reference sites, including outgoing sites. Alternatives require a different registered data centre. Affiliation compares the selected nodes’ registered labels. These distances do not measure user coverage, latency or failover.',
+    'Distances compare registered locations at ' + tables.referenceCount + ' fixed reference sites, including outgoing sites. Alternatives require a different registered data centre. Affiliation compares the selected nodes’ registered labels. Registered configuration and distances do not establish service health, capacity, latency or failover.',
     markdownTable(tables.summary),
     tables.locations.rows.length && '### Affected registered locations',
     tables.locations.rows.length && markdownTable(tables.locations),
@@ -57,6 +57,7 @@ export function boundaryPublication(model, draft) {
 export function boundaryTechnical(model, draft) {
   return [
     boundaryPublication(model, draft), '## Technical evidence',
+    model.replay && escape(replayLabel(model.replay)),
     'Network-wide API Boundary role roster at Registry ' + model.scope.registry + ' · source observation ' + model.rosterObservation + '.',
     model.assignmentCoverage && 'Consensus assignments: ' + model.assignmentCoverage.checked + ' of '
       + model.assignmentCoverage.listed + ' listed subnets checked at the original pin.',

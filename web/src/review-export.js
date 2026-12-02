@@ -2,6 +2,8 @@ import MarkdownIt from 'markdown-it';
 import { replayLabel, roles } from './detail-model.js';
 import { drawMap, fitLocations, mapCoverage, mapProjection, mapScene, siteLabel } from './review-map.js';
 import { reportScope, reviewMarkdown, technicalMarkdown } from './review-markdown.js';
+import { boundaryPublication } from './boundary-report.js';
+import { publicationReview } from './publication-preparation.js';
 import { assignmentStatus } from './review-diagnosis.js';
 import { packageManifest, sha256 } from './review-case.js';
 import { caseRecord, readCases, writeCaseRows } from './review-case-store.js';
@@ -117,6 +119,12 @@ export function publicationVariant(markdown, mapLink) {
   return markdown.replace(/^!\[[^\n]*\]\(map\.png\)$/m, () => text);
 }
 
+export const publicationRevision = scope => scope.pool ? 'boundary-membership/4' : 'subnet-membership/1';
+
+export function membershipPublication(snapshot, draft, template) {
+  return publicationReview(snapshot.scope.pool ? boundaryPublication : reviewMarkdown, snapshot, draft, template);
+}
+
 export async function prepareReviewPackage(record, markdown, mapLink, renderedMap, assignment, discovery, technical) {
   const snapshot = record.data.report;
   const map = renderedMap ?? await new Promise(resolve => reportMap(snapshot).toBlob(resolve, 'image/png'));
@@ -126,8 +134,8 @@ export async function prepareReviewPackage(record, markdown, mapLink, renderedMa
   const mapBytes = new Uint8Array(await map.arrayBuffer());
   const identity = packageManifest(record, await sha256(markdownBytes), await sha256(mapBytes));
   const files = [['review.md', markdownBytes], ['map.png', mapBytes]];
+  identity.publicationRevision = publicationRevision(snapshot.scope);
   if (snapshot.scope.pool) {
-    identity.publicationRevision = 'boundary-membership/3';
     if (technical) {
       const bytes = encoder.encode(technical);
       identity.files['technical-evidence.md'] = await sha256(bytes);
@@ -174,8 +182,8 @@ export async function savePreparedPackage(row, captured) {
 }
 
 export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
-  { publication = reviewMarkdown, technical = technicalMarkdown, captured, capture, packageSaved, mapPlaceholder, suggestedVote, suggestedSummary, assignmentEvidence, discoveryEvidence } = {}) {
-  let image, png, capturePromise;
+  { technical = technicalMarkdown, captured, capture, packageSaved, template, preparedMap, assignmentEvidence, discoveryEvidence } = {}) {
+  let image, png = preparedMap && Promise.resolve(preparedMap), capturePromise;
   try { image = reportMap(snapshot); } catch { /* Offer a retry in the package action. */ }
   const ensureCapture = () => captured ?? (capturePromise ??= capture?.().catch(error => { capturePromise = undefined; throw error; }));
   const vote = Object.assign(el('input'), { value: draft.vote ?? '' });
@@ -190,17 +198,53 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
   function update() {
     Object.assign(draft, { vote: vote.value, summary: summary.value, attribution: attribution.value });
     draftChanged?.();
-    raw.value = publication(snapshot, draft);
+    draw();
+  }
+  function draw() {
+    raw.value = membershipPublication(snapshot, draft, template);
     preview.innerHTML = publicationPreview.render(raw.value);
     if (image) preview.querySelector('[data-report-map]')?.replaceWith(image);
   }
   for (const input of [vote, summary, attribution]) input.addEventListener('input', update);
-  update();
+  async function exactMap() {
+    image ??= reportMap(snapshot);
+    if (!image.isConnected) preview.querySelector('[data-report-map]')?.replaceWith(image);
+    png ??= new Promise(resolve => image.toBlob(resolve, 'image/png'));
+    const map = await png;
+    if (!map) {
+      png = undefined;
+      throw new Error('Could not generate the map image. Try again.');
+    }
+    return map;
+  }
+  const suggested = styled('div', 'actions');
+  const copyForum = action('Copy forum Markdown with map link', async () => {
+    await profile;
+    if (!isCurrent()) return;
+    try {
+      await navigator.clipboard.writeText(publicationVariant(raw.value, template?.mapPlaceholder));
+      status.textContent = 'Forum Markdown copied with your map link.';
+    } catch { status.textContent = 'Clipboard access was unavailable.'; }
+  });
+  const showTemplate = () => {
+    copyForum.hidden = !template?.mapPlaceholder;
+    suggested.replaceChildren(...[
+      template?.vote && action('Apply saved vote', () => { vote.value = template.vote; update(); }),
+      template?.summary && action('Apply saved TLDR', () => { summary.value = template.summary; update(); }),
+    ].filter(Boolean));
+    draw();
+  };
+  showTemplate();
+  const profile = template === undefined ? readCases().then(rows => {
+    template = rows.find(row => row.key === 'publication')?.value.template;
+    showTemplate();
+  }).catch(() => { status.textContent = 'Saved publication settings are unavailable.'; }) : Promise.resolve();
   return styled('section', 'detail-section',
     styled('div', 'actions',
       action('Copy Markdown', async event => {
-        if (!isCurrent()) return;
         const copyButton = event.currentTarget;
+        await profile;
+        if (!isCurrent()) return;
         try {
           await navigator.clipboard.writeText(raw.value);
           status.textContent = 'Review Markdown copied.';
@@ -218,31 +262,23 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           } else status.textContent = 'Select and copy the generated Markdown from the field.';
         }
       }),
-      mapPlaceholder && action('Copy X publication Markdown', async () => {
-        if (!isCurrent()) return;
-        try {
-          await navigator.clipboard.writeText(publicationVariant(raw.value, mapPlaceholder));
-          status.textContent = 'X publication Markdown copied with your map-link placeholder.';
-        } catch { status.textContent = 'Clipboard access was unavailable.'; }
-      }),
-      action('Download review', async event => {
+      copyForum,
+      action('Download review package', async event => {
         const button = event.currentTarget;
         button.disabled = true;
         status.textContent = 'Preparing review package…';
         try {
+          await profile;
+          if (!isCurrent()) return;
           const markdown = raw.value;
           const record = await ensureCapture();
           if (!isCurrent()) return;
           if (record && !captured) await writeCaseRows(caseRecord(record));
-          image ??= reportMap(snapshot);
-          if (!image.isConnected) preview.querySelector('[data-report-map]')?.replaceWith(image);
-          png ??= new Promise(resolve => image.toBlob(resolve, 'image/png'));
-          const map = await png;
+          const map = await exactMap();
           if (!isCurrent()) return;
-          if (!map) { png = undefined; throw new Error('Could not generate the map image. Try again.'); }
           let content;
           if (record) {
-            const row = await prepareReviewPackage(record, markdown, mapPlaceholder, map, assignmentEvidence, discoveryEvidence,
+            const row = await prepareReviewPackage(record, markdown, template?.mapPlaceholder, map, assignmentEvidence, discoveryEvidence,
               snapshot.scope.pool ? technical(snapshot, draft) : undefined);
             if (!isCurrent()) return;
             await savePreparedPackage(row);
@@ -262,7 +298,14 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           button.disabled = false;
         }
       }),
-      action('Download technical evidence', async () => {
+      action('Download map PNG', async () => {
+        if (!isCurrent()) return;
+        try {
+          const map = await exactMap();
+          if (isCurrent()) saveFile('map.png', map, 'image/png');
+        } catch (error) { status.textContent = error.message; }
+      }),
+      action('Technical evidence', async () => {
         if (!isCurrent()) return;
         try {
           const record = await ensureCapture();
@@ -271,9 +314,7 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           saveFile('proposal-' + snapshot.scope.ids.join('-') + '-evidence.md', basis + technical(snapshot, draft), 'text/markdown');
         } catch (error) { status.textContent = error.message; }
       }), el('span', 'Attach map.png when posting.')), status,
-    styled('div', 'markdown-fields', el('label', 'Reviewer vote', vote,
-      suggestedVote && action('Apply saved vote', () => { vote.value = suggestedVote; update(); })), el('label', 'Reviewer summary', summary),
-      el('label', 'Reviewer attribution', attribution)), suggestedSummary
-      ? action('Apply saved TLDR', () => { summary.value = suggestedSummary; update(); }) : null,
+    styled('div', 'markdown-fields', el('label', 'Reviewer vote', vote), el('label', 'Reviewer summary', summary),
+      el('label', 'Reviewer attribution', attribution)), suggested,
     preview, source);
 }

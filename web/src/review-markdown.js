@@ -6,7 +6,7 @@ import { evidenceReceipt, publicationMargin, receiptHeaders } from './review-che
 import { receiptStage } from './review-session.js';
 import { statementExcerpt } from './proposer-statement.js';
 import { mapCoverage, mapLocations, siteLabel } from './review-map.js';
-import { hex, number, option, principal, time } from './view.js';
+import { hex, number, option, principal } from './view.js';
 
 export function reportSnapshot(model, receipts, reviewChecks, proposalText = []) {
   const { ids, order, step, scenario, stateLabel, subnet, version, members, dimensions, countries, distances, membership,
@@ -175,13 +175,16 @@ export function publicationCoverage(checks) {
   }
 }
 
-export function reviewMarkdown(model, { vote = '', summary = '', attribution = '' } = {}, boundary) {
+export function reviewMarkdown(model, { vote = '', summary = '', attribution = '' } = {}, style = {}, boundary) {
   const { scope, members, dimensions, distances, geography, reviewChecks } = model;
   const [before, after] = [model.beforeCount, model.selectedCount];
   const maximum = value => value === undefined ? undefined : Math.floor(value / 3) + 1;
   const changes = members.filter(node => node.role !== 'Retained');
   const retained = members.filter(node => node.role === 'Retained');
   const additions = changes.filter(node => node.role === 'Added').length;
+  const removals = changes.length - additions;
+  const count = n => n + (boundary ? ' Boundary role' : ' node') + (n === 1 ? '' : 's');
+  const changeCount = [additions && 'add ' + count(additions), removals && 'remove ' + count(removals)].filter(Boolean).join(' and ');
   const concernLines = (reviewChecks?.instructions ?? []).flatMap(row => {
     if (!row.publication || !scope.ids.slice(0, scope.step).includes(row.proposal)) return [];
     const relevant = row.publication.transitions.filter(item => item.subnet === scope.subnet);
@@ -189,7 +192,7 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
     return [
       ...row.publication.concerns.map(text => prefix + text),
       ...relevant.flatMap(item => [
-        prefix + (item.remaining === undefined ? 'Modelled fault margin unavailable.' : 'Conditional modelled margin · ' + publicationMargin(item.remaining) + ' This model does not establish actual liveness.'),
+        prefix + (item.remaining === undefined ? 'Modelled fault margin unavailable.' : 'Modelled margin: ' + publicationMargin(item.remaining)),
         item.cumulative !== undefined && (item.cumulative < item.remaining || item.cumulative < 1)
           ? prefix + 'Conditional cumulative margin with earlier arrivals assumed unavailable · ' + publicationMargin(item.cumulative).replace(/^./, c => c.toLowerCase()) : '',
       ]),
@@ -199,39 +202,41 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
   const findings = checks?.findings ?? [];
   const headers = [...nodeHeaders, ...(boundary?.headers ?? [])];
   const concerns = [
-    ...(boundary ? model.notes : concernLines).map(text => '- ' + escape(text)),
-    ...findings.map(item => '- ' + markdownLink('proposal', item.proposal, 'Proposal #' + item.proposal)
+    ...new Set([...(boundary ? model.notes : concernLines), ...(model.publicationConcerns ?? [])].map(escape)),
+    ...findings.map(item => markdownLink('proposal', item.proposal, 'Proposal #' + item.proposal)
       + ' · ' + escape(item.publication ?? item.text)),
-    ...[publicationCoverage(checks)].filter(Boolean).map(text => '- ' + escape(text)),
+    ...[publicationCoverage(checks)].filter(Boolean).map(escape),
   ];
   const blocks = [
-    '# Proposal review · ' + scope.ids.map(id => markdownLink('proposal', id, '#' + id)).join(' + '),
-    escape(reportScope(model)), boundary ? 'Subject: API Boundary Node pool' : 'Subnet ' + markdownLink('subnet', scope.subnet),
-    scope.registry && 'Registry ' + scope.registry + (boundary && model.final?.length
-      ? ' · Selected Governance verification ' + time(model.final.reduce((latest, row) => row.observed_at_nanos > latest ? row.observed_at_nanos : latest, 0n)) : '')
-      + (checks?.observedAt ? ' · Cross-proposal checks observed ' + escape(checks.observedAt) : ''),
-    boundary && model.fixtureLabel && escape(model.fixtureLabel) + ' · fixture evidence.',
-    model.replay && escape(replayLabel(model.replay)),
-    model.replay?.roleSupplement && 'Synthetic role evidence supplements this recorded comparison.',
-    vote.trim() && '## Reviewer vote\n\n' + escape(vote.trim()),
-    summary.trim() && '## Reviewer summary\n\n' + summary.trim().split(/\n\s*\n/).map(escape).join('\n\n'),
-    attribution.trim() && '**Reviewer attribution** ' + escape(attribution.trim()),
-    '## Summary',
-    before !== undefined && after !== undefined && (boundary ? 'Registered API Boundary pool · ' : 'Subnet membership · ') + change(metricDelta(before, after))
-      + (boundary ? ' roles.' : after === 1 ? ' node.' : ' nodes.'),
+    (style.heading || style.links?.length || attribution.trim() || style.attribution)
+      ? '# Proposal ' + scope.ids.map(id => markdownLink('proposal', id)).join(' + ') + '  ' + escape(style.heading || 'Review')
+        + ([escape(attribution.trim() || style.attribution || ''), ...(style.links ?? []).map(({ label, url }) => '[' + escape(label) + '](' + url + ')')]
+          .filter(Boolean).map((text, index) => (index ? ' - ' : ' | ') + text).join(''))
+      : '# Proposal review · ' + scope.ids.map(id => markdownLink('proposal', id, '#' + id)).join(' + '),
+    vote.trim() && '**VOTE**: ' + escape(vote.trim()),
+    summary.trim() && '**TLDR**: ' + summary.trim().split(/\n\s*\n/).map(escape).join('\n\n'),
+    !boundary && 'Subnet ' + markdownLink('subnet', scope.subnet),
+    before !== undefined && after !== undefined
+      ? (boundary ? 'API Boundary Node pool · ' : 'Subnet membership · ') + change(metricDelta(before, after))
+        + (boundary ? (after === 1 ? ' role.' : ' roles.') : after === 1 ? ' node.' : ' nodes.')
+      : boundary && 'API Boundary Node pool',
     boundary && !model.proposed ? 'The selected change is inapplicable at this pin. The map shows the registered baseline.'
-      : changes.length ? 'Add ' + additions + ' and remove ' + (changes.length - additions) + (boundary ? ' Boundary roles.' : ' nodes.')
+      : changeCount ? changeCount[0].toUpperCase() + changeCount.slice(1) + '.'
       : 'Membership is unchanged.',
     boundary && changes.some(node => node.role === 'Removed') && 'Boundary role removal leaves the node registered.',
-    boundary && 'Registered roles and configuration do not establish reachability, service health, or independent ownership.',
-    concerns.length && '## Review findings\n\n' + concerns.join('\n'),
+    escape(reportScope(model)),
+    (model.replay?.activity || model.replay?.compositionFixture || /synthetic/i.test(model.replay?.kind ?? '')
+      || model.replay?.lifecycleLabel?.startsWith('Constructed') || (!model.replay && model.fixtureLabel))
+      && 'This comparison uses synthetic evidence.',
+    model.replay?.roleSupplement && 'Synthetic role evidence supplements this recorded comparison.',
+    ...concerns,
     '## Map', '![Map of registered node locations for the selected comparison](map.png)',
     'Add (green) · Remove (red) · Unchanged (blue).',
     geography.mapped < geography.total && (geography.total - geography.mapped) + ' nodes have no usable registered location.',
     '## Node changes',
     changes.length ? markdownTable({ headers, rows: nodeRows(changes, true, boundary?.fields) }) : 'No membership changes in the selected comparison.',
     retained.length && collapsed('Other Nodes (' + retained.length + ')', markdownTable({ headers, rows: nodeRows(retained, false, boundary?.fields) })),
-    '## Decentralisation', comparisonCaption,
+    '## Decentralisation', 'Arrows show <del>before</del> → <ins>proposed</ins>. A single value is unchanged.',
     ...distributionTables.flatMap(({ key, title, help }) => [
       '### ' + title, key === 'coefficient'
         ? (boundary ? 'The smallest number of registered entities that together contain more than one-third of the pool’s roles. This describes registered concentration.'
@@ -242,10 +247,11 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
     ]),
     dimensions.some(item => item.partial) && 'Some grouping evidence is missing. Values marked ≥ are recorded minimums.',
     '### ' + distanceTitle,
+    'Straight-line distances between registered node locations.',
     distances?.partial && 'Distances use only node pairs with usable registered coordinates.',
     distances ? markdownTable({ headers: distances.columns.map(column => column.label),
       rows: [distances.columns.map(column => ({ delta: column.delta }))] }) : 'Distance evidence unavailable.',
-    ...(boundary?.sections ?? []),
+    ...(boundary?.sections ?? []), style.footer,
   ];
   return blocks.filter(Boolean).join('\n\n') + '\n';
 }

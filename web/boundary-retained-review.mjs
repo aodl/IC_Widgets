@@ -75,8 +75,8 @@ try {
     assert.equal(registry, '66565');
     if (name !== '145097') assert.deepEqual(assignments, { checked: 101, listed: 101 });
     assert.equal(manifest.caseSha256, digest);
-    assert.equal(manifest.publicationRevision, 'boundary-membership/3');
-    assert.match(report, /Subject: API Boundary Node pool/);
+    assert.equal(manifest.publicationRevision, 'boundary-membership/4');
+    assert.match(report, /API Boundary Node pool/);
     assert.match(report, /\| IPv4 \| Domain \|/);
     assert.match(report, /<summary>Other Nodes/);
     const [before, after] = count.map(size => populations[size]);

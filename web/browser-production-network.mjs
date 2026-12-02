@@ -129,7 +129,7 @@ try {
     return { green, red, borders };
   });
   const pending = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download review' }).click();
+  await page.getByRole('button', { name: 'Download review package' }).click();
   const zip = resolve(output, 'production-review.zip');
   await (await pending).saveAs(zip);
   await writeFile(resolve(output, 'production-map.png'), execFileSync('unzip', ['-p', zip, 'map.png']));

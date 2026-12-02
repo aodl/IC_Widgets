@@ -65,8 +65,8 @@ test('history uses only selected IDs and deduplicates established incoming subne
 });
 
 test('publication describes the 13-node modeled margins without changing the warning boundary', () => {
-  assert.equal(publicationMargin(2), '2 faulty tolerable while incoming nodes catch up.');
-  assert.equal(publicationMargin(1), '1 faulty tolerable while incoming nodes catch up.');
+  assert.equal(publicationMargin(2), '2 additional faults tolerable while incoming nodes catch up.');
+  assert.equal(publicationMargin(1), '1 additional fault tolerable while incoming nodes catch up.');
   assert.match(publicationMargin(0), /^No additional faults/);
   assert.equal(publicationMargin(-1), 'The modeled fault budget is already exceeded by 1 fault.');
 });

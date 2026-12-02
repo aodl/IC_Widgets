@@ -167,11 +167,11 @@ if (scope !== 'source-only') {
       await (await download).saveAs(path);
       return path;
     };
-    const archive = await save('boundary-review.zip', 'Download review');
+    const archive = await save('boundary-review.zip', 'Download review package');
     assert.equal(markdown, execFileSync('unzip', ['-p', archive, 'review.md'], { encoding: 'utf8' }));
     assert.equal(execFileSync('unzip', ['-p', archive, 'map.png']).subarray(1, 4).toString(), 'PNG');
     await writeFile(resolve(directory, 'boundary-review.md'), markdown);
-    const technical = await save('boundary-evidence.md', 'Download technical evidence');
+    const technical = await save('boundary-evidence.md', 'Technical evidence');
     assert.match(await readFile(technical, 'utf8'), /Governance|Registry/);
     at = start();
     await activity.getByRole('button', { name: 'Next proposal' }).click();
@@ -225,7 +225,7 @@ if (scope !== 'source-only') {
     const retry = inspector.getByRole('button', { name: 'Retry Boundary evidence' });
     await retry.waitFor();
     assert.equal(await generate.count(), 0);
-    assert.equal(await live.getByRole('button', { name: 'Download review', exact: true }).count(), 0);
+    assert.equal(await live.getByRole('button', { name: 'Download review package', exact: true }).count(), 0);
     rejectBoundary = false;
     await retry.click();
     await generate.click();

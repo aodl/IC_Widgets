@@ -391,7 +391,7 @@ try {
   assert.ok(await reportRows.evaluateAll(rows => rows.every(row => [...row.cells].every(cell =>
     getComputedStyle(cell).backgroundColor === (row.className === 'node-row-added' ? 'rgb(236, 247, 237)' : 'rgb(252, 240, 239)')))));
   const bundle = resolve(output, 'recorded-review.zip');
-  await download('Download review', 'recorded-review.zip');
+  await download('Download review package', 'recorded-review.zip');
   assert.equal(execFileSync('unzip', ['-Z1', bundle], { encoding: 'utf8' }), 'review.md\nmap.png\n');
   const markdown = execFileSync('unzip', ['-p', bundle, 'review.md'], { encoding: 'utf8' });
   const png = execFileSync('unzip', ['-p', bundle, 'map.png']);
@@ -517,7 +517,7 @@ try {
     await page.locator('.review-summary > strong').filter({ hasText: /3 → 4 members/ }).waitFor();
     const scopeReport = async (name, scenario) => {
       await exportButton().click();
-      await download('Download review', name);
+      await download('Download review package', name);
       const archive = resolve(output, name);
       const markdown = execFileSync('unzip', ['-p', archive, 'review.md'], { encoding: 'utf8' });
       assert.match(markdown, scenario);
