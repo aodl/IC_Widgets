@@ -1,0 +1,164 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "proposalIds": [
+        "145102"
+      ],
+      "registry": "66344",
+      "mapSha256": "fe8138ac8d0c85b4d46d60c6bae19188025afbc4be323cd60014bba5d84ba4ac",
+      "markdownSha256": "51d92b7293221023f174191c305f70489f5ea7540634ff9c1f4cee3b0a2c84bf",
+      "publicationRevision": "subnet-membership/1",
+      "neutral": true,
+      "measurement": {
+        "viewport": 1280,
+        "document": 1280
+      }
+    },
+    {
+      "width": 390,
+      "proposalIds": [
+        "145102"
+      ],
+      "registry": "66344",
+      "mapSha256": "fe8138ac8d0c85b4d46d60c6bae19188025afbc4be323cd60014bba5d84ba4ac",
+      "markdownSha256": "51d92b7293221023f174191c305f70489f5ea7540634ff9c1f4cee3b0a2c84bf",
+      "publicationRevision": "subnet-membership/1",
+      "neutral": true,
+      "measurement": {
+        "viewport": 390,
+        "document": 390
+      }
+    }
+  ],
+  "events": [
+    {
+      "width": 1280,
+      "op": "view",
+      "ms": 160
+    },
+    {
+      "width": 1280,
+      "op": "click",
+      "label": "Capture queue and saved reviews",
+      "ms": 441
+    },
+    {
+      "width": 1280,
+      "op": "view",
+      "ms": 163
+    },
+    {
+      "width": 1280,
+      "op": "file",
+      "label": "Import historical review case",
+      "ms": 259
+    },
+    {
+      "width": 1280,
+      "op": "view",
+      "ms": 1324
+    },
+    {
+      "width": 1280,
+      "op": "view",
+      "ms": 253
+    },
+    {
+      "width": 1280,
+      "op": "click",
+      "label": "Open historical review",
+      "ms": 4730
+    },
+    {
+      "width": 1280,
+      "op": "view",
+      "ms": 955
+    },
+    {
+      "width": 1280,
+      "op": "fill",
+      "label": "Reviewer summary",
+      "ms": 911
+    },
+    {
+      "width": 1280,
+      "op": "copy",
+      "label": "Copy Markdown",
+      "ms": 1095
+    },
+    {
+      "width": 1280,
+      "op": "download",
+      "label": "Download map PNG",
+      "ms": 1944
+    },
+    {
+      "width": 1280,
+      "op": "download",
+      "label": "Download review package",
+      "ms": 1301
+    },
+    {
+      "width": 1280,
+      "op": "verify",
+      "label": "The proposal replaces one member. Confirm incoming assignment before relying on that part of the comparison.",
+      "ms": 587
+    },
+    {
+      "width": 390,
+      "op": "new",
+      "label": "390",
+      "ms": 6570
+    },
+    {
+      "width": 390,
+      "op": "click",
+      "label": "Capture queue and saved reviews",
+      "ms": 325
+    },
+    {
+      "width": 390,
+      "op": "file",
+      "label": "Import historical review case",
+      "ms": 257
+    },
+    {
+      "width": 390,
+      "op": "click",
+      "label": "Open historical review",
+      "ms": 3096
+    },
+    {
+      "width": 390,
+      "op": "fill",
+      "label": "Reviewer summary",
+      "ms": 984
+    },
+    {
+      "width": 390,
+      "op": "copy",
+      "label": "Copy Markdown",
+      "ms": 739
+    },
+    {
+      "width": 390,
+      "op": "download",
+      "label": "Download map PNG",
+      "ms": 1562
+    },
+    {
+      "width": 390,
+      "op": "download",
+      "label": "Download review package",
+      "ms": 1353
+    },
+    {
+      "width": 390,
+      "op": "verify",
+      "label": "The proposal replaces one member. Confirm incoming assignment before relying on that part of the comparison.",
+      "ms": 508
+    }
+  ],
+  "rejections": []
+}

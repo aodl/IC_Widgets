@@ -41,3 +41,9 @@ A separate full-Standalone browser attempt timed out in the clipboard path, then
 ## PR #24 follow-up
 
 The final candidate has the natural count and conditional fault wording requested in review. Full Standalone native clipboard and exact-download checks now pass at desktop and 390 pixels under the successful Chromium launch. The [follow-up evidence](verification/review-readiness.md) records the reproduced disk-backed cancellation, remaining independent-user testing limit and sampled reserves. The next implementation slice remains active-review state and discoverability.
+
+## PR #24 acceptance follow-up
+
+The task-only browser walkthrough reached and exported the intended #145102 comparison at desktop and 390 pixels. The [navigation baseline](verification/task-only-walkthrough.md) records the competing visible contexts and literal null for the next active-review slice.
+
+For effective-evidence consistency, include a concise affirmative public finding when accepted assignment evidence establishes that the applicable incoming node is registered and unassigned. Removing the unresolved warning alone is insufficient. Keep the statement qualified if the evidence is incomplete or mixed, and use accepted evidence without new source acquisition. Leave PR #24's approved runtime unchanged.
