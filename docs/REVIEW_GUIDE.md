@@ -6,7 +6,7 @@ Use **Activity review** for Subnet Membership, **API Boundary review** for the r
 
 1. Load activity and select a proposal, or enter its ID in the standalone reviewer. For a combined Membership comparison, confirm both proposal IDs, the hypothetical order and the selected step.
 2. Check the accepted Registry pin, comparison identity, lifecycle, scope and evidence coverage. Check the warnings for invalid changes, missing data, uncertain assignments or related proposals. API Boundary findings describe registered roles, configuration and geography. Reachability, capacity and failover require separate operational evidence.
-3. Use **Capture queue** to retain eligible work, especially while an original pin is still available. Open **Saved reviews** to resume or inspect a retained comparison. If the case is incomplete, its label identifies the evidence retained so far. A current lifecycle observation is separate from the captured baseline.
+3. Use **Capture queue** to retain eligible work, especially while an original pin is still available. Open **Saved reviews** to resume or inspect a retained comparison. If the case is incomplete, its label identifies the evidence retained so far. A current lifecycle observation is separate from the captured baseline. The Boundary-specific lifecycle refresh in PR #27 remains held on Reviewer reserves.
 4. In the active review, add a **Reviewer summary** or vote only if you want to include them. Attribution, neuron links, footer and the optional publication ledger are browser-local reviewer choices.
 
 Keep an independent copy using the case export. Browser-local drafts, evidence and packages can survive reopening in the same origin and profile. A workspace export preserves host configuration. Review data travels in the case or package exports.
@@ -16,7 +16,7 @@ Keep an independent copy using the case export. Browser-local drafts, evidence a
 - **Copy Markdown** copies the current review. **Copy forum Markdown with map link** uses the optional configured link.
 - **Download map PNG** saves the image for the accepted comparison. **Download review package** saves the same map with the Markdown and a manifest. An adverse outcome can have a diagnosis package without a map.
 - **Technical evidence** exposes receipts, pins, coverage and other decision details. Exact retained evidence and distinct later discovery findings remain available separately from the public prose.
-- **Prepare selected reviews** uses the same publication assembly for saved cases in the accepted PR #28 candidate. That candidate restores the shared package builder in the bulk path and improves the wording used to distinguish executable conflicts, textual references and incomplete, pending, stale or unavailable checks.
+- **Prepare selected reviews** uses the same publication assembly for saved cases in the accepted, uninstalled PR #28 candidate. That candidate restores the shared package builder in the bulk path and improves the wording used to distinguish executable conflicts, textual references and incomplete, pending, stale or unavailable checks.
 
 Verify the manifest's case or comparison identity, original Registry pin, selected order or step, and file digests before relying on an exported package. An earlier prepared version remains a separate immutable artifact when a revision changes. Network Nexus does not transmit the package or post it to a forum. Browser-agent map transfer may still require a manual attachment after download.
 

@@ -9,7 +9,7 @@ The [review guide](REVIEW_GUIDE.md) describes the maintained workflow.
 | Firewall | Production supports pinned firewall review, with findings and evidence retained separately. [Membership and Firewall production record](composed-view/membership-firewall-production-20261201/README.md) |
 | Current lifecycle refresh | [PR #27](https://github.com/aodl/IC_Widgets/pull/27) passed grouped technical review. The Reviewer reserve shortfall holds the release. [Exact rehearsal and read-only sample](https://github.com/aodl/IC_Widgets/tree/8664bed7123c2867ac8a4a937ccbc175d92d82f1/boundary-lifecycle-pr27) |
 | Membership publication wording | [PR #28](https://github.com/aodl/IC_Widgets/pull/28) is accepted for a future proportionate frontend release. An integrated runtime and its exact packages require verification at that release gate. |
-| Independent host | [Network Nexus](https://github.com/aodl/Network_Nexus) owns generic composition. Its accepted Focus and Return candidate has a separate release gate. |
+| Independent host | [Network Nexus](https://github.com/aodl/Network_Nexus) owns generic composition. Its integrated Focus and Return release is installed. [Host production record](https://github.com/aodl/Network_Nexus/tree/99aaf43f5f786c87afc3b853f1e89c358b3fc274/host-focus-production-20261202) |
 
 The production collector stays disabled. Replacement inventory acquisition, automated publication and new monitoring infrastructure remain deferred.
 
