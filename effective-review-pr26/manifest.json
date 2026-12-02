@@ -1,0 +1,29 @@
+{
+  "source_revision": "4c4eb4a8269ee3390066c2020f0ba610029676ce",
+  "packages": [
+    {
+      "file": "inspector.wasm.gz",
+      "predecessor_sha256": "d6a1c3c32154575049eda472a8416de8140f300f14a0d831cdc5a5d89d5119b8",
+      "gzip_sha256": "8268daf5093d45930e86138873ac369b628d24700ef284814422408be5f5e649",
+      "wasm_sha256": "5788997860a9e333f460c397ff4cb50dcb93208640b219ce08c9de67d1f4b980",
+      "gzip_bytes": 822362,
+      "wasm_bytes": 2204820
+    },
+    {
+      "file": "standalone.wasm.gz",
+      "predecessor_sha256": "641bfa655b9c4fa222a0e71e9392c266c55f9169fb0582bb0f2ca6f1efc6482d",
+      "gzip_sha256": "a0125e2b0adfd02347a036dfcdd002440b2453e1d33765944d6bfa9944f7c265",
+      "wasm_sha256": "9e22acba372b6410b11f67425929a47c949d1b97fcb2ce0bb72ff9b1c5d27df7",
+      "gzip_bytes": 1349841,
+      "wasm_bytes": 3663940
+    }
+  ],
+  "scope": [
+    "inspector",
+    "standalone"
+  ],
+  "target": "review only",
+  "CANISTER_ID_REVIEWER": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "preceding_manifest": "https://github.com/aodl/IC_Widgets/blob/1bd1fddf4fa002e88203f0fc4fd98c5b92579adf/active-review-pr25/manifest.json"
+}
