@@ -31,7 +31,7 @@ const IDS: [u64; 4] = [990_430, 990_440, 990_470, 990_431];
 #[ic_cdk::update]
 fn load_boundary_fixture(mode: u8) {
     assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
-    assert!(mode <= 13);
+    assert!(mode <= 14);
     MODE.set(Some(mode));
     HEAD_READS.set(0);
     INDIVIDUAL_READS.set(0);
@@ -169,7 +169,9 @@ pub(crate) fn individual(proposal_id: u64) -> Option<Option<ProposalInfo>> {
     let mode = MODE.get()?;
     let time = INDIVIDUAL_READS.get();
     INDIVIDUAL_READS.set(time + 1);
-    let status = if mode == 8 && time > 0 {
+    let status = if mode == 14 {
+        if proposal_id == 990_430 { 2 } else { 4 }
+    } else if mode == 8 && time > 0 {
         4
     } else if proposal_id == 990_431 {
         3
