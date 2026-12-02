@@ -2,7 +2,7 @@
 
 ## Reference comparison
 
-The named refactoring-plan and published #145102 attachments were unavailable in the accessible workspace. This comparison uses the written criteria, authored checkpoint, maintained source, and authentic retained Registry 66,344 #145102 case. The retained recovery archive is a different artifact from the published example.
+The refactoring plan and published #145102 Markdown were supplied after the initial verification. Both have now been reviewed. The candidate was compared with the published Markdown and the authentic retained Registry 66,344 case. [Reference reconciliation](reference-reconciliation.md)
 
 The actual Markdown starts with the linked proposal and subnet identity, “Subnet membership · 40 nodes.”, the one-in/one-out change, the 12-additional-fault modelled margin while incoming nodes catch up, and the unavailable cross-proposal qualification. Map follows directly. The node markup, collapsed Other Nodes and four Decentralisation tables remain. Boundary follows the same structure and retains IPv4, Domain, registered concentration and geography. The combined review names the assumed order and selected step. The adverse case preserves its failed prerequisite and has no projected map. No reviewer vote was supplied in these files.
 

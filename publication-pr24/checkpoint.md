@@ -5,7 +5,7 @@
 - Network Nexus maintained main is 9359b49194de28bb04dc307e85c281edb242cbac, the Firewall catalogue production record. The local maintained checkout points to its earlier catalogue publication, so use the maintained main tree for future host work.
 - IC Widgets maintained main is 5cf2c02a78de022f48933e34bf65ff55204be962, the narrow Boundary production record. Merged PR #23 installed Reviewer, Inspector and Standalone from 64d056ef196fb350b40f2feeeb7395b07c702948. Activity and Map retain their production predecessors. Their deferred terminology packages are already built and reviewed.
 - The new publication work is isolated in draft PR #24. Activity descriptor publication remains separate in PR #20. Neither repository needs to revert any accepted runtime.
-- The named refactoring-plan attachment and published #145102 attachment were unavailable in the workspace. This checkpoint compares the instructions supplied in the conversation, maintained sources, preserved review inputs, and existing release evidence.
+- The refactoring plan and published #145102 Markdown arrived after the initial checkpoint. [Reference reconciliation](verification/reference-reconciliation.md) records the comparison and confirms the next active-review slice.
 
 ## What the code shows
 
