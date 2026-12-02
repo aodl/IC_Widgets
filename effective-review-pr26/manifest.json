@@ -1,21 +1,21 @@
 {
-  "source_revision": "4c4eb4a8269ee3390066c2020f0ba610029676ce",
+  "source_revision": "1bbc5a6da0b9e4f60f1eccd26c0489337d030d99",
   "packages": [
     {
       "file": "inspector.wasm.gz",
       "predecessor_sha256": "d6a1c3c32154575049eda472a8416de8140f300f14a0d831cdc5a5d89d5119b8",
-      "gzip_sha256": "8268daf5093d45930e86138873ac369b628d24700ef284814422408be5f5e649",
-      "wasm_sha256": "5788997860a9e333f460c397ff4cb50dcb93208640b219ce08c9de67d1f4b980",
-      "gzip_bytes": 822362,
-      "wasm_bytes": 2204820
+      "gzip_sha256": "4726c0c2232a002fdf83f1807084b627a291df49afb84f039a66f28dcb787cbf",
+      "wasm_sha256": "97accaa19d0cbbf96615c25b83116b795de6208cf3cb01f4861761d41b1ade37",
+      "gzip_bytes": 822556,
+      "wasm_bytes": 2205588
     },
     {
       "file": "standalone.wasm.gz",
       "predecessor_sha256": "641bfa655b9c4fa222a0e71e9392c266c55f9169fb0582bb0f2ca6f1efc6482d",
-      "gzip_sha256": "a0125e2b0adfd02347a036dfcdd002440b2453e1d33765944d6bfa9944f7c265",
-      "wasm_sha256": "9e22acba372b6410b11f67425929a47c949d1b97fcb2ce0bb72ff9b1c5d27df7",
-      "gzip_bytes": 1349841,
-      "wasm_bytes": 3663940
+      "gzip_sha256": "80a2575329392f257dcc96da8d1f4b92196127327632bdf33c667f4cb255d3ad",
+      "wasm_sha256": "8696329876c2f6f989191899179bb8d2f36cbefd30f3a786f9ecad4049917994",
+      "gzip_bytes": 1350126,
+      "wasm_bytes": 3664708
     }
   ],
   "scope": [

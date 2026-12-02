@@ -7,12 +7,13 @@
         "baseline": "Verified comparison at the original pin",
         "comparison": "Comparison verified",
         "assignments": "Complete",
-        "discovery": "pending"
+        "discovery": "failed"
       },
       "files": {
-        "review.md": "db5beb8a01bbd39682e3d09b64a669a015ae21b7913e3ffdb0c898fc561acb30",
+        "review.md": "ec82958780d166e5d1a5a866be5377ea2c463eee65ac13afaa6c44907c973761",
         "map.png": "fe8138ac8d0c85b4d46d60c6bae19188025afbc4be323cd60014bba5d84ba4ac",
-        "assignments.json": "f13562a4ee082e529caa79e079827ddd65b691c0579f2bd1e0c69e24f0d95730"
+        "assignments.json": "f13562a4ee082e529caa79e079827ddd65b691c0579f2bd1e0c69e24f0d95730",
+        "discovery.json": "8394dce9798ed1ee337afcd6d07317219a73c93d110529e0bf35a4355fe99398"
       }
     },
     {
@@ -76,6 +77,9 @@
       }
     }
   ],
+  "fixture": "Synthetic unavailable attachment for #145102 and conflicting proposal function for #145091; before-state data is retained",
+  "previousPackageDiscovery": "pending",
+  "currentEffectiveDiscovery": "failed",
   "archivedPackagePreserved": true,
   "netRequests": []
 }

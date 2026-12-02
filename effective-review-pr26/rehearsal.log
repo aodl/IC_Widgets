@@ -9,5 +9,5 @@ Restored standalone; preceding reviewer method remains callable
 Restored inspector; preceding reviewer method remains callable
 test exact_boundary_release_and_reverse_rollback ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.71s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.70s
 

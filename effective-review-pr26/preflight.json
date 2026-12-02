@@ -1,0 +1,23 @@
+{
+  "sampled": "2026-12-02T14:08:30Z",
+  "targets": {
+    "inspector": {
+      "available": 671338717994,
+      "prepaymentEach": 300005000000,
+      "freeze": 28167797340,
+      "idle14": 13144972092,
+      "required": 641322769432,
+      "headroom": 30015948562,
+      "predecessor": "d6a1c3c32154575049eda472a8416de8140f300f14a0d831cdc5a5d89d5119b8"
+    },
+    "standalone": {
+      "available": 2460816372403,
+      "prepaymentEach": 784628461538,
+      "freeze": 79584898950,
+      "idle14": 37139619510,
+      "required": 1685981441536,
+      "headroom": 774834930867,
+      "predecessor": "641bfa655b9c4fa222a0e71e9392c266c55f9169fb0582bb0f2ca6f1efc6482d"
+    }
+  }
+}

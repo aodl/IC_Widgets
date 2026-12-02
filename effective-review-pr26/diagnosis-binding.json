@@ -1,0 +1,29 @@
+{
+  "proposal": "145091",
+  "registry": "66344",
+  "caseSha256": "21eacfbad172c94e7fb16db8b30d123dce75daaa60aeb0623da4d44618c99a42",
+  "provider": "retained Reviewer reply",
+  "testEnrichment": "synthetic",
+  "results": [
+    {
+      "name": "matching",
+      "before": "complete",
+      "after": "complete"
+    },
+    {
+      "name": "conflicting function",
+      "before": "complete",
+      "after": "pending"
+    },
+    {
+      "name": "conflicting executable digest",
+      "before": "complete",
+      "after": "pending"
+    },
+    {
+      "name": "earlier digest-bound record",
+      "before": "complete",
+      "after": "complete"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "caseSha256": "342ba3cf555d5fce353e914c4b4db10c746ef0dafe7e62cfa2f38d4a4b3b43c7",
+  "originalCaseDiscovery": "pending",
+  "archivedManifestDiscovery": "pending",
+  "archivedMarkdownDiscovery": "Cross-proposal search unavailable when this report was prepared.",
+  "archivedDiscoveryAttachment": false,
+  "archivedPackageSha256": "27c36dbd45bf3f070b7db1c7a47962048dbf0c3ed8a4e960aae5b5bc13b85c8f",
+  "originalPR26CurrentDiscovery": "pending",
+  "archiveAssembly": "The earlier restoration rendered a failed/unavailable status in the Markdown while the package manifest used the embedded pending state."
+}
