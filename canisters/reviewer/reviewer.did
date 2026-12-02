@@ -473,43 +473,43 @@ type LiveResponse_14 = record {
 type LiveResponse_2 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_7;
+  outcome : Result_1;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_3 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_9;
+  outcome : Result_8;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_4 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_11;
+  outcome : Result_10;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_5 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_13;
+  outcome : Result_12;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_6 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_18;
+  outcome : Result_14;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_7 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_22;
+  outcome : Result_19;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_8 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_1;
+  outcome : Result_23;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_9 = record {
@@ -1029,21 +1029,21 @@ type RegistryStatus = record {
 type ReplyPage = record { bytes : blob; next_offset : opt nat32 };
 type Result = variant { Ok : ReviewJob; Err : text };
 type Result_1 = variant { Ok : vec ProposalEvidence; Err : LiveError };
-type Result_10 = variant { Ok : LiveResponse_3; Err : text };
-type Result_11 = variant { Ok : BaselineReference; Err : LiveError };
-type Result_12 = variant { Ok : LiveResponse_4; Err : text };
-type Result_13 = variant { Ok : IncomingCoverage; Err : LiveError };
-type Result_14 = variant { Ok : LiveResponse_5; Err : text };
-type Result_15 = variant { Ok : CollectionStatus; Err : text };
-type Result_16 = variant { Ok : LiveMembershipComparison; Err : text };
-type Result_17 = variant { Ok : DiscoveryStatus; Err : text };
-type Result_18 = variant { Ok : CapturedComparison; Err : LiveError };
-type Result_19 = variant { Ok : LiveResponse_6; Err : text };
+type Result_10 = variant { Ok : FirewallCapture; Err : LiveError };
+type Result_11 = variant { Ok : LiveResponse_4; Err : text };
+type Result_12 = variant { Ok : BaselineReference; Err : LiveError };
+type Result_13 = variant { Ok : LiveResponse_5; Err : text };
+type Result_14 = variant { Ok : IncomingCoverage; Err : LiveError };
+type Result_15 = variant { Ok : LiveResponse_6; Err : text };
+type Result_16 = variant { Ok : CollectionStatus; Err : text };
+type Result_17 = variant { Ok : LiveMembershipComparison; Err : text };
+type Result_18 = variant { Ok : DiscoveryStatus; Err : text };
+type Result_19 = variant { Ok : CapturedComparison; Err : LiveError };
 type Result_2 = variant { Ok : BoundaryReview; Err : LiveError };
-type Result_20 = variant { Ok : ReplyPage; Err : text };
-type Result_21 = variant { Ok : EvidenceManifest; Err : text };
-type Result_22 = variant { Ok : VerifiedMembershipExecution; Err : LiveError };
-type Result_23 = variant { Ok : LiveResponse_7; Err : text };
+type Result_20 = variant { Ok : LiveResponse_7; Err : text };
+type Result_21 = variant { Ok : ReplyPage; Err : text };
+type Result_22 = variant { Ok : EvidenceManifest; Err : text };
+type Result_23 = variant { Ok : VerifiedMembershipExecution; Err : LiveError };
 type Result_24 = variant { Ok : LiveResponse_8; Err : text };
 type Result_25 = variant { Ok : DetailRecords; Err : LiveError };
 type Result_26 = variant { Ok : LiveResponse_9; Err : text };
@@ -1084,9 +1084,9 @@ type Result_57 = variant { Ok : LiveResponse_13; Err : text };
 type Result_58 = variant { Ok : LiveSubnetSnapshot; Err : LiveError };
 type Result_59 = variant { Ok : LiveResponse_14; Err : text };
 type Result_6 = variant { Ok : LiveResponse_1; Err : text };
-type Result_7 = variant { Ok : opt BoundaryReference; Err : LiveError };
-type Result_8 = variant { Ok : LiveResponse_2; Err : text };
-type Result_9 = variant { Ok : FirewallCapture; Err : LiveError };
+type Result_7 = variant { Ok : LiveResponse_2; Err : text };
+type Result_8 = variant { Ok : opt BoundaryReference; Err : LiveError };
+type Result_9 = variant { Ok : LiveResponse_3; Err : text };
 type Review = record {
   hypothetical_executed : opt bool;
   scenarios : vec Scenario_1;
@@ -1410,40 +1410,42 @@ service : (opt Sources) -> {
   api_boundary_review : (vec nat64) -> (Result_3);
   authorize_verification : (nat64, Limits) -> (Result_4);
   begin_membership_review : (vec nat64) -> (Result_6);
+  // Observe current Governance lifecycle without opening or rebasing a Registry comparison.
+  boundary_proposal_lifecycle : (vec nat64) -> (Result_7);
   boundary_request_busy : () -> (bool) query;
-  capture_boundary_baseline : (vec nat64) -> (Result_8);
-  capture_firewall_review : (nat64) -> (Result_10);
-  capture_membership_baseline : (vec nat64) -> (Result_12);
+  capture_boundary_baseline : (vec nat64) -> (Result_9);
+  capture_firewall_review : (nat64) -> (Result_11);
+  capture_membership_baseline : (vec nat64) -> (Result_13);
   capture_proposal : (nat64) -> (Result_4);
   captured_membership_baseline : (blob) -> (Result_6) query;
   check_captured_incoming_assignments : (blob, ScenarioId, principal, nat8) -> (
-      Result_14,
+      Result_15,
     );
-  collection_status : () -> (Result_15);
-  compare_membership_context : (DetailComparisonInput, blob) -> (Result_16);
+  collection_status : () -> (Result_16);
+  compare_membership_context : (DetailComparisonInput, blob) -> (Result_17);
   // Replicated calculation over caller-supplied evidence. The scoped preview
   // and source receipts provide the scenario and Registry observations.
-  compare_membership_details : (DetailComparisonInput) -> (Result_16);
+  compare_membership_details : (DetailComparisonInput) -> (Result_17);
   compare_membership_with_policy : (DetailComparisonInput, blob, blob) -> (
-      Result_16,
+      Result_17,
     );
   configure_collection : (opt Limits) -> (Result_4);
   configure_collection_storage : (opt nat64) -> (Result_4);
   configure_registry_limits : (RegistryLimits) -> (Result_4);
-  discovery_status : () -> (Result_17);
+  discovery_status : () -> (Result_18);
   enrich_membership_baseline : (blob, ScenarioId, principal, nat8) -> (
-      Result_19,
+      Result_20,
     );
-  evidence_bytes : (blob, nat32) -> (Result_20);
-  evidence_manifest : (opt nat64, vec nat64) -> (Result_21);
-  execute_membership_review : (blob, principal) -> (Result_23);
-  finalize_membership_review : (blob) -> (Result_24);
+  evidence_bytes : (blob, nat32) -> (Result_21);
+  evidence_manifest : (opt nat64, vec nat64) -> (Result_22);
+  execute_membership_review : (blob, principal) -> (Result_24);
+  finalize_membership_review : (blob) -> (Result_7);
   // Bounded replicated reads over completed reports. Generation remains controller-only.
   list_completed_reviews : () -> (vec CompletedReview);
   membership_context_detail_page : (blob, DetailKeys) -> (Result_26);
   membership_detail_page : (nat64, DetailKeys) -> (Result_26);
   membership_registry_role : (blob) -> (Result_28);
-  membership_review_page : (blob, nat32) -> (Result_20);
+  membership_review_page : (blob, nat32) -> (Result_21);
   membership_review_scope : (ScopeRequest) -> (Result_29);
   membership_review_status : (blob) -> (Result);
   membership_target_topology : (blob, opt nat64) -> (Result_31);
@@ -1460,7 +1462,7 @@ service : (opt Sources) -> {
   observed_proposal_purpose : (nat64) -> (opt ObservedPurpose) query;
   probe_budget : (nat64) -> (Result_39);
   probe_receipt : (nat64, nat32) -> (Result_40);
-  probe_reply : (nat64, nat32, nat32) -> (Result_20);
+  probe_reply : (nat64, nat32, nat32) -> (Result_21);
   probe_status : (nat64) -> (Result_41);
   proposal_action : (nat64, opt nat64) -> (Result_42);
   proposal_archive : (nat64, opt nat64) -> (Result_43);

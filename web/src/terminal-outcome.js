@@ -1,4 +1,4 @@
-import { el, option, styled, time } from './view.js';
+import { el, hex, option, styled, time } from './view.js';
 import { governanceText } from './detail-model.js';
 import { proposalHeading } from './dashboard.js';
 
@@ -17,6 +17,20 @@ export function terminalOutcome(proposal) {
   if (proposal.lifecycle_status === 5) {
     return { label: 'Failed', explanation: 'Governance recorded an execution error. The requested membership is proposal evidence only.' };
   }
+}
+
+export function boundaryLifecycleObservation(reply, ids, initial) {
+  const observed = reply?.Ok?.outcome?.Ok;
+  if (!Array.isArray(observed) || observed.length !== ids.length) throw new Error('Lifecycle evidence unavailable.');
+  return ids.map(id => {
+    const proposal = observed.find(row => String(row.id) === id);
+    const accepted = initial.find(row => row.id === id);
+    if (!proposal || !accepted || ![43, 44].includes(proposal.function) || proposal.function !== accepted.function
+        || hex(proposal.payload_hash) !== accepted.payloadSha256) throw new Error('Lifecycle evidence does not match the saved proposal.');
+    const label = terminalOutcome(proposal)?.label ?? ({ 1: 'Open', 3: 'Adopted' }[proposal.lifecycle_status]);
+    if (!label) throw new Error('Lifecycle evidence unavailable.');
+    return '#' + id + ' ' + label + ' at ' + time(proposal.observed_at_nanos);
+  }).join(', ');
 }
 
 export function terminalSummary(proposal, title, indexedFailure, replay) {
