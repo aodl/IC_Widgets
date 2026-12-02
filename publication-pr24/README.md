@@ -13,5 +13,5 @@ Final source `457d4a282ed32d8adb84db8e43bfef69bbb1d1db` in [IC Widgets PR #24](h
 - [Review archive with technical evidence](reviews-and-technical-evidence.zip)
 - [Exact candidate and rollback Wasm](candidate-and-rollback-wasm.zip) and [manifest](manifest.json)
 - [Consolidation checkpoint](checkpoint.md)
-- [Browser controls and publication verification](verification/browser.json)
+- [Verification and release readiness](verification/review-readiness.md) and [browser controls](verification/browser.json)
 - [Read-only production preflight](verification/production-preflight.json) and [certified placements](verification/placements.json)

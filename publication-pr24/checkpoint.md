@@ -37,3 +37,7 @@ The exact-tree hosted push run passed. The separately triggered PR run checks th
 All 76 web unit tests and all six retained Boundary scenarios passed, including numeric coefficient and threshold assertions. Inspector and Standalone each produced identical gzip bytes on two builds and passed Candid compatibility checks. Activity and Map rebuilt to the same bytes as their previously deferred packages. Actual candidate and rollback Wasms are in the local package archive. No canisters were installed during this work.
 
 A separate full-Standalone browser attempt timed out in the clipboard path, then Chromium crashed during a download on retry. The isolated editor and offline package checks passed. A complete fresh-user desktop and mobile walkthrough and the changed-package mixed-version rehearsal remain release verification work.
+
+## PR #24 follow-up
+
+The final candidate has the natural count and conditional fault wording requested in review. Full Standalone native clipboard and exact-download checks now pass at desktop and 390 pixels under the successful Chromium launch. The [follow-up evidence](verification/review-readiness.md) records the reproduced disk-backed cancellation, remaining independent-user testing limit and sampled reserves. The next implementation slice remains active-review state and discoverability.

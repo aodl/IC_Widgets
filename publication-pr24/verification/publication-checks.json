@@ -1,0 +1,73 @@
+[
+  {
+    "case": "145102",
+    "headings": [
+      "Map",
+      "Node changes",
+      "Decentralisation"
+    ],
+    "registry": "66344",
+    "selectedComparison": {
+      "order": "A",
+      "step": 1,
+      "state": "After proposal #145102"
+    },
+    "publicationRevision": "subnet-membership/1",
+    "mapSha256": "fe8138ac8d0c85b4d46d60c6bae19188025afbc4be323cd60014bba5d84ba4ac"
+  },
+  {
+    "case": "145096",
+    "headings": [
+      "Map",
+      "Node changes",
+      "Decentralisation",
+      "Geographical coverage and redundancy"
+    ],
+    "registry": "66565",
+    "selectedComparison": {
+      "order": [
+        "145096"
+      ],
+      "step": 1
+    },
+    "publicationRevision": "boundary-membership/4",
+    "mapSha256": "ab74cd540f1e0a79f1f0158c0ff0a761d56016e8ae524d061d47723fe7bf3a5c"
+  },
+  {
+    "case": "145097",
+    "headings": [
+      "Map",
+      "Node changes",
+      "Decentralisation",
+      "Geographical coverage and redundancy"
+    ],
+    "registry": "66565",
+    "selectedComparison": {
+      "order": [
+        "145097"
+      ],
+      "step": 1
+    },
+    "publicationRevision": "boundary-membership/4",
+    "mapSha256": "075ed72ab3ad34134920d6fa6e9ae70bb60780db06dbaf7e23a1adcd769bd0f8"
+  },
+  {
+    "case": "combined-0-step-2",
+    "headings": [
+      "Map",
+      "Node changes",
+      "Decentralisation",
+      "Geographical coverage and redundancy"
+    ],
+    "registry": "66565",
+    "selectedComparison": {
+      "order": [
+        "145096",
+        "145097"
+      ],
+      "step": 2
+    },
+    "publicationRevision": "boundary-membership/4",
+    "mapSha256": "51e1f85fd88947bd2c4463fdc4c755c01c799cb4c813c8987085c0a96c80b03d"
+  }
+]
