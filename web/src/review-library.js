@@ -55,7 +55,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     if (!captured && row.body) {
       const { report: storedReport, initial } = JSON.parse(row.body);
       report = storedReport;
-      if (report.scope.pool && !report.assignmentCoverage?.assignments) {
+      if (report.scope.pool) {
         if (!boundaryCoverage.has(row.id)) {
           boundaryCoverage.set(row.id, (await verifyCase(row)).data.report.assignmentCoverage);
         }
