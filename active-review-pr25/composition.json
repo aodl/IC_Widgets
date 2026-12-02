@@ -1,0 +1,52 @@
+{
+  "retainedSubnetMap": "145102 at Registry 66344",
+  "candidateInspectorAssets": true,
+  "precedingActivitySelectionRequests": [
+    [
+      "990430"
+    ],
+    [
+      "990430"
+    ],
+    [
+      "990430"
+    ],
+    [
+      "990430"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990440"
+    ],
+    [
+      "990440"
+    ],
+    [
+      "990440"
+    ],
+    [
+      "990440"
+    ]
+  ],
+  "exactComposedHistoricalExports": [
+    "145096",
+    "combined-0-step-2"
+  ],
+  "historicalDraftPreserved": true,
+  "liveSourceReadsAllowed": false
+}

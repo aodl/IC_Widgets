@@ -1,0 +1,76 @@
+{
+  "subject": "145077",
+  "calls": [
+    "begin_membership_review",
+    "membership_context_detail_page",
+    "membership_context_detail_page",
+    "membership_context_detail_page",
+    "membership_registry_role",
+    "compare_membership_context",
+    "finalize_membership_review",
+    "api_boundary_review"
+  ],
+  "timings": {
+    "captureMs": 3339
+  },
+  "resumedCalls": [
+    "api_boundary_review"
+  ],
+  "caseBytes": 76595,
+  "packageBytes": 443899,
+  "sourceUsage": [
+    {
+      "physicalCalls": 9,
+      "logicalReceipts": 9,
+      "sourceBytes": {
+        "$nat": "19063"
+      },
+      "durationNs": "0"
+    },
+    {
+      "physicalCalls": 14,
+      "logicalReceipts": 14,
+      "sourceBytes": {
+        "$nat": "2693"
+      },
+      "durationNs": "0"
+    },
+    {
+      "physicalCalls": 14,
+      "logicalReceipts": 14,
+      "sourceBytes": {
+        "$nat": "1550"
+      },
+      "durationNs": "0"
+    },
+    {
+      "physicalCalls": 14,
+      "logicalReceipts": 14,
+      "sourceBytes": {
+        "$nat": "763"
+      },
+      "durationNs": "0"
+    },
+    {
+      "physicalCalls": 1,
+      "logicalReceipts": 1,
+      "sourceBytes": {
+        "$nat": "37"
+      },
+      "durationNs": "0"
+    },
+    {
+      "physicalCalls": 1,
+      "logicalReceipts": 1,
+      "sourceBytes": {
+        "$nat": "7425"
+      },
+      "durationNs": "0"
+    }
+  ],
+  "redownloadMatches": true,
+  "portableImport": true,
+  "malformedImportRejected": true,
+  "external": [],
+  "errors": []
+}
