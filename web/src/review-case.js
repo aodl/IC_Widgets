@@ -3,7 +3,7 @@ import { idlFactory } from './reviewer.did.js';
 import { Principal } from '@icp-sdk/core/principal';
 import { hex, principal } from './view.js';
 import { memberEvidence } from './detail-model.js';
-import { boundaryMembers, retainedBoundaryDimensions } from './boundary-model.js';
+import { boundaryIncomingCoverage, boundaryMembers, retainedBoundaryDimensions } from './boundary-model.js';
 import { boundaryConfiguration } from './boundary-configuration.js';
 import { mapLocations } from './review-map.js';
 
@@ -229,7 +229,7 @@ export async function verifyCase(record) {
     }
     report.referenceMembers = [...new Set(refs)].map(id => byId.get(id));
     const coverage = roster.assignments[0];
-    if (coverage) report.assignmentCoverage = { checked: coverage.checked, listed: coverage.listed };
+    report.assignmentCoverage = boundaryIncomingCoverage(roster, report.members);
     const configuration = boundaryConfiguration(report.members, coverage && coverage.checked === coverage.listed
       && coverage.assignments.every(([, assignment]) => 'CheckedAbsent' in assignment));
     report.notes = [...new Set([...(report.notes ?? []), ...configuration])];

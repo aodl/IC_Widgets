@@ -166,7 +166,8 @@ export function publicationCoverage(checks) {
   const count = checks.findings.length;
   switch (checks.state) {
     case 'pending': return 'Cross-proposal search was pending when this report was prepared.';
-    case 'failed': return 'Cross-proposal search unavailable when this report was prepared.';
+    case 'failed':
+    case 'unavailable': return 'Cross-proposal search unavailable when this report was prepared.';
     case 'stale': return 'Cross-proposal refresh failed. This report uses the earlier search'
       + (checks.previousIncomplete ? ' with incomplete coverage.' : '.');
     case 'complete': return count ? 'Cross-proposal search complete within the supported evidence.'

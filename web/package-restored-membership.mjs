@@ -22,21 +22,15 @@ const js = await build({
       import { verifyCase } from './src/review-case.js';
       import { reviewMarkdown } from './src/review-markdown.js';
       import { prepareReviewPackage } from './src/review-export.js';
+      import { resolveReviewEvidence } from './src/review-evidence.js';
       window.prepareMembership = async ({ portable, assignment, observation, notice }) => {
         const record = await verifyCase(portable);
-        const original = record.data.report;
-        let checks = original.reviewChecks;
-        if (checks) checks = { ...checks, interactions: { ...checks.interactions, state: 'failed', findings: [] },
-          instructions: checks.instructions.map(item => !item.publication ? item : ({
-            ...item, publication: { ...item.publication, concerns: item.publication.concerns.filter(text =>
-              text !== 'Incoming assignments outside the checked Registry records remain unverified.') },
-          })),
-        };
-        const body = reviewMarkdown({ ...original, reviewChecks: checks });
-        const markdown = body.replace(/\\n\\n/, '\\n\\n' + notice + '\\n\\n' + observation + '\\n\\n' + assignment.summary + '\\n\\n');
-        const pkg = await prepareReviewPackage(record, markdown, undefined, undefined, JSON.stringify(assignment),
-          JSON.stringify({ caseSha256: record.id, registry: original.scope.registry, summary: { state: 'failed', findings: [] },
-            reason: 'Separate cross-proposal discovery unavailable for this restoration.' }));
+        const discovery = { caseSha256: record.id, registry: record.data.report.scope.registry,
+          summary: { state: 'failed', findings: [] }, reason: 'Separate cross-proposal discovery unavailable for this restoration.' };
+        const evidence = resolveReviewEvidence(record, { details: JSON.stringify(assignment) }, { details: JSON.stringify(discovery) });
+        const body = reviewMarkdown(evidence.snapshot);
+        const markdown = body.replace(/\\n\\n/, '\\n\\n' + notice + '\\n\\n' + observation + '\\n\\n');
+        const pkg = await prepareReviewPackage(record, markdown, undefined, undefined, evidence);
         return { markdown, map: Array.from(new Uint8Array(await pkg.map.arrayBuffer())), manifest: JSON.parse(pkg.manifest) };
       };
     `,

@@ -1,3 +1,4 @@
+import { resolveReviewEvidence } from './review-evidence.js';
 import { boundaryMapProfile, boundaryPool, readBoundarySubject } from './boundary-scope.js';
 import { boundaryCoverageTables, boundaryTechnical } from './boundary-report.js';
 import { liveError, result } from './client.js';
@@ -231,6 +232,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
           calculationInput: encoded, final: verified ?? [], proposals: evidence.proposals, receipts: live.receipts };
         generate.disabled = !verified || !step || !proposed || !!issues.length;
         captureButton.disabled = generate.disabled;
+        const resolved = !generate.disabled && resolveReviewEvidence(undefined, undefined, undefined, scene);
         const rosterReceipt = live.receipts.find(row => row.id === pool.roster_observation);
         status.textContent = 'Registry ' + pool.registry_version + ' · ' + (ids.length
           ? verified ? 'Selected proposals verified after calculation.' : 'Final Governance verification unavailable' + (final?.Err ? ' · ' + liveError(final.Err) : '.')
@@ -246,8 +248,9 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
             return changed.length ? el('p', el('strong', label + ' (' + changed.length + ')'), ' · ',
               changed.flatMap((node, index) => [index ? ', ' : null, dashboardLink('node', node.id)])) : null;
           })) : null,
-          notes.length ? el('ul', notes.map(text => el('li', text))) : null,
-          coverage ? el('p', 'Consensus assignments · ' + coverage.checked + ' of ' + coverage.listed + ' listed subnets checked.') : null,
+          (resolved?.snapshot.notes ?? notes).length ? el('ul', (resolved?.snapshot.notes ?? notes).map(text => el('li', text))) : null,
+          resolved ? el('div', el('p', resolved.assignment.summary), resolved.assignment.findings.map(text => el('p', text)))
+            : coverage ? el('p', 'Consensus assignments · ' + coverage.checked + ' of ' + coverage.listed + ' listed subnets checked.') : null,
           step && generate.disabled ? el('p', 'Verified publication requires complete eligibility evidence and fresh Governance verification.') : null,
           step && (!proposed || !verified || incomplete) ? el('p', 'The map shows the registered baseline until the selected proposal evidence is verified.') : null,
           el('details', Object.assign(el('summary', 'Registered nodes and configuration'), { tabIndex: 0 }), presentNodes(model.members)),

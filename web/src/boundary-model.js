@@ -22,6 +22,17 @@ export function boundaryMembers(pool) {
   });
 }
 
+export function boundaryIncomingCoverage(pool, members) {
+  const coverage = option(pool.assignments ?? []);
+  if (!coverage) return undefined;
+  const registered = new Set(members.filter(node => node.role === 'Added' && node.configurationKnown).map(node => node.id));
+  return { listed: coverage.listed, checked: coverage.checked, assignments: coverage.assignments.map(([id, value]) => {
+    const node = principal(id);
+    return [node, 'ConsensusSubnet' in value ? { OtherSubnet: principal(value.ConsensusSubnet) }
+      : 'CheckedAbsent' in value && registered.has(node) ? { RegisteredUnassigned: null } : { Incomplete: null }];
+  }) };
+}
+
 export function boundaryModel(pool, comparison, step, scenarios = []) {
   const { baseline, selected } = comparison;
   const added = new Set(selected.added.map(principal));
@@ -42,7 +53,7 @@ export function boundaryModel(pool, comparison, step, scenarios = []) {
   const dimensions = compositionDimensions(before, after);
   const countries = countryComparison(compositionRows(before, after), dimensions.find(item => item.key === 'RegisteredCountry'));
   return { members, referenceMembers: all.filter(row => references.has(row.id)), configurationFindings,
-    assignmentCoverage: coverage && { listed: coverage.listed, checked: coverage.checked },
+    assignmentCoverage: boundaryIncomingCoverage(pool, members),
     dimensions, countries, distances: distanceSummary(baseline.distances, selected.distances),
     beforeCount: baseline.member_count, selectedCount: selected.member_count };
 }
