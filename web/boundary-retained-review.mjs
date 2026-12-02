@@ -76,13 +76,13 @@ try {
     assert.deepEqual(count, expected[name]);
     assert.equal(registry, '66565');
     if (name !== '145097') assert.deepEqual([assignments.checked, assignments.listed], [101, 101]);
-    if (after > before || (name.startsWith('combined') && !name.includes('1-step-1'))) {
+    if (name !== '145097' && name !== 'combined-1-step-1') {
       assert.equal(manifest.checks.assignments, 'Complete');
       assert.match(report, /incoming node is registered and unassigned/);
     } else {
       assert.equal(manifest.checks.assignments, 'Not applicable');
     }
-    assert.match(technical, new RegExp('Cross-proposal discovery status: ' + manifest.checks.discovery + '\\.'));
+    assert.ok(technical.includes('Cross-proposal discovery status: ' + manifest.checks.discovery + '.'));
     assert.equal(manifest.caseSha256, digest);
     assert.equal(manifest.publicationRevision, 'boundary-membership/5');
     assert.match(report, /API Boundary Node pool/);
