@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "name": "145102",
+      "caseSha256": "342ba3cf555d5fce353e914c4b4db10c746ef0dafe7e62cfa2f38d4a4b3b43c7",
+      "checks": {
+        "baseline": "Verified comparison at the original pin",
+        "comparison": "Comparison verified",
+        "assignments": "Complete",
+        "discovery": "failed"
+      },
+      "files": {
+        "review.md": "ec82958780d166e5d1a5a866be5377ea2c463eee65ac13afaa6c44907c973761",
+        "map.png": "fe8138ac8d0c85b4d46d60c6bae19188025afbc4be323cd60014bba5d84ba4ac",
+        "assignments.json": "f13562a4ee082e529caa79e079827ddd65b691c0579f2bd1e0c69e24f0d95730",
+        "discovery.json": "8394dce9798ed1ee337afcd6d07317219a73c93d110529e0bf35a4355fe99398"
+      }
+    },
+    {
+      "name": "145096",
+      "caseSha256": "a17ee870477ad0f0ea98bbcf9ff1eeca51f5cdcb4f62a7925ddcbd1aee1cc34e",
+      "checks": {
+        "baseline": "Verified comparison at the original pin",
+        "comparison": "Comparison verified",
+        "assignments": "Complete",
+        "discovery": "pending"
+      },
+      "files": {
+        "review.md": "ad3f09992f2882eb60bdccb55a854c3bdfe37322fdfae8de73646535312ab8e7",
+        "map.png": "ab74cd540f1e0a79f1f0158c0ff0a761d56016e8ae524d061d47723fe7bf3a5c",
+        "technical-evidence.md": "faf5c5c86818621229b452c7c23c7c39c922f7a5d5ccc8090daee2f7051bf423"
+      }
+    },
+    {
+      "name": "combined",
+      "caseSha256": "472b8f491065086613315a7cdf44ef2de10e1a9c6cb29203d263340021691fd3",
+      "checks": {
+        "baseline": "Verified comparison at the original pin",
+        "comparison": "Comparison verified",
+        "assignments": "Complete",
+        "discovery": "incomplete"
+      },
+      "files": {
+        "review.md": "96d094402ce59f5eeb9d2956a809dc2d039386d6934befa132fe550c0d5dd7b0",
+        "map.png": "51e1f85fd88947bd2c4463fdc4c755c01c799cb4c813c8987085c0a96c80b03d",
+        "technical-evidence.md": "9b39ee8c5cbb29647abca508311f709d6496e247be07eab28fe8ccce6550e5c5"
+      }
+    },
+    {
+      "name": "145097",
+      "caseSha256": "4f1b166d514fba89bf6c4cd9c4541c5682ccabbf2a4eafa4de82187185192057",
+      "checks": {
+        "baseline": "Verified comparison at the original pin",
+        "comparison": "Comparison verified",
+        "assignments": "Not applicable",
+        "discovery": "pending"
+      },
+      "files": {
+        "review.md": "e031e3c6c777057c543a6a6f2f7d0d2e51609ac10298a6b3dcdf47be159b9a89",
+        "map.png": "075ed72ab3ad34134920d6fa6e9ae70bb60780db06dbaf7e23a1adcd769bd0f8",
+        "technical-evidence.md": "229a4c5409eaa85ce59083b22c5ca59cc60f0ac6bfeabba3bc389b0048069f7e"
+      }
+    },
+    {
+      "name": "145091",
+      "caseSha256": "21eacfbad172c94e7fb16db8b30d123dce75daaa60aeb0623da4d44618c99a42",
+      "checks": {
+        "baseline": "Original Registry 66344",
+        "comparison": "Failed modeled precondition",
+        "assignments": "Complete",
+        "discovery": "pending"
+      },
+      "files": {
+        "review.md": "e710dc6a85226381be8c142caddb1dd699cb3478446ac70eb9b79d6fdbe9e734",
+        "baseline.json": "21eacfbad172c94e7fb16db8b30d123dce75daaa60aeb0623da4d44618c99a42",
+        "assignments.json": "e2cf73ded1425bf7625e77920718f5509fbdd3e15cad95851ed8b3725d16d949"
+      }
+    }
+  ],
+  "fixture": "Synthetic unavailable attachment for #145102 and conflicting proposal function for #145091; before-state data is retained",
+  "previousPackageDiscovery": "pending",
+  "currentEffectiveDiscovery": "failed",
+  "archivedPackagePreserved": true,
+  "netRequests": []
+}

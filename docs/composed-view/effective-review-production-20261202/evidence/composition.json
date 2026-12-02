@@ -1,0 +1,46 @@
+{
+  "retainedSubnetMap": "145102 at Registry 66344",
+  "productionAssets": true,
+  "precedingActivitySelectionRequests": [
+    [
+      "990430"
+    ],
+    [
+      "990430"
+    ],
+    [
+      "990430"
+    ],
+    [
+      "990430"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990440"
+    ]
+  ],
+  "exactComposedHistoricalExports": [
+    "combined-0-step-2"
+  ],
+  "historicalDraftPreserved": true,
+  "historicalEditorAndMapPreservedAfterActivityChange": true,
+  "latestSelectionDispatchedAfterReturn": [
+    "990440"
+  ],
+  "liveSourceReadsAllowed": false
+}

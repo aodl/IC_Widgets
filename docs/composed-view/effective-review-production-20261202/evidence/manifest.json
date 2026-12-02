@@ -1,0 +1,29 @@
+{
+  "source_revision": "1bbc5a6da0b9e4f60f1eccd26c0489337d030d99",
+  "packages": [
+    {
+      "file": "inspector.wasm.gz",
+      "predecessor_sha256": "d6a1c3c32154575049eda472a8416de8140f300f14a0d831cdc5a5d89d5119b8",
+      "gzip_sha256": "4726c0c2232a002fdf83f1807084b627a291df49afb84f039a66f28dcb787cbf",
+      "wasm_sha256": "97accaa19d0cbbf96615c25b83116b795de6208cf3cb01f4861761d41b1ade37",
+      "gzip_bytes": 822556,
+      "wasm_bytes": 2205588
+    },
+    {
+      "file": "standalone.wasm.gz",
+      "predecessor_sha256": "641bfa655b9c4fa222a0e71e9392c266c55f9169fb0582bb0f2ca6f1efc6482d",
+      "gzip_sha256": "80a2575329392f257dcc96da8d1f4b92196127327632bdf33c667f4cb255d3ad",
+      "wasm_sha256": "8696329876c2f6f989191899179bb8d2f36cbefd30f3a786f9ecad4049917994",
+      "gzip_bytes": 1350126,
+      "wasm_bytes": 3664708
+    }
+  ],
+  "scope": [
+    "inspector",
+    "standalone"
+  ],
+  "target": "review only",
+  "CANISTER_ID_REVIEWER": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "preceding_manifest": "https://github.com/aodl/IC_Widgets/blob/1bd1fddf4fa002e88203f0fc4fd98c5b92579adf/active-review-pr25/manifest.json"
+}

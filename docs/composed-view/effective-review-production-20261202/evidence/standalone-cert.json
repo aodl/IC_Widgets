@@ -1,0 +1,48 @@
+{
+  "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+  "signingNodes": 34,
+  "rows": [
+    {
+      "path": "/",
+      "sha256": "624df45420f59beea99ef79c2b65d20a144f30ff6621f519cfd6d3b98b40676c",
+      "bytes": 3735,
+      "version": 2,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/styles.1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c.css",
+      "sha256": "1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c",
+      "bytes": 26470,
+      "version": 2,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/app.9f2ea52c7a8a92b16bf79a823d4971d66153e75499b7804429c2e7a49c395837.js",
+      "sha256": "9f2ea52c7a8a92b16bf79a823d4971d66153e75499b7804429c2e7a49c395837",
+      "bytes": 870931,
+      "version": 2,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/firewall",
+      "sha256": "f9658586038886983fdebaa3a7d79d636e55523fe90ec8df46eb985214387333",
+      "bytes": 529,
+      "version": 2,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/styles.1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c.css",
+      "sha256": "1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c",
+      "bytes": 26470,
+      "version": 2,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/app.dd69696d77019bf5fbc3bf2bd094b0837f6c64bbeeef920136f540e4687de062.js",
+      "sha256": "dd69696d77019bf5fbc3bf2bd094b0837f6c64bbeeef920136f540e4687de062",
+      "bytes": 440866,
+      "version": 2,
+      "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    }
+  ]
+}
