@@ -171,10 +171,11 @@ export function publicationCoverage(checks) {
     case 'unavailable': return 'I couldn’t check other proposals.';
     case 'stale': return 'I couldn’t refresh the search for related proposals. '
       + (found ? 'The findings include earlier observations' : 'My earlier search found no other open proposals referencing these nodes')
-      + (checks.previousIncomplete ? ', although I wasn’t able to complete all checks.' : '.');
+      + (checks.previousIncomplete !== false ? ', although I wasn’t able to complete all checks.' : '.');
     case 'complete': return found ? undefined : noMatches + '.';
-    default: return found ? 'I wasn’t able to complete all checks for related proposals.'
+    case 'incomplete': return found ? 'I wasn’t able to complete all checks for related proposals.'
       : noMatches + ', although I wasn’t able to complete all checks.';
+    default: return 'I couldn’t verify the search for other proposals.';
   }
 }
 

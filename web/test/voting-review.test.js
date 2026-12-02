@@ -182,7 +182,7 @@ test('publication marks each changed value and keeps material coverage with the 
     dimensions: [{ label: 'Country', distinct: metricDelta(3, 4), largest: metricDelta(4, 4), coefficient: metricDelta(2, 3), partial: true }],
     distances: distanceSummary(before, after), geography: { mapped: 1, total: 2 },
     reviewChecks: { instructions: [{ proposal: '1', publication: { concerns: [],
-      transitions: [{ subnet, remaining: 2 }] } }], interactions: { limited: true, findings: [] } },
+      transitions: [{ subnet, remaining: 2 }] } }], interactions: { state: 'incomplete', limited: true, findings: [] } },
   };
   const report = reviewMarkdown(model, { summary: '<script>Untrusted</script>' });
   const [added, removed] = report.split('\n').filter(line => /<(ins|del)>(Add|Remove)</.test(line));
@@ -211,6 +211,7 @@ test('publication distinguishes pending, failed, incomplete and complete search 
   assert.match(publicationCoverage({ state: 'stale', findings: [], previousIncomplete: true }), /earlier search.*wasn’t able to complete all checks/);
   assert.match(publicationCoverage({ state: 'complete', findings: [] }), /I found no other open proposals referencing these nodes\./);
   assert.match(publicationCoverage({ state: 'incomplete', findings: [{}] }), /wasn’t able to complete all checks/);
+  assert.match(publicationCoverage({ findings: [] }), /couldn’t verify/);
 });
 
 test('publication keeps material checks as paragraphs and preserves the live structure on replay', () => {
