@@ -52,13 +52,14 @@ export function publicationSnapshot(report, assignment, discovery) {
 }
 
 const caseKey = id => 'case/' + id;
+const caseSubject = row => row.ids.map(id => '#' + id).join(' → ')
+  + (row.ids.length > 1 ? ' · after #' + row.ids[(row.scope?.step ?? 1) - 1] : '');
 const caseLabel = row => {
   const counts = row.beforeCount === undefined ? '' : ' · ' + row.beforeCount
     + (row.beforeCount === row.selectedCount ? '' : ' → ' + row.selectedCount) + ' roles';
-  const step = row.ids.length > 1 ? ' · after #' + row.ids[(row.scope?.step ?? 1) - 1] : '';
-  return row.ids.map(id => '#' + id).join(' → ') + step + ' · Registry ' + row.registry + counts;
+  return caseSubject(row) + ' · Registry ' + row.registry + counts;
 };
-export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false, historical) {
+export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false, { openHistorical, returnToLive } = {}) {
   const form = el('input');
   form.placeholder = '145052, 145053';
   form.maxLength = 750;
@@ -69,7 +70,8 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   const cases = el('ul');
   const jobs = el('ol');
   const partial = el('ul');
-  const editor = el('div');
+  const editor = styled('section', 'card active-saved-review');
+  editor.hidden = true;
   const publicationPreferences = templatePanel();
   const selection = new Map();
   let queueWrites = Promise.resolve();
@@ -139,13 +141,16 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     saveFile('completed-review-packages.zip', reviewZip(files), 'application/zip');
     message.textContent = 'Bulk package sent to the browser’s download mechanism.';
   }));
-  const section = styled('details', 'card review-library', el('summary', 'Capture queue and saved reviews'),
-    el('p', 'Capture proposals before execution. The queue runs here while this widget is open. Adoption or execution can occur before the voting deadline.'),
+  const saved = styled('details', 'card saved-reviews', el('summary', 'Saved reviews'),
+    el('label', 'Import historical review case', upload), cases, styled('div', 'actions', prepare, stopPreparation, bulk), publicationPreferences.panel);
+  const capture = styled('details', 'card capture-operations', el('summary', 'Capture queue'),
+    el('p', 'Capture proposals before execution. Adoption or execution can occur before the voting deadline.'),
     el('label', 'Proposal IDs from Activity', form), el('label', 'Review domain', domain),
-    styled('div', 'actions', enqueue, start, pause, clear, prepare, stopPreparation, bulk), jobs, message,
-    el('label', 'Import historical review case', upload), cases, partial, editor, publicationPreferences.panel);
-  section.addEventListener('toggle', () => {
-    if (section.open) {
+    styled('div', 'actions', enqueue, start, pause, clear), jobs, partial);
+  const section = styled('div', 'review-library', editor, saved, capture, message);
+  saved.addEventListener('toggle', () => { if (saved.open) void attempt(refresh); });
+  capture.addEventListener('toggle', () => {
+    if (capture.open) {
       domain.selectedIndex = activeDomain() === 'boundary' ? 1 : 0;
       void attempt(refresh);
     }
@@ -189,6 +194,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     await writeCaseRows(queue, ...(captured ? [caseRecord(captured)] : []), ...(extra ? [extra] : []));
     jobsRecord = queue;
     renderJobs();
+    if (captured || extra?.key.startsWith('diagnosis/')) await refresh();
   }
 
   async function refresh() {
@@ -230,7 +236,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           action('Delete local case', () => void attempt(async () => {
             if (!globalThis.confirm('Delete this local case? Export a portable copy first if you need to keep it.')) return;
             await deleteCaseRow(row.key);
-            if (selectedCase === row.id) { selectedCase = undefined; editor.replaceChildren(); }
+            if (selectedCase === row.id) leaveHistorical();
             await refresh();
           })),
           prepared && packages.get(row.id).forum ? action('Download forum Markdown', () =>
@@ -251,10 +257,41 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     }));
   }
 
-  async function openDiagnosis(row) {
-    if (await sha256(encoder.encode(row.evidence)) !== row.id) throw new Error('The retained baseline digest does not match.');
+  let openTicket = 0, activeTicket;
+  function dismiss() {
+    openTicket++;
+    selectedCase = activeTicket = undefined;
+    editor.hidden = true;
+    editor.replaceChildren();
+  }
+  function leaveHistorical() {
+    dismiss();
+    returnToLive?.();
+    if (!returnToLive) {
+      saved.open = true;
+      saved.querySelector('summary').focus();
+    }
+  }
+  function showHistorical(row, ticket, snapshot, heading, ...children) {
+    activeTicket = ticket;
     selectedCase = row.id;
+    const map = openHistorical?.(snapshot, row.id);
+    const title = el('h3', heading);
+    title.tabIndex = -1;
+    editor.replaceChildren(title, el('p', 'Registry ' + row.registry + (snapshot ? ' · Comparison ready' : ' · Retained diagnosis')),
+      action('Return to live review', leaveHistorical), ...children.filter(Boolean), ...(map ? [map] : []));
+    editor.hidden = false;
+    saved.open = capture.open = false;
+    title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: 'nearest' });
+  }
+
+  async function openDiagnosis(row) {
+    const ticket = ++openTicket;
+    if (await sha256(encoder.encode(row.evidence)) !== row.id) throw new Error('The retained baseline digest does not match.');
     const rows = await readCases();
+    if (ticket !== openTicket) return;
+    const isCurrent = () => ticket === activeTicket;
     const assignment = rows.find(item => item.key === 'assignments/' + row.id);
     const discovery = rows.find(item => item.key === 'discovery/' + row.id);
     const conclusion = Object.assign(el('textarea'), {
@@ -267,17 +304,19 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     conclusion.addEventListener('change', () => void attempt(() => writeCaseRows({
       key: 'draft/' + row.id, draft: { conclusion: conclusion.value }, bytes: encoder.encode(conclusion.value).length,
     })));
-    editor.replaceChildren(el('h3', 'Retained review - #' + row.ids[0]), el('p', row.state),
-      el('p', 'Registry ' + row.registry + ' - Original observation: ' + row.observed),
+    showHistorical(row, ticket, undefined, 'Retained review - #' + row.ids[0], el('p', row.state),
+      el('p', 'Original observation: ' + row.observed),
       el('ul', row.findings.map(finding => el('li', finding))),
       el('p', assignment?.summary ?? 'Incoming assignment coverage is unavailable.'),
       el('p', discoveryMarkdown(discovery)[0]),
       el('label', 'Reviewer conclusion', conclusion), el('label', 'Review Markdown', text),
       styled('div', 'actions',
-        action('Copy Markdown', () => void attempt(() => navigator.clipboard.writeText(markdown()))),
+        action('Copy Markdown', () => void attempt(() => isCurrent() && navigator.clipboard.writeText(markdown()))),
         action('Download review package', () => void attempt(async () => {
           const pkg = await diagnosisPackage(row, markdown(), assignment, discovery);
+          if (!isCurrent()) return;
           await savePreparedPackage(pkg);
+          if (!isCurrent()) return;
           saveFile('review-' + row.ids[0] + '.zip', pkg.zip, 'application/zip');
           await refresh();
         }))));
@@ -299,7 +338,6 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       bytes: zip.size + body.length + encoder.encode(manifest + row.evidence + (assignment?.details ?? '') + (discovery?.details ?? '')).length };
   }
 
-  let openTicket = 0;
   async function open(row) {
     const ticket = ++openTicket;
     const captured = await verifyCase(row);
@@ -308,8 +346,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     const assignment = stored.find(item => item.key === 'assignments/' + captured.id);
     const snapshot = publicationSnapshot(captured.data.report, assignment, discovery);
     if (ticket !== openTicket) return;
-    if (snapshot.scope.pool) historical?.(snapshot, captured.id);
-    selectedCase = captured.id;
+    const isCurrent = () => ticket === activeTicket;
     const draft = stored.find(item => item.key === 'draft/' + captured.id)?.draft ?? {};
     const initialState = captured.data.initial.map(item => '#' + item.id + ' ' + ({ 1: 'Open', 3: 'Adopted' }[item.lifecycle])
       + ' at ' + time(BigInt(item.observedNs))).join(', ');
@@ -320,10 +357,10 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     const check = action('Check current lifecycle', async () => {
       check.disabled = true;
       try {
-        const reply = await call(() => selectedCase === captured.id, client =>
+        const reply = await call(isCurrent, client =>
           client.subnet_activity_cached(snapshot.scope.ids.map(BigInt), []));
         const observed = reply?.Ok?.outcome?.Ok?.proposals ?? [];
-        if (selectedCase !== captured.id) return;
+        if (!isCurrent()) return;
         if (!snapshot.scope.ids.every(id => observed.some(item => String(item.id) === id))) throw new Error('Lifecycle evidence unavailable.');
         lifecycleObservation = 'Current observation: ' + snapshot.scope.ids.map(id => {
           const proposal = observed.find(item => String(item.id) === id);
@@ -345,21 +382,16 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     const prefix = row.imported ? 'Imported historical case' : 'Historical capture';
     const template = stored.find(row => row.key === 'publication')?.value.template;
     const technical = snapshot.scope.pool ? boundaryTechnical : technicalMarkdown;
-    editor.replaceChildren(el('h3', prefix + ' · #' + row.ids.join(' + #')), el('p', 'Original Registry ' + row.registry + ' · ' + lifecycle),
+    showHistorical(row, ticket, snapshot, prefix + ' · ' + caseSubject(row),
+      el('p', 'Original lifecycle: ' + lifecycle),
       el('p', 'Initial observation: ' + initialState), status, check,
       assignment ? el('p', assignment.summary) : null,
       publicationPreferences.editor(captured, async () => (await readCases()).find(item => item.key === 'package/' + captured.id)),
-      markdownEditor(snapshot, draft, () => selectedCase === captured.id, saveDraft, {
+      markdownEditor(snapshot, draft, isCurrent, saveDraft, {
         captured, assignmentEvidence: assignment?.details, discoveryEvidence: discovery?.details, template: template ?? null,
         preparedMap: stored.find(item => item.key === 'package/' + captured.id)?.map,
         technical: (snapshot, draft) => technical(snapshot, draft) + (assignment ? '\n\nIncoming assignments at the original pin\n\n```json\n' + assignment.details + '\n```\n' : ''), packageSaved: refresh,
       }));
-    if (snapshot.scope.pool) {
-      const heading = editor.querySelector('h3');
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-      heading.scrollIntoView({ block: 'nearest' });
-    }
   }
 
   async function prepareSelected() {
@@ -443,7 +475,6 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
                 { key: 'before/' + job.id + '/' + value.previewRevision, value, bytes: encoder.encode(JSON.stringify(value)).length });
             }, fixture);
             await update(index, { caseId: captured.id, state: 'Comparison verified · package pending' }, captured);
-            await refresh();
           } else if (job.domain === 'boundary') {
             const { capture } = await continueQueuedProposal(job, call, active, fixture);
             await update(index, { caseId: capture.id, state: 'Comparison verified · package pending' }, capture);
@@ -466,7 +497,6 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           bindings.set(job.id, discovery);
           await update(index, { caseId: capture?.id ?? diagnosis.id, scope,
             state: diagnosis?.state ?? 'Comparison verified' }, capture, diagnosis);
-          await refresh();
         } catch (error) {
           await update(index, { state: 'Verified baseline retained · ' + error.message });
           if (resourceLimit(error)) { halted = true; break; }
@@ -523,6 +553,6 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       await attempt(refresh);
     }
   }
-  return { section, refresh, pause: () => { generation++; },
-    addObserved: rows => attempt(async () => { section.open = true; await addRows(rows); }) };
+  return { section, refresh: () => attempt(refresh), dismiss, pause: () => { generation++; },
+    addObserved: rows => attempt(async () => { capture.open = true; await addRows(rows); }) };
 }

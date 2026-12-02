@@ -1,4 +1,4 @@
-.review-library > summary {
+.review-library > details > summary {
   font-weight: 600;
 }
 

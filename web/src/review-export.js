@@ -249,6 +249,7 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           await navigator.clipboard.writeText(raw.value);
           status.textContent = 'Review Markdown copied.';
         } catch {
+          if (!isCurrent()) return;
           const wasOpen = source.open;
           source.open = true;
           raw.focus({ preventScroll: true });
@@ -273,7 +274,10 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           const markdown = raw.value;
           const record = await ensureCapture();
           if (!isCurrent()) return;
-          if (record && !captured) await writeCaseRows(caseRecord(record));
+          if (record && !captured) {
+            await writeCaseRows(caseRecord(record));
+            await packageSaved?.();
+          }
           const map = await exactMap();
           if (!isCurrent()) return;
           let content;
@@ -289,6 +293,7 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           } else {
             content = reviewZip([['review.md', new TextEncoder().encode(markdown)], ['map.png', new Uint8Array(await map.arrayBuffer())]]);
           }
+          if (!isCurrent()) return;
           saveFile('proposal-' + snapshot.scope.ids.join('-') + (snapshot.scope.ids.length > 1 ? '-after-' + snapshot.scope.step : '') + '-review.zip', content, 'application/zip');
           status.textContent = record ? 'Verified package saved locally and sent to your browser’s downloads.'
             : 'Review package sent to your browser’s downloads.';
