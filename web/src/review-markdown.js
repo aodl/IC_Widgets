@@ -215,9 +215,11 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
       : '# Proposal review · ' + scope.ids.map(id => markdownLink('proposal', id, '#' + id)).join(' + '),
     vote.trim() && '**VOTE**: ' + escape(vote.trim()),
     summary.trim() && '**TLDR**: ' + summary.trim().split(/\n\s*\n/).map(escape).join('\n\n'),
-    boundary ? 'API Boundary Node pool' : 'Subnet ' + markdownLink('subnet', scope.subnet),
-    before !== undefined && after !== undefined && 'Membership: ' + change(metricDelta(before, after))
-      + (boundary ? ' roles.' : after === 1 ? ' node.' : ' nodes.'),
+    !boundary && 'Subnet ' + markdownLink('subnet', scope.subnet),
+    before !== undefined && after !== undefined
+      ? (boundary ? 'API Boundary Node pool · ' : 'Subnet membership · ') + change(metricDelta(before, after))
+        + (boundary ? (after === 1 ? ' role.' : ' roles.') : after === 1 ? ' node.' : ' nodes.')
+      : boundary && 'API Boundary Node pool',
     boundary && !model.proposed ? 'The selected change is inapplicable at this pin. The map shows the registered baseline.'
       : changeCount ? changeCount[0].toUpperCase() + changeCount.slice(1) + '.'
       : 'Membership is unchanged.',

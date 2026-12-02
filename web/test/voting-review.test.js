@@ -194,7 +194,7 @@ test('publication marks each changed value and keeps material coverage with the 
   assert.match(removed, /<del>Canada \(CA\)<\/del>/);
   assert.match(report, /<del>13<\/del> → <ins>12<\/ins>/);
   assert.match(report, /<del>2\.4 km<\/del> → <ins>3\.1 km<\/ins>/);
-  assert.match(report, /2 faulty tolerable/);
+  assert.match(report, /2 additional faults tolerable/);
   assert.match(report, /Distances use only node pairs with usable registered coordinates/);
   assert.doesNotMatch(report, /<script>|Governance check|Other interactions|3 would exceed|Step [0-9]/);
   model.reviewChecks.interactions.findings.push({ proposal: '2', publication: 'A text reference to ' + add + ' requires context.' });
@@ -226,7 +226,7 @@ test('publication keeps material checks as paragraphs and preserves the live str
   const markdown = reviewMarkdown(publicationSnapshot(snapshot, { details: JSON.stringify({
     state: 'Complete', coverage: { assignments: [[{ __principal__: 'incoming' }, { OtherSubnet: { __principal__: 'other' } }]] },
   }) }));
-  assert.match(markdown, /Modelled margin: 2 faulty tolerable[\s\S]*Incoming assignment concern for incoming: assigned to other\.\n\nCross-proposal discovery was incomplete\./);
+  assert.match(markdown, /Modelled margin: 2 additional faults tolerable[\s\S]*Incoming assignment concern for incoming: assigned to other\.\n\nCross-proposal discovery was incomplete\./);
   assert.doesNotMatch(markdown, /unverified|## Summary|## Review findings|66344/);
   assert.match(reviewMarkdown({ ...snapshot, replay: { kind: 'Recorded action with synthetic evidence' } }),
     /This comparison uses synthetic evidence\./);
