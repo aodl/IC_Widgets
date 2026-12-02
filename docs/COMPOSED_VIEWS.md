@@ -1,6 +1,6 @@
 # IC Widgets composed views
 
-The standalone production release remains the baseline for Membership and Performance behavior. Use [its published evidence](release-candidates/activity-86110949/production/README.md) for installed hashes and rollback inputs.
+This document preserves the earlier composition and finite-scope rehearsals. Start with the [current review guide](REVIEW_GUIDE.md) for the supported review workflow and [implementation status](IMPLEMENTATION_STATUS.md) for installed releases and accepted candidates.
 
 ## Inputs and evidence
 

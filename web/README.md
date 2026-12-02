@@ -1,4 +1,6 @@
-# Network Nexus widgets
+# IC Widgets web frontend
+
+Start with the [current review guide](../docs/REVIEW_GUIDE.md). The examples below document the standalone test and build workflow.
 
 Enter one or two NNS proposal IDs and select **Review**. The browser starts membership and continues through the bounded detail pages and replicated comparisons. The map and findings use the pinned Registry snapshot. **Coverage** opens Evidence, including the observations and calculation input. A targeted preview checks the selected target memberships and proposal-candidate records. An untargeted removal checks every listed subnet. The scope notice reports how many listed subnets were checked.
 

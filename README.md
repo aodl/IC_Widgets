@@ -1,23 +1,13 @@
 # IC Widgets
 
-IC Widgets is an Internet Computer application for reviewing NNS subnet membership and inspecting registered nodes and blockmaking. It includes a certified frontend and the on-demand reviewer. Earlier releases and fixtures use the Network Nexus name. Network Nexus is now the name of the separate generic host design.
+IC Widgets reviews NNS Subnet Membership, API Boundary membership and Firewall changes. Its specialist widgets read IC sources, verify evidence and prepare review outputs. The independent Map displays a resolved scene. Performance reads the given finite scope. [Network Nexus](https://github.com/aodl/Network_Nexus) owns the workspace, widget layout and connections.
 
-- [Implementation status and next milestone](docs/IMPLEMENTATION_STATUS.md)
-- [Architecture and evidence model](docs/ARCHITECTURE.md)
-- [Input inventory](docs/MATERIALS.md)
-- [Legacy parity and source mapping](docs/PARITY.md)
-- [Subnet Membership widget and local build](web/README.md)
-- [Offline historical Membership reviews](docs/review-fixtures/README.md)
-- [Pinned source manifest](docs/SOURCES.md)
-- [M1 evidence contracts](docs/EVIDENCE.md)
-- [Budget, recovery and deployment operations](docs/OPERATIONS.md)
-- [M0 test matrix and deployment runbook](docs/M0.md)
+| Goal | Start here |
+| --- | --- |
+| Review a proposal, retain evidence or prepare an export | [Review guide](docs/REVIEW_GUIDE.md) |
+| See production, accepted candidates and deferred work | [Implementation status](docs/IMPLEMENTATION_STATUS.md) |
+| Understand evidence, IC source interfaces and component ownership | [Architecture](docs/ARCHITECTURE.md) and [source manifest](docs/SOURCES.md) |
+| Work with a historical case or reproduce in a disposable environment | [Review fixtures](docs/review-fixtures/README.md) and [local web build](web/README.md) |
+| Verify packages and plan an authorised release | [Operations](docs/OPERATIONS.md) |
 
-Use Rust 1.96.0 with the Wasm target, Cargo, Protobuf compiler 3.12.4 or compatible, and PocketIC 14.0.0 for local integration. The full script needs `candid-extractor` 0.1.6 and `didc` for generated interface checks. The dfx 0.31.0 CLI is used for the prepared deployment and diagnostic command examples.
-
-```bash
-cargo test --locked --workspace
-./scripts/test-m0.sh
-```
-
-The integration script builds and installs Wasm in a fresh PocketIC instance. The original archives and separate extracted materials are local references under the repository root. The production frontend embeds the application from [web/](web/README.md). Start and stop a disposable replica with the [historical replay launcher](docs/review-fixtures/README.md). Rust crate names, existing environment variables and deployment aliases remain stable for current tooling and historical reproduction.
+Use the pinned Rust, Wasm and Protobuf toolchain. `cargo test --locked --workspace` runs the Rust tests. `npm --prefix web test` runs the frontend tests. `./scripts/test-m0.sh` runs the local integration suite with its PocketIC and Candid tooling. Existing crate names, deployment aliases and original release material support reproducibility.

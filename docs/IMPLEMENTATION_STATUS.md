@@ -1,5 +1,22 @@
 # Implementation status
 
+The [review guide](REVIEW_GUIDE.md) describes the maintained workflow.
+
+| Area | Current status |
+| --- | --- |
+| Membership | Production supports original-pin capture and replay, a single active review, draft preservation, matching map and Markdown, and evidence-aware findings. [Current effective-evidence production record](composed-view/effective-review-production-20261202/README.md) |
+| API Boundary | Production supports pool comparison, eligibility and configuration findings, and registered geography with a pinned comparison. [Boundary production record](composed-view/boundary-membership-production-20261201/README.md) |
+| Firewall | Production supports pinned firewall review, with findings and evidence retained separately. [Membership and Firewall production record](composed-view/membership-firewall-production-20261201/README.md) |
+| Current lifecycle refresh | [PR #27](https://github.com/aodl/IC_Widgets/pull/27) passed grouped technical review. The Reviewer reserve shortfall holds the release. [Exact rehearsal and read-only sample](https://github.com/aodl/IC_Widgets/tree/8664bed7123c2867ac8a4a937ccbc175d92d82f1/boundary-lifecycle-pr27) |
+| Membership publication wording | [PR #28](https://github.com/aodl/IC_Widgets/pull/28) is accepted for a future proportionate frontend release. An integrated runtime and its exact packages require verification at that release gate. |
+| Independent host | [Network Nexus](https://github.com/aodl/Network_Nexus) owns generic composition. Its accepted Focus and Return candidate has a separate release gate. |
+
+The production collector stays disabled. Replacement inventory acquisition, automated publication and new monitoring infrastructure remain deferred.
+
+## Historical implementation notes
+
+The dated measurements and forward-looking milestone descriptions below record earlier decisions. Use the current status above and the dated production records for installed component identities.
+
 ## Capture-first review candidate
 
 The release gate covers original-pin continuation, all-listed-subnet incoming assignment checks and bulk preparation of portable review packages. The specialist library owns local case and publication data. Network Nexus remains the generic host. The next major development milestone after capture-first acceptance is a practical canister fleet and cycle-management dashboard. [Candidate and acceptance evidence](composed-view/durable-review-cases-completion/README.md)
