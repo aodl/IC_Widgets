@@ -1,3 +1,4 @@
+import { resolveReviewEvidence } from './review-evidence.js';
 import { boundaryNote, countryLabel } from './country-presentation.js';
 import { dashboardLink, proposalHeading } from './dashboard.js';
 import { assignmentCoverage, calculationNote, comparisonCaption, criteriaNote, distanceHelp, distanceTitle, distributionTables,
@@ -381,7 +382,11 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
       model?.previousAccepted ? el('p', 'Previous accepted comparison · ' + (state.work === 'running' ? 'Retry in progress' : 'Replacement unavailable')) : null,
       selected?.status === 'outside' ? el('p', 'Detail checks are outside this review’s work budget.') : null);
     replace(verification, selected?.state ? readinessLine(state) : null);
-    replace(checks, reviewChecksView(reviewCheckSummary(body.review_checks?.[0], selected ? branch(selected.scenario.id) : undefined, observation)), activityRunning ? el('p', 'Cross-proposal search in progress.') : null, !replay ? refreshActivityButton() : null);
+    const reviewChecks = reviewCheckSummary(body.review_checks?.[0], selected ? branch(selected.scenario.id) : undefined, observation);
+    const assignment = model && resolveReviewEvidence(undefined, undefined, undefined, {
+      scope: { subnet: model.subnet, registry: String(model.version) }, members: model.members, reviewChecks,
+    }).assignment;
+    replace(checks, reviewChecksView(reviewChecks), assignment ? el('p', assignment.summary) : null, activityRunning ? el('p', 'Cross-proposal search in progress.') : null, !replay ? refreshActivityButton() : null);
     renderTables();
     map?.update(model && { key: [model.order, ...model.ids, model.subnet, model.step, model.version].join('/'),
       members: model.members, countries: model.countries }, state.consistency?.blocked ? 'Review blocked · Governance changed'

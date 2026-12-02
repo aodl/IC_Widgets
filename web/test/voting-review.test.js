@@ -1,4 +1,4 @@
-import { publicationSnapshot } from '../src/review-library.js';
+import { resolveReviewEvidence } from '../src/review-evidence.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compositionDimensions, compositionRows, distanceSummary, memberEvidence, metricDelta, reviewReadiness, roleSummary } from '../src/detail-model.js';
@@ -216,16 +216,17 @@ test('publication distinguishes pending, failed, incomplete and complete search 
 test('publication keeps material checks as paragraphs and preserves the live structure on replay', () => {
   const snapshot = {
     scope: { ids: ['145102'], step: 1, registry: '66344', subnet: 'subnet' },
-    beforeCount: 13, selectedCount: 13, members: [], dimensions: [], geography: {},
+    beforeCount: 13, selectedCount: 13, members: [{ id: 'incoming', label: 'incoming', role: 'Added' }], dimensions: [], geography: {},
     reviewChecks: { instructions: [{ proposal: '145102', publication: {
       concerns: ['Incoming assignments outside the checked Registry records remain unverified.'],
       transitions: [{ subnet: 'subnet', remaining: 2 }],
     } }], interactions: { state: 'incomplete', findings: [] } },
   };
-  assert.equal(reviewMarkdown(snapshot), reviewMarkdown(publicationSnapshot(snapshot)));
-  const markdown = reviewMarkdown(publicationSnapshot(snapshot, { details: JSON.stringify({
-    state: 'Complete', coverage: { assignments: [[{ __principal__: 'incoming' }, { OtherSubnet: { __principal__: 'other' } }]] },
-  }) }));
+  assert.equal(reviewMarkdown(snapshot), reviewMarkdown(resolveReviewEvidence({ id: 'case', data: { report: snapshot } }).snapshot));
+  const markdown = reviewMarkdown(resolveReviewEvidence({ id: 'case', data: { report: snapshot } }, { details: JSON.stringify({
+    caseSha256: 'case', registry: '66344',
+    coverage: { checked: 4, listed: 4, assignments: [[{ __principal__: 'incoming' }, { OtherSubnet: { __principal__: 'other' } }]] },
+  }) }).snapshot);
   assert.match(markdown, /Modelled margin: 2 additional faults tolerable[\s\S]*Incoming assignment concern for incoming: assigned to other\.\n\nCross-proposal discovery was incomplete\./);
   assert.doesNotMatch(markdown, /unverified|## Summary|## Review findings|66344/);
   assert.match(reviewMarkdown({ ...snapshot, replay: { kind: 'Recorded action with synthetic evidence' } }),

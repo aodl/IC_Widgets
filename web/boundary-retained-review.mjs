@@ -16,6 +16,7 @@ import { verifyCase } from './src/review-case.js';
 import { boundaryPublication, boundaryTechnical } from './src/boundary-report.js';
 import { boundaryGeography } from './src/boundary-geography.js';
 import { prepareReviewPackage } from './src/review-export.js';
+import { resolveReviewEvidence, technicalReviewEvidence } from './src/review-evidence.js';
 window.revise = async (records) => {
   const verified = await Promise.all(records.map(async item => ({ name: item.name, accepted: await verifyCase(item.record) })));
   const fixed = new Map();
@@ -30,9 +31,10 @@ window.revise = async (records) => {
     const report = accepted.data.report;
     report.referenceMembers = [...fixed.get(report.scope.inputHash).values()];
     const analysis = boundaryGeography(report.members, report.referenceMembers);
-    const markdown = boundaryPublication(report);
-    const technical = boundaryTechnical(report);
-    const pkg = await prepareReviewPackage(accepted, markdown, undefined, undefined, undefined, undefined, technical);
+    const effective = resolveReviewEvidence(accepted);
+    const markdown = boundaryPublication(effective.snapshot);
+    const technical = boundaryTechnical(effective.snapshot) + technicalReviewEvidence(effective);
+    const pkg = await prepareReviewPackage(accepted, markdown, undefined, undefined, effective, technical);
     output.push({ name, digest: accepted.id, report: markdown, technical, manifest: JSON.parse(pkg.manifest),
       png: await bytes(pkg.map), zip: await bytes(pkg.zip), count: [report.beforeCount, report.selectedCount],
       registry: report.scope.registry, assignments: report.assignmentCoverage, geography: analysis,
@@ -73,9 +75,16 @@ try {
   for (const { name, digest, report, technical, manifest, png, zip, count, registry, assignments, geography, coefficients, thresholds } of rendered) {
     assert.deepEqual(count, expected[name]);
     assert.equal(registry, '66565');
-    if (name !== '145097') assert.deepEqual(assignments, { checked: 101, listed: 101 });
+    if (name !== '145097') assert.deepEqual([assignments.checked, assignments.listed], [101, 101]);
+    if (name !== '145097' && name !== 'combined-1-step-1') {
+      assert.equal(manifest.checks.assignments, 'Complete');
+      assert.match(report, /incoming node is registered and unassigned/);
+    } else {
+      assert.equal(manifest.checks.assignments, 'Not applicable');
+    }
+    assert.ok(technical.includes('Cross-proposal discovery status: ' + manifest.checks.discovery + '.'));
     assert.equal(manifest.caseSha256, digest);
-    assert.equal(manifest.publicationRevision, 'boundary-membership/4');
+    assert.equal(manifest.publicationRevision, 'boundary-membership/5');
     assert.match(report, /API Boundary Node pool/);
     assert.match(report, /\| IPv4 \| Domain \|/);
     assert.match(report, /<summary>Other Nodes/);

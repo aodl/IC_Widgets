@@ -77,7 +77,10 @@ async function subnetCase(ids, call, active, progress, fixture) {
 }
 
 export function captureBoundarySnapshot(snapshot, live) {
-  return captureCase(snapshot, {
+  // Row-level assignment evidence is already bound into the Candid input.
+  const coverage = snapshot.assignmentCoverage;
+  const report = { ...snapshot, assignmentCoverage: coverage && { listed: coverage.listed, checked: coverage.checked } };
+  return captureCase(report, {
     initial: snapshot.proposals.map(row => row.evidence), final: snapshot.final, input: snapshot.calculationInput,
     payloads: snapshot.proposals.map(row => ({ id: String(row.evidence.id), bytes: Uint8Array.from(row.payload ?? []) })),
     sourceUsage: sourceUsage([{ response: live }]),

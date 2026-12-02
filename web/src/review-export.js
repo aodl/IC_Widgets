@@ -4,7 +4,7 @@ import { drawMap, fitLocations, mapCoverage, mapProjection, mapScene, siteLabel 
 import { reportScope, reviewMarkdown, technicalMarkdown } from './review-markdown.js';
 import { boundaryPublication } from './boundary-report.js';
 import { publicationReview } from './publication-preparation.js';
-import { assignmentStatus } from './review-diagnosis.js';
+import { resolveReviewEvidence, technicalReviewEvidence } from './review-evidence.js';
 import { packageManifest, sha256 } from './review-case.js';
 import { caseRecord, readCases, writeCaseRows } from './review-case-store.js';
 import { action, el, number, saveFile, styled } from './view.js';
@@ -119,13 +119,14 @@ export function publicationVariant(markdown, mapLink) {
   return markdown.replace(/^!\[[^\n]*\]\(map\.png\)$/m, () => text);
 }
 
-export const publicationRevision = scope => scope.pool ? 'boundary-membership/4' : 'subnet-membership/1';
+export const publicationRevision = scope => scope.pool ? 'boundary-membership/5' : 'subnet-membership/2';
 
 export function membershipPublication(snapshot, draft, template) {
   return publicationReview(snapshot.scope.pool ? boundaryPublication : reviewMarkdown, snapshot, draft, template);
 }
 
-export async function prepareReviewPackage(record, markdown, mapLink, renderedMap, assignment, discovery, technical) {
+export async function prepareReviewPackage(record, markdown, mapLink, renderedMap, evidence = resolveReviewEvidence(record), technical) {
+  const assignment = evidence.assignment.details, discovery = evidence.discoveryDetails;
   const snapshot = record.data.report;
   const map = renderedMap ?? await new Promise(resolve => reportMap(snapshot).toBlob(resolve, 'image/png'));
   if (!map) throw new Error('Could not generate the map image. Try again.');
@@ -156,11 +157,7 @@ export async function prepareReviewPackage(record, markdown, mapLink, renderedMa
     identity.files['discovery.json'] = await sha256(bytes);
     files.push(['discovery.json', bytes]);
   }
-  identity.checks = {
-    baseline: 'Verified comparison at the original pin',
-    assignments: assignmentStatus(assignment && { details: assignment }) ?? (snapshot.scope.pool ? 'See captured Boundary checks' : 'Pending or unavailable'),
-    discovery: discovery ? JSON.parse(discovery).summary.state : snapshot.reviewChecks?.interactions.state ?? snapshot.interactions?.state ?? 'pending',
-  };
+  identity.checks = evidence.checks;
   const manifest = JSON.stringify(identity, null, 2) + '\n';
   files.push(['manifest.json', encoder.encode(manifest)]);
   const zip = reviewZip(files);
@@ -181,8 +178,11 @@ export async function savePreparedPackage(row, captured) {
   await writeCaseRows(...related, row);
 }
 
-export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
-  { technical = technicalMarkdown, captured, capture, packageSaved, template, preparedMap, assignmentEvidence, discoveryEvidence } = {}) {
+export function markdownEditor(report, draft, isCurrent, draftChanged,
+  { technical = technicalMarkdown, captured, capture, packageSaved, template, preparedMap,
+    evidence = resolveReviewEvidence(captured, undefined, undefined, report) } = {}) {
+  const snapshot = evidence.snapshot;
+  const technicalReport = () => technical(snapshot, draft) + technicalReviewEvidence(evidence);
   let image, png = preparedMap && Promise.resolve(preparedMap), capturePromise;
   try { image = reportMap(snapshot); } catch { /* Offer a retry in the package action. */ }
   const ensureCapture = () => captured ?? (capturePromise ??= capture?.().catch(error => { capturePromise = undefined; throw error; }));
@@ -282,8 +282,8 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           if (!isCurrent()) return;
           let content;
           if (record) {
-            const row = await prepareReviewPackage(record, markdown, template?.mapPlaceholder, map, assignmentEvidence, discoveryEvidence,
-              snapshot.scope.pool ? technical(snapshot, draft) : undefined);
+            const row = await prepareReviewPackage(record, markdown, template?.mapPlaceholder, map, evidence,
+              snapshot.scope.pool ? technicalReport() : undefined);
             if (!isCurrent()) return;
             await savePreparedPackage(row);
             await packageSaved?.();
@@ -316,7 +316,7 @@ export function markdownEditor(snapshot, draft, isCurrent, draftChanged,
           const record = await ensureCapture();
           if (!isCurrent()) return;
           const basis = record ? 'Review case SHA-256: `' + record.id + '`\n\n' : '';
-          saveFile('proposal-' + snapshot.scope.ids.join('-') + '-evidence.md', basis + technical(snapshot, draft), 'text/markdown');
+          saveFile('proposal-' + snapshot.scope.ids.join('-') + '-evidence.md', basis + technicalReport(), 'text/markdown');
         } catch (error) { status.textContent = error.message; }
       }), el('span', 'Attach map.png when posting.')), status,
     styled('div', 'markdown-fields', el('label', 'Reviewer vote', vote), el('label', 'Reviewer summary', summary),
