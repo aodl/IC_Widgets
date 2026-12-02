@@ -1623,7 +1623,7 @@ fn boundary_lifecycle_uses_only_governance_for_open_and_terminal_proposals() {
         fixture,
         controller,
         "load_boundary_fixture",
-        encode_one(8u8).unwrap(),
+        encode_one(0u8).unwrap(),
     );
     let observe = |ids: Vec<u64>| {
         call::<Result<LiveResponse<Vec<ProposalEvidence>>, String>>(
@@ -1652,13 +1652,20 @@ fn boundary_lifecycle_uses_only_governance_for_open_and_terminal_proposals() {
     let original = verify(observe(vec![990_430]).unwrap(), 1);
     assert_eq!(original[0].function, 43);
     assert_eq!(original[0].lifecycle_status, 1);
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "load_boundary_fixture",
+        encode_one(14u8).unwrap(),
+    );
     let current = verify(observe(vec![990_430, 990_440]).unwrap(), 2);
     assert_eq!(
         current
             .iter()
             .map(|row| (row.id, row.function, row.lifecycle_status))
             .collect::<Vec<_>>(),
-        [(990_430, 43, 4), (990_440, 44, 4)]
+        [(990_430, 43, 2), (990_440, 44, 4)]
     );
     assert_eq!(current[0].payload_hash, original[0].payload_hash);
 }
