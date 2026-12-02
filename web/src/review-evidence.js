@@ -31,20 +31,36 @@ function readAttachment(row, record, scope) {
   } catch { /* Detached or malformed enrichment is not evidence for this case. */ }
 }
 
+function originalProposals(record) {
+  if (record.data?.initial) return record.data.initial;
+  if (!record.evidence) return [];
+  try {
+    const evidence = JSON.parse(record.evidence);
+    if (evidence.registry !== record.registry || !record.ids.includes(String(evidence.id))) return [];
+    const manifest = evidence.retainedReviewerResponse?.outcome?.Ok?.report?.manifest;
+    if (manifest?.registry_version !== undefined && String(manifest.registry_version) !== record.registry) return [];
+    const originals = manifest?.proposals ?? evidence.initial;
+    return Array.isArray(originals) ? originals : [];
+  } catch { return []; }
+}
+
 function boundDiscovery(data, record, scope) {
-  const proposals = record?.data?.initial;
   if (!Array.isArray(data?.summary?.findings) || !Object.hasOwn(discoveryQuality, data.summary.state)) return false;
-  if (!data.proposals) return true; // Older records bind through their immutable case digest.
+  if (!Object.hasOwn(data, 'proposals')) return true; // Older records bind through their immutable case digest.
   const ids = scope?.ids ?? record.ids;
-  return Array.isArray(data.proposals) && data.proposals.length === ids?.length && ids.every(id => {
-    const saved = data.proposals.find(p => String(p.id) === id);
-    const original = proposals?.find(p => p.id === id);
+  if (!Array.isArray(data.proposals) || data.proposals.length !== ids?.length) return false;
+  const originals = originalProposals(record);
+  return ids.every(id => {
+    const saved = data.proposals.find(p => String(p?.id) === id);
+    const original = originals.find(p => String(p?.id) === id);
     const digest = typeof saved?.payloadSha256 === 'string' ? saved.payloadSha256
       : Array.isArray(saved?.payloadSha256) ? hex(saved.payloadSha256) : undefined;
-    return !!saved && typeof digest === 'string' && Number.isInteger(saved.function)
-      && (!original || (digest === original.payloadSha256 && saved.function === original.function));
+    return !!original && typeof digest === 'string' && Number.isInteger(saved?.function)
+      && digest === (original.payloadSha256 ?? original.payload_hash) && saved.function === original.function;
   });
 }
+
+const findingKey = finding => JSON.stringify([finding.proposal, finding.publication ?? finding.text]);
 
 function effectiveAssignments(report, record, scope, row) {
   const nodes = report?.members?.filter(node => node.role === 'Added').map(node => node.id);
@@ -102,6 +118,12 @@ export function resolveReviewEvidence(record, assignmentRow, discoveryRow, repor
   const useAttached = boundDiscovery(attached, record, scope)
     && discoveryQuality[attached.summary.state] > (discoveryQuality[original.state] ?? 0);
   const discovery = { ...pendingDiscovery, ...(useAttached ? attached.summary : original) };
+  if (useAttached && original.findings?.length) {
+    const observed = new Set(discovery.findings.map(findingKey));
+    discovery.findings = [...discovery.findings, ...original.findings.filter(finding => !observed.has(findingKey(finding)))
+      .map(finding => ({ ...finding, text: 'Earlier observation · ' + finding.text,
+        publication: 'Earlier observation · ' + (finding.publication ?? finding.text) }))];
+  }
   if (discovery.state !== 'pending' && discovery.overview === pendingDiscovery.overview) delete discovery.overview;
   const checks = {
     baseline: report ? 'Verified comparison at the original pin' : 'Original Registry ' + record?.registry,
@@ -147,5 +169,6 @@ export function technicalReviewEvidence(evidence) {
     assignment.details && '```json\n' + assignment.details + '\n```',
     originalDiscovery && 'Effective cross-proposal status uses separately retained enrichment. Original observation: '
       + originalDiscovery.overview,
+    originalDiscovery && '```json\n' + JSON.stringify(originalDiscovery, null, 2) + '\n```',
   ].filter((item, index) => index === 0 || item).join('\n\n') + '\n';
 }

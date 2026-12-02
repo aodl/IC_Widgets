@@ -84,3 +84,66 @@ test('Boundary embedded assignment evidence stays scoped to the selected step', 
   assert.equal(removal.checks.assignments, 'Not applicable');
   assert.deepEqual(removal.snapshot.notes, []);
 });
+
+test('retained diagnoses authenticate supplied discovery identities against the stored Reviewer manifest', () => {
+  // The earlier #145091 record has a retained reply and no top-level initial observations.
+  const payloadSha256 = 'a3a1cc550027697836608b4f95f209d70b3dcba05cf967f31df4998d34aa9fc7';
+  const diagnosisScope = { subnet: scope.subnet, order: scope.order, step: 1 };
+  const r = { id: 'retained-diagnosis', ids: ['145091'], registry: scope.registry, scope: diagnosisScope,
+    state: 'Failed modeled precondition', evidence: JSON.stringify({ schema: 'ic-widgets-membership-diagnosis/1',
+      id: '145091', registry: scope.registry, retainedReviewerResponse: { outcome: { Ok: { report: { manifest: {
+        registry_version: scope.registry, proposals: [{ id: '145091', function: 31, payload_hash: payloadSha256 }],
+      } } } } },
+    }) };
+  const observe = (proposals, original = r) => resolveReviewEvidence(original, undefined, attach(original,
+    { summary: search('complete'), ...(proposals && { proposals }) }, { scope: { step: 1 } }));
+  const proposal = { id: '145091', function: 31, payloadSha256 };
+  assert.equal(observe([proposal]).checks.discovery, 'complete');
+  assert.equal(observe().checks.discovery, 'complete');
+  assert.equal(observe([{ ...proposal, function: 43 }]).checks.discovery, 'pending');
+  assert.equal(observe([{ ...proposal, payloadSha256: '0'.repeat(64) }]).checks.discovery, 'pending');
+  assert.equal(observe([proposal], { ...r, evidence: '{}' }).checks.discovery, 'pending');
+  assert.equal(observe(undefined, { ...r, evidence: '{}' }).checks.discovery, 'complete');
+});
+
+test('unavailable embedded discovery survives missing or rejected enrichment', () => {
+  const r = record('failed');
+  for (const row of [undefined, attach(r, { summary: search('complete') }, { registry: '66345' })]) {
+    const effective = resolveReviewEvidence(r, undefined, row);
+    assert.equal(effective.checks.discovery, 'failed');
+    assert.match(publicationCoverage(effective.discovery), /unavailable/);
+  }
+  const pending = record('pending');
+  assert.equal(resolveReviewEvidence(pending, undefined, attach(pending, { summary: search('failed') })).checks.discovery, 'failed');
+});
+
+test('stronger coverage keeps distinct earlier findings and does not use observation time as precedence', () => {
+  const r = record('incomplete');
+  const originalFinding = { proposal: '404', text: 'Original material conflict', publication: 'Conflicting reassignment.' };
+  const original = r.data.report.reviewChecks.interactions;
+  original.observedAt = '2026-12-01 10:00 UTC';
+  original.findings = [originalFinding];
+  const stronger = { ...search('complete'), observedAt: '2026-12-01 09:00 UTC' };
+  const effective = resolveReviewEvidence(r, undefined, attach(r, { summary: stronger }));
+  assert.equal(effective.checks.discovery, 'complete');
+  assert.match(effective.discovery.findings[0].publication, /Earlier observation.*Conflicting reassignment/);
+  assert.doesNotMatch(publicationCoverage(effective.discovery), /No conflicting proposals/);
+  assert.match(technicalReviewEvidence(effective), /Original material conflict/);
+  assert.deepEqual(original.findings, [originalFinding]);
+  const duplicate = resolveReviewEvidence(r, undefined, attach(r, { summary: {
+    ...stronger, findings: [{ ...originalFinding, text: 'Same conflict in updated detail' }],
+  } }));
+  assert.equal(duplicate.discovery.findings.length, 1);
+  const newer = resolveReviewEvidence(r, undefined, attach(r, { summary: { ...search('incomplete'), observedAt: '2026-12-01 11:00 UTC' } }));
+  assert.equal(newer.discovery.observedAt, original.observedAt);
+});
+
+test('complete mixed assignment coverage keeps the adverse finding without an affirmative claim', () => {
+  const r = record('pending');
+  r.data.report.members.push({ id: 'adverse', role: 'Added' });
+  const coverage = { ...complete, assignments: [...complete.assignments, ['adverse', { ApiBoundary: null }]] };
+  const effective = resolveReviewEvidence(r, attach(r, { coverage }));
+  assert.equal(effective.checks.assignments, 'Complete');
+  assert.deepEqual(effective.assignment.findings, ['Incoming assignment concern for adverse: registered API Boundary node.']);
+  assert.doesNotMatch(effective.snapshot.publicationConcerns.join(' '), /registered and unassigned/);
+});
