@@ -1,0 +1,29 @@
+{
+  "component": "inspector",
+  "started": "2026-12-02T10:04:25.823198+00:00",
+  "settled": "2026-12-02T10:04:30.461291+00:00",
+  "returncode": 0,
+  "before": {
+    "liquid": 682849633436,
+    "idle": 938895563,
+    "freezing": 28166866890,
+    "floor": 0,
+    "prepaymentEach": 300005000000,
+    "required": 641321404772,
+    "margin": 41528228664,
+    "idleDays": 58.23093504809757,
+    "sha256": "e58f769c16f810b282bea32b27058ed2a6fbf9aa1d1712149bce2e77c5673681"
+  },
+  "after": {
+    "liquid": 677180694770,
+    "idle": 938901184,
+    "freezing": 28167035520,
+    "floor": 0,
+    "prepaymentEach": 300005000000,
+    "required": 341316652096,
+    "margin": 335864042674,
+    "idleDays": 371.72033138047465,
+    "sha256": "d5808a4072e1dd2cb3a7ab29593a5651048fe45cad5a023edb87274141580963"
+  },
+  "observedCycleDecrease": 5668938666
+}

@@ -1,0 +1,67 @@
+{
+  "source_revision": "457d4a282ed32d8adb84db8e43bfef69bbb1d1db",
+  "pr": "https://github.com/aodl/IC_Widgets/pull/24",
+  "proposed_install_order": [
+    "inspector",
+    "standalone"
+  ],
+  "packages": [
+    {
+      "component": "activity",
+      "file": "activity.wasm.gz",
+      "gzip_sha256": "da8d9945bc2eb4097d49d8e82542e3bbd20d560be5eb30572a05464a21148eb6",
+      "gzip_bytes": 533629,
+      "wasm_sha256": "58a82a7ff1d891894add99c22136724d3c92d1f507404bc238ce2956daee5d2a",
+      "wasm_bytes": 1629844,
+      "installed_predecessor_sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+      "rollout": "deferred"
+    },
+    {
+      "component": "inspector",
+      "file": "inspector.wasm.gz",
+      "gzip_sha256": "d5808a4072e1dd2cb3a7ab29593a5651048fe45cad5a023edb87274141580963",
+      "gzip_bytes": 819814,
+      "wasm_sha256": "8f18b8ca97c039965deb5291d04a8c7ae711fc6789c5d7d3b026a1419fddd121",
+      "wasm_bytes": 2197908,
+      "installed_predecessor_sha256": "e58f769c16f810b282bea32b27058ed2a6fbf9aa1d1712149bce2e77c5673681",
+      "rollout": "proposed"
+    },
+    {
+      "component": "map",
+      "file": "map.wasm.gz",
+      "gzip_sha256": "9ebd8f343c7a7dc57426ac815136d6aa998cdc0d9d7d45db3529b4548a25b7c8",
+      "gzip_bytes": 624044,
+      "wasm_sha256": "a31753bf33c35e019fe703d58b9f7befe55ba445e7698311b280b1e03bbe246c",
+      "wasm_bytes": 1613076,
+      "installed_predecessor_sha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+      "rollout": "deferred"
+    },
+    {
+      "component": "standalone",
+      "file": "standalone.wasm.gz",
+      "gzip_sha256": "236d93104a3671138ee17b474434c221bc1fadb00194e2a17a4887e092d90399",
+      "gzip_bytes": 1346278,
+      "wasm_sha256": "75cd9cb2e5646ef4a683153322d06070039be1f87dd5bb53f74ee310b48e38cc",
+      "wasm_bytes": 3657156,
+      "installed_predecessor_sha256": "25898df7f5c88a41a99cdc8dfc2d6a1bbda8d47553c32cf729df37dea960df4e",
+      "rollout": "proposed"
+    }
+  ],
+  "operational_policy": {
+    "minimum_additional_idle_days": 14,
+    "require_full_install_and_fallback_prepayments": true,
+    "prepayment_per_attempt_cycles": {
+      "inspector": 300005000000,
+      "standalone": 784628461538
+    },
+    "fresh_read_only_preflight": "required before any separately authorized release"
+  },
+  "two_builds_match": [
+    "inspector",
+    "standalone"
+  ],
+  "frontend_candid_bidirectional_compatible": [
+    "inspector",
+    "standalone"
+  ]
+}

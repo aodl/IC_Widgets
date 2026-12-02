@@ -1,0 +1,46 @@
+{
+  "productionAssets": true,
+  "precedingActivitySelectionRequests": [
+    [
+      "990430"
+    ],
+    [
+      "990430"
+    ],
+    [
+      "990430"
+    ],
+    [
+      "990430"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990430",
+      "990440"
+    ],
+    [
+      "990430",
+      "990440"
+    ]
+  ],
+  "exactComposedHistoricalExports": [
+    "145096",
+    "combined-0-step-2"
+  ],
+  "standaloneSubnetCase": {
+    "id": "145087",
+    "registry": "66344",
+    "files": [
+      "review.md",
+      "map.png"
+    ]
+  },
+  "networkSourceReadsAllowed": false
+}

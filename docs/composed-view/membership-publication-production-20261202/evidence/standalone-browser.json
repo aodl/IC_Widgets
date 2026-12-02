@@ -1,0 +1,18 @@
+[
+  {
+    "width": 1280,
+    "elapsed_ms": 25348,
+    "steps": [
+      "Open library",
+      "Import case",
+      "Open case",
+      "Enter TLDR",
+      "Copy Markdown",
+      "Download PNG",
+      "Download package"
+    ],
+    "network_requests": 0,
+    "clipboard": "native clipboard",
+    "pin": "66344"
+  }
+]
