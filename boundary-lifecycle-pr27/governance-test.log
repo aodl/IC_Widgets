@@ -1,0 +1,10 @@
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/membership-reliability/canisters/reviewer)
+    Finished `release` profile [optimized] target(s) in 1m 43s
+     Running tests/on_demand.rs (target/release/deps/on_demand-a6ed303d553efc5d)
+
+running 1 test
+2026-12-02T14:52:36.929755Z  INFO pocket_ic_server: The PocketIC server is listening on port 34625
+test boundary_lifecycle_uses_only_governance_for_open_and_terminal_proposals ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 8.91s
+
