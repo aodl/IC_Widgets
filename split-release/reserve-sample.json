@@ -1,0 +1,90 @@
+{
+  "inspector": {
+    "sampled": "2026-12-06T20:45:14Z",
+    "module": "4726c0c2232a002fdf83f1807084b627a291df49afb84f039a66f28dcb787cbf",
+    "liquid": 661712946680,
+    "freezingReserve": 28169431410,
+    "additionalIdleDays": 14,
+    "additionalIdleReserve": 13145734658,
+    "liquidAfterFreezingAndIdle": 620397780612,
+    "placement": {
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13
+    },
+    "fullInstallPrepayment": 300005000000,
+    "fullFallbackPrepayment": 300005000000,
+    "liquidFloor": 0,
+    "policyHeadroom": 20387780612
+  },
+  "map": {
+    "sampled": "2026-12-06T20:45:14Z",
+    "module": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+    "liquid": 406107102711,
+    "freezingReserve": 27563358810,
+    "additionalIdleDays": 14,
+    "additionalIdleReserve": 12862900778,
+    "liquidAfterFreezingAndIdle": 365680843123,
+    "placement": {
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13
+    },
+    "fullInstallPrepayment": 300005000000,
+    "fullFallbackPrepayment": 300005000000,
+    "liquidFloor": 0,
+    "policyHeadroom": -234329156877
+  },
+  "nexus": {
+    "sampled": "2026-12-06T20:45:14Z",
+    "module": "f2796bb753016539cc6216297abda0da5086641bd043d0bc4f1183afd4e502f0",
+    "liquid": 2246999649497,
+    "freezingReserve": 71349923610,
+    "additionalIdleDays": 14,
+    "additionalIdleReserve": 33296631018,
+    "liquidAfterFreezingAndIdle": 2142353094869,
+    "placement": {
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34
+    },
+    "fullInstallPrepayment": 784628461538,
+    "fullFallbackPrepayment": 784628461538,
+    "liquidFloor": 0,
+    "policyHeadroom": 573096171793
+  },
+  "reviewer": {
+    "sampled": "2026-12-06T20:45:14Z",
+    "module": "6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e",
+    "liquid": 2094193721854,
+    "freezingReserve": 411640701570,
+    "additionalIdleDays": 14,
+    "additionalIdleReserve": 192098994066,
+    "liquidAfterFreezingAndIdle": 1490454026218,
+    "referenceInstallPrepayment": 784628461538,
+    "referenceFallbackPrepayment": 784628461538,
+    "liquidFloor": 50000000000,
+    "headroomUsingReferencePrepayments": -128802896858,
+    "placement": {
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34
+    },
+    "fullInstallPrepayment": 784628461538,
+    "fullFallbackPrepayment": 784628461538,
+    "policyHeadroom": -128802896858
+  },
+  "standalone": {
+    "sampled": "2026-12-06T20:45:14Z",
+    "module": "80a2575329392f257dcc96da8d1f4b92196127327632bdf33c667f4cb255d3ad",
+    "liquid": 2430985952991,
+    "freezingReserve": 79591776510,
+    "additionalIdleDays": 14,
+    "additionalIdleReserve": 37142829038,
+    "liquidAfterFreezingAndIdle": 2314251347443,
+    "placement": {
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34
+    },
+    "fullInstallPrepayment": 784628461538,
+    "fullFallbackPrepayment": 784628461538,
+    "liquidFloor": 0,
+    "policyHeadroom": 744994424367
+  }
+}

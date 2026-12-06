@@ -1,0 +1,38 @@
+   Compiling candid v0.10.37
+   Compiling nexus-domain v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/crates/domain)
+   Compiling ic-management-canister-types v0.8.0
+   Compiling nexus-ic-sources v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/crates/ic-sources)
+   Compiling nexus-review-engine v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/crates/review-engine)
+   Compiling ic-management-canister-types v0.5.0
+   Compiling ic-cdk v0.20.3
+   Compiling ic-transport-types v0.45.0
+   Compiling pocket-ic v14.0.0
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/canisters/reviewer)
+warning: variable does not need to be mutable
+   --> canisters/reviewer/tests/batch_execution.rs:587:9
+    |
+587 |     let mut rig =
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nexus-reviewer` (test "batch_execution") generated 1 warning (run `cargo fix --test "batch_execution" -p nexus-reviewer` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 10m 29s
+     Running tests/batch_execution.rs (/home/codexdev/src/Network_Nexus/target/release/deps/batch_execution-d742d1c8973cadd5)
+
+running 1 test
+2026-12-06T20:49:30.662437Z  INFO pocket_ic_server: The PocketIC server is listening on port 46443
+Split fixture: 213 source calls, 21728 source bytes, 79016 Candid bytes
+Split fixture: 5 source calls, 2215 source bytes, 20675 Candid bytes
+Split fixture: 208 source calls, 20572 source bytes, 76848 Candid bytes
+Split fixture: 4 source calls, 2574 source bytes, 2254 Candid bytes
+Split fixture diagnosis: Source { observation: 2, reason: "A terminal proposal cannot establish a historical split baseline. Open retained evidence." }
+Split fixture: 84 source calls, 10910 source bytes, 49277 Candid bytes
+Split fixture: 1 source calls, 881 source bytes, 1864 Candid bytes
+Split fixture diagnosis: Source { observation: 1, reason: "A terminal proposal cannot establish a historical split baseline. Open retained evidence." }
+test split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 37.00s
+

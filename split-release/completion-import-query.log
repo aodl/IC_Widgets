@@ -1,0 +1,18 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/Network_Nexus/.local/subnet-split-review-145276/split-import-verifier.kDtBRxE1/dfx.json
+Replica API running in the background on 127.0.0.1:4987
+reviewer canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+Installed code for canister reviewer, with canister ID uqqxf-5h777-77774-qaaaa-cai
+    Ok = blob "\f6\6d\08\c8\63\0d\68\6f\2d\46\c3\4b\d1\d1\0b\2d\5b\51\d5\13\03\68\56\aa\c1\1e\8f\87\a8\e1\5e\a9"
+parent
+    Err = "Retained rosters, metrics or material findings differ from the recalculation."
+stage
+    Err = "Retained rosters, metrics or material findings differ from the recalculation."
+count
+    Err = "Retained rosters, metrics or material findings differ from the recalculation."
+finding
+    Err = "Retained rosters, metrics or material findings differ from the recalculation."
+mutation
+(variant { Err = "Pinned Registry value or mutation version differs." })
+Using project-specific network 'local' defined in /home/codexdev/src/Network_Nexus/.local/subnet-split-review-145276/split-import-verifier.kDtBRxE1/dfx.json
+All local network processes stopped

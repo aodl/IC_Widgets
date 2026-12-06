@@ -1,0 +1,123 @@
+{
+  "status": "development candidate - production on hold",
+  "icWidgets": {
+    "pullRequest": 29,
+    "revision": "05239d5635e5eede0d476703947e092d06c55551",
+    "tree": "98ef54dc85ee198e131df8f7eb960b17944d3274",
+    "stackedOnAcceptedUninstalledPullRequest": 28
+  },
+  "networkNexus": {
+    "pullRequest": 12,
+    "revision": "e0a13f20f5418ccd75916bdc7546df23dba6d326"
+  },
+  "installationOrder": [
+    "reviewer",
+    "inspector",
+    "standalone",
+    "map",
+    "nexus"
+  ],
+  "reverseRollbackOrder": [
+    "nexus",
+    "map",
+    "standalone",
+    "inspector",
+    "reviewer"
+  ],
+  "components": {
+    "reviewer": {
+      "productionCanister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "revision": "05239d5635e5eede0d476703947e092d06c55551",
+      "candidate": {
+        "file": "packages/reviewer.wasm.gz",
+        "gzipBytes": 1183248,
+        "gzipSha256": "e9c248926d0fa63b324cd503167ff488834a448090539c5caf761595769148ec",
+        "wasmBytes": 6482247,
+        "wasmSha256": "007db454b06a0329df1ca06e3ae8ba2e9f91039c7f2e53203d3f43908df38633"
+      },
+      "exactPredecessorAndRollback": {
+        "file": "predecessors/reviewer.wasm.gz",
+        "gzipBytes": 1125845,
+        "gzipSha256": "6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e",
+        "wasmBytes": 6124527,
+        "wasmSha256": "201a887fab4595b67f540fd634ad3e885385e36a4d3cf93bd29238dc65e0a9c8"
+      }
+    },
+    "inspector": {
+      "productionCanister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "revision": "05239d5635e5eede0d476703947e092d06c55551",
+      "candidate": {
+        "file": "packages/inspector.wasm.gz",
+        "gzipBytes": 833907,
+        "gzipSha256": "34363449275be051e3592253881fd0149a40b5ed2f5c0595aab3519c329bfee1",
+        "wasmBytes": 2243604,
+        "wasmSha256": "7d024317ae016a44394039ae1085a6810b1a4867098267dc9724877b161acb3f"
+      },
+      "exactPredecessorAndRollback": {
+        "file": "predecessors/inspector.wasm.gz",
+        "gzipBytes": 822556,
+        "gzipSha256": "4726c0c2232a002fdf83f1807084b627a291df49afb84f039a66f28dcb787cbf",
+        "wasmBytes": 2205588,
+        "wasmSha256": "97accaa19d0cbbf96615c25b83116b795de6208cf3cb01f4861761d41b1ade37"
+      }
+    },
+    "standalone": {
+      "productionCanister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "revision": "05239d5635e5eede0d476703947e092d06c55551",
+      "candidate": {
+        "file": "packages/standalone.wasm.gz",
+        "gzipBytes": 1362022,
+        "gzipSha256": "c368cbac88f212ed2849066d9d4894b0e37030e9aabeb39dbf7a0f06f8b0f7b7",
+        "wasmBytes": 3705028,
+        "wasmSha256": "9a7b7e1cb58667d9bef157cdff0daffbd97891f31a4348fadc56d68c249cd677"
+      },
+      "exactPredecessorAndRollback": {
+        "file": "predecessors/standalone.wasm.gz",
+        "gzipBytes": 1350126,
+        "gzipSha256": "80a2575329392f257dcc96da8d1f4b92196127327632bdf33c667f4cb255d3ad",
+        "wasmBytes": 3664708,
+        "wasmSha256": "8696329876c2f6f989191899179bb8d2f36cbefd30f3a786f9ecad4049917994"
+      }
+    },
+    "map": {
+      "productionCanister": "mnmf6-dqaaa-aaaas-am2da-cai",
+      "revision": "05239d5635e5eede0d476703947e092d06c55551",
+      "candidate": {
+        "file": "packages/map.wasm.gz",
+        "gzipBytes": 624291,
+        "gzipSha256": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da",
+        "wasmBytes": 1613716,
+        "wasmSha256": "12ecdb11c8fd2e0adc6d7c6c45a27d7d3ffb2840adc1cf9e42eec4b5c43fdb1a"
+      },
+      "exactPredecessorAndRollback": {
+        "file": "predecessors/map.wasm.gz",
+        "gzipBytes": 623730,
+        "gzipSha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+        "wasmBytes": 1612333,
+        "wasmSha256": "e0a7b79e0a1d1affd10a14aed7886c1dd8fb5380c6ea389bfe1f5e04144a5393"
+      }
+    },
+    "nexus": {
+      "productionCanister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "revision": "e0a13f20f5418ccd75916bdc7546df23dba6d326",
+      "candidate": {
+        "file": "packages/nexus.wasm.gz",
+        "gzipBytes": 453075,
+        "gzipSha256": "6bdd1c1bcc7bca36fc7377c77220b9c59173ac8c9ae38f6e703d648eb703d86e",
+        "wasmBytes": 1399404,
+        "wasmSha256": "f408d13993be5c40107355cd9e7351d31e4ee16b34ba81e12301a6a7d3dc0b7e"
+      },
+      "exactPredecessorAndRollback": {
+        "file": "predecessors/nexus.wasm.gz",
+        "gzipBytes": 450400,
+        "gzipSha256": "f2796bb753016539cc6216297abda0da5086641bd043d0bc4f1183afd4e502f0",
+        "wasmBytes": 1394668,
+        "wasmSha256": "c0439544463366a87542bc27f4d1d85895bf527d0e58fcd0d99a50b12af003c1"
+      }
+    }
+  },
+  "resourceSample": "reserve-sample.json",
+  "authenticReplayEvidenceRevision": "ce88f1e0d2d75f7ac4a736083349626bcac1b5c0",
+  "updatedNeutralReviewRevision": "4ac9740a4ade2098d823ce99ae1522cc0d179ab3",
+  "hostedVerification": "https://github.com/aodl/IC_Widgets/actions/runs/47700189764"
+}

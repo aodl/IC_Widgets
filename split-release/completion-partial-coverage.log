@@ -1,0 +1,7 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/Network_Nexus/.local/subnet-split-review-145276/split-import-verifier.kDtBRxE1/dfx.json
+Replica API running in the background on 127.0.0.1:4987
+    Ok = blob "\4c\2c\d8\a2\e5\f7\de\ea\ba\8e\a0\7d\f3\c1\a5\30\5d\21\d9\c8\3d\e1\76\72\0f\a5\41\b0\62\cb\e3\7d"
+    Err = "Retained rosters, metrics or material findings differ from the recalculation."
+Using project-specific network 'local' defined in /home/codexdev/src/Network_Nexus/.local/subnet-split-review-145276/split-import-verifier.kDtBRxE1/dfx.json
+All local network processes stopped

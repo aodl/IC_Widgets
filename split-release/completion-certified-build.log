@@ -1,0 +1,34 @@
+ Downloading crates ...
+  Downloaded globset v0.4.19
+  Downloaded wasm-bindgen-futures v0.4.80
+  Downloaded bstr v1.13.0
+  Downloaded js-sys v0.3.107
+  Downloaded web-sys v0.3.107
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 24.06s
+2243604 /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 833907 /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+3077511 total
+7d024317ae016a44394039ae1085a6810b1a4867098267dc9724877b161acb3f  /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+34363449275be051e3592253881fd0149a40b5ed2f5c0595aab3519c329bfee1  /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 13.65s
+3705028 /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+1362022 /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+5067050 total
+9a7b7e1cb58667d9bef157cdff0daffbd97891f31a4348fadc56d68c249cd677  /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+c368cbac88f212ed2849066d9d4894b0e37030e9aabeb39dbf7a0f06f8b0f7b7  /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 13.11s
+1613716 /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 624291 /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2238007 total
+12ecdb11c8fd2e0adc6d7c6c45a27d7d3ffb2840adc1cf9e42eec4b5c43fdb1a  /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da  /home/codexdev/src/Network_Nexus/target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+   Compiling network-nexus-frontend v0.1.0 (/home/codexdev/src/Network_Nexus_Host/.local/subnet-split-catalogue)
+    Finished `release` profile [optimized] target(s) in 12.83s
+34363449275be051e3592253881fd0149a40b5ed2f5c0595aab3519c329bfee1  ./inspector.wasm.gz
+a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da  ./map.wasm.gz
+6bdd1c1bcc7bca36fc7377c77220b9c59173ac8c9ae38f6e703d648eb703d86e  ./nexus.wasm.gz
+e9c248926d0fa63b324cd503167ff488834a448090539c5caf761595769148ec  ./reviewer.wasm.gz
+c368cbac88f212ed2849066d9d4894b0e37030e9aabeb39dbf7a0f06f8b0f7b7  ./standalone.wasm.gz
