@@ -1,0 +1,10 @@
+
+running 1 test
+2026-12-06T20:36:49.571743Z  INFO pocket_ic_server: The PocketIC server is listening on port 44647
+Split fixture: 83 source calls, 42706 source bytes, 37685 Candid bytes
+Split fixture: 5 source calls, 2214 source bytes, 12024 Candid bytes
+Split fixture: 1 source calls, 881 source bytes, 1864 Candid bytes
+test split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 16.28s
+
