@@ -24,3 +24,17 @@ pub enum MembershipAction {
         nodes: Vec<Principal>,
     },
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, CandidType, Deserialize)]
+pub struct CanisterRange {
+    pub start: Principal,
+    pub end: Principal,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, CandidType, Deserialize)]
+pub struct SplitSubnet {
+    pub source_subnet_id: Principal,
+    pub destination_node_ids: Vec<Principal>,
+    pub destination_canister_ranges: Vec<CanisterRange>,
+    pub initial_dkg_subnet_id: Option<Principal>,
+}

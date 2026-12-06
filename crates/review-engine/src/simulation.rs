@@ -482,14 +482,7 @@ fn apply(
                 );
             }
         }
-        let mut result: Vec<_> = add
-            .iter()
-            .chain(current)
-            .filter(|node| !removals.contains(node))
-            .copied()
-            .collect();
-        result.dedup(); // Upstream Vec::dedup collapses only adjacent repetitions.
-        writes.insert(id, result);
+        writes.insert(id, changed_membership(current, add, &removals));
     } else {
         let mut seen = BTreeSet::new();
         for (&id, current) in state {
@@ -667,4 +660,19 @@ fn compare_concentration(
             });
         }
     }
+}
+
+pub(crate) fn changed_membership(
+    current: &[Principal],
+    add: &[Principal],
+    removals: &BTreeSet<Principal>,
+) -> Vec<Principal> {
+    let mut result: Vec<_> = add
+        .iter()
+        .chain(current)
+        .filter(|node| !removals.contains(node))
+        .copied()
+        .collect();
+    result.dedup(); // Upstream Vec::dedup collapses only adjacent repetitions.
+    result
 }

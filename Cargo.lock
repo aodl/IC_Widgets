@@ -1232,7 +1232,10 @@ version = "0.1.0"
 dependencies = [
  "candid",
  "nexus-domain",
+ "nexus-ic-sources",
+ "prost",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
