@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, mkdtemp } from 'node:fs/promises';
-import { createServer } from 'node:http';
+import { createServer, request as proxyRequest } from 'node:http';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -23,14 +23,22 @@ const server = createServer(async (request, response) => {
   try {
     const { pathname } = new URL(request.url, 'http://127.0.0.1');
     if (pathname.startsWith('/api/')) {
-      const chunks = [];
-      for await (const chunk of request) chunks.push(chunk);
-      const reply = await fetch(new URL(request.url, backend), { method: request.method,
-        headers: { 'content-type': 'application/cbor' },
-        body: request.method === 'GET' ? undefined : Buffer.concat(chunks) });
-      requests.push({ path: pathname, status: reply.status });
-      response.writeHead(reply.status, { 'content-type': reply.headers.get('content-type') ?? 'application/cbor' });
-      response.end(Buffer.from(await reply.arrayBuffer()));
+      const upstream = proxyRequest(new URL(request.url, backend), { method: request.method,
+        headers: { 'content-type': 'application/cbor' } }, reply => {
+        requests.push({ path: pathname, status: reply.statusCode });
+        response.writeHead(reply.statusCode, {
+          'content-type': reply.headers['content-type'] ?? 'application/cbor',
+          ...(reply.headers['content-encoding'] && { 'content-encoding': reply.headers['content-encoding'] }),
+        });
+        reply.on('error', error => response.destroy(error));
+        reply.pipe(response);
+      });
+      upstream.on('error', error => {
+        console.error('Replica transport:', error.message);
+        if (!response.headersSent) response.writeHead(502);
+        response.end(error.message);
+      });
+      request.pipe(upstream);
       return;
     }
     const filename = pathname === '/' ? 'index.html' : pathname.slice(1);
@@ -39,7 +47,7 @@ const server = createServer(async (request, response) => {
     response.writeHead(200, { 'content-type': type });
     response.end(await readFile(join(assets, filename)));
   } catch (error) {
-    response.writeHead(500);
+    if (!response.headersSent) response.writeHead(500);
     response.end(String(error));
   }
 });
@@ -47,6 +55,7 @@ await new Promise(done => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-sandbox', '--disable-gpu'] });
 try {
   const page = await browser.newPage({ acceptDownloads: true });
+  page.on('pageerror', error => console.error(error.message));
   page.on('request', request => {
     if (/\/call$/.test(new URL(request.url()).pathname)) {
       const raw = request.postDataBuffer()?.toString('latin1') ?? '';
@@ -72,10 +81,17 @@ try {
   assert.ok(updates.has('execute_membership_review'), JSON.stringify(requests));
   const count = requests.length;
   await page.getByText('Saved reviews', { exact: true }).click();
-  await page.getByRole('button', { name: 'Open historical review', exact: true }).click();
-  await page.getByRole('button', { name: 'Download review package', exact: true }).last().waitFor();
+  const saved = page.locator('.saved-reviews > ul > li').filter({
+    has: page.getByRole('button', { name: 'Download prepared package', exact: true }),
+  });
+  await saved.getByRole('button', { name: 'Open historical review', exact: true }).click();
+  await page.getByText('Historical capture · #' + proposal, { exact: true }).waitFor();
+  const library = page.locator('.saved-reviews');
+  if (!await library.evaluate(node => node.open)) {
+    await library.getByText('Saved reviews', { exact: true }).click();
+  }
   const [reopened] = await Promise.all([page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Download review package', exact: true }).last().click()]);
+    saved.getByRole('button', { name: 'Download prepared package', exact: true }).click()]);
   assert.deepEqual(await readFile(await reopened.path()), await readFile(path));
   assert.equal(requests.length, count);
   console.log(JSON.stringify({ proposal, caseSha256: manifest.caseSha256, verifiedExecutionUpdate: true,

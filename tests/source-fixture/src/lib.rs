@@ -95,7 +95,10 @@ fn list_proposals(request: ListRequest) -> ListResponse {
 #[cfg(feature = "slow-governance")]
 #[ic_cdk::update]
 async fn list_proposals(request: ListRequest) -> ListResponse {
-    if let Some(reply) = boundary::list(&request).or_else(|| replay::activity(&request)) {
+    if let Some(reply) = boundary::list(&request)
+        .or_else(|| replay::activity(&request))
+        .or_else(|| list_demo_proposals(&request))
+    {
         return reply;
     }
     let target = DELAY_TARGET
