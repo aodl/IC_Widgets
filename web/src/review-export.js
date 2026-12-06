@@ -307,7 +307,12 @@ export function markdownEditor(report, draft, isCurrent, draftChanged,
         if (!isCurrent()) return;
         try {
           const map = await exactMap();
-          if (isCurrent()) saveFile('map.png', map, 'image/png');
+          if (isCurrent()) {
+            const { scope } = snapshot;
+            const selection = scope.ids.join('-') + (scope.ids.length > 1 ? '-step-' + scope.step : '');
+            const filename = 'proposal-' + selection + '-' + (scope.pool ? 'boundary' : 'subnet') + '-registry-' + scope.registry + '.png';
+            saveFile(filename, map, 'image/png');
+          }
         } catch (error) { status.textContent = error.message; }
       }),
       action('Technical evidence', async () => {
