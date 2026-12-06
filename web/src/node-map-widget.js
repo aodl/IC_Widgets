@@ -1,5 +1,5 @@
 import { boundaryMapProfile, hasBoundaryProfile } from './boundary-scope.js';
-import { readBoundaryMapScene, readMapScene } from './composed-scope.js';
+import { hasProfile, readBoundaryMapScene, readMapScene, readSplitMapScene, splitMapProfile } from './composed-scope.js';
 import { nodeMap } from './map-interaction.js';
 import { number } from './view.js';
 import { acceptNexusHost } from './widget-frame.js';
@@ -10,15 +10,17 @@ let map, kind, domain;
 acceptNexusHost(EMBED_WIDGET.host, ({ scene }) => {
   try {
     if (scene?.kind !== 'ready') {
-      clear(scene?.reason ?? 'Waiting for resolved map evidence.');
+      clear(scene?.reason ?? scene?.message ?? 'Waiting for resolved map evidence.');
       return;
     }
-    const value = hasBoundaryProfile(scene, boundaryMapProfile) ? readBoundaryMapScene(scene) : readMapScene(scene);
-    if (kind !== value.kind || domain !== value.pool) {
+    const split = hasProfile(scene, splitMapProfile);
+    const value = split ? readSplitMapScene(scene) : hasBoundaryProfile(scene, boundaryMapProfile) ? readBoundaryMapScene(scene) : readMapScene(scene);
+    const scope = split ? 'split' : value.pool;
+    if (kind !== value.kind || domain !== scope) {
       map?.dispose();
       kind = value.kind;
-      domain = value.pool;
-      map = nodeMap({ existing: kind === 'existing', membershipLabel: domain ? 'Registered Boundary roles' : undefined });
+      domain = scope;
+      map = nodeMap({ existing: kind === 'existing', membershipLabel: split ? 'Result members' : domain ? 'Registered Boundary roles' : undefined });
       host.replaceChildren(status, map.section);
     }
     status.textContent = value.label + ' · Registry ' + number(BigInt(value.registryVersion));

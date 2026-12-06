@@ -562,3 +562,151 @@ fn complete_batch_crosses_previous_physical_source_allowance() {
     assert!(new_work.calls > 768);
     assert_eq!(new_work.updates, 70);
 }
+
+#[test]
+#[ignore = "run against the built Reviewer in disposable PocketIC"]
+fn split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines() {
+    use nexus_domain::{CanisterRange, SplitSubnet};
+    use nexus_review_engine::{SplitComparison, SplitFinding};
+
+    #[derive(CandidType, serde::Deserialize)]
+    struct ObservedSplit {
+        initial: Vec<ProposalEvidence>,
+        final_observations: Vec<ProposalEvidence>,
+        comparison: SplitComparison,
+    }
+
+    let rig = Rig::new(std::fs::read(std::env::var_os("NEXUS_REHEARSAL_NEW").unwrap()).unwrap());
+    let source = id(22, 0);
+    let roster = (1..=13).map(|index| id(21, index)).collect::<Vec<_>>();
+    let added = (187..=199).map(|index| id(21, index)).collect::<Vec<_>>();
+    let ids = [990270u64, 990271, 990272, 990273];
+    let set = |id, function, payload, status| {
+        let info = ProposalInfo {
+            id: Some(ProposalId { id }),
+            status,
+            reward_status: Some(1),
+            deadline_timestamp_seconds: None,
+            topic: 8,
+            proposal_timestamp_seconds: 1,
+            executed_timestamp_seconds: u64::from(status == 4),
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            proposal: Some(Proposal {
+                title: Some(format!("Synthetic split test {id}")),
+                summary: "Disposable fixture".into(),
+                action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                    nns_function: function,
+                    payload,
+                })),
+            }),
+        };
+        rig.fixture::<()>(
+            rig.sources.governance,
+            "set_demo_proposal",
+            encode_args((id, encode_one(Some(info)).unwrap())).unwrap(),
+        );
+    };
+    // Give the controlled preparation an authoritative current NodeRecord for each arrival.
+    for node in &added {
+        rig.registry(
+            format!("node_record_{node}"),
+            Some(
+                nexus_ic_sources::registry::wire::registry::node::v1::NodeRecord::default()
+                    .encode_to_vec(),
+            ),
+        );
+    }
+    for (id, range) in ids[1..].iter().zip([0..3, 3..7, 7..13]) {
+        set(
+            *id,
+            31,
+            encode_one(Instructions {
+                subnet_id: source,
+                node_ids_add: added[range].to_vec(),
+                node_ids_remove: vec![],
+            })
+            .unwrap(),
+            1,
+        );
+    }
+    let range = |index| Principal::from_slice(&[0, 0, 0, 0, 0, 0, 0, index, 1, 1]);
+    let executable = encode_one(SplitSubnet {
+        source_subnet_id: source,
+        destination_node_ids: added.clone(),
+        destination_canister_ranges: vec![CanisterRange {
+            start: range(3),
+            end: range(6),
+        }],
+        initial_dkg_subnet_id: None,
+    })
+    .unwrap();
+    set(ids[0], 56, executable.clone(), 1);
+    let run = |prep: Vec<u64>| {
+        let raw = rig
+            .pic
+            .update_call(
+                rig.reviewer,
+                rig.caller,
+                "observe_subnet_split",
+                encode_args((ids[0], prep)).unwrap(),
+            )
+            .unwrap();
+        let observation = decode_one::<Result<LiveResponse<ObservedSplit>, String>>(&raw)
+            .unwrap()
+            .unwrap();
+        println!(
+            "Split fixture: {} source calls, {} source bytes, {} Candid bytes",
+            observation.usage.calls,
+            observation.usage.source_bytes,
+            raw.len()
+        );
+        assert!(observation.usage.calls <= 384);
+        assert!(observation.usage.source_bytes <= 4 * 1024 * 1024);
+        (observation, raw)
+    };
+    let (projected, raw) = run(ids[1..].to_vec());
+    assert!(projected.registry_version.is_some());
+    let observation = projected.outcome.unwrap();
+    assert_eq!(observation.initial.len(), 4);
+    assert_eq!(
+        observation.final_observations[0].payload_hash,
+        sha256(&executable)
+    );
+    let split = observation.comparison;
+    assert_eq!(split.observed_parent, roster);
+    assert!(
+        split
+            .observed_partition_findings
+            .contains(&SplitFinding::ParentDoesNotContainDestination)
+    );
+    assert_eq!(
+        split
+            .projected_stages
+            .iter()
+            .map(|(_, nodes)| nodes.len())
+            .collect::<Vec<_>>(),
+        [16, 20, 26]
+    );
+    assert!(
+        split
+            .prerequisite_findings
+            .contains(&SplitFinding::RoutingEvidenceUnavailable)
+    );
+    let remaining = split.remaining.unwrap();
+    let destination = split.destination.unwrap();
+    assert_eq!(remaining.selected.members, roster);
+    assert_eq!(destination.selected.members, added);
+    assert_eq!(remaining.baseline, destination.baseline);
+    if let Some(output) = std::env::var_os("NEXUS_SPLIT_REPLAY_OUTPUT") {
+        std::fs::write(output, raw).unwrap();
+    }
+    let (unmet, _) = run(vec![]);
+    let unmet = unmet.outcome.unwrap().comparison;
+    assert!(unmet.remaining.is_none() && unmet.destination.is_none());
+    set(ids[0], 56, executable, 4);
+    let (terminal, _) = run(vec![]);
+    assert!(terminal.registry_version.is_none());
+    assert_eq!(terminal.usage.calls, 1);
+    assert!(terminal.outcome.is_err());
+}

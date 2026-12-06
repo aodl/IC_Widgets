@@ -8,6 +8,8 @@ mod firewall;
 pub use firewall::FirewallCapture;
 mod policy;
 mod registry;
+mod split;
+pub use split::SplitObservation;
 
 use std::{
     cell::{Cell, RefCell},
@@ -447,6 +449,57 @@ async fn proposals(
     source: Principal,
     ids: &[u64],
 ) -> Result<Vec<(Proposal, ProposalText)>, LiveError> {
+    proposal_instructions(request, source, ids)
+        .await?
+        .into_iter()
+        .map(|(evidence, info)| {
+            let id = evidence.id;
+            let unsupported = || {
+                LiveError::InvalidEvidence(ReviewError::UnsupportedAction {
+                    id,
+                    observation: evidence.observation,
+                    function: Some(evidence.function),
+                })
+            };
+            let action = governance::membership(info.executable().expect("observed executable"))
+                .map_err(|_| {
+                    LiveError::InvalidEvidence(ReviewError::MalformedPayload {
+                        id,
+                        observation: evidence.observation,
+                    })
+                })?
+                .ok_or_else(unsupported)?;
+            let proposal = Proposal { evidence, action };
+            let text = info.proposal.expect("executable proposal");
+            fn cap(mut text: String, limit: usize) -> String {
+                if text.len() > limit {
+                    let end = (0..=limit)
+                        .rev()
+                        .find(|&index| text.is_char_boundary(index))
+                        .expect("start of string");
+                    text.truncate(end);
+                }
+                text
+            }
+            let truncated = text.summary.len() > 30_000;
+            Ok((
+                proposal,
+                ProposalText {
+                    id,
+                    title: text.title.map(|title| cap(title, 1024)),
+                    summary: cap(text.summary, 30_000),
+                    truncated,
+                },
+            ))
+        })
+        .collect()
+}
+
+async fn proposal_instructions(
+    request: &mut Request,
+    source: Principal,
+    ids: &[u64],
+) -> Result<Vec<(ProposalEvidence, ProposalInfo)>, LiveError> {
     let replies = request
         .read(
             source,
@@ -477,52 +530,21 @@ async fn proposals(
                 })
             };
             let executable = executable.ok_or_else(unsupported)?;
-            let action = governance::membership(executable)
-                .map_err(|_| {
-                    LiveError::InvalidEvidence(ReviewError::MalformedPayload {
-                        id,
-                        observation: reply.id,
-                    })
-                })?
-                .ok_or_else(unsupported)?;
-            let proposal = Proposal {
-                evidence: ProposalEvidence {
-                    id,
-                    observation: reply.id,
-                    observed_at_nanos: reply.observed_at,
-                    raw_hash: reply.hash.expect("successful reply hash"),
-                    payload_hash: sha256(&executable.payload),
-                    decoder: "on-demand-governance-v1".into(),
-                    function: executable.nns_function,
-                    lifecycle_status: info.status,
-                    proposed_at_seconds: (info.proposal_timestamp_seconds > 0)
-                        .then_some(info.proposal_timestamp_seconds),
-                    executed_at_seconds: (info.executed_timestamp_seconds > 0)
-                        .then_some(info.executed_timestamp_seconds),
-                },
-                action,
+            let evidence = ProposalEvidence {
+                id,
+                observation: reply.id,
+                observed_at_nanos: reply.observed_at,
+                raw_hash: reply.hash.expect("successful reply hash"),
+                payload_hash: sha256(&executable.payload),
+                decoder: "on-demand-governance-v1".into(),
+                function: executable.nns_function,
+                lifecycle_status: info.status,
+                proposed_at_seconds: (info.proposal_timestamp_seconds > 0)
+                    .then_some(info.proposal_timestamp_seconds),
+                executed_at_seconds: (info.executed_timestamp_seconds > 0)
+                    .then_some(info.executed_timestamp_seconds),
             };
-            let text = info.proposal.expect("executable proposal");
-            fn cap(mut text: String, limit: usize) -> String {
-                if text.len() > limit {
-                    let end = (0..=limit)
-                        .rev()
-                        .find(|&index| text.is_char_boundary(index))
-                        .expect("start of string");
-                    text.truncate(end);
-                }
-                text
-            }
-            let truncated = text.summary.len() > 30_000;
-            Ok((
-                proposal,
-                ProposalText {
-                    id,
-                    title: text.title.map(|title| cap(title, 1024)),
-                    summary: cap(text.summary, 30_000),
-                    truncated,
-                },
-            ))
+            Ok((evidence, info))
         })
         .collect()
 }

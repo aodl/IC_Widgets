@@ -76,13 +76,13 @@ pub enum IncomingAssignment {
 
 #[derive(CandidType, Deserialize)]
 pub struct IncomingCoverage {
-    listed: u32,
-    checked: u32,
+    pub(super) listed: u32,
+    pub(super) checked: u32,
     missing_subnets: Vec<Principal>,
-    assignments: Vec<(Principal, IncomingAssignment)>,
+    pub(super) assignments: Vec<(Principal, IncomingAssignment)>,
 }
 
-fn sources() -> Sources {
+pub(super) fn sources() -> Sources {
     if cfg!(feature = "local-fixtures") {
         store::config().sources
     } else {
@@ -341,7 +341,7 @@ async fn check_captured_incoming_assignments(
     Ok(request.finish(outcome))
 }
 
-async fn verify_assignments(
+pub(super) async fn verify_assignments(
     resolver: &mut Resolver<'_>,
     incoming: BTreeSet<Principal>,
     target: Principal,

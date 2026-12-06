@@ -119,6 +119,19 @@ export function readBoundaryMapScene(input) {
   return checkedMap(checked(input, boundaryMapProfile, value => value.pool === boundaryPool && !Object.hasOwn(value, 'subnet')));
 }
 
+export const splitMapProfile = Object.freeze({ id: 'urn:ic-widgets:split-result-map', major: 1 });
+export const splitModeProfile = Object.freeze({ id: 'urn:ic-widgets:split-mode', major: 1 });
+export const isSplitMode = input => input?.kind === 'ready' && hasProfile(input, splitModeProfile)
+  && input.value === 'subnet-split';
+
+export function readSplitMapScene(input) {
+  return checkedMap(checked(input, splitMapProfile, value => !Object.hasOwn(value, 'subnet')
+    && value.kind === 'existing' && /^[a-f0-9]{64}$/.test(value.caseSha256)
+    && ['remaining', 'destination'].includes(value.result)
+    && ['observed', 'projected'].includes(value.basis)
+    && input.revision === value.caseSha256 + '/' + value.result));
+}
+
 function checkedMap(value) {
   const { kind, members, countries } = value;
   const roles = kind === 'existing' ? ['Retained'] : ['Added', 'Removed', 'Retained'];

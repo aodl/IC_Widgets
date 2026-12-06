@@ -1,6 +1,10 @@
-# Subnet Split Review development checkpoint
+# Subnet Split Review development candidate
 
-This branch starts at IC Widgets PR #28 revision `670d1f85154dd1e8a69902b042186c3a075f1623` for the accepted publication changes. Main was `e03bb2fbdf0e5e56842e7d1456301902c23956b5`. The lifecycle candidate in PR #27 stays independent. Network Nexus main stays at `8e3068859edc2d907310b212b50609319fe53999`.
+The split reviewer extends the Inspector and Standalone flow. It records one proposal, the before-state, both child results and one reviewer draft. It uses the existing Reviewer admission, call, source-byte and result limits, the deterministic Membership topology engine, the map renderer and the browser review database. Split imports and prepared revisions have versioned identities, and no existing case rows or packages need migration.
+
+The [accepted offline checkpoint](https://github.com/aodl/IC_Widgets/tree/aa7bbafef22e232fd1aaf0df61c5e527e1dc04fd/subnet-split-145276) contains the original raw evidence, exact digests and unchanged supplied Membership review ZIPs. Open that checkpoint's `technical-evidence.json` using Saved split reviews and Open portable split case to view #145276 without an IC source call. The runtime recognizes the exact evidence-file digest. It renders a new prepared package when requested and preserves the checkpoint ZIP.
+
+The observed pae4o roster at Registry 66,961 had 13 nodes and did not meet the split membership prerequisite. The projection applies #145273, #145274 and #145275 in the stated order. Its sizes are 13 → 16 → 20 → 26, then 13 + 13. Both results use the same projected 26 nodes and original pinned topology evidence. The original complete assignment check covered 110 listed consensus subnets. Synchronisation between stages remains unverified.
 
 ## Executable contract
 
@@ -13,25 +17,34 @@ Governance function 56 dispatches to the Registry `split_subnet` method. The pin
 
 The pinned mutation checks source type, signing keys, rental cost schedule, halted state, enabled flag and an explicit DKG subnet, when supplied. It rechecks Registry records around asynchronous DKG. The destination inherits material settings including replica version, subnet type, execution and ingress limits, timing, access lists and cycles cost schedule. It creates fresh cryptographic state, clears chain-key configuration, and starts without the source halt and cooldown flags. The installed production module hashes were captured but were not mapped to a reproducible build at the inspected revision. The Registry feature flag therefore remains unverified on the deployed executable.
 
-The active routing representation uses the `canister_ranges_` key family. A successful read of `routing_table` is not complete routing coverage. The public canister-ID lookup takes an ID at the current state, not a Registry pin, and does not enumerate a subnet's ranges. No complete, bounded shard enumeration was established for this capture. Payload range shape and overlaps can be evaluated. Range ownership and remaining source routing coverage stay unavailable. The explicit pinned migration record is a distinct check.
+## Runtime source scope
 
-## Retained case
+`observe_subnet_split` accepts one function 56 proposal and zero to three explicitly ordered preparation IDs. It brackets the Registry pin with Governance identity, lifecycle and payload digest checks. The live path uses the existing replicated clients, validates the pinned raw parent and migration records, checks incoming assignments only for explicitly supplied preparation, and resolves registered topology with the existing pinned record cache. Terminal proposals cannot establish a new historical baseline. A capture that outlives the browser request has to be attempted again. An already saved case can reopen without historical source acquisition.
 
-The four executable proposals were observed Open before and after the source acquisition. The raw reply bytes, payloads, digest receipts and signer-verified query acquisition timestamps were saved locally. Reproducibility of the decode and analysis is supported by those bytes. The archive does not carry the signed transport envelopes for re-verifying the original query signatures independently.
+Compatibility uses the existing 120 second deadline, 384 receipts, 4 MiB source budget, 128 nodes and 1 MiB result budget. No stable Reviewer data changes are required. The accepted recorded case does not expand those limits. The browser retains the current observation and exact executable bytes, and the prepared ZIP binds both PNGs, the neutral or user-edited Markdown, the case and technical evidence. Portable input from another browser is labelled imported and does not stand in for fresh authenticated data.
 
-At Registry 66,961 the source had 13 members. Its mutation version is 66,582. The three prep ZIPs supplied by the reviewer had complete 110-subnet assignment coverage and matching manifests. Their payload digests, pin and target match the retained Governance replies. The archived checks describe registered assignments at that pin and do not show that later additions are synchronised. No portable prep case files were included. The three unchanged ZIPs and the captured Registry record supply distinct evidence.
+The Registry [routing helper](https://github.com/dfinity/ic/blob/aa5de7560843f05feb2320b51b784df9d348d91f/rs/registry/helpers/src/routing_table.rs) enumerates the canister-range key family through the internal Registry client. The [public Registry canister](https://github.com/dfinity/ic/blob/aa5de7560843f05feb2320b51b784df9d348d91f/rs/registry/canister/canister/canister.rs) can return a known value at a version and return bounded pages of changes. It does not expose the internal family lookup as a replicated read. The current subnet lookup is useful for a current point lookup and cannot establish version-pinned range ownership, gaps, or the remaining source ranges. A known complete shard inventory and pinned values could establish coverage at roughly one read per shard plus any chunks, but the relevant key count and resulting end-to-end cost cannot be established from the public interface without a complete starting index or replay. No shard scanning was added. Range shape, order and disjointness are still checked. Ownership and the deployed feature flag remain qualified. Migration evidence is read independently.
 
-The observed 13-node parent does not satisfy the membership condition. The explicit preparatory order yields 13 → 16 → 20 → 26. The two disjoint 13-node results use the same projected parent and existing topology engine. No later 26-node observation has been substituted for the projection.
+## Optional observation during the operation
 
-## Replay and release boundary
+An operator with the existing read-only source tooling can deliberately attempt one new observation if the expanded parent is visible before split execution.
 
-The deterministic review uses the common Membership transition and topology calculations. The preparatory sequence is capped at three explicitly chosen proposals and requires matching Registry pins. The original captured roster and projection stay separate. No caller-supplied result is accepted by a production service.
+1. Read the split and the three preparation proposals individually from Governance using the same signed read procedure as the checkpoint. Record replies, payload hashes and observation times. Require the split to remain Open or Adopted without any execution timestamp. Require prep completion only if that was actually observed.
+2. Read the current Registry head and request the exact source subnet record at that explicit version. Record the response bytes, requested version, record mutation version, digest and time. Fetch the required node metadata and migration evidence at that same pin using the accepted finite source set. Reuse exact-version bytes already held. Keep timing and unavailable checks explicit.
+3. Recheck the split's lifecycle and executable digest after the source reads. Retain the attempt as a before-state only if the parent has 26 actual members and the enclosing observations establish the pre-execution basis. Diff the actual roster against the earlier projection. Store both observations separately. If a contemporaneous capture is unavailable, keep the projected review and report the gap.
+
+This procedure needs no polling, new collector or upgrade. It does not prove synchronisation, allocation readiness or routing validity.
+
+## Reproduce the original checkpoint
 
 ```sh
 cargo run --release --locked -p nexus-review-engine --example replay_subnet_split -- CAPTURE_DIR 66961 145276 145273 145274 145275 > split-analysis.json
 node web/browser-split-replay.mjs split-analysis.json OUTPUT_DIRECTORY
 ```
 
-The browser harness draws both neutral child maps through the shared renderer and uses the shared ZIP and Markdown table tools. It emits a deterministic offline package without changing the installed Inspector, Map, Activity, Reviewer API or Network Nexus host. The production review library and its earlier packages are untouched.
+## Candidate boundaries
 
-A subsequent slice still needs the bounded replicated acquisition contract and independent proof of deployment applicability. Integrate the Split mode into the existing standalone and Inspector paths and the existing case store, then test the two Map scene bindings with a case-scoped result identity, not a fabricated subnet principal. Network Nexus should need catalogue data only. Activity executable-discovery support and the reported live-editor return-value error still need isolated, reproducible tests. Existing production resource limits, exact package checks and a fresh preflight apply to any future installation proposal.
+- The separate Nexus candidate changes the catalogue and prepared view only. A split Inspector and two instances of the existing Map runtime use a case-scoped result scene without a fabricated destination principal. Existing ports and sandbox grants are preserved.
+- Upgrade order for later qualification starts with Reviewer. Inspector, Standalone and Map follow before exposing the trusted catalogue. Activity uses the existing read contract and need not be upgraded just for the new prepared view. No host JavaScript changes are necessary.
+- IC Widgets PR #28 is in the branch ancestry. PR #27 is independent. The Membership editor input correction is a separately identifiable commit.
+- No split-specific batch UI, publication ledger changes, complete canister-range ownership, re-authentication of imported records, or fresh resource qualification is claimed.

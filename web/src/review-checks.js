@@ -25,7 +25,7 @@ const actionNames = {
   1: 'Create subnet', 2: 'Add nodes to subnet', 13: 'Remove nodes from subnets', 18: 'Remove Registry nodes',
   6: 'Recover subnet', 41: 'Update node HostOS', 51: 'Deploy HostOS to nodes',
   31: 'Change subnet membership', 43: 'Add API boundary nodes', 44: 'Remove API boundary nodes',
-  46: 'Change API boundary version', 47: 'Deploy API boundary version',
+  46: 'Change API boundary version', 47: 'Deploy API boundary version', 56: 'Split subnet',
 };
 
 const actionName = row => {
@@ -119,7 +119,7 @@ export function activityWindow(response) {
     ?? [response.usage.started_at, response.usage.finished_at];
 }
 
-export function interactionChecks(observation) {
+export function interactionChecks(observation, splitSource) {
   const response = observation?.response ?? observation?.failedResponse;
   const { outcome, usage, receipts = [] } = response ?? {};
   const [start, end] = usage ? activityWindow(response) : [];
@@ -155,8 +155,12 @@ export function interactionChecks(observation) {
           : (requestedRole === 'BoundaryAddition' || requestedRole === 'BoundaryRemoval') && role === 'RegistryRemoval'
             ? 'Node deletion can change whether both instructions can apply. Boundary role removal alone leaves the NodeRecord registered.'
             : undefined;
-    const explanation = role === 'Textual' ? 'The principal appears in proposal text. Inspect its context.'
-
+    const splitAllocation = role === 'NewSubnetMember' && option(other?.function ?? []) === 56;
+    const splitPreparation = splitSource && requestedRole === 'NewSubnetMember' && role === 'Incoming'
+      && option(other?.target_subnet ?? [])?.toText() === splitSource;
+    const explanation = role === 'Textual' ? 'The proposal mentions this node in its text.'
+      : splitAllocation ? 'The split allocates this node to the new subnet and requires it to belong to the source when the split executes.'
+      : splitPreparation ? 'This proposal would add the node to the source subnet before it can move in the split.'
       : boundaryRelation ?? ((requestedRole === 'Incoming' && role === 'Outgoing') || (requestedRole === 'Outgoing' && role === 'Incoming')
         ? 'A requested departure and arrival concern the same node. Applicability could depend on execution order.'
         : 'Both executable instructions reference this node. Inspect the proposed operations and their applicability.');

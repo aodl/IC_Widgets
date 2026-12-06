@@ -15,7 +15,7 @@ use serde::Deserialize;
 
 use super::{
     LiveError, LiveReceipt, LiveResponse, NODE_LIMIT, ProposalText, Request, RequestGuard, SECOND,
-    proposals,
+    proposal_instructions,
 };
 use crate::{Sources, store};
 
@@ -207,7 +207,7 @@ fn membership_roles(action: &MembershipAction, refs: &mut References) {
 fn supported_function(function: i32) -> bool {
     matches!(
         function,
-        1 | 2 | 6 | 13 | 18 | 31 | 41 | 43 | 44 | 46 | 47 | 51
+        1 | 2 | 6 | 13 | 18 | 31 | 41 | 43 | 44 | 46 | 47 | 51 | governance::SPLIT_SUBNET_FUNCTION
     )
 }
 
@@ -230,6 +230,17 @@ fn executable(
         };
         membership_roles(&operation, refs);
         return Ok(Some(subnet));
+    }
+    if let Some(split) = governance::split_subnet(action)? {
+        // The existing role describes membership of a newly created subnet.
+        // The function identifies allocation during a split for consumers.
+        refs.extend(
+            split
+                .destination_node_ids
+                .into_iter()
+                .map(|id| (id, NodeReferenceRole::NewSubnetMember)),
+        );
+        return Ok(Some(Some(split.source_subnet_id)));
     }
     if let Some(operation) = governance::boundary_action(action)? {
         let (nodes, role) = match operation {
@@ -512,9 +523,33 @@ async fn observe(
     let mut requested = BTreeMap::<u64, References>::new();
     let mut instructions = Vec::new();
     let read_selected = if projection.is_empty() { selected } else { &[] };
-    for (proposal, _) in proposals(request, source, read_selected).await? {
-        let evidence = proposal.evidence;
-        membership_roles(&proposal.action, requested.entry(evidence.id).or_default());
+    for (evidence, info) in proposal_instructions(request, source, read_selected).await? {
+        let refs = requested.entry(evidence.id).or_default();
+        let action = info.executable().expect("observed executable");
+        let malformed = |_| {
+            LiveError::InvalidEvidence(nexus_review_engine::ReviewError::MalformedPayload {
+                id: evidence.id,
+                observation: evidence.observation,
+            })
+        };
+        if let Some(operation) = governance::membership(action).map_err(malformed)? {
+            membership_roles(&operation, refs);
+        } else if let Some(split) = governance::split_subnet(action).map_err(malformed)? {
+            refs.extend(
+                split
+                    .destination_node_ids
+                    .into_iter()
+                    .map(|id| (id, NodeReferenceRole::NewSubnetMember)),
+            );
+        } else {
+            return Err(LiveError::InvalidEvidence(
+                nexus_review_engine::ReviewError::UnsupportedAction {
+                    id: evidence.id,
+                    observation: evidence.observation,
+                    function: Some(evidence.function),
+                },
+            ));
+        }
         instructions.push((evidence.id, evidence.function, evidence.payload_hash));
     }
     let (pending_scan, voting_scan) = discover(request, source, selected.is_empty()).await;

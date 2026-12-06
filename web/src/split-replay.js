@@ -1,9 +1,10 @@
-// Render an offline, derived split comparison. This is separate from live acceptance.
+// Render the shared split review model for live and recorded evidence.
 import { mapLocations, mapProjection, fitLocations, mapScene, drawMap } from './review-map.js';
-import { markdownTable, escape } from './review-markdown.js';
+import { markdownTable, escape, publicationInteractions } from './review-markdown.js';
 import { dashboardUrl } from './dashboard.js';
 import { metrics as labels } from './detail-model.js';
 import { reviewZip } from './review-export.js';
+import { publicationReview } from './publication-preparation.js';
 import { sha256 } from './review-case.js';
 
 const children = [['remaining', 'Remaining subnet'], ['destination', 'New subnet']];
@@ -16,7 +17,7 @@ const archiveFindings = {
   MigrationEvidenceUnavailable: 'The migration record could not be verified at this Registry pin.',
   PreparationAssignmentUnavailable: 'Complete assignment evidence is unavailable for a preparatory proposal.',
 };
-const resultName = (data, result) => 'proposal-' + data.id + '-' + result + '-registry-' + data.pin + '-' + data.basis + '.png';
+export const splitMapName = (data, result) => 'proposal-' + data.id + '-' + result + '-registry-' + data.pin + '-' + data.basis + '.png';
 
 function comparison(data, child) {
   const { parent } = data.comparison;
@@ -44,14 +45,18 @@ function comparison(data, child) {
     + ' and maximum ' + transition(...distance('maximumMetres')) + '.';
 }
 
-export function splitReplayMarkdown(data, { vote = '', summary = '' } = {}) {
+export function splitReplayMarkdown(data, { vote = '', summary = '', attribution = '' } = {}, style = {}) {
   if (!data.comparison || data.partitionFindings.length) throw new Error('A valid split partition is required.');
   const stages = data.projectedStages;
   const count = data.observedParent.length;
   const results = data.comparison;
   const qualifications = data.prerequisiteFindings.map(issue => archiveFindings[issue.split('(')[0]] ?? 'An additional prerequisite requires review. See the technical evidence.');
   return [
-    '# Proposal review · ' + link('proposal', String(data.id), '#' + data.id),
+    '# ' + (style.heading ? escape(style.heading) : 'Proposal review') + ' · ' + link('proposal', String(data.id), '#' + data.id),
+    [attribution.trim() || style.attribution, ...(style.links ?? []).map(({ label, url }) => '[' + escape(label) + '](' + url + ')')]
+      .filter(Boolean).map((value, index) => index === 0 && (attribution.trim() || style.attribution) ? escape(value) : value).join(' · '),
+    data.synthetic && 'Synthetic source fixture. These results are for testing.',
+    data.imported && 'This review uses imported evidence. Source authentication was not repeated.',
     vote.trim() && '**VOTE**: ' + escape(vote.trim()),
     summary.trim() && '**TLDR**: ' + escape(summary.trim()),
     'Split ' + link('subnet', data.source) + ' · Registry ' + data.pin + '.',
@@ -59,19 +64,22 @@ export function splitReplayMarkdown(data, { vote = '', summary = '' } = {}) {
       + '-node parent after ' + stages.map(row => link('proposal', String(row.id), '#' + row.id)).join(' → ') + ' (' + [count,...stages.map(row=>row.members.length)].join(' → ') + ').',
     'The two results have ' + results.remaining.metrics.count + ' and ' + results.destination.metrics.count
       + ' nodes. Together they account for each member of the same ' + results.parent.count + '-node parent exactly once.',
-    data.basis === 'projected' && 'The preparation review packages record incoming assignment checks at the pinned version. Registered membership does not establish that additions have synchronised between stages.',
+    data.basis === 'projected' && (typeof data.assignmentEvidence === 'string'
+      ? 'The preparation review packages record incoming assignment checks at the pinned version. '
+      : '') + 'Registered membership does not establish that additions have synchronised between stages.',
     [1,4].includes(data.sourceConfig.subnetType) && !data.sourceConfig.halted && data.sourceConfig.signingKeys === 0
       && 'The pinned source is an ' + (data.sourceConfig.subnetType === 4 ? 'application subnet of the verified-application type' : 'application subnet')
       + ' with no chain-key signing keys. It was not halted.',
     data.migrationPathSubnetReferencesAtPin === 0 && 'The pinned migration record contained no active migrations.',
     ...new Set(qualifications),
+    ...publicationInteractions(data.interactions),
     'The proposal specifies ' + data.destinationRanges.length + ' destination canister ranges. Range size does not measure installed canisters or workload.',
     '<details>\n<summary>Proposed destination ranges</summary>\n\n' + data.destinationRanges.map(([start,end])=>'\x2d `'+start+'` to `'+end+'`').join('\n') + '\n\n</details>',
     ...children.flatMap(([key,label])=> {
       const child=results[key];
       return [
         '## ' + label + (key === 'remaining' ? ' · ' + link('subnet', data.source) : ' · ID assigned on execution'),
-        '![' + label + ', ' + data.basis + ' basis](' + resultName(data,key) + ')',
+        '![' + label + ', ' + data.basis + ' basis](' + splitMapName(data,key) + ')',
         markdownTable({headers:['Allocation','Node','Data center'],rows:child.members.map(node=>[
           key === 'remaining' ? 'Remaining' : 'Moving to new subnet',
           {text:node.id,href:dashboardUrl('node',node.id)},node.dc ?? 'Unavailable',
@@ -80,6 +88,7 @@ export function splitReplayMarkdown(data, { vote = '', summary = '' } = {}) {
       ];
     }),
     'Coefficients are listed alongside their maximum for each roster size. Compare concentration and coverage as well as the absolute coefficients.',
+    style.footer,
   ].filter(Boolean).join('\n\n') + '\n';
 }
 
@@ -112,15 +121,14 @@ export function splitReplayMap(data, key) {
   return canvas;
 }
 
-export async function splitReplayPackage(data, draft) {
-  const files=[['review.md',encode(splitReplayMarkdown(data,draft))],['technical-evidence.json',encode(JSON.stringify(data,null,2)+'\n')]];
+export async function splitReplayPackage(data, draft, { template, mapBytes, record } = {}) {
+  const files=[['review.md',encode(publicationReview(splitReplayMarkdown,data,draft,template))],['technical-evidence.json',encode(JSON.stringify(data,null,2)+'\n')]];
+  if (record) files.push(['split-case.json', encode(JSON.stringify(record) + '\n')]);
   const identities={};
   for (const [result] of children) {
-    const canvas=splitReplayMap(data,result);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-    if (!blob) throw Error('Map PNG rendering failed for '+result);
-    const name=resultName(data,result);
-    files.push([name,new Uint8Array(await blob.arrayBuffer())]);
+    const bytes = await (mapBytes?.(result) ?? splitPng(splitReplayMap(data,result)));
+    const name=splitMapName(data,result);
+    files.push([name,bytes]);
     identities[result]={identity:data.caseSha256+'/'+result, map:name, rosterSha256:await sha256(encode(JSON.stringify(data.comparison[result].members.map(row=>row.id))))};
   }
   const manifest={
@@ -131,4 +139,10 @@ export async function splitReplayPackage(data, draft) {
   };
   files.push(['manifest.json',encode(JSON.stringify(manifest,null,2)+'\n')]);
   return {files,zip:reviewZip(files)};
+}
+
+export async function splitPng(canvas) {
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('The map PNG could not be generated.');
+  return new Uint8Array(await blob.arrayBuffer());
 }

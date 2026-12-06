@@ -378,3 +378,7 @@ button.node-sort-heading {
   .activity-layout.activity-inspecting .activity-back { display: inline-block; margin-block-end: .5rem; }
   .activity-navigator { max-height: 78vh; }
 }
+
+.split-review :where(label, input, select, textarea) { min-width: 0; max-width: 100%; }
+.split-review textarea[readonly] { width: 100%; }
+.split-review :where(p, li) { overflow-wrap: anywhere; }
