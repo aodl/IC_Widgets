@@ -251,7 +251,7 @@ export function createReviewSession({ live, contexts, active, call, updated, pro
     const execution = response.outcome.Ok;
     const calculation = await executionComparison(execution, inScope);
     if (!calculation || !inScope()) return;
-    const { input, ...accepted } = calculation;
+    const { input } = calculation;
     const samePrincipals = (a, b) => a.length === b.length && a.every((id, i) => principal(id) === principal(b[i]));
     if (option(response.registry_version) !== version || input.registry_version !== version
         || principal(input.subnet) !== principal(context.subnet) || input.kind !== context.rules.kind
@@ -264,7 +264,7 @@ export function createReviewSession({ live, contexts, active, call, updated, pro
       for (const row of rows) records[type].set(recordKey(row[0]), row);
     }
     const evidence = comparisonEvidence(records, membership(context));
-    context.calculation = { ...accepted, evidence };
+    context.calculation = { ...calculation, evidence };
     context.failures = readFailures(evidence);
     context.status = context.failures.length ? 'partial' : 'available';
     role = execution.role;

@@ -1,5 +1,5 @@
 use candid::{CandidType, Principal, Reserved};
-use nexus_domain::MembershipAction;
+use nexus_domain::{MembershipAction, SplitSubnet};
 use serde::Deserialize;
 
 use crate::decode_candid;
@@ -176,6 +176,19 @@ pub fn boundary_action(action: &ExecuteNnsFunction) -> Result<Option<BoundaryAct
         }
         _ => Ok(None),
     }
+}
+
+/// Pinned upstream Governance dispatch routes function 56 to Registry split_subnet.
+pub const SPLIT_SUBNET_FUNCTION: i32 = 56;
+
+pub fn split_subnet(action: &ExecuteNnsFunction) -> Result<Option<SplitSubnet>, String> {
+    if action.nns_function != SPLIT_SUBNET_FUNCTION {
+        return Ok(None);
+    }
+    if action.payload.len() > 64 * 1024 {
+        return Err("split payload exceeds review byte limit".into());
+    }
+    decode_candid(&action.payload).map(Some)
 }
 
 pub fn is_membership(function: i32) -> bool {

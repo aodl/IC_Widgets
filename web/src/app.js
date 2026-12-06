@@ -2,6 +2,7 @@ import { captureSelection } from './capture-selection.js';
 import { mountReviewLibrary } from './review-library.js';
 import { boundarySubjectProfile, isBoundaryMode } from './boundary-scope.js';
 import { mountBoundaryInspector } from './boundary-inspector.js';
+import { mountSplitInspector } from './split-inspector.js';
 import { mountActivityNavigator } from './activity-navigator.js';
 import { activeReplay, bundledCase, connect, liveError, replays, result, testCases } from './client.js';
 import { proposalHeading } from './dashboard.js';
@@ -12,7 +13,7 @@ import { mountPerformance } from './performance.js';
 import { nodeMap } from './map-interaction.js';
 import { mountSubnetOverview } from './subnet-overview.js';
 import { inspectionSubjectProfile, proposalInput, proposalInputProfile, readInspectionSubject, subnetInputProfile } from './view-inputs.js';
-import { comparisonFilterLabels, composedOutputs, hasProfile, mapSceneProfile, readNodeFilter } from './composed-scope.js';
+import { comparisonFilterLabels, composedOutputs, hasProfile, isSplitMode, mapSceneProfile, readNodeFilter } from './composed-scope.js';
 import { acceptNexusHost } from './widget-frame.js';
 import { reviewDrafts } from './review-drafts.js';
 import { reviewContexts, serializeCalls } from './review-session.js';
@@ -377,6 +378,11 @@ const switches = {
 function changeView(view, focus = true, reset = false) {
   dismissHistorical();
   if (activeView === view && !reset) return;
+  if (view !== 'split' && split) {
+    split.stop();
+    split = undefined;
+    if (library) library.section.hidden = false;
+  }
   activeView = view;
   for (const [name, button] of Object.entries(switches)) button.setAttribute('aria-pressed', String(view === name));
   generation++;
@@ -418,7 +424,7 @@ function unavailable(reason) {
   publishEvidence(undefined, undefined, reason ?? 'Membership evidence is unavailable.');
 }
 
-let boundaryMode = false, historicalBoundary, savedReview, resumeSubnet;
+let boundaryMode = false, historicalBoundary, savedReview, resumeSubnet, split, leaveBoundary;
 const proposalSearch = document.querySelector('#proposal-search');
 const subnetOverview = document.querySelector('#subnet-overview');
 
@@ -487,6 +493,21 @@ if (widget) {
     performance.visible(false);
     let subjectKey, boundary;
     acceptNexusHost(widget.host, (values, publish) => {
+      if (isSplitMode(values.splitMode)) {
+        if (!split) {
+          library?.pause();
+          historicalBoundary?.clear();
+          historicalBoundary = boundary = undefined;
+          changeView('split', false);
+          split = mountSplitInspector(remote, { local: LOCAL_REPLICA, embedded: true, onSaved: library?.refresh });
+          reportStatus.textContent = '';
+          reportContainer.hidden = false;
+          reportContainer.replaceChildren(split.section);
+        }
+        split.configure(publish);
+        return;
+      }
+      if (split) changeView('proposal', false);
       boundaryMode = isBoundaryMode(values.boundaryMode);
       try {
         const profile = boundaryMode ? boundarySubjectProfile : inspectionSubjectProfile;
@@ -692,10 +713,25 @@ if (!widget && !bundledCase && !FIXTURE_REPLAY && !location.pathname.startsWith(
   });
 }
 
+if (!widget && !bundledCase && !activeReplay && !location.pathname.startsWith('/test-cases')) {
+  const openSplit = action('Subnet Split', () => {
+    if (split) return;
+    library?.pause();
+    leaveBoundary?.();
+    changeView('split', false);
+    split = mountSplitInspector(remote, { local: LOCAL_REPLICA, onSaved: library?.refresh });
+    reportContainer.hidden = false;
+    reportStatus.textContent = '';
+    reportContainer.replaceChildren(split.section);
+    split.section.querySelector('input').focus();
+  });
+  document.querySelector('#view-switch').append(openSplit);
+}
+
 if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.startsWith('/test-cases')))) {
   const boundary = mountBoundaryInspector(remote, { local: LOCAL_REPLICA, onCapture: library?.refresh, replay: bundledCase?.boundary ? bundledCase : undefined });
   let navigator;
-  const leaveBoundary = () => {
+  leaveBoundary = () => {
     boundaryMode = false;
     navigator?.dispose();
     navigator = undefined;

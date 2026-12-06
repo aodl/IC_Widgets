@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compositionDimensions, compositionRows, distanceSummary, memberEvidence, metricDelta, reviewReadiness, roleSummary } from '../src/detail-model.js';
 import { reviewZip } from '../src/review-export.js';
-import { publicationCoverage, reportSnapshot, reviewMarkdown, technicalMarkdown } from '../src/review-markdown.js';
+import { publicationCoverage, publicationInteractions, reportSnapshot, reviewMarkdown, technicalMarkdown } from '../src/review-markdown.js';
 import { fitLocations, mapLocations, mapProjection, mapScene, markerDiameter } from '../src/review-map.js';
 
 const group = (label, count) => [{ RegisteredLabel: label }, count];
@@ -182,7 +182,7 @@ test('publication marks each changed value and keeps material coverage with the 
     dimensions: [{ label: 'Country', distinct: metricDelta(3, 4), largest: metricDelta(4, 4), coefficient: metricDelta(2, 3), partial: true }],
     distances: distanceSummary(before, after), geography: { mapped: 1, total: 2 },
     reviewChecks: { instructions: [{ proposal: '1', publication: { concerns: [],
-      transitions: [{ subnet, remaining: 2 }] } }], interactions: { limited: true, findings: [] } },
+      transitions: [{ subnet, remaining: 2 }] } }], interactions: { state: 'incomplete', limited: true, findings: [] } },
   };
   const report = reviewMarkdown(model, { summary: '<script>Untrusted</script>' });
   const [added, removed] = report.split('\n').filter(line => /<(ins|del)>(Add|Remove)</.test(line));
@@ -199,18 +199,19 @@ test('publication marks each changed value and keeps material coverage with the 
   assert.doesNotMatch(report, /<script>|Governance check|Other interactions|3 would exceed|Step [0-9]/);
   model.reviewChecks.interactions.findings.push({ proposal: '2', publication: 'A text reference to ' + add + ' requires context.' });
   assert.match(reviewMarkdown(model), /\[Proposal #2\].*text reference/s);
-  assert.match(reviewMarkdown(model), /Cross-proposal discovery was incomplete/);
+  assert.match(reviewMarkdown(model), /wasn’t able to complete all checks/);
 });
 
 
 test('publication distinguishes pending, failed, incomplete and complete search evidence', () => {
-  assert.match(publicationCoverage({ state: 'pending', findings: [] }), /pending/);
+  assert.match(publicationCoverage({ state: 'pending', findings: [] }), /hadn’t finished/);
   assert.doesNotMatch(publicationCoverage({ state: 'pending', findings: [] }), /No references/);
-  assert.match(publicationCoverage({ state: 'failed', findings: [] }), /unavailable/);
-  assert.match(publicationCoverage({ state: 'incomplete', findings: [] }), /Cross-proposal discovery was incomplete/);
-  assert.match(publicationCoverage({ state: 'stale', findings: [], previousIncomplete: true }), /earlier search with incomplete coverage/);
-  assert.match(publicationCoverage({ state: 'complete', findings: [] }), /No conflicting proposals found in the completed search/);
-  assert.match(publicationCoverage({ state: 'incomplete', findings: [{}] }), /Cross-proposal discovery was incomplete/);
+  assert.match(publicationCoverage({ state: 'failed', findings: [] }), /couldn’t check/);
+  assert.match(publicationCoverage({ state: 'incomplete', findings: [] }), /wasn’t able to complete all checks/);
+  assert.match(publicationCoverage({ state: 'stale', findings: [], previousIncomplete: true }), /earlier search.*wasn’t able to complete all checks/);
+  assert.match(publicationCoverage({ state: 'complete', findings: [] }), /I found no other open proposals referencing these nodes\./);
+  assert.match(publicationCoverage({ state: 'incomplete', findings: [{}] }), /wasn’t able to complete all checks/);
+  assert.match(publicationCoverage({ findings: [] }), /couldn’t verify/);
 });
 
 test('publication keeps material checks as paragraphs and preserves the live structure on replay', () => {
@@ -227,8 +228,22 @@ test('publication keeps material checks as paragraphs and preserves the live str
     caseSha256: 'case', registry: '66344',
     coverage: { checked: 4, listed: 4, assignments: [[{ __principal__: 'incoming' }, { OtherSubnet: { __principal__: 'other' } }]] },
   }) }).snapshot);
-  assert.match(markdown, /Modelled margin: 2 additional faults tolerable[\s\S]*Incoming assignment concern for incoming: assigned to other\.\n\nCross-proposal discovery was incomplete\./);
+  assert.match(markdown, /Modelled margin: 2 additional faults tolerable[\s\S]*Incoming assignment concern for incoming: assigned to other\.\n\nI found no other open proposals referencing these nodes, although I wasn’t able to complete all checks\./);
   assert.doesNotMatch(markdown, /unverified|## Summary|## Review findings|66344/);
   assert.match(reviewMarkdown({ ...snapshot, replay: { kind: 'Recorded action with synthetic evidence' } }),
     /This comparison uses synthetic evidence\./);
+});
+
+test('retained discovery prose links textual and executable evidence without instructions to the reviewer', () => {
+  const checks = { state: 'complete', findings: [
+    { proposal: '42', publication: 'Node A. The principal appears in proposal text. Inspect its context.' },
+    { proposal: '43', publication: 'Node B. Both executable instructions reference this node. Inspect the proposed operations and their applicability.' },
+    { proposal: '44', publication: 'Node C. A Boundary role and consensus assignment are incompatible for the same node.' },
+  ] };
+  const lines = publicationInteractions(checks);
+  assert.equal(lines.length, 3);
+  assert.match(lines[0], /\[Proposal #42\].*mentions this node in its text/);
+  assert.match(lines[1], /\[Proposal #43\].*Both executable instructions refer to this node/);
+  assert.match(lines[2], /\[Proposal #44\].*assignments? .*incompatible/);
+  assert.doesNotMatch(lines.join(' '), /Inspect|I found no other/);
 });

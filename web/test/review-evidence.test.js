@@ -111,7 +111,7 @@ test('unavailable embedded discovery survives missing or rejected enrichment', (
   for (const row of [undefined, attach(r, { summary: search('complete') }, { registry: '66345' })]) {
     const effective = resolveReviewEvidence(r, undefined, row);
     assert.equal(effective.checks.discovery, 'failed');
-    assert.match(publicationCoverage(effective.discovery), /unavailable/);
+    assert.match(publicationCoverage(effective.discovery), /couldn’t check/);
   }
   const pending = record('pending');
   assert.equal(resolveReviewEvidence(pending, undefined, attach(pending, { summary: search('failed') })).checks.discovery, 'failed');
@@ -127,7 +127,7 @@ test('stronger coverage keeps distinct earlier findings and does not use observa
   const effective = resolveReviewEvidence(r, undefined, attach(r, { summary: stronger }));
   assert.equal(effective.checks.discovery, 'complete');
   assert.match(effective.discovery.findings[0].publication, /Earlier observation.*Conflicting reassignment/);
-  assert.doesNotMatch(publicationCoverage(effective.discovery), /No conflicting proposals/);
+  assert.equal(publicationCoverage(effective.discovery), undefined);
   assert.match(technicalReviewEvidence(effective), /Original material conflict/);
   assert.deepEqual(original.findings, [originalFinding]);
   const duplicate = resolveReviewEvidence(r, undefined, attach(r, { summary: {

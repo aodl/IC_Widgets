@@ -25,7 +25,7 @@ const actionNames = {
   1: 'Create subnet', 2: 'Add nodes to subnet', 13: 'Remove nodes from subnets', 18: 'Remove Registry nodes',
   6: 'Recover subnet', 41: 'Update node HostOS', 51: 'Deploy HostOS to nodes',
   31: 'Change subnet membership', 43: 'Add API boundary nodes', 44: 'Remove API boundary nodes',
-  46: 'Change API boundary version', 47: 'Deploy API boundary version',
+  46: 'Change API boundary version', 47: 'Deploy API boundary version', 56: 'Split subnet',
 };
 
 const actionName = row => {
@@ -119,7 +119,7 @@ export function activityWindow(response) {
     ?? [response.usage.started_at, response.usage.finished_at];
 }
 
-export function interactionChecks(observation) {
+export function interactionChecks(observation, splitSource) {
   const response = observation?.response ?? observation?.failedResponse;
   const { outcome, usage, receipts = [] } = response ?? {};
   const [start, end] = usage ? activityWindow(response) : [];
@@ -155,15 +155,31 @@ export function interactionChecks(observation) {
           : (requestedRole === 'BoundaryAddition' || requestedRole === 'BoundaryRemoval') && role === 'RegistryRemoval'
             ? 'Node deletion can change whether both instructions can apply. Boundary role removal alone leaves the NodeRecord registered.'
             : undefined;
-    const explanation = role === 'Textual' ? 'The principal appears in proposal text. Inspect its context.'
-
-      : boundaryRelation ?? ((requestedRole === 'Incoming' && role === 'Outgoing') || (requestedRole === 'Outgoing' && role === 'Incoming')
+    const splitAllocation = role === 'NewSubnetMember' && option(other?.function ?? []) === 56;
+    const splitAllocationInput = splitSource && requestedRole === 'NewSubnetMember';
+    const otherSubnet = option(other?.target_subnet ?? [])?.toText();
+    const splitRelationship = splitAllocation
+      ? ['The split allocates this node to the new subnet and requires it to belong to the source when the split executes.',
+        'The split allocates the shared nodes to the new subnet. They must belong to its source at execution.']
+      : splitAllocationInput && role === 'Incoming' && otherSubnet === splitSource
+        ? ['This proposal would add the node to the source subnet before it can move in the split.',
+          'This proposal would add the shared nodes to the source before they can move in the split.']
+        : splitAllocationInput && role === 'Incoming' && otherSubnet
+          ? ['This proposal assigns the node to a different subnet. That assignment does not establish preparation for this split.',
+            'This proposal assigns shared nodes to a different subnet. That assignment does not prepare them for this split.']
+          : splitAllocationInput && ['Outgoing', 'RegistryRemoval'].includes(role)
+            ? ['The other instruction requests removal of a node selected for the split. The node must still belong to the source at split execution.',
+              'The other instruction requests removal of shared nodes. They must still belong to the source at split execution.']
+            : undefined;
+    const explanation = role === 'Textual' ? 'The proposal mentions this node in its text.'
+      : splitRelationship?.[0] ?? boundaryRelation ?? ((requestedRole === 'Incoming' && role === 'Outgoing') || (requestedRole === 'Outgoing' && role === 'Incoming')
         ? 'A requested departure and arrival concern the same node. Applicability could depend on execution order.'
         : 'Both executable instructions reference this node. Inspect the proposed operations and their applicability.');
     const affected = match.node.toText();
     return { ...line(affected + ' · ' + roles[requestedRole] + ' in #' + match.proposal
       + ' · ' + observed + ' · ' + roles[role] + ' in the other proposal. ' + explanation, match.other),
-      publication: affected + ' (' + roles[requestedRole] + ' in #' + match.proposal + '). ' + explanation };
+      publication: affected + ' (' + roles[requestedRole] + ' in #' + match.proposal + '). ' + explanation,
+      ...(splitRelationship && { publicationGroup: splitRelationship[1] }) };
   });
   const limited = !complete || !!observation.truncated;
   const state = observation.stale ? 'stale' : limited ? 'incomplete' : 'complete';
@@ -192,8 +208,8 @@ export function interactionChecks(observation) {
   };
 }
 
-export function reviewCheckSummary(rows, order, observation) {
-  const { overview, observations, findings, receipts, limited, state, observedAt, previousIncomplete } = interactionChecks(observation);
+export function reviewCheckSummary(rows, order, observation, splitSource) {
+  const { overview, observations, findings, receipts, limited, state, observedAt, previousIncomplete } = interactionChecks(observation, splitSource);
   return { instructions: (rows ?? []).filter(row => branch(row.scenario) === order).map(integrity),
     assumption: transitionAssumption, interactions: { overview, observations, findings, receipts, limited, state, observedAt, previousIncomplete } };
 }

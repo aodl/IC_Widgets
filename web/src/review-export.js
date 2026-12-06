@@ -119,7 +119,7 @@ export function publicationVariant(markdown, mapLink) {
   return markdown.replace(/^!\[[^\n]*\]\(map\.png\)$/m, () => text);
 }
 
-export const publicationRevision = scope => scope.pool ? 'boundary-membership/5' : 'subnet-membership/2';
+export const publicationRevision = scope => scope.pool ? 'boundary-membership/6' : 'subnet-membership/3';
 
 export function membershipPublication(snapshot, draft, template) {
   return publicationReview(snapshot.scope.pool ? boundaryPublication : reviewMarkdown, snapshot, draft, template);
@@ -307,7 +307,12 @@ export function markdownEditor(report, draft, isCurrent, draftChanged,
         if (!isCurrent()) return;
         try {
           const map = await exactMap();
-          if (isCurrent()) saveFile('map.png', map, 'image/png');
+          if (isCurrent()) {
+            const { scope } = snapshot;
+            const selection = scope.ids.join('-') + (scope.ids.length > 1 ? '-step-' + scope.step : '');
+            const filename = 'proposal-' + selection + '-' + (scope.pool ? 'boundary' : 'subnet') + '-registry-' + scope.registry + '.png';
+            saveFile(filename, map, 'image/png');
+          }
         } catch (error) { status.textContent = error.message; }
       }),
       action('Technical evidence', async () => {

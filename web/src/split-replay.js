@@ -1,0 +1,208 @@
+// Render the shared split review model for live and recorded evidence.
+import { mapLocations, mapProjection, fitLocations, mapScene, drawMap } from './review-map.js';
+import { markdownTable, escape, publicationInteractions } from './review-markdown.js';
+import { dashboardUrl } from './dashboard.js';
+import { metrics as labels } from './detail-model.js';
+import { reviewZip } from './review-export.js';
+import { publicationReview, splitMapLink } from './publication-preparation.js';
+import { sha256 } from './review-case.js';
+
+export const splitChildren = [['remaining', 'Remaining subnet'], ['destination', 'New subnet']];
+const encode = text => new TextEncoder().encode(text);
+const transition = (before, after) => '<del>' + before + '</del> → <ins>' + after + '</ins>';
+const link = (type, id, label = id) => '[' + escape(label) + '](' + dashboardUrl(type, id) + ')';
+const findings = {
+  InvalidSource: 'The proposal does not identify a valid source subnet in this observation.',
+  SourceRosterUnavailable: 'I could not verify the complete listed subnet roster.',
+  InvalidParent: 'The parent roster is empty, exceeds the review limit or contains invalid or duplicate members.',
+  InvalidDestination: 'The proposed destination roster is empty, exceeds the review limit or contains an invalid node identity.',
+  DuplicateDestination: 'The destination roster lists a node more than once.',
+  ParentDoesNotContainDestination: 'At least one proposed destination node is absent from this parent roster.',
+  UnequalPartition: 'The destination list does not divide this parent into two equal memberships.',
+  PreparationLimit: 'The proposed preparation sequence exceeds the three-operation review limit.',
+  IncompatiblePreparation: 'This preparation does not match the accepted proposal, source subnet or Registry pin.',
+  ConflictingPreparation: 'This preparation attempts a conflicting or invalid change to the projected roster.',
+  PreparationAssignmentUnavailable: 'I could not complete the assignment checks for this preparation.',
+  PreparationAssignmentConflict: 'The retained assignment checks identified an incompatible assignment for an incoming node.',
+  UnsupportedSubnetType: 'The inspected split implementation does not support the recorded source subnet type.',
+  HaltedSource: 'The source subnet is halted at the captured pin. This fails an execution prerequisite.',
+  SigningSource: 'The source has chain-key signing keys. The inspected split implementation disallows this configuration.',
+  RentalSource: 'The recorded rental cycles schedule excludes this application subnet from splitting.',
+  InvalidInitialDkgSubnet: 'The explicitly requested initial DKG subnet is invalid, unlisted or identical to the source.',
+  InitialDkgEvidenceUnavailable: 'I could not verify the explicitly requested initial DKG subnet.',
+  FeatureDisabled: 'The captured evidence shows that Registry split execution is disabled.',
+  FeatureEvidenceUnavailable: 'I could not independently verify that the deployed Registry enables split execution.',
+  EmptyDestinationRanges: 'The proposal supplies no destination canister ranges.',
+  MalformedDestinationRanges: 'A destination range has an invalid canister ID, reversed endpoints or exceeds the structural review bound.',
+  UnsortedDestinationRanges: 'The destination ranges are out of the order required for upstream containment checks.',
+  OverlappingDestinationRanges: 'The proposed destination ranges overlap.',
+  UnhostedDestinationRanges: 'At least one proposed destination range falls outside the source routing coverage.',
+  AllSourceRangesMigrated: 'The proposal would leave the continuing subnet without a routed range.',
+  RoutingEvidenceUnavailable: 'I could not verify that the proposed ranges belong to the source or that routing ranges remain with it.',
+  MigrationConflict: 'The pinned migration record shows the source is involved in an active migration.',
+  MigrationEvidenceUnavailable: 'I could not verify the pinned migration record.',
+};
+export function splitFindingText(issue) {
+  const [key, id] = issue.split(/[()]/);
+  if (!Object.hasOwn(findings, key)) throw new Error('Unsupported split finding: ' + key);
+  return (id ? 'Proposal #' + id + '. ' : '') + findings[key];
+}
+export function splitConfiguration(data) {
+  const config = data.sourceConfig;
+  return [
+    'The recorded source is ' + ({ 1: 'an application subnet', 2: 'a system subnet', 4: 'a verified application subnet' }[config.subnetType]
+      ?? 'subnet type ' + config.subnetType) + '. Its replica version is ' + escape(config.replicaVersion || 'unavailable')
+      + ', with ' + config.signingKeys + ' configured chain-key signing keys.',
+    'Under the inspected split implementation, the new subnet inherits the replica version, subnet type and applicable execution settings. It starts with fresh cryptographic state and cleared chain-key configuration.',
+  ];
+}
+export const splitMapName = (data, result) => 'proposal-' + data.id + '-' + result + '-registry-' + data.pin + '-' + data.basis + '.png';
+
+function comparison(data, child) {
+  const { parent } = data.comparison;
+  const counts = [parent, child.metrics];
+  const rows = parent.dimensions.map((before, i) => {
+    const after = child.metrics.dimensions[i];
+    if (before.dimension !== after.dimension) throw new Error('Split comparison dimensions differ.');
+    const delta = (a, b) => transition(a ?? 'Unavailable', b ?? 'Unavailable');
+    const measure = (kind, row) => {
+      const v = row[kind];
+      return v ? (v.coefficient ?? 'Unavailable') + ' / ' + v.threshold : 'Unavailable';
+    };
+    return [labels[before.dimension]?.label ?? before.dimension, delta(before.distinct, after.distinct),
+      delta(before.largest, after.largest), delta(before.unknown, after.unknown),
+      delta(measure('descriptive', before), measure('descriptive', after)), delta(measure('consensus', before), measure('consensus', after))];
+  });
+  const distance = key => counts.map(row => row.distances[key] == null ? 'Unavailable' : (row.distances[key] / 1000).toFixed(0) + ' km');
+  const coverage = counts.map(row => row.distances.known + '/' + row.count);
+  // Preserve the same inline transition markup as ordinary reports. Cells
+  // generated by the shared Markdown table renderer escape untrusted values.
+  const header = markdownTable({ headers:['Registered group','Distinct groups','Largest group','Unknown nodes','Descriptive coefficient / maximum','Consensus coefficient / maximum'], rows:[] });
+  return header + '\n' + rows.map(([label,...values]) => '| ' + escape(label) + ' | ' + values.join(' | ') + ' |').join('\n')
+    + '\n\n' + 'Registered coordinates cover ' + transition(...coverage) + ' nodes. Mean pairwise distance '
+    + transition(...distance('meanMetres')) + ', with minimum ' + transition(...distance('minimumMetres'))
+    + ' and maximum ' + transition(...distance('maximumMetres')) + '.';
+}
+
+export function splitReplayMarkdown(data, { vote = '', summary = '', attribution = '' } = {}, style = {}) {
+  const stages = data.projectedStages;
+  const count = data.observedParent.length;
+  const results = data.comparison;
+  const qualifications = [...data.partitionFindings, ...data.prerequisiteFindings].map(splitFindingText);
+  return [
+    '# ' + (style.heading ? escape(style.heading) : 'Proposal review') + ' · ' + link('proposal', String(data.id), '#' + data.id),
+    [attribution.trim() || style.attribution, ...(style.links ?? []).map(({ label, url }) => '[' + escape(label) + '](' + url + ')')]
+      .filter(Boolean).map((value, index) => index === 0 && (attribution.trim() || style.attribution) ? escape(value) : value).join(' · '),
+    data.synthetic && 'Synthetic source fixture. These results are for testing.',
+    data.imported && 'This review uses imported evidence. Source authentication was not repeated.',
+    vote.trim() && '**VOTE**: ' + escape(vote.trim()),
+    summary.trim() && '**TLDR**: ' + escape(summary.trim()),
+    'Split ' + link('subnet', data.source) + ' · Registry ' + data.pin + '.',
+    'The captured subnet has ' + count + ' nodes.',
+    data.observedPartitionFindings.length > 0 && ('The observed roster did not meet the partition requirements at that pin. '
+      + data.observedPartitionFindings.map(splitFindingText).join(' ')),
+    data.basis === 'projected' && stages.length > 0 && (results ? 'The comparison uses the projected ' + results.parent.count + '-node parent after ' : 'The partial projection applies ')
+      + stages.map(row => link('proposal', String(row.id), '#' + row.id)).join(' → ') + ' (' + [count,...stages.map(row=>row.members.length)].join(' → ') + ').',
+    results && 'The two results have ' + results.remaining.metrics.count + ' and ' + results.destination.metrics.count
+      + ' nodes. Together they account for each member of the same ' + results.parent.count + '-node parent exactly once.',
+    data.basis === 'projected' && (typeof data.assignmentEvidence === 'string'
+      ? 'The preparation review packages record incoming assignment checks at the pinned version. '
+      : '') + 'Registered membership does not establish that additions have synchronised between stages.',
+    ...splitConfiguration(data),
+    results ? 'The comparison verifies the membership partition on the stated basis. Execution readiness requires the other prerequisites to be satisfied.' :
+      'I could not produce a valid two-result comparison from the retained evidence.',
+    data.migrationPathSubnetReferencesAtPin === 0 && 'The pinned migration record contained no active migrations.',
+    ...new Set(qualifications),
+    ...publicationInteractions(data.interactions),
+    'The proposal specifies ' + data.destinationRanges.length + ' destination canister ranges. Range size does not measure installed canisters or workload.',
+    '<details>\n<summary>Proposed destination ranges</summary>\n\n' + data.destinationRanges.map(([start,end])=>'\x2d `'+start+'` to `'+end+'`').join('\n') + '\n\n</details>',
+    ...(!results ? [] : splitChildren.flatMap(([key,label])=> {
+      const child=results[key];
+      return [
+        '## ' + label + (key === 'remaining' ? ' · ' + link('subnet', data.source) : ' · ID assigned on execution'),
+        '![' + label + ', ' + data.basis + ' basis](' + splitMapName(data,key) + ')',
+        markdownTable({headers:['Allocation','Node','Data center'],rows:child.members.map(node=>[
+          key === 'remaining' ? 'Remaining' : 'Moving to new subnet',
+          {text:node.id,href:dashboardUrl('node',node.id)},node.dc ?? 'Unavailable',
+        ])}),
+        comparison(data,child),
+      ];
+    })),
+    results && 'Coefficients are listed alongside their maximum for each roster size. Compare concentration and coverage as well as the absolute coefficients.',
+    style.footer,
+  ].filter(Boolean).join('\n\n') + '\n';
+}
+
+export function splitReplayMap(data, key) {
+  const child = data.comparison?.[key];
+  const heading = splitChildren.find(([result])=>result===key)?.[1];
+  if (!heading || !child || data.partitionFindings.length) throw new Error('A valid split result is required.');
+  const geography=mapLocations(child.members);
+  const view = {width: 1600, height: 790};
+  const header=116;
+  const canvas=document.createElement('canvas');
+  canvas.width=view.width;
+  canvas.height=view.height+header;
+  canvas.setAttribute('role','img');
+  canvas.setAttribute('aria-label',heading+' · '+data.basis+' · '+geography.mapped+'/'+geography.total+' nodes located');
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#f7fbfb';
+  ctx.fillRect(0,0,canvas.width,header);
+  ctx.fillStyle='#132637';
+  ctx.font='bold 24px system-ui';
+  ctx.fillText('Proposal #'+data.id+' · '+heading+(key==='destination'?' · ID assigned on execution':''),20,30);
+  ctx.font='16px system-ui';
+  ctx.fillText('Registry '+data.pin+' · '+(data.basis==='projected'?'Projected':'Observed')+' parent '+data.comparison.parent.count+' → result '+child.metrics.count,20,56);
+  ctx.fillText('Blue: result member · '+geography.mapped+'/'+geography.total+' registered locations · Dotted halo: co-located nodes',20,80);
+  ctx.fillText('Case '+data.caseSha256+' · '+key,20,103);
+  const projection=mapProjection(view,fitLocations(geography.locations,view));
+  const scene=mapScene(geography,projection.project,view);
+  ctx.translate(0,header);
+  drawMap(ctx,scene,projection.project);
+  return canvas;
+}
+
+export async function splitReplayPackage(data, draft, { template, mapBytes, record } = {}) {
+  const files=[['review.md',encode(publicationReview(splitReplayMarkdown,data,draft,template))],['technical-evidence.json',encode(JSON.stringify(data,null,2)+'\n')]];
+  if (record) files.push(['split-case.json', encode(JSON.stringify(record) + '\n')]);
+  const identities={};
+  for (const [result] of data.comparison ? splitChildren : []) {
+    const bytes = await (mapBytes?.(result) ?? splitPng(splitReplayMap(data,result)));
+    const name=splitMapName(data,result);
+    files.push([name,bytes]);
+    identities[result]={identity:data.caseSha256+'/'+result, map:name, rosterSha256:await sha256(encode(JSON.stringify(data.comparison[result].members.map(row=>row.id))))};
+  }
+  const manifest={
+    schema:'ic-widgets-split-replay-package/1', inputSchema:data.schema, id:data.id, source:data.source, registry:data.pin,
+    basis:data.basis, caseSha256:data.caseSha256, portableSha256:data.portableSha256, payloadSha256:data.payloadSha256,
+    preparation:data.projectedStages.map(({id,payloadSha256})=>({id,payloadSha256})), results:identities,
+    files:Object.fromEntries(await Promise.all(files.map(async ([name, bytes])=>[name,await sha256(bytes)]))),
+  };
+  files.push(['manifest.json',encode(JSON.stringify(manifest,null,2)+'\n')]);
+  return {files,zip:reviewZip(files)};
+}
+
+export async function splitPng(canvas) {
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('The map PNG could not be generated.');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+export function splitForumMarkdown(data, markdown, links) {
+  for (const [key, label] of splitChildren) {
+    const url = splitMapLink(links[key]);
+    if (!url) continue;
+    const image = '![' + label + ', ' + data.basis + ' basis](' + splitMapName(data, key) + ')';
+    markdown = markdown.replace(image, () => '[View the ' + label.toLowerCase() + ' map](<' + url + '>)');
+  }
+  return markdown;
+}
+
+export async function prepareSplitReview(captured, draft, { template, mapBytes } = {}) {
+  const { data, record } = captured;
+  const packaged = await splitReplayPackage(data, draft, { template, mapBytes, record });
+  const bytes = packaged.files.at(-1)[1];
+  const manifest = new TextDecoder().decode(bytes);
+  return { key: 'split-package/' + data.caseSha256 + '/' + await sha256(bytes),
+    caseId: data.caseSha256, ids: [data.id], manifest, preparedAt: Date.now(), zip: packaged.zip, bytes: packaged.zip.size };
+}

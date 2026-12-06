@@ -64,6 +64,28 @@ const canonicalSubnet = value => {
   catch { return false; }
 };
 
+export function splitMapLink(value) {
+  if (!value) return '';
+  xPost(value);
+  return new URL(value).href;
+}
+
+export async function recordSplitPublication(data, reply, links, manifest) {
+  const rows = await readCases();
+  const current = rows.find(row => row.key === 'publication')?.value ?? {};
+  const splitMaps = Object.fromEntries(Object.keys(manifest.results).map(key => [
+    key, { url: splitMapLink(links[key]), sha256: manifest.files[manifest.results[key].map] },
+  ]));
+  const [record] = verifyLedger([{
+    proposal: data.id, subnet: data.source, caseSha256: data.caseSha256, forumReply: reply, splitMaps,
+    provenance: 'user-entered',
+  }]);
+  const ledger = verifyLedger([...(current.ledger ?? []).filter(entry =>
+    entry.proposal !== data.id || entry.caseSha256 !== data.caseSha256), record]);
+  const value = { ...current, ledger };
+  await writeCaseRows({ key: 'publication', value, bytes: encoder.encode(JSON.stringify(value)).length });
+}
+
 export function verifyLedger(value) {
   if (!Array.isArray(value) || value.length > 100) throw new Error('The ledger must be an array of up to 100 entries.');
   return value.map(row => {
@@ -80,7 +102,18 @@ export function verifyLedger(value) {
         || !['confirmed', 'missing', 'unknown'].includes(row.backlink ?? 'unknown')) {
       throw new Error('Invalid or mismatched publication fields for proposal ' + String(row?.proposal ?? '').slice(0, 20) + '.');
     }
+    let splitMaps;
+    if (row.splitMaps !== undefined) {
+      if (!row.caseSha256 || !reply || row.mapSha256 || row.xPost || row.xPhoto
+          || Object.keys(row.splitMaps ?? {}).length !== 2) throw new Error('A split publication needs a forum reply and two exact map associations.');
+      splitMaps = Object.fromEntries(['remaining', 'destination'].map(key => {
+        const map = row.splitMaps[key];
+        if (!map || !hash.test(map.sha256) || !map.url) throw new Error('Both split map URLs and digests are required.');
+        return [key, { url: splitMapLink(map.url), sha256: map.sha256 }];
+      }));
+    }
     return {
+      ...(splitMaps && { splitMaps }),
       proposal: row.proposal, subnet: row.subnet || undefined, pool: row.pool || undefined,
       caseSha256: row.caseSha256 || undefined, mapSha256: row.mapSha256 || undefined,
       topicId: row.topicId || topic?.[1] || reply?.[1], forumTopic: row.forumTopic,
@@ -99,7 +132,7 @@ export function publicationFlags(rows) {
     row.xPhoto && rows.some(other => imageIdentity(other.xPhoto) === imageIdentity(row.xPhoto)
       && (other.proposal !== row.proposal || other.caseSha256 !== row.caseSha256)) && 'Verify shared X photo for proposal #' + row.proposal,
     row.forumReply && row.backlink !== 'confirmed' && 'Backlink unconfirmed for proposal #' + row.proposal,
-    row.forumReply && (!row.mapSha256 || !row.xPhoto) && 'Map association incomplete for proposal #' + row.proposal,
+    row.forumReply && !row.splitMaps && (!row.mapSha256 || !row.xPhoto) && 'Map association incomplete for proposal #' + row.proposal,
   ].filter(Boolean));
 }
 

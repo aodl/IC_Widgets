@@ -163,17 +163,46 @@ export function technicalMarkdown(model, { vote = '', summary = '', attribution 
 
 export function publicationCoverage(checks) {
   if (!checks) return undefined;
-  const count = checks.findings.length;
+  const found = checks.findings.length > 0;
+  const noMatches = 'I found no other open proposals referencing these nodes';
   switch (checks.state) {
-    case 'pending': return 'Cross-proposal search was pending when this report was prepared.';
+    case 'pending': return 'I hadn’t finished checking other proposals when I prepared this review.';
     case 'failed':
-    case 'unavailable': return 'Cross-proposal search unavailable when this report was prepared.';
-    case 'stale': return 'Cross-proposal refresh failed. This report uses the earlier search'
-      + (checks.previousIncomplete ? ' with incomplete coverage.' : '.');
-    case 'complete': return count ? 'Cross-proposal search complete within the supported evidence.'
-      : 'No conflicting proposals found in the completed search.';
-    default: return 'Cross-proposal discovery was incomplete.';
+    case 'unavailable': return 'I couldn’t check other proposals.';
+    case 'stale': return 'I couldn’t refresh the search for related proposals. '
+      + (found ? 'The findings include earlier observations' : 'My earlier search found no other open proposals referencing these nodes')
+      + (checks.previousIncomplete !== false ? ', although I wasn’t able to complete all checks.' : '.');
+    case 'complete': return found ? undefined : noMatches + '.';
+    case 'incomplete': return found ? 'I wasn’t able to complete all checks for related proposals.'
+      : noMatches + ', although I wasn’t able to complete all checks.';
+    default: return 'I couldn’t verify the search for other proposals.';
   }
+}
+
+export function publicationInteractions(checks) {
+  if (!checks) return [];
+  const groups = new Map();
+  for (const item of checks.findings) {
+    if (!item.publicationGroup) continue;
+    const key = item.proposal + '/' + item.publicationGroup;
+    groups.set(key, (groups.get(key) ?? 0) + 1);
+  }
+  return [...checks.findings.flatMap(item => {
+    const key = item.proposal + '/' + item.publicationGroup;
+    const count = groups.get(key);
+    if (count > 1) {
+      groups.set(key, 0);
+      return markdownLink('proposal', item.proposal, 'Proposal #' + item.proposal) + ' · ' + escape(item.publicationGroup);
+    }
+    if (count === 0) return [];
+    // Retained checks include stock publication text from earlier versions.
+    const text = (item.publication ?? item.text)
+      .replace(/The principal appears in proposal text\. Inspect its context\.$/,
+        'The proposal mentions this node in its text.')
+      .replace(/Both executable instructions reference this node\. Inspect the proposed operations and their applicability\.$/,
+        'Both executable instructions refer to this node.');
+    return markdownLink('proposal', item.proposal, 'Proposal #' + item.proposal) + ' · ' + escape(text);
+  }), ...[publicationCoverage(checks)].filter(Boolean).map(escape)];
 }
 
 export function reviewMarkdown(model, { vote = '', summary = '', attribution = '' } = {}, style = {}, boundary) {
@@ -200,13 +229,10 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
     ].filter(Boolean);
   });
   const checks = boundary ? model.interactions : reviewChecks?.interactions;
-  const findings = checks?.findings ?? [];
   const headers = [...nodeHeaders, ...(boundary?.headers ?? [])];
   const concerns = [
     ...new Set([...(boundary ? model.notes : concernLines), ...(model.publicationConcerns ?? [])].map(escape)),
-    ...findings.map(item => markdownLink('proposal', item.proposal, 'Proposal #' + item.proposal)
-      + ' · ' + escape(item.publication ?? item.text)),
-    ...[publicationCoverage(checks)].filter(Boolean).map(escape),
+    ...publicationInteractions(checks),
   ];
   const blocks = [
     (style.heading || style.links?.length || attribution.trim() || style.attribution)

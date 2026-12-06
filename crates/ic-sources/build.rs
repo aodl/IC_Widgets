@@ -12,6 +12,7 @@ fn main() {
         defs.join("registry/api_boundary_node/v1/api_boundary_node.proto"),
         defs.join("registry/unassigned_nodes_config/v1/unassigned_nodes_config.proto"),
         defs.join("registry/replica_version/v1/replica_version.proto"),
+        defs.join("registry/routing_table/v1/routing_table.proto"),
         defs.join(
             "registry/standard_engine_replica_version/v1/standard_engine_replica_version.proto",
         ),
