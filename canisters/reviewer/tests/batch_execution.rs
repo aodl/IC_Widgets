@@ -584,8 +584,7 @@ fn split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines() {
         comparison: SplitComparison,
     }
 
-    let mut rig =
-        Rig::new(std::fs::read(std::env::var_os("NEXUS_REHEARSAL_NEW").unwrap()).unwrap());
+    let rig = Rig::new(std::fs::read(std::env::var_os("NEXUS_REHEARSAL_NEW").unwrap()).unwrap());
     rig.fixture::<()>(
         rig.sources.governance,
         "enable_demo_listing",
