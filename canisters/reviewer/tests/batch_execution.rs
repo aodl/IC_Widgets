@@ -681,7 +681,6 @@ fn split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines() {
                         latitude: 40.0 + index as f32 / 10.0,
                         longitude: -73.0,
                     }),
-                    ..Default::default()
                 }
                 .encode_to_vec(),
             ),
