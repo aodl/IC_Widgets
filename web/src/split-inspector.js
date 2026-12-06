@@ -4,19 +4,18 @@ import { splitMapProfile } from './composed-scope.js';
 import { metrics } from './detail-model.js';
 import { nodeMap } from './map-interaction.js';
 import { dashboardLink } from './dashboard.js';
-import { publicationReview } from './publication-preparation.js';
+import { publicationReview, recordSplitPublication } from './publication-preparation.js';
 import { sha256 } from './review-case.js';
-import { readCases, writeCaseRows } from './review-case-store.js';
+import { deleteCaseRow, readCases, writeCaseRows } from './review-case-store.js';
 import { openSplitCase, saveableSplitCase } from './split-case.js';
-import { splitMapName, splitPng, splitReplayMap, splitReplayMarkdown, splitReplayPackage } from './split-replay.js';
-import { action, el, hex, saveFile, styled, table, words } from './view.js';
+import { prepareSplitReview, splitConfiguration, splitFindingText, splitForumMarkdown, splitMapName, splitPng, splitReplayMap, splitReplayMarkdown } from './split-replay.js';
+import { action, el, hex, saveFile, styled, table } from './view.js';
 
 const children = [['remaining', 'Remaining subnet'], ['destination', 'New subnet']];
 const encoder = new TextEncoder();
 const id = /^[1-9][0-9]{0,19}$/;
 const maxId = 0xffffffffffffffffn;
 const validId = value => id.test(value) && BigInt(value) <= maxId;
-const label = value => words(value.replace(/\((\d+)\)/, ' (#$1)'));
 
 export function splitScenes(data) {
   if (!data?.comparison) return Object.fromEntries(children.map(([key]) => [key, { kind: 'waiting',
@@ -30,7 +29,7 @@ export function splitScenes(data) {
   }]));
 }
 
-export function mountSplitInspector(call, { local = false } = {}) {
+export function mountSplitInspector(call, { local = false, embedded = false, onSaved } = {}) {
   const proposal = Object.assign(el('input'), { inputMode: 'numeric', maxLength: 20 });
   const preparation = Object.assign(el('input'), { placeholder: 'Optional, in execution order', maxLength: 64 });
   const inspectButton = action('Inspect split', inspect);
@@ -38,6 +37,7 @@ export function mountSplitInspector(call, { local = false } = {}) {
   // Embedded widgets run without permission to submit forms.
   const fields = styled('div', 'controls', el('label', 'Split proposal ID', proposal),
     el('label', 'Preparatory proposal IDs', preparation), inspectButton);
+  const selectionHint = el('p', 'Enter only preparations that still need to execute, in order. Completed changes belong to the observed parent.');
   fields.addEventListener('keydown', event => {
     if (event.key === 'Enter' && [proposal, preparation].includes(event.target) && !event.isComposing) {
       event.preventDefault();
@@ -52,7 +52,7 @@ export function mountSplitInspector(call, { local = false } = {}) {
   const status = styled('p', 'status', 'Enter a Subnet Split proposal ID.');
   status.setAttribute('role', 'status');
   const content = el('div');
-  const section = styled('section', 'detail-section split-review', el('h2', 'Subnet Split Review'), fields, retained, status, content);
+  const section = styled('section', 'detail-section split-review', el('h2', 'Subnet Split Review'), fields, selectionHint, retained, status, content);
   let generation = 0, publish, current, template;
   const activeMaps = [];
   const drafts = new Map();
@@ -82,7 +82,7 @@ export function mountSplitInspector(call, { local = false } = {}) {
   function save(captured, imported = false) {
     const { record, data } = captured;
     return writeCaseRows({ key: 'split/' + data.caseSha256, proposal: data.id, registry: data.pin,
-      basis: data.basis, record, imported, bytes: encoder.encode(record.body).length });
+      basis: data.basis, record, acceptedDigest: record.caseSha256, imported, bytes: encoder.encode(record.body).length });
   }
 
   function show(captured, token, historical, draft = {}, imported = false, rows = []) {
@@ -101,23 +101,41 @@ export function mountSplitInspector(call, { local = false } = {}) {
     if (data.synthetic) content.append(el('p', 'Synthetic source fixture.'));
     if (imported) {
       data.imported = true;
-      content.append(el('p', 'Imported split evidence. Content checks passed; source authentication was not repeated.'));
+      content.append(el('p', 'Imported split evidence. Content checks passed. Source authentication was not repeated.'));
     }
     if (data.projectedStages.length) {
       content.append(el('ol', data.projectedStages.map(row => el('li',
         dashboardLink('proposal', row.id, '#' + row.id), ' · ' + row.members.length + ' nodes'))));
     }
     if (data.observedPartitionFindings.length && data.comparison) {
-      content.append(el('p', 'The observed parent did not satisfy the membership prerequisite at this pin.'));
+      content.append(el('p', 'The observed parent did not satisfy the partition requirements at this pin.'),
+        el('ul', data.observedPartitionFindings.map(value => el('li', splitFindingText(value)))));
     }
-    if (findings.length) content.append(el('ul', findings.map(value => el('li', label(value)))));
+    if (findings.length) content.append(el('ul', findings.map(value => el('li', splitFindingText(value)))));
+    if (!data.comparison) content.append(el('p', 'The retained evidence does not yield a valid two-result comparison.'));
+    else content.append(el('p', 'The membership partition is valid on the stated basis. Execution depends on the other prerequisites.'));
+    content.append(el('details', el('summary', 'Source configuration and inheritance'),
+      splitConfiguration(data).map(line => el('p', line))));
     const technical = el('details', el('summary', 'Technical evidence'),
       el('p', data.sourceUsage.calls + ' source calls'
         + (data.sourceUsage.sourceBytes === undefined ? '.' : ' · ' + data.sourceUsage.sourceBytes + ' source reply bytes.')),
       el('p', 'Executable SHA-256 ' + data.payloadSha256),
       action('Download portable split case', () => saveFile('proposal-' + data.id + '-split-case.json', JSON.stringify(record), 'application/json')));
+    const localCase = rows.find(row => row.key === 'split/' + data.caseSha256);
+    if (localCase) technical.append(action('Delete local split case and its packages', async () => {
+      if (!active() || !globalThis.confirm('Delete this split case, draft and its prepared packages from this browser?')) return;
+      try {
+        const stored = await readCases();
+        if (!active()) return;
+        await deleteCaseRow(localCase.key, 'split-draft/' + data.caseSha256, 'split-discovery/' + data.caseSha256,
+          ...stored.filter(row => row.key.startsWith('split-package/' + data.caseSha256 + '/')).map(row => row.key));
+        drafts.delete(data.caseSha256);
+        if (active()) reset('Local split case and its packages were deleted.');
+        await refresh();
+        await onSaved?.();
+      } catch (error) { if (active()) status.textContent = error.message; }
+    }));
     content.append(technical);
-    if (!data.comparison) return;
     const discoveryKey = 'split-discovery/' + data.caseSha256;
     data.interactions = rows.find(row => row.key === discoveryKey)?.value
       ?? { state: 'pending', findings: [] };
@@ -145,51 +163,64 @@ export function mountSplitInspector(call, { local = false } = {}) {
         data.interactions = checks;
         discoveryStatus.textContent = checks.overview;
         redraw();
+      } catch (error) {
+        if (!active()) return;
+        const earlier = data.interactions;
+        const stale = earlier.observedAt ? { ...earlier, state: 'stale',
+          overview: 'Related-proposal refresh failed. Showing the earlier observation from ' + earlier.observedAt + '.' }
+          : { state: 'unavailable', findings: [], overview: 'Related-proposal search is unavailable.' };
+        data.interactions = stale;
+        discoveryStatus.textContent = stale.overview;
+        redraw();
+        await writeCaseRows({ key: discoveryKey, value: stale, bytes: encoder.encode(JSON.stringify(stale)).length });
+        throw error;
       } finally { if (active()) discover.disabled = false; }
     }));
     technical.append(discover, discoveryStatus);
 
     const maps = new Map();
-    const { parent, remaining, destination } = data.comparison;
-    const states = [parent, remaining.metrics, destination.metrics];
-    const dimensionRow = (label, key, project) => [label, ...states.map(state => project(state.dimensions.find(row => row.dimension === key)))];
-    const measure = item => item?.coefficient === undefined ? 'Unavailable'
-      : item.coefficient + ' / ' + item.threshold;
-    const distance = value => value == null ? 'Unavailable' : (value / 1000).toFixed(0) + ' km';
-    const headers = ['Registered measure', 'Parent', 'Remaining', 'New subnet'];
-    const dimensions = states[0].dimensions.map(row => row.dimension);
-    content.append(el('details', el('summary', 'Compare decentralisation and geography'),
-      table(headers, [
-        ['Nodes', ...states.map(state => state.count)],
-        ...dimensions.flatMap(key => {
-          const group = metrics[key].label;
-          return [
-            dimensionRow(group + ' · distinct groups', key, row => row.distinct),
-            dimensionRow(group + ' · largest group', key, row => row.largest ?? 'Unavailable'),
-            dimensionRow(group + ' · descriptive coefficient / maximum', key, row => measure(row.descriptive)),
-            dimensionRow(group + ' · consensus coefficient / maximum', key, row => measure(row.consensus)),
-          ];
-        }),
-        ['Registered coordinate coverage', ...states.map(state => state.distances.known + ' / ' + state.count)],
-        ['Minimum distance', ...states.map(state => distance(state.distances.minimumMetres))],
-        ['Mean distance', ...states.map(state => distance(state.distances.meanMetres))],
-        ['Maximum distance', ...states.map(state => distance(state.distances.maximumMetres))],
-      ])));
-    for (const [key, title] of children) {
-      const child = data.comparison[key];
-      const scene = splitScenes(data)[key];
-      const interactive = nodeMap({ existing: true, membershipLabel: 'Result members' });
-      activeMaps.push(interactive);
-      maps.set(key, {});
-      interactive.section.querySelector('[role="group"]').setAttribute('aria-label', title + ' · ' + data.basis + ' result map');
-      const members = el('details', el('summary', 'Result roster'), el('ul', child.members.map(node => el('li',
-        dashboardLink('node', node.id), node.dc ? ' · ' + node.dc : ''))));
-      content.append(el('section', el('h3', title + ' · ' + child.metrics.count + ' nodes · ' + data.basis + ' basis'), interactive.section, members,
-        action('Download ' + title.toLowerCase() + ' PNG', () => operate(async () => {
-          const bytes = await mapBytes(key);
-          if (active()) saveFile(splitMapName(data, key), bytes, 'image/png');
-        }))));
-      interactive.update({ key: scene.revision, members: child.members, countries: scene.value.countries });
+    if (data.comparison) {
+      const { parent, remaining, destination } = data.comparison;
+      const states = [parent, remaining.metrics, destination.metrics];
+      const dimensionRow = (label, key, project) => [label, ...states.map(state => project(state.dimensions.find(row => row.dimension === key)))];
+      const measure = item => item?.coefficient === undefined ? 'Unavailable'
+        : item.coefficient + ' / ' + item.threshold;
+      const distance = value => value == null ? 'Unavailable' : (value / 1000).toFixed(0) + ' km';
+      const headers = ['Registered measure', 'Parent', 'Remaining', 'New subnet'];
+      const dimensions = states[0].dimensions.map(row => row.dimension);
+      content.append(el('details', el('summary', 'Compare decentralisation and geography'),
+        table(headers, [
+          ['Nodes', ...states.map(state => state.count)],
+          ...dimensions.flatMap(key => {
+            const group = metrics[key].label;
+            return [
+              dimensionRow(group + ' · distinct groups', key, row => row.distinct),
+              dimensionRow(group + ' · largest group', key, row => row.largest ?? 'Unavailable'),
+              dimensionRow(group + ' · descriptive coefficient / maximum', key, row => measure(row.descriptive)),
+              dimensionRow(group + ' · consensus coefficient / maximum', key, row => measure(row.consensus)),
+            ];
+          }),
+          ['Registered coordinate coverage', ...states.map(state => state.distances.known + ' / ' + state.count)],
+          ['Minimum distance', ...states.map(state => distance(state.distances.minimumMetres))],
+          ['Mean distance', ...states.map(state => distance(state.distances.meanMetres))],
+          ['Maximum distance', ...states.map(state => distance(state.distances.maximumMetres))],
+        ])));
+      for (const [key, title] of children) {
+        const child = data.comparison[key];
+        const scene = splitScenes(data)[key];
+        const interactive = embedded ? undefined : nodeMap({ existing: true, membershipLabel: 'Result members' });
+        if (interactive) activeMaps.push(interactive);
+        maps.set(key, {});
+        interactive?.section.querySelector('[role="group"]').setAttribute('aria-label', title + ' · ' + data.basis + ' result map');
+        const members = el('details', el('summary', 'Result roster'), el('ul', child.members.map(node => el('li',
+          dashboardLink('node', node.id), node.dc ? ' · ' + node.dc : ''))));
+        content.append(el('section', el('h3', title + ' · ' + child.metrics.count + ' nodes · ' + data.basis + ' basis'), interactive?.section, members,
+          action('Download ' + title.toLowerCase() + ' PNG', () => operate(async () => {
+            const bytes = await mapBytes(key);
+            if (active()) saveFile(splitMapName(data, key), bytes, 'image/png');
+          }))));
+        interactive?.update({ key: scene.revision, members: child.members, countries: scene.value.countries });
+      }
     }
     const mapBytes = key => {
       const map = maps.get(key);
@@ -220,38 +251,74 @@ export function mountSplitInspector(call, { local = false } = {}) {
     }
     const revisions = el('details', el('summary', 'Prepared revisions'));
     const previous = new Set();
+    let latestPackage;
+    const storedPublication = rows.find(row => row.key === 'publication')?.value?.ledger?.find(
+      row => row.caseSha256 === data.caseSha256 && row.splitMaps);
+    const forumReply = Object.assign(el('input'), { value: storedPublication?.forumReply ?? '' });
+    const mapLinks = Object.fromEntries(children.map(([key]) => [
+      key, Object.assign(el('input'), { value: storedPublication?.splitMaps[key]?.url ?? '' }),
+    ]));
+    const links = () => Object.fromEntries(Object.entries(mapLinks).map(([key, input]) => [key, input.value.trim()]));
+    async function copy(text) {
+      if (!active()) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (active()) editorStatus.textContent = 'Markdown copied.';
+      } catch {
+        if (active()) {
+          markdown.value = text;
+          markdown.focus();
+          markdown.select();
+          editorStatus.textContent = 'Markdown selected for manual copying.';
+        }
+      }
+    }
+    const recordPublication = data.comparison && el('details', el('summary', 'Forum and map links'),
+      el('label', 'Forum reply URL', forumReply),
+      el('label', 'Remaining subnet X post or photo URL', mapLinks.remaining),
+      el('label', 'New subnet X post or photo URL', mapLinks.destination),
+      action('Copy forum Markdown with map links', () => operate(() => copy(splitForumMarkdown(data,
+        publicationReview(splitReplayMarkdown, data, draft, template), links())))),
+      action('Save publication record', () => operate(async () => {
+        if (!latestPackage?.manifest) throw new Error('Prepare the review package first to bind the two map digests.');
+        await recordSplitPublication(data, forumReply.value.trim(), links(), JSON.parse(latestPackage.manifest));
+        if (active()) editorStatus.textContent = 'Publication links saved.';
+      })));
+
     const addRevision = row => {
       if (previous.has(row.key)) return;
       previous.add(row.key);
-      revisions.append(action('Download revision ' + row.key.split('/').at(-1).slice(0, 12),
-        () => saveFile('proposal-' + data.id + '-split-' + row.key.split('/').at(-1).slice(0, 12) + '.zip', row.zip, 'application/zip')));
+      if (row.manifest && (latestPackage?.preparedAt ?? -1) <= (row.preparedAt ?? 0)) latestPackage = row;
+      const suffix = row.key.split('/').at(-1).slice(0, 12);
+      const entry = el('div', action('Download revision ' + suffix,
+        () => saveFile('proposal-' + data.id + '-split-' + suffix + '.zip', row.zip, 'application/zip')),
+      action('Delete revision ' + suffix, () => operate(async () => {
+        if (!active() || !globalThis.confirm('Delete this prepared revision from this browser?')) return;
+        await deleteCaseRow(row.key);
+        previous.delete(row.key);
+        if (active()) entry.remove();
+        if (latestPackage?.key === row.key) latestPackage = undefined;
+      })));
+      revisions.append(entry);
     };
     rows.filter(row => row.key.startsWith('split-package/' + data.caseSha256 + '/')).forEach(addRevision);
     redraw();
     content.append(el('h3', 'Prepare review'), el('label', 'Optional reviewer attribution', attribution),
       el('label', 'Vote', vote), el('label', 'TLDR', summary),
-      styled('div', 'actions', action('Copy Markdown', () => operate(async () => {
-        if (!active()) return;
-        try {
-          await navigator.clipboard.writeText(markdown.value);
-          if (active()) editorStatus.textContent = 'Markdown copied.';
-        } catch {
-          if (active()) { markdown.focus(); markdown.select(); editorStatus.textContent = 'Markdown selected for manual copying.'; }
-        }
-      })), action('Download review package', event => operate(async () => {
+      styled('div', 'actions', action('Copy Markdown', () => operate(() => copy(
+        publicationReview(splitReplayMarkdown, data, draft, template)))),
+      action('Download review package', event => operate(async () => {
         const button = event.currentTarget;
         button.disabled = true;
         try {
-          const packaged = await splitReplayPackage(data, { ...draft }, { template, mapBytes, record });
-          const manifest = packaged.files.at(-1)[1];
-          const hash = await sha256(manifest);
+          const row = await prepareSplitReview(captured, { ...draft }, { template, mapBytes });
           if (!active()) return;
-          const row = { key: 'split-package/' + data.caseSha256 + '/' + hash, zip: packaged.zip, bytes: packaged.zip.size };
+          // Download remains available when shared storage is full.
+          saveFile('proposal-' + data.id + '-split-' + data.pin + '-' + data.basis + '.zip', row.zip, 'application/zip');
           await writeCaseRows(row);
-          if (active()) addRevision(row);
-          if (active()) saveFile('proposal-' + data.id + '-split-' + data.pin + '-' + data.basis + '.zip', packaged.zip, 'application/zip');
+          if (active()) { latestPackage = row; addRevision(row); }
         } finally { if (active()) button.disabled = false; }
-      }))), editorStatus, markdown, revisions);
+      }))), editorStatus, markdown, recordPublication || null, revisions);
   }
 
   async function inspect() {
@@ -272,6 +339,7 @@ export function mountSplitInspector(call, { local = false } = {}) {
       try {
         await save(captured);
         rows = await refresh();
+        await onSaved?.();
       } catch (error) {
         if (!active()) return;
         show(captured, token, false, drafts.get(captured.data.caseSha256));
@@ -284,6 +352,12 @@ export function mountSplitInspector(call, { local = false } = {}) {
     } catch (error) { if (active()) status.textContent = error.message; }
   }
 
+  const validateFor = token => async wire => {
+    const active = () => generation === token && section.isConnected;
+    const reply = await call(active, client => client.validate_subnet_split_observation(wire));
+    return active() && reply ? result(reply) : undefined;
+  };
+
   saved.addEventListener('change', async () => {
     const key = saved.value;
     if (!key) return;
@@ -291,7 +365,7 @@ export function mountSplitInspector(call, { local = false } = {}) {
     try {
       const rows = await readCases();
       const original = rows.find(row => row.key === key);
-      const captured = await openSplitCase(original?.record);
+      const captured = await openSplitCase(original?.record, { acceptedDigest: original?.acceptedDigest, validate: validateFor(token) });
       show(captured, token, true, rows.find(row => row.key === 'split-draft/' + captured.data.caseSha256)?.value, original.imported, rows);
     } catch (error) { if (generation === token) status.textContent = error.message; }
   });
@@ -305,12 +379,15 @@ export function mountSplitInspector(call, { local = false } = {}) {
       const body = await file.text();
       const candidate = JSON.parse(body);
       const captured = await openSplitCase(candidate.schema === 'ic-widgets-split-replay/1'
-        ? { body, caseSha256: await sha256(encoder.encode(body)) } : candidate);
+        ? { body, caseSha256: await sha256(encoder.encode(body)) } : candidate, { validate: validateFor(token) });
       if (generation !== token) return;
       const before = await readCases();
       const existing = before.find(row => row.key === 'split/' + captured.data.caseSha256);
-      if (!existing) await save(captured, !captured.data.recorded);
+      if (!existing || existing.acceptedDigest !== captured.record.caseSha256) {
+        await save(captured, existing?.imported ?? !captured.data.recorded);
+      }
       const rows = await refresh();
+      await onSaved?.();
       show(captured, token, true, rows.find(row => row.key === 'split-draft/' + captured.data.caseSha256)?.value, existing?.imported ?? !captured.data.recorded, rows);
     } catch (error) { if (generation === token) status.textContent = error.message; }
   });

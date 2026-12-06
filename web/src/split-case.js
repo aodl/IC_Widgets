@@ -45,10 +45,11 @@ export async function saveableSplitCase(reply, synthetic = false) {
   const bytes = new Uint8Array(IDL.encode(returnTypes(), [reply]));
   if (bytes.length > maxWireBytes) throw new Error('The split observation exceeds the portable case limit.');
   const body = JSON.stringify({ schema: caseSchema, synthetic, observation: hex(bytes) });
-  return openSplitCase({ caseSha256: await sha256(encode.encode(body)), body });
+  const caseSha256 = await sha256(encode.encode(body));
+  return openSplitCase({ caseSha256, body }, { acceptedDigest: caseSha256 });
 }
 
-export async function openSplitCase(record) {
+export async function openSplitCase(record, { acceptedDigest, validate } = {}) {
   if (!record || typeof record.body !== 'string' || record.body.length > maxWireBytes * 2 + 256
       || !digest.test(record.caseSha256) || await sha256(encode.encode(record.body)) !== record.caseSha256) {
     throw new Error('The retained split case digest does not match.');
@@ -60,7 +61,7 @@ export async function openSplitCase(record) {
       body.comparison[key].members = body.comparison[key].members.map(row => ({ ...row, label: labels.get(row.id) }));
     }
     return { record, data: { ...body, id: String(body.id), pin: String(body.pin), observedLifecycle: 1,
-      sourceUsage: { calls: 82 }, recorded: true } };
+      portableSha256: record.caseSha256, sourceUsage: { calls: 82 }, recorded: true } };
   }
   if (body.schema !== caseSchema || typeof body.synthetic !== 'boolean'
       || typeof body.observation !== 'string' || !body.observation.length || body.observation.length % 2
@@ -69,6 +70,13 @@ export async function openSplitCase(record) {
   }
   const wire = new Uint8Array(body.observation.length / 2);
   for (let i = 0; i < wire.length; i++) wire[i] = parseInt(body.observation.substring(i * 2, i * 2 + 2), 16);
+  if (record.caseSha256 !== acceptedDigest) {
+    if (!validate) throw new Error('Use Reviewer to check the internal calculations of this portable split case.');
+    const checkedDigest = await validate(wire);
+    if (!checkedDigest || hex(checkedDigest) !== await sha256(wire)) {
+      throw new Error('Reviewer did not validate these exact split observation bytes.');
+    }
+  }
   const [reply] = IDL.decode(returnTypes(), wire);
   const observation = result(reply);
   const pin = option(observation.registry_version);
@@ -131,7 +139,7 @@ export async function openSplitCase(record) {
     record,
     data: {
       schema: caseSchema, id: String(initial[0].id), pin: String(pin), source: principal(payload.source_subnet_id),
-      payloadSha256: hex(initial[0].payload_hash), caseSha256: record.caseSha256,
+      payloadSha256: hex(initial[0].payload_hash), caseSha256: record.caseSha256, portableSha256: record.caseSha256,
       basis: initial.length > 1 ? 'projected' : 'observed', synthetic: body.synthetic, observedParent, projectedStages, comparison,
       observedPartitionFindings: findings(split.observed_partition_findings), partitionFindings: findings(split.partition_findings),
       prerequisiteFindings: findings(split.prerequisite_findings),

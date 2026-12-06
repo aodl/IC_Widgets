@@ -67,7 +67,7 @@ pub struct SplitPrerequisites<'a> {
     pub migration_subnets: Option<&'a [Principal]>,
 }
 
-#[derive(Debug, CandidType, Deserialize)]
+#[derive(Debug, PartialEq, Eq, CandidType, Deserialize)]
 pub struct SplitComparison {
     pub observed_parent: Vec<Principal>,
     pub observed_partition_findings: Vec<SplitFinding>,

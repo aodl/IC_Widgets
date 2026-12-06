@@ -499,8 +499,7 @@ if (widget) {
           historicalBoundary?.clear();
           historicalBoundary = boundary = undefined;
           changeView('split', false);
-          split = mountSplitInspector(remote, { local: LOCAL_REPLICA });
-          if (library) library.section.hidden = true;
+          split = mountSplitInspector(remote, { local: LOCAL_REPLICA, embedded: true, onSaved: library?.refresh });
           reportStatus.textContent = '';
           reportContainer.hidden = false;
           reportContainer.replaceChildren(split.section);
@@ -720,8 +719,7 @@ if (!widget && !bundledCase && !activeReplay && !location.pathname.startsWith('/
     library?.pause();
     leaveBoundary?.();
     changeView('split', false);
-    split = mountSplitInspector(remote, { local: LOCAL_REPLICA });
-    if (library) library.section.hidden = true;
+    split = mountSplitInspector(remote, { local: LOCAL_REPLICA, onSaved: library?.refresh });
     reportContainer.hidden = false;
     reportStatus.textContent = '';
     reportContainer.replaceChildren(split.section);

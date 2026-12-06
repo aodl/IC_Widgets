@@ -92,7 +92,7 @@ pub struct MembershipState {
 
 /// Descriptive comparison of explicitly selected members. It makes no claims
 /// about assignment coverage, eligibility, or the validity of an execution.
-#[derive(Debug, CandidType, Deserialize)]
+#[derive(Debug, PartialEq, Eq, CandidType, Deserialize)]
 pub struct MembershipComparison {
     pub baseline: MembershipState,
     pub selected: MembershipState,

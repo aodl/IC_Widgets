@@ -181,7 +181,20 @@ export function publicationCoverage(checks) {
 
 export function publicationInteractions(checks) {
   if (!checks) return [];
-  return [...checks.findings.map(item => {
+  const groups = new Map();
+  for (const item of checks.findings) {
+    if (!item.publicationGroup) continue;
+    const key = item.proposal + '/' + item.publicationGroup;
+    groups.set(key, (groups.get(key) ?? 0) + 1);
+  }
+  return [...checks.findings.flatMap(item => {
+    const key = item.proposal + '/' + item.publicationGroup;
+    const count = groups.get(key);
+    if (count > 1) {
+      groups.set(key, 0);
+      return markdownLink('proposal', item.proposal, 'Proposal #' + item.proposal) + ' · ' + escape(item.publicationGroup);
+    }
+    if (count === 0) return [];
     // Retained checks include stock publication text from earlier versions.
     const text = (item.publication ?? item.text)
       .replace(/The principal appears in proposal text\. Inspect its context\.$/,

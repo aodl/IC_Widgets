@@ -1138,6 +1138,7 @@ export const idlFactory = ({ IDL }) => {
     'record_version' : IDL.Nat64,
     'observation' : IDL.Nat64,
     'bytes' : IDL.Vec(IDL.Nat8),
+    'raw_reply' : IDL.Opt(IDL.Vec(IDL.Nat8)),
   });
   const CanisterRange = IDL.Record({
     'end' : IDL.Principal,
@@ -1155,6 +1156,7 @@ export const idlFactory = ({ IDL }) => {
     'comparison' : SplitComparison,
     'replica_version' : IDL.Text,
     'preparation_coverage' : IncomingCoverage,
+    'listed_subnets' : IDL.Opt(IDL.Vec(IDL.Principal)),
     'migration_path_subnet_references' : IDL.Opt(IDL.Nat32),
     'nodes' : IDL.Vec(IDL.Tuple(IDL.Principal, Record_5)),
     'operators' : IDL.Vec(IDL.Tuple(IDL.Principal, Record_2)),
@@ -1865,6 +1867,11 @@ export const idlFactory = ({ IDL }) => {
         [],
       ),
     'subnet_snapshot_on_demand' : IDL.Func([IDL.Principal], [Result_61], []),
+    'validate_subnet_split_observation' : IDL.Func(
+        [IDL.Vec(IDL.Nat8)],
+        [Result_55],
+        ['query'],
+      ),
   });
 };
 export const init = ({ IDL }) => {

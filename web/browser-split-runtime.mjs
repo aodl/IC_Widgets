@@ -111,6 +111,25 @@ try {
       .click().then(() => page.getByRole('button', { name: 'Download revision ' + sha(execFileSync('unzip',
         ['-p', archive, 'manifest.json'])).slice(0, 12), exact: true }).click())]);
     assert.deepEqual(await readFile(await revision.path()), await readFile(archive));
+    const savedLibrary = page.locator('.saved-reviews');
+    await savedLibrary.getByText('Saved reviews', { exact: true }).click();
+    await savedLibrary.getByText(/Split #145276 · Registry/).waitFor();
+    await savedLibrary.getByRole('button', { name: 'Prepare selected reviews', exact: true }).click();
+    await page.getByText(/packages saved locally/).waitFor();
+    const [bulk] = await Promise.all([page.waitForEvent('download'),
+      savedLibrary.getByRole('button', { name: 'Download completed reviews', exact: true }).click()]);
+    const batch = await bulk.path();
+    const nested = execFileSync('unzip', ['-p', batch, 'proposal-145276/' + manifest.caseSha256 + '/split-review.zip'],
+      { maxBuffer: 3 * 1024 * 1024 });
+    assert.deepEqual(nested, await readFile(archive));
+    page.on('dialog', dialog => void dialog.accept());
+    const deleteName = 'Delete revision ' + sha(execFileSync('unzip', ['-p', archive, 'manifest.json'])).slice(0, 12);
+    await page.getByRole('button', { name: deleteName, exact: true }).click();
+    await page.getByRole('button', { name: deleteName, exact: true }).waitFor({ state: 'detached' });
+    await page.getByText('Technical evidence', { exact: true }).click();
+    await page.getByRole('button', { name: /Delete local split case/ }).click();
+    await page.getByText('Local split case and its packages were deleted.', { exact: true }).waitFor();
+
 
     await page.goto(hostOrigin);
     await page.getByRole('button', { name: 'Open prepared example' }).click();
@@ -125,7 +144,7 @@ try {
     const framesBefore = pages();
     await page.locator('iframe[title="Subnet Split Review"]').evaluate(node => { node.dataset.retainedFrame = 'true'; });
     await page.getByRole('button', { name: 'Focus Subnet Split Review', exact: true }).click();
-    assert.equal(await inspector.getByRole('group', { name: /projected result map/ }).count(), 2);
+    assert.equal(await inspector.getByRole('group', { name: /projected result map/ }).count(), 0);
     await page.getByRole('button', { name: 'Return to dashboard' }).click();
     assert.equal(await page.locator('iframe[title="Subnet Split Review"]').getAttribute('data-retained-frame'), 'true');
     assert.equal(pages(), framesBefore);

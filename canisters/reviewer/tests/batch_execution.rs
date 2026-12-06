@@ -566,8 +566,16 @@ fn complete_batch_crosses_previous_physical_source_allowance() {
 #[test]
 #[ignore = "run against the built Reviewer in disposable PocketIC"]
 fn split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines() {
+    use candid::{IDLArgs, IDLValue, TypeEnv, idl_hash};
     use nexus_domain::{CanisterRange, SplitSubnet};
+    use nexus_ic_sources::registry::wire::registry::{
+        dc::v1::{DataCenterRecord, Gps},
+        node::v1::NodeRecord,
+        node_operator::v1::NodeOperatorRecord,
+        subnet::v1::SubnetListRecord,
+    };
     use nexus_review_engine::{SplitComparison, SplitFinding};
+    use nexus_reviewer::SplitObservation;
 
     #[derive(CandidType, serde::Deserialize)]
     struct ObservedSplit {
@@ -576,8 +584,15 @@ fn split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines() {
         comparison: SplitComparison,
     }
 
-    let rig = Rig::new(std::fs::read(std::env::var_os("NEXUS_REHEARSAL_NEW").unwrap()).unwrap());
+    let mut rig =
+        Rig::new(std::fs::read(std::env::var_os("NEXUS_REHEARSAL_NEW").unwrap()).unwrap());
+    rig.fixture::<()>(
+        rig.sources.governance,
+        "enable_demo_listing",
+        encode_args(()).unwrap(),
+    );
     let source = id(22, 0);
+    let other = id(22, 1);
     let roster = (1..=13).map(|index| id(21, index)).collect::<Vec<_>>();
     let added = (187..=199).map(|index| id(21, index)).collect::<Vec<_>>();
     let ids = [990270u64, 990271, 990272, 990273];
@@ -607,13 +622,68 @@ fn split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines() {
             encode_args((id, encode_one(Some(info)).unwrap())).unwrap(),
         );
     };
-    // Give the controlled preparation an authoritative current NodeRecord for each arrival.
-    for node in &added {
+    let subnets = (0..110).map(|index| id(22, index)).collect::<Vec<_>>();
+    rig.registry(
+        "subnet_list".into(),
+        Some(
+            SubnetListRecord {
+                subnets: subnets.iter().map(|id| id.as_slice().to_vec()).collect(),
+            }
+            .encode_to_vec(),
+        ),
+    );
+    for (index, subnet) in subnets.iter().enumerate().skip(4) {
+        rig.registry(
+            format!("subnet_record_{subnet}"),
+            Some(
+                SubnetRecord {
+                    membership: vec![id(25, index as u16).as_slice().to_vec()],
+                    subnet_type: 1,
+                    ..Default::default()
+                }
+                .encode_to_vec(),
+            ),
+        );
+    }
+    for (index, node) in roster.iter().chain(&added).enumerate() {
+        let operator = id(23, index as u16);
+        let center = format!("split-{index}");
         rig.registry(
             format!("node_record_{node}"),
             Some(
-                nexus_ic_sources::registry::wire::registry::node::v1::NodeRecord::default()
-                    .encode_to_vec(),
+                NodeRecord {
+                    node_operator_id: operator.as_slice().to_vec(),
+                    ..Default::default()
+                }
+                .encode_to_vec(),
+            ),
+        );
+        rig.registry(
+            format!("node_operator_record_{operator}"),
+            Some(
+                NodeOperatorRecord {
+                    node_operator_principal_id: operator.as_slice().to_vec(),
+                    node_provider_principal_id: id(24, index as u16).as_slice().to_vec(),
+                    dc_id: center.clone(),
+                    ..Default::default()
+                }
+                .encode_to_vec(),
+            ),
+        );
+        rig.registry(
+            format!("data_center_record_{center}"),
+            Some(
+                DataCenterRecord {
+                    id: center,
+                    region: "North America,US,Synthetic".into(),
+                    owner: format!("Fixture {index}"),
+                    gps: Some(Gps {
+                        latitude: 40.0 + index as f32 / 10.0,
+                        longitude: -73.0,
+                    }),
+                    ..Default::default()
+                }
+                .encode_to_vec(),
             ),
         );
     }
@@ -662,6 +732,9 @@ fn split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines() {
             raw.len()
         );
         assert!(observation.usage.calls <= 384);
+        if let Err(error) = &observation.outcome {
+            println!("Split fixture diagnosis: {error:?}");
+        }
         assert!(observation.usage.source_bytes <= 4 * 1024 * 1024);
         (observation, raw)
     };
@@ -698,15 +771,186 @@ fn split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines() {
     assert_eq!(remaining.selected.members, roster);
     assert_eq!(destination.selected.members, added);
     assert_eq!(remaining.baseline, destination.baseline);
+    let check = |raw: Vec<u8>| {
+        decode_one::<Result<nexus_domain::Hash, String>>(
+            &rig.pic
+                .query_call(
+                    rig.reviewer,
+                    rig.caller,
+                    "validate_subnet_split_observation",
+                    encode_one(&raw).unwrap(),
+                )
+                .unwrap(),
+        )
+        .unwrap()
+    };
+    assert_eq!(check(raw.clone()), Ok(sha256(&raw)));
+    fn field<'a>(value: &'a mut IDLValue, name: &str) -> &'a mut IDLValue {
+        match value {
+            IDLValue::Record(fields) => {
+                &mut fields
+                    .iter_mut()
+                    .find(|f| f.id.get_id() == idl_hash(name))
+                    .unwrap()
+                    .val
+            }
+            IDLValue::Variant(variant) if variant.0.id.get_id() == idl_hash(name) => {
+                &mut variant.0.val
+            }
+            _ => panic!("Missing Candid field {name}"),
+        }
+    }
+    for mutation in ["parent", "preparation", "count", "finding", "pin"] {
+        let mut args = IDLArgs::from_bytes(&raw).unwrap();
+        let response = field(&mut args.args[0], "Ok");
+        if mutation == "pin" {
+            let IDLValue::Opt(pin) = field(response, "registry_version") else {
+                panic!("missing pin");
+            };
+            *pin.as_mut() = IDLValue::Nat64(1);
+        } else {
+            let comparison = field(field(field(response, "outcome"), "Ok"), "comparison");
+            match mutation {
+                "parent" => *field(comparison, "observed_parent") = IDLValue::Vec(vec![]),
+                "preparation" => *field(comparison, "projected_stages") = IDLValue::Vec(vec![]),
+                "count" => {
+                    let IDLValue::Opt(result) = field(comparison, "destination") else {
+                        panic!("missing destination")
+                    };
+                    *field(field(result, "baseline"), "member_count") = IDLValue::Nat32(25);
+                }
+                "finding" => *field(comparison, "prerequisite_findings") = IDLValue::Vec(vec![]),
+                _ => unreachable!(),
+            }
+        }
+        let bytes = args
+            .to_bytes_with_types(
+                &TypeEnv::new(),
+                &[Result::<LiveResponse<SplitObservation>, String>::ty()],
+            )
+            .unwrap();
+        assert!(check(bytes).is_err(), "accepted modified {mutation}");
+    }
     if let Some(output) = std::env::var_os("NEXUS_SPLIT_REPLAY_OUTPUT") {
         std::fs::write(output, raw).unwrap();
     }
     let (unmet, _) = run(vec![]);
     let unmet = unmet.outcome.unwrap().comparison;
     assert!(unmet.remaining.is_none() && unmet.destination.is_none());
+    let instruction = |subnet, add, remove| {
+        encode_one(Instructions {
+            subnet_id: subnet,
+            node_ids_add: add,
+            node_ids_remove: remove,
+        })
+        .unwrap()
+    };
+    set(990274, 31, instruction(other, vec![added[0]], vec![]), 1);
+    set(990275, 31, instruction(source, vec![], vec![added[0]]), 1);
+    set(990276, 31, b"broken".to_vec(), 1);
+    set(990277, 56, vec![], 1);
+    let discovery = |id| {
+        rig.live::<LiveSubnetActivity>(
+            "subnet_activity",
+            encode_args((vec![id], None::<Vec<RequestedReference>>)).unwrap(),
+            &mut Work::default(),
+        )
+        .unwrap()
+        .outcome
+        .unwrap()
+    };
+    let membership = discovery(ids[1]);
+    assert!(
+        membership
+            .matches
+            .iter()
+            .any(|row| row.other == ids[0] && row.node == added[0])
+    );
+    let split = discovery(ids[0]);
+    for id in [ids[1], 990274, 990275] {
+        assert!(
+            split
+                .matches
+                .iter()
+                .any(|row| row.other == id && row.node == added[0])
+        );
+    }
+    assert!(
+        split
+            .proposals
+            .iter()
+            .any(|row| row.id == 990274 && row.target_subnet == Some(other))
+    );
+    assert!(
+        split.coverage.missing_payloads > 0
+            && split.coverage.malformed_payloads > 0
+            && !split.complete
+    );
+
+    let install_roster = |members: &[Principal]| {
+        rig.registry(
+            format!("subnet_record_{source}"),
+            Some(
+                SubnetRecord {
+                    membership: members.iter().map(|id| id.as_slice().to_vec()).collect(),
+                    subnet_type: 1,
+                    ..Default::default()
+                }
+                .encode_to_vec(),
+            ),
+        )
+    };
+    set(
+        ids[1],
+        31,
+        instruction(source, added[..3].to_vec(), vec![]),
+        4,
+    );
+    install_roster(&[roster.as_slice(), &added[..3]].concat());
+    let (partial, _) = run(ids[2..].to_vec());
+    let partial = partial.outcome.unwrap().comparison;
+    assert_eq!(partial.observed_parent.len(), 16);
+    assert_eq!(
+        partial
+            .projected_stages
+            .iter()
+            .map(|row| row.1.len())
+            .collect::<Vec<_>>(),
+        [20, 26]
+    );
+    assert!(partial.remaining.is_some());
+    assert!(run(ids[1..].to_vec()).0.outcome.is_err());
+    install_roster(&[roster.as_slice(), added.as_slice()].concat());
+    let expanded = run(vec![]).0.outcome.unwrap().comparison;
+    assert_eq!(expanded.observed_parent.len(), 26);
+    assert!(expanded.projected_stages.is_empty());
+    assert!(expanded.observed_partition_findings.is_empty());
+    assert_eq!(expanded.remaining.unwrap().selected.members, roster);
+
     set(ids[0], 56, executable, 4);
     let (terminal, _) = run(vec![]);
     assert!(terminal.registry_version.is_none());
     assert_eq!(terminal.usage.calls, 1);
     assert!(terminal.outcome.is_err());
+}
+
+#[test]
+#[ignore = "run the ordinary editor against a disposable Reviewer gateway"]
+fn ordinary_live_editor_captures_reopens_and_exports() {
+    let Some(path) = std::env::var_os("NEXUS_MEMBERSHIP_BROWSER_OUTPUT") else {
+        return;
+    };
+    let mut rig =
+        Rig::new(std::fs::read(std::env::var_os("NEXUS_REHEARSAL_NEW").unwrap()).unwrap());
+    let (proposal, _) = rig.proposal(0, 1);
+    let gateway = rig.pic.make_live(None);
+    let status = std::process::Command::new("node")
+        .arg(support::root().join("web/browser-live-membership-capture.mjs"))
+        .arg(gateway.as_str())
+        .arg(rig.reviewer.to_text())
+        .arg(proposal.to_string())
+        .arg(path)
+        .status()
+        .unwrap();
+    assert!(status.success());
 }

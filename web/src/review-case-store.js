@@ -35,7 +35,7 @@ export const readCases = () => transaction('readonly', (store, done) => {
   request.onsuccess = () => done(request.result);
 });
 
-export const deleteCaseRow = key => transaction('readwrite', store => { store.delete(key); });
+export const deleteCaseRow = (...keys) => transaction('readwrite', store => { for (const key of keys) store.delete(key); });
 
 // Related case and progress updates commit together. Storage failure leaves
 // every previous artifact intact. No browser tab can exceed the shared bound.

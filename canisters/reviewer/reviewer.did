@@ -1287,6 +1287,7 @@ type SplitObservation = record {
   comparison : SplitComparison;
   replica_version : text;
   preparation_coverage : IncomingCoverage;
+  listed_subnets : opt vec principal;
   migration_path_subnet_references : opt nat32;
   nodes : vec record { principal; Record_5 };
   operators : vec record { principal; Record_2 };
@@ -1305,6 +1306,7 @@ type SplitRegistryValue = record {
   record_version : nat64;
   observation : nat64;
   bytes : blob;
+  raw_reply : opt blob;
 };
 type SplitSubnet = record {
   destination_canister_ranges : vec CanisterRange;
@@ -1571,4 +1573,7 @@ service : (opt Sources) -> {
       opt vec record { nat64; principal; NodeReferenceRole },
     ) -> (Result_59);
   subnet_snapshot_on_demand : (principal) -> (Result_61);
+  // Recalculate the supplied observation without source reads. This verifies
+  // internal agreement. The portable bytes and their receipts remain user-supplied.
+  validate_subnet_split_observation : (blob) -> (Result_55) query;
 }

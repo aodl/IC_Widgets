@@ -43,3 +43,23 @@ test('split discovery preserves a typed relationship in JSON-safe publication ev
   assert.match(publicationInteractions(fromMembership).join(' '), /Proposal #12.*allocates this node to the new subnet/);
   assert.match(publicationInteractions(fromMembership).join(' '), /wasn’t able to complete all checks/);
 });
+
+test('forum links replace exact local split images while the package Markdown retains both paths', async () => {
+  const { splitForumMarkdown, splitMapName } = await import('../src/split-replay.js');
+  const { verifyLedger } = await import('../src/publication-preparation.js');
+  const data = { id: '145276', pin: '66961', basis: 'projected' };
+  const names = ['remaining', 'destination'].map(key => splitMapName(data, key));
+  const images = ['Remaining subnet', 'New subnet'].map((title, i) =>
+    '![' + title + ', projected basis](' + names[i] + ')').join('\n');
+  const link = 'https://x.com/example/status/42';
+  const forum = splitForumMarkdown(data, images, { remaining: link, destination: link + '/photo/2' });
+  assert.match(forum, /View the remaining subnet map/);
+  assert.match(forum, /status\/42\/photo\/2/);
+  assert.ok(names.every(name => images.includes(name) && !forum.includes(name)));
+  assert.throws(() => splitForumMarkdown(data, images, { remaining: 'https://unrelated.example/status/42' }), /Invalid publication URL/);
+  const value = { proposal: '145276', subnet: Principal.fromUint8Array(Uint8Array.of(1)).toText(),
+    caseSha256: 'a'.repeat(64), forumReply: 'https://forum.dfinity.org/t/example/23/4',
+    splitMaps: { remaining: { url: link, sha256: 'b'.repeat(64) }, destination: { url: link, sha256: 'c'.repeat(64) } } };
+  assert.deepEqual(verifyLedger([value])[0].splitMaps, value.splitMaps);
+  assert.throws(() => verifyLedger([{ ...value, splitMaps: { remaining: value.splitMaps.remaining } }]), /two exact map associations/);
+});

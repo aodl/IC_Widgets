@@ -88,6 +88,7 @@ fn proposal(id: u64, full: bool) -> ProposalInfo {
 fn list_proposals(request: ListRequest) -> ListResponse {
     boundary::list(&request)
         .or_else(|| replay::activity(&request))
+        .or_else(|| list_demo_proposals(&request))
         .unwrap_or_else(|| list(request))
 }
 
@@ -151,6 +152,7 @@ fn list(request: ListRequest) -> ListResponse {
 }
 
 thread_local! {
+    static LIST_DEMO_PROPOSALS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static DEMO_PROPOSALS: std::cell::RefCell<std::collections::VecDeque<(u64, Vec<u8>)>> =
         const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
     static VOTING_REGISTRY: std::cell::RefCell<Option<VotingRegistry>> = const { std::cell::RefCell::new(None) };
@@ -296,10 +298,42 @@ fn set_demo_proposal(id: u64, reply: Vec<u8>) {
     DEMO_PROPOSALS.with_borrow_mut(|proposals| {
         proposals.retain(|(previous, _)| *previous != id);
         proposals.push_back((id, reply));
-        if proposals.len() > 4 {
+        let limit = if LIST_DEMO_PROPOSALS.get() { 8 } else { 4 };
+        if proposals.len() > limit {
             proposals.pop_front();
         }
     });
+}
+
+#[ic_cdk::update]
+fn enable_demo_listing() {
+    assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
+    LIST_DEMO_PROPOSALS.set(true);
+}
+
+fn list_demo_proposals(request: &ListRequest) -> Option<ListResponse> {
+    LIST_DEMO_PROPOSALS.get().then(|| {
+        DEMO_PROPOSALS.with_borrow(|rows| {
+            let mut list = rows
+                .iter()
+                .filter(|(id, _)| request.before_proposal.is_none_or(|before| *id < before.id))
+                .filter_map(|(_, bytes)| {
+                    nexus_ic_sources::decode_candid::<Option<ProposalInfo>>(bytes)
+                        .ok()
+                        .flatten()
+                })
+                .filter(|proposal| {
+                    request.include_status.is_empty()
+                        || request.include_status.contains(&proposal.status)
+                })
+                .collect::<Vec<_>>();
+            list.sort_by_key(|row| std::cmp::Reverse(row.id.unwrap().id));
+            list.truncate(request.limit as usize);
+            ListResponse {
+                proposal_info: list,
+            }
+        })
+    })
 }
 
 // In the Boundary rehearsal, fault modes advance counters between replicated

@@ -1,3 +1,5 @@
+import { openSplitCase } from './split-case.js';
+import { prepareSplitReview } from './split-replay.js';
 import { templatePanel } from './publication-preparation.js';
 import { action, el, saveFile, styled, time } from './view.js';
 import { boundaryTechnical } from './boundary-report.js';
@@ -104,7 +106,12 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   const bulk = action('Download completed reviews', () => void attempt(async () => {
     const stored = await readCases();
     const rows = stored.filter(row => row.key.startsWith('package/') && selection.get(row.id) !== false);
-    if (!rows.length) throw new Error('Prepare at least one review package first.');
+    const splitPackages = new Map();
+    for (const row of stored.filter(row => row.key.startsWith('split-package/') && row.manifest
+        && selection.get(row.caseId) !== false)) {
+      if ((splitPackages.get(row.caseId)?.preparedAt ?? -1) <= (row.preparedAt ?? 0)) splitPackages.set(row.caseId, row);
+    }
+    if (!rows.length && !splitPackages.size) throw new Error('Prepare at least one review package first.');
     const files = [], index = [];
     const byKey = new Map(stored.map(row => [row.key, row]));
     for (const row of rows) {
@@ -119,6 +126,11 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       const caseRow = byKey.get('case/' + row.id) ?? byKey.get('diagnosis/' + row.id);
       const currentChecks = caseRow ? (await effectiveCase(caseRow, byKey)).checks : undefined;
       index.push({ folder, manifest: JSON.parse(row.manifest), currentChecks });
+    }
+    for (const row of splitPackages.values()) {
+      const folder = 'proposal-' + row.ids.join('-') + '/' + row.caseId;
+      files.push([folder + '/split-review.zip', new Uint8Array(await row.zip.arrayBuffer())]);
+      index.push({ folder, manifest: JSON.parse(row.manifest) });
     }
     const excluded = [];
     for (const row of stored.filter(row => /^(?:case|diagnosis)\//.test(row.key) && !rows.some(pkg => pkg.id === row.id))) {
@@ -246,6 +258,13 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
             await deleteCaseRow(packages.get(row.id).key);
             await refresh();
           })) : null)));
+    }
+    for (const row of rows.filter(row => row.key.startsWith('split/'))) {
+      const id = row.key.slice('split/'.length);
+      const selected = Object.assign(el('input'), { type: 'checkbox', checked: selection.get(id) !== false });
+      selected.addEventListener('change', () => selection.set(id, selected.checked));
+      items.push(el('li', el('label', selected, ' Split #' + row.proposal + ' · Registry ' + row.registry + ' · ' + row.basis),
+        el('p', 'Open this case from Saved split reviews. The selection here applies to bulk preparation and download.')));
     }
     cases.replaceChildren(...items);
     for (const id of boundaryCoverage.keys()) if (!byKey.has(caseKey(id))) boundaryCoverage.delete(id);
@@ -424,6 +443,25 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           created++;
         } catch (error) {
           failed.push('#' + row.ids.join(' + #') + ': ' + error.message);
+        }
+      }
+      for (const row of rows.filter(row => row.key.startsWith('split/') && selection.get(row.key.slice('split/'.length)) !== false)) {
+        if (ticket !== renderTicket || !section.isConnected) break;
+        try {
+          const captured = await openSplitCase(row.record, { acceptedDigest: row.acceptedDigest });
+          const id = captured.data.caseSha256;
+          captured.data.interactions = byKey.get('split-discovery/' + id)?.value ?? { state: 'pending', findings: [] };
+          if (row.imported) captured.data.imported = true;
+          const draft = byKey.get('split-draft/' + id)?.value ?? {};
+          message.textContent = 'Preparing split #' + row.proposal;
+          const pkg = await prepareSplitReview(captured, draft, { template });
+          if (ticket !== renderTicket || !section.isConnected) break;
+          if (!byKey.has(pkg.key)) {
+            await writeCaseRows(pkg);
+            created++;
+          }
+        } catch (error) {
+          failed.push('Split #' + row.proposal + ': ' + error.message);
         }
       }
       await refresh();

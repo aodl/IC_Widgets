@@ -2,9 +2,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use candid::{CandidType, Principal};
-use nexus_domain::SplitSubnet;
+use nexus_domain::{Hash, SplitSubnet, sha256};
 use nexus_ic_sources::{
-    governance,
+    decode_candid, governance,
     projection::RecordKey,
     registry::{ValueContent, decode_value_for_name, value_request_for_name, wire::registry as pb},
 };
@@ -17,7 +17,7 @@ use prost::Message;
 use serde::Deserialize;
 
 use super::{
-    LiveError, LiveResponse, NODE_LIMIT, Request, RequestGuard,
+    CALL_LIMIT, LiveError, LiveResponse, NODE_LIMIT, RESULT_BYTES, Request, RequestGuard,
     capture::{self, IncomingAssignment, IncomingCoverage},
     check_proposal,
     detail::{ExecutionError, RegistryGraph},
@@ -37,6 +37,7 @@ pub struct SplitObservation {
     preparation_coverage: IncomingCoverage,
     parent_record: SplitRegistryValue,
     migration_record: Option<SplitRegistryValue>,
+    listed_subnets: Option<Vec<Principal>>,
     subnet_type: i32,
     halted: bool,
     replica_version: String,
@@ -54,6 +55,7 @@ struct SplitRegistryValue {
     record_version: u64,
     timestamp_nanos: Option<u64>,
     bytes: Vec<u8>,
+    raw_reply: Option<Vec<u8>>,
 }
 
 #[ic_cdk::update]
@@ -103,6 +105,7 @@ async fn read_inline(
             record_version: value.version,
             timestamp_nanos: value.timestamp_nanos,
             bytes,
+            raw_reply: Some(body),
         })
     })())
 }
@@ -139,7 +142,7 @@ async fn observe(
             function: Some(evidence.function),
         })
     };
-    let mut instructions = proposal_instructions(request, sources.governance, ids).await?;
+    let instructions = proposal_instructions(request, sources.governance, ids).await?;
     for (evidence, _) in &instructions {
         if !matches!(evidence.lifecycle_status, 1 | 3) || evidence.executed_at_seconds.is_some() {
             return Err(source_error(
@@ -222,6 +225,98 @@ async fn observe(
         .expect("one subnet list");
     let coverage =
         capture::verify_assignments(&mut registry, incoming, payload.source_subnet_id).await?;
+    set_preparation_assignments(&mut preparation, pin, &coverage);
+    let mut graph = RegistryGraph::default();
+    graph
+        .resolve(&mut registry, members, None)
+        .await
+        .map_err(|error| match error {
+            ExecutionError::Source(error) => error,
+            ExecutionError::Session(reason) => source_error(parent_record.observation, reason),
+        })?;
+
+    let final_observations = proposal_instructions(request, sources.governance, ids).await?;
+    for ((initial, _), (final_evidence, _)) in instructions.iter().zip(&final_observations) {
+        check_proposal(initial, final_evidence)?;
+    }
+    let signing_keys = signing_key_count(&record);
+    let rental = record.canister_cycles_cost_schedule == 2;
+    let comparison = compare_split(
+        &payload,
+        &observed,
+        pin,
+        &preparation,
+        &TopologyEvidence {
+            nodes: &graph.nodes,
+            operators: &graph.operators,
+            data_centers: &graph.data_centers,
+        },
+        prerequisites(
+            &record,
+            roster.value().map(Vec::as_slice),
+            migrations.as_deref(),
+        ),
+    );
+    let executables = instructions
+        .iter()
+        .map(|(_, info)| {
+            info.executable()
+                .expect("observed executable")
+                .payload
+                .clone()
+        })
+        .collect();
+    Ok(SplitObservation {
+        payload,
+        executables,
+        initial: instructions.into_iter().map(|(row, _)| row).collect(),
+        final_observations: final_observations.into_iter().map(|(row, _)| row).collect(),
+        preparation_coverage: coverage,
+        comparison,
+        parent_record,
+        migration_record,
+        listed_subnets: roster.value().cloned(),
+        subnet_type: record.subnet_type,
+        halted: record.is_halted,
+        replica_version: record.replica_version_id,
+        signing_keys,
+        rental,
+        migration_path_subnet_references: migrations.map(|ids| ids.len() as u32),
+        nodes: graph.nodes,
+        operators: graph.operators,
+        data_centers: graph.data_centers,
+    })
+}
+
+fn signing_key_count(record: &pb::subnet::v1::SubnetRecord) -> u32 {
+    record
+        .chain_key_config
+        .as_ref()
+        .map_or(0, |config| config.key_configs.len() as u32)
+}
+
+fn prerequisites<'a>(
+    record: &pb::subnet::v1::SubnetRecord,
+    roster: Option<&'a [Principal]>,
+    migrations: Option<&'a [Principal]>,
+) -> SplitPrerequisites<'a> {
+    SplitPrerequisites {
+        subnet_type: record.subnet_type,
+        halted: record.is_halted,
+        signing: signing_key_count(record) > 0,
+        rental: record.canister_cycles_cost_schedule == 2,
+        enabled: None,
+        listed_subnets: roster,
+        source_ranges: None,
+        migration_subnets: migrations,
+    }
+}
+
+fn set_preparation_assignments(
+    preparation: &mut [SplitPreparation],
+    pin: u64,
+    coverage: &IncomingCoverage,
+) {
     let assignments: BTreeMap<_, _> = coverage
         .assignments
         .iter()
@@ -238,7 +333,7 @@ async fn observe(
             (*node, result)
         })
         .collect();
-    for stage in &mut preparation {
+    for stage in preparation {
         stage.pin = pin;
         let additions = match &stage.action {
             MembershipAction::Add { nodes, .. } => nodes,
@@ -250,80 +345,217 @@ async fn observe(
             .copied()
             .collect::<BTreeSet<_>>()
             .into_iter()
-            .map(|id| (id, assignments[&id].clone()))
+            .map(|id| {
+                (
+                    id,
+                    assignments
+                        .get(&id)
+                        .cloned()
+                        .unwrap_or(SplitIncomingAssignment::Unavailable),
+                )
+            })
             .collect();
     }
-    let mut graph = RegistryGraph::default();
-    graph
-        .resolve(&mut registry, members, None)
-        .await
-        .map_err(|error| match error {
-            ExecutionError::Source(error) => error,
-            ExecutionError::Session(reason) => source_error(parent_record.observation, reason),
-        })?;
+}
 
-    let final_observations = proposal_instructions(request, sources.governance, ids).await?;
-    for ((initial, _), (final_evidence, _)) in instructions.iter().zip(&final_observations) {
-        check_proposal(initial, final_evidence)?;
+/// Recalculate the supplied observation without source reads. This verifies
+/// internal agreement. The portable bytes and their receipts remain user-supplied.
+#[ic_cdk::query]
+fn validate_subnet_split_observation(wire: Vec<u8>) -> Result<Hash, String> {
+    if wire.len() > RESULT_BYTES + 512 * 1024 {
+        return Err("Portable split observation exceeds the validation limit.".into());
     }
-    let signing_keys = record
-        .chain_key_config
-        .as_ref()
-        .map_or(0, |config| config.key_configs.len() as u32);
-    let rental = record.canister_cycles_cost_schedule == 2;
-    let comparison = compare_split(
-        &payload,
+    let response = decode_candid::<Result<LiveResponse<SplitObservation>, String>>(&wire)??;
+    validate_portable(response)?;
+    Ok(sha256(&wire))
+}
+
+fn validate_portable(response: LiveResponse<SplitObservation>) -> Result<(), String> {
+    let pin = response
+        .registry_version
+        .filter(|pin| *pin > 0)
+        .ok_or("Missing Registry pin.")?;
+    let row = response
+        .outcome
+        .map_err(|_| "No accepted split observation.")?;
+    let receipts = response.receipts;
+    let sources = capture::sources();
+    if receipts.len() > CALL_LIMIT
+        || row.initial.is_empty()
+        || row.initial.len() > 4
+        || row.executables.len() != row.initial.len()
+        || row.final_observations.len() != row.initial.len()
+        || [row.nodes.len(), row.operators.len(), row.data_centers.len()]
+            .into_iter()
+            .any(|len| len > NODE_LIMIT)
+        || row.preparation_coverage.assignments.len() > NODE_LIMIT
+        || row.preparation_coverage.checked > row.preparation_coverage.listed
+    {
+        return Err(
+            "Split evidence exceeds the permitted scope or has inconsistent coverage.".into(),
+        );
+    }
+    let receipt = |id: u64| receipts.iter().find(|entry| entry.id == id);
+    let mut ids = BTreeSet::new();
+    for (index, before) in row.initial.iter().enumerate() {
+        let after = &row.final_observations[index];
+        if before.id == 0
+            || !ids.insert(before.id)
+            || before.id != after.id
+            || !matches!(before.lifecycle_status, 1 | 3)
+            || before.executed_at_seconds.is_some()
+            || before.observed_at_nanos > after.observed_at_nanos
+            || before.payload_hash != sha256(&row.executables[index])
+            || check_proposal(before, after).is_err()
+            || [before, after].iter().any(|evidence| {
+                receipt(evidence.observation).is_none_or(|source| {
+                    source.source != sources.governance
+                        || source.method != "get_proposal_info"
+                        || source.item != evidence.id.to_string()
+                        || source.reply_hash != Some(evidence.raw_hash)
+                        || source.observed_at != evidence.observed_at_nanos
+                        || source.reject.is_some()
+                })
+            })
+        {
+            return Err("Governance instructions or capture receipts disagree.".into());
+        }
+    }
+
+    let executable = |index: usize| governance::ExecuteNnsFunction {
+        nns_function: row.initial[index].function,
+        payload: row.executables[index].clone(),
+    };
+    if governance::split_subnet(&executable(0))?.as_ref() != Some(&row.payload) {
+        return Err("The retained split payload does not match the observation.".into());
+    }
+
+    let registry_value = |entry: &SplitRegistryValue, key: &str| -> Result<(), String> {
+        let raw = entry
+            .raw_reply
+            .as_deref()
+            .ok_or("The portable case lacks the original Registry reply bytes.")?;
+        let source = receipt(entry.observation).ok_or("The Registry value has no receipt.")?;
+        if source.source != sources.registry
+            || source.method != "get_value"
+            || source.item != key
+            || source.reject.is_some()
+            || source.argument_hash != sha256(&value_request_for_name(key, pin))
+            || source.reply_hash != Some(sha256(raw))
+            || source.reply_bytes != raw.len() as u64
+            || source.observed_at
+                < row
+                    .initial
+                    .iter()
+                    .map(|row| row.observed_at_nanos)
+                    .max()
+                    .unwrap()
+            || source.observed_at
+                > row
+                    .final_observations
+                    .iter()
+                    .map(|row| row.observed_at_nanos)
+                    .min()
+                    .unwrap()
+        {
+            return Err("Registry reply identity, pin or receipt differs.".into());
+        }
+        let value =
+            decode_value_for_name(raw, key, pin)?.ok_or("Missing pinned Registry value.")?;
+        if entry.record_version != value.version
+            || entry.timestamp_nanos != value.timestamp_nanos
+            || !matches!(value.content, ValueContent::Inline(bytes) if bytes == entry.bytes)
+        {
+            return Err("Pinned Registry value or mutation version differs.".into());
+        }
+        Ok(())
+    };
+    registry_value(
+        &row.parent_record,
+        &RecordKey::Subnet(row.payload.source_subnet_id).name(),
+    )?;
+    if let Some(migration) = &row.migration_record {
+        registry_value(migration, "canister_migrations")?;
+    }
+    let record = pb::subnet::v1::SubnetRecord::decode(row.parent_record.bytes.as_slice())
+        .map_err(|error| error.to_string())?;
+    let observed = record
+        .membership
+        .iter()
+        .map(|id| Principal::try_from_slice(id))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| error.to_string())?;
+    if observed.len() > NODE_LIMIT
+        || row.subnet_type != record.subnet_type
+        || row.halted != record.is_halted
+        || row.replica_version != record.replica_version_id
+        || row.signing_keys != signing_key_count(&record)
+        || row.rental != (record.canister_cycles_cost_schedule == 2)
+    {
+        return Err("Displayed source configuration differs from the pinned subnet.".into());
+    }
+    let mut incoming = BTreeSet::new();
+    let mut preparation = Vec::new();
+    for i in 1..row.initial.len() {
+        let action = governance::membership(&executable(i))?.ok_or("Unsupported preparation.")?;
+        match &action {
+            MembershipAction::Add { subnet, nodes }
+            | MembershipAction::Change {
+                subnet, add: nodes, ..
+            } if *subnet == row.payload.source_subnet_id && nodes.len() <= NODE_LIMIT => {
+                incoming.extend(nodes.iter().copied())
+            }
+            _ => return Err("Preparation is for a different operation or source subnet.".into()),
+        }
+        preparation.push(SplitPreparation {
+            evidence: row.initial[i].clone(),
+            pin,
+            action,
+            incoming_assignments: vec![],
+        });
+    }
+    let covered: BTreeSet<_> = row
+        .preparation_coverage
+        .assignments
+        .iter()
+        .map(|(id, _)| *id)
+        .collect();
+    if covered != incoming
+        || covered.len() != row.preparation_coverage.assignments.len()
+        || observed
+            .iter()
+            .copied()
+            .chain(incoming)
+            .collect::<BTreeSet<_>>()
+            .len()
+            > NODE_LIMIT
+    {
+        return Err("Preparation assignment evidence does not cover the selected inputs.".into());
+    }
+    set_preparation_assignments(&mut preparation, pin, &row.preparation_coverage);
+    let migrations = row.migration_record.as_ref().and_then(migration_paths);
+    let expected = compare_split(
+        &row.payload,
         &observed,
         pin,
         &preparation,
         &TopologyEvidence {
-            nodes: &graph.nodes,
-            operators: &graph.operators,
-            data_centers: &graph.data_centers,
+            nodes: &row.nodes,
+            operators: &row.operators,
+            data_centers: &row.data_centers,
         },
-        SplitPrerequisites {
-            subnet_type: record.subnet_type,
-            halted: record.is_halted,
-            signing: signing_keys > 0,
-            rental,
-            enabled: None,
-            listed_subnets: roster.value().map(Vec::as_slice),
-            source_ranges: None,
-            migration_subnets: migrations.as_deref(),
-        },
+        prerequisites(
+            &record,
+            row.listed_subnets.as_deref(),
+            migrations.as_deref(),
+        ),
     );
-    let executables = instructions
-        .iter_mut()
-        .map(|(_, info)| {
-            info.proposal
-                .as_mut()
-                .and_then(|proposal| proposal.action.as_mut())
-                .map(|action| match action {
-                    governance::Action::ExecuteNnsFunction(action) => {
-                        std::mem::take(&mut action.payload)
-                    }
-                    _ => unreachable!("observed executable"),
-                })
-                .expect("observed executable")
-        })
-        .collect();
-    Ok(SplitObservation {
-        payload,
-        executables,
-        initial: instructions.into_iter().map(|(row, _)| row).collect(),
-        final_observations: final_observations.into_iter().map(|(row, _)| row).collect(),
-        preparation_coverage: coverage,
-        comparison,
-        parent_record,
-        migration_record,
-        subnet_type: record.subnet_type,
-        halted: record.is_halted,
-        replica_version: record.replica_version_id,
-        signing_keys,
-        rental,
-        migration_path_subnet_references: migrations.map(|ids| ids.len() as u32),
-        nodes: graph.nodes,
-        operators: graph.operators,
-        data_centers: graph.data_centers,
-    })
+    if expected != row.comparison
+        || row.migration_path_subnet_references != migrations.map(|ids| ids.len() as u32)
+    {
+        return Err(
+            "Retained rosters, metrics or material findings differ from the recalculation.".into(),
+        );
+    }
+    Ok(())
 }
