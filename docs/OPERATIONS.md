@@ -4,7 +4,7 @@
 
 Read the [current deployment records](IMPLEMENTATION_STATUS.md) before assessing any release. Check the exact installed predecessor and candidate package identities, controller set, canister placement and settings. Use the accepted rollback package and rehearse the exact sequence on disposable infrastructure where applicable. Sample production read-only and reserve full installation and rollback prepayments, the freezing reserve, and 14 additional idle days. Preserve the Reviewer liquidity floor and stable evidence state. A fresh passing preflight and explicit scope and installation authority are required before deployment.
 
-The production legacy collector remains disabled. The probe and replay instructions below document earlier releases and authorised historical operations. They do not grant permission to restart collection, replay, upgrade, fund or reinstall a canister.
+The [combined production release record](https://github.com/aodl/IC_Widgets/tree/e66a0600de348da3c34dfe4b85a939ff30857bcb/combined-split-release/production-installation) identifies the installed tree, settled resource checks and exact fallback packages. The production legacy collector remains disabled. The probe and replay instructions below document earlier releases and authorised historical operations. They do not grant permission to restart collection, replay, upgrade, fund or reinstall a canister.
 
 ## Historical runbooks and release records
 

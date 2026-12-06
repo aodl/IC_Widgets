@@ -1,6 +1,8 @@
-# Subnet Split Review development candidate
+# Subnet Split Review
 
-The split reviewer extends the Inspector and Standalone flow. It records one proposal, the before-state, both child results and one reviewer draft. It uses the existing Reviewer admission, call, source-byte and result limits, the deterministic Membership topology engine, the map renderer and the browser review database. Split imports and prepared revisions have versioned identities, and no existing case rows or packages need migration.
+The split reviewer is installed for Inspector, Standalone and the prepared Network Nexus composition. [Production release record](https://github.com/aodl/IC_Widgets/tree/e66a0600de348da3c34dfe4b85a939ff30857bcb/combined-split-release/production-installation)
+
+It records one proposal, the before-state, both child results and one reviewer draft. It uses the existing Reviewer admission, call, source-byte and result limits, the deterministic Membership topology engine, the map renderer and the browser review database. Split imports and prepared revisions have versioned identities, and no existing case rows or packages need migration.
 
 The [accepted offline checkpoint](https://github.com/aodl/IC_Widgets/tree/aa7bbafef22e232fd1aaf0df61c5e527e1dc04fd/subnet-split-145276) contains the original raw evidence, exact digests and unchanged supplied Membership review ZIPs. Open that checkpoint's `technical-evidence.json` using Saved split reviews and Open portable split case to view #145276 without an IC source call. The runtime recognizes the exact evidence-file digest. It renders a new prepared package when requested and preserves the checkpoint ZIP.
 
@@ -42,10 +44,10 @@ cargo run --release --locked -p nexus-review-engine --example replay_subnet_spli
 node web/browser-split-replay.mjs split-analysis.json OUTPUT_DIRECTORY
 ```
 
-## Candidate boundaries
+## Deployment and compatibility
 
-- The separate Nexus candidate changes the catalogue and prepared view only. A split Inspector and two instances of the existing Map runtime use a case-scoped result scene without a fabricated destination principal. Existing ports and sandbox grants are preserved.
-- Upgrade order for later qualification starts with Reviewer. Inspector, Standalone and Map follow before exposing the trusted catalogue. Activity uses the existing read contract and need not be upgraded just for the new prepared view. No host JavaScript changes are necessary.
-- IC Widgets PR #28 is in the branch ancestry. PR #27 is independent. The Membership editor input correction is a separately identifiable commit.
+- The Nexus release changes the catalogue and prepared view only. A split Inspector and two instances of the existing Map runtime use a case-scoped result scene without a fabricated destination principal. Existing ports and sandbox grants are preserved.
+- The verified installation order starts with Reviewer. Inspector, Standalone and Map follow before exposing the trusted catalogue. Activity uses the existing read contract and need not be upgraded just for the new prepared view. No host JavaScript changes are necessary.
+- The installed ancestry includes Boundary lifecycle PR #27, publication PR #28 and Split Review PR #29. The Membership editor input correction is a separately identifiable commit.
 - Split cases enter the existing saved-review selection and bounded bulk preparation. Each bulk item carries the same two-map package as the editor. The per-case chooser supports deletion of split cases, their drafts and their packages. The forum copy can use separate X post or photo URLs, or the same post for both maps. The ZIP retains relative PNG references. The publication record binds both map digests to the entered forum reply and X links.
 - The prepared view keeps stacked cards with Focus and Return. The existing two-column layout leaves the third card on a second row. The sidebar would constrain the review editor to its narrow navigation column. Standalone renders the two interactive result maps internally and the composed Inspector uses the two external Map widgets.
