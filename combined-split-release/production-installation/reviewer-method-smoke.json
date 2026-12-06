@@ -1,0 +1,10 @@
+{
+  "GovernanceOnlyBoundaryReceipts": 2,
+  "boundBoundaryProposals": [
+    145096,
+    145097
+  ],
+  "RegistryPinRequested": false,
+  "exactWireReplySha256": "a33bf9edcc029f3e9f7163202d93251cca94a7c622ad444c3e53cb9e27996fb2",
+  "SplitMethodInputValidation": true
+}

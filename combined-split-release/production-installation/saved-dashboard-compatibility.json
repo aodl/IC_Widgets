@@ -1,0 +1,12 @@
+{
+  "precedingWidgetContracts": 9,
+  "precedingPreparedViews": [
+    "activity-review",
+    "boundary-review",
+    "canister-fleet",
+    "canister-tracker-demo",
+    "firewall-review"
+  ],
+  "savedExportRoundTrip": true,
+  "newView": "split-review"
+}
