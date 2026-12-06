@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { IDL } from '@icp-sdk/core/candid';
+import { Principal } from '@icp-sdk/core/principal';
+import { idlFactory } from '../src/reviewer.did.js';
 import { affectedNodes, createReviewSession, serializeCalls } from '../src/review-session.js';
 import { shortIds } from '../src/detail-model.js';
 
@@ -254,4 +257,30 @@ test('the affected Performance scope includes transient nodes but excludes untou
   } };
   assert.deepEqual(affectedNodes(context, { nodes: [retained, outgoing, incoming, unrelated] }), [outgoing, incoming]);
   assert.deepEqual(affectedNodes(context, undefined), []);
+});
+
+test('the live execution keeps its single-argument input for portable capture', async () => {
+  const subnet = Principal.fromUint8Array(Uint8Array.of(1));
+  const node = Principal.fromUint8Array(Uint8Array.of(2));
+  const input = { subnet, registry_version: 5n, kind: 2, before: [node], after: [node],
+    preview_revision: Uint8Array.of(9), nodes: [], operators: [], data_centers: [] };
+  const args = idlFactory({ IDL }).fieldsAsObject().compare_membership_context.argTypes;
+  const bytes = IDL.encode(args.slice(0, 1), [input]);
+  assert.throws(() => IDL.decode(args, bytes), /Wrong number of return values/i);
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const context = { key: 'Single', index: 1, status: 'pending', subnet, before: { members: [node] },
+    state: { members: [node] }, rules: { kind: 2 }, scenario: { id: { Single: null } } };
+  const client = { execute_membership_review: () => ({ Ok: { registry_version: [5n], outcome: { Ok: {
+    comparison: { input_hash: hash }, comparison_input: bytes, final_verification: { Ok: [] },
+  } } } }) };
+  const live = { outcome: { Ok: { review_context: [[7]], execution_subnet: [subnet],
+    report: { manifest: { registry_version: 5n }, revision: [9] } } } };
+  const session = createReviewSession({ live, contexts: [context], active: () => true,
+    call: (_, run) => run(client), updated() {}, progress() {} });
+  session.select(context);
+  await session.settled();
+  assert.equal(context.status, 'available');
+  assert.deepEqual(context.calculation.bytes, bytes);
+  assert.equal(context.calculation.input.registry_version, 5n);
+  assert.equal(context.calculation.input.subnet.toText(), subnet.toText());
 });
