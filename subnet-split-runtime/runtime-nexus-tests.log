@@ -1,0 +1,32 @@
+
+> test
+> node --test
+
+✔ approval pins the certified digest, preserves existing alias, and grants explicit permissions only (10.713805ms)
+✔ inspection rejects index digest drift, missing identity, and unsupported embedding host (3.649736ms)
+✔ approval and runtime recognise the same reordered contract and reject real changes (3.371033ms)
+✔ a finite ready-empty output differs from pending and stale results stay superseded (50.477794ms)
+✔ validates ports by profile, permits zero anchors, and rejects incompatible, duplicate and cyclic connections (11.666514ms)
+✔ browser persistence protects a newer revision and saves view inputs without runtime output (35.84125ms)
+✔ frame validation rejects arbitrary, raw and unchecked redirect destinations (6.20006ms)
+✔ reconciliation retains accepted values during editing and invalidates only changed connections (11.040908ms)
+✔ sidebar layout retains existing widget sessions and bindings (3.287432ms)
+✔ sidebar dashboards have a supported fallback in saved and exported documents (16.046857ms)
+✔ prepared gallery has independently configured tracker instances and an unchanged review baseline (74.558828ms)
+✔ actual accepted widget fixtures keep their ports and defaults while requests stay unapproved (56.570753ms)
+✔ malformed, ambiguous, cross-origin and oversized proposals are rejected (14.146039ms)
+✔ versions, port profile matching and generic values remain compatible with saved dashboards (70.162185ms)
+✔ edited saved configuration cannot introduce sandbox grants or a mounting origin (6.14956ms)
+✔ the trusted Firewall view uses one proposal binding and download-only optional capability (13.851835ms)
+✔ publisher preparation preserves exact descriptor bytes and binds path, digest and qualified identity (34.055332ms)
+✔ publisher preparation rejects mixed publishers and duplicate identities (4.131341ms)
+✔ publisher index rejects cross-origin paths, changed paths, duplicate IDs and permission fields (4.311742ms)
+✔ the prepared Split Review uses two independent instances of the same Map definition (12.141819ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2851.330389

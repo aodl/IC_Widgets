@@ -1,0 +1,1771 @@
+{
+  "assignmentEvidence": "User-supplied, hash-checked review packages matched by proposal payload and pin",
+  "basis": "projected",
+  "captureInterval": {
+    "firstGovernance": "2026-12-06T18:14:44.295Z",
+    "lastGovernance": "2026-12-06T18:16:22.623Z"
+  },
+  "caseSha256": "59fe59f20a9951264a1d66c54e37618bdd05c7be51710e5a7c1de661a71b2b76",
+  "comparison": {
+    "destination": {
+      "members": [
+        {
+          "dc": "se1",
+          "id": "x766n-gnzao-y5q7i-4truy-tzh26-lt3a7-nobwi-4zjjy-a73af-utbwa-wqe",
+          "operator": "xph6u-z3z2t-s7hh7-gtlxh-bbgbx-aatlm-eab4o-bsank-nqruh-3ub4q-sae",
+          "point": {
+            "lat": 47.6195679,
+            "lon": -122.3481445
+          },
+          "region": "North America,US,Washington",
+          "registeredOwner": "Evocative",
+          "role": "Retained",
+          "label": "x766n…wqe"
+        },
+        {
+          "dc": "ge2",
+          "id": "u3mog-24sa6-xaxdz-wsoeu-4snjf-weiig-robvj-q5wcp-g6qdr-d4qio-eqe",
+          "operator": "5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+          "point": {
+            "lat": 46.2022018,
+            "lon": 6.1362801
+          },
+          "region": "Europe,CH,Geneva",
+          "registeredOwner": "SafeHost",
+          "role": "Retained",
+          "label": "u3mog…eqe"
+        },
+        {
+          "dc": "to2",
+          "id": "chcww-h4keq-lv3sn-kly6y-g3msn-tfy4p-kvlnm-fjurq-5mrw3-i73x5-sqe",
+          "operator": "4lp6i-khv7q-lkgk3-hhrc6-ysjag-korh7-ysojw-7gv3h-glhdz-rpjrt-sqe",
+          "point": {
+            "lat": 43.6596985,
+            "lon": -79.3694992
+          },
+          "region": "North America,CA,Ontario",
+          "registeredOwner": "Cyxtera",
+          "role": "Retained",
+          "label": "chcww…sqe"
+        },
+        {
+          "dc": "br1",
+          "id": "fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+          "operator": "mjeqs-wxqp7-tecvn-77uxe-eowch-4l4gy-6lc6f-ys6je-qnybm-5fxya-qqe",
+          "point": {
+            "lat": 50.8386002,
+            "lon": 4.3474998
+          },
+          "region": "Europe,BE,Brussels Capital",
+          "registeredOwner": "Digital Realty",
+          "role": "Retained",
+          "label": "fxdqu…wae"
+        },
+        {
+          "dc": "vl2",
+          "id": "t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+          "operator": "inluf-zswst-3owy3-xklsg-jnn6r-izoj7-pf3il-fo33d-ghbka-lc34p-zqe",
+          "point": {
+            "lat": 54.6117439,
+            "lon": 25.1209202
+          },
+          "region": "Europe,LT,Vilnius",
+          "registeredOwner": "Data Inn",
+          "role": "Retained",
+          "label": "t7buf…pae"
+        },
+        {
+          "dc": "hk4",
+          "id": "yzemk-6b2rp-oacic-mfwgt-ktwl7-u2wx3-ue4ma-wafwx-lp4oc-q3dgv-uqe",
+          "operator": "dg7of-7gsgk-b7ptj-mcrrc-bxcae-6yg2o-oa57j-64cyo-vbc4d-t3ax5-oqe",
+          "point": {
+            "lat": 22.4537678,
+            "lon": 114.187233
+          },
+          "region": "Asia,HK,HongKong",
+          "registeredOwner": "hkntt",
+          "role": "Retained",
+          "label": "yzemk…uqe"
+        },
+        {
+          "dc": "kr1",
+          "id": "lyoi5-7tcda-dcurx-alvkd-o6hpb-yrx6d-penu2-mlzpo-evntg-zwiji-nae",
+          "operator": "iubpe-vrzpt-cdf5f-kkzhq-rgp63-dkbfo-fje7f-6aknf-jekzg-3s7tv-oae",
+          "point": {
+            "lat": 37.4776497,
+            "lon": 126.8797913
+          },
+          "region": "Asia,KR,Seoul",
+          "registeredOwner": "KT",
+          "role": "Retained",
+          "label": "lyoi5…nae"
+        },
+        {
+          "dc": "mn2",
+          "id": "23jbm-6z6mi-ki2ut-fkz5x-yy4uy-6llls-yyodh-xv537-2qonk-2iod3-jae",
+          "operator": "l5lhp-734i5-tbott-vipvc-vud2f-pfh7r-g3227-tgkdj-4rggm-abc2e-cae",
+          "point": {
+            "lat": -37.7087784,
+            "lon": 144.8761444
+          },
+          "region": "Oceania,AU,Melbourne",
+          "registeredOwner": "NEXTDC",
+          "role": "Retained",
+          "label": "23jbm…jae"
+        },
+        {
+          "dc": "nd1",
+          "id": "6bp3h-ds5qd-6o7ae-6nmnu-brwpj-2c5iw-yjfnk-4drxh-vxa2o-qcchx-6qe",
+          "operator": "ri4lg-drli2-d5zpi-tsseq-soivo-qrydm-cvjwd-dbmgz-al7fj-4al6w-iae",
+          "point": {
+            "lat": 28.6274776,
+            "lon": 77.3839111
+          },
+          "region": "Asia,IN,New Delhi",
+          "registeredOwner": "Marvelous Web3 DC",
+          "role": "Retained",
+          "label": "6bp3h…6qe"
+        },
+        {
+          "dc": "im2",
+          "id": "dv3v2-2mdnd-4ftxk-pahkk-ljuoj-jxafe-6acsz-c4xds-plvg7-635u6-uqe",
+          "operator": "ylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae",
+          "point": {
+            "lat": 54.1481094,
+            "lon": -4.5022931
+          },
+          "region": "Europe,IM,Douglas",
+          "registeredOwner": "Continent8",
+          "role": "Retained",
+          "label": "dv3v2…uqe"
+        },
+        {
+          "dc": "sg3",
+          "id": "5zldm-3rijx-6pp6q-twp65-b34xz-6iitk-kqzov-flbdh-ekkx3-3an4a-eqe",
+          "operator": "vicvb-nkzkt-tj2lz-yzzw4-gfcsj-3eggv-izdti-tarpt-fsojm-lgq22-wae",
+          "point": {
+            "lat": 1.3321,
+            "lon": 103.9526978
+          },
+          "region": "Asia,SG,Singapore",
+          "registeredOwner": "Racks Central",
+          "role": "Retained",
+          "label": "5zldm…eqe"
+        },
+        {
+          "dc": "ty3",
+          "id": "7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+          "operator": "7ldwr-vrnjp-p23uh-6czzq-7qp4h-qhvw2-c2by5-3jpqm-4nuu3-vx5dz-fae",
+          "point": {
+            "lat": 35.6762009,
+            "lon": 139.6502991
+          },
+          "region": "Asia,JP,Tokyo",
+          "registeredOwner": "Equinix",
+          "role": "Retained",
+          "label": "7n3h7…qqe"
+        },
+        {
+          "dc": "mb1",
+          "id": "rvizw-rkeqq-2z72o-ppdql-zs3s2-nu3nb-agb2s-tmeld-phy5m-prebd-kae",
+          "operator": "ozfkj-ugoiu-5k6fd-yicvj-k6wbj-fltwh-4vmwd-mqazn-fbdkn-j5uel-3qe",
+          "point": {
+            "lat": 46.5576439,
+            "lon": 15.6455851
+          },
+          "region": "Europe,SI,Maribor",
+          "registeredOwner": "Posita.si",
+          "role": "Retained",
+          "label": "rvizw…kae"
+        }
+      ],
+      "metrics": {
+        "count": 13,
+        "dimensions": [
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "Operator",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "Provider",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "DataCenter",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "RegisteredOwner",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "RegisteredCountry",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 1,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 1,
+              "threshold": 5
+            },
+            "dimension": "RegisteredContinent",
+            "distinct": 4,
+            "largest": 5,
+            "unknown": 0
+          }
+        ],
+        "distances": {
+          "known": 13,
+          "maximumMetres": 17077023,
+          "meanMetres": 7721768,
+          "minimumMetres": 532527,
+          "unknown": 0
+        }
+      }
+    },
+    "parent": {
+      "count": 26,
+      "dimensions": [
+        {
+          "consensus": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "dimension": "Operator",
+          "distinct": 21,
+          "largest": 2,
+          "unknown": 0
+        },
+        {
+          "consensus": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "dimension": "Provider",
+          "distinct": 20,
+          "largest": 2,
+          "unknown": 0
+        },
+        {
+          "consensus": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "dimension": "DataCenter",
+          "distinct": 21,
+          "largest": 2,
+          "unknown": 0
+        },
+        {
+          "consensus": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "dimension": "RegisteredOwner",
+          "distinct": 20,
+          "largest": 2,
+          "unknown": 0
+        },
+        {
+          "consensus": {
+            "coefficient": 4,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 4,
+            "threshold": 9
+          },
+          "dimension": "RegisteredCountry",
+          "distinct": 15,
+          "largest": 3,
+          "unknown": 0
+        },
+        {
+          "consensus": {
+            "coefficient": 1,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 1,
+            "threshold": 9
+          },
+          "dimension": "RegisteredContinent",
+          "distinct": 5,
+          "largest": 9,
+          "unknown": 0
+        }
+      ],
+      "distances": {
+        "known": 26,
+        "maximumMetres": 17077023,
+        "meanMetres": 8016247,
+        "minimumMetres": 0,
+        "unknown": 0
+      }
+    },
+    "remaining": {
+      "members": [
+        {
+          "dc": "ge2",
+          "id": "fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+          "operator": "5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+          "point": {
+            "lat": 46.2022018,
+            "lon": 6.1362801
+          },
+          "region": "Europe,CH,Geneva",
+          "registeredOwner": "SafeHost",
+          "role": "Retained",
+          "label": "fqxyo…2qe"
+        },
+        {
+          "dc": "se1",
+          "id": "qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+          "operator": "xph6u-z3z2t-s7hh7-gtlxh-bbgbx-aatlm-eab4o-bsank-nqruh-3ub4q-sae",
+          "point": {
+            "lat": 47.6195679,
+            "lon": -122.3481445
+          },
+          "region": "North America,US,Washington",
+          "registeredOwner": "Evocative",
+          "role": "Retained",
+          "label": "qfzgd…xqe"
+        },
+        {
+          "dc": "im2",
+          "id": "bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+          "operator": "ylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae",
+          "point": {
+            "lat": 54.1481094,
+            "lon": -4.5022931
+          },
+          "region": "Europe,IM,Douglas",
+          "registeredOwner": "Continent8",
+          "role": "Retained",
+          "label": "bg6ol…eqe"
+        },
+        {
+          "dc": "sg1",
+          "id": "klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+          "operator": "d4bin-5o2wg-ycbdq-yljr7-45pjv-ptf6d-v243j-vg6x5-dlo7t-yqu62-5qe",
+          "point": {
+            "lat": 1.3521,
+            "lon": 103.8289032
+          },
+          "region": "Asia,SG,Singapore",
+          "registeredOwner": "Telin",
+          "role": "Retained",
+          "label": "klluj…iae"
+        },
+        {
+          "dc": "pl2",
+          "id": "3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+          "operator": "7rw6b-6r7qv-al3uk-rimg7-ifkjv-hettz-lhmly-t55g7-xrwac-25ayy-wae",
+          "point": {
+            "lat": 18.9121723,
+            "lon": 73.2008514
+          },
+          "region": "Asia,IN,Panvel",
+          "registeredOwner": "Yotta",
+          "role": "Retained",
+          "label": "3pjo5…7qe"
+        },
+        {
+          "dc": "fr2",
+          "id": "q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+          "operator": "ujq4k-55epc-pg2bt-jt2f5-6vaq3-diru7-edprm-42rd2-j7zzd-yjaai-2qe",
+          "point": {
+            "lat": 50.1222992,
+            "lon": 8.66366
+          },
+          "region": "Europe,DE,Hesse",
+          "registeredOwner": "Equinix",
+          "role": "Retained",
+          "label": "q6bkk…iqe"
+        },
+        {
+          "dc": "to2",
+          "id": "ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+          "operator": "4lp6i-khv7q-lkgk3-hhrc6-ysjag-korh7-ysojw-7gv3h-glhdz-rpjrt-sqe",
+          "point": {
+            "lat": 43.6596985,
+            "lon": -79.3694992
+          },
+          "region": "North America,CA,Ontario",
+          "registeredOwner": "Cyxtera",
+          "role": "Retained",
+          "label": "ieaic…hae"
+        },
+        {
+          "dc": "mn2",
+          "id": "xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+          "operator": "l5lhp-734i5-tbott-vipvc-vud2f-pfh7r-g3227-tgkdj-4rggm-abc2e-cae",
+          "point": {
+            "lat": -37.7087784,
+            "lon": 144.8761444
+          },
+          "region": "Oceania,AU,Melbourne",
+          "registeredOwner": "NEXTDC",
+          "role": "Retained",
+          "label": "xs5iy…jae"
+        },
+        {
+          "dc": "jb1",
+          "id": "trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+          "operator": "2rzvs-dyynq-3chdr-svjev-vdotj-blgs2-yrxfu-jbpm4-wzzht-zirb4-mqe",
+          "point": {
+            "lat": -26.1377563,
+            "lon": 28.1975803
+          },
+          "region": "Africa,ZA,Gauteng",
+          "registeredOwner": "Teraco",
+          "role": "Retained",
+          "label": "trupz…oqe"
+        },
+        {
+          "dc": "sl1",
+          "id": "kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+          "operator": "ukji3-ju5bx-ty5r7-qwk4p-eobil-isp26-fsomg-44kwf-j4ew7-ozkqy-wqe",
+          "point": {
+            "lat": 37.5110016,
+            "lon": 127.0370026
+          },
+          "region": "Asia,KR,Seoul",
+          "registeredOwner": "Megazone Cloud",
+          "role": "Retained",
+          "label": "kax7o…dqe"
+        },
+        {
+          "dc": "hk1",
+          "id": "hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+          "operator": "vzsx4-ldpic-3zcoa-mfki2-gfsai-ok7ap-gb2sp-fxvaf-ckd7h-jluem-qqe",
+          "point": {
+            "lat": 22.2835808,
+            "lon": 114.2685623
+          },
+          "region": "Asia,HK,HongKong",
+          "registeredOwner": "Unicom",
+          "role": "Retained",
+          "label": "hcjwo…hqe"
+        },
+        {
+          "dc": "lj2",
+          "id": "y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+          "operator": "eu5wc-g7r7l-zzy2o-227af-hfvin-orflw-4vdlf-j7gks-n5wrj-zezt7-tqe",
+          "point": {
+            "lat": 46.0765991,
+            "lon": 14.4850903
+          },
+          "region": "Europe,SI,Ljubljana",
+          "registeredOwner": "Anonstake",
+          "role": "Retained",
+          "label": "y6xdi…hae"
+        },
+        {
+          "dc": "or1",
+          "id": "td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe",
+          "operator": "2rqo7-ot2kv-upof3-odw3y-sjckb-qeibt-n56vj-7b4pt-bvrtg-zay53-4qe",
+          "point": {
+            "lat": 28.5883007,
+            "lon": -81.3792038
+          },
+          "region": "North America,US,Florida",
+          "registeredOwner": "Datasite",
+          "role": "Retained",
+          "label": "td5qx…nqe"
+        }
+      ],
+      "metrics": {
+        "count": 13,
+        "dimensions": [
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "Operator",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "Provider",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "DataCenter",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "RegisteredOwner",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 4,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 4,
+              "threshold": 5
+            },
+            "dimension": "RegisteredCountry",
+            "distinct": 12,
+            "largest": 2,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 2,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 2,
+              "threshold": 5
+            },
+            "dimension": "RegisteredContinent",
+            "distinct": 5,
+            "largest": 4,
+            "unknown": 0
+          }
+        ],
+        "distances": {
+          "known": 13,
+          "maximumMetres": 17077023,
+          "meanMetres": 8821887,
+          "minimumMetres": 474831,
+          "unknown": 0
+        }
+      }
+    }
+  },
+  "destinationRanges": [
+    [
+      "eksib-hyaaa-aaaab-qaaea-cai",
+      "je4qa-5yaaa-aaaab-qb3oq-cai"
+    ],
+    [
+      "lbuh6-fqaaa-aaaab-qctrq-cai",
+      "nhifd-4iaaa-aaaab-qcu2q-cai"
+    ],
+    [
+      "cunhi-taaaa-aaaab-qdq2a-cai",
+      "cz3k6-zaaaa-aaaab-qedhq-cai"
+    ],
+    [
+      "utklq-liaaa-aaaab-qelmq-cai",
+      "kgzi7-maaaa-aaaab-qe2lq-cai"
+    ],
+    [
+      "o6p5i-6iaaa-aaaab-qe2sa-cai",
+      "muxty-cyaaa-aaaab-qftxa-cai"
+    ],
+    [
+      "wntag-iyaaa-aaaab-qgzrq-cai",
+      "dvrou-paaaa-aaaab-qg56q-cai"
+    ],
+    [
+      "vfgpk-xyaaa-aaaab-qhegq-cai",
+      "qcyjk-giaaa-aaaab-qhe3q-cai"
+    ],
+    [
+      "kwosp-gaaaa-aaaab-qhgoa-cai",
+      "kwosp-gaaaa-aaaab-qhgoa-cai"
+    ],
+    [
+      "hxb3t-xyaaa-aaaab-qhmua-cai",
+      "hqa5h-2aaaa-aaaab-qhmuq-cai"
+    ],
+    [
+      "wuczu-2qaaa-aaaab-qhp7q-cai",
+      "w2wa6-haaaa-aaaab-qhq3a-cai"
+    ]
+  ],
+  "id": "145276",
+  "initialDkg": null,
+  "migrationPathSubnetReferencesAtPin": 0,
+  "observedParent": [
+    "fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+    "qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+    "bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+    "klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+    "3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+    "q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+    "ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+    "xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+    "trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+    "kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+    "hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+    "y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+    "td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe"
+  ],
+  "observedPartitionFindings": [
+    "ParentDoesNotContainDestination",
+    "UnequalPartition"
+  ],
+  "partitionFindings": [],
+  "payloadSha256": "c9f309e8200999e33853945f718159da396cdbf60a7ceb781409f619bff60c98",
+  "pin": "66961",
+  "prerequisiteFindings": [
+    "FeatureEvidenceUnavailable",
+    "RoutingEvidenceUnavailable"
+  ],
+  "projectedStages": [
+    {
+      "id": 145273,
+      "members": [
+        "t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+        "7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+        "fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+        "fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+        "qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+        "bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+        "klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+        "3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+        "q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+        "ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+        "xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+        "trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+        "kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+        "hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+        "y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+        "td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe"
+      ],
+      "payloadSha256": "e2be3760e54db87749bf0f7dc42231a9a71f5c2ca60482f98bb79ebc159b7980"
+    },
+    {
+      "id": 145274,
+      "members": [
+        "5zldm-3rijx-6pp6q-twp65-b34xz-6iitk-kqzov-flbdh-ekkx3-3an4a-eqe",
+        "6bp3h-ds5qd-6o7ae-6nmnu-brwpj-2c5iw-yjfnk-4drxh-vxa2o-qcchx-6qe",
+        "rvizw-rkeqq-2z72o-ppdql-zs3s2-nu3nb-agb2s-tmeld-phy5m-prebd-kae",
+        "yzemk-6b2rp-oacic-mfwgt-ktwl7-u2wx3-ue4ma-wafwx-lp4oc-q3dgv-uqe",
+        "t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+        "7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+        "fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+        "fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+        "qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+        "bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+        "klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+        "3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+        "q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+        "ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+        "xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+        "trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+        "kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+        "hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+        "y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+        "td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe"
+      ],
+      "payloadSha256": "9c27d49d79772ac3b0ba32b91bb71bba6aeed4daea61e7d2b0578c4f0fe6404d"
+    },
+    {
+      "id": 145275,
+      "members": [
+        "23jbm-6z6mi-ki2ut-fkz5x-yy4uy-6llls-yyodh-xv537-2qonk-2iod3-jae",
+        "chcww-h4keq-lv3sn-kly6y-g3msn-tfy4p-kvlnm-fjurq-5mrw3-i73x5-sqe",
+        "dv3v2-2mdnd-4ftxk-pahkk-ljuoj-jxafe-6acsz-c4xds-plvg7-635u6-uqe",
+        "lyoi5-7tcda-dcurx-alvkd-o6hpb-yrx6d-penu2-mlzpo-evntg-zwiji-nae",
+        "u3mog-24sa6-xaxdz-wsoeu-4snjf-weiig-robvj-q5wcp-g6qdr-d4qio-eqe",
+        "x766n-gnzao-y5q7i-4truy-tzh26-lt3a7-nobwi-4zjjy-a73af-utbwa-wqe",
+        "5zldm-3rijx-6pp6q-twp65-b34xz-6iitk-kqzov-flbdh-ekkx3-3an4a-eqe",
+        "6bp3h-ds5qd-6o7ae-6nmnu-brwpj-2c5iw-yjfnk-4drxh-vxa2o-qcchx-6qe",
+        "rvizw-rkeqq-2z72o-ppdql-zs3s2-nu3nb-agb2s-tmeld-phy5m-prebd-kae",
+        "yzemk-6b2rp-oacic-mfwgt-ktwl7-u2wx3-ue4ma-wafwx-lp4oc-q3dgv-uqe",
+        "t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+        "7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+        "fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+        "fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+        "qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+        "bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+        "klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+        "3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+        "q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+        "ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+        "xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+        "trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+        "kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+        "hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+        "y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+        "td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe"
+      ],
+      "payloadSha256": "34355a7c04ffc59e7b240553ab8711ca994805e8a1715f9513ba2b7d320241b3"
+    }
+  ],
+  "registryReceipts": [
+    {
+      "argumentHex": "0a0408918b04121363616e69737465725f6d6967726174696f6e73",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:51.874Z",
+      "key": "canister_migrations",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "32561",
+      "replySha256": "bac68fb6c65e86f22a2067b5d7faa82dbad808c8cc1c17ec511ab5f40d57d684",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:51.524Z",
+      "valueSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f627231",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.909Z",
+      "key": "data_center_record_br1",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "28398",
+      "replySha256": "4fc261cf09c16eed9e98270570b088d571e5ebb8f7b564547fd1600cad3ef5fa",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.740Z",
+      "valueSha256": "c46c5aa6a2f90dd4b279c6e477ae04ec43598c3dbcd73e86a849ceed9251d1a1"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f667232",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.448Z",
+      "key": "data_center_record_fr2",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "28398",
+      "replySha256": "345865e3cee7bbb84b0a5a5d52cf9e33ced722edb8c0c89c25d41785110c240a",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.280Z",
+      "valueSha256": "02a7817892ee0de6177927a1f092c0b54030a62ea6e931719e9b446551c97796"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f676532",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.099Z",
+      "key": "data_center_record_ge2",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "28398",
+      "replySha256": "f5fe58753652335ca955fa15826fe946c69cd3d4350511c5d5916827829d0e78",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:00.924Z",
+      "valueSha256": "88076f543b459e408c47350f009c81bbfdf9e3ea8852160baa43c880b0a746e4"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f686b31",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.735Z",
+      "key": "data_center_record_hk1",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "34913",
+      "replySha256": "a0623e80bc5fc3d5997b639dc9df02b6b416761e26f48d8a04c020945680943e",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.465Z",
+      "valueSha256": "32c7a59a3c5d1ebad280530db6e3b901c2d1b2247457e428bd3f2c470c56e3ec"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f686b34",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:02.251Z",
+      "key": "data_center_record_hk4",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "38543",
+      "replySha256": "ef55f61f9e75cbc5b03f6084221cd013af6bf61d45018e1ea249f3ffb8684921",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:02.072Z",
+      "valueSha256": "d4e4a5b7f4751e126f0b51dd437910f9f58630b32ae7ce0aa314d16133c95163"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f696d32",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.151Z",
+      "key": "data_center_record_im2",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "49181",
+      "replySha256": "b6342cf5bae017509ffdab3a2097920ca6217207bb9b2723f282a329bb05c628",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:00.924Z",
+      "valueSha256": "019e96fe4ff831267bcaee3a0ae94dfe0bb60e09b4590c813b25fd4ce3ed7450"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f6a6231",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.638Z",
+      "key": "data_center_record_jb1",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "35284",
+      "replySha256": "d693cb85c6fc7094feafbe5188d74c089d3f47b6377619b945faee38220c490d",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.465Z",
+      "valueSha256": "5e282d7b98c7583c2408d8f8148e2dfe6c95d0eb16922d3cd9a14e53df3199d5"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f6b7231",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:02.508Z",
+      "key": "data_center_record_kr1",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "38598",
+      "replySha256": "e9f8c63be7e127b33d1150cfd70776bd3c884fe2a511906e8e413e57ae11c531",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:02.318Z",
+      "valueSha256": "1c09d0f73b6df9eef9631a559a0ca11c836eb3dada421c55e365f2f3984cf825"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f6c6a32",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.629Z",
+      "key": "data_center_record_lj2",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "34032",
+      "replySha256": "ce255c8a6ab1ef92f40f537c193b09158abe7744a6b680a0dc6fe49365d13ad6",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.465Z",
+      "valueSha256": "b5aaccd6929af598d3e6fa573c946dc9e5dfa55d5e42c61be9ab8ff581dc94e2"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f6d6231",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:02.200Z",
+      "key": "data_center_record_mb1",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "28398",
+      "replySha256": "0f2f0864280c7194e987163feee911fd7190935a417cdc1cd8ce7d418ae53df2",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:02.072Z",
+      "valueSha256": "4c897f60d123599036d89ff739d5bdd6d3eda3237529e1401f161da5013cf2b4"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f6d6e32",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.442Z",
+      "key": "data_center_record_mn2",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "36918",
+      "replySha256": "fcd7ea30f65e5626fc407494a5a67c98a1c9107c39bb4a404d12e002d4751982",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.280Z",
+      "valueSha256": "84549b0e003e42d35b96d477b07241e884a2ae21312aa1b6def54487f026e0ef"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f6e6431",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:02.307Z",
+      "key": "data_center_record_nd1",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "36882",
+      "replySha256": "f82211b477eab656aacf2a8dd2c122b1ab365cac8118616e034961d55f1f8e08",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:02.071Z",
+      "valueSha256": "51dec807c60c0ced12cb43a6b20db2d4ed4805f84d762dedd94cb4966175604b"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f6f7231",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:02.070Z",
+      "key": "data_center_record_or1",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "28398",
+      "replySha256": "8639cc2729338ee9c39e0116b48648651b839d50f5c5964729c2674fd7a6caee",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.740Z",
+      "valueSha256": "4e24d17778a2038b622a504f41772f8f3e5c0b4988fb8a03fdcdbfb34fe37485"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f706c32",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.457Z",
+      "key": "data_center_record_pl2",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "38460",
+      "replySha256": "7e0739d8f49ab5e841be5444a4bf280c278bf3fc5b6c1a29c3c7178cd235bc97",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.280Z",
+      "valueSha256": "39c0f2c154608ca592c91819201e573581e0f5abc21d7af36c6816f2db97fa5f"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f736531",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.279Z",
+      "key": "data_center_record_se1",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "49837",
+      "replySha256": "238e5022764dd3faa7009b341dde8aa355d698b49f1f85907cf9d6a709978bae",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:00.924Z",
+      "valueSha256": "88b834db829764d2745997da8c5a851d39407d35fa64e29072e8086460e5804c"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f736731",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.125Z",
+      "key": "data_center_record_sg1",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "28398",
+      "replySha256": "8063f1b111f69a286f34d0ee712ad6a834f57a52f62aab5634039a231095e7c2",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:00.924Z",
+      "valueSha256": "eb0eecce116512e498c1308212c34c6cbe0bc56e64e8f9bcc8001b3a6dad1d5e"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f736733",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:02.315Z",
+      "key": "data_center_record_sg3",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "28398",
+      "replySha256": "90929f77df0b87158be9d169b7a4530d3702cdbcf5a548deaf9d1c9a98d34e66",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:02.071Z",
+      "valueSha256": "fe1b6b52b8cf6cfc488e86ace8df1b6bcfce8d9fbde19fe710447b34b1ff76b7"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f736c31",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.624Z",
+      "key": "data_center_record_sl1",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "37587",
+      "replySha256": "8db4a62cd24fdfc1c6ac20dd26e04d6c22fbb2d0a0c5a69fb6a6843fea4b60ad",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.465Z",
+      "valueSha256": "dfa02c404a279c933a73903e23aaea0c570c042d8c07450ab4f350869401b6c1"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f746f32",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.464Z",
+      "key": "data_center_record_to2",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "28398",
+      "replySha256": "7161762007c951239545c9fc2ea667c99df4da49bb96ee366972bceaf74e6741",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.280Z",
+      "valueSha256": "ba8d74cb2e0ab9049eb3b1713ca6ad4b0068754e21cdd0fac35f7bdd8679b5d1"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f747933",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:02.000Z",
+      "key": "data_center_record_ty3",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "28398",
+      "replySha256": "9b914fd2c10cfb81862c10844447af01e280a5af3008521561e21955cbc5c0c3",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.740Z",
+      "valueSha256": "2429f51cfb65d2a41f6fa1598918b025f31fb031a3cec98515bbf422fd8eacf9"
+    },
+    {
+      "argumentHex": "0a0408918b041216646174615f63656e7465725f7265636f72645f766c32",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:01.860Z",
+      "key": "data_center_record_vl2",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "37536",
+      "replySha256": "7a1b478834c3448ddca33a5f3741b0fa644083d770e870406c686cca473cc2aa",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:01.740Z",
+      "valueSha256": "b44aae7856d9a129083e813fe32ee5a1cd02f3014a18c9a0b7d191a16ebae689"
+    },
+    {
+      "argumentHex": "0a0408918b04120d6e6e735f7375626e65745f6964",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:51.967Z",
+      "key": "nns_subnet_id",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "41",
+      "replySha256": "74ca3bc2b0e0a7a0f6c02c9a4f286cbd1616ef3b3ce2cae7ecf2495d691d6154",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:51.524Z",
+      "valueSha256": "091f3e0043f1428ddf358ead3ff6c6d123a3c48a7f02f092f193d3bb4afe605a"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f3272716f372d6f74326b762d75706f66332d6f647733792d736a636b622d71656962742d6e3536766a2d37623470742d62767274672d7a617935332d347165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:00.354Z",
+      "key": "node_operator_record_2rqo7-ot2kv-upof3-odw3y-sjckb-qeibt-n56vj-7b4pt-bvrtg-zay53-4qe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "66328",
+      "replySha256": "48ee1ee4dd9da1f8ba656f2aa3bdd1106b26116ad5c08333df68a5be01a1f827",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:59.954Z",
+      "valueSha256": "54efed43dbfb9c3a6fb4d59a447b1d01beab116b8344b129e637d3b78c1fbf0a"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f32727a76732d6479796e712d33636864722d73766a65762d76646f746a2d626c6773322d79727866752d6a62706d342d777a7a68742d7a697262342d6d7165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:59.728Z",
+      "key": "node_operator_record_2rzvs-dyynq-3chdr-svjev-vdotj-blgs2-yrxfu-jbpm4-wzzht-zirb4-mqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "65651",
+      "replySha256": "a44bea83dcdb0231cbda448885ebb05792538693118d82690484ef352cfcfa64",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:59.509Z",
+      "valueSha256": "ca90a1ff6dd78f6b3b5d6ecf6019e98989597759ebb912ed5fcfca1d10496b94"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f346c7036692d6b687637712d6c6b676b332d68687263362d79736a61672d6b6f7268372d79736f6a772d37677633682d676c68647a2d72706a72742d737165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:57.939Z",
+      "key": "node_operator_record_4lp6i-khv7q-lkgk3-hhrc6-ysjag-korh7-ysojw-7gv3h-glhdz-rpjrt-sqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "55889",
+      "replySha256": "1c6bda60eae8cdff26d68fd39a03abc7a4a3d5a693b95fb47240be9e38353c81",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:57.626Z",
+      "valueSha256": "cc59bf948242e4a4449896952c238fba61a5cc02dcb322ee170aa612a8a57004"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f35617478642d71346a6f6d2d64747078722d61776433702d65353632782d687061766a2d676f64746a2d6736766d7a2d6f663263362d696c6468682d666165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:57.461Z",
+      "key": "node_operator_record_5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "56889",
+      "replySha256": "1388360b56112f1080e9e265c5876cad17e78f9dfb72f6bdaa76175bd01542aa",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:57.259Z",
+      "valueSha256": "f19f4b00036e24c7c20039a76f1ed3420b36538110bd922ddd7b94678ba3170e"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f376c6477722d76726e6a702d70323375682d36637a7a712d37717034682d71687677322d63326279352d336a70716d2d346e7575332d767835647a2d666165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:00.181Z",
+      "key": "node_operator_record_7ldwr-vrnjp-p23uh-6czzq-7qp4h-qhvw2-c2by5-3jpqm-4nuu3-vx5dz-fae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "59176",
+      "replySha256": "3f661deea4d048c7ea4f204af8bcbd3ca65462abd531628d0f3857b96a38ce90",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:59.954Z",
+      "valueSha256": "fc5bf61734cdbe2b2b9e33312f2aea2662d76aa2d34ed93853a7bae087521b61"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f37727736622d36723771762d616c33756b2d72696d67372d69666b6a762d686574747a2d6c686d6c792d74353567372d78727761632d32356179792d776165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:57.843Z",
+      "key": "node_operator_record_7rw6b-6r7qv-al3uk-rimg7-ifkjv-hettz-lhmly-t55g7-xrwac-25ayy-wae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "65904",
+      "replySha256": "c3be55698ca63e14b767c582e6e52ca7d62e43a2839332ec503ae7aa9217b0dc",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:57.626Z",
+      "valueSha256": "c250a8bc2d926ec97aef6f2ad43a454b7c9b8b23763e1b082fbec5aee0f03a52"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f643462696e2d356f3277672d79636264712d796c6a72372d3435706a762d70746636642d763234336a2d76673678352d646c6f37742d79717536322d357165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:57.568Z",
+      "key": "node_operator_record_d4bin-5o2wg-ycbdq-yljr7-45pjv-ptf6d-v243j-vg6x5-dlo7t-yqu62-5qe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "65120",
+      "replySha256": "605f0773da9d12d3a9428068393a1a7c258702ca68243fe5bdee8db153e02aaa",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:57.259Z",
+      "valueSha256": "a9ca3dce461587e6d75f2d0b28b03a63d8f1067f5b8deb47faf66ade79825b97"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f6467376f662d376773676b2d623770746a2d6d637272632d62786361652d367967326f2d6f6135376a2d363463796f2d76626334642d74336178352d6f7165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:00.629Z",
+      "key": "node_operator_record_dg7of-7gsgk-b7ptj-mcrrc-bxcae-6yg2o-oa57j-64cyo-vbc4d-t3ax5-oqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "65384",
+      "replySha256": "435cf337526a49a0ae540a3c2e7960bb3c353e60b60f29555a6591c654969851",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:00.361Z",
+      "valueSha256": "4867a2f620eda2dab015adc1afaef3d514bc60c2fb919873a9c364bd66e84c4f"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f65753577632d673772376c2d7a7a79326f2d32323761662d686676696e2d6f72666c772d3476646c662d6a37676b732d6e3577726a2d7a657a74372d747165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:59.870Z",
+      "key": "node_operator_record_eu5wc-g7r7l-zzy2o-227af-hfvin-orflw-4vdlf-j7gks-n5wrj-zezt7-tqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "65527",
+      "replySha256": "2a3d6e4269931c35145bb89744a4dbe5d821650788676da30525cf73bf6b8651",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:59.509Z",
+      "valueSha256": "3401711470b012c90cc24acca56c3b84143fce672250e5c7c8b4fdb4c0b7e68a"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f696e6c75662d7a737773742d336f7779332d786b6c73672d6a6e6e36722d697a6f6a372d706633696c2d666f3333642d6768626b612d6c633334702d7a7165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:00.305Z",
+      "key": "node_operator_record_inluf-zswst-3owy3-xklsg-jnn6r-izoj7-pf3il-fo33d-ghbka-lc34p-zqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "63426",
+      "replySha256": "6c29570765b5e28bde723db52d3434ac9135f3dd4bc530bf64fe796deedfc8c0",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:59.954Z",
+      "valueSha256": "49ef82408739be4d848663241e0f175dff227a689551c800aae847aa826ce4b0"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f69756270652d76727a70742d63646635662d6b6b7a68712d72677036332d646b62666f2d666a6537662d36616b6e662d6a656b7a672d33733774762d6f6165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:00.888Z",
+      "key": "node_operator_record_iubpe-vrzpt-cdf5f-kkzhq-rgp63-dkbfo-fje7f-6aknf-jekzg-3s7tv-oae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "65503",
+      "replySha256": "d8d67c14feb40862f4fcb65744b2813b5b778e4036f680f3475f689256e0dad4",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:00.701Z",
+      "valueSha256": "a5ba8289f43d8d484bfb40f910f5d41679c70f9c9c6cb35094978a4b6a0fa7a2"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f6c356c68702d37333469352d74626f74742d76697076632d76756432662d70666837722d67333232372d74676b646a2d347267676d2d61626332652d636165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:59.497Z",
+      "key": "node_operator_record_l5lhp-734i5-tbott-vipvc-vud2f-pfh7r-g3227-tgkdj-4rggm-abc2e-cae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "66016",
+      "replySha256": "870a6d6179dd65e901e02a2c2f7c67aba57d6f4e5a458a8c5078ad5998331f5e",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:57.626Z",
+      "valueSha256": "efe465523fdfb3fe4cca3af4654275f4bfb0d34170eeaacb351dd77584f777a8"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f6d6a6571732d77787170372d746563766e2d37377578652d656f7763682d346c3467792d366c6336662d7973366a652d716e79626d2d35667879612d717165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:00.234Z",
+      "key": "node_operator_record_mjeqs-wxqp7-tecvn-77uxe-eowch-4l4gy-6lc6f-ys6je-qnybm-5fxya-qqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "54430",
+      "replySha256": "ae3b216d4e55b17f3b29fd989701236fbda7d5e2db1d3bfa9a526d26a632d251",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:59.954Z",
+      "valueSha256": "1afc87b89ea8fbb24a5558b2d27c4fc93537d88960b538b3edae6a80daf9a9ca"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f6f7a666b6a2d75676f69752d356b3666642d796963766a2d6b3677626a2d666c7477682d34766d77642d6d71617a6e2d6662646b6e2d6a3575656c2d337165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:00.677Z",
+      "key": "node_operator_record_ozfkj-ugoiu-5k6fd-yicvj-k6wbj-fltwh-4vmwd-mqazn-fbdkn-j5uel-3qe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "54430",
+      "replySha256": "b2bf062becb3aecac82ba71e6a205a70a63a6e165b74e071db97687e0b22ae87",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:00.361Z",
+      "valueSha256": "82cb20654c4c1cec6373d4d7d6cbe959d9df85db8508aec15b78cc56c1018a0f"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f7269346c672d64726c69322d64357a70692d74737365712d736f69766f2d717279646d2d63766a77642d64626d677a2d616c37666a2d34616c36772d696165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:00.600Z",
+      "key": "node_operator_record_ri4lg-drli2-d5zpi-tsseq-soivo-qrydm-cvjwd-dbmgz-al7fj-4al6w-iae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "56782",
+      "replySha256": "79a030371052ac815adb87b8dd6b6d75d30b455478c87d711eccc274d9267df8",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:00.361Z",
+      "valueSha256": "f36e194aaf39c0f6514b67c519b19956ce701a2f53610c008e2eaf01666cc429"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f756a71346b2d35356570632d70673262742d6a743266352d36766171332d64697275372d656470726d2d34327264322d6a377a7a642d796a6161692d327165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:57.968Z",
+      "key": "node_operator_record_ujq4k-55epc-pg2bt-jt2f5-6vaq3-diru7-edprm-42rd2-j7zzd-yjaai-2qe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "66328",
+      "replySha256": "8f58f778b528cbf15e186eddc784aea3cacee8278f819c4e23944ffc1d5e8100",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:57.626Z",
+      "valueSha256": "7b0c078fe70016562a685d7ca08c3a7cebd9e9be041d59d165b8a19d7415f0ed"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f756b6a69332d6a753562782d74793572372d71776b34702d656f62696c2d69737032362d66736f6d672d34346b77662d6a346577372d6f7a6b71792d777165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:59.777Z",
+      "key": "node_operator_record_ukji3-ju5bx-ty5r7-qwk4p-eobil-isp26-fsomg-44kwf-j4ew7-ozkqy-wqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "65585",
+      "replySha256": "18f34b2457963b69a7a90ffed70bd83d896a84247f4360ac5e397269e4225839",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:59.509Z",
+      "valueSha256": "a2c4989e79b4e34b2e6c151d2c5441bbc8a92321598f6b10599762a91592d7fe"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f76696376622d6e6b7a6b742d746a326c7a2d797a7a77342d676663736a2d33656767762d697a6474692d74617270742d66736f6a6d2d6c677132322d776165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:16:00.578Z",
+      "key": "node_operator_record_vicvb-nkzkt-tj2lz-yzzw4-gfcsj-3eggv-izdti-tarpt-fsojm-lgq22-wae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "54430",
+      "replySha256": "74524f4e0d2dfeb212e54508286e6ba4655c127fb7df49e27ec65e3b94a430df",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:16:00.361Z",
+      "valueSha256": "3297fe5efa27ee424381617955595f56178540c7c06c34b1211b4ea435711932"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f767a7378342d6c647069632d337a636f612d6d666b69322d67667361692d6f6b3761702d67623273702d66787661662d636b6437682d6a6c75656d2d717165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:59.942Z",
+      "key": "node_operator_record_vzsx4-ldpic-3zcoa-mfki2-gfsai-ok7ap-gb2sp-fxvaf-ckd7h-jluem-qqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "65433",
+      "replySha256": "44bc513d4b155b70e86714f0ee2c47539051d6ba62b09dcb59ce3fe14f54d003",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:59.509Z",
+      "valueSha256": "c4716de6c6ea0b082d73cdbdcbece941e1c38739a1ccffbe35e45a8fd2ce5af0"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f78706836752d7a337a32742d73376868372d67746c78682d62626762782d6161746c6d2d656162346f2d6273616e6b2d6e717275682d33756234712d736165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:57.498Z",
+      "key": "node_operator_record_xph6u-z3z2t-s7hh7-gtlxh-bbgbx-aatlm-eab4o-bsank-nqruh-3ub4q-sae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "62199",
+      "replySha256": "cab1ee51de655079d3cc5b09754f9f2d19116378a76d609f6f57dd8c39578a83",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:57.259Z",
+      "valueSha256": "d5354151afd301dbae719f4955589991f6a21efbe8a3b9728903b8ba98298e60"
+    },
+    {
+      "argumentHex": "0a0408918b0412546e6f64655f6f70657261746f725f7265636f72645f796c6263332d6437326e662d63763736682d657261376d2d7a65666f622d72356b79772d6b766474702d78713465702d6e746866792d6d6c3575612d696165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:57.604Z",
+      "key": "node_operator_record_ylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "58465",
+      "replySha256": "09d96901f2fdeef8c1268f1f40488620f22760ac23f423bcff9a478a640c6ac6",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:57.259Z",
+      "valueSha256": "ea59dc411abff635c47f3efa4c8f425079de125f0be3d7c83127e95e2b207b9d"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f32336a626d2d367a366d692d6b693275742d666b7a35782d79793475792d366c6c6c732d79796f64682d78763533372d32716f6e6b2d32696f64332d6a6165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:56.842Z",
+      "key": "node_record_23jbm-6z6mi-ki2ut-fkz5x-yy4uy-6llls-yyodh-xv537-2qonk-2iod3-jae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64759",
+      "replySha256": "cbbac0efdec2ecc328e6aa2a74d28ca382e5369258e48fec9a847bec2ed3fcaf",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:56.644Z",
+      "valueSha256": "7702da62f85e23a1dcf6bf37c0749209cad764cf0158992a3a55a174ee999f9a"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f33706a6f352d707a616e752d6c6379776c2d6d79626b652d64796d75772d71667836332d69357473732d346c6f746a2d6e6678346a2d646e6979692d377165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.375Z",
+      "key": "node_record_3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64759",
+      "replySha256": "3a0b9ee708eb46d1882255db7b819adccbb58c8bc68d3eeefa9d338600fa85ba",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.185Z",
+      "valueSha256": "d81bc753bb3e6649fca4ee4f09bf5890177b46af606fc27205987463fd1df546"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f357a6c646d2d3372696a782d36707036712d74777036352d623334787a2d366969746b2d6b717a6f762d666c6264682d656b6b78332d33616e34612d657165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:53.231Z",
+      "key": "node_record_5zldm-3rijx-6pp6q-twp65-b34xz-6iitk-kqzov-flbdh-ekkx3-3an4a-eqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64930",
+      "replySha256": "3196e73e0480d7056380fe41537ef54a617f48e5ef8e4cf10ae2e89c2681b2ab",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:53.137Z",
+      "valueSha256": "a5fba27c4511117f1d83d9f22d7636625587a3dd81595ed52f8534c92c2e9524"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f36627033682d64733571642d366f3761652d366e6d6e752d627277706a2d32633569772d796a666e6b2d34647278682d767861326f2d71636368782d367165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:56.641Z",
+      "key": "node_record_6bp3h-ds5qd-6o7ae-6nmnu-brwpj-2c5iw-yjfnk-4drxh-vxa2o-qcchx-6qe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64740",
+      "replySha256": "b0907c15715a3b37ba1782aaceee2e8b479f340751f8e5e6d128d00f1ea7a7de",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:53.137Z",
+      "valueSha256": "43874a0ebec7d4e12f34d27739aa9c66f66c0f61e1405dcc60bda1aabcc26d9b"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f376e3368372d6e706769792d77716932612d336d6c7a762d7271366f732d69666a62702d7471716f782d7168716a662d63677863692d7a707a786a2d717165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:53.021Z",
+      "key": "node_record_7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64740",
+      "replySha256": "bb29f206586a6b1dd412af0582ac37a62e1f87d39bcde88867fb913b3e0f3af0",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.860Z",
+      "valueSha256": "4316069662a733ffa51a86d48ff3dc497a4e54080895b31b525166d3dec3389f"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f6267366f6c2d75756c366e2d32626c34752d61797a74662d64726e7a7a2d3465637a762d6c6666366d2d33347363792d61647862342d65776868692d657165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.154Z",
+      "key": "node_record_bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64765",
+      "replySha256": "3a724ed33e35a68f30532e28f3788665d694fd992fa640eb81e265158126690f",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:51.971Z",
+      "valueSha256": "9813c972df1998c042c8bc518dab47a8c457bf156907fe696e9c74c405b80088"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f63686377772d68346b65712d6c7633736e2d6b6c7936792d67336d736e2d74667934702d6b766c6e6d2d666a7572712d356d7277332d69373378352d737165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:56.835Z",
+      "key": "node_record_chcww-h4keq-lv3sn-kly6y-g3msn-tfy4p-kvlnm-fjurq-5mrw3-i73x5-sqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64930",
+      "replySha256": "d2314b78ef337126eece02d632f7fecf71e8806e5b49a0fdd6171849c86fa6ac",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:56.644Z",
+      "valueSha256": "a7c9b7c4135e210422acd50bcd47920f3d141c89faadc1103cebd06c5325d547"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f64763376322d326d646e642d346674786b2d7061686b6b2d6c6a756f6a2d6a786166652d366163737a2d63347864732d706c7667372d36333575362d757165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:56.849Z",
+      "key": "node_record_dv3v2-2mdnd-4ftxk-pahkk-ljuoj-jxafe-6acsz-c4xds-plvg7-635u6-uqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64930",
+      "replySha256": "46941a7511d0f9b8048d8067b49c138c3360afd4f82ea689565502a6309ca152",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:56.644Z",
+      "valueSha256": "02352e54a84f9ef490d20327b0dc397080f0671954d86df962cc32cfe709246b"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f667178796f2d7561346f612d373376366f2d677770776a2d70643476742d65623237362d626a6a61622d34766668692d37697a7a6c2d7968716f642d327165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.179Z",
+      "key": "node_record_fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64931",
+      "replySha256": "1c6a556f11c2c02479b3be330d10bb22a7aac6e2e03bf7006d0a326c3720890a",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:51.971Z",
+      "valueSha256": "33f72983298406bfc6f23b861e636c47a84d30d3a90224c97b417c077e7b8729"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f66786471752d657071357a2d6b6d6e6f6b2d63683436662d6a78756a762d6f663777732d33656334622d67737a61702d67746b6c6a2d73786669762d776165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.951Z",
+      "key": "node_record_fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64931",
+      "replySha256": "73f063ea7b3462d821f8302f7f8bb308cd5a34209c39a107ce68a8a4dbb7f847",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.861Z",
+      "valueSha256": "6f27209e0cc1cdc37cf82af8c948aaa808440b4679a2e874b27cebbf79562ef8"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f68636a776f2d33683762652d64733466662d64617369642d78627036692d34757878712d7334646d692d6b776635672d797a7679792d77616b696c2d687165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.749Z",
+      "key": "node_record_hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64766",
+      "replySha256": "3c89ca09811202be6952d2ec1fd80a47b01208391130511f6c4dbf4c60c84893",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.523Z",
+      "valueSha256": "c0aff5e952547436587be63e9b155f5bb8728b56bb5b44ec5f8111e3a71cff1c"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f69656169632d6f6264636b2d663276676c2d6e6f7565792d6a6a68346b2d6f7937746d2d336736796f2d6c367575632d79326f6f742d6e79746b6a2d686165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.522Z",
+      "key": "node_record_ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64768",
+      "replySha256": "0e4de6dff1e2c61af1e5c746af8a4b95e10171b4348edeb49f58539161879de3",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.185Z",
+      "valueSha256": "c3a4031c298eaf8642cbbfe7adfc52748dcdc76bd8d6a395890ece22c444c2ba"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f6b6178376f2d356f7961672d713778626e2d6c706d34642d776b6e67632d64686269672d636134737a2d6b647a6b6b2d6b676b6c6e2d6b6874736b2d647165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.857Z",
+      "key": "node_record_kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64775",
+      "replySha256": "a8e360403f24349446c4143b935bbd0b357ba8b80baad8d3009c21668f0a5bd8",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.523Z",
+      "valueSha256": "ceab9968811ddff4f8d9d1a89f297f2430f906b59f650fbe153ae38b5ecfc29e"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f6b6c6c756a2d76727472702d6b32376a722d636232666d2d6f7977326f2d68726b737a2d6c626f6a742d78763374732d6f666636322d636463627a2d696165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.161Z",
+      "key": "node_record_klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64778",
+      "replySha256": "96da39256e26e62f8dbcc8319a441f51740d9e6f4d115c4f226ea639e9e9b8e6",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:51.971Z",
+      "valueSha256": "7b9b6dcf8558bd36b2dc8604e0f629a86ee9956eab02addc1b38c6a6f6a52d5a"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f6c796f69352d37746364612d64637572782d616c766b642d6f366870622d79727836642d70656e75322d6d6c7a706f2d65766e74672d7a77696a692d6e6165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:56.866Z",
+      "key": "node_record_lyoi5-7tcda-dcurx-alvkd-o6hpb-yrx6d-penu2-mlzpo-evntg-zwiji-nae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64913",
+      "replySha256": "7ebfb79a73e94415707ff16d3832f57afc98f525dc973fe75b94ffdacf773f08",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:56.644Z",
+      "valueSha256": "2f2c2710b9c84c2f0c9db5dfba2757bfbe8de2211c5ae4fee36dfa1b05f0a0e4"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f7136626b6b2d6471686c672d6f7276776b2d346c666a6b2d33666270752d79337334652d76346976732d35797332612d76366f6b372d79716f6c722d697165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.310Z",
+      "key": "node_record_q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64779",
+      "replySha256": "0581f874741e0ddaa930e86f318e28b76e64cb3af9c9987cb34c43d457447176",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.185Z",
+      "valueSha256": "3d4e3b560fcefb43926b01c9de37cdd926fad07dd2ac0d64006e3c7500863e95"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f71667a67642d797a3366692d32667a72652d6b6d3432692d7373676e6c2d667562376b2d6f356d626b2d677379706b2d656f6833342d64686a76702d787165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.167Z",
+      "key": "node_record_qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64955",
+      "replySha256": "43bd22b946668c98932062ee25627b9ceb2c71cab2447a7999b3077f71987d76",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:51.971Z",
+      "valueSha256": "fc6e840b7bf68523cc63db22cd0ef1c0fbc5f00989fda0c8f719d390cb6abe80"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f7276697a772d726b6571712d327a37326f2d707064716c2d7a733373322d6e75336e622d61676232732d746d656c642d706879356d2d70726562642d6b6165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:53.333Z",
+      "key": "node_record_rvizw-rkeqq-2z72o-ppdql-zs3s2-nu3nb-agb2s-tmeld-phy5m-prebd-kae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64955",
+      "replySha256": "dea9c544f8e90a6eb952a780d55fc358e1fd4d04ac0d0df83ec25fd91c01c954",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:53.137Z",
+      "valueSha256": "88f2b22464d95dd01e83fd60e70b34a53bbade6f16b4aa20d3cb8c61588637cc"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f74376275662d616f666a672d61756566642d68367071772d7573766f742d3663796e742d636b3635772d657070736f2d77666868612d786c72667a2d706165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:53.135Z",
+      "key": "node_record_t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64957",
+      "replySha256": "c7c600769dd8e67eebb518c5f68596503c422dd9daad172db41da8907cedcad9",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.860Z",
+      "valueSha256": "955f398d9920381eb9b1e0b3b3268c0573001c8bda0b541b22f0b6c73ec5c968"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f74643571782d66697769342d6d73736e652d35366e37642d32667836742d63636f6c372d74327562642d33646a6c662d6f777775732d6a676e6f652d6e7165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:53.056Z",
+      "key": "node_record_td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64791",
+      "replySha256": "20cfe35c99f65d0c24c0f56dc138e0d7993ae4432042c0309451b941da7772a0",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.860Z",
+      "valueSha256": "8fd7c04965bcd7724a55a1126751127fc106dec31ed877316308195a20a349a0"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f747275707a2d346f337a6d2d36697472332d36666a66332d69706263692d72327363792d70767963672d786c6834782d76746f6b662d61767072362d6f7165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.798Z",
+      "key": "node_record_trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64803",
+      "replySha256": "6611bdc4f463d01e6ea59b745bee6fe0be5a553abb0e3b946ddb7a2c6d0e63fd",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.523Z",
+      "valueSha256": "634730b4d172acacd1fba9dd0ae394ebb792d20089ad0e644407031456bb56a2"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f75336d6f672d32347361362d786178647a2d77736f65752d34736e6a662d77656969672d726f62766a2d71357763702d67367164722d643471696f2d657165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:57.241Z",
+      "key": "node_record_u3mog-24sa6-xaxdz-wsoeu-4snjf-weiig-robvj-q5wcp-g6qdr-d4qio-eqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64957",
+      "replySha256": "b4156bfa850504853577c87492dac89ab90ca87c2d19e3f974480976fbb41abc",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:56.904Z",
+      "valueSha256": "011603857e9d40c3a16fdcdda8ef4e2757f1e143e18017975fdd49445d3c1629"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f783736366e2d676e7a616f2d79357137692d34747275792d747a6832362d6c743361372d6e6f6277692d347a6a6a792d61373361662d75746277612d777165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:57.205Z",
+      "key": "node_record_x766n-gnzao-y5q7i-4truy-tzh26-lt3a7-nobwi-4zjjy-a73af-utbwa-wqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64957",
+      "replySha256": "908cf1ac0faebabc32e2ca1835c58b36acf5db17c512c9e833b7087b7a5b167f",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:56.904Z",
+      "valueSha256": "3d1d5ffc216833e044ff5e9e025ac1cce23f3fe728584947ca61ede8829c2720"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f78733569792d6e787777702d70663262722d33353434642d656c3675662d7875326b662d7178717a6d2d73697a76642d766777666d2d69716966762d6a6165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.497Z",
+      "key": "node_record_xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64821",
+      "replySha256": "f5423c14cf9256bf86b1c85392b73aa3dbded6e6d442e4ed4e6726692ecd6813",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.185Z",
+      "valueSha256": "c59b5e0ebf87270a9be782861d478861231bcc21f304c8b81bd366c32e4302a9"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f79367864692d366e62696c2d3477366a752d34767175782d77646c356d2d756f6675712d32686276342d64656c73332d6b6e7534322d78696576682d686165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:52.705Z",
+      "key": "node_record_y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64824",
+      "replySha256": "e1a81dd96d9bdb6719c2ddc81da213da286e557d2a06fe293463493133458f2f",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:52.523Z",
+      "valueSha256": "f03e0353f6a6845667aadef3070bfe5055a29ede33a82e8ab6cd48668c9c89e6"
+    },
+    {
+      "argumentHex": "0a0408918b04124b6e6f64655f7265636f72645f797a656d6b2d36623272702d6f616369632d6d667767742d6b74776c372d75327778332d7565346d612d77616677782d6c70346f632d71336467762d757165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:53.388Z",
+      "key": "node_record_yzemk-6b2rp-oacic-mfwgt-ktwl7-u2wx3-ue4ma-wafwx-lp4oc-q3dgv-uqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "64958",
+      "replySha256": "f310cab9fac183ad71b787448b275288044d5f80ece43018c89616c3424305ab",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:53.137Z",
+      "valueSha256": "9c1e299efa894e8c9c4129e13f6644c1115fef41a3c7f36f7b477c9c87fe7bf0"
+    },
+    {
+      "argumentHex": "0a0408918b04120d726f7574696e675f7461626c65",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:51.951Z",
+      "key": "routing_table",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "51979",
+      "replySha256": "984cda7bb3ae8d4782e15e7d09c352ad5c26a461a3f301f0d6968fcb572f8242",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:51.524Z",
+      "valueSha256": "ff3aad07e332581d0753e42c609267fcc31bc82a2888ce28aee21bc8b9348832"
+    },
+    {
+      "argumentHex": "0a0408918b04120b7375626e65745f6c697374",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:51.744Z",
+      "key": "subnet_list",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "66956",
+      "replySha256": "600c8ad718a4e91b34c20d91eeb43c7a422dd07457f035b1204ad78d6285275a",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:51.524Z",
+      "valueSha256": "fd4dc2cd87cddf8a362c5360aba565029a66c4d511d73c8e5bc2e98767ebe97f"
+    },
+    {
+      "argumentHex": "0a0408918b04124d7375626e65745f7265636f72645f706165346f2d6f366478662d786b6937712d657a636c782d7a6e7964362d666e6b36772d766b76357a2d356c6677682d78796d32692d6f747272772d667165",
+      "chunked": false,
+      "completedAt": "2026-12-06T18:15:51.932Z",
+      "key": "subnet_record_pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+      "method": "get_value",
+      "pin": "66961",
+      "recordVersion": "66582",
+      "replySha256": "f8c332cb64bd24afaa63e69c01363ce5936923d8851025e903f9baf8c7cbfc0e",
+      "source": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "startedAt": "2026-12-06T18:15:51.524Z",
+      "valueSha256": "7b7881ce6134ae6bba7fe17f80ae462d3b39b2ed092100960326450ebaaa6979"
+    }
+  ],
+  "routingEvidence": "Legacy monolithic value is not the applicable routing table. The complete shard key family was not captured.",
+  "schema": "ic-widgets-split-replay/1",
+  "source": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+  "sourceConfig": {
+    "cyclesCostSchedule": 0,
+    "dkgInterval": 499,
+    "halted": false,
+    "ingressBytesPerMessage": 2097152,
+    "replicaVersion": "eb8309488f14e1415ff6567bd706d514a5167b94",
+    "signingKeys": 0,
+    "subnetType": 4,
+    "unitDelayMillis": 1000
+  },
+  "observedLifecycle": 1,
+  "sourceUsage": {
+    "calls": 82
+  },
+  "recorded": true,
+  "interactions": {
+    "state": "pending",
+    "findings": []
+  }
+}
