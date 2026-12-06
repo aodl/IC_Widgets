@@ -1,7 +1,7 @@
 {
   "schema": "ic-widgets-subnet-split-development-evidence/1",
-  "source": "49d0e8c91e79d449e5d9d665454e96f52d6113a1",
-  "sourceTree": "a7d04f906c7d53082f2990f1448bfa9748e81",
+  "source": "5bb623dcb9703dfedcf3ec43da10a90fe63d247e",
+  "sourceTree": "a48b815b9c9134169db7b5835670465917364b13",
   "catalogue": "e0a13f20f5418ccd75916bdc7546df23dba6d326",
   "originalEvidence": "aa7bbafef22e232fd1aaf0df61c5e527e1dc04fd",
   "artifactScope": "Development only. No production installation sequence was authorized.",
@@ -12,9 +12,13 @@
     "build": "cargo build --release --locked --target wasm32-unknown-unknown -p nexus-reviewer"
   },
   "files": {
-    "README.md": "782803fa171e83ee27578a900c2fa288645ac7acc3d105950aafe5ebedc0a37d",
+    "README.md": "053cb3be744218c8a4009ce0efde7680e1e6febe04e6c306db4960d77331ed41",
     "composed-1280.png": "02b94aee1533f10e3b592085985f311384f6e39502147d8aef7331ffb783ae0a",
-    "composed-390.png": "dcaec1532c2ad86f591748e9b3b65395509e56cffd634e26b6ce5604279061d2",
+    "composed-390.png": "38bc7cee05aac735d9bdfae679af84520290f966a8128d96931d7e750dbff599",
+    "composed-destination-1280.png": "317ba877d20ce6722b40f359c8efe4168265f1b88e925a3790b46b1b5fafb2f4",
+    "composed-destination-390.png": "faf29ade99c0fb13acd73c37223d382d9f7b1c4c1913dd4f46182f48187c2f8f",
+    "composed-remaining-1280.png": "d1ed6cf0cc14d5323539d03f4e75631bf3d08969e323fd0d3d1ab0b4800a01f3",
+    "composed-remaining-390.png": "959a18e779480762bac12260df03e70d78b209ce45824b72cfafe29228e59685",
     "manifest.json": "ef8905b67b0b69f96ed3542021b4e5a6f5dde71f624193da84184d35e58e66a2",
     "neutral-review.md": "014d2bd667c76b50ea6741039abf3093df1e884dd0e98b90ecba32faa7581c49",
     "neutral-review.zip": "08bf633d531ade1b8a63ed1efa3a7ea349dd5fef4d1ba1957e3d2147e443a909",
@@ -22,12 +26,18 @@
     "proposal-145276-remaining-registry-66961-projected.png": "6bebc2f60d13722b521c5f84122c6e759580892f0fe5816c0438268801846e2e",
     "reviewer-development.wasm.gz": "1378883d198e79be6d4e36e16a075ae8352ff0d4c67afcba0f903b56fa34fac1",
     "runtime-browser-candidate.log": "cb5bcaa947fd1bcf5e45204980f4a0711ea5ed5db919059ff3fd8886fe5d7402",
+    "runtime-browser-map-evidence.log": "cb5bcaa947fd1bcf5e45204980f4a0711ea5ed5db919059ff3fd8886fe5d7402",
     "runtime-candid.log": "62544c46cd47dca6be6a3165c3c5689e81330ce0f332728ad0195411d796ed4d",
     "runtime-nexus-tests.log": "0ac11c8c1672ec39f90b352ecc50ade580963afa11ffced4c3857920ccd10d46",
+    "runtime-pocketic-final.log": "ec7599656397fbdd3fb6d13012d5e8c6dce03057302ce1ab415daf0187f7004f",
     "runtime-reviewer-build.log": "5a3cd837435719a31c9a63ecd8da02b701974adb1f780fb4d459685c1fe0ca4c",
+    "runtime-source-fixture-build.log": "78a20380d7d80d35633f2dfcf01735d0d4f0fa045a39fa46b160f4d78974586e",
+    "runtime-web-tests-discovery-correction.log": "ba0166012bdd5d2c2899882908860d9a1c1b0292295e36404dcc3dca6731d06b",
     "runtime-web-tests-final.log": "a338f30d2d8e0523d7753fe27d1117b048162e100f248ae0a2da10dfb56aef54",
+    "runtime-wire-replay.log": "28f0127cce6c38dce69a51584199e059817b9d3f757a45f871f4ffae07c4273f",
     "standalone-1280.png": "bd110ac3fff4aedec41a3736841b5042aa8c025513454157985a4be0ec99b6bb",
-    "standalone-390.png": "141f35b072b5af9c74dfb4e38dc7d0a78538ab486bd51dd4a109c7c1c5037416",
+    "standalone-390.png": "ac87e19a65f81df59b85b235517c88469d33327fd736e7a17c35a68fe1a871e9",
+    "synthetic-live-observation.did": "fe720fa4c056215d1128e1f33c360e3852d36dc5c3391df9f1b7720e4e8f4a98",
     "technical-evidence.json": "7dbe2ce884927152c39214ea6e88de888b914e647de1514eef5bb4ac80ebb675"
   }
 }

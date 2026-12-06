@@ -1,0 +1,4 @@
+   Compiling nexus-domain v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/crates/domain)
+   Compiling nexus-ic-sources v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/crates/ic-sources)
+   Compiling nexus-source-fixture v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/tests/source-fixture)
+    Finished `release` profile [optimized] target(s) in 24.19s
