@@ -1,4 +1,4 @@
-import { interactionChecks } from './review-checks.js';
+import { reviewCheckSummary } from './review-checks.js';
 import { result } from './client.js';
 import { splitMapProfile } from './composed-scope.js';
 import { metrics } from './detail-model.js';
@@ -134,7 +134,7 @@ export function mountSplitInspector(call, { local = false } = {}) {
             && functionId === 56 && hex(hash) === data.payloadSha256)) {
           throw new Error('Discovery did not match the retained split executable.');
         }
-        const checks = interactionChecks({ response }, data.source);
+        const checks = reviewCheckSummary([], undefined, { response }, data.source).interactions;
         // Keep earlier findings even when a newer bounded scan is incomplete.
         if (checks.state === 'incomplete' && data.interactions.findings.length) {
           const observed = new Set(checks.findings.map(row => row.text));

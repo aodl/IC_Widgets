@@ -196,8 +196,8 @@ export function interactionChecks(observation, splitSource) {
   };
 }
 
-export function reviewCheckSummary(rows, order, observation) {
-  const { overview, observations, findings, receipts, limited, state, observedAt, previousIncomplete } = interactionChecks(observation);
+export function reviewCheckSummary(rows, order, observation, splitSource) {
+  const { overview, observations, findings, receipts, limited, state, observedAt, previousIncomplete } = interactionChecks(observation, splitSource);
   return { instructions: (rows ?? []).filter(row => branch(row.scenario) === order).map(integrity),
     assumption: transitionAssumption, interactions: { overview, observations, findings, receipts, limited, state, observedAt, previousIncomplete } };
 }

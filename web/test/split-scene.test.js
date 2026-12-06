@@ -22,3 +22,24 @@ test('both split scenes carry an independent result identity and clear together'
   }).members, []);
   assert.deepEqual(Object.values(splitScenes()).map(output => output.kind), ['waiting', 'waiting']);
 });
+
+test('split discovery preserves a typed relationship in JSON-safe publication evidence', async () => {
+  const { reviewCheckSummary } = await import('../src/review-checks.js');
+  const { publicationInteractions } = await import('../src/review-markdown.js');
+  const source = Principal.fromUint8Array(Uint8Array.of(1));
+  const node = Principal.fromUint8Array(Uint8Array.of(2));
+  const proposal = (id, fn) => ({ id, function: [fn], lifecycle: { Open: null }, observed_at: 9n,
+    target_subnet: [source], motion: false, topic: 8 });
+  const observation = (id, other, role, otherRole, fn) => ({ response: { outcome: { Ok: {
+    coverage: { oldest_listed: [], issues: [] }, complete: false, proposals: [proposal(other, fn)],
+    matches: [{ proposal: id, other, node, requested_role: { [role]: null }, other_role: { [otherRole]: null } }],
+  } } } });
+  const fromSplit = reviewCheckSummary([], undefined, observation(12n, 11n, 'NewSubnetMember', 'Incoming', 31),
+    source.toText()).interactions;
+  assert.equal(fromSplit.state, 'incomplete');
+  assert.equal(JSON.parse(JSON.stringify(fromSplit)).findings[0].proposal, '11');
+  assert.match(publicationInteractions(fromSplit).join(' '), /Proposal #11.*would add the node to the source subnet/);
+  const fromMembership = reviewCheckSummary([], undefined, observation(11n, 12n, 'Incoming', 'NewSubnetMember', 56)).interactions;
+  assert.match(publicationInteractions(fromMembership).join(' '), /Proposal #12.*allocates this node to the new subnet/);
+  assert.match(publicationInteractions(fromMembership).join(' '), /wasn’t able to complete all checks/);
+});
