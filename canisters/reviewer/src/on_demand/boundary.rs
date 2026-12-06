@@ -345,6 +345,22 @@ async fn api_boundary_review(ids: Vec<u64>) -> Result<LiveResponse<BoundaryRevie
     Ok(request.finish(outcome))
 }
 
+/// Observe current Governance lifecycle without opening or rebasing a Registry comparison.
+#[ic_cdk::update]
+async fn boundary_proposal_lifecycle(
+    ids: Vec<u64>,
+) -> Result<LiveResponse<Vec<ProposalEvidence>>, String> {
+    if ids.is_empty() || !valid_selection(&ids) {
+        return Err("Select one or two distinct positive proposal IDs.".into());
+    }
+    let guard = RequestGuard::acquire()?;
+    let mut request = Request::new(guard.0);
+    let outcome = read_proposals(&mut request, sources().governance, &ids)
+        .await
+        .map(|rows| rows.into_iter().map(|row| row.evidence).collect());
+    Ok(request.finish(outcome))
+}
+
 async fn read_proposals(
     request: &mut Request,
     governance_id: Principal,

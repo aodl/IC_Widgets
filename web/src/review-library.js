@@ -3,6 +3,7 @@ import { prepareSplitReview } from './split-replay.js';
 import { templatePanel } from './publication-preparation.js';
 import { action, el, saveFile, styled, time } from './view.js';
 import { boundaryTechnical } from './boundary-report.js';
+import { boundaryLifecycleObservation } from './terminal-outcome.js';
 import { captureQueuedProposal, capturedDiscoveryBinding, checkCapturedDiscovery, continueQueuedProposal, observeQueuedBaseline, verifyCapturedAssignments } from './review-capture.js';
 import { maxCaseBytes, proposalQueue, sha256, verifyCase } from './review-case.js';
 import { caseRecord, deleteCaseRow, readCases, writeCaseRows } from './review-case-store.js';
@@ -367,20 +368,30 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       + ' at ' + time(BigInt(item.observedNs))).join(', ');
     let lifecycleObservation;
     const status = el('p', 'Current lifecycle has not been checked.');
+    status.setAttribute('role', 'status');
     const check = action('Check current lifecycle', async () => {
       check.disabled = true;
       try {
-        const reply = await call(isCurrent, client =>
-          client.subnet_activity_cached(snapshot.scope.ids.map(BigInt), []));
-        const observed = reply?.Ok?.outcome?.Ok?.proposals ?? [];
+        const ids = snapshot.scope.ids;
+        const reply = await call(isCurrent, client => snapshot.scope.pool
+          ? client.boundary_proposal_lifecycle(ids.map(BigInt))
+          : client.subnet_activity_cached(ids.map(BigInt), []));
         if (!isCurrent()) return;
-        if (!snapshot.scope.ids.every(id => observed.some(item => String(item.id) === id))) throw new Error('Lifecycle evidence unavailable.');
-        lifecycleObservation = 'Current observation: ' + snapshot.scope.ids.map(id => {
-          const proposal = observed.find(item => String(item.id) === id);
-          return '#' + id + ' ' + (proposal ? Object.keys(proposal.lifecycle)[0] + ' at ' + time(proposal.observed_at) : 'unavailable');
-        }).join(', ');
+        let observation;
+        if (snapshot.scope.pool) {
+          observation = boundaryLifecycleObservation(reply, ids, captured.data.initial);
+        } else {
+          const observed = reply?.Ok?.outcome?.Ok?.proposals ?? [];
+          if (!ids.every(id => observed.some(item => String(item.id) === id))) throw new Error('Lifecycle evidence unavailable.');
+          observation = ids.map(id => {
+            const proposal = observed.find(item => String(item.id) === id);
+            return '#' + id + ' ' + Object.keys(proposal.lifecycle)[0] + ' at ' + time(proposal.observed_at);
+          }).join(', ');
+        }
+        lifecycleObservation = 'Current observation: ' + observation;
         status.textContent = lifecycleObservation;
       } catch {
+        if (!isCurrent()) return;
         status.textContent = lifecycleObservation ? lifecycleObservation + ' - Latest refresh failed.' : 'Current lifecycle observation unavailable.';
       }
       finally { check.disabled = false; }

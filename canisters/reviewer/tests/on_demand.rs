@@ -1586,3 +1586,86 @@ fn exact_production_package_batch_and_rollback_keep_collector_off() {
         settings.memory_metrics.stable_memory_size
     );
 }
+
+#[test]
+#[ignore = "run through scripts/test-m0.sh to build Wasms and start PocketIC"]
+fn boundary_lifecycle_uses_only_governance_for_open_and_terminal_proposals() {
+    use nexus_review_engine::ProposalEvidence;
+
+    assert!(enabled());
+    let pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .build();
+    let controller = id(88, 1);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, pic.topology().get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, pic.topology().get_app_subnets()[0]);
+    pic.install_canister(
+        fixture,
+        wasm("target/wasm32-unknown-unknown/release/nexus_source_fixture.wasm"),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        wasm(".local/reviewer-fixture.wasm"),
+        encode_one(Some(Sources {
+            registry: fixture,
+            governance: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "load_boundary_fixture",
+        encode_one(0u8).unwrap(),
+    );
+    let observe = |ids: Vec<u64>| {
+        call::<Result<LiveResponse<Vec<ProposalEvidence>>, String>>(
+            &pic,
+            reviewer,
+            Principal::anonymous(),
+            "boundary_proposal_lifecycle",
+            encode_one(ids).unwrap(),
+        )
+    };
+    for invalid in [vec![], vec![0], vec![990_430, 990_430]] {
+        assert!(observe(invalid).is_err());
+    }
+    let verify = |response: LiveResponse<Vec<ProposalEvidence>>, count: usize| {
+        assert_accounting(&response);
+        assert_eq!(response.registry_version, None);
+        assert_eq!(response.receipts.len(), count);
+        assert!(
+            response
+                .receipts
+                .iter()
+                .all(|row| { row.source == fixture && row.method == "get_proposal_info" })
+        );
+        response.outcome.unwrap()
+    };
+    let original = verify(observe(vec![990_430]).unwrap(), 1);
+    assert_eq!(original[0].function, 43);
+    assert_eq!(original[0].lifecycle_status, 1);
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "load_boundary_fixture",
+        encode_one(14u8).unwrap(),
+    );
+    let current = verify(observe(vec![990_430, 990_440]).unwrap(), 2);
+    assert_eq!(
+        current
+            .iter()
+            .map(|row| (row.id, row.function, row.lifecycle_status))
+            .collect::<Vec<_>>(),
+        [(990_430, 43, 2), (990_440, 44, 4)]
+    );
+    assert_eq!(current[0].payload_hash, original[0].payload_hash);
+}
