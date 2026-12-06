@@ -1,0 +1,97 @@
+{
+  "status": "settled",
+  "qualifiedEvidencePublishedBeforeFundingRevision": "68c0d4c04d59ccb00f94cbab253225736a85cd73",
+  "fundingPreflightSample": "2026-12-06T22:16:50Z",
+  "fundingPreflightCertifiedConversionRate": {
+    "xdrPermyriadPerIcp": 12277,
+    "sourceTimestamp": "2026-12-06T22:14:00.000Z",
+    "certificateVerified": true
+  },
+  "settledProductionSample": "2026-12-06T22:18:02Z",
+  "aggregateWalletCapE8s": 70000000,
+  "totalLedgerTransferE8s": 66791563,
+  "totalLedgerFeesE8s": 30000,
+  "totalReconciledWalletDebitE8s": 66821563,
+  "totalCycleCredit": 820000018951,
+  "allFiveTargetsPassedSettledPolicy": true,
+  "topUps": [
+    {
+      "alias": "reviewer",
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "ledgerBlock": 41001334,
+      "targetCycles": 500000000000,
+      "notifiedCycles": 500000001674,
+      "ledgerAmountE8s": 40726562,
+      "ledgerFeeE8s": 10000,
+      "observedWalletDebitE8s": 40736562,
+      "balanceBeforeCycles": 2093051232084,
+      "balanceAfterCycles": 2593046149737,
+      "confirmedAt": "2026-12-06T22:17:25.865426+00:00",
+      "certifiedConversionRate": {
+        "xdrPermyriadPerIcp": 12277,
+        "sourceTimestamp": "2026-12-06T22:14:00.000Z",
+        "certificateVerified": true
+      },
+      "ledgerVerification": {
+        "blockIndex": "41001334",
+        "transferE8s": 40726562,
+        "feeE8s": 10000,
+        "confirmedLedgerTimestampNs": "1796595435679584393",
+        "signedLedgerReplySha256": "10d9f022a2c0fc36080b7399578b6316a5bb686e71013ce1f77ad7d911218e78",
+        "destinationAndIntentMatched": true
+      }
+    },
+    {
+      "alias": "map",
+      "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+      "ledgerBlock": 41001336,
+      "targetCycles": 300000000000,
+      "notifiedCycles": 300000010826,
+      "ledgerAmountE8s": 24435938,
+      "ledgerFeeE8s": 10000,
+      "observedWalletDebitE8s": 24445938,
+      "balanceBeforeCycles": 406041562823,
+      "balanceAfterCycles": 706039427603,
+      "confirmedAt": "2026-12-06T22:17:40.073181+00:00",
+      "certifiedConversionRate": {
+        "xdrPermyriadPerIcp": 12277,
+        "sourceTimestamp": "2026-12-06T22:14:00.000Z",
+        "certificateVerified": true
+      },
+      "ledgerVerification": {
+        "blockIndex": "41001336",
+        "transferE8s": 24435938,
+        "feeE8s": 10000,
+        "confirmedLedgerTimestampNs": "1796595450664071756",
+        "signedLedgerReplySha256": "a62521a8e498e519d2d5686494983730f50c6b72b7c8c0470b22692de4d8f7e5",
+        "destinationAndIntentMatched": true
+      }
+    },
+    {
+      "alias": "inspector",
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "ledgerBlock": 41001338,
+      "targetCycles": 20000000000,
+      "notifiedCycles": 20000006451,
+      "ledgerAmountE8s": 1629063,
+      "ledgerFeeE8s": 10000,
+      "observedWalletDebitE8s": 1639063,
+      "balanceBeforeCycles": 661645930350,
+      "balanceAfterCycles": 681643992801,
+      "confirmedAt": "2026-12-06T22:17:51.470624+00:00",
+      "certifiedConversionRate": {
+        "xdrPermyriadPerIcp": 12277,
+        "sourceTimestamp": "2026-12-06T22:14:00.000Z",
+        "certificateVerified": true
+      },
+      "ledgerVerification": {
+        "blockIndex": "41001338",
+        "transferE8s": 1629063,
+        "feeE8s": 10000,
+        "confirmedLedgerTimestampNs": "1796595463591343549",
+        "signedLedgerReplySha256": "49954b205a24588298cedf6fbb0d0ee7cd0170e7509cfb50add1aa6d9d8b86b1",
+        "destinationAndIntentMatched": true
+      }
+    }
+  ]
+}
