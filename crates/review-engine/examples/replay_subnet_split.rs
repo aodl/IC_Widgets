@@ -36,12 +36,13 @@ fn observation(
         return Err("Proposal ID differs from capture".into());
     }
     let instruction = info.executable().ok_or("Execution instruction missing")?;
+    let id_text = id.to_string();
     let receipt = fs::read_to_string(root.join(relative).join("governance.jsonl"))?
         .lines()
         .map(serde_json::from_str::<Value>)
         .collect::<Result<Vec<_>, _>>()?
         .into_iter()
-        .find(|row| row["id"] == id.to_string())
+        .find(|row| row["id"].as_str() == Some(id_text.as_str()))
         .ok_or("Governance query metadata missing")?;
     let evidence = ProposalEvidence {
         id,
@@ -202,6 +203,7 @@ fn main() -> Result<(), Failure> {
         .map(|raw| serde_json::from_slice::<Vec<Value>>(&raw))
         .transpose()?
         .unwrap_or_default();
+    let pin_text = pin.to_string();
     let mut prep = vec![];
     for id in stages {
         let (info, evidence, _) = observation(root, id, "")?;
@@ -225,7 +227,7 @@ fn main() -> Result<(), Failure> {
             .iter()
             .find(|row| {
                 row["id"] == id
-                    && row["registry"] == pin.to_string()
+                    && row["registry"].as_str() == Some(pin_text.as_str())
                     && row["payloadSha256"] == hex(&evidence.payload_hash)
             })
             .and_then(|row| row["registeredUnassigned"].as_array())
@@ -251,7 +253,7 @@ fn main() -> Result<(), Failure> {
         .enumerate()
     {
         let data: Value = serde_json::from_str(line)?;
-        if data["pin"] == pin.to_string() {
+        if data["pin"].as_str() == Some(pin_text.as_str()) {
             let key = data["key"]
                 .as_str()
                 .ok_or("Malformed Registry receipt key")?
