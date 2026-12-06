@@ -1,0 +1,15 @@
+
+running 1 test
+2026-12-06T21:33:10.387966Z  INFO pocket_ic_server: The PocketIC server is listening on port 36009
+test split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines has been running for over 60 seconds
+Split fixture: 213 source calls, 21728 source bytes, 79016 Candid bytes
+Split fixture: 5 source calls, 2215 source bytes, 20675 Candid bytes
+Split fixture: 208 source calls, 20572 source bytes, 76848 Candid bytes
+Split fixture: 4 source calls, 2574 source bytes, 2254 Candid bytes
+Split fixture diagnosis: Source { observation: 2, reason: "A terminal proposal cannot establish a historical split baseline. Open retained evidence." }
+Split fixture: 84 source calls, 10910 source bytes, 49277 Candid bytes
+Split fixture: 1 source calls, 881 source bytes, 1864 Candid bytes
+Split fixture diagnosis: Source { observation: 1, reason: "A terminal proposal cannot establish a historical split baseline. Open retained evidence." }
+test split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 86.12s

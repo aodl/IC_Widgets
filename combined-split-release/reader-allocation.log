@@ -1,0 +1,10 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in local-disposable-workspace/reader-allocation/dfx.json
+Replica API running in the background on 127.0.0.1:4979
+Installed code for canister reviewer, with canister ID uxrrr-q7777-77774-qaaaq-cai
+pre-read allocated_pages = 257 : nat64;
+post-empty-manifest allocated_pages = 257 : nat64;
+post-completed-list allocated_pages = 385 : nat64;
+(vec {})
+Using project-specific network 'local' defined in local-disposable-workspace/reader-allocation/dfx.json
+All local network processes stopped

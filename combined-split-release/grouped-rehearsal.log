@@ -1,0 +1,62 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in local-disposable-workspace/rehearsal/dfx.json
+Replica API running in the background on 127.0.0.1:4999
+Created a wallet for the disposable local replica.
+reviewer canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+Installed code for canister reviewer, with canister ID uxrrr-q7777-77774-qaaaq-cai
+predecessor reviewer 6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e
+      allocated_pages = 257 : nat64;
+inspector canister created with canister id: uzt4z-lp777-77774-qaabq-cai
+Installed code for canister inspector, with canister ID uzt4z-lp777-77774-qaabq-cai
+predecessor inspector 4726c0c2232a002fdf83f1807084b627a291df49afb84f039a66f28dcb787cbf
+{"alias":"inspector","phase":"predecessor","paths":[["/embed","6be1b3f6cadca9657697e8dc844595116a59c1b860f1c0b55b93147d6da16461"],["/styles.1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c.css","1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c"],["/app.c6609be1589d479ff570df49a37020de2863bc174d39bb6a2ec39587b88d1f87.js","c6609be1589d479ff570df49a37020de2863bc174d39bb6a2ec39587b88d1f87"]]}
+standalone canister created with canister id: umunu-kh777-77774-qaaca-cai
+Installed code for canister standalone, with canister ID umunu-kh777-77774-qaaca-cai
+predecessor standalone 80a2575329392f257dcc96da8d1f4b92196127327632bdf33c667f4cb255d3ad
+{"alias":"standalone","phase":"predecessor","paths":[["/","624df45420f59beea99ef79c2b65d20a144f30ff6621f519cfd6d3b98b40676c"],["/styles.1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c.css","1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c"],["/app.9f2ea52c7a8a92b16bf79a823d4971d66153e75499b7804429c2e7a49c395837.js","9f2ea52c7a8a92b16bf79a823d4971d66153e75499b7804429c2e7a49c395837"],["/firewall","f9658586038886983fdebaa3a7d79d636e55523fe90ec8df46eb985214387333"],["/test-cases","bdb3c2e86053ffb2b870f9b2af99013d11a12390ad6651a45dda2d904dd665da"]]}
+map canister created with canister id: ulvla-h7777-77774-qaacq-cai
+Installed code for canister map, with canister ID ulvla-h7777-77774-qaacq-cai
+predecessor map 002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804
+{"alias":"map","phase":"predecessor","paths":[["/embed","12e399d8e486fad0fde3547df473551b9b8bde20fdb3af4c51da25c0abe1415d"],["/styles.65e2db98ce8bd110e74ac2a1eebd54e509f9c48970035956ac1db06aabe0fd31.css","65e2db98ce8bd110e74ac2a1eebd54e509f9c48970035956ac1db06aabe0fd31"],["/app.56b139d41516e54564671212c7f426d6f95551ab389fb978053499527fe10942.js","56b139d41516e54564671212c7f426d6f95551ab389fb978053499527fe10942"]]}
+nexus canister created with canister id: ucwa4-rx777-77774-qaada-cai
+Installed code for canister nexus, with canister ID ucwa4-rx777-77774-qaada-cai
+predecessor nexus f2796bb753016539cc6216297abda0da5086641bd043d0bc4f1183afd4e502f0
+{"alias":"nexus","phase":"predecessor","paths":[["/catalogue.json","ed96418e1898ee28a69cfe34bfee65c22c1f3b6efd9d53bc59ce6ba4bd47d49e"],["/","5ce7d6461691ec8c3cdaae4b184e289a6df33ade15cac21c4a2427244553b359"],["/app.js","4348b58672be677b2d0cbbf30b7b53a26b786423ae384d0801f972398d6195dc"],["/styles.css","362859baf00df36179acec2ecab445d5452ac3bf992e9eb8d68b02447b91ff45"],["/bridge.js","a73b67c09f1465bd13520687212d70d2ba17c2a605f740d10f2da5d05b2833f9"],["/composition.js","12b56387fc240cfcd9089640527ec856361c660b485f62161661ae8558f80d94"]]}
+Caused by: The replica returned a rejection error: reject code CanisterError, reject message Error from Canister uxrrr-q7777-77774-qaaaq-cai: Canister has no update method 'boundary_proposal_lifecycle'..
+Upgraded code for canister reviewer, with canister ID uxrrr-q7777-77774-qaaaq-cai
+candidate reviewer 6fe7527b6ad63838332313a60b03928b39d33ce61cf710c05bc9be8971368d6e
+      allocated_pages = 513 : nat64;
+(variant { Err = "Select one or two distinct positive proposal IDs." })
+    Err = "Select a split and up to three distinct preparatory proposal IDs."
+{"alias":"inspector","phase":"predecessor","paths":[["/embed","6be1b3f6cadca9657697e8dc844595116a59c1b860f1c0b55b93147d6da16461"],["/styles.1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c.css","1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c"],["/app.c6609be1589d479ff570df49a37020de2863bc174d39bb6a2ec39587b88d1f87.js","c6609be1589d479ff570df49a37020de2863bc174d39bb6a2ec39587b88d1f87"]]}
+{"alias":"standalone","phase":"predecessor","paths":[["/","624df45420f59beea99ef79c2b65d20a144f30ff6621f519cfd6d3b98b40676c"],["/styles.1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c.css","1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c"],["/app.9f2ea52c7a8a92b16bf79a823d4971d66153e75499b7804429c2e7a49c395837.js","9f2ea52c7a8a92b16bf79a823d4971d66153e75499b7804429c2e7a49c395837"],["/firewall","f9658586038886983fdebaa3a7d79d636e55523fe90ec8df46eb985214387333"],["/test-cases","bdb3c2e86053ffb2b870f9b2af99013d11a12390ad6651a45dda2d904dd665da"]]}
+Upgraded code for canister inspector, with canister ID uzt4z-lp777-77774-qaabq-cai
+candidate inspector 769205cd8225406885b45ba5fd56cb34f9c076310d1f5a32f97e7d670bec8373
+{"alias":"inspector","phase":"candidate","paths":[["/embed","91a46e00e06c78d7ea2c8d7e0dac30c344138f78e1a38eff5b8879554ee00033"],["/styles.bb2c29006d78b141ccb0b44cf85eb04a810f659d775dbc07226175d66336d1a6.css","bb2c29006d78b141ccb0b44cf85eb04a810f659d775dbc07226175d66336d1a6"],["/app.3131e0b78f097bc9177e9d75b74697cf262fa452a567f92bcc8cd7d27c8a3e5a.js","3131e0b78f097bc9177e9d75b74697cf262fa452a567f92bcc8cd7d27c8a3e5a"]]}
+Upgraded code for canister standalone, with canister ID umunu-kh777-77774-qaaca-cai
+candidate standalone 8ea93b667acdd1d26db9118dc07c189b83a2a5dad369dbf9efb0b275d8afa25e
+{"alias":"standalone","phase":"candidate","paths":[["/","da0825b32dad4ba21c2685270e38e598bb8f7049ae8b2b04874d67ccdfc57b95"],["/styles.bb2c29006d78b141ccb0b44cf85eb04a810f659d775dbc07226175d66336d1a6.css","bb2c29006d78b141ccb0b44cf85eb04a810f659d775dbc07226175d66336d1a6"],["/app.ed2c5adcb340b9304540655e78cd215df1f2e9efea5a12339207b7cdcf4ce322.js","ed2c5adcb340b9304540655e78cd215df1f2e9efea5a12339207b7cdcf4ce322"],["/firewall","13c77afd7deb8e9cf9adc675ebcdacfc4a7a1b18d7b87533d3ea0708d7f5d7e6"],["/test-cases","98c1c33c608c72ef96271d722b8eed34c4ce535c1110fb456c5c60a10d7b6d76"]]}
+Upgraded code for canister map, with canister ID ulvla-h7777-77774-qaacq-cai
+candidate map a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da
+{"alias":"map","phase":"candidate","paths":[["/embed","7ce3e582d93a855d95530ebfbcde537d0b83f24c52d50d1a47dd72caad80d5e3"],["/styles.cd1dd6f1cbdc5281a6df47f2c505b5d32bed1567ac3020adebfd2bc5fccb9d71.css","cd1dd6f1cbdc5281a6df47f2c505b5d32bed1567ac3020adebfd2bc5fccb9d71"],["/app.d3ec318b9b877ecdfc8d7ba45fa575dfc648c434dcd706c8dcb0812b5a6328f2.js","d3ec318b9b877ecdfc8d7ba45fa575dfc648c434dcd706c8dcb0812b5a6328f2"]]}
+Upgraded code for canister nexus, with canister ID ucwa4-rx777-77774-qaada-cai
+candidate nexus 6bdd1c1bcc7bca36fc7377c77220b9c59173ac8c9ae38f6e703d648eb703d86e
+{"alias":"nexus","phase":"candidate","paths":[["/catalogue.json","dcae0f0787f482eed6996e5ada40b406ab04dd3811f7b1b960783a9ccc94acdf"],["/","5ce7d6461691ec8c3cdaae4b184e289a6df33ade15cac21c4a2427244553b359"],["/app.js","4348b58672be677b2d0cbbf30b7b53a26b786423ae384d0801f972398d6195dc"],["/styles.css","362859baf00df36179acec2ecab445d5452ac3bf992e9eb8d68b02447b91ff45"],["/bridge.js","a73b67c09f1465bd13520687212d70d2ba17c2a605f740d10f2da5d05b2833f9"],["/composition.js","12b56387fc240cfcd9089640527ec856361c660b485f62161661ae8558f80d94"]]}
+Upgraded code for canister nexus, with canister ID ucwa4-rx777-77774-qaada-cai
+restored nexus f2796bb753016539cc6216297abda0da5086641bd043d0bc4f1183afd4e502f0
+{"alias":"nexus","phase":"restored","paths":[["/catalogue.json","ed96418e1898ee28a69cfe34bfee65c22c1f3b6efd9d53bc59ce6ba4bd47d49e"],["/","5ce7d6461691ec8c3cdaae4b184e289a6df33ade15cac21c4a2427244553b359"],["/app.js","4348b58672be677b2d0cbbf30b7b53a26b786423ae384d0801f972398d6195dc"],["/styles.css","362859baf00df36179acec2ecab445d5452ac3bf992e9eb8d68b02447b91ff45"],["/bridge.js","a73b67c09f1465bd13520687212d70d2ba17c2a605f740d10f2da5d05b2833f9"],["/composition.js","12b56387fc240cfcd9089640527ec856361c660b485f62161661ae8558f80d94"]]}
+Upgraded code for canister map, with canister ID ulvla-h7777-77774-qaacq-cai
+restored map 002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804
+{"alias":"map","phase":"restored","paths":[["/embed","12e399d8e486fad0fde3547df473551b9b8bde20fdb3af4c51da25c0abe1415d"],["/styles.65e2db98ce8bd110e74ac2a1eebd54e509f9c48970035956ac1db06aabe0fd31.css","65e2db98ce8bd110e74ac2a1eebd54e509f9c48970035956ac1db06aabe0fd31"],["/app.56b139d41516e54564671212c7f426d6f95551ab389fb978053499527fe10942.js","56b139d41516e54564671212c7f426d6f95551ab389fb978053499527fe10942"]]}
+Upgraded code for canister standalone, with canister ID umunu-kh777-77774-qaaca-cai
+restored standalone 80a2575329392f257dcc96da8d1f4b92196127327632bdf33c667f4cb255d3ad
+{"alias":"standalone","phase":"restored","paths":[["/","624df45420f59beea99ef79c2b65d20a144f30ff6621f519cfd6d3b98b40676c"],["/styles.1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c.css","1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c"],["/app.9f2ea52c7a8a92b16bf79a823d4971d66153e75499b7804429c2e7a49c395837.js","9f2ea52c7a8a92b16bf79a823d4971d66153e75499b7804429c2e7a49c395837"],["/firewall","f9658586038886983fdebaa3a7d79d636e55523fe90ec8df46eb985214387333"],["/test-cases","bdb3c2e86053ffb2b870f9b2af99013d11a12390ad6651a45dda2d904dd665da"]]}
+Upgraded code for canister inspector, with canister ID uzt4z-lp777-77774-qaabq-cai
+restored inspector 4726c0c2232a002fdf83f1807084b627a291df49afb84f039a66f28dcb787cbf
+{"alias":"inspector","phase":"restored","paths":[["/embed","6be1b3f6cadca9657697e8dc844595116a59c1b860f1c0b55b93147d6da16461"],["/styles.1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c.css","1447faa421bfeb035fdcb8830d18e024852f6804325fde0a7aa43d012e87d80c"],["/app.c6609be1589d479ff570df49a37020de2863bc174d39bb6a2ec39587b88d1f87.js","c6609be1589d479ff570df49a37020de2863bc174d39bb6a2ec39587b88d1f87"]]}
+Upgraded code for canister reviewer, with canister ID uxrrr-q7777-77774-qaaaq-cai
+restored reviewer 6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e
+      allocated_pages = 513 : nat64;
+Caused by: The replica returned a rejection error: reject code CanisterError, reject message Error from Canister uxrrr-q7777-77774-qaaaq-cai: Canister has no update method 'boundary_proposal_lifecycle'..
+Using project-specific network 'local' defined in local-disposable-workspace/rehearsal/dfx.json
+All local network processes stopped

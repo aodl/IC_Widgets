@@ -1,0 +1,146 @@
+{
+  "status": "candidate review - production on hold",
+  "icWidgets": {
+    "sourceRevision": "fc01d4c7487a1968719eae052fce696a903776af",
+    "gitTree": "4bff90456e6105d02083b6ad3d77c6d366951820",
+    "parents": [
+      "33bb4db568f42d0767ab161f0e65b408dcab8a74",
+      "4c384db24a2d889d0f2b9807cd50225dce4b61ec"
+    ],
+    "maintainedMainIncluded": "e03bb2fbdf0e5e56842e7d1456301902c23956b5",
+    "integratedReviewedPullRequests": {
+      "27": "4c384db24a2d889d0f2b9807cd50225dce4b61ec",
+      "28": "670d1f85154dd1e8a69902b042186c3a075f1623",
+      "29": "05239d5635e5eede0d476703947e092d06c55551"
+    }
+  },
+  "networkNexus": {
+    "pullRequest": 12,
+    "sourceRevision": "e0a13f20f5418ccd75916bdc7546df23dba6d326",
+    "gitTree": "87ce3c4284e41e6e438a8ad19a992d718d6a4832"
+  },
+  "previousQualifiedReleaseEvidence": "https://github.com/aodl/IC_Widgets/tree/38a5744b050d6af3c47d56e91b2785ba3b5b2463/split-release",
+  "recordedReviewEvidence": [
+    "https://github.com/aodl/IC_Widgets/tree/ce88f1e0d2d75f7ac4a736083349626bcac1b5c0/subnet-split-runtime",
+    "https://github.com/aodl/IC_Widgets/tree/4ac9740a4ade2098d823ce99ae1522cc0d179ab3/split-completion"
+  ],
+  "installationOrder": [
+    "reviewer",
+    "inspector",
+    "standalone",
+    "map",
+    "nexus"
+  ],
+  "rollbackOrder": [
+    "nexus",
+    "map",
+    "standalone",
+    "inspector",
+    "reviewer"
+  ],
+  "hostedCi": "https://github.com/aodl/IC_Widgets/actions/runs/47704223018",
+  "components": {
+    "reviewer": {
+      "productionCanister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "builtAtRevision": "fc01d4c7487a1968719eae052fce696a903776af",
+      "reusedExactQualifiedArtifact": false,
+      "candidate": {
+        "file": "packages/reviewer.wasm.gz",
+        "gzipSha256": "6fe7527b6ad63838332313a60b03928b39d33ce61cf710c05bc9be8971368d6e",
+        "gzipBytes": 1184126,
+        "wasmSha256": "a5d9e02013a39e7fb402462af91c67c065d0f5271a5620f059f7a7f3c5a6e232",
+        "wasmBytes": 6486762
+      },
+      "exactPredecessorAndRollback": {
+        "file": "packages/predecessors/reviewer.wasm.gz",
+        "gzipSha256": "6bb5c33adaa0bf06b9a396f9a410add1611dfb6c05aa7709140030b93204561e",
+        "gzipBytes": 1125845,
+        "wasmSha256": "201a887fab4595b67f540fd634ad3e885385e36a4d3cf93bd29238dc65e0a9c8",
+        "wasmBytes": 6124527
+      }
+    },
+    "inspector": {
+      "productionCanister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "builtAtRevision": "fc01d4c7487a1968719eae052fce696a903776af",
+      "reusedExactQualifiedArtifact": false,
+      "candidate": {
+        "file": "packages/inspector.wasm.gz",
+        "gzipSha256": "769205cd8225406885b45ba5fd56cb34f9c076310d1f5a32f97e7d670bec8373",
+        "gzipBytes": 834110,
+        "wasmSha256": "13c1c22f90fab1ae291ff1c5d3dff29361aab638e9d3477eb5467b41e10ad635",
+        "wasmBytes": 2244372
+      },
+      "exactPredecessorAndRollback": {
+        "file": "packages/predecessors/inspector.wasm.gz",
+        "gzipSha256": "4726c0c2232a002fdf83f1807084b627a291df49afb84f039a66f28dcb787cbf",
+        "gzipBytes": 822556,
+        "wasmSha256": "97accaa19d0cbbf96615c25b83116b795de6208cf3cb01f4861761d41b1ade37",
+        "wasmBytes": 2205588
+      }
+    },
+    "standalone": {
+      "productionCanister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "builtAtRevision": "fc01d4c7487a1968719eae052fce696a903776af",
+      "reusedExactQualifiedArtifact": false,
+      "candidate": {
+        "file": "packages/standalone.wasm.gz",
+        "gzipSha256": "8ea93b667acdd1d26db9118dc07c189b83a2a5dad369dbf9efb0b275d8afa25e",
+        "gzipBytes": 1362240,
+        "wasmSha256": "1b97c0a05907d0a99b98cad308c1181f1aba44a2e5d9ae902ea34646f6eeb324",
+        "wasmBytes": 3705796
+      },
+      "exactPredecessorAndRollback": {
+        "file": "packages/predecessors/standalone.wasm.gz",
+        "gzipSha256": "80a2575329392f257dcc96da8d1f4b92196127327632bdf33c667f4cb255d3ad",
+        "gzipBytes": 1350126,
+        "wasmSha256": "8696329876c2f6f989191899179bb8d2f36cbefd30f3a786f9ecad4049917994",
+        "wasmBytes": 3664708
+      }
+    },
+    "map": {
+      "productionCanister": "mnmf6-dqaaa-aaaas-am2da-cai",
+      "builtAtRevision": "05239d5635e5eede0d476703947e092d06c55551",
+      "reusedExactQualifiedArtifact": true,
+      "candidate": {
+        "file": "packages/map.wasm.gz",
+        "gzipSha256": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da",
+        "gzipBytes": 624291,
+        "wasmSha256": "12ecdb11c8fd2e0adc6d7c6c45a27d7d3ffb2840adc1cf9e42eec4b5c43fdb1a",
+        "wasmBytes": 1613716
+      },
+      "exactPredecessorAndRollback": {
+        "file": "packages/predecessors/map.wasm.gz",
+        "gzipSha256": "002c881e1cd1894a3810292d0b91e6f8470907a1aab3c8a623189dd916349804",
+        "gzipBytes": 623730,
+        "wasmSha256": "e0a7b79e0a1d1affd10a14aed7886c1dd8fb5380c6ea389bfe1f5e04144a5393",
+        "wasmBytes": 1612333
+      }
+    },
+    "nexus": {
+      "productionCanister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "builtAtRevision": "e0a13f20f5418ccd75916bdc7546df23dba6d326",
+      "reusedExactQualifiedArtifact": true,
+      "candidate": {
+        "file": "packages/nexus.wasm.gz",
+        "gzipSha256": "6bdd1c1bcc7bca36fc7377c77220b9c59173ac8c9ae38f6e703d648eb703d86e",
+        "gzipBytes": 453075,
+        "wasmSha256": "f408d13993be5c40107355cd9e7351d31e4ee16b34ba81e12301a6a7d3dc0b7e",
+        "wasmBytes": 1399404
+      },
+      "exactPredecessorAndRollback": {
+        "file": "packages/predecessors/nexus.wasm.gz",
+        "gzipSha256": "f2796bb753016539cc6216297abda0da5086641bd043d0bc4f1183afd4e502f0",
+        "gzipBytes": 450400,
+        "wasmSha256": "c0439544463366a87542bc27f4d1d85895bf527d0e58fcd0d99a50b12af003c1",
+        "wasmBytes": 1394668
+      }
+    }
+  },
+  "productionAssessment": "funding-plan.json",
+  "productionReviewerCheckpoint": "production-reviewer-checkpoint.json",
+  "disposableRehearsal": "grouped-rehearsal.log",
+  "verified": {
+    "hostedWorkspace": true,
+    "exactDisposableUpgradeAndReverseRollback": true
+  }
+}
