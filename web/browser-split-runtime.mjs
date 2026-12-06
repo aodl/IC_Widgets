@@ -131,6 +131,14 @@ try {
     assert.equal(pages(), framesBefore);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.screenshot({ path: generated('composed-' + width + '.png'), fullPage: true });
+    for (const [key, title, frame] of [
+      ['remaining', 'Remaining subnet map', remaining], ['destination', 'New subnet map', moved],
+    ]) {
+      const iframe = page.locator('iframe[title="' + title + '"]');
+      await iframe.scrollIntoViewIfNeeded();
+      await frame.getByText(/13 registered members · 13\/13 located/).waitFor();
+      await iframe.screenshot({ path: generated('composed-' + key + '-' + width + '.png') });
+    }
     await inspector.getByLabel('Split proposal ID').fill('0');
     await inspector.getByRole('button', { name: 'Inspect split' }).click();
     await inspector.getByText(/Enter a split and up to three distinct/).waitFor();

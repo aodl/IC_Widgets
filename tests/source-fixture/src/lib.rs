@@ -151,7 +151,8 @@ fn list(request: ListRequest) -> ListResponse {
 }
 
 thread_local! {
-    static DEMO_PROPOSAL: std::cell::RefCell<Option<(u64, Vec<u8>)>> = const { std::cell::RefCell::new(None) };
+    static DEMO_PROPOSALS: std::cell::RefCell<std::collections::VecDeque<(u64, Vec<u8>)>> =
+        const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
     static VOTING_REGISTRY: std::cell::RefCell<Option<VotingRegistry>> = const { std::cell::RefCell::new(None) };
     static VOTING_GOVERNANCE_FAILURE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
@@ -213,7 +214,7 @@ fn set_voting_review_fixture(mode: u8) {
         assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
         replay::clear();
         VOTING_REGISTRY.set(None);
-        DEMO_PROPOSAL.set(None);
+        DEMO_PROPOSALS.with_borrow_mut(|proposals| proposals.clear());
         VOTING_GOVERNANCE_FAILURE.set(false);
         return;
     }
@@ -284,7 +285,7 @@ fn set_voting_review_fixture(mode: u8) {
     }
 }
 
-/// Replay one exact public reply on a local source canister for browser demonstrations.
+/// Replay a bounded set of exact replies on a local source canister.
 #[ic_cdk::update]
 fn set_demo_proposal(id: u64, reply: Vec<u8>) {
     assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
@@ -292,7 +293,13 @@ fn set_demo_proposal(id: u64, reply: Vec<u8>) {
     let proposal: Option<ProposalInfo> =
         nexus_ic_sources::decode_candid(&reply).expect("full proposal reply");
     assert_eq!(proposal.and_then(|row| row.id).map(|row| row.id), Some(id));
-    DEMO_PROPOSAL.replace(Some((id, reply)));
+    DEMO_PROPOSALS.with_borrow_mut(|proposals| {
+        proposals.retain(|(previous, _)| *previous != id);
+        proposals.push_back((id, reply));
+        if proposals.len() > 4 {
+            proposals.pop_front();
+        }
+    });
 }
 
 // In the Boundary rehearsal, fault modes advance counters between replicated
@@ -322,10 +329,8 @@ fn get_proposal_info(id: u64) {
         msg_reply(include_bytes!("../data/143190/governance.didbin"));
         return;
     }
-    if DEMO_PROPOSAL.with_borrow(|capture| {
-        if let Some((expected, bytes)) = capture
-            && *expected == id
-        {
+    if DEMO_PROPOSALS.with_borrow(|proposals| {
+        if let Some((_, bytes)) = proposals.iter().find(|(expected, _)| *expected == id) {
             msg_reply(bytes);
             return true;
         }
