@@ -1,0 +1,1631 @@
+From 905cc78120e372d22ce0aea55c7ee17c1bd39bc4 Mon Sep 17 00:00:00 2001
+From: Alexander Lorimer <aodlorimer@gmail.com>
+Date: Sun, 6 Dec 2026 18:28:46 +0000
+Subject: [PATCH] Review split partitions against one pinned or projected
+ parent
+
+---
+ Cargo.lock                                    |   3 +
+ crates/domain/src/lib.rs                      |  14 +
+ crates/ic-sources/build.rs                    |   1 +
+ crates/ic-sources/src/governance.rs           |  15 +-
+ crates/review-engine/Cargo.toml               |   5 +
+ .../examples/replay_subnet_split.rs           | 479 +++++++++++++
+ crates/review-engine/src/lib.rs               |   2 +
+ crates/review-engine/src/simulation.rs        |  24 +-
+ crates/review-engine/src/split.rs             | 643 ++++++++++++++++++
+ docs/SUBNET_SPLIT_REVIEW.md                   |  37 +
+ .../routing_table/v1/routing_table.proto      |  59 ++
+ web/browser-split-replay.mjs                  |  60 ++
+ web/src/split-replay.js                       | 134 ++++
+ 13 files changed, 1467 insertions(+), 9 deletions(-)
+ create mode 100644 crates/review-engine/examples/replay_subnet_split.rs
+ create mode 100644 crates/review-engine/src/split.rs
+ create mode 100644 docs/SUBNET_SPLIT_REVIEW.md
+ create mode 100644 vendor/ic/rs/protobuf/def/registry/routing_table/v1/routing_table.proto
+ create mode 100644 web/browser-split-replay.mjs
+ create mode 100644 web/src/split-replay.js
+
+diff --git a/Cargo.lock b/Cargo.lock
+index 8fe0366..949e2b1 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1232,7 +1232,10 @@ version = "0.1.0"
+ dependencies = [
+  "candid",
+  "nexus-domain",
++ "nexus-ic-sources",
++ "prost",
+  "serde",
++ "serde_json",
+ ]
+ 
+ [[package]]
+diff --git a/crates/domain/src/lib.rs b/crates/domain/src/lib.rs
+index 3fe5ee6..5cb9889 100644
+--- a/crates/domain/src/lib.rs
++++ b/crates/domain/src/lib.rs
+@@ -24,3 +24,17 @@ pub enum MembershipAction {
+         nodes: Vec<Principal>,
+     },
+ }
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq, CandidType, Deserialize)]
++pub struct CanisterRange {
++    pub start: Principal,
++    pub end: Principal,
++}
++
++#[derive(Clone, Debug, PartialEq, Eq, CandidType, Deserialize)]
++pub struct SplitSubnet {
++    pub source_subnet_id: Principal,
++    pub destination_node_ids: Vec<Principal>,
++    pub destination_canister_ranges: Vec<CanisterRange>,
++    pub initial_dkg_subnet_id: Option<Principal>,
++}
+diff --git a/crates/ic-sources/build.rs b/crates/ic-sources/build.rs
+index 72bca80..7879b2d 100644
+--- a/crates/ic-sources/build.rs
++++ b/crates/ic-sources/build.rs
+@@ -12,6 +12,7 @@ fn main() {
+         defs.join("registry/api_boundary_node/v1/api_boundary_node.proto"),
+         defs.join("registry/unassigned_nodes_config/v1/unassigned_nodes_config.proto"),
+         defs.join("registry/replica_version/v1/replica_version.proto"),
++        defs.join("registry/routing_table/v1/routing_table.proto"),
+         defs.join(
+             "registry/standard_engine_replica_version/v1/standard_engine_replica_version.proto",
+         ),
+diff --git a/crates/ic-sources/src/governance.rs b/crates/ic-sources/src/governance.rs
+index e9d7b48..8688741 100644
+--- a/crates/ic-sources/src/governance.rs
++++ b/crates/ic-sources/src/governance.rs
+@@ -1,5 +1,5 @@
+ use candid::{CandidType, Principal, Reserved};
+-use nexus_domain::MembershipAction;
++use nexus_domain::{MembershipAction, SplitSubnet};
+ use serde::Deserialize;
+ 
+ use crate::decode_candid;
+@@ -178,6 +178,19 @@ pub fn boundary_action(action: &ExecuteNnsFunction) -> Result<Option<BoundaryAct
+     }
+ }
+ 
++/// Pinned upstream Governance dispatch routes function 56 to Registry split_subnet.
++pub const SPLIT_SUBNET_FUNCTION: i32 = 56;
++
++pub fn split_subnet(action: &ExecuteNnsFunction) -> Result<Option<SplitSubnet>, String> {
++    if action.nns_function != SPLIT_SUBNET_FUNCTION {
++        return Ok(None);
++    }
++    if action.payload.len() > 64 * 1024 {
++        return Err("split payload exceeds review byte limit".into());
++    }
++    decode_candid(&action.payload).map(Some)
++}
++
+ pub fn is_membership(function: i32) -> bool {
+     matches!(function, 31 | 2 | 13)
+ }
+diff --git a/crates/review-engine/Cargo.toml b/crates/review-engine/Cargo.toml
+index 9a285b4..5d6cb27 100644
+--- a/crates/review-engine/Cargo.toml
++++ b/crates/review-engine/Cargo.toml
+@@ -8,3 +8,8 @@ publish.workspace = true
+ candid.workspace = true
+ serde.workspace = true
+ nexus-domain.workspace = true
++
++[dev-dependencies]
++nexus-ic-sources.workspace = true
++prost.workspace = true
++serde_json = "=1.0.154"
+diff --git a/crates/review-engine/examples/replay_subnet_split.rs b/crates/review-engine/examples/replay_subnet_split.rs
+new file mode 100644
+index 0000000..91193f4
+--- /dev/null
++++ b/crates/review-engine/examples/replay_subnet_split.rs
+@@ -0,0 +1,479 @@
++//! Offline diagnostic. Never acquires evidence or substitutes a newer Registry pin.
++use candid::Principal;
++use nexus_domain::sha256;
++use nexus_ic_sources::{
++    decode_candid,
++    governance::{self, ProposalInfo},
++    projection::{DecodedRecord, Details, RecordKey, decode_record},
++    registry::{ValueContent, decode_value_for_name, wire::registry as pb},
++};
++use nexus_review_engine::{
++    Coordinates, DataCenter, MembershipState, Node, Operator, ProposalEvidence, Record,
++    RecordStamp, SplitIncomingAssignment, SplitPreparation, SplitPrerequisites, TopologyEvidence,
++    compare_split, data_center_key,
++};
++use prost::Message;
++use serde_json::{Value, json};
++use std::{collections::BTreeMap, error::Error, fs, path::Path};
++
++type Failure = Box<dyn Error>;
++
++fn hex(bytes: &[u8]) -> String {
++    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
++}
++
++fn observation(
++    root: &Path,
++    id: u64,
++    relative: &str,
++) -> Result<(ProposalInfo, ProposalEvidence, String), Failure> {
++    let raw = fs::read(root.join(relative).join(format!("{id}.governance.candid")))?;
++    if raw.len() > 256 * 1024 {
++        return Err("Governance reply exceeds replay bound".into());
++    }
++    let info = decode_candid::<Option<ProposalInfo>>(&raw)?.ok_or("Governance reply missing")?;
++    if info.id.is_none_or(|row| row.id != id) {
++        return Err("Proposal ID differs from capture".into());
++    }
++    let instruction = info.executable().ok_or("Execution instruction missing")?;
++    let receipt = fs::read_to_string(root.join(relative).join("governance.jsonl"))?
++        .lines()
++        .map(serde_json::from_str::<Value>)
++        .collect::<Result<Vec<_>, _>>()?
++        .into_iter()
++        .find(|row| row["id"] == id.to_string())
++        .ok_or("Governance query metadata missing")?;
++    let evidence = ProposalEvidence {
++        id,
++        observation: 0,
++        observed_at_nanos: 0,
++        raw_hash: sha256(&raw),
++        payload_hash: sha256(&instruction.payload),
++        decoder: "split-offline-v1".into(),
++        function: instruction.nns_function,
++        lifecycle_status: info.status,
++        proposed_at_seconds: Some(info.proposal_timestamp_seconds),
++        executed_at_seconds: (info.executed_timestamp_seconds != 0)
++            .then_some(info.executed_timestamp_seconds),
++    };
++    if receipt["replySha256"] != hex(&evidence.raw_hash)
++        || receipt["payloadSha256"] != hex(&evidence.payload_hash)
++        || receipt["source"] != "rrkah-fqaaa-aaaaa-aaaaq-cai"
++        || receipt["method"] != "get_proposal_info"
++    {
++        return Err("Governance reply differs from query metadata".into());
++    }
++    if fs::read(root.join(relative).join(format!("{id}.payload.candid")))? != instruction.payload {
++        return Err("Executable payload differs from Governance reply".into());
++    }
++    let observed_at = receipt["observedAt"]
++        .as_str()
++        .ok_or("Missing Governance query timestamp")?;
++    Ok((info, evidence, observed_at.to_owned()))
++}
++
++struct Snapshot<'a> {
++    root: &'a Path,
++    pin: u64,
++    receipts: BTreeMap<String, (u64, Value)>,
++}
++
++impl Snapshot<'_> {
++    fn raw(&self, key: &str) -> Result<Option<(Vec<u8>, RecordStamp)>, Failure> {
++        let (observation, receipt) = self
++            .receipts
++            .get(key)
++            .ok_or("Registry query metadata missing")?;
++        let bytes = fs::read(
++            self.root
++                .join("registry")
++                .join(format!("{}-{key}.reply.pb", self.pin)),
++        )?;
++        if bytes.len() > 4 * 1024 * 1024
++            || receipt["replySha256"] != hex(&sha256(&bytes))
++            || receipt["argumentHex"]
++                != hex(&nexus_ic_sources::registry::value_request_for_name(
++                    key, self.pin,
++                ))
++            || receipt["source"] != "rwlgt-iiaaa-aaaaa-aaaaa-cai"
++            || receipt["method"] != "get_value"
++        {
++            return Err("Registry query metadata does not match reply and pin".into());
++        }
++        let Some(record) = decode_value_for_name(&bytes, key, self.pin)? else {
++            return Ok(None);
++        };
++        let ValueContent::Inline(body) = record.content else {
++            return Err("Chunked record outside this replay".into());
++        };
++        let stamp = RecordStamp {
++            mutation_version: record.version,
++            mutation_time: record.timestamp_nanos,
++            page_observation: *observation,
++            chunk_observations: vec![],
++            value_hash: Some(sha256(&body)),
++        };
++        Ok(Some((body, stamp)))
++    }
++
++    fn project<T>(
++        &self,
++        key: RecordKey,
++        conversion: impl FnOnce(Details) -> Option<T>,
++    ) -> Record<T> {
++        match self.raw(&key.name()) {
++            Ok(Some((body, stamp))) => match decode_record(&key, &body) {
++                Ok(DecodedRecord::Present(row)) => match conversion(row) {
++                    Some(value) => Record::Present { value, stamp },
++                    None => Record::Unavailable {
++                        reason: "Unexpected Registry record type".into(),
++                        stamp: Some(stamp),
++                    },
++                },
++                Ok(DecodedRecord::Opaque(reason)) => Record::Unavailable {
++                    reason: reason.into(),
++                    stamp: Some(stamp),
++                },
++                Err(reason) => Record::Unavailable {
++                    reason,
++                    stamp: Some(stamp),
++                },
++            },
++            Ok(None) => Record::Missing,
++            Err(error) => Record::Unavailable {
++                reason: error.to_string(),
++                stamp: None,
++            },
++        }
++    }
++}
++
++fn metrics(state: &MembershipState) -> Value {
++    json!({
++        "count":state.member_count,
++        "dimensions":state.distributions.iter().map(|(dimension,row)|json!({
++            "dimension":format!("{dimension:?}"),"distinct":row.groups.len(),"largest":row.largest,"unknown":row.unknown,
++            "descriptive":row.greater_than_one_third.as_ref().map(|x|json!({"threshold":x.nodes_required,"coefficient":x.groups_to_reach})),
++            "consensus":row.fault_budget_plus_one.as_ref().map(|x|json!({"threshold":x.nodes_required,"coefficient":x.groups_to_reach})),
++        })).collect::<Vec<_>>(),
++        "distances":{"known":state.distances.known_nodes,"unknown":state.distances.unknown_nodes,
++          "minimumMetres":state.distances.minimum_metres,"maximumMetres":state.distances.maximum_metres,"meanMetres":state.distances.mean_metres}
++    })
++}
++
++fn main() -> Result<(), Failure> {
++    let mut args = std::env::args().skip(1);
++    let directory = args.next().ok_or(
++        "Usage: replay_subnet_split CAPTURE_DIR REGISTRY_PIN SPLIT_ID [PREPARATION_ID...]",
++    )?;
++    let pin: u64 = args
++        .next()
++        .ok_or("Supply pinned Registry version")?
++        .parse()?;
++    let split_id: u64 = args.next().ok_or("Supply split ID")?.parse()?;
++    let stages = args
++        .map(|arg| arg.parse::<u64>())
++        .take(4)
++        .collect::<Result<Vec<_>, _>>()?;
++    if stages.len() > 3 {
++        return Err("At most three preparatory proposals".into());
++    }
++    let root = Path::new(&directory);
++    let (original, split_evidence, capture_started) = observation(root, split_id, "")?;
++    let (_, final_evidence, capture_finished) = observation(root, split_id, "recheck")?;
++    if split_evidence.payload_hash != final_evidence.payload_hash
++        || split_evidence.function != final_evidence.function
++    {
++        return Err("Split executable changed across observations".into());
++    }
++    if ![
++        split_evidence.lifecycle_status,
++        final_evidence.lifecycle_status,
++    ]
++    .iter()
++    .all(|status| *status == 1)
++    {
++        return Err("This offline replay requires a bracketed open observation".into());
++    }
++    let payload = governance::split_subnet(original.executable().ok_or("Missing instruction")?)?
++        .ok_or("Unsupported Governance function")?;
++    let binding = fs::read(root.join("reviewer-assignment-binding.json"))
++        .ok()
++        .map(|raw| serde_json::from_slice::<Vec<Value>>(&raw))
++        .transpose()?
++        .unwrap_or_default();
++    let mut prep = vec![];
++    for id in stages {
++        let (info, evidence, _) = observation(root, id, "")?;
++        let (_, final_prep, _) = observation(root, id, "recheck")?;
++        if (
++            evidence.function,
++            evidence.payload_hash,
++            evidence.lifecycle_status,
++        ) != (
++            final_prep.function,
++            final_prep.payload_hash,
++            final_prep.lifecycle_status,
++        ) || evidence.lifecycle_status != 1
++        {
++            return Err("Preparatory proposal changed across capture".into());
++        }
++        let action =
++            governance::membership(info.executable().ok_or("Missing preparation instruction")?)?
++                .ok_or("Unsupported preparatory action")?;
++        let incoming_assignments = binding
++            .iter()
++            .find(|row| {
++                row["id"] == id
++                    && row["registry"] == pin.to_string()
++                    && row["payloadSha256"] == hex(&evidence.payload_hash)
++            })
++            .and_then(|row| row["registeredUnassigned"].as_array())
++            .into_iter()
++            .flatten()
++            .map(|node| {
++                Ok((
++                    Principal::from_text(node.as_str().ok_or("Malformed assignment principal")?)?,
++                    SplitIncomingAssignment::RegisteredUnassigned,
++                ))
++            })
++            .collect::<Result<Vec<_>, Failure>>()?;
++        prep.push(SplitPreparation {
++            evidence,
++            pin,
++            action,
++            incoming_assignments,
++        });
++    }
++    let mut receipts = BTreeMap::new();
++    for (index, line) in fs::read_to_string(root.join("registry/index.jsonl"))?
++        .lines()
++        .enumerate()
++    {
++        let data: Value = serde_json::from_str(line)?;
++        if data["pin"] == pin.to_string() {
++            let key = data["key"]
++                .as_str()
++                .ok_or("Malformed Registry receipt key")?
++                .to_owned();
++            if receipts.insert(key, (index as u64 + 1, data)).is_some() {
++                return Err("Duplicate Registry receipt for pin and key".into());
++            }
++        }
++    }
++    if receipts.is_empty()
++        || receipts.values().any(|(_, row)| {
++            match (row["startedAt"].as_str(), row["completedAt"].as_str()) {
++                (Some(start), Some(end)) => {
++                    !(capture_started.as_str() <= start
++                        && start <= end
++                        && end <= capture_finished.as_str())
++                }
++                _ => true,
++            }
++        })
++    {
++        return Err(
++            "Registry receipts fall outside the retained Governance capture interval".into(),
++        );
++    }
++    let snapshot = Snapshot {
++        root,
++        pin,
++        receipts,
++    };
++    let (source, _) = snapshot
++        .raw(&RecordKey::Subnet(payload.source_subnet_id).name())?
++        .ok_or("Missing pinned parent")?;
++    let subnet = pb::subnet::v1::SubnetRecord::decode(source.as_slice())?;
++    let observed = subnet
++        .membership
++        .iter()
++        .map(|bytes| Principal::try_from_slice(bytes))
++        .collect::<Result<Vec<_>, _>>()?;
++    let roster = snapshot.project(RecordKey::SubnetList, |row| match row {
++        Details::SubnetList(roster) => Some(roster),
++        _ => None,
++    });
++    let mut nodes = BTreeMap::new();
++    let mut operators = BTreeMap::new();
++    let mut data_centers = BTreeMap::new();
++    for &id in observed.iter().chain(&payload.destination_node_ids).chain(
++        prep.iter()
++            .flat_map(|stage| nexus_review_engine::requested_nodes(&stage.action).0),
++    ) {
++        if nodes.contains_key(&id) {
++            continue;
++        }
++        let node = snapshot.project(RecordKey::Node(id), |row| match row {
++            Details::Node {
++                operator,
++                reward_type,
++                has_chip_id,
++                ..
++            } => Some(Node {
++                operator,
++                reward_type,
++                has_chip_id: has_chip_id.unwrap_or(false),
++            }),
++            _ => None,
++        });
++        if let Some(operator) = node.value().and_then(|value| value.operator) {
++            let row = operators.entry(operator).or_insert_with(|| {
++                snapshot.project(RecordKey::Operator(operator), |row| match row {
++                    Details::Operator {
++                        provider,
++                        data_center,
++                        ..
++                    } => Some(Operator {
++                        provider,
++                        data_center,
++                    }),
++                    _ => None,
++                })
++            });
++            if let Some(dc) = row
++                .value()
++                .and_then(|value| data_center_key(&value.data_center))
++            {
++                data_centers.entry(dc.clone()).or_insert_with(|| {
++                    snapshot.project(RecordKey::DataCenter(dc), |row| match row {
++                        Details::DataCenter {
++                            registered_region,
++                            registered_owner,
++                            gps,
++                            ..
++                        } => Some(DataCenter {
++                            registered_region,
++                            registered_owner,
++                            coordinates: gps.and_then(|point| {
++                                Coordinates::from_degrees(
++                                    point.latitude.into(),
++                                    point.longitude.into(),
++                                )
++                            }),
++                        }),
++                        _ => None,
++                    })
++                });
++            }
++        }
++        nodes.insert(id, node);
++    }
++    let migrations = snapshot
++        .raw("canister_migrations")
++        .ok()
++        .flatten()
++        .and_then(|(bytes, _)| {
++            pb::routing_table::v1::CanisterMigrations::decode(bytes.as_slice()).ok()
++        })
++        .map(|row| {
++            row.entries
++                .into_iter()
++                .flat_map(|entry| entry.subnet_ids)
++                .map(|id| {
++                    Principal::try_from_slice(
++                        &id.principal_id.ok_or("Missing migration principal")?.raw,
++                    )
++                    .map_err(Failure::from)
++                })
++                .collect::<Result<Vec<_>, Failure>>()
++        })
++        .transpose()?;
++    let result = compare_split(
++        &payload,
++        &observed,
++        pin,
++        &prep,
++        &TopologyEvidence {
++            nodes: &nodes,
++            operators: &operators,
++            data_centers: &data_centers,
++        },
++        SplitPrerequisites {
++            subnet_type: subnet.subnet_type,
++            halted: subnet.is_halted,
++            signing: subnet
++                .chain_key_config
++                .as_ref()
++                .is_some_and(|config| !config.key_configs.is_empty()),
++            rental: subnet.canister_cycles_cost_schedule == 2,
++            enabled: None,
++            listed_subnets: roster.value().map(Vec::as_slice),
++            source_ranges: None,
++            migration_subnets: migrations.as_deref(),
++        },
++    );
++    let display_members = |state: &MembershipState| {
++        state.members.iter().map(|id| {
++        let operator=nodes.get(id).and_then(Record::value).and_then(|row|row.operator);
++        let dc=operator.and_then(|id|operators.get(&id)).and_then(Record::value)
++            .and_then(|row|data_center_key(&row.data_center));
++        let metadata=dc.as_ref().and_then(|key|data_centers.get(key)).and_then(Record::value);
++        json!({"id":id.to_text(),"dc":dc,"role":"Retained","region":metadata.map(|r|r.registered_region.as_str()),
++          "registeredOwner":metadata.map(|r|r.registered_owner.as_str()),
++          "operator":operator.map(|id|id.to_text()),
++          "point":metadata.and_then(|r|r.coordinates.as_ref()).map(|p|json!({"lat":f64::from(p.latitude_e7)/1e7,"lon":f64::from(p.longitude_e7)/1e7}))})
++    }).collect::<Vec<_>>()
++    };
++    let encode_members = |ids: &[Principal]| ids.iter().map(|id| id.to_text()).collect::<Vec<_>>();
++    let comparison=result.remaining.as_ref().zip(result.destination.as_ref()).map(|(remaining,destination)|json!({
++        "parent":metrics(&remaining.baseline),
++        "remaining":{"metrics":metrics(&remaining.selected),"members":display_members(&remaining.selected)},
++        "destination":{"metrics":metrics(&destination.selected),"members":display_members(&destination.selected)},
++    }));
++    let receipt_index = snapshot
++        .receipts
++        .values()
++        .map(|(_, row)| row)
++        .collect::<Vec<_>>();
++    let binding_hashes = prep
++        .iter()
++        .map(|row| {
++            (
++                row.evidence.id,
++                row.evidence.payload_hash,
++                &row.incoming_assignments,
++            )
++        })
++        .collect::<Vec<_>>();
++    let case = sha256(&candid::encode_args((
++        1u16,
++        pin,
++        split_evidence.raw_hash,
++        final_evidence.raw_hash,
++        &payload,
++        &observed,
++        &result.projected_stages,
++        binding_hashes,
++        sha256(&serde_json::to_vec(&receipt_index)?),
++    ))?);
++    println!(
++        "{}",
++        serde_json::to_string_pretty(&json!({
++            "schema":"ic-widgets-split-replay/1","id":split_id,"pin":pin,"caseSha256":hex(&case),
++            "payloadSha256":hex(&split_evidence.payload_hash),"source":payload.source_subnet_id.to_text(),
++            "basis":if prep.is_empty(){"observed"}else{"projected"},"observedParent":encode_members(&observed),
++            "projectedStages":result.projected_stages.iter().map(|(id,roster)|json!({
++               "id":id,"members":encode_members(roster),"payloadSha256":prep.iter().find(|row|row.evidence.id==*id).map(|row|hex(&row.evidence.payload_hash)),
++            })).collect::<Vec<_>>(),
++            "observedPartitionFindings":result.observed_partition_findings.iter().map(|finding|format!("{finding:?}")).collect::<Vec<_>>(),
++            "partitionFindings":result.partition_findings.iter().map(|finding|format!("{finding:?}")).collect::<Vec<_>>(),
++            "prerequisiteFindings":result.prerequisite_findings.iter().map(|finding|format!("{finding:?}")).collect::<Vec<_>>(),
++            "destinationRanges":payload.destination_canister_ranges.iter().map(|range|[range.start.to_text(),range.end.to_text()]).collect::<Vec<_>>(),
++            "initialDkg":payload.initial_dkg_subnet_id.map(|id|id.to_text()),
++            "sourceConfig":{"subnetType":subnet.subnet_type,"halted":subnet.is_halted,"replicaVersion":subnet.replica_version_id,
++                "cyclesCostSchedule":subnet.canister_cycles_cost_schedule,
++            "signingKeys":subnet.chain_key_config.as_ref().map_or(0,|config|config.key_configs.len()),
++            "ingressBytesPerMessage":subnet.max_ingress_bytes_per_message,"dkgInterval":subnet.dkg_interval_length,
++            "unitDelayMillis":subnet.unit_delay_millis},
++        "captureInterval":{"firstGovernance":capture_started,"lastGovernance":capture_finished},
++        "migrationPathSubnetReferencesAtPin":migrations.as_ref().map(Vec::len),
++            "comparison":comparison,
++            "assignmentEvidence":"User-supplied, hash-checked review packages matched by proposal payload and pin",
++            "registryReceipts":receipt_index,
++            "routingEvidence":"Legacy monolithic value is not the applicable routing table. The complete shard key family was not captured.",
++        }))?
++    );
++    Ok(())
++}
+diff --git a/crates/review-engine/src/lib.rs b/crates/review-engine/src/lib.rs
+index 29adf7a..10bf113 100644
+--- a/crates/review-engine/src/lib.rs
++++ b/crates/review-engine/src/lib.rs
+@@ -4,6 +4,7 @@ pub mod metrics;
+ mod review_checks;
+ mod scope;
+ mod simulation;
++mod split;
+ mod target_topology;
+ mod topology;
+ 
+@@ -12,6 +13,7 @@ pub use nexus_domain::MembershipAction;
+ pub use review_checks::*;
+ pub use scope::*;
+ pub use simulation::*;
++pub use split::*;
+ pub use target_topology::*;
+ pub use topology::*;
+ 
+diff --git a/crates/review-engine/src/simulation.rs b/crates/review-engine/src/simulation.rs
+index 1aa6306..da774c8 100644
+--- a/crates/review-engine/src/simulation.rs
++++ b/crates/review-engine/src/simulation.rs
+@@ -482,14 +482,7 @@ fn apply(
+                 );
+             }
+         }
+-        let mut result: Vec<_> = add
+-            .iter()
+-            .chain(current)
+-            .filter(|node| !removals.contains(node))
+-            .copied()
+-            .collect();
+-        result.dedup(); // Upstream Vec::dedup collapses only adjacent repetitions.
+-        writes.insert(id, result);
++        writes.insert(id, changed_membership(current, add, &removals));
+     } else {
+         let mut seen = BTreeSet::new();
+         for (&id, current) in state {
+@@ -668,3 +661,18 @@ fn compare_concentration(
+         }
+     }
+ }
++
++pub(crate) fn changed_membership(
++    current: &[Principal],
++    add: &[Principal],
++    removals: &BTreeSet<Principal>,
++) -> Vec<Principal> {
++    let mut result: Vec<_> = add
++        .iter()
++        .chain(current)
++        .filter(|node| !removals.contains(node))
++        .copied()
++        .collect();
++    result.dedup(); // Upstream Vec::dedup collapses only adjacent repetitions.
++    result
++}
+diff --git a/crates/review-engine/src/split.rs b/crates/review-engine/src/split.rs
+new file mode 100644
+index 0000000..14463f3
+--- /dev/null
++++ b/crates/review-engine/src/split.rs
+@@ -0,0 +1,643 @@
++//! Split review uses a single parent roster for both deterministic comparisons.
++use candid::{CandidType, Principal};
++use nexus_domain::{CanisterRange, MembershipAction, SplitSubnet};
++use serde::Deserialize;
++use std::collections::BTreeSet;
++
++use crate::{MembershipComparison, ProposalEvidence, TopologyEvidence, compare_membership};
++
++#[derive(Clone, Debug, PartialEq, Eq, CandidType, Deserialize)]
++pub enum SplitFinding {
++    InvalidSource,
++    SourceRosterUnavailable,
++    InvalidParent,
++    InvalidDestination,
++    DuplicateDestination,
++    ParentDoesNotContainDestination,
++    UnequalPartition,
++    PreparationLimit,
++    IncompatiblePreparation(u64),
++    ConflictingPreparation(u64),
++    PreparationAssignmentUnavailable(u64),
++    PreparationAssignmentConflict(u64),
++    UnsupportedSubnetType,
++    HaltedSource,
++    SigningSource,
++    RentalSource,
++    InvalidInitialDkgSubnet,
++    InitialDkgEvidenceUnavailable,
++    FeatureDisabled,
++    FeatureEvidenceUnavailable,
++    EmptyDestinationRanges,
++    MalformedDestinationRanges,
++    UnsortedDestinationRanges,
++    OverlappingDestinationRanges,
++    UnhostedDestinationRanges,
++    AllSourceRangesMigrated,
++    RoutingEvidenceUnavailable,
++    MigrationConflict,
++    MigrationEvidenceUnavailable,
++}
++
++#[derive(Clone, Debug, CandidType, Deserialize)]
++pub enum SplitIncomingAssignment {
++    RegisteredUnassigned,
++    Conflicting,
++    Unavailable,
++}
++
++#[derive(Clone, Debug, CandidType, Deserialize)]
++pub struct SplitPreparation {
++    pub evidence: ProposalEvidence,
++    pub pin: u64,
++    pub action: MembershipAction,
++    pub incoming_assignments: Vec<(Principal, SplitIncomingAssignment)>,
++}
++
++/// Inputs must be bound to the same pin by the evidence adapter. A missing
++/// field is an unavailable check, and a known empty migration set is distinct.
++pub struct SplitPrerequisites<'a> {
++    pub subnet_type: i32,
++    pub halted: bool,
++    pub signing: bool,
++    pub rental: bool,
++    pub enabled: Option<bool>,
++    pub listed_subnets: Option<&'a [Principal]>,
++    pub source_ranges: Option<&'a [CanisterRange]>,
++    pub migration_subnets: Option<&'a [Principal]>,
++}
++
++#[derive(Debug, CandidType, Deserialize)]
++pub struct SplitComparison {
++    pub observed_parent: Vec<Principal>,
++    pub observed_partition_findings: Vec<SplitFinding>,
++    pub projected_stages: Vec<(u64, Vec<Principal>)>,
++    pub parent: Vec<Principal>,
++    pub partition_findings: Vec<SplitFinding>,
++    pub prerequisite_findings: Vec<SplitFinding>,
++    pub remaining: Option<MembershipComparison>,
++    pub destination: Option<MembershipComparison>,
++}
++
++fn node_id(id: Principal) -> bool {
++    id.as_slice().len() == 29 && id.as_slice().last() == Some(&2)
++}
++
++fn subnet_id(id: Principal) -> bool {
++    id != Principal::anonymous() && id != Principal::management_canister()
++}
++
++fn partition(parent: &[Principal], destination: &[Principal]) -> Vec<SplitFinding> {
++    use SplitFinding::*;
++    let before: BTreeSet<_> = parent.iter().copied().collect();
++    let moving: BTreeSet<_> = destination.iter().copied().collect();
++    let mut findings = vec![];
++    if parent.is_empty()
++        || parent.len() > 128
++        || parent.len() != before.len()
++        || !parent.iter().copied().all(node_id)
++    {
++        findings.push(InvalidParent);
++    }
++    if destination.is_empty() || destination.len() > 64 || !destination.iter().copied().all(node_id)
++    {
++        findings.push(InvalidDestination);
++    }
++    if moving.len() != destination.len() {
++        findings.push(DuplicateDestination);
++    }
++    if !moving.is_subset(&before) {
++        findings.push(ParentDoesNotContainDestination);
++    }
++    if moving.len().checked_mul(2) != Some(before.len()) {
++        findings.push(UnequalPartition);
++    }
++    findings
++}
++
++pub fn compare_split(
++    payload: &SplitSubnet,
++    observed: &[Principal],
++    pin: u64,
++    preparation: &[SplitPreparation],
++    topology: &TopologyEvidence<'_>,
++    prerequisites: SplitPrerequisites<'_>,
++) -> SplitComparison {
++    use SplitFinding::*;
++    let mut observed_findings = partition(observed, &payload.destination_node_ids);
++    if !subnet_id(payload.source_subnet_id)
++        || pin == 0
++        || prerequisites
++            .listed_subnets
++            .is_some_and(|roster| !roster.contains(&payload.source_subnet_id))
++    {
++        observed_findings.push(InvalidSource);
++    }
++    let mut projection_checks = vec![];
++    let mut parent = observed.to_vec();
++    let mut stages = vec![];
++    let mut findings = vec![];
++    if preparation.len() > 3 {
++        findings.push(PreparationLimit);
++    } else if !observed_findings.contains(&InvalidParent)
++        && !observed_findings.contains(&InvalidSource)
++    {
++        let mut ids = BTreeSet::new();
++        let mut previous_changes = BTreeSet::new();
++        for stage in preparation {
++            let id = stage.evidence.id;
++            let (subnet, add, remove, function) = match &stage.action {
++                MembershipAction::Add { subnet, nodes } => (*subnet, nodes.as_slice(), &[][..], 2),
++                MembershipAction::Change {
++                    subnet,
++                    add,
++                    remove,
++                } => (*subnet, add.as_slice(), remove.as_slice(), 31),
++                MembershipAction::Remove { .. } => {
++                    findings.push(IncompatiblePreparation(id));
++                    break;
++                }
++            };
++            if stage.pin != pin
++                || stage.evidence.function != function
++                || id == 0
++                || !ids.insert(id)
++                || subnet != payload.source_subnet_id
++                || stage.evidence.payload_hash == [0; 32]
++            {
++                findings.push(IncompatiblePreparation(id));
++                break;
++            }
++            let current: BTreeSet<_> = parent.iter().copied().collect();
++            let incoming: BTreeSet<_> = add.iter().copied().collect();
++            let outgoing: BTreeSet<_> = remove.iter().copied().collect();
++            if add.len() != incoming.len()
++                || remove.len() != outgoing.len()
++                || !incoming.is_disjoint(&current)
++                || !outgoing.is_subset(&current)
++                || !incoming.is_disjoint(&previous_changes)
++                || !outgoing.is_disjoint(&previous_changes)
++                || !incoming.iter().all(|id| node_id(*id))
++                || !incoming.is_disjoint(&outgoing)
++            {
++                findings.push(ConflictingPreparation(id));
++                break;
++            }
++            let known: std::collections::BTreeMap<_, _> = stage
++                .incoming_assignments
++                .iter()
++                .map(|(node, state)| (*node, state))
++                .collect();
++            if known.len() != stage.incoming_assignments.len()
++                || !known.keys().all(|node| incoming.contains(node))
++            {
++                findings.push(IncompatiblePreparation(id));
++                break;
++            }
++            if incoming
++                .iter()
++                .any(|node| matches!(known.get(node), Some(SplitIncomingAssignment::Conflicting)))
++            {
++                findings.push(PreparationAssignmentConflict(id));
++                break;
++            }
++            if !incoming.iter().all(|node| {
++                matches!(
++                    known.get(node),
++                    Some(SplitIncomingAssignment::RegisteredUnassigned)
++                )
++            }) {
++                projection_checks.push(PreparationAssignmentUnavailable(id));
++            }
++            previous_changes.extend(incoming.union(&outgoing).copied());
++            let next = crate::simulation::changed_membership(&parent, add, &outgoing);
++            if next.is_empty() || next.len() > 128 {
++                findings.push(ConflictingPreparation(id));
++                break;
++            }
++            parent = next;
++            stages.push((id, parent.clone()));
++        }
++    }
++    findings.extend(partition(&parent, &payload.destination_node_ids));
++    if !subnet_id(payload.source_subnet_id)
++        || pin == 0
++        || prerequisites
++            .listed_subnets
++            .is_some_and(|roster| !roster.contains(&payload.source_subnet_id))
++    {
++        findings.push(InvalidSource);
++    }
++
++    let mut checks = prerequisite_findings(payload, &prerequisites);
++    checks.extend(projection_checks);
++    checks.extend(routing_findings(
++        &payload.destination_canister_ranges,
++        prerequisites.source_ranges,
++    ));
++    let (remaining, destination) = if findings.is_empty() {
++        let moving: BTreeSet<_> = payload.destination_node_ids.iter().copied().collect();
++        let kept = parent
++            .iter()
++            .copied()
++            .filter(|id| !moving.contains(id))
++            .collect::<Vec<_>>();
++        (
++            Some(compare_membership(
++                topology,
++                &parent,
++                &kept,
++                prerequisites.subnet_type,
++            )),
++            Some(compare_membership(
++                topology,
++                &parent,
++                &payload.destination_node_ids,
++                prerequisites.subnet_type,
++            )),
++        )
++    } else {
++        (None, None)
++    };
++    SplitComparison {
++        observed_parent: observed.to_vec(),
++        observed_partition_findings: observed_findings,
++        projected_stages: stages,
++        parent,
++        partition_findings: findings,
++        prerequisite_findings: checks,
++        remaining,
++        destination,
++    }
++}
++
++fn prerequisite_findings(
++    payload: &SplitSubnet,
++    evidence: &SplitPrerequisites<'_>,
++) -> Vec<SplitFinding> {
++    use SplitFinding::*;
++    let mut result = vec![];
++    if evidence.listed_subnets.is_none() {
++        result.push(SourceRosterUnavailable);
++    }
++    if !matches!(evidence.subnet_type, 1 | 4) {
++        result.push(UnsupportedSubnetType);
++    }
++    if evidence.halted {
++        result.push(HaltedSource);
++    }
++    if evidence.signing {
++        result.push(SigningSource);
++    }
++    if evidence.rental && evidence.subnet_type == 1 {
++        result.push(RentalSource);
++    }
++    match evidence.enabled {
++        None => result.push(FeatureEvidenceUnavailable),
++        Some(false) => result.push(FeatureDisabled),
++        Some(true) => {}
++    }
++    if let Some(dkg) = payload.initial_dkg_subnet_id {
++        if dkg == payload.source_subnet_id
++            || !subnet_id(dkg)
++            || evidence
++                .listed_subnets
++                .is_some_and(|list| !list.contains(&dkg))
++        {
++            result.push(InvalidInitialDkgSubnet);
++        } else if evidence.listed_subnets.is_none() {
++            result.push(InitialDkgEvidenceUnavailable);
++        }
++    }
++    match evidence.migration_subnets {
++        None => result.push(MigrationEvidenceUnavailable),
++        Some(migrating) if migrating.contains(&payload.source_subnet_id) => {
++            result.push(MigrationConflict)
++        }
++        Some(_) => {}
++    }
++    result
++}
++
++fn canister_index(id: Principal) -> Option<u64> {
++    let bytes = id.as_slice();
++    let (index, suffix) = bytes.split_first_chunk::<8>()?;
++    (suffix == [1, 1]).then(|| u64::from_be_bytes(*index))
++}
++
++fn range_indexes(ranges: &[CanisterRange]) -> Option<Vec<(u64, u64)>> {
++    ranges
++        .iter()
++        .map(|range| {
++            let start = canister_index(range.start)?;
++            let end = canister_index(range.end)?;
++            (start <= end).then_some((start, end))
++        })
++        .collect()
++}
++
++fn routing_findings(
++    destination: &[CanisterRange],
++    source: Option<&[CanisterRange]>,
++) -> Vec<SplitFinding> {
++    use SplitFinding::*;
++    if destination.is_empty() {
++        return vec![EmptyDestinationRanges];
++    }
++    if destination.len() > 256 {
++        return vec![MalformedDestinationRanges];
++    }
++    let Some(mut destination) = range_indexes(destination) else {
++        return vec![MalformedDestinationRanges];
++    };
++    let ordered = destination.is_sorted();
++    destination.sort_unstable();
++    if destination.windows(2).any(|pair| pair[0].1 >= pair[1].0) {
++        return vec![OverlappingDestinationRanges];
++    }
++    // The pinned Registry checks subset containment on the supplied order before
++    // reconstructing CanisterIdRanges. An unordered vector is not review-ready.
++    if !ordered {
++        return vec![UnsortedDestinationRanges];
++    }
++    let Some(source) = source
++        .filter(|ranges| !ranges.is_empty() && ranges.len() <= 2048)
++        .and_then(range_indexes)
++        .filter(|ranges| {
++            ranges.is_sorted() && !ranges.windows(2).any(|pair| pair[0].1 >= pair[1].0)
++        })
++    else {
++        return vec![RoutingEvidenceUnavailable];
++    };
++    if !destination
++        .iter()
++        .all(|&(start, end)| source.iter().any(|&(lo, hi)| lo <= start && end <= hi))
++    {
++        return vec![UnhostedDestinationRanges];
++    }
++    let count = |ranges: &[(u64, u64)]| {
++        ranges
++            .iter()
++            .map(|&(start, end)| u128::from(end) - u128::from(start) + 1)
++            .sum::<u128>()
++    };
++    if count(&destination) == count(&source) {
++        return vec![AllSourceRangesMigrated];
++    }
++    vec![]
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::collections::BTreeMap;
++
++    fn principal(index: u8) -> Principal {
++        let mut raw = [0; 29];
++        raw[0] = index;
++        raw[28] = 2;
++        Principal::from_slice(&raw)
++    }
++
++    fn range(start: u64, end: u64) -> CanisterRange {
++        let id = |index: u64| {
++            let mut raw = [1; 10];
++            raw[..8].copy_from_slice(&index.to_be_bytes());
++            Principal::from_slice(&raw)
++        };
++        CanisterRange {
++            start: id(start),
++            end: id(end),
++        }
++    }
++
++    fn preparation(id: u64, source: Principal, add: Vec<Principal>) -> SplitPreparation {
++        SplitPreparation {
++            evidence: ProposalEvidence {
++                id,
++                observation: id,
++                observed_at_nanos: 1,
++                raw_hash: [1; 32],
++                payload_hash: [2; 32],
++                decoder: "synthetic".into(),
++                function: 31,
++                lifecycle_status: 1,
++                proposed_at_seconds: None,
++                executed_at_seconds: None,
++            },
++            pin: 66961,
++            incoming_assignments: add
++                .iter()
++                .map(|id| (*id, SplitIncomingAssignment::RegisteredUnassigned))
++                .collect(),
++            action: MembershipAction::Change {
++                subnet: source,
++                add,
++                remove: vec![],
++            },
++        }
++    }
++
++    #[test]
++    fn one_projected_parent_drives_both_child_comparisons() {
++        let source = principal(30);
++        let original: Vec<_> = (1..=13).map(principal).collect();
++        let preparation = [
++            preparation(1, source, (14..=16).map(principal).collect()),
++            preparation(2, source, (17..=20).map(principal).collect()),
++            preparation(3, source, (21..=26).map(principal).collect()),
++        ];
++        let destination: Vec<_> = (14..=26).map(principal).collect();
++        let payload = SplitSubnet {
++            source_subnet_id: source,
++            destination_node_ids: destination.clone(),
++            destination_canister_ranges: vec![range(4, 5)],
++            initial_dkg_subnet_id: None,
++        };
++        let nodes = BTreeMap::new();
++        let operators = BTreeMap::new();
++        let data_centers = BTreeMap::new();
++        let topology = TopologyEvidence {
++            nodes: &nodes,
++            operators: &operators,
++            data_centers: &data_centers,
++        };
++        let prerequisites = || SplitPrerequisites {
++            subnet_type: 1,
++            halted: false,
++            signing: false,
++            rental: false,
++            enabled: Some(true),
++            listed_subnets: Some(std::slice::from_ref(&source)),
++            source_ranges: None,
++            migration_subnets: Some(&[]),
++        };
++        let report = compare_split(
++            &payload,
++            &original,
++            66961,
++            &preparation,
++            &topology,
++            prerequisites(),
++        );
++        assert_eq!(report.observed_parent, original);
++        assert!(
++            report
++                .observed_partition_findings
++                .contains(&SplitFinding::ParentDoesNotContainDestination)
++        );
++        assert_eq!(
++            report
++                .projected_stages
++                .iter()
++                .map(|(_, nodes)| nodes.len())
++                .collect::<Vec<_>>(),
++            [16, 20, 26]
++        );
++        assert!(report.partition_findings.is_empty());
++        assert_eq!(
++            report.prerequisite_findings,
++            [SplitFinding::RoutingEvidenceUnavailable]
++        );
++        let remaining = report.remaining.unwrap();
++        let moving = report.destination.unwrap();
++        assert_eq!(remaining.baseline, moving.baseline);
++        assert_eq!(remaining.selected.members, original);
++        assert_eq!(moving.selected.members, destination);
++        assert_eq!(remaining.selected.distances.unknown_nodes, 13);
++        for distribution in remaining.baseline.distributions.values() {
++            assert_eq!(
++                distribution
++                    .greater_than_one_third
++                    .as_ref()
++                    .unwrap()
++                    .nodes_required,
++                9
++            );
++            assert_eq!(
++                distribution
++                    .fault_budget_plus_one
++                    .as_ref()
++                    .unwrap()
++                    .nodes_required,
++                9
++            );
++        }
++        assert_eq!(
++            compare_membership(&topology, &report.parent, &original, 1).selected,
++            remaining.selected
++        );
++        let later = compare_split(
++            &payload,
++            &report.parent,
++            66962,
++            &[],
++            &topology,
++            prerequisites(),
++        );
++        assert!(later.projected_stages.is_empty());
++        assert_eq!(later.observed_parent.len(), 26);
++        let wrong_pin = compare_split(
++            &payload,
++            &original,
++            66962,
++            &preparation,
++            &topology,
++            prerequisites(),
++        );
++        assert!(
++            wrong_pin
++                .partition_findings
++                .contains(&SplitFinding::IncompatiblePreparation(1))
++        );
++        assert!(wrong_pin.remaining.is_none() && wrong_pin.destination.is_none());
++        let mut conflict = preparation;
++        conflict[1].incoming_assignments[0].1 = SplitIncomingAssignment::Conflicting;
++        let conflict = compare_split(
++            &payload,
++            &original,
++            66961,
++            &conflict,
++            &topology,
++            prerequisites(),
++        );
++        assert!(
++            conflict
++                .partition_findings
++                .contains(&SplitFinding::PreparationAssignmentConflict(2))
++        );
++        assert!(conflict.remaining.is_none() && conflict.destination.is_none());
++    }
++
++    #[test]
++    fn rejects_invalid_partition_and_qualifies_missing_checks() {
++        use SplitFinding::*;
++        let parent = [principal(1), principal(2)];
++        assert!(partition(&parent, &[principal(3)]).contains(&ParentDoesNotContainDestination));
++        assert!(partition(&parent, &[parent[0], parent[0]]).contains(&DuplicateDestination));
++        assert!(partition(&parent, &parent).contains(&UnequalPartition));
++        assert!(partition(&parent, &[]).contains(&InvalidDestination));
++        assert!(partition(&[parent[0]; 2], &parent[..1]).contains(&InvalidParent));
++        let source = principal(4);
++        let payload = SplitSubnet {
++            source_subnet_id: source,
++            destination_node_ids: vec![parent[0]],
++            destination_canister_ranges: vec![],
++            initial_dkg_subnet_id: Some(source),
++        };
++        let evidence = SplitPrerequisites {
++            subnet_type: 2,
++            halted: true,
++            signing: true,
++            rental: false,
++            enabled: None,
++            listed_subnets: None,
++            source_ranges: None,
++            migration_subnets: Some(&[source]),
++        };
++        let findings = prerequisite_findings(&payload, &evidence);
++        for finding in [
++            UnsupportedSubnetType,
++            HaltedSource,
++            SigningSource,
++            InvalidInitialDkgSubnet,
++            FeatureEvidenceUnavailable,
++            MigrationConflict,
++            SourceRosterUnavailable,
++        ] {
++            assert!(findings.contains(&finding), "{finding:?}");
++        }
++    }
++
++    #[test]
++    fn pinned_routing_validates_payload_distinct_from_missing_shards() {
++        use SplitFinding::*;
++        let source = [range(1, 8), range(11, 18)];
++        assert!(routing_findings(&[range(2, 4), range(12, 13)], Some(&source)).is_empty());
++        assert_eq!(
++            routing_findings(&source, Some(&source)),
++            [AllSourceRangesMigrated]
++        );
++        assert_eq!(
++            routing_findings(&[range(8, 11)], Some(&source)),
++            [UnhostedDestinationRanges]
++        );
++        assert_eq!(
++            routing_findings(&[range(1, 6), range(6, 8)], None),
++            [OverlappingDestinationRanges]
++        );
++        assert_eq!(
++            routing_findings(&[range(6, 8), range(2, 3)], None),
++            [UnsortedDestinationRanges]
++        );
++        assert_eq!(
++            routing_findings(&[range(8, 7)], None),
++            [MalformedDestinationRanges]
++        );
++        assert_eq!(
++            routing_findings(&[range(1, 4)], None),
++            [RoutingEvidenceUnavailable]
++        );
++        assert_eq!(routing_findings(&[], None), [EmptyDestinationRanges]);
++    }
++}
+diff --git a/docs/SUBNET_SPLIT_REVIEW.md b/docs/SUBNET_SPLIT_REVIEW.md
+new file mode 100644
+index 0000000..7a25d32
+--- /dev/null
++++ b/docs/SUBNET_SPLIT_REVIEW.md
+@@ -0,0 +1,37 @@
++# Subnet Split Review development checkpoint
++
++This branch starts at IC Widgets PR #28 revision `670d1f85154dd1e8a69902b042186c3a075f1623` for the accepted publication changes. Main was `e03bb2fbdf0e5e56842e7d1456301902c23956b5`. The lifecycle candidate in PR #27 stays independent. Network Nexus main stays at `8e3068859edc2d907310b212b50609319fe53999`.
++
++## Executable contract
++
++Governance function 56 dispatches to the Registry `split_subnet` method. The pinned source is `aa5de7560843f05feb2320b51b784df9d348d91f`. The actual wire payload for #145276 decodes as that function and contains a source principal, 13 destination node principals, 10 canister ID ranges and the default initial DKG location. The source membership keeps its identity. Initial DKG establishes the new subnet identity during execution. Nodes move within the IC.
++
++- [Governance enum](https://github.com/dfinity/ic/blob/aa5de7560843f05feb2320b51b784df9d348d91f/rs/nns/governance/proto/ic_nns_governance/pb/v1/governance.proto)
++- [Governance dispatch](https://github.com/dfinity/ic/blob/aa5de7560843f05feb2320b51b784df9d348d91f/rs/nns/governance/src/proposals/execute_nns_function.rs)
++- [Registry split mutation](https://github.com/dfinity/ic/blob/aa5de7560843f05feb2320b51b784df9d348d91f/rs/registry/canister/src/mutations/do_split_subnet.rs)
++- [Routing shards and migration records](https://github.com/dfinity/ic/blob/aa5de7560843f05feb2320b51b784df9d348d91f/rs/registry/helpers/src/routing_table.rs)
++
++The pinned mutation checks source type, signing keys, rental cost schedule, halted state, enabled flag and an explicit DKG subnet, when supplied. It rechecks Registry records around asynchronous DKG. The destination inherits material settings including replica version, subnet type, execution and ingress limits, timing, access lists and cycles cost schedule. It creates fresh cryptographic state, clears chain-key configuration, and starts without the source halt and cooldown flags. The installed production module hashes were captured but were not mapped to a reproducible build at the inspected revision. The Registry feature flag therefore remains unverified on the deployed executable.
++
++The active routing representation uses the `canister_ranges_` key family. A successful read of `routing_table` is not complete routing coverage. The public canister-ID lookup takes an ID at the current state, not a Registry pin, and does not enumerate a subnet's ranges. No complete, bounded shard enumeration was established for this capture. Payload range shape and overlaps can be evaluated. Range ownership and remaining source routing coverage stay unavailable. The explicit pinned migration record is a distinct check.
++
++## Retained case
++
++The four executable proposals were observed Open before and after the source acquisition. The raw reply bytes, payloads, digest receipts and signer-verified query acquisition timestamps were saved locally. Reproducibility of the decode and analysis is supported by those bytes. The archive does not carry the signed transport envelopes for re-verifying the original query signatures independently.
++
++At Registry 66,961 the source had 13 members. Its mutation version is 66,582. The three prep ZIPs supplied by the reviewer had complete 110-subnet assignment coverage and matching manifests. Their payload digests, pin and target match the retained Governance replies. The archived checks describe registered assignments at that pin and do not show that later additions are synchronised. No portable prep case files were included. The three unchanged ZIPs and the captured Registry record supply distinct evidence.
++
++The observed 13-node parent does not satisfy the membership condition. The explicit preparatory order yields 13 → 16 → 20 → 26. The two disjoint 13-node results use the same projected parent and existing topology engine. No later 26-node observation has been substituted for the projection.
++
++## Replay and release boundary
++
++The deterministic review uses the common Membership transition and topology calculations. The preparatory sequence is capped at three explicitly chosen proposals and requires matching Registry pins. The original captured roster and projection stay separate. No caller-supplied result is accepted by a production service.
++
++```sh
++cargo run --release --locked -p nexus-review-engine --example replay_subnet_split -- CAPTURE_DIR 66961 145276 145273 145274 145275 > split-analysis.json
++node web/browser-split-replay.mjs split-analysis.json OUTPUT_DIRECTORY
++```
++
++The browser harness draws both neutral child maps through the shared renderer and uses the shared ZIP and Markdown table tools. It emits a deterministic offline package without changing the installed Inspector, Map, Activity, Reviewer API or Network Nexus host. The production review library and its earlier packages are untouched.
++
++A subsequent slice still needs the bounded replicated acquisition contract and independent proof of deployment applicability. Integrate the Split mode into the existing standalone and Inspector paths and the existing case store, then test the two Map scene bindings with a case-scoped result identity, not a fabricated subnet principal. Network Nexus should need catalogue data only. Activity executable-discovery support and the reported live-editor return-value error still need isolated, reproducible tests. Existing production resource limits, exact package checks and a fresh preflight apply to any future installation proposal.
+diff --git a/vendor/ic/rs/protobuf/def/registry/routing_table/v1/routing_table.proto b/vendor/ic/rs/protobuf/def/registry/routing_table/v1/routing_table.proto
+new file mode 100644
+index 0000000..7261504
+--- /dev/null
++++ b/vendor/ic/rs/protobuf/def/registry/routing_table/v1/routing_table.proto
+@@ -0,0 +1,59 @@
++syntax = "proto3";
++package registry.routing_table.v1;
++
++import "types/v1/types.proto";
++
++// Represents a closed range of canister ids.
++message CanisterIdRange {
++  reserved 1;
++  reserved "start"; // Originally was defined as a uint64
++  reserved 2;
++  reserved "end"; // Originally was defined as a uint64
++  types.v1.CanisterId start_canister_id = 3;
++  types.v1.CanisterId end_canister_id = 4;
++}
++
++// A list of closed ranges of canister Ids.
++message CanisterIdRanges {
++  repeated CanisterIdRange ranges = 1;
++}
++
++// Maps a closed range of canister Ids to a subnet id.
++message RoutingTable {
++  message Entry {
++    CanisterIdRange range = 1;
++    types.v1.SubnetId subnet_id = 2;
++  }
++
++  // Defined as `repeated` instead of `map` in order to preserve ordering.
++  repeated Entry entries = 1;
++}
++
++// In-progress canister migrations.
++message CanisterMigrations {
++  // Describes an in-progress canister migration.
++  //
++  // The canisters in `range` are being sequentially migrated between the subnet
++  // IDs in the list (usually only two, i.e. `A -> B`; but not necessarily, e.g.
++  // `A -> B -> C` or even `A -> B -> A`).
++  message Entry {
++    // Canister ID range being migrated.
++    CanisterIdRange range = 1;
++
++    // Ordered list of subnet IDs tracing the path of the migration.
++    repeated types.v1.SubnetId subnet_ids = 2;
++  }
++
++  // Defined as `repeated` instead of `map` in order to preserve ordering.
++  repeated Entry entries = 1;
++}
++
++// Whatever is needed to allocate canister IDs to new subnets. In particular,
++// we are trying to prevent a new canister from getting an ID used by an old
++// canister.
++message CanisterIdAllocation {
++  // No canister ID whose index (the u64 encoded in its first 8 bytes) is at or
++  // above this value has ever been allocated to a subnet (including subnets
++  // that have since been deleted).
++  uint64 next_unallocated_canister_index = 1;
++}
+diff --git a/web/browser-split-replay.mjs b/web/browser-split-replay.mjs
+new file mode 100644
+index 0000000..78d204e
+--- /dev/null
++++ b/web/browser-split-replay.mjs
+@@ -0,0 +1,60 @@
++// Offline evidence renderer. Inputs are generated by the Rust replay example.
++import assert from 'node:assert/strict';
++import {mkdir,readFile,writeFile} from 'node:fs/promises';
++import {resolve} from 'node:path';
++import {build} from 'esbuild';
++const [input,output]=process.argv.slice(2);
++if (!input || !output) throw Error('Usage: node web/browser-split-replay.mjs DERIVED_COMPARISON_JSON OUTPUT_DIRECTORY');
++const data=JSON.parse(await readFile(input,'utf8'));
++const bundle=await build({stdin:{resolveDir:resolve('web'),contents:`
++ import {splitReplayMap,splitReplayPackage} from './src/split-replay.js';
++ window.showCase = data => {
++   document.querySelector('h1').textContent='Proposal #'+data.id+' · Subnet Split Review';
++   document.querySelector('p').textContent='Registry '+data.pin+' · '+data.basis+' basis · '+[data.observedParent.length,...data.projectedStages.map(row=>row.members.length)].join(' → ');
++   for (const [key,title] of [['remaining','Remaining subnet'],['destination','New subnet · ID assigned on execution']]) {
++     const region=document.createElement('section'),heading=document.createElement('h2');
++     heading.textContent=title+' · '+data.comparison[key].metrics.count+' nodes';
++     region.append(heading,splitReplayMap(data,key));
++     document.querySelector('main').append(region);
++   }
++ };
++ window.exportCase = async data => {
++  const result=await splitReplayPackage(data);
++  const base64 = blob => new Promise((resolve,reject) => {
++    const reader = new FileReader();
++    reader.onload = () => resolve(reader.result.split(',')[1]);
++    reader.onerror = () => reject(reader.error);
++    reader.readAsDataURL(blob);
++  });
++  return {files:await Promise.all(result.files.map(async ([name,bytes])=>[name,await base64(new Blob([bytes]))])),zip:await base64(result.zip)};
++ };
++`},bundle:true,write:false});
++const {chromium}=await import(process.env.PLAYWRIGHT_MODULE??'playwright');
++const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-gpu']});
++await mkdir(output,{recursive:true});
++try {
++ const page=await browser.newPage({viewport:{width:1280,height:900}});
++ let blocked=0;
++ await page.route('**/*',route=>{
++  if(route.request().url()==='http://localhost/')return route.fulfill({contentType:'text/html',body:`<!doctype html>
++  <meta name="viewport" content="width=device-width,initial-scale=1">
++  <style>body{font:system-ui;color:#132637;background:#f7fbfb;margin:1.2rem;font-family:system-ui}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem} canvas{width:100%;height:auto} @media(max-width:680px){main{grid-template-columns:1fr}}</style>
++  <h1></h1><p></p><main></main>`});
++  blocked++; return route.abort();
++ });
++ await page.goto('http://localhost/');
++ await page.addScriptTag({content:bundle.outputFiles[0].text});
++ await page.evaluate(data=>window.showCase(data),data);
++ assert.equal(await page.locator('canvas').count(),2);
++ await page.screenshot({path:resolve(output,'replay-desktop.png'),fullPage:true});
++ await page.setViewportSize({width:390,height:844});
++ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
++ await page.screenshot({path:resolve(output,'replay-mobile.png'),fullPage:true});
++ const result=await page.evaluate(data=>window.exportCase(data),data);
++ const again=await page.evaluate(data=>window.exportCase(data),data);
++ assert.equal(result.zip,again.zip);
++ assert.equal(blocked,0);
++ for(const [name,bytes] of result.files)await writeFile(resolve(output,name),Buffer.from(bytes,'base64'));
++ await writeFile(resolve(output,'proposal-'+data.id+'-split-review.zip'),Buffer.from(result.zip,'base64'));
++ console.log('Two map PNGs and one byte-reproducible offline review ZIP. Network requests blocked: '+blocked+'.');
++} finally {await browser.close();}
+diff --git a/web/src/split-replay.js b/web/src/split-replay.js
+new file mode 100644
+index 0000000..f02aebc
+--- /dev/null
++++ b/web/src/split-replay.js
+@@ -0,0 +1,134 @@
++// Render an offline, derived split comparison. This is separate from live acceptance.
++import { mapLocations, mapProjection, fitLocations, mapScene, drawMap } from './review-map.js';
++import { markdownTable, escape } from './review-markdown.js';
++import { dashboardUrl } from './dashboard.js';
++import { metrics as labels } from './detail-model.js';
++import { reviewZip } from './review-export.js';
++import { sha256 } from './review-case.js';
++
++const children = [['remaining', 'Remaining subnet'], ['destination', 'New subnet']];
++const encode = text => new TextEncoder().encode(text);
++const transition = (before, after) => '<del>' + before + '</del> → <ins>' + after + '</ins>';
++const link = (type, id, label = id) => '[' + escape(label) + '](' + dashboardUrl(type, id) + ')';
++const archiveFindings = {
++  FeatureEvidenceUnavailable: 'The Registry execution feature flag could not be independently verified.',
++  RoutingEvidenceUnavailable: 'I could not establish complete routing coverage for the source at this Registry pin. The legacy routing record cannot verify ownership of the proposed ranges or the ranges left behind.',
++  MigrationEvidenceUnavailable: 'The migration record could not be verified at this Registry pin.',
++  PreparationAssignmentUnavailable: 'Complete assignment evidence is unavailable for a preparatory proposal.',
++};
++const resultName = (data, result) => 'proposal-' + data.id + '-' + result + '-registry-' + data.pin + '-' + data.basis + '.png';
++
++function comparison(data, child) {
++  const { parent } = data.comparison;
++  const counts = [parent, child.metrics];
++  const rows = parent.dimensions.map((before, i) => {
++    const after = child.metrics.dimensions[i];
++    if (before.dimension !== after.dimension) throw new Error('Split comparison dimensions differ.');
++    const delta = (a, b) => transition(a ?? 'Unavailable', b ?? 'Unavailable');
++    const measure = (kind, row) => {
++      const v = row[kind];
++      return v ? (v.coefficient ?? 'Unavailable') + ' / ' + v.threshold : 'Unavailable';
++    };
++    return [labels[before.dimension]?.label ?? before.dimension, delta(before.distinct, after.distinct),
++      delta(before.largest, after.largest), delta(before.unknown, after.unknown),
++      delta(measure('descriptive', before), measure('descriptive', after)), delta(measure('consensus', before), measure('consensus', after))];
++  });
++  const distance = key => counts.map(row => row.distances[key] == null ? 'Unavailable' : (row.distances[key] / 1000).toFixed(0) + ' km');
++  const coverage = counts.map(row => row.distances.known + '/' + row.count);
++  // Preserve the same inline transition markup as ordinary reports. Cells
++  // generated by the shared Markdown table renderer escape untrusted values.
++  const header = markdownTable({ headers:['Registered group','Distinct groups','Largest group','Unknown nodes','Descriptive coefficient / maximum','Consensus coefficient / maximum'], rows:[] });
++  return header + '\n' + rows.map(([label,...values]) => '| ' + escape(label) + ' | ' + values.join(' | ') + ' |').join('\n')
++    + '\n\n' + 'Registered coordinates cover ' + transition(...coverage) + ' nodes. Mean pairwise distance '
++    + transition(...distance('meanMetres')) + ', with minimum ' + transition(...distance('minimumMetres'))
++    + ' and maximum ' + transition(...distance('maximumMetres')) + '.';
++}
++
++export function splitReplayMarkdown(data, { vote = '', summary = '' } = {}) {
++  if (!data.comparison || data.partitionFindings.length) throw new Error('A valid split partition is required.');
++  const stages = data.projectedStages;
++  const count = data.observedParent.length;
++  const results = data.comparison;
++  const qualifications = data.prerequisiteFindings.map(issue => archiveFindings[issue.split('(')[0]] ?? 'An additional prerequisite requires review. See the technical evidence.');
++  return [
++    '# Proposal review · ' + link('proposal', String(data.id), '#' + data.id),
++    vote.trim() && '**VOTE**: ' + escape(vote.trim()),
++    summary.trim() && '**TLDR**: ' + escape(summary.trim()),
++    'Split ' + link('subnet', data.source) + ' · Registry ' + data.pin + '.',
++    data.basis === 'projected' && 'The captured subnet has ' + count + ' nodes. At that pin it did not meet the split membership prerequisite. The comparison uses the projected ' + results.parent.count
++      + '-node parent after ' + stages.map(row => link('proposal', String(row.id), '#' + row.id)).join(' → ') + ' (' + [count,...stages.map(row=>row.members.length)].join(' → ') + ').',
++    'The two results have ' + results.remaining.metrics.count + ' and ' + results.destination.metrics.count
++      + ' nodes. Together they account for each member of the same ' + results.parent.count + '-node parent exactly once.',
++    data.basis === 'projected' && 'The preparation review packages record incoming assignment checks at the pinned version. Registered membership does not establish that additions have synchronised between stages.',
++    [1,4].includes(data.sourceConfig.subnetType) && !data.sourceConfig.halted && data.sourceConfig.signingKeys === 0
++      && 'The pinned source is an ' + (data.sourceConfig.subnetType === 4 ? 'application subnet of the verified-application type' : 'application subnet')
++      + ' with no chain-key signing keys. It was not halted.',
++    data.migrationPathSubnetReferencesAtPin === 0 && 'The pinned migration record contained no active migrations.',
++    ...new Set(qualifications),
++    'The proposal specifies ' + data.destinationRanges.length + ' destination canister ranges. Range size does not measure installed canisters or workload.',
++    '<details>\n<summary>Proposed destination ranges</summary>\n\n' + data.destinationRanges.map(([start,end])=>'\x2d `'+start+'` to `'+end+'`').join('\n') + '\n\n</details>',
++    ...children.flatMap(([key,label])=> {
++      const child=results[key];
++      return [
++        '## ' + label + (key === 'remaining' ? ' · ' + link('subnet', data.source) : ' · ID assigned on execution'),
++        '![' + label + ', ' + data.basis + ' basis](' + resultName(data,key) + ')',
++        markdownTable({headers:['Allocation','Node','Data center'],rows:child.members.map(node=>[
++          key === 'remaining' ? 'Remaining' : 'Moving to new subnet',
++          {text:node.id,href:dashboardUrl('node',node.id)},node.dc ?? 'Unavailable',
++        ])}),
++        comparison(data,child),
++      ];
++    }),
++    'Coefficients are listed alongside their maximum for each roster size. Compare concentration and coverage as well as the absolute coefficients.',
++  ].filter(Boolean).join('\n\n') + '\n';
++}
++
++export function splitReplayMap(data, key) {
++  const child = data.comparison?.[key];
++  const heading = children.find(([result])=>result===key)?.[1];
++  if (!heading || !child || data.partitionFindings.length) throw new Error('A valid split result is required.');
++  const geography=mapLocations(child.members);
++  const view = {width: 1600, height: 790};
++  const header=116;
++  const canvas=document.createElement('canvas');
++  canvas.width=view.width;
++  canvas.height=view.height+header;
++  canvas.setAttribute('role','img');
++  canvas.setAttribute('aria-label',heading+' · '+data.basis+' · '+geography.mapped+'/'+geography.total+' nodes located');
++  const ctx=canvas.getContext('2d');
++  ctx.fillStyle='#f7fbfb';
++  ctx.fillRect(0,0,canvas.width,header);
++  ctx.fillStyle='#132637';
++  ctx.font='bold 24px system-ui';
++  ctx.fillText('Proposal #'+data.id+' · '+heading+(key==='destination'?' · ID assigned on execution':''),20,30);
++  ctx.font='16px system-ui';
++  ctx.fillText('Registry '+data.pin+' · '+(data.basis==='projected'?'Projected':'Observed')+' parent '+data.comparison.parent.count+' → result '+child.metrics.count,20,56);
++  ctx.fillText('Blue: result member · '+geography.mapped+'/'+geography.total+' registered locations · Dotted halo: co-located nodes',20,80);
++  ctx.fillText('Case '+data.caseSha256+' · '+key,20,103);
++  const projection=mapProjection(view,fitLocations(geography.locations,view));
++  const scene=mapScene(geography,projection.project,view);
++  ctx.translate(0,header);
++  drawMap(ctx,scene,projection.project);
++  return canvas;
++}
++
++export async function splitReplayPackage(data, draft) {
++  const files=[['review.md',encode(splitReplayMarkdown(data,draft))],['technical-evidence.json',encode(JSON.stringify(data,null,2)+'\n')]];
++  const identities={};
++  for (const [result] of children) {
++    const canvas=splitReplayMap(data,result);
++    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
++    if (!blob) throw Error('Map PNG rendering failed for '+result);
++    const name=resultName(data,result);
++    files.push([name,new Uint8Array(await blob.arrayBuffer())]);
++    identities[result]={identity:data.caseSha256+'/'+result, map:name, rosterSha256:await sha256(encode(JSON.stringify(data.comparison[result].members.map(row=>row.id))))};
++  }
++  const manifest={
++    schema:'ic-widgets-split-replay-package/1', inputSchema:data.schema, id:data.id, source:data.source, registry:data.pin,
++    basis:data.basis, caseSha256:data.caseSha256, payloadSha256:data.payloadSha256,
++    preparation:data.projectedStages.map(({id,payloadSha256})=>({id,payloadSha256})), results:identities,
++    files:Object.fromEntries(await Promise.all(files.map(async ([name, bytes])=>[name,await sha256(bytes)]))),
++  };
++  files.push(['manifest.json',encode(JSON.stringify(manifest,null,2)+'\n')]);
++  return {files,zip:reviewZip(files)};
++}
+-- 
+2.34.1
+

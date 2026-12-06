@@ -1,0 +1,59 @@
+   Compiling memchr v2.8.3
+   Compiling nexus-review-engine v0.1.0 (/home/codexdev/src/IC_Widgets_Activity/.local/publication-interaction-wording/crates/review-engine)
+   Compiling serde_json v1.0.154
+    Finished `release` profile [optimized] target(s) in 1m 57s
+     Running unittests src/lib.rs (/home/codexdev/src/Network_Nexus/target/release/deps/nexus_ic_sources-c2d26cb3540760de)
+
+running 10 tests
+test governance::tests::candid_projects_known_branch_from_wider_variant_and_preserves_the_rest_as_absent ... ok
+test governance::tests::membership_functions_decode_distinct_payloads ... ok
+test governance::tests::oversized_list_limit_shrinks_until_one ... ok
+test management::tests::sparse_history_and_inclusive_start_remain_distinct_from_missing_reply ... ok
+test projection::tests::malformed_membership_and_operator_principals_are_errors ... ok
+test registry::tests::atomic_rewrite_uses_the_newest_entry_for_the_same_version ... ok
+test registry::tests::chunk_integrity_rejects_mismatch_missing_content_and_source_error ... ok
+test registry::tests::complete_versions_use_all_families_and_preserve_deletions ... ok
+test registry::tests::empty_gap_conflict_and_invalid_tombstone_are_errors ... ok
+test registry::tests::identical_wire_duplicates_are_coalesced ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/home/codexdev/src/Network_Nexus/target/release/deps/nexus_review_engine-5fb99b0e7946b15c)
+
+running 11 tests
+test review_checks::tests::growth_shrinkage_small_and_nonstandard_sizes_use_both_states ... ok
+test review_checks::tests::overlapping_steps_count_earlier_arrivals_once_even_when_departing ... ok
+test review_checks::tests::thirteen_nodes_with_three_four_or_five_replacements_distinguish_margins ... ok
+test split::tests::one_projected_parent_drives_both_child_comparisons ... ok
+test split::tests::pinned_routing_validates_payload_distinct_from_missing_shards ... ok
+test split::tests::rejects_invalid_partition_and_qualifies_missing_checks ... ok
+test target_topology::tests::numbers_come_from_the_adopted_table_and_qualifiers_are_validated ... ok
+test target_topology::tests::partial_bounds_require_an_upper_bound_for_compliance ... ok
+test target_topology::tests::unchanged_maximum_does_not_hide_new_group_breach_and_exception_is_conditional ... ok
+test topology::tests::co_location_contributes_zero_and_unknown_pairs_do_not_enter_the_mean ... ok
+test topology::tests::strict_third_and_fault_budget_thresholds_differ_at_a_multiple_of_three ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/membership.rs (/home/codexdev/src/Network_Nexus/target/release/deps/membership-8d635eae60598e1e)
+
+running 16 tests
+test blockmaking_contract_preserves_coverage_and_scope ... ok
+test both_orders_show_independent_and_intermediate_memberships ... ok
+test boundary_and_hardware_checks_use_registered_state ... ok
+test evidence_policy_and_order_change_revision_independently ... ok
+test exact_change_and_registered_topology ... ok
+test executed_hypothesis_requires_opt_in_and_binds_the_explicit_baseline ... ok
+test invalid_target_and_missing_dc_do_not_create_fallbacks ... ok
+test manifests_validate_dependencies_capture_kind_and_previous_registry_state ... ok
+test membership_rules_preserve_order_and_reject_invalid_steps ... ok
+test recorded_region_tokens_preserve_spelling_and_blank_fields ... ok
+test removal_spans_subnets_and_keeps_unknown_candidates_visible ... ok
+test replicated_checks_preserve_raw_duplicates_and_use_each_immediate_state ... ok
+test scoped_baseline_supports_targeted_preview_only ... ok
+test scopes_only_narrow_and_keep_revision_and_step_identity ... ok
+test untargeted_removal_uses_the_membership_after_the_first_step ... ok
+test membership_set_invariants_for_all_small_valid_changes ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
