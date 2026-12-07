@@ -162,8 +162,8 @@ export function mountAdministration(call, { local, exit, savedCasesChanged }) {
       el('p', option(data.row.initial.title) ?? ''), el('p', data.row.initial.summary),
       el('p', 'Interpretation ' + data.row.interpretation), el('p', data.actionIdentity));
     content.append(el('h3', dashboardLink('proposal', data.id, '#' + data.id), ' · ', lifecycleText(data.row.initial.status)),
-      el('p', summary.direct), administrationSourceNotes(data).map(text => el('p', text)),
-      data.unverifiedRelationships ? el('p', 'Imported relationship findings are retained as an unchecked attachment.') : null);
+      el('p', summary.direct), ...administrationSourceNotes(data).map(text => el('p', text)));
+    if (data.unverifiedRelationships) content.append(el('p', 'Imported relationship findings are retained as an unchecked attachment.'));
     if (summary.instruction.length) content.append(el('h4', 'Proposed instruction'), table(['Field', 'Requested'], summary.instruction));
     if (summary.fields.length) content.append(table(['Field', 'Observed', 'Proposed'], summary.fields.map(([label, before, after]) =>
       [label, before === after ? before : el('del', before), before === after ? after : el('ins', after)])));
@@ -181,7 +181,7 @@ export function mountAdministration(call, { local, exit, savedCasesChanged }) {
         return;
       }
       const nodes = administrationNodes(data);
-      relatedSection.replaceChildren(...relatedSummary(related).map(text => el('p', text)),
+      relatedSection.replaceChildren(...[...relatedSummary(related).map(text => el('p', text)),
         el('p', 'Lifecycle at the later relationship observation · ' + lifecycleText(related.lifecycle.status)),
         nodes.length ? el('details', el('summary', 'Selected node records and roles'),
           table(['Node', 'Registry record', 'Observed operator', 'Pinned assignment'], nodes.map(node =>
@@ -190,7 +190,7 @@ export function mountAdministration(call, { local, exit, savedCasesChanged }) {
           ' · ' + lifecycleText(row.status) + ' · ' + relatedReasons(row, data).join(' / ')))),
         data.earlierRelated.length ? el('details', el('summary', 'Earlier relationship observations'),
           ...data.earlierRelated.flatMap(item => [el('p', date(item.observedAt)),
-            el('ul', item.proposals.map(row => el('li', '#' + row.proposal + ' · ' + relatedReasons(row, data).join(' / '))))])) : null);
+            el('ul', item.proposals.map(row => el('li', '#' + row.proposal + ' · ' + relatedReasons(row, data).join(' / '))))])) : null].filter(Boolean));
     }
     renderRelated();
     const operationStatus = styled('p', 'status');
@@ -227,7 +227,9 @@ export function mountAdministration(call, { local, exit, savedCasesChanged }) {
       renderRelated();
       operationStatus.textContent = 'Relationship observation retained.';
     }));
-    content.append(el('h4', 'Related proposals'), data.pin && data.row.accepted ? check : null, relatedSection);
+    content.append(el('h4', 'Related proposals'));
+    if (data.pin && data.row.accepted) content.append(check);
+    content.append(relatedSection);
 
     const generated = Object.assign(el('textarea'), { readOnly: true, rows: 8 });
     const generatedLabel = el('label', 'Generated Markdown', generated);
