@@ -8,8 +8,20 @@ use nexus_ic_sources::{
     governance::{
         Action, ExecuteNnsFunction, ListRequest, ListResponse, Proposal, ProposalId, ProposalInfo,
     },
-    registry::transport::RegistryGetValueRequest,
+    registry::{
+        Key,
+        transport::{
+            HighCapacityRegistryGetValueResponse, RegistryGetValueRequest,
+            high_capacity_registry_get_value_response::Content,
+        },
+        wire::registry::{
+            node::v1::NodeRecord,
+            subnet::v1::{SubnetListRecord, SubnetRecord},
+        },
+    },
 };
+
+use prost::Message;
 
 const PROPOSAL: &[u8] = include_bytes!(
     "../../../crates/ic-sources/tests/fixtures/administration-145280/proposal.didbin"
@@ -55,13 +67,49 @@ pub fn head() -> Option<&'static [u8]> {
     (MODE.get() != 0).then_some(HEAD)
 }
 
-pub fn value(request: &RegistryGetValueRequest) -> Option<&'static [u8]> {
+pub fn value(request: &RegistryGetValueRequest) -> Option<Vec<u8>> {
     if MODE.get() == 0 || request.version != Some(PIN) {
         return None;
     }
-    OPERATORS
+    if let Some(bytes) = OPERATORS
         .into_iter()
         .find_map(|(key, bytes)| (request.key == key).then_some(bytes))
+    {
+        return Some(bytes.to_vec());
+    }
+    // Synthetic assignment edges exercise function 16, whose payload contains no node IDs.
+    let node = super::node();
+    let subnet = super::subnet();
+    let key = std::str::from_utf8(&request.key).ok()?;
+    let bytes = if key == Key::Node(node).registry_name() {
+        NodeRecord {
+            node_operator_id: Principal::from_text(OPERATOR).unwrap().as_slice().to_vec(),
+            ..Default::default()
+        }
+        .encode_to_vec()
+    } else if key == Key::SubnetList.registry_name() {
+        SubnetListRecord {
+            subnets: vec![subnet.as_slice().to_vec()],
+        }
+        .encode_to_vec()
+    } else if key == Key::Subnet(subnet).registry_name() {
+        SubnetRecord {
+            membership: vec![node.as_slice().to_vec()],
+            ..Default::default()
+        }
+        .encode_to_vec()
+    } else {
+        return None;
+    };
+    Some(
+        HighCapacityRegistryGetValueResponse {
+            error: None,
+            version: PIN,
+            timestamp_nanoseconds: 0,
+            content: Some(Content::Value(bytes)),
+        }
+        .encode_to_vec(),
+    )
 }
 
 fn authentic() -> ProposalInfo {

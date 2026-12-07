@@ -29,15 +29,14 @@ pub fn effective_operator(
     if update.node_provider_id == Some(before.operator) {
         return Err("The operator and provider principals would be identical.");
     }
-    if let Some(ipv6) = &update.ipv6 {
-        // Match the audited upstream format check, including validation before a clear.
-        if ipv6.split(':').count() != 8
+    // Match the audited upstream format check, including validation before a clear.
+    if let Some(ipv6) = &update.ipv6
+        && (ipv6.split(':').count() != 8
             || ipv6
                 .split(':')
-                .any(|group| !i32::from_str_radix(group, 16).is_ok_and(|number| number < 65536))
-        {
-            return Err("The supplied IPv6 fails the Registry mutation's format check.");
-        }
+                .any(|group| !i32::from_str_radix(group, 16).is_ok_and(|number| number < 65536)))
+    {
+        return Err("The supplied IPv6 fails the Registry mutation's format check.");
     }
     let mut after = before.clone();
     if let Some(provider) = update.node_provider_id {

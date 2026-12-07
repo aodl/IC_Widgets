@@ -109,9 +109,12 @@ try {
       const editor = frame.locator('.administration-review');
       if (embedded) await page.frameLocator('iframe[title="IC Node Map"]').getByText('Provider and operator review has no map or performance scope.').waitFor();
       await editor.getByLabel('Proposal ID').fill('145280');
+      await editor.getByText('Predecessor and selected records').click();
+      await editor.getByLabel('Predecessor provider principal').fill('7ryes-jnj73-bsyu4-lo6h7-lbxk5-x4ien-lylws-5qwzl-hxd5f-xjh3w-mqe');
+      await editor.getByLabel('Operator principals').fill('yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-244v6-zae 5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae');
       await editor.getByRole('button', { name: 'Inspect proposal' }).click();
       await editor.getByText('Capturing the proposal').waitFor();
-      if (embedded) await page.getByRole('button', { name: 'Expand Membership inspector' }).click();
+      if (embedded) await page.getByRole('button', { name: 'Focus Membership inspector' }).click();
       release();
       held = undefined;
       await editor.getByText(/Accepted before-state/).waitFor();
@@ -127,7 +130,7 @@ try {
       const earlier = await download(page, editor.getByRole('button', { name: /Download prepared ZIP/ }), join(out, profile + '-' + width + '.zip'));
       const firstCalls = calls.length;
       blocked = true;
-      if (embedded) await page.getByRole('button', { name: 'Return to gallery from Membership inspector' }).click();
+      if (embedded) await page.getByRole('button', { name: 'Return to dashboard' }).click();
       await editor.getByText('Saved provider and operator reviews').click();
       const selection = editor.getByLabel('Saved review');
       await selection.selectOption({ index: 1 });
