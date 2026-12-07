@@ -253,16 +253,30 @@ try {
       const openFile = editor.getByLabel('Open an administration case file');
       const upload = async (id, alter, relationshipEvidence) => {
         const [payload] = IDL.decode(captureType, captures.get(id));
-        alter?.(payload.Ok.outcome.Ok);
+        alter?.(payload.Ok.outcome.Ok, payload.Ok);
         const observation = Buffer.from(IDL.encode(captureType, [payload])).toString('hex');
         const body = JSON.stringify({ schema: 'ic-widgets-administration-case/1', fixture: true, observation });
         await openFile.setInputFiles({ name: 'administration.json', mimeType: 'application/json',
           buffer: Buffer.from(JSON.stringify({ body, caseSha256: digest(body), relationshipEvidence })) });
       };
-      await upload('145281', row => { row.effective_operator[0].node_allowance += 1n; });
-      await editor.getByText(/Portable administration validation failed/).waitFor();
+      const validationCount = () => calls.filter(path => path === '/fixture/validate_administration_observation').length;
+      for (const [id, tamper] of [
+        ['145280', row => { row.initial.action.AddProvider.reward_account[0][0] ^= 1; }],
+        ['145281', row => { row.original_operators[0][1].state.Registered.node_allowance += 1n; }],
+        ['145280', row => { row.initial_providers[0].providers[0].splice(0); }],
+        ['145281', row => { row.effective_operator[0].node_allowance += 1n; }],
+        ['145281', row => { row.accepted = false; }],
+        ['145281', (_, response) => { response.registry_version[0] += 1n; }],
+      ]) {
+        const previous = validationCount();
+        await upload(id, tamper);
+        await editor.getByText(/Portable administration validation failed/).waitFor();
+        assert.equal(validationCount(), previous + 1);
+      }
+      const previous = validationCount();
       await upload('145281', undefined, Buffer.from(relationships.get('initial')).toString('hex'));
       await editor.getByText(/different case, action or Registry pin/).waitFor();
+      assert.equal(validationCount(), previous);
       await upload('145281');
       await editor.getByText(/Saved review · #145281.*Accepted before-state/).waitFor();
       await editor.getByText(/The provider reference is the only change/).waitFor();
