@@ -9,7 +9,7 @@
         "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
         "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
       ],
-      "certifiedAt": "2026-12-07T08:26:35.378Z"
+      "certifiedAt": "2026-12-07T08:34:52.027Z"
     },
     "standalone": {
       "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
@@ -20,7 +20,7 @@
         "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
         "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
       ],
-      "certifiedAt": "2026-12-07T08:26:36.067Z"
+      "certifiedAt": "2026-12-07T08:34:52.076Z"
     },
     "map": {
       "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
@@ -31,19 +31,19 @@
         "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
         "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
       ],
-      "certifiedAt": "2026-12-07T08:26:35.721Z"
+      "certifiedAt": "2026-12-07T08:34:52.027Z"
     }
   },
   "metrics": {
     "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae": {
-      "stateBytes": 81812609526,
+      "stateBytes": 81907053382,
       "canisterCount": 4181,
-      "raw": "a400191055011b000000130c6959f602a2001b0451285e5be3ed9c0100031b00000002037de3f5"
+      "raw": "a400191055011b00000013120a734602a2001b045129b17896080e0100031b00000002037e32e1"
     },
     "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe": {
-      "stateBytes": 44730345788,
+      "stateBytes": 44730411324,
       "canisterCount": 26173,
-      "raw": "a40019663d011b0000000a6a22e93c02a2001b754f5bcd6bc2406e0100031b00000049c22f8fb2"
+      "raw": "a40019663d011b0000000a6a23e93c02a2001b754f5bee53ab176c0100031b00000049c22f95be"
     }
   }
 }
