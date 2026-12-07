@@ -1,0 +1,51 @@
+{
+  "targets": {
+    "inspector": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "certifiedSubnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "nodes": 13,
+      "mapOnlyCandidate": {
+        "gzipSha256": "36d4e6dc2194ad5fdd60adb1388a7856d69b4fc7d61080828be5e41dd7fc5b30",
+        "gzipBytes": 834160,
+        "wasmSha256": "f53339e73fd3a62575f2176d6589f3076c91b31bc3ffff5bbc782d708b25d0ad",
+        "wasmBytes": 2244372
+      },
+      "preferredCandidate": {
+        "gzipSha256": "bf092a7ae34a9c10cc816a22c9beee7eff6d02bf8537ed13e938403d2f6c58d0",
+        "gzipBytes": 835424,
+        "wasmSha256": "e9d9edcb6d5ed626e50ffb341b93247198ec947b95ecf0f675e7477e70857378",
+        "wasmBytes": 2248340
+      },
+      "installedPredecessorAndRollback": {
+        "gzipSha256": "769205cd8225406885b45ba5fd56cb34f9c076310d1f5a32f97e7d670bec8373",
+        "gzipBytes": 834110,
+        "wasmSha256": "13c1c22f90fab1ae291ff1c5d3dff29361aab638e9d3477eb5467b41e10ad635",
+        "wasmBytes": 2244372
+      }
+    },
+    "standalone": {
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "certifiedSubnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "nodes": 34,
+      "mapOnlyCandidate": {
+        "gzipSha256": "718a99aed566999c40f9ae208d086c60acf7dfc9377c2497ec4d4d09bfcce637",
+        "gzipBytes": 1362073,
+        "wasmSha256": "9421df7eda733761a51bc5d5b75d16136321af7e2fdc94ca114cf95059b3313d",
+        "wasmBytes": 3705924
+      },
+      "preferredCandidate": {
+        "gzipSha256": "a648e9d0076cc5550f2d27688dfd010ad6d9cebb9fe91038edd3c08ddd86c4db",
+        "gzipBytes": 1363531,
+        "wasmSha256": "f17cda6c75e9593ef6d5972f13a61b6e7f409d135bbb32857869b9a13c84a897",
+        "wasmBytes": 3709764
+      },
+      "installedPredecessorAndRollback": {
+        "gzipSha256": "8ea93b667acdd1d26db9118dc07c189b83a2a5dad369dbf9efb0b275d8afa25e",
+        "gzipBytes": 1362240,
+        "wasmSha256": "1b97c0a05907d0a99b98cad308c1181f1aba44a2e5d9ae902ea34646f6eeb324",
+        "wasmBytes": 3705796
+      }
+    }
+  },
+  "mapInstalledAndRebuiltSha256": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da"
+}

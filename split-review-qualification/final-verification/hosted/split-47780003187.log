@@ -1,0 +1,14 @@
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:24:45.3876927Z 1280px: focused native capture and reopen, both exact plotted rosters and headers, matching package files, prior ZIP, invalidation
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:01.4751783Z 390px: focused native capture and reopen, both exact plotted rosters and headers, matching package files, prior ZIP, invalidation
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3145627Z     "independentMaps": 2,
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3146394Z     "frameReloadsOnFocusAndReturn": 0,
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3147041Z     "sourceRequests": 0,
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3147578Z     "matchingMaps": 2,
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3148214Z     "preservedRevision": true,
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3148848Z     "originalRegistryPin": "66961"
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3150593Z     "independentMaps": 2,
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3151229Z     "frameReloadsOnFocusAndReturn": 0,
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3151840Z     "sourceRequests": 0,
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3152358Z     "matchingMaps": 2,
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3153426Z     "preservedRevision": true,
+split-browser	Verify native and recorded Split cases in the real host	2026-12-07T08:25:09.3154214Z     "originalRegistryPin": "66961"

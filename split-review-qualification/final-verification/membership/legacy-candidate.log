@@ -1,0 +1,3 @@
+legacy call count {"expected":10,"actual":3,"methods":["begin_membership_review","execute_membership_review","subnet_activity_cached"]}
+SOURCE TOTALS "Stage\tCalls\tReply bytes\tElapsed ms\tInstructions\tPeak cycles reserved\nMembership\t9\t30793\t0\t36450241\t84205020000\nAcquire pinned evidence, calculate and verify\t119\t26846\t0\t131214529\t336820104000"
+legacy preview {"addedCountryFlags":0,"oldRosterRows":0,"external":[]}

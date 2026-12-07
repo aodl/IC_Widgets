@@ -1,0 +1,86 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/Network_Nexus/.local/split-release-qualification/replica/dfx.json
+Replica API running in the background on 127.0.0.1:4989
+candidate canister created with canister id: uqqxf-5h777-77774-qaaaa-cai
+fixture canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+predecessor canister created with canister id: u6s2n-gx777-77774-qaaba-cai
+reviewer canister created with canister id: uzt4z-lp777-77774-qaabq-cai
+Installed code for canister fixture, with canister ID uxrrr-q7777-77774-qaaaq-cai
+()
+Installed code for canister reviewer, with canister ID uzt4z-lp777-77774-qaabq-cai
+Installed code for canister predecessor, with canister ID u6s2n-gx777-77774-qaaba-cai
+Installed code for canister candidate, with canister ID uqqxf-5h777-77774-qaaaa-cai
+Reinstalled code for canister reviewer, with canister ID uzt4z-lp777-77774-qaabq-cai
+current predecessor
+2026-12-07 08:25:44.336973481 UTC: [Canister uxrrr-q7777-77774-qaaaq-cai] Panicked at 'No cross-proposal discovery captured for this case', tests/source-fixture/src/replay.rs:131:9
+{
+  "embeddedGateway": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4989",
+  "exactProduction": true,
+  "certifiedResponses": 11,
+  "productionNetworkAllowlist": "certified frontend assets and reviewer IC protocol routes",
+  "reviewProtocolRequests": 4,
+  "reviewReviewerMethods": [
+    "begin_membership_review",
+    "execute_membership_review",
+    "subnet_activity_cached"
+  ],
+  "sourceCalls": [
+    [
+      "Membership",
+      9
+    ],
+    [
+      "Acquire pinned evidence, calculate and verify",
+      119
+    ]
+  ],
+  "mapAndReportProtocolRequests": 0,
+  "overviewReviewerCalls": [
+    "subnet_snapshot_on_demand"
+  ],
+  "externalRequests": 0,
+  "zoomedSwissFillPixels": 5254,
+  "pixels": {
+    "green": 724,
+    "red": 24,
+    "borders": 14004
+  }
+}
+Reinstalled code for canister reviewer, with canister ID uzt4z-lp777-77774-qaabq-cai
+current candidate
+2026-12-07 08:26:05.609560507 UTC: [Canister uxrrr-q7777-77774-qaaaq-cai] Panicked at 'No cross-proposal discovery captured for this case', tests/source-fixture/src/replay.rs:131:9
+{
+  "embeddedGateway": "http://uqqxf-5h777-77774-qaaaa-cai.localhost:4989",
+  "exactProduction": true,
+  "certifiedResponses": 11,
+  "productionNetworkAllowlist": "certified frontend assets and reviewer IC protocol routes",
+  "reviewProtocolRequests": 4,
+  "reviewReviewerMethods": [
+    "begin_membership_review",
+    "execute_membership_review",
+    "subnet_activity_cached"
+  ],
+  "sourceCalls": [
+    [
+      "Membership",
+      9
+    ],
+    [
+      "Acquire pinned evidence, calculate and verify",
+      119
+    ]
+  ],
+  "mapAndReportProtocolRequests": 0,
+  "overviewReviewerCalls": [
+    "subnet_snapshot_on_demand"
+  ],
+  "externalRequests": 0,
+  "zoomedSwissFillPixels": 5254,
+  "pixels": {
+    "green": 724,
+    "red": 24,
+    "borders": 14004
+  }
+}
+Using project-specific network 'local' defined in /home/codexdev/src/Network_Nexus/.local/split-release-qualification/replica/dfx.json
+All local network processes stopped

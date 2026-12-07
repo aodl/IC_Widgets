@@ -9,3 +9,5 @@ The earlier Registry 66,961 recorded JSON is preserved beside it at its existing
 Registry 66,969 observed 13 parent nodes. Preparations #145273, #145274 and #145275 project 13 → 16 → 20 → 26. Both 13-node results use that same projected parent, with incoming assignments checked across 111 of 111 listed consensus subnets. Discovery covered pagination and text, with 28 of 32 proposal actions unsupported for executable checks. Routing ownership, deployed split-feature enablement and node synchronisation remain unverified.
 
 The qualified candidate binaries were copied without rebuilding. See `SHA256SUMS` for the fixture and artifact ledger.
+
+See the [final qualification and authorization checkpoint](final-verification/README.md) for the maintained Membership regression, final hosted verification, corrected browser output, and installation sequence.
