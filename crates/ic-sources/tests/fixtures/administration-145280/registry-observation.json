@@ -1,0 +1,23 @@
+{
+  "registry": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+  "method": "anonymous signed query via icp-api.io",
+  "pin": 67059,
+  "headStarted": "2026-12-07T21:12:08.730Z",
+  "headReceived": "2026-12-07T21:12:09.520Z",
+  "operators": [
+    {
+      "id": "yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-244v6-zae",
+      "file": "operator-1",
+      "version": 54430,
+      "queried": "2026-12-07T21:12:09.520Z",
+      "received": "2026-12-07T21:12:09.889Z"
+    },
+    {
+      "id": "5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+      "file": "operator-2",
+      "version": 56889,
+      "queried": "2026-12-07T21:12:09.520Z",
+      "received": "2026-12-07T21:12:09.777Z"
+    }
+  ]
+}
