@@ -1,5 +1,10 @@
 //! Bounded, request-local source reads. No archive or collector participates.
 mod activity;
+mod administration;
+pub use administration::{
+    AdministrationBinding, AdministrationObservation, AdministrationRelationships,
+    AdministrationSelection,
+};
 mod boundary;
 mod capture;
 pub use capture::{BaselineReference, CapturedComparison, IncomingAssignment, IncomingCoverage};

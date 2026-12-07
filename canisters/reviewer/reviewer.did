@@ -1,3 +1,4 @@
+type AccountIdentifier = record { hash : blob };
 type ActionStatus = variant {
   MalformedPayload : text;
   UnsupportedAction;
@@ -43,6 +44,70 @@ type ActivityProposal = record {
   motion : bool;
   voting_open : opt bool;
   observed_at : nat64;
+};
+type AdministrationAction = variant {
+  UpdateOperator : OperatorUpdate;
+  AddProvider : record { provider : principal; reward_account : opt blob };
+  RemoveProvider : record {
+    provider : principal;
+    ignored_reward_account : opt blob;
+  };
+};
+type AdministrationBinding = record {
+  selection : AdministrationSelection;
+  identity : AdministrationIdentity;
+  registry : nat64;
+};
+type AdministrationIdentity = variant {
+  ExecuteNnsFunction : record { function : int32; payload_hash : blob };
+  AddOrRemoveNodeProvider : blob;
+};
+type AdministrationObservation = record {
+  original_operators : vec record { principal; OperatorObservation };
+  proposed_reward : opt RewardDestination;
+  effective_operator : opt OperatorConfiguration;
+  before_reward : opt RewardDestination;
+  final_proposal : opt AdministrationProposal;
+  final_operators : vec record { principal; OperatorObservation };
+  final_registry : opt nat64;
+  issues : vec text;
+  final_providers : opt ProviderObservation;
+  predecessor_reward : opt RewardDestination;
+  initial_providers : opt ProviderObservation;
+  selection : AdministrationSelection;
+  interpretation : text;
+  accepted : bool;
+  initial : AdministrationProposal;
+};
+type AdministrationProposal = record {
+  status : int32;
+  title : opt text;
+  action : AdministrationAction;
+  submitted : nat64;
+  source : WireEvidence;
+  summary : text;
+  identity : AdministrationIdentity;
+  executed : nat64;
+  failed : nat64;
+};
+type AdministrationRelationships = record {
+  assignments : opt IncomingCoverage;
+  pagination_complete : bool;
+  scan_pages : nat32;
+  issues : vec text;
+  binding : AdministrationBinding;
+  text_incomplete : nat32;
+  executable_unchecked : nat32;
+  lifecycle : AdministrationProposal;
+  observed_nodes : vec record { principal; opt principal };
+  proposals : vec RelatedAdministrationProposal;
+  textual_checked : nat32;
+};
+type AdministrationSelection = record {
+  predecessor : opt principal;
+  nodes : vec principal;
+  operators : vec principal;
+  proposal : nat64;
 };
 type Assembled = record {
   hash : blob;
@@ -450,13 +515,13 @@ type LiveResponse_10 = record {
 type LiveResponse_11 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_30;
+  outcome : Result_29;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_12 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_37;
+  outcome : Result_32;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_13 = record {
@@ -468,13 +533,25 @@ type LiveResponse_13 = record {
 type LiveResponse_14 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_58;
+  outcome : Result_41;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_15 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_60;
+  outcome : Result_43;
+  receipts : vec LiveReceipt;
+};
+type LiveResponse_16 = record {
+  registry_version : opt nat64;
+  usage : LiveUsage;
+  outcome : Result_62;
+  receipts : vec LiveReceipt;
+};
+type LiveResponse_17 = record {
+  registry_version : opt nat64;
+  usage : LiveUsage;
+  outcome : Result_64;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_2 = record {
@@ -510,13 +587,13 @@ type LiveResponse_6 = record {
 type LiveResponse_7 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_19;
+  outcome : Result_16;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_8 = record {
   registry_version : opt nat64;
   usage : LiveUsage;
-  outcome : Result_23;
+  outcome : Result_21;
   receipts : vec LiveReceipt;
 };
 type LiveResponse_9 = record {
@@ -688,6 +765,10 @@ type NodeProjection = record {
   omitted_matches : nat32;
   matches : vec ActivityMatch;
 };
+type NodeProvider = record {
+  id : opt principal;
+  reward_account : opt AccountIdentifier;
+};
 type NodeReferenceRole = variant {
   BoundaryAddition;
   RegistryRemoval;
@@ -763,6 +844,35 @@ type Observation = variant {
 };
 type ObservedPurpose = record { proposal : ProposalText; observed_at : nat64 };
 type Operator = record { provider : opt principal; data_center : text };
+type OperatorConfiguration = record {
+  provider : principal;
+  operator : principal;
+  ipv6 : opt text;
+  max_rewardable_nodes : vec record { text; nat32 };
+  node_allowance : nat64;
+  rewardable_nodes : vec record { text; nat32 };
+  dc_id : text;
+};
+type OperatorObservation = record {
+  receipt : nat64;
+  source : opt blob;
+  state : OperatorState;
+};
+type OperatorState = variant {
+  Absent;
+  Unavailable : text;
+  Registered : OperatorConfiguration;
+};
+type OperatorUpdate = record {
+  node_operator_id : opt principal;
+  set_ipv6_to_none : opt bool;
+  ipv6 : opt text;
+  node_provider_id : opt principal;
+  max_rewardable_nodes : opt vec record { text; nat32 };
+  node_allowance : opt nat64;
+  rewardable_nodes : vec record { text; nat32 };
+  dc_id : opt text;
+};
 type PerformancePage = record {
   sample : opt MetricSample;
   rows : vec NodeMetrics;
@@ -853,10 +963,15 @@ type ProposalText = record {
   truncated : bool;
   summary : text;
 };
+type ProviderObservation = record {
+  source : WireEvidence;
+  providers : opt vec record { principal; ProviderState };
+};
 type ProviderPage = record {
   next : opt text;
   operators : vec record { principal; RecordEvidence };
 };
+type ProviderState = variant { Absent; Registered : NodeProvider };
 type Receipt = record {
   method : text;
   sent_at_nanos : nat64;
@@ -1033,6 +1148,16 @@ type RegistryStatus = record {
   limits : opt RegistryLimits;
   superseded_mutations : nat64;
 };
+type RelatedAdministrationProposal = record {
+  status : int32;
+  title : opt text;
+  textual : vec principal;
+  operators : vec principal;
+  providers : vec principal;
+  proposal : nat64;
+  linked_nodes : vec principal;
+  observed_at : nat64;
+};
 type ReplyPage = record { bytes : blob; next_offset : opt nat32 };
 type Result = variant { Ok : ReviewJob; Err : text };
 type Result_1 = variant { Ok : vec ProposalEvidence; Err : LiveError };
@@ -1040,59 +1165,63 @@ type Result_10 = variant { Ok : FirewallCapture; Err : LiveError };
 type Result_11 = variant { Ok : LiveResponse_4; Err : text };
 type Result_12 = variant { Ok : BaselineReference; Err : LiveError };
 type Result_13 = variant { Ok : LiveResponse_5; Err : text };
-type Result_14 = variant { Ok : IncomingCoverage; Err : LiveError };
+type Result_14 = variant { Ok : AdministrationRelationships; Err : LiveError };
 type Result_15 = variant { Ok : LiveResponse_6; Err : text };
-type Result_16 = variant { Ok : CollectionStatus; Err : text };
-type Result_17 = variant { Ok : LiveMembershipComparison; Err : text };
-type Result_18 = variant { Ok : DiscoveryStatus; Err : text };
-type Result_19 = variant { Ok : CapturedComparison; Err : LiveError };
+type Result_16 = variant { Ok : IncomingCoverage; Err : LiveError };
+type Result_17 = variant { Ok : LiveResponse_7; Err : text };
+type Result_18 = variant { Ok : CollectionStatus; Err : text };
+type Result_19 = variant { Ok : LiveMembershipComparison; Err : text };
 type Result_2 = variant { Ok : BoundaryReview; Err : LiveError };
-type Result_20 = variant { Ok : LiveResponse_7; Err : text };
-type Result_21 = variant { Ok : ReplyPage; Err : text };
-type Result_22 = variant { Ok : EvidenceManifest; Err : text };
-type Result_23 = variant { Ok : VerifiedMembershipExecution; Err : LiveError };
-type Result_24 = variant { Ok : LiveResponse_8; Err : text };
-type Result_25 = variant { Ok : DetailRecords; Err : LiveError };
+type Result_20 = variant { Ok : DiscoveryStatus; Err : text };
+type Result_21 = variant { Ok : CapturedComparison; Err : LiveError };
+type Result_22 = variant { Ok : LiveResponse_8; Err : text };
+type Result_23 = variant { Ok : ReplyPage; Err : text };
+type Result_24 = variant { Ok : EvidenceManifest; Err : text };
+type Result_25 = variant { Ok : VerifiedMembershipExecution; Err : LiveError };
 type Result_26 = variant { Ok : LiveResponse_9; Err : text };
-type Result_27 = variant { Ok : RegistryRole; Err : LiveError };
+type Result_27 = variant { Ok : DetailRecords; Err : LiveError };
 type Result_28 = variant { Ok : LiveResponse_10; Err : text };
-type Result_29 = variant { Ok : ScopePage; Err : text };
+type Result_29 = variant { Ok : RegistryRole; Err : LiveError };
 type Result_3 = variant { Ok : LiveResponse; Err : text };
-type Result_30 = variant { Ok : PolicySnapshot; Err : LiveError };
-type Result_31 = variant { Ok : LiveResponse_11; Err : text };
-type Result_32 = variant { Ok : MetricConflictPage; Err : text };
-type Result_33 = variant { Ok : MetricRows; Err : text };
-type Result_34 = variant { Ok : MetricPage; Err : text };
-type Result_35 = variant { Ok : MetricsRosterStatus; Err : text };
-type Result_36 = variant { Ok : SubnetCollection; Err : text };
-type Result_37 = variant { Ok : LivePerformance; Err : LiveError };
-type Result_38 = variant { Ok : LiveResponse_12; Err : text };
-type Result_39 = variant { Ok : SplitObservation; Err : LiveError };
+type Result_30 = variant { Ok : LiveResponse_11; Err : text };
+type Result_31 = variant { Ok : ScopePage; Err : text };
+type Result_32 = variant { Ok : PolicySnapshot; Err : LiveError };
+type Result_33 = variant { Ok : LiveResponse_12; Err : text };
+type Result_34 = variant { Ok : MetricConflictPage; Err : text };
+type Result_35 = variant { Ok : MetricRows; Err : text };
+type Result_36 = variant { Ok : MetricPage; Err : text };
+type Result_37 = variant { Ok : MetricsRosterStatus; Err : text };
+type Result_38 = variant { Ok : SubnetCollection; Err : text };
+type Result_39 = variant { Ok : LivePerformance; Err : LiveError };
 type Result_4 = variant { Ok; Err : text };
 type Result_40 = variant { Ok : LiveResponse_13; Err : text };
-type Result_41 = variant { Ok : ProbeBudget; Err : text };
-type Result_42 = variant { Ok : Receipt; Err : text };
-type Result_43 = variant { Ok : Status; Err : text };
-type Result_44 = variant { Ok : MembershipAction; Err : text };
-type Result_45 = variant { Ok : ProposalCapture; Err : text };
-type Result_46 = variant { Ok : CapturePage; Err : text };
-type Result_47 = variant { Ok : ProposalStatus; Err : text };
-type Result_48 = variant { Ok : PerformancePage; Err : text };
-type Result_49 = variant { Ok : Review; Err : text };
+type Result_41 = variant { Ok : AdministrationObservation; Err : LiveError };
+type Result_42 = variant { Ok : LiveResponse_14; Err : text };
+type Result_43 = variant { Ok : SplitObservation; Err : LiveError };
+type Result_44 = variant { Ok : LiveResponse_15; Err : text };
+type Result_45 = variant { Ok : ProbeBudget; Err : text };
+type Result_46 = variant { Ok : Receipt; Err : text };
+type Result_47 = variant { Ok : Status; Err : text };
+type Result_48 = variant { Ok : MembershipAction; Err : text };
+type Result_49 = variant { Ok : ProposalCapture; Err : text };
 type Result_5 = variant { Ok : LiveReview; Err : LiveError };
-type Result_50 = variant { Ok : Assignment_1; Err : text };
-type Result_51 = variant { Ok : KeyPage; Err : text };
-type Result_52 = variant { Ok : ProviderPage; Err : text };
-type Result_53 = variant { Ok : RecordAt; Err : text };
-type Result_54 = variant { Ok : RegistryStatus; Err : text };
-type Result_55 = variant { Ok : blob; Err : text };
-type Result_56 = variant { Ok : SourceObservation; Err : text };
-type Result_57 = variant { Ok : nat64; Err : text };
-type Result_58 = variant { Ok : LiveSubnetActivity; Err : LiveError };
-type Result_59 = variant { Ok : LiveResponse_14; Err : text };
+type Result_50 = variant { Ok : CapturePage; Err : text };
+type Result_51 = variant { Ok : ProposalStatus; Err : text };
+type Result_52 = variant { Ok : PerformancePage; Err : text };
+type Result_53 = variant { Ok : Review; Err : text };
+type Result_54 = variant { Ok : Assignment_1; Err : text };
+type Result_55 = variant { Ok : KeyPage; Err : text };
+type Result_56 = variant { Ok : ProviderPage; Err : text };
+type Result_57 = variant { Ok : RecordAt; Err : text };
+type Result_58 = variant { Ok : RegistryStatus; Err : text };
+type Result_59 = variant { Ok : blob; Err : text };
 type Result_6 = variant { Ok : LiveResponse_1; Err : text };
-type Result_60 = variant { Ok : LiveSubnetSnapshot; Err : LiveError };
-type Result_61 = variant { Ok : LiveResponse_15; Err : text };
+type Result_60 = variant { Ok : SourceObservation; Err : text };
+type Result_61 = variant { Ok : nat64; Err : text };
+type Result_62 = variant { Ok : LiveSubnetActivity; Err : LiveError };
+type Result_63 = variant { Ok : LiveResponse_16; Err : text };
+type Result_64 = variant { Ok : LiveSubnetSnapshot; Err : LiveError };
+type Result_65 = variant { Ok : LiveResponse_17; Err : text };
 type Result_7 = variant { Ok : LiveResponse_2; Err : text };
 type Result_8 = variant { Ok : opt BoundaryReference; Err : LiveError };
 type Result_9 = variant { Ok : LiveResponse_3; Err : text };
@@ -1171,6 +1300,11 @@ type ReviewRequest = record {
   scenario : ScenarioSelection;
   proposals : vec SelectedProposal;
 };
+type RewardDestination = record {
+  encoding : RewardEncoding;
+  account : opt blob;
+};
+type RewardEncoding = variant { Invalid; Checksummed; HistoricalHash; Default };
 type Scenario = record { order : vec nat64; steps : vec BoundaryStep };
 type ScenarioId = variant { A; B; BThenA; AThenB };
 type ScenarioSelection = variant { A; B; All; BThenA; AThenB };
@@ -1480,6 +1614,7 @@ type VersionSpan = record {
   observed_head : nat64;
   tombstones : nat32;
 };
+type WireEvidence = record { receipt : nat64; bytes : blob };
 type Work = variant {
   GovernanceList : record { limit : nat32; before : opt nat64 };
   RegistryChanges : nat64;
@@ -1501,81 +1636,83 @@ service : (opt Sources) -> {
   capture_membership_baseline : (vec nat64) -> (Result_13);
   capture_proposal : (nat64) -> (Result_4);
   captured_membership_baseline : (blob) -> (Result_6) query;
+  check_administration_relationships : (AdministrationBinding) -> (Result_15);
   check_captured_incoming_assignments : (blob, ScenarioId, principal, nat8) -> (
-      Result_15,
+      Result_17,
     );
-  collection_status : () -> (Result_16);
-  compare_membership_context : (DetailComparisonInput, blob) -> (Result_17);
+  collection_status : () -> (Result_18);
+  compare_membership_context : (DetailComparisonInput, blob) -> (Result_19);
   // Replicated calculation over caller-supplied evidence. The scoped preview
   // and source receipts provide the scenario and Registry observations.
-  compare_membership_details : (DetailComparisonInput) -> (Result_17);
+  compare_membership_details : (DetailComparisonInput) -> (Result_19);
   compare_membership_with_policy : (DetailComparisonInput, blob, blob) -> (
-      Result_17,
+      Result_19,
     );
   configure_collection : (opt Limits) -> (Result_4);
   configure_collection_storage : (opt nat64) -> (Result_4);
   configure_registry_limits : (RegistryLimits) -> (Result_4);
-  discovery_status : () -> (Result_18);
+  discovery_status : () -> (Result_20);
   enrich_membership_baseline : (blob, ScenarioId, principal, nat8) -> (
-      Result_20,
+      Result_22,
     );
-  evidence_bytes : (blob, nat32) -> (Result_21);
-  evidence_manifest : (opt nat64, vec nat64) -> (Result_22);
-  execute_membership_review : (blob, principal) -> (Result_24);
+  evidence_bytes : (blob, nat32) -> (Result_23);
+  evidence_manifest : (opt nat64, vec nat64) -> (Result_24);
+  execute_membership_review : (blob, principal) -> (Result_26);
   finalize_membership_review : (blob) -> (Result_7);
   // Bounded replicated reads over completed reports. Generation remains controller-only.
   list_completed_reviews : () -> (vec CompletedReview);
-  membership_context_detail_page : (blob, DetailKeys) -> (Result_26);
-  membership_detail_page : (nat64, DetailKeys) -> (Result_26);
-  membership_registry_role : (blob) -> (Result_28);
-  membership_review_page : (blob, nat32) -> (Result_21);
-  membership_review_scope : (ScopeRequest) -> (Result_29);
+  membership_context_detail_page : (blob, DetailKeys) -> (Result_28);
+  membership_detail_page : (nat64, DetailKeys) -> (Result_28);
+  membership_registry_role : (blob) -> (Result_30);
+  membership_review_page : (blob, nat32) -> (Result_23);
+  membership_review_scope : (ScopeRequest) -> (Result_31);
   membership_review_status : (blob) -> (Result);
-  membership_target_topology : (blob, opt nat64) -> (Result_31);
-  metric_conflicts : (principal, nat64, opt blob) -> (Result_32);
-  metric_sample_rows : (principal, nat64, opt principal) -> (Result_33);
-  metric_samples : (principal, nat64, nat64, opt nat64) -> (Result_34);
-  metrics_roster : () -> (Result_35);
-  metrics_status : (principal) -> (Result_36);
+  membership_target_topology : (blob, opt nat64) -> (Result_33);
+  metric_conflicts : (principal, nat64, opt blob) -> (Result_34);
+  metric_sample_rows : (principal, nat64, opt principal) -> (Result_35);
+  metric_samples : (principal, nat64, nat64, opt nat64) -> (Result_36);
+  metrics_roster : () -> (Result_37);
+  metrics_status : (principal) -> (Result_38);
   node_performance_on_demand : (principal, nat64, opt vec principal) -> (
-      Result_38,
+      Result_40,
     );
-  observe_subnet_split : (nat64, vec nat64) -> (Result_40);
+  observe_administration : (AdministrationSelection) -> (Result_42);
+  observe_subnet_split : (nat64, vec nat64) -> (Result_44);
   // Presentation only. Membership and publication continue to verify directly
   // against Governance and do not consume this query or its results.
   observed_proposal_purpose : (nat64) -> (opt ObservedPurpose) query;
-  probe_budget : (nat64) -> (Result_41);
-  probe_receipt : (nat64, nat32) -> (Result_42);
-  probe_reply : (nat64, nat32, nat32) -> (Result_21);
-  probe_status : (nat64) -> (Result_43);
-  proposal_action : (nat64, opt nat64) -> (Result_44);
-  proposal_archive : (nat64, opt nat64) -> (Result_45);
-  proposal_history : (nat64, opt nat64) -> (Result_46);
-  proposal_status : (nat64) -> (Result_47);
-  read_membership_performance : (PerformanceRequest) -> (Result_48);
-  read_membership_review : (blob) -> (Result_49);
-  registry_assignment : (nat64, principal) -> (Result_50);
-  registry_keys : (nat64, opt text) -> (Result_51);
-  registry_provider : (nat64, principal, opt text) -> (Result_52);
-  registry_record : (nat64, RecordKey) -> (Result_53);
-  registry_status : () -> (Result_54);
-  request_membership_review : (ReviewRequest) -> (Result_55);
+  probe_budget : (nat64) -> (Result_45);
+  probe_receipt : (nat64, nat32) -> (Result_46);
+  probe_reply : (nat64, nat32, nat32) -> (Result_23);
+  probe_status : (nat64) -> (Result_47);
+  proposal_action : (nat64, opt nat64) -> (Result_48);
+  proposal_archive : (nat64, opt nat64) -> (Result_49);
+  proposal_history : (nat64, opt nat64) -> (Result_50);
+  proposal_status : (nat64) -> (Result_51);
+  read_membership_performance : (PerformanceRequest) -> (Result_52);
+  read_membership_review : (blob) -> (Result_53);
+  registry_assignment : (nat64, principal) -> (Result_54);
+  registry_keys : (nat64, opt text) -> (Result_55);
+  registry_provider : (nat64, principal, opt text) -> (Result_56);
+  registry_record : (nat64, RecordKey) -> (Result_57);
+  registry_status : () -> (Result_58);
+  request_membership_review : (ReviewRequest) -> (Result_59);
   resume_boundary_review : (blob) -> (Result_3);
   retry_registry : () -> (Result_4);
   review_on_demand : (vec nat64) -> (Result_6);
-  source_observation : (nat64) -> (Result_56);
-  start_probe : (ProbeRequest) -> (Result_57);
-  start_probe_with_limits : (ProbeRequest, Limits) -> (Result_57);
+  source_observation : (nat64) -> (Result_60);
+  start_probe : (ProbeRequest) -> (Result_61);
+  start_probe_with_limits : (ProbeRequest, Limits) -> (Result_61);
   subnet_activity : (
       vec nat64,
       opt vec record { nat64; principal; NodeReferenceRole },
-    ) -> (Result_59);
+    ) -> (Result_63);
   subnet_activity_cached : (
       vec nat64,
       opt vec record { nat64; principal; NodeReferenceRole },
-    ) -> (Result_59);
-  subnet_snapshot_on_demand : (principal) -> (Result_61);
+    ) -> (Result_63);
+  subnet_snapshot_on_demand : (principal) -> (Result_65);
   // Recalculate the supplied observation without source reads. This verifies
   // internal agreement. The portable bytes and their receipts remain user-supplied.
-  validate_subnet_split_observation : (blob) -> (Result_55) query;
+  validate_subnet_split_observation : (blob) -> (Result_59) query;
 }

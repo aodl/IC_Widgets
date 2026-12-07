@@ -13,6 +13,14 @@ Keep an independent copy using the case export. Browser-local drafts, evidence a
 
 For Subnet Split, use **Saved split reviews** and **Open portable split case** to reopen accepted evidence. A split review can display independent remaining and destination maps, and the export binds both maps to the same case. The observed parent and projected results carry separate labels. [Split Review guidance](SUBNET_SPLIT_REVIEW.md)
 
+## Provider and operator review
+
+Open **Provider and operator review** from the Membership Inspector in the Nexus Activity review view or from the Standalone view switch. Enter a proposal ID for a native Governance provider registration or removal, or for Registry function 16, which updates an existing operator. Use **Predecessor and selected records** to record any predecessor context and the specific operators or nodes you want to check.
+
+The comparison shows observed registration or the effective operator record. Governance register times are separate from the pinned Registry version. A registration alone leaves the operator references in place. Allowances and rewards are configuration. A claim about registered nodes requires node records. The selected operator and node records and the bounded open/adopted proposal scan provide finite coverage. The effective operator comparison covers the audited fields, with Registry execution invariants and other proposal families outside that check.
+
+**Check selected nodes and related proposals** supplements the retained source observation at its original pin. Text references and executable administration matches are labelled separately, including matches linked through selected nodes. **Saved provider and operator reviews** reopens the original evidence and local draft. Use **Return to live review** to restore the capture inputs. **Prepare and retain ZIP** keeps a manifest-addressed revision with Markdown and technical evidence. The reviewer chooses the vote, conclusion, attribution and footer. Existing prepared versions remain downloadable.
+
 ## Prepare and check outputs
 
 - **Copy Markdown** copies the current review. **Copy forum Markdown with map link** uses the optional configured link.

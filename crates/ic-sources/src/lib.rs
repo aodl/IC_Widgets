@@ -1,3 +1,4 @@
+pub mod administration;
 pub mod governance;
 pub mod management;
 pub mod projection;

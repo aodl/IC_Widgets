@@ -1,0 +1,152 @@
+//! Authentic administration evidence with explicitly synthetic follow-up proposals.
+use std::cell::Cell;
+
+use candid::{Principal, encode_one};
+use nexus_domain::administration::OperatorUpdate;
+use nexus_ic_sources::{
+    decode_candid,
+    governance::{
+        Action, ExecuteNnsFunction, ListRequest, ListResponse, Proposal, ProposalId, ProposalInfo,
+    },
+    registry::transport::RegistryGetValueRequest,
+};
+
+const PROPOSAL: &[u8] = include_bytes!(
+    "../../../crates/ic-sources/tests/fixtures/administration-145280/proposal.didbin"
+);
+const PROVIDERS: &[u8] = include_bytes!(
+    "../../../crates/ic-sources/tests/fixtures/administration-145280/providers.didbin"
+);
+const HEAD: &[u8] = include_bytes!(
+    "../../../crates/ic-sources/tests/fixtures/administration-145280/registry-head.pb"
+);
+const PIN: u64 = 67059;
+const OPERATORS: [(&[u8], &[u8]); 2] = [
+    (
+        b"node_operator_record_yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-244v6-zae",
+        include_bytes!(
+            "../../../crates/ic-sources/tests/fixtures/administration-145280/operator-1.reply.pb"
+        ),
+    ),
+    (
+        b"node_operator_record_5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+        include_bytes!(
+            "../../../crates/ic-sources/tests/fixtures/administration-145280/operator-2.reply.pb"
+        ),
+    ),
+];
+const OPERATOR: &str = "yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-244v6-zae";
+const PROVIDER: &str = "hyv6d-zudsu-67zna-edlv2-xe4cf-aeuwi-6jbk3-56zdc-zuudi-5cy3t-7qe";
+
+thread_local! { static MODE: Cell<u8> = const { Cell::new(0) }; }
+
+#[ic_cdk::update(hidden = true)]
+fn set_administration_fixture(mode: u8) {
+    MODE.set(mode);
+}
+
+#[ic_cdk::query(manual_reply = true, hidden = true)]
+fn list_node_providers() {
+    assert!(MODE.get() != 0, "provider fixture is disabled");
+    ic_cdk::api::msg_reply(PROVIDERS);
+}
+
+pub fn head() -> Option<&'static [u8]> {
+    (MODE.get() != 0).then_some(HEAD)
+}
+
+pub fn value(request: &RegistryGetValueRequest) -> Option<&'static [u8]> {
+    if MODE.get() == 0 || request.version != Some(PIN) {
+        return None;
+    }
+    OPERATORS
+        .into_iter()
+        .find_map(|(key, bytes)| (request.key == key).then_some(bytes))
+}
+
+fn authentic() -> ProposalInfo {
+    decode_candid::<Option<ProposalInfo>>(PROPOSAL)
+        .unwrap()
+        .unwrap()
+}
+
+fn synthetic(id: u64) -> ProposalInfo {
+    let provider = Principal::from_text(PROVIDER).unwrap();
+    let operator = Principal::from_text(OPERATOR).unwrap();
+    let mut info = authentic();
+    info.id = Some(ProposalId { id });
+    info.status = if id == 145281 { 3 } else { 1 };
+    let update = OperatorUpdate {
+        node_operator_id: Some(operator),
+        node_provider_id: Some(provider),
+        ..Default::default()
+    };
+    let action = match id {
+        145281 => Action::ExecuteNnsFunction(ExecuteNnsFunction {
+            nns_function: 16,
+            payload: encode_one(update).unwrap(),
+        }),
+        145282 => Action::Motion {
+            motion_text: String::new(),
+        },
+        _ => Action::ExecuteNnsFunction(ExecuteNnsFunction {
+            nns_function: 1,
+            payload: encode_one(update).unwrap(),
+        }),
+    };
+    info.proposal = Some(Proposal {
+        title: Some("Synthetic operator change scenario".into()),
+        summary: format!("Synthetic references to {operator}, {operator} and {provider}."),
+        action: Some(action),
+    });
+    info
+}
+
+pub fn individual(id: u64) -> Option<Vec<u8>> {
+    if MODE.get() == 0 {
+        return None;
+    }
+    match id {
+        145280 if MODE.get() == 1 => Some(PROPOSAL.to_vec()),
+        145280 => {
+            let mut info = authentic();
+            if MODE.get() == 2 {
+                info.status = 4;
+                info.executed_timestamp_seconds = info.proposal_timestamp_seconds + 1;
+            }
+            if MODE.get() == 3 {
+                use nexus_ic_sources::administration::ProviderChange;
+                if let Some(Action::AddOrRemoveNodeProvider(native)) =
+                    info.proposal.as_mut().and_then(|p| p.action.as_mut())
+                    && let Some(ProviderChange::ToAdd(record)) = &mut native.change
+                {
+                    record.reward_account = None;
+                }
+            }
+            Some(encode_one(Some(info)).unwrap())
+        }
+        145281..=145283 => Some(encode_one(Some(synthetic(id))).unwrap()),
+        _ => None,
+    }
+}
+
+pub fn list(request: &ListRequest) -> Option<ListResponse> {
+    if MODE.get() == 0 {
+        return None;
+    }
+    let before = request.before_proposal.map_or(u64::MAX, |id| id.id);
+    Some(ListResponse {
+        proposal_info: (145280..=145283)
+            .rev()
+            .filter(|id| *id < before)
+            .take(request.limit as usize)
+            .map(|id| {
+                if id == 145280 {
+                    authentic()
+                } else {
+                    synthetic(id)
+                }
+            })
+            .collect(),
+    })
+}

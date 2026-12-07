@@ -38,3 +38,5 @@ pub struct SplitSubnet {
     pub destination_canister_ranges: Vec<CanisterRange>,
     pub initial_dkg_subnet_id: Option<Principal>,
 }
+
+pub mod administration;

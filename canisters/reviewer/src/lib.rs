@@ -30,11 +30,12 @@ pub use metrics_archive::{
 };
 pub use model::{Observation, ProbeRequest, Receipt, Sources};
 pub use on_demand::{
-    BaselineReference, BoundaryReference, BoundaryReview, CandidateAssignment, CapturedComparison,
-    DetailComparisonInput, DetailKeys, DetailRecords, FirewallCapture, IncomingAssignment,
-    IncomingCoverage, LiveError, LiveMembershipComparison, LivePerformance, LiveReceipt,
-    LiveResponse, LiveReview, LiveSubnetActivity, LiveSubnetSnapshot, LiveUsage, ObservedPurpose,
-    PolicySnapshot, RegistryRole, RequestedReference, SplitObservation,
+    AdministrationBinding, AdministrationObservation, AdministrationRelationships,
+    AdministrationSelection, BaselineReference, BoundaryReference, BoundaryReview,
+    CandidateAssignment, CapturedComparison, DetailComparisonInput, DetailKeys, DetailRecords,
+    FirewallCapture, IncomingAssignment, IncomingCoverage, LiveError, LiveMembershipComparison,
+    LivePerformance, LiveReceipt, LiveResponse, LiveReview, LiveSubnetActivity, LiveSubnetSnapshot,
+    LiveUsage, ObservedPurpose, PolicySnapshot, RegistryRole, RequestedReference, SplitObservation,
     VerifiedMembershipExecution,
 };
 pub use registry_sync::{

@@ -20,7 +20,7 @@ use super::{
 use crate::{Sources, store};
 
 const PAGE_LIMIT: usize = 14;
-const HYDRATION_LIMIT: usize = 72;
+pub(super) const HYDRATION_LIMIT: usize = 72;
 const MATCH_LIMIT: usize = 256;
 const PROJECTED_REFERENCE_LIMIT: usize = 512;
 const OBSERVATION_LIFETIME: u64 = 120 * SECOND;
@@ -174,7 +174,7 @@ pub struct NodeProjection {
     omitted_matches: u32,
 }
 
-fn lifecycle(info: &ProposalInfo) -> Option<ActivityLifecycle> {
+pub(super) fn lifecycle(info: &ProposalInfo) -> Option<ActivityLifecycle> {
     if info.executed_timestamp_seconds > 0 || info.failed_timestamp_seconds.unwrap_or(0) > 0 {
         return None;
     }
@@ -879,15 +879,15 @@ fn match_references(
     (matches, truncated, omitted)
 }
 
-struct Scan {
+pub(super) struct Scan {
     voting: bool,
     before: Option<u64>,
     limit: u32,
-    pages: u32,
-    complete: bool,
+    pub(super) pages: u32,
+    pub(super) complete: bool,
     stopped: bool,
-    rows: BTreeMap<u64, (ProposalInfo, u64)>,
-    issues: Vec<String>,
+    pub(super) rows: BTreeMap<u64, (ProposalInfo, u64)>,
+    pub(super) issues: Vec<String>,
 }
 
 impl Scan {
@@ -956,7 +956,7 @@ impl Scan {
     }
 }
 
-async fn discover(
+pub(super) async fn discover(
     request: &mut Request,
     source: Principal,
     include_voting: bool,

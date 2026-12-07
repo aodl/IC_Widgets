@@ -1,3 +1,4 @@
+import { mountAdministration } from './administration-inspector.js';
 import { captureSelection } from './capture-selection.js';
 import { mountReviewLibrary } from './review-library.js';
 import { boundarySubjectProfile, isBoundaryMode } from './boundary-scope.js';
@@ -378,6 +379,10 @@ const switches = {
 function changeView(view, focus = true, reset = false) {
   dismissHistorical();
   if (activeView === view && !reset) return;
+  if (view !== 'administration' && administration) {
+    administration.stop();
+    administration = undefined;
+  }
   if (view !== 'split' && split) {
     split.stop();
     split = undefined;
@@ -428,7 +433,7 @@ function unavailable(reason) {
   publishEvidence(undefined, undefined, reason ?? 'Membership evidence is unavailable.');
 }
 
-let boundaryMode = false, historicalBoundary, savedReview, resumeSubnet, split, leaveBoundary;
+let boundaryMode = false, historicalBoundary, savedReview, resumeSubnet, split, leaveBoundary, administration;
 const proposalSearch = document.querySelector('#proposal-search');
 const subnetOverview = document.querySelector('#subnet-overview');
 
@@ -493,6 +498,18 @@ function showSplit() {
   }
 }
 
+function openAdministrationView(exit) {
+  if (administration) return;
+  library?.pause();
+  leaveBoundary?.();
+  changeView('administration', false);
+  administration = mountAdministration(remote, { local: LOCAL_REPLICA, exit });
+  reportStatus.textContent = '';
+  reportContainer.hidden = false;
+  reportContainer.replaceChildren(administration.section);
+  administration.section.querySelector('input').focus();
+}
+
 if (widget) {
   document.body.classList.add('embedded', 'embed-' + widget.view);
   document.querySelector('.masthead').hidden = true;
@@ -502,8 +519,32 @@ if (widget) {
     search.hidden = true;
     document.querySelector('#subnet-search').hidden = true;
     performance.visible(false);
-    let subjectKey, boundary;
-    acceptNexusHost(widget.host, (values, publish) => {
+    let subjectKey, boundary, hostValues, hostPublish, administrationSelection;
+    const clearMaps = publish => {
+      const empty = { kind: 'waiting', message: 'Provider and operator review has no map or performance scope.' };
+      publish?.({ scene: empty, filter: empty });
+    };
+    const reviewAdministration = action('Provider and operator review', () => {
+      administrationSelection = JSON.stringify(hostValues ?? {});
+      publishScope = undefined;
+      openAdministrationView(() => {
+        changeView('proposal', false, true);
+        subjectKey = undefined;
+        if (hostValues) configure(hostValues, hostPublish);
+      });
+      clearMaps(hostPublish);
+    });
+    reportContainer.before(reviewAdministration);
+    acceptNexusHost(widget.host, configure);
+    function configure(values, publish) {
+      hostValues = values;
+      hostPublish = publish;
+      if (administration) {
+        if (administrationSelection === JSON.stringify(values)) { clearMaps(publish); return; }
+        changeView('proposal', false, true);
+        subjectKey = undefined;
+      }
+      reviewAdministration.hidden = isSplitMode(values.splitMode) || isBoundaryMode(values.boundaryMode);
       if (isSplitMode(values.splitMode)) {
         if (!split) {
           library?.pause();
@@ -588,7 +629,7 @@ if (widget) {
         else startReview(subject.proposalIds.map(BigInt), undefined, subject.subnet,
           activityHint(input, subject.proposalIds.length === 1 ? subject.proposalIds[0] : undefined));
       }
-    });
+    }
   } else if (widget.view === 'performance') {
     document.querySelector('#proposal-search').hidden = true;
     acceptNexusHost(widget.host, values => {
@@ -738,7 +779,8 @@ if (!widget && !bundledCase && !activeReplay && !location.pathname.startsWith('/
     showSplit();
     split.section.querySelector('input').focus();
   });
-  document.querySelector('#view-switch').append(openSplit);
+  document.querySelector('#view-switch').append(openSplit, action('Provider and operator review', () =>
+    openAdministrationView(() => changeView('proposal'))));
 }
 
 if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.startsWith('/test-cases')))) {

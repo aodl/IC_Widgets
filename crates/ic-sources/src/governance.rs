@@ -2,7 +2,7 @@ use candid::{CandidType, Principal, Reserved};
 use nexus_domain::{MembershipAction, SplitSubnet};
 use serde::Deserialize;
 
-use crate::decode_candid;
+use crate::{administration::AddOrRemoveNodeProvider, decode_candid};
 
 pub const INITIAL_LIST_LIMIT: u32 = 10;
 
@@ -97,7 +97,7 @@ pub enum Action {
     RewardNodeProviders(Reserved),
     ManageNetworkEconomics(Reserved),
     ApproveGenesisKyc(Reserved),
-    AddOrRemoveNodeProvider(Reserved),
+    AddOrRemoveNodeProvider(AddOrRemoveNodeProvider),
     FulfillSubnetRentalRequest(Reserved),
     BlessAlternativeGuestOsVersion(Reserved),
     TakeCanisterSnapshot(Reserved),
