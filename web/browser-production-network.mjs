@@ -1,6 +1,8 @@
 // Exercise the embedded application over the real local IC gateway with a deny-by-default network.
+// Set EXACT_PRODUCTION_FRONTEND=1 for an already certified production-profile package.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { Cbor } from '@icp-sdk/core/agent';
@@ -9,10 +11,12 @@ import { verifyEmbeddedGateway } from './verify-embedded-frontend.mjs';
 const [projectArg, outputArg, alias, reviewerAlias] = process.argv.slice(2);
 if (!projectArg || !outputArg) throw new Error('Usage: node web/browser-production-network.mjs <isolated fixture project> <output> [frontend alias] [reviewer alias]');
 const project = resolve(projectArg), output = resolve(outputArg);
-// The installed local profile uses the ordinary compiled app and native IC certification.
 const { origin, reviewer, paths, observed } = await verifyEmbeddedGateway(project, alias, reviewerAlias);
 const assets = new Set(['/', ...paths]);
 const allow = new RegExp('^/api/v[234]/canister/' + reviewer + '/(?:call|read_state)$');
+const productionAgent = 'host:"https://icp-api.io",shouldFetchRootKey:!1';
+const productionReviewer = '"s34gv-3qaaa-aaaar-qcifa-cai"';
+const exactProduction = process.env.EXACT_PRODUCTION_FRONTEND === '1';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({
@@ -23,6 +27,7 @@ await mkdir(output, { recursive: true });
 try {
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, hasTouch: true, serviceWorkers: 'block' });
   const rejected = [], errors = [], protocol = [], methods = [];
+  let allowReviewer = true;
   await context.routeWebSocket('**/*', socket => {
     rejected.push(socket.url());
     socket.close();
@@ -35,8 +40,21 @@ try {
     const request = route.request();
     const { origin: host, pathname, search } = new URL(request.url());
     const method = request.method();
-    if (host === origin && method === 'GET' && !search && assets.has(pathname)) return route.continue();
-    if (host === origin && !search && (allow.test(pathname) && method === 'POST' || pathname === '/api/v2/status' && method === 'GET')) {
+    if (host === origin && method === 'GET' && !search && assets.has(pathname)) {
+      if (!exactProduction || !/^\/app\.[a-f0-9]{64}\.js$/.test(pathname)) return route.continue();
+      const response = await route.fetch();
+      const bytes = await response.body();
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), pathname.split('.')[1]);
+      const script = bytes.toString();
+      assert.equal(script.split(productionAgent).length, 2);
+      assert.equal(script.split(productionReviewer).length, 2);
+      // The package has already passed the gateway's HTTP certification check.
+      // Use the disposable fixture's reviewer and trust root in this browser only.
+      return route.fulfill({ response, body: script
+        .replace(productionAgent, 'host:location.origin,shouldFetchRootKey:!0')
+        .replace(productionReviewer, JSON.stringify(reviewer)) });
+    }
+    if (allowReviewer && host === origin && !search && (allow.test(pathname) && method === 'POST' || pathname === '/api/v2/status' && method === 'GET')) {
       protocol.push(pathname);
       if (pathname.endsWith('/call')) methods.push(Cbor.decode(new Uint8Array(request.postDataBuffer())).content.method_name);
       return route.continue();
@@ -49,13 +67,24 @@ try {
   await page.goto(origin);
   assert.equal(await page.getByLabel('Replay scenario').count(), 0);
   await page.locator('[name=first]').fill('144954');
+  const cachedActivity = page.waitForRequest(request => request.url().endsWith('/call') &&
+    Cbor.decode(new Uint8Array(request.postDataBuffer())).content.method_name === 'subnet_activity_cached');
   await page.getByRole('button', { name: 'Review', exact: true }).click();
   const reviewStatus = page.locator('#report-status');
   await reviewStatus.getByText('Membership calculation complete', { exact: true }).waitFor({ timeout: 90000 }).catch(async error => {
     throw new Error('Review status: ' + await reviewStatus.textContent(), { cause: error });
   });
+  await cachedActivity;
+  await page.getByRole('button', { name: 'Sources & details', exact: true }).click();
+  await page.getByText('Source receipts and timings', { exact: true }).click();
+  const sourceTable = page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: 'Peak cycles reserved' }) });
+  const sourceCalls = await sourceTable.locator('tbody tr').evaluateAll(rows =>
+    rows.map(row => [row.cells[0].textContent, Number(row.cells[1].textContent)]));
+  assert.deepEqual(sourceCalls, [['Membership', 9], ['Acquire pinned evidence, calculate and verify', 119]]);
+  await page.getByRole('button', { name: 'Close details', exact: true }).click();
+  const liveMethods = ['begin_membership_review', 'execute_membership_review', 'subnet_activity_cached'];
+  assert.deepEqual(methods, liveMethods);
   const count = protocol.length;
-  assert.equal(protocol.filter(path => path.endsWith('/call')).length, 10, JSON.stringify(protocol));
   const flag = page.locator('.node-changes [data-recorded-country=SE] canvas[data-drawn]');
   await flag.waitFor();
   await page.locator('.node-changes').getByText('Sweden', { exact: true }).waitFor();
@@ -114,9 +143,22 @@ try {
   await map.screenshot({ path: resolve(output, 'switzerland-zoom.png') });
   await page.getByRole('button', { name: 'Generate review' }).click();
   const preview = page.locator('.markdown-preview');
-  await preview.locator('.node-row-added [data-recorded-country=SE] canvas[data-drawn]').waitFor();
-  assert.equal(await preview.locator('.other-nodes tbody tr').count(), 39);
-  const png = await preview.getByRole('img', { name: /^Report map/ }).evaluate(canvas => {
+  await preview.getByText('Subnet membership · 40 nodes.', { exact: true }).waitFor();
+  await preview.getByText('Add 1 node and remove 1 node.', { exact: true }).waitFor();
+  const additions = preview.getByRole('row').filter({ hasText: 'kaoz3-4okcl-' });
+  const removals = preview.getByRole('row').filter({ hasText: 'tg4ec-b2g4p-' });
+  assert.deepEqual(await additions.locator('ins').allTextContents(), [
+    'Add', 'kaoz3-4okcl-24amq-v5y4k-vim56-4njvo-fwvyk-v4grq-kuqum-7zm3p-4qe', 'sh1', 'Digital Realty',
+    'bvcsg-3od6r-jnydw-eysln-aql7w-td5zn-ay5m6-sibd2-jzojt-anwag-mqe',
+    'lgp6d-brhlv-35izu-khc6p-rfszo-zdwng-xbtkh-xyvjg-y3due-7ha7t-uae', 'Sweden (SE)',
+  ]);
+  await removals.locator('del').getByText('Switzerland (CH)', { exact: true }).waitFor();
+  assert.equal(await removals.locator('del').first().textContent(), 'Remove');
+  const roster = preview.locator('details').filter({ hasText: 'Other Nodes (39)' });
+  assert.equal(await roster.evaluate(details => details.open), false);
+  await roster.getByText('Other Nodes (39)', { exact: true }).click();
+  assert.equal(await roster.locator('tbody tr:visible').count(), 39);
+  const png = await preview.getByRole('img', { name: 'Report map. 41 unique nodes across both states · 41/41 located' }).evaluate(canvas => {
     const ctx = canvas.getContext('2d');
     const pixels = ctx.getImageData(0, 270, canvas.width, canvas.height - 270).data;
     let green = 0, red = 0, borders = 0;
@@ -128,6 +170,11 @@ try {
     }
     return { green, red, borders };
   });
+  const capture = page.getByRole('button', { name: 'Capture accepted evidence', exact: true });
+  assert.equal(await capture.isEnabled(), true);
+  await capture.click();
+  await page.getByText('Accepted evidence saved in Saved reviews.', { exact: true }).waitFor();
+  assert.equal(protocol.length, count, 'Capturing the accepted comparison issued new source requests.');
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download review package' }).click();
   const zip = resolve(output, 'production-review.zip');
@@ -135,12 +182,40 @@ try {
   await writeFile(resolve(output, 'production-map.png'), execFileSync('unzip', ['-p', zip, 'map.png']));
   assert.ok(png.green > 100 && png.red > 10 && png.borders > 100, JSON.stringify(png));
   const markdown = execFileSync('unzip', ['-p', zip, 'review.md'], { encoding: 'utf8' });
-  assert.match(markdown, /🇸🇪 Sweden \(SE\) \| 2 → 3/);
-  assert.match(markdown, /🇨🇭 Switzerland \(CH\) \| 3 → 2/);
+  assert.match(markdown, /<ins>Sweden \(SE\)<\/ins>/);
+  assert.match(markdown, /<del>Switzerland \(CH\)<\/del>/);
   assert.match(markdown, /\]\(map\.png\)/);
   assert.match(markdown, /Other Nodes \(39\)/);
   assert.match(markdown, /\[sh1\]\(https:\/\/dashboard\.internetcomputer\.org\/network\/centers\/sh1\)/);
-  assert.equal(protocol.length, count, 'Display and report actions used IC transport.');
+  assert.equal(protocol.length, count, 'Display and report actions issued new source requests.');
+  allowReviewer = false;
+  await page.reload();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await page.getByRole('button', { name: 'Open historical review', exact: true }).click();
+  await page.getByRole('button', { name: 'Return to live review', exact: true }).waitFor();
+  const savedPreview = page.locator('.markdown-preview');
+  await savedPreview.getByText('Subnet membership · 40 nodes.', { exact: true }).waitFor();
+  await savedPreview.locator('ins').getByText('Sweden (SE)', { exact: true }).waitFor();
+  await savedPreview.locator('del').getByText('Switzerland (CH)', { exact: true }).waitFor();
+  const retainedConclusion = 'Offline qualification of the retained comparison.';
+  await page.getByLabel('Reviewer summary', { exact: true }).fill(retainedConclusion);
+  await savedPreview.getByText(retainedConclusion, { exact: false }).waitFor();
+  await page.getByRole('button', { name: 'Return to live review', exact: true }).click();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await page.getByRole('button', { name: 'Prepare selected reviews', exact: true }).click();
+  await page.getByText('1 packages saved locally.', { exact: true }).waitFor();
+  const bulk = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download completed reviews', exact: true }).click();
+  const retainedZip = resolve(output, 'offline-retained-reviews.zip');
+  await (await bulk).saveAs(retainedZip);
+  const { completed } = JSON.parse(execFileSync('unzip', ['-p', retainedZip, 'batch-index.json']));
+  assert.equal(completed.length, 1);
+  const retainedMarkdown = execFileSync('unzip', ['-p', retainedZip, completed[0].folder + '/review.md'], { encoding: 'utf8' });
+  assert.ok(retainedMarkdown.includes(retainedConclusion));
+  assert.deepEqual(execFileSync('unzip', ['-p', retainedZip, completed[0].folder + '/map.png']),
+    execFileSync('unzip', ['-p', zip, 'map.png']));
+  assert.equal(protocol.length, count, 'Reopening or preparing locally retained evidence issued new source requests.');
+  allowReviewer = true;
   const previous = methods.length;
   const oracle = JSON.parse(await readFile(new URL('../tests/source-fixture/data/historical/expected.json', import.meta.url), 'utf8'));
   const subnet = Object.keys(oracle.cases['nns-144954-recorded-open'].baselines)[0];
@@ -157,9 +232,9 @@ try {
   assert.deepEqual(rejected, [], 'External network requests were attempted.');
   assert.deepEqual(await page.evaluate(() => window.policyViolations), []);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ embeddedGateway: origin, certifiedResponses: observed.length,
+  console.log(JSON.stringify({ embeddedGateway: origin, exactProduction, certifiedResponses: observed.length,
     productionNetworkAllowlist: 'certified frontend assets and reviewer IC protocol routes',
-    reviewProtocolRequests: count, reviewReviewerCalls: previous,
+    reviewProtocolRequests: count, reviewReviewerMethods: liveMethods, sourceCalls,
     mapAndReportProtocolRequests: 0, overviewReviewerCalls: methods.slice(previous), externalRequests: rejected.length, zoomedSwissFillPixels: screenRed, pixels: png }, null, 2));
 } finally {
   await browser.close();

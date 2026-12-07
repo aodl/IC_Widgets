@@ -74,14 +74,14 @@ try {
     assert.equal(await page.getByRole('group', { name: /projected result map/ }).count(), 2);
     if (width === 1280) {
       const [neutral] = await Promise.all([page.waitForEvent('download'),
-        page.getByRole('button', { name: 'Download review package' }).click()]);
+        page.getByRole('button', { name: 'Download review package', exact: true }).click()]);
       await neutral.saveAs(generated('neutral-review.zip'));
       const markdown = await manuscript.inputValue();
       assert.doesNotMatch(markdown, /\*\*VOTE\*\*|\*\*TLDR\*\*/);
       await writeFile(generated('neutral-review.md'), markdown);
     }
     await page.getByLabel('TLDR', { exact: true }).fill('Synthetic reviewer draft for browser verification.');
-    const [pkg] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download review package' }).click()]);
+    const [pkg] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download review package', exact: true }).click()]);
     const [png] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download remaining subnet PNG' }).click()]);
     const [destination] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download new subnet PNG' }).click()]);
     for (const download of [pkg, png, destination]) await download.saveAs(generated(width + '-' + download.suggestedFilename()));
@@ -111,6 +111,7 @@ try {
       .click().then(() => page.getByRole('button', { name: 'Download revision ' + sha(execFileSync('unzip',
         ['-p', archive, 'manifest.json'])).slice(0, 12), exact: true }).click())]);
     assert.deepEqual(await readFile(await revision.path()), await readFile(archive));
+    await page.getByText('Review library and capture queue', { exact: true }).click();
     const savedLibrary = page.locator('.saved-reviews');
     await savedLibrary.getByText('Saved reviews', { exact: true }).click();
     await savedLibrary.getByText(/Split #145276 · Registry/).waitFor();
@@ -158,6 +159,7 @@ try {
       await frame.getByText(/13 registered members · 13\/13 located/).waitFor();
       await iframe.screenshot({ path: generated('composed-' + key + '-' + width + '.png') });
     }
+    await inspector.getByRole('button', { name: 'Return to live review', exact: true }).click();
     await inspector.getByLabel('Split proposal ID').fill('0');
     await inspector.getByRole('button', { name: 'Inspect split' }).click();
     await inspector.getByText(/Enter a split and up to three distinct/).waitFor();

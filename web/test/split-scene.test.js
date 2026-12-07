@@ -2,16 +2,24 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Principal } from '@icp-sdk/core/principal';
 import { readSplitMapScene, readMapScene } from '../src/composed-scope.js';
+import { memberEvidence } from '../src/detail-model.js';
 import { splitScenes } from '../src/split-inspector.js';
+import { splitReplayMarkdown } from '../src/split-replay.js';
 
 test('both split scenes carry an independent result identity and clear together', () => {
-  const member = index => ({ id: Principal.fromUint8Array(Uint8Array.of(index, 2)).toText(),
-    role: 'Retained', label: 'Synthetic member ' + index });
+  const evidence = { Nodes: new Map(), Operators: new Map(), DataCenters: new Map() };
+  const member = index => ({
+    ...memberEvidence(evidence, Principal.fromUint8Array(Uint8Array.of(index, 2)).toText(),
+      'Retained', { work: 'settled' }),
+    label: 'Synthetic member ' + index,
+  });
   const scene = splitScenes({
     caseSha256: 'a'.repeat(64), basis: 'projected', pin: '66961',
     comparison: { parent: { count: 2 }, remaining: { metrics: { count: 1 }, members: [member(1)] },
       destination: { metrics: { count: 1 }, members: [member(2)] } },
   });
+  assert.equal(Object.hasOwn(member(1), 'point'), true);
+  assert.deepEqual(scene, JSON.parse(JSON.stringify(scene)));
   assert.equal(readSplitMapScene(scene.remaining).members[0].id, member(1).id);
   assert.equal(readSplitMapScene(scene.destination).members[0].id, member(2).id);
   assert.notEqual(scene.remaining.revision, scene.destination.revision);
@@ -62,4 +70,21 @@ test('forum links replace exact local split images while the package Markdown re
     splitMaps: { remaining: { url: link, sha256: 'b'.repeat(64) }, destination: { url: link, sha256: 'c'.repeat(64) } } };
   assert.deepEqual(verifyLedger([value])[0].splitMaps, value.splitMaps);
   assert.throws(() => verifyLedger([{ ...value, splitMaps: { remaining: value.splitMaps.remaining } }]), /two exact map associations/);
+});
+
+test('publication keeps separate coefficient columns when the measures differ', () => {
+  const state = (descriptive, consensus) => ({
+    count: 1, distances: { known: 1 },
+    dimensions: [{ dimension: 'country', distinct: 1, largest: 1, unknown: 0, descriptive, consensus }],
+  });
+  const member = Principal.fromUint8Array(Uint8Array.of(1)).toText();
+  const measure = { threshold: 1, coefficient: 1 };
+  const data = {
+    id: '145276', pin: '66969', source: member, basis: 'observed', observedParent: [member],
+    sourceConfig: { subnetType: 1, signingKeys: 0 }, projectedStages: [], observedPartitionFindings: [],
+    partitionFindings: [], prerequisiteFindings: [], destinationRanges: [],
+    comparison: { parent: state(measure, measure), remaining: { metrics: state(measure, measure), members: [] },
+      destination: { metrics: state(measure, { threshold: 2, coefficient: 1 }), members: [] } },
+  };
+  assert.match(splitReplayMarkdown(data), /Descriptive coefficient \/ maximum \| Consensus coefficient \/ maximum/);
 });

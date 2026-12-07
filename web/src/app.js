@@ -381,7 +381,11 @@ function changeView(view, focus = true, reset = false) {
   if (view !== 'split' && split) {
     split.stop();
     split = undefined;
-    if (library) library.section.hidden = false;
+    if (library) {
+      reportContainer.before(library.section);
+      secondaryLibrary.remove();
+      secondaryLibrary.open = false;
+    }
   }
   activeView = view;
   for (const [name, button] of Object.entries(switches)) button.setAttribute('aria-pressed', String(view === name));
@@ -481,6 +485,13 @@ const library = (!widget || inspectorWidget) && !bundledCase && !activeReplay ? 
   await pending?.settled();
 }, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA, false, { openHistorical, returnToLive }) : undefined;
 if (library) reportContainer.before(library.section);
+const secondaryLibrary = el('details', el('summary', 'Review library and capture queue'));
+function showSplit() {
+  if (library) {
+    secondaryLibrary.append(library.section);
+    reportContainer.after(secondaryLibrary);
+  }
+}
 
 if (widget) {
   document.body.classList.add('embedded', 'embed-' + widget.view);
@@ -503,6 +514,7 @@ if (widget) {
           reportStatus.textContent = '';
           reportContainer.hidden = false;
           reportContainer.replaceChildren(split.section);
+          showSplit();
         }
         split.configure(publish);
         return;
@@ -723,6 +735,7 @@ if (!widget && !bundledCase && !activeReplay && !location.pathname.startsWith('/
     reportContainer.hidden = false;
     reportStatus.textContent = '';
     reportContainer.replaceChildren(split.section);
+    showSplit();
     split.section.querySelector('input').focus();
   });
   document.querySelector('#view-switch').append(openSplit);

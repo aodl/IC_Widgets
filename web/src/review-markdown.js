@@ -72,7 +72,7 @@ export function nodeRows(nodes, markChanges = false, extraFields = () => []) {
 }
 
 const list = rows => rows.map(row => '- ' + escape(row)).join('\n');
-const collapsed = (title, contents) => '<details>\n<summary>' + title + '</summary>\n\n' + contents + '\n\n</details>';
+export const collapsed = (title, contents) => '<details>\n<summary>' + title + '</summary>\n\n' + contents + '\n\n</details>';
 const renderedLink = (text, href) => href ? { text, href } : text;
 const markdownLink = (entity, id, label = id) => {
   const href = dashboardUrl(entity, id);
