@@ -1,0 +1,5 @@
+   Compiling nexus-review-engine v0.1.0 (/home/codexdev/src/Network_Nexus/.local/split-review-workflow/crates/review-engine)
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/Network_Nexus/.local/split-review-workflow/canisters/reviewer)
+    Finished `release` profile [optimized] target(s) in 1m 26s
+803b81060af1d7ad206274413d4e5484ed7fb6cb76b3f1e1edbd3e36fd93a432  /home/codexdev/src/Network_Nexus/.local/split-review-workflow/../administration-145280/candidate/reviewer.wasm
+7f5720c68a06329e7a654e6118b83d89623e0e447dc4bc8f32d9de2040dcab5d  /home/codexdev/src/Network_Nexus/.local/split-review-workflow/../administration-145280/candidate/reviewer.wasm.gz

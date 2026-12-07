@@ -1,0 +1,72 @@
+{
+  "schema": "ic-widgets-administration-candidate/1",
+  "source": "84fee9117e5e6e897b8f0fb38c4331db103d3739",
+  "tree": "4c3e8a4e3d518aace67d1f12ea4227a1ef338010",
+  "predecessorSource": "101ccfe2482802d0da70eb02c441a3e9d19bfd27",
+  "hostSource": "34006bf94e0779ef35c38b6211959eb910fcbb4f",
+  "mapInstalledAndRebuilt": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da",
+  "hostInstalled": "6bdd1c1bcc7bca36fc7377c77220b9c59173ac8c9ae38f6e703d648eb703d86e",
+  "targets": {
+    "reviewer": {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "candidate": {
+        "path": "candidate/reviewer.wasm.gz",
+        "gzipSha256": "7f5720c68a06329e7a654e6118b83d89623e0e447dc4bc8f32d9de2040dcab5d",
+        "gzipBytes": 1244460,
+        "wasmSha256": "803b81060af1d7ad206274413d4e5484ed7fb6cb76b3f1e1edbd3e36fd93a432",
+        "wasmBytes": 6847617
+      },
+      "installedPredecessorAndRollback": {
+        "path": "rollback/reviewer.wasm.gz",
+        "gzipSha256": "6fe7527b6ad63838332313a60b03928b39d33ce61cf710c05bc9be8971368d6e",
+        "gzipBytes": 1184126,
+        "wasmSha256": "a5d9e02013a39e7fb402462af91c67c065d0f5271a5620f059f7a7f3c5a6e232",
+        "wasmBytes": 6486762
+      }
+    },
+    "inspector": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "candidate": {
+        "path": "candidate/inspector.wasm.gz",
+        "gzipSha256": "62166875d8a1035bf3a5c2604648b2deb1c036a1b6c22cc276107e752c98c679",
+        "gzipBytes": 843132,
+        "wasmSha256": "ccdc684e2da9ee30de283ebe6e719d0a11721f7a248b8060c86d27456347c677",
+        "wasmBytes": 2271380
+      },
+      "installedPredecessorAndRollback": {
+        "path": "rollback/inspector.wasm.gz",
+        "gzipSha256": "bf092a7ae34a9c10cc816a22c9beee7eff6d02bf8537ed13e938403d2f6c58d0",
+        "gzipBytes": 835424,
+        "wasmSha256": "e9d9edcb6d5ed626e50ffb341b93247198ec947b95ecf0f675e7477e70857378",
+        "wasmBytes": 2248340
+      }
+    },
+    "standalone": {
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "candidate": {
+        "path": "candidate/standalone.wasm.gz",
+        "gzipSha256": "6bdf317f5d6196353239fa86e5796cd7f4a27e6288124ff5b9f2667cc312032a",
+        "gzipBytes": 1371632,
+        "wasmSha256": "7c3d1feac0637514d7d18e857516b43dce628c425caf3456ae5733b753497adf",
+        "wasmBytes": 3735876
+      },
+      "installedPredecessorAndRollback": {
+        "path": "rollback/standalone.wasm.gz",
+        "gzipSha256": "a648e9d0076cc5550f2d27688dfd010ad6d9cebb9fe91038edd3c08ddd86c4db",
+        "gzipBytes": 1363531,
+        "wasmSha256": "f17cda6c75e9593ef6d5972f13a61b6e7f409d135bbb32857869b9a13c84a897",
+        "wasmBytes": 3709764
+      }
+    }
+  },
+  "disposableUpgradeOrder": [
+    "reviewer",
+    "inspector",
+    "standalone"
+  ],
+  "disposableRollbackOrder": [
+    "standalone",
+    "inspector",
+    "reviewer"
+  ]
+}
