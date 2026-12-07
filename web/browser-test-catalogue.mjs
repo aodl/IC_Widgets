@@ -20,10 +20,10 @@ function verifyPublicationProvenance(markdown, item) {
   assert.equal(markdown.includes('Synthetic role evidence supplements this recorded comparison.'), Boolean(item.roleSupplement), item.id);
 }
 
-const [project, output, scope] = process.argv.slice(2);
+const [project, output, scope, alias] = process.argv.slice(2);
 if (!project || !output) throw new Error('Usage: node web/browser-test-catalogue.mjs <disposable project> <output>');
 const catalogue = await testCatalogue();
-const gateway = await verifyEmbeddedGateway(resolve(project), undefined, catalogue);
+const gateway = await verifyEmbeddedGateway(resolve(project), alias, catalogue);
 await mkdir(output, { recursive: true });
 if (scope === 'bundled-only') await writeFile(resolve(output, 'certified.json'), JSON.stringify({
   certified: gateway.observed, rawRefusals: gateway.rawRefusals,
@@ -99,7 +99,7 @@ try {
       await page.getByRole('button', { name: /#990430 · Add a Boundary role/ }).click();
       await activate(page.getByRole('button', { name: 'Generate review', exact: true }));
       const markdown = await page.locator('textarea[aria-label="Generated Markdown"]').inputValue();
-      assert.match(markdown, /synthetic Registry and Governance fixture evidence/);
+      verifyPublicationProvenance(markdown, item);
       assert.match(markdown, /<ins>Add<\/ins>/);
       assert.deepEqual(testData.slice(before), ['/' + item.asset]);
       if (scope !== 'bundled-only') await page.screenshot({ path: resolve(output, 'boundary-bundled.png'), fullPage: true });

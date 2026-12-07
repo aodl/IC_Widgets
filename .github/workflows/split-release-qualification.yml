@@ -50,3 +50,5 @@ jobs:
             "$evidence/registry-66969/earlier-prepared-a446a8ccc1dc.zip" .local/qualification-native
           node web/browser-split-runtime.mjs .local/qualification-host \
             "$evidence/registry-66961/technical-evidence.json" .local/qualification-recorded
+          node web/browser-administration.mjs .local/qualification-host \
+            web/test/fixtures/administration-browser .local/qualification-administration
