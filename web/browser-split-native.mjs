@@ -1,5 +1,5 @@
 // Exercise a retained native Candid reply through the ordinary Inspector and Nexus host.
-// Usage: node web/browser-split-native.mjs HOST_PROJECT HANDOFF_ZIP OUTPUT_DIRECTORY
+// Usage: node web/browser-split-native.mjs HOST_PROJECT EARLIER_PREPARED_ZIP OUTPUT_DIRECTORY
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,19 +9,24 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
-const [host, handoff, out] = process.argv.slice(2).map(path => resolve(path));
+const [host, earlierPackage, out] = process.argv.slice(2).map(path => resolve(path));
 const web = dirname(fileURLToPath(import.meta.url));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const entry = (zip, path) => execFileSync('unzip', ['-p', zip, path], { maxBuffer: 5 * 1024 * 1024 });
-const oldZip = entry(handoff, 'proposal-145276-split-66969-projected.zip');
+const oldZip = await readFile(earlierPackage);
 assert.equal(hash(oldZip), 'eaab0544729088054a66ff3b5f8a72574c8de0125a22f63fba01f720467b02db');
-const record = JSON.parse(entry(handoff, 'native/split-case.json'));
-const priorManifest = entry(handoff, 'native/manifest.json');
-const { interactions } = JSON.parse(entry(handoff, 'native/technical-evidence.json'));
+const record = JSON.parse(entry(earlierPackage, 'split-case.json'));
+const priorManifest = entry(earlierPackage, 'manifest.json');
+const { comparison, interactions, observedParent, projectedStages } = JSON.parse(entry(earlierPackage, 'technical-evidence.json'));
 assert.equal(hash(record.body), record.caseSha256);
 assert.equal(record.caseSha256, 'ca2f557ee52a5ac7ac6fb1ef70dbd1dfd2bbfd204654a0d9b736ff35ba80134a');
 const { observation, synthetic } = JSON.parse(record.body);
 assert.equal(synthetic, false);
+assert.equal(observedParent.length, 13);
+assert.deepEqual(projectedStages.map(stage => stage.members.length), [16, 20, 26]);
+const expectedRosters = ['remaining', 'destination'].map(key => comparison[key].members.map(member => member.id).sort());
+assert.deepEqual(expectedRosters.map(ids => ids.length), [13, 13]);
+assert.deepEqual(expectedRosters.flat().sort(), [...projectedStages.at(-1).members].sort());
 await mkdir(out, { recursive: true });
 
 let hold, release, requests, calls = [];
@@ -163,7 +168,7 @@ try {
     const maps = [remaining, destination];
     const waitForMaps = async () => {
       for (const [index, name] of ['Remaining subnet', 'New subnet'].entries()) {
-        await maps[index].locator('#map-widget-status').getByText(name + ' · projected parent 26 → result 13').waitFor();
+        await maps[index].locator('#map-widget-status').getByText(name + ' · projected parent 26 → result 13 · Registry 66,969').waitFor();
         await page.locator('iframe[title="' + name + ' map"]').scrollIntoViewIfNeeded();
         try {
           await maps[index].getByText(/13 registered members · 13\/13 located/).waitFor({ timeout: 4000 });
@@ -173,9 +178,15 @@ try {
           ]));
           throw error;
         }
+        const plotted = await maps[index].locator('.map-pin[data-nodes]:visible').evaluateAll(pins =>
+          pins.flatMap(pin => pin.dataset.nodes.split(' ')).sort());
+        assert.deepEqual(plotted, expectedRosters[index]);
       }
     };
-    const waiting = () => Promise.all(maps.map(frame => frame.getByText('Select an accepted split comparison.', { exact: true }).waitFor()));
+    const waiting = () => Promise.all(maps.map(async frame => {
+      await frame.getByText('Select an accepted split comparison.', { exact: true }).waitFor();
+      assert.equal(await frame.locator('.map-pin').count(), 0);
+    }));
     await waiting();
     // Restore the original prepared row in a fresh browser profile.
     const suffix = hash(priorManifest);
@@ -207,6 +218,17 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     for (const [index, title] of ['Remaining subnet map', 'New subnet map'].entries()) {
       await page.locator('iframe[title="' + title + '"]').screenshot({ path: join(out, width + '-connected-' + index + '.png') });
+    }
+    if (width === 390) {
+      await inspector.getByText('Compare decentralisation and geography', { exact: true }).click();
+      const comparison = inspector.getByRole('table').filter({ has: inspector.getByRole('columnheader', { name: 'New subnet' }) });
+      assert.ok(await comparison.evaluate(table => {
+        const container = table.parentElement;
+        container.scrollLeft = container.scrollWidth;
+        return container.scrollLeft > 0 && table.querySelector('th:last-child').getBoundingClientRect().right
+          <= container.getBoundingClientRect().right + 1;
+      }), 'The new subnet column can be reached by scrolling');
+      assert.equal(await inspector.getByText(/Scroll the table horizontally/).isVisible(), true);
     }
     await inspector.getByLabel('Vote', { exact: true }).fill('pending');
     await page.reload();
@@ -243,6 +265,7 @@ try {
     assert.deepEqual(await readFile(await download('Re-download review package')), await readFile(archive));
     assert.equal(manifest.caseSha256, record.caseSha256);
     assert.deepEqual(manifest.results, JSON.parse(priorManifest).results);
+    for (const [name, digest] of Object.entries(manifest.files)) assert.equal(hash(entry(archive, name)), digest);
     for (const [key, title] of [['remaining', 'remaining subnet'], ['destination', 'new subnet']]) {
       const png = await readFile(await download('Download ' + title + ' PNG'));
       const name = manifest.results[key].map;
@@ -273,7 +296,7 @@ try {
     assert.deepEqual(errors, []);
     assert.deepEqual(outside, []);
     await context.close();
-    console.log(width + 'px: focused native capture and reopen, both connected maps and headers, exact package PNGs, prior ZIP, invalidation');
+    console.log(width + 'px: focused native capture and reopen, both exact plotted rosters and headers, matching package files, prior ZIP, invalidation');
   }
 } finally {
   release?.();

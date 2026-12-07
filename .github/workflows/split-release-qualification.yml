@@ -1,0 +1,52 @@
+name: Qualify Split review frontend
+
+on:
+  push:
+    paths:
+      - 'web/**'
+      - '.github/workflows/split-release-qualification.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/split-release-qualification.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  split-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: aodl/Network_Nexus
+          ref: 34006bf94e0779ef35c38b6211959eb910fcbb4f
+          path: .local/qualification-host
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: aodl/IC_Widgets
+          ref: 87d1adbfee4722740375affacbd69d4151d23f6c
+          path: .local/qualification-evidence
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.15.0'
+      - name: Verify the exact candidate and rollback artifacts
+        working-directory: .local/qualification-evidence/split-review-qualification
+        run: sha256sum --check SHA256SUMS
+      - run: npm --prefix web ci
+      - name: Verify native and recorded Split cases in the real host
+        run: |
+          npm install --prefix "$RUNNER_TEMP/split-browser" --no-save --no-package-lock playwright@1.58.2
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/split-browser/node_modules/playwright/index.mjs"
+          export CHROMIUM_EXECUTABLE="$(command -v google-chrome)"
+          evidence=.local/qualification-evidence/split-review-qualification/fixtures
+          node web/browser-split-native.mjs .local/qualification-host \
+            "$evidence/registry-66969/earlier-prepared-a446a8ccc1dc.zip" .local/qualification-native
+          node web/browser-split-runtime.mjs .local/qualification-host \
+            "$evidence/registry-66961/technical-evidence.json" .local/qualification-recorded
