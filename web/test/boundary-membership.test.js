@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { boundaryGeography, continents } from '../src/boundary-geography.js';
 import { boundaryConfiguration, configurationText, ipv4Quality, usableBoundaryDomain } from '../src/boundary-configuration.js';
-import { boundaryRequest } from '../src/boundary-acquisition.js';
+import { onDemandRequest } from '../src/on-demand-request.js';
 import { retainedBoundaryDimensions } from '../src/boundary-model.js';
 import { boundaryPublication } from '../src/boundary-report.js';
 
@@ -77,12 +77,12 @@ test('busy selection waits for idle, retries once and drops superseded requests'
     if (action === request) return calls.length === 1 ? busy : { Ok: 'ready' };
     return calls.length === 2;
   };
-  const reply = await boundaryRequest(call, () => true, request, () => calls.push('waiting'), async () => {});
+  const reply = await onDemandRequest(call, () => true, request, () => calls.push('waiting'), async () => {});
   assert.deepEqual(reply, { Ok: 'ready' });
   assert.deepEqual(calls, ['review', 'waiting', 'busy', 'review']);
   let active = true;
   let attempts = 0;
-  assert.equal(await boundaryRequest(async () => { attempts++; return busy; }, () => active, request,
+  assert.equal(await onDemandRequest(async () => { attempts++; return busy; }, () => active, request,
     undefined, async () => { active = false; }), undefined);
   assert.equal(attempts, 1);
 });

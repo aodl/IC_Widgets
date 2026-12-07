@@ -17,6 +17,7 @@ const oldZip = entry(handoff, 'proposal-145276-split-66969-projected.zip');
 assert.equal(hash(oldZip), 'eaab0544729088054a66ff3b5f8a72574c8de0125a22f63fba01f720467b02db');
 const record = JSON.parse(entry(handoff, 'native/split-case.json'));
 const priorManifest = entry(handoff, 'native/manifest.json');
+const { interactions } = JSON.parse(entry(handoff, 'native/technical-evidence.json'));
 assert.equal(hash(record.body), record.caseSha256);
 assert.equal(record.caseSha256, 'ca2f557ee52a5ac7ac6fb1ef70dbd1dfd2bbfd204654a0d9b736ff35ba80134a');
 const { observation, synthetic } = JSON.parse(record.body);
@@ -37,8 +38,17 @@ const server = createServer(async (req, res) => {
     requests.push([widget, path]);
     if (widget === 'inspector' && path === '/fixture/split') {
       calls.push('observe_subnet_split');
+      if (calls.length === 1) {
+        res.writeHead(409).end();
+        return;
+      }
       await hold;
       res.end(Buffer.from(observation, 'hex'));
+      return;
+    }
+    if (widget === 'inspector' && path === '/fixture/busy') {
+      calls.push('boundary_request_busy');
+      res.end('false');
       return;
     }
     const name = ['/', '/embed'].includes(path) ? 'index.html' : path.slice(1);
@@ -68,12 +78,25 @@ try {
   // return type and the real app saves and reopens the resulting observation.
   const fixtureClient = originalClient.replace(signature, `export async function connect() {
     return {
+      async boundary_request_busy() {
+        return (await (await fetch('/fixture/busy')).text()) === 'true';
+      },
       async observe_subnet_split(id, preparation) {
-        if (id !== 145276n || preparation.join(',') !== '145273,145274,145275') throw new Error('Unexpected split selection');
+        if (id !== 145276n || (preparation.length && preparation.join(',') !== '145273,145274,145275')) throw new Error('Unexpected split selection');
         const response = await fetch('/fixture/split');
+        if (response.status === 409) return { Err: 'another on-demand request is running' };
         if (!response.ok) throw new Error('Fixture response failed');
         const { retTypes } = idlFactory({ IDL }).fieldsAsObject().observe_subnet_split;
-        return IDL.decode(retTypes, await response.arrayBuffer())[0];
+        const [reply] = IDL.decode(retTypes, await response.arrayBuffer());
+        if (!preparation.length) {
+          // Derived test response for the observed parent without preparation.
+          const observed = reply.Ok.outcome.Ok;
+          for (const key of ['initial', 'final_observations', 'executables']) observed[key] = observed[key].slice(0, 1);
+          const split = observed.comparison;
+          Object.assign(split, { parent: split.observed_parent, remaining: [], destination: [], projected_stages: [],
+            partition_findings: split.observed_partition_findings });
+        }
+        return reply;
       },
     };
   }
@@ -157,20 +180,25 @@ try {
     // Restore the original prepared row in a fresh browser profile.
     const suffix = hash(priorManifest);
     assert.equal(suffix.slice(0, 12), 'a446a8ccc1dc');
-    await inspector.locator('body').evaluate(async (_, { key, zip, manifest }) => {
+    await inspector.locator('body').evaluate(async (_, { key, zip, manifest, caseId, interactions }) => {
       const { writeCaseRows } = await import('/store.js');
       const bytes = Uint8Array.from(atob(zip), c => c.charCodeAt(0));
-      await writeCaseRows({ key, zip: bytes, bytes: bytes.length, manifest, preparedAt: 0 });
-    }, { key: 'split-package/' + record.caseSha256 + '/' + suffix, zip: oldZip.toString('base64'), manifest: priorManifest.toString() });
+      await writeCaseRows({ key, zip: new Blob([bytes]), bytes: bytes.length, manifest, preparedAt: 0, caseId, ids: ['145276'] },
+        { key: 'split-discovery/' + caseId, value: interactions, bytes: JSON.stringify(interactions).length });
+    }, { key: 'split-package/' + record.caseSha256 + '/' + suffix, zip: oldZip.toString('base64'), manifest: priorManifest.toString(), caseId: record.caseSha256, interactions });
 
     await inspector.getByLabel('Split proposal ID').fill('145276');
     await inspector.getByLabel('Preparatory proposal IDs').fill('145273, 145274, 145275');
-    const request = page.waitForRequest(origin('inspector') + '/fixture/split');
     await inspector.getByRole('button', { name: 'Inspect split' }).click();
-    await request;
+    await inspector.getByText('Waiting for another review to finish. Your selection is retained.', { exact: true }).waitFor();
+    assert.equal(await inspector.getByRole('button', { name: 'Inspect split' }).isDisabled(), true);
+    await inspector.getByText(/\d+ s elapsed/).waitFor();
+    assert.equal(await inspector.getByLabel('Preparatory proposal IDs').inputValue(), '145273, 145274, 145275');
+    assert.equal(await inspector.getByText('Review library and capture queue').evaluate(node => node.parentElement.open), false);
     const frames = () => requests.filter(([widget, path]) => widget !== 'host' && path === '/embed').length;
     const frameCount = frames();
     await page.getByRole('button', { name: 'Focus Subnet Split Review', exact: true }).click();
+    await page.waitForRequest(origin('inspector') + '/fixture/split');
     release();
     await inspector.getByText('Accepted split observation · #145276 · Registry 66969', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Return to dashboard' }).click();
@@ -188,7 +216,17 @@ try {
     await inspector.getByText('Saved split · #145276 · Registry 66969', { exact: true }).waitFor();
     await waitForMaps();
     assert.equal(await inspector.getByLabel('Vote', { exact: true }).inputValue(), 'pending');
-    assert.deepEqual(calls, ['observe_subnet_split']);
+    assert.deepEqual(calls, ['observe_subnet_split', 'boundary_request_busy', 'observe_subnet_split']);
+    assert.equal(await inspector.getByLabel('Split proposal ID').isVisible(), false);
+    assert.equal(await inspector.getByRole('button', { name: 'Check related open proposals' }).isVisible(), true);
+    const markdown = await inspector.getByRole('textbox', { name: 'Generated Markdown' }).inputValue();
+    assert.match(markdown, /text search covered all 32 listed/);
+    assert.match(markdown, /couldn’t check executable relationships for 28/);
+    assert.match(markdown, /<summary>Per-node proposal references<\/summary>/);
+    assert.equal((markdown.split('<summary>Per-node proposal references')[0].match(/Proposal #14527[345]/g) ?? []).length, 6);
+    assert.match(markdown, /\| Coefficient \/ maximum \|/);
+    assert.doesNotMatch(markdown, /\| Consensus coefficient \/ maximum \|/);
+    assert.ok(markdown.indexOf('| Registered group') < markdown.indexOf('<summary>Remaining subnet roster'));
 
     const download = async name => {
       const [file] = await Promise.all([page.waitForEvent('download'), inspector.getByRole('button', { name, exact: true }).click()]);
@@ -201,6 +239,8 @@ try {
     assert.deepEqual(await readFile(oldPath), oldZip);
     const archive = await download('Download review package');
     const manifest = JSON.parse(entry(archive, 'manifest.json'));
+    await inspector.getByText(/Saved revision .* · Registry 66969 · projected basis/).waitFor();
+    assert.deepEqual(await readFile(await download('Re-download review package')), await readFile(archive));
     assert.equal(manifest.caseSha256, record.caseSha256);
     assert.deepEqual(manifest.results, JSON.parse(priorManifest).results);
     for (const [key, title] of [['remaining', 'remaining subnet'], ['destination', 'new subnet']]) {
@@ -217,6 +257,15 @@ try {
         'Blue: result member · 13/13 registered locations · Dotted halo: co-located nodes', 'Case ' + record.caseSha256 + ' · destination'] },
     ]);
     assert.deepEqual(await readFile(await download('Download revision ' + suffix.slice(0, 12))), oldZip);
+    await inspector.getByRole('button', { name: 'Return to live review' }).click();
+    await waiting();
+    await inspector.getByLabel('Split proposal ID').fill('145276');
+    await inspector.getByRole('button', { name: 'Inspect split' }).click();
+    await inspector.getByText('The retained evidence does not yield a valid two-result comparison.').waitFor();
+    await waiting();
+    assert.equal(await inspector.getByText('null', { exact: true }).count(), 0);
+    assert.equal(await inspector.getByText('Forum and map links', { exact: true }).count(), 0);
+    assert.match(await inspector.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /I haven’t checked for other open proposals yet/);
     await inspector.getByLabel('Split proposal ID').fill('0');
     await inspector.getByRole('button', { name: 'Inspect split' }).click();
     await inspector.getByText(/Enter a split and up to three distinct/).waitFor();

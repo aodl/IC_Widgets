@@ -3,6 +3,7 @@ import { result } from './client.js';
 import { splitMapProfile } from './composed-scope.js';
 import { metrics } from './detail-model.js';
 import { nodeMap } from './map-interaction.js';
+import { onDemandBusy, onDemandRequest } from './on-demand-request.js';
 import { dashboardLink } from './dashboard.js';
 import { publicationReview, recordSplitPublication } from './publication-preparation.js';
 import { sha256 } from './review-case.js';
@@ -49,11 +50,19 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
   const portable = Object.assign(el('input'), { type: 'file', accept: '.json,application/json' });
   const retained = el('details', el('summary', 'Saved split reviews'), el('label', 'Saved split', saved),
     el('label', 'Open portable split case', portable));
+  const returnLive = action('Return to live review', () => {
+    reset('Enter a Subnet Split proposal ID.');
+    proposal.focus();
+  });
+  returnLive.hidden = true;
   const status = styled('p', 'status', 'Enter a Subnet Split proposal ID.');
   status.setAttribute('role', 'status');
+  const elapsed = styled('p', 'muted');
+  elapsed.hidden = true;
   const content = el('div');
-  const section = styled('section', 'detail-section split-review', el('h2', 'Subnet Split Review'), fields, selectionHint, retained, status, content);
-  let generation = 0, publish, current, template;
+  const section = styled('section', 'detail-section split-review', el('h2', 'Subnet Split Review'), retained,
+    fields, selectionHint, returnLive, status, elapsed, content);
+  let generation = 0, publish, current, template, timer;
   const activeMaps = [];
   const drafts = new Map();
 
@@ -69,15 +78,30 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
     return rows;
   }
 
-  function reset(message) {
+  function finishWaiting() {
+    clearInterval(timer);
+    timer = undefined;
+    inspectButton.disabled = false;
+    elapsed.hidden = true;
+  }
+
+  function reset(message, historical = false) {
     generation++;
+    finishWaiting();
     current = undefined;
+    fields.hidden = selectionHint.hidden = historical;
+    returnLive.hidden = !historical;
+    if (!historical) saved.value = '';
     for (const map of activeMaps.splice(0)) map.dispose();
     content.replaceChildren();
     publish?.(splitScenes());
     status.textContent = message;
     return generation;
   }
+
+  fields.addEventListener('input', () => {
+    if (timer !== undefined) reset('Selection changed. Inspect the updated proposal when ready.');
+  });
 
   function save(captured, imported = false) {
     const { record, data } = captured;
@@ -89,11 +113,12 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
     const { data, record } = captured;
     if (generation !== token) return;
     current = data;
+    if (historical) saved.value = 'split/' + data.caseSha256;
     const active = () => generation === token && section.isConnected;
     status.textContent = (historical ? 'Saved split' : 'Accepted split observation') + ' · #' + data.id + ' · Registry ' + data.pin;
     publish?.(splitScenes(data));
-    const basis = el('p', 'Captured parent: ' + data.observedParent.length + ' nodes. ',
-      data.basis === 'projected' ? 'The result uses the projected parent after the stated preparations.' : 'The result uses the observed parent.');
+    const basis = el('p', 'Observed parent · ' + data.observedParent.length + ' nodes'
+      + (data.observedPartitionFindings.length ? ' · membership requirements for this split were not met.' : '.'));
     const findings = [...data.partitionFindings, ...data.prerequisiteFindings];
     content.append(el('h3', dashboardLink('proposal', data.id, '#' + data.id), ' · ',
       data.observedLifecycle === 1 ? 'Open at capture' : 'Adopted at capture'),
@@ -103,17 +128,21 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
       data.imported = true;
       content.append(el('p', 'Imported split evidence. Content checks passed. Source authentication was not repeated.'));
     }
+    if (data.comparison) {
+      const { parent, remaining, destination } = data.comparison;
+      content.append(el('p', el('strong', (data.basis === 'projected' ? 'After the specified preparations' : 'Observed comparison')
+        + ' · ' + parent.count + ' → ' + remaining.metrics.count + ' remaining + ' + destination.metrics.count
+        + ' new subnet members. '), 'The membership partition is valid on this basis. Execution depends on the other prerequisites.'));
+    }
     if (data.projectedStages.length) {
       content.append(el('ol', data.projectedStages.map(row => el('li',
         dashboardLink('proposal', row.id, '#' + row.id), ' · ' + row.members.length + ' nodes'))));
     }
-    if (data.observedPartitionFindings.length && data.comparison) {
-      content.append(el('p', 'The observed parent did not satisfy the partition requirements at this pin.'),
-        el('ul', data.observedPartitionFindings.map(value => el('li', splitFindingText(value)))));
-    }
+    if (data.observedPartitionFindings.length && data.comparison)
+      content.append(el('details', el('summary', 'Observed parent findings'),
+        el('ul', data.observedPartitionFindings.map(value => el('li', splitFindingText(value))))));
     if (findings.length) content.append(el('ul', findings.map(value => el('li', splitFindingText(value)))));
     if (!data.comparison) content.append(el('p', 'The retained evidence does not yield a valid two-result comparison.'));
-    else content.append(el('p', 'The membership partition is valid on the stated basis. Execution depends on the other prerequisites.'));
     content.append(el('details', el('summary', 'Source configuration and inheritance'),
       splitConfiguration(data).map(line => el('p', line))));
     const technical = el('details', el('summary', 'Technical evidence'),
@@ -135,11 +164,16 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
         await onSaved?.();
       } catch (error) { if (active()) status.textContent = error.message; }
     }));
-    content.append(technical);
     const discoveryKey = 'split-discovery/' + data.caseSha256;
     data.interactions = rows.find(row => row.key === discoveryKey)?.value
       ?? { state: 'pending', findings: [] };
-    const discoveryStatus = el('p', data.interactions.overview ?? 'Cross-proposal search pending.');
+    const discoveryStatus = el('p', data.interactions.overview ?? 'Related proposals have not been checked.');
+    const discoveryCoverage = el('ul');
+    const updateCoverage = () => {
+      discoveryCoverage.replaceChildren(...(data.interactions.observations ?? []).map(text => el('li', text)));
+      discoveryCoverage.hidden = !discoveryCoverage.childElementCount;
+    };
+    updateCoverage();
     const discover = action('Check related open proposals', () => operate(async () => {
       discover.disabled = true;
       try {
@@ -162,6 +196,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
         if (!active()) return;
         data.interactions = checks;
         discoveryStatus.textContent = checks.overview;
+        updateCoverage();
         redraw();
       } catch (error) {
         if (!active()) return;
@@ -171,12 +206,15 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
           : { state: 'unavailable', findings: [], overview: 'Related-proposal search is unavailable.' };
         data.interactions = stale;
         discoveryStatus.textContent = stale.overview;
+        updateCoverage();
         redraw();
         await writeCaseRows({ key: discoveryKey, value: stale, bytes: encoder.encode(JSON.stringify(stale)).length });
         throw error;
       } finally { if (active()) discover.disabled = false; }
     }));
-    technical.append(discover, discoveryStatus);
+    content.append(el('h3', 'Related open proposals'),
+      el('p', 'Registry ' + data.pin + ' · ' + data.basis + ' basis'), discover, discoveryStatus, discoveryCoverage,
+      technical);
 
     const maps = new Map();
     if (data.comparison) {
@@ -189,6 +227,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
       const headers = ['Registered measure', 'Parent', 'Remaining', 'New subnet'];
       const dimensions = states[0].dimensions.map(row => row.dimension);
       content.append(el('details', el('summary', 'Compare decentralisation and geography'),
+        el('p', 'Scroll the table horizontally on narrow screens to see both results.'),
         table(headers, [
           ['Nodes', ...states.map(state => state.count)],
           ...dimensions.flatMap(key => {
@@ -316,13 +355,24 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
           // Download remains available when shared storage is full.
           saveFile('proposal-' + data.id + '-split-' + data.pin + '-' + data.basis + '.zip', row.zip, 'application/zip');
           await writeCaseRows(row);
-          if (active()) { latestPackage = row; addRevision(row); }
+          if (active()) {
+            latestPackage = row;
+            addRevision(row);
+            const suffix = row.key.split('/').at(-1).slice(0, 12);
+            editorStatus.replaceChildren('Saved revision ' + suffix + ' · Registry ' + data.pin + ' · ' + data.basis + ' basis. ',
+              action('Re-download review package', () => saveFile(
+                'proposal-' + data.id + '-split-' + suffix + '.zip', row.zip, 'application/zip')));
+          }
         } finally { if (active()) button.disabled = false; }
-      }))), editorStatus, markdown, recordPublication || null, revisions);
+      }))), editorStatus, markdown);
+    if (recordPublication) content.append(recordPublication);
+    content.append(revisions);
   }
 
   async function inspect() {
-    const token = reset('Observing the proposal and pinned Registry evidence…');
+    if (inspectButton.disabled) return;
+    const checking = 'Checking the proposal and Registry evidence…';
+    const token = reset(checking);
     const active = () => generation === token && section.isConnected;
     try {
       const first = proposal.value.trim();
@@ -331,8 +381,21 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
       if (sequence.length > 3 || !ids.every(validId) || new Set(ids).size !== ids.length) {
         throw new Error('Enter a split and up to three distinct preparatory proposal IDs.');
       }
-      const reply = await call(active, client => client.observe_subnet_split(BigInt(first), sequence.map(BigInt)));
+      inspectButton.disabled = true;
+      elapsed.hidden = false;
+      const started = Date.now();
+      const tick = () => { elapsed.textContent = Math.floor((Date.now() - started) / 1000) + ' s elapsed'; };
+      tick();
+      timer = setInterval(tick, 1000);
+      const reply = await onDemandRequest(call, active, client => {
+        status.textContent = checking;
+        return client.observe_subnet_split(BigInt(first), sequence.map(BigInt));
+      }, () => { status.textContent = 'Waiting for another review to finish. Your selection is retained.'; });
       if (!active()) return;
+      if (reply?.Err === onDemandBusy) {
+        status.textContent = 'Another review is still running. Your selection is retained. Try again when ready.';
+        return;
+      }
       const captured = await saveableSplitCase(reply, local);
       if (!active()) return;
       let rows;
@@ -350,6 +413,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
         ?? rows.find(row => row.key === 'split-draft/' + captured.data.caseSha256)?.value;
       if (active()) show(captured, token, false, draft, false, rows);
     } catch (error) { if (active()) status.textContent = error.message; }
+    finally { if (generation === token) finishWaiting(); }
   }
 
   const validateFor = token => async wire => {
@@ -361,7 +425,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
   saved.addEventListener('change', async () => {
     const key = saved.value;
     if (!key) return;
-    const token = reset('Opening retained split evidence…');
+    const token = reset('Opening retained split evidence…', true);
     try {
       const rows = await readCases();
       const original = rows.find(row => row.key === key);
@@ -373,7 +437,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
     const [file] = portable.files;
     portable.value = '';
     if (!file) return;
-    const token = reset('Checking portable split evidence…');
+    const token = reset('Checking portable split evidence…', true);
     try {
       if (file.size > 4 * 1024 * 1024 + 512) throw new Error('The portable case exceeds the import limit.');
       const body = await file.text();
