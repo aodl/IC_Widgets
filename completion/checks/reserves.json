@@ -1,6 +1,14 @@
 {
-  "sampleStarted": "2026-12-07T22:45:18Z",
-  "sampleFinished": "2026-12-07T22:45:25Z",
+  "sampleStarted": "2026-12-07T22:53:57Z",
+  "sampleFinished": "2026-12-07T22:54:09Z",
+  "applicationSubnetTariffAtReferenceSize": {
+    "referenceNodes": 13,
+    "maxInstallInstructionCycles": 300000000000,
+    "installUpdateBaseCycles": 5000000,
+    "storageCyclesPerGiBSecond": 317500,
+    "additionalIdleDays": 14,
+    "wasmPageBytes": 65536
+  },
   "coldReviewerAllocationObservationBytes": 25165824,
   "alreadyObservedProductionAllocationIncludedBytes": 8388608,
   "reviewerCheckpoint": {
@@ -18,7 +26,7 @@
       "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
       "certifiedSubnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
       "certifiedSigningNodes": 34,
-      "certifiedSubnetStateBytes": 81801203072,
+      "certifiedSubnetStateBytes": 81792814038,
       "replicaRevision": "eb8309488f14e1415ff6567bd706d514a5167b94",
       "candidate": {
         "gzipSha256": "a9adf06561b8fa82dac56269c1919fc703d1f1010c34396ae34ebc873df4104b",
@@ -46,7 +54,7 @@
       "roundedModuleGrowthAllowanceBytes": 655360,
       "residualColdStableAllowanceBytes": 16777216,
       "advanceStorageReservationCycles": 0,
-      "liquidCycles": 2516918279069,
+      "liquidCycles": 2516830382882,
       "reservedCycles": 0,
       "fullCandidateInstallPrepaymentCycles": 784628461539,
       "fullRollbackPrepaymentCycles": 784628461539,
@@ -57,7 +65,7 @@
       "additional14DayIdleReserveCycles": 216246668624,
       "liquidFloorCycles": 50000000000,
       "requiredLiquidCycles": 2298889310182,
-      "policyHeadroomCycles": 218028968887,
+      "policyHeadroomCycles": 217941072700,
       "minimumAdditionalCycles": 0,
       "practicalCushionBeyondPolicyCycles": 46338571848,
       "practicalAdditionalCyclesIfShort": 0
@@ -94,7 +102,7 @@
       "roundedModuleGrowthAllowanceBytes": 65536,
       "residualColdStableAllowanceBytes": 0,
       "advanceStorageReservationCycles": 0,
-      "liquidCycles": 669245080322,
+      "liquidCycles": 669237734334,
       "reservedCycles": 0,
       "fullCandidateInstallPrepaymentCycles": 300005000000,
       "fullRollbackPrepaymentCycles": 300005000000,
@@ -105,7 +113,7 @@
       "additional14DayIdleReserveCycles": 13197355402,
       "liquidFloorCycles": 0,
       "requiredLiquidCycles": 641487402692,
-      "policyHeadroomCycles": 27757677630,
+      "policyHeadroomCycles": 27750331642,
       "minimumAdditionalCycles": 0,
       "practicalCushionBeyondPolicyCycles": 2828004729,
       "practicalAdditionalCyclesIfShort": 0
@@ -114,7 +122,7 @@
       "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
       "certifiedSubnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
       "certifiedSigningNodes": 34,
-      "certifiedSubnetStateBytes": 81801203072,
+      "certifiedSubnetStateBytes": 81792814038,
       "replicaRevision": "eb8309488f14e1415ff6567bd706d514a5167b94",
       "candidate": {
         "gzipSha256": "93105bd821b250aa9396cefee0f301be50bb968cfdf2ac55bb2e7b265e5b3c3a",
@@ -142,7 +150,7 @@
       "roundedModuleGrowthAllowanceBytes": 65536,
       "residualColdStableAllowanceBytes": 0,
       "advanceStorageReservationCycles": 0,
-      "liquidCycles": 2393004243029,
+      "liquidCycles": 2392983744218,
       "reservedCycles": 0,
       "fullCandidateInstallPrepaymentCycles": 784628461539,
       "fullRollbackPrepaymentCycles": 784628461539,
@@ -153,7 +161,7 @@
       "additional14DayIdleReserveCycles": 37278339448,
       "liquidFloorCycles": 0,
       "requiredLiquidCycles": 1686417418486,
-      "policyHeadroomCycles": 706586824543,
+      "policyHeadroomCycles": 706566325732,
       "minimumAdditionalCycles": 0,
       "practicalCushionBeyondPolicyCycles": 7988215596,
       "practicalAdditionalCyclesIfShort": 0

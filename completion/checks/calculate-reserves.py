@@ -35,6 +35,10 @@ settings = ('Memory allocation', 'Compute allocation', 'Freezing threshold', 'Re
             'Wasm memory limit', 'Wasm memory threshold', 'Log visibility')
 replica = 'eb8309488f14e1415ff6567bd706d514a5167b94'
 page = 65536
+reference_nodes = 13
+application_max_install_instructions = 300_000_000_000
+install_update_base_cycles = 5_000_000
+storage_cycles_per_gib_second = 317_500
 cold_growth = (513 - 129) * page
 already_recorded_growth = checkpoint['observedGrowthBytes']
 assert already_recorded_growth == 8 * 1024**2
@@ -64,10 +68,10 @@ for role in ('reviewer', 'inspector', 'standalone'):
     assert replica in subnet and 'SUBNET_TYPE_APPLICATION' in subnet and 'sev_enabled: true' not in subnet
     assert state < 750 * 1024**3
     number = lambda key: int(status[key].split()[0].replace('_', ''))
-    prepayment = ceil((300_000_000_000 + 5_000_000) * nodes, 13)
+    prepayment = ceil((application_max_install_instructions + install_update_base_cycles) * nodes, reference_nodes)
     module_growth = ceil(max(0, new['wasmBytes'] - old['wasmBytes']), page) * page
     stable_growth = residual if role == 'reviewer' else 0
-    incremental = ceil((module_growth + stable_growth) * 317_500 * nodes * 86_400, 13 * 1024**3)
+    incremental = ceil((module_growth + stable_growth) * storage_cycles_per_gib_second * nodes * 86_400, reference_nodes * 1024**3)
     daily = number('Idle cycles burned per day') + incremental
     freezing = ceil(daily * number('Freezing threshold'), 86_400)
     idle = 14 * daily
@@ -94,6 +98,9 @@ for role in ('reviewer', 'inspector', 'standalone'):
     }
 
 print(json.dumps({'sampleStarted': (sample / 'sampled-at').read_text().strip(), 'sampleFinished': (sample / 'finished-at').read_text().strip(),
+    'applicationSubnetTariffAtReferenceSize': {'referenceNodes': reference_nodes,
+        'maxInstallInstructionCycles': application_max_install_instructions, 'installUpdateBaseCycles': install_update_base_cycles,
+        'storageCyclesPerGiBSecond': storage_cycles_per_gib_second, 'additionalIdleDays': 14, 'wasmPageBytes': page},
     'coldReviewerAllocationObservationBytes': cold_growth, 'alreadyObservedProductionAllocationIncludedBytes': already_recorded_growth,
     'reviewerCheckpoint': {'collectorEnabled': False, 'leaseInFlight': False, 'lastObservation': 24, 'registryIngestedThrough': 4270,
         'bootstrapTarget': 65958, 'lastVerifiedInventoryManifest': checkpoint['observationManifestId'], 'inventoryReadRepeated': False},

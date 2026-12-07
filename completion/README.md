@@ -1,6 +1,6 @@
 # Provider and operator review qualification
 
-This is the candidate checkpoint for [draft PR #31](https://github.com/aodl/IC_Widgets/pull/31). The [package identities](package-identities.json) identify the exact source, trees, canisters, compressed archives, raw Wasm and rolled-back predecessors. The maintained [browser verification](https://github.com/aodl/IC_Widgets/actions/runs/47937076057) uses the pinned Network Nexus host. The [backend verification](https://github.com/aodl/IC_Widgets/actions/runs/47937076107) includes the deterministic replay and semantic tamper tests. The [accepted foundation](https://github.com/aodl/IC_Widgets/tree/17be4ffbd8a09e982237b70a607f6ab8af6fbecb) and its original ZIP remain available independently.
+This is the candidate checkpoint for [draft PR #31](https://github.com/aodl/IC_Widgets/pull/31). The [package identities](package-identities.json) identify the exact source, trees, canisters, compressed archives, raw Wasm and rolled-back predecessors. The maintained [browser verification](https://github.com/aodl/IC_Widgets/actions/runs/47938441349) uses the pinned Network Nexus host. The [backend verification](https://github.com/aodl/IC_Widgets/actions/runs/47938441350) includes the deterministic replay and semantic tamper tests. The [accepted foundation](https://github.com/aodl/IC_Widgets/tree/17be4ffbd8a09e982237b70a607f6ab8af6fbecb) and its original ZIP remain available independently.
 
 ## Recorded Extragone evidence
 
@@ -11,6 +11,7 @@ The [bounded later discovery](review/search-summary.json) reached the registrati
 ## Portable cases and finite relationships
 
 A newly imported observation must pass the bounded Reviewer validation query. Reviewer replays the retained replies through the same deterministic analysis, verifies source receipt associations, and compares the complete canonical interpreted observation. This is an internal consistency check. It leaves original source authentication with the supplied provenance. Saved cases from local capture or previously validated imports reopen offline. Related-proposal attachments in imports are retained separately from report findings until a fresh scoped check succeeds. A selected group can contain up to eight explicitly supplied operators and twelve explicitly supplied nodes. Coverage reports separate operator dependencies, observed registered nodes, observed consensus or Boundary assignments, unavailable records and unresolved roles. An operator’s full node population remains unknown without wider evidence.
+The expanded portable importer regression recomputes the case digest for changes to the interpreted action, selected operator, provider state, effective result, acceptance flag, Registry pin and relationship association. The actual local Reviewer rejected altered interpretations after their envelopes passed the browser’s checks. A mismatched relationship was rejected at the separate case-binding check. [Browser rerun](checks/browser-all-portable-tamper.log)
 
 ## Browser and compatibility verification
 
