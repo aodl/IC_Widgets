@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: ["/api/v2/status","/api/v4/canister/u6s2n-gx777-77774-qaaba-cai/call","/api/v4/canister/u6s2n-gx777-77774-qaaba-cai/call","/api/v4/canister/u6s2n-gx777-77774-qaaba-cai/call"]
+
+3 !== 10
+
+    at file:///home/codexdev/src/Network_Nexus/.local/split-review-workflow/web/.split-network-diagnostic.mjs:59:10
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:472:9) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 10,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.15.0

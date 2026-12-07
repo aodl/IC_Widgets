@@ -1,0 +1,10 @@
+{
+  "certifiedResponses": 11,
+  "reviewerMethods": [
+    "begin_membership_review",
+    "execute_membership_review",
+    "subnet_activity_cached"
+  ],
+  "splitReopenAndReportProtocolRequests": 0,
+  "rejectedExternalRequests": 0
+}

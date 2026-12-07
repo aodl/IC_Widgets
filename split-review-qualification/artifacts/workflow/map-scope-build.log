@@ -1,0 +1,7 @@
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/Network_Nexus/.local/split-review-workflow/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 23.35s
+1613716 /home/codexdev/src/Network_Nexus/.local/split-native-map-candidate/.local/frontend-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+ 624291 /home/codexdev/src/Network_Nexus/.local/split-native-map-candidate/.local/frontend-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+2238007 total
+12ecdb11c8fd2e0adc6d7c6c45a27d7d3ffb2840adc1cf9e42eec4b5c43fdb1a  /home/codexdev/src/Network_Nexus/.local/split-native-map-candidate/.local/frontend-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da  /home/codexdev/src/Network_Nexus/.local/split-native-map-candidate/.local/frontend-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
