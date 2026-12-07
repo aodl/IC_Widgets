@@ -90,6 +90,11 @@ try {
     for (const width of [1280, 390]) {
       const context = await browser.newContext({ viewport: { width, height: 875 }, acceptDownloads: true });
       const errors = [], outside = [];
+      await context.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: { async writeText() {
+          throw new DOMException('Clipboard denied in controlled browser', 'NotAllowedError');
+        } } });
+      });
       await context.route('**/*', route => {
         if (['host', 'inspector', 'map', 'standalone'].some(name => route.request().url().startsWith(origin(name) + '/'))) return route.continue();
         outside.push(route.request().url());
@@ -123,6 +128,11 @@ try {
       assert.equal(await editor.getByLabel('Vote', { exact: true }).inputValue(), '');
       await editor.getByLabel('Vote', { exact: true }).fill('Pending');
       await editor.getByLabel('Conclusion', { exact: true }).fill('The proposal registers the new principal. Separate proposals would be needed to move the two operators.');
+      await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
+      await editor.getByText('Review Markdown selected for manual copying.').waitFor();
+      const generated = editor.getByRole('textbox', { name: 'Generated Markdown' });
+      assert.match(await generated.inputValue(), /\*\*VOTE\*\* · Pending/);
+      assert.equal(await generated.evaluate(text => text.selectionEnd - text.selectionStart === text.value.length), true);
       await editor.getByRole('button', { name: 'Check selected nodes and related proposals' }).click();
       await editor.getByText('Relationship observation retained.').waitFor();
       await editor.getByRole('button', { name: 'Prepare and retain ZIP' }).click();

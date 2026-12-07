@@ -214,12 +214,16 @@ export function mountAdministration(call, { local, exit }) {
     }));
     content.append(el('h4', 'Related proposals'), data.pin && data.row.accepted ? check : null, relatedSection);
 
+    const generated = Object.assign(el('textarea'), { readOnly: true, rows: 8 });
+    const generatedLabel = el('label', 'Generated Markdown', generated);
+    generatedLabel.hidden = true;
     const editor = [['vote', 'Vote'], ['summary', 'Conclusion'], ['attribution', 'Reviewer attribution'], ['footer', 'Footer Markdown']].map(([key, label]) => {
       const input = key === 'summary' || key === 'footer' ? Object.assign(el('textarea'), { rows: 3 }) : el('input');
       input.value = draft[key] ?? '';
       input.maxLength = key === 'footer' ? 12000 : 2000;
       input.addEventListener('input', () => {
         draft[key] = input.value;
+        generatedLabel.hidden = true;
         reviewRevision++;
         const bytes = encoder.encode(JSON.stringify(draft)).length;
         void writeCaseRows({ key: draftKey(data), value: { ...draft }, bytes }).catch(error => {
@@ -250,15 +254,25 @@ export function mountAdministration(call, { local, exit }) {
     }));
     const copy = action('Copy review Markdown', () => operate(copy, async () => {
       const markdown = administrationMarkdown(data, draft, template);
-      await navigator.clipboard.writeText(markdown);
-      if (active()) operationStatus.textContent = 'Review Markdown copied.';
+      try {
+        await navigator.clipboard.writeText(markdown);
+        if (active()) operationStatus.textContent = 'Review Markdown copied.';
+      } catch {
+        if (!active()) return;
+        generatedLabel.hidden = false;
+        generated.value = markdown;
+        generated.focus();
+        generated.select();
+        operationStatus.textContent = 'Review Markdown selected for manual copying.';
+      }
     }));
     const exportCase = action('Download portable case', () => {
       if (!active()) return;
       const evidence = JSON.stringify({ ...data.record, ...(data.related && { relationshipEvidence: data.related.wire }) });
       saveFile('administration-' + data.id + '.json', evidence, 'application/json');
     });
-    content.append(el('h4', 'Review draft'), ...editor, styled('div', 'controls', prepare, copy, exportCase), packages, operationStatus);
+    content.append(el('h4', 'Review draft'), ...editor, styled('div', 'controls', prepare, copy, exportCase),
+      generatedLabel, packages, operationStatus);
   }
 
   saved.addEventListener('change', () => {
