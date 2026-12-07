@@ -118,7 +118,7 @@ export function mountAdministration(call, { local, exit, savedCasesChanged }) {
       if (!current(token)) return;
       await writeCaseRows({ ...row, validation: data.record.caseSha256 });
     }
-    if (current(token)) await show(data, token, true, row.imported);
+    if (current(token)) await show(data, token, true);
   }
 
   async function capture() {
@@ -169,10 +169,12 @@ export function mountAdministration(call, { local, exit, savedCasesChanged }) {
       [label, before === after ? before : el('del', before), before === after ? after : el('ins', after)])));
     if (summary.operators.length) content.append(el('h4', 'Selected operator records'), table(['Operator', 'Observed provider'],
       summary.operators.map(item => [item.id, item.provider ?? item.state])));
-    content.append(el('ul', summary.notes.map(note => el('li', note))), details);
+    const coverageNotes = el('ul');
+    content.append(coverageNotes, details);
 
     const relatedSection = el('div');
     function renderRelated() {
+      coverageNotes.replaceChildren(...administrationSummary(data).notes.map(note => el('li', note)));
       const related = data.related;
       if (!related) {
         relatedSection.replaceChildren(el('p', 'Selected nodes and related open proposals have not been checked.'));
@@ -320,7 +322,7 @@ export function mountAdministration(call, { local, exit, savedCasesChanged }) {
       if (!current(token)) return;
       data.record = { body: record.body, caseSha256: record.caseSha256 };
       await save(data, true, wire);
-      if (current(token)) await show(data, token, true, true);
+      if (current(token)) await show(data, token, true);
     });
   });
   reset();
