@@ -1,0 +1,12 @@
+{
+  "chosen": "145273",
+  "registry": "67031",
+  "caseSha256": "4bdae4d07041b5540c32d42ef54d0f4631ebc95f0ff99de0338ec3af4091d87e",
+  "matchingDirectMapAndPackage": true,
+  "retainedReopening": true,
+  "methods": [
+    "begin_membership_review",
+    "execute_membership_review",
+    "subnet_activity_cached"
+  ]
+}

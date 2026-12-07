@@ -1,0 +1,18 @@
+{
+  "alias": "inspector",
+  "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "operation": "upgrade",
+  "started": "2026-12-07T09:09:59.859501+00:00",
+  "managementReturned": "2026-12-07T09:10:02.294593+00:00",
+  "managementReturnCode": 0,
+  "fromModule": "769205cd8225406885b45ba5fd56cb34f9c076310d1f5a32f97e7d670bec8373",
+  "expectedInstalledModule": "bf092a7ae34a9c10cc816a22c9beee7eff6d02bf8537ed13e938403d2f6c58d0",
+  "preInstallLiquidCycles": 675489328387,
+  "settled": {
+    "sampledAt": "2026-12-07T09:10:09.551470+00:00",
+    "module": "bf092a7ae34a9c10cc816a22c9beee7eff6d02bf8537ed13e938403d2f6c58d0",
+    "liquidCycles": 669781352460,
+    "reservedCycles": 0
+  },
+  "installationWindowDebitCycles": 5707975927
+}

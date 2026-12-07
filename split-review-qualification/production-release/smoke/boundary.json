@@ -1,0 +1,14 @@
+{
+  "pin": "66565",
+  "identities": [
+    "145096",
+    "145097"
+  ],
+  "caseSha256": "472b8f491065086613315a7cdf44ef2de10e1a9c6cb29203d263340021691fd3",
+  "packageSha256": "a32a7b67e4b8eac2654342c1f0b448f67ec33dae5bc4bca78e8c81fac53f3356",
+  "samePackage": true,
+  "currentLifecycle": "Current observation: #145096 Executed at 2026-12-07 09:15:36.297 UTC, #145097 Executed at 2026-12-07 09:15:36.297 UTC",
+  "methods": [
+    "boundary_proposal_lifecycle"
+  ]
+}

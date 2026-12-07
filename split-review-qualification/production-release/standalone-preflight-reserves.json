@@ -1,0 +1,103 @@
+{
+  "stage": "after-inspector",
+  "sampleStarted": "2026-12-07T09:12:35Z",
+  "sampleFinished": "2026-12-07T09:12:39Z",
+  "mapInstalledGzipSha256": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da",
+  "allTargetsPass": true,
+  "targets": {
+    "inspector": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "state": "workflow",
+      "certifiedSubnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "certifiedSigningNodes": 13,
+      "replicaRevision": "eb8309488f14e1415ff6567bd706d514a5167b94",
+      "certifiedSubnetStateBytes": 44730674974,
+      "settings": {
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "observedMemoryBytes": 3013692,
+      "roundedModuleGrowthAllowanceBytes": 65536,
+      "stableGrowthAllowanceBytes": 0,
+      "advanceStorageReservationCycles": 0,
+      "liquidCycles": 669775809012,
+      "reservedCycles": 0,
+      "observedIdleCyclesPerDay": 940993926,
+      "projectedIdleCyclesPerDay": 942629768,
+      "candidateInstallPrepaymentCycles": 300005000000,
+      "exactPredecessorRollbackPrepaymentCycles": 300005000000,
+      "installPrepaymentsReserved": 0,
+      "rollbackPrepaymentsReserved": 1,
+      "freezingReserveCycles": 28278893040,
+      "additional14DayIdleReserveCycles": 13196816752,
+      "liquidFloorCycles": 0,
+      "requiredLiquidCycles": 341480709792,
+      "headroomCycles": 328295099220,
+      "installedGzipSha256": "bf092a7ae34a9c10cc816a22c9beee7eff6d02bf8537ed13e938403d2f6c58d0",
+      "candidate": {
+        "gzipSha256": "bf092a7ae34a9c10cc816a22c9beee7eff6d02bf8537ed13e938403d2f6c58d0",
+        "wasmSha256": "e9d9edcb6d5ed626e50ffb341b93247198ec947b95ecf0f675e7477e70857378",
+        "gzipBytes": 835424,
+        "wasmBytes": 2248340
+      },
+      "exactPredecessorAndRollback": {
+        "gzipSha256": "769205cd8225406885b45ba5fd56cb34f9c076310d1f5a32f97e7d670bec8373",
+        "wasmSha256": "13c1c22f90fab1ae291ff1c5d3dff29361aab638e9d3477eb5467b41e10ad635",
+        "gzipBytes": 834110,
+        "wasmBytes": 2244372
+      }
+    },
+    "standalone": {
+      "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+      "state": "rollback",
+      "certifiedSubnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "certifiedSigningNodes": 34,
+      "replicaRevision": "eb8309488f14e1415ff6567bd706d514a5167b94",
+      "certifiedSubnetStateBytes": 81846168736,
+      "settings": {
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "public"
+      },
+      "observedMemoryBytes": 5964986,
+      "roundedModuleGrowthAllowanceBytes": 65536,
+      "stableGrowthAllowanceBytes": 0,
+      "advanceStorageReservationCycles": 0,
+      "liquidCycles": 2413227855654,
+      "reservedCycles": 0,
+      "observedIdleCyclesPerDay": 2658260461,
+      "projectedIdleCyclesPerDay": 2662639443,
+      "candidateInstallPrepaymentCycles": 784628461539,
+      "exactPredecessorRollbackPrepaymentCycles": 784628461539,
+      "installPrepaymentsReserved": 1,
+      "rollbackPrepaymentsReserved": 1,
+      "freezingReserveCycles": 79879183290,
+      "additional14DayIdleReserveCycles": 37276952202,
+      "liquidFloorCycles": 0,
+      "requiredLiquidCycles": 1686413058570,
+      "headroomCycles": 726814797084,
+      "installedGzipSha256": "8ea93b667acdd1d26db9118dc07c189b83a2a5dad369dbf9efb0b275d8afa25e",
+      "candidate": {
+        "gzipSha256": "a648e9d0076cc5550f2d27688dfd010ad6d9cebb9fe91038edd3c08ddd86c4db",
+        "wasmSha256": "f17cda6c75e9593ef6d5972f13a61b6e7f409d135bbb32857869b9a13c84a897",
+        "gzipBytes": 1363531,
+        "wasmBytes": 3709764
+      },
+      "exactPredecessorAndRollback": {
+        "gzipSha256": "8ea93b667acdd1d26db9118dc07c189b83a2a5dad369dbf9efb0b275d8afa25e",
+        "wasmSha256": "1b97c0a05907d0a99b98cad308c1181f1aba44a2e5d9ae902ea34646f6eeb324",
+        "gzipBytes": 1362240,
+        "wasmBytes": 3705796
+      }
+    }
+  }
+}

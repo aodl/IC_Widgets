@@ -1,0 +1,17 @@
+{
+  "precedingViews": [
+    "activity-review",
+    "boundary-review",
+    "canister-fleet",
+    "canister-tracker-demo",
+    "firewall-review"
+  ],
+  "mountedMembershipFrames": [
+    "Subnet Activity",
+    "Membership inspector",
+    "IC Node Map",
+    "Performance"
+  ],
+  "bindingsPreserved": true,
+  "productionSavedRestoreExport": true
+}
