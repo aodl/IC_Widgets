@@ -1,0 +1,4 @@
+769205cd8225406885b45ba5fd56cb34f9c076310d1f5a32f97e7d670bec8373  rollback/inspector.wasm.gz
+8ea93b667acdd1d26db9118dc07c189b83a2a5dad369dbf9efb0b275d8afa25e  rollback/standalone.wasm.gz
+bf092a7ae34a9c10cc816a22c9beee7eff6d02bf8537ed13e938403d2f6c58d0  workflow/inspector.wasm.gz
+a648e9d0076cc5550f2d27688dfd010ad6d9cebb9fe91038edd3c08ddd86c4db  workflow/standalone.wasm.gz
