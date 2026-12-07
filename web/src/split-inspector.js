@@ -22,10 +22,10 @@ export function splitScenes(data) {
     message: 'Select an accepted split comparison.' }]));
   return Object.fromEntries(children.map(([key, title]) => [key, {
     kind: 'ready', profile: splitMapProfile, revision: data.caseSha256 + '/' + key,
-    value: { caseSha256: data.caseSha256, result: key, basis: data.basis, kind: 'existing',
+    value: JSON.parse(JSON.stringify({ caseSha256: data.caseSha256, result: key, basis: data.basis, kind: 'existing',
       registryVersion: data.pin, label: title + ' · ' + data.basis + ' parent '
         + data.comparison.parent.count + ' → result ' + data.comparison[key].metrics.count,
-      members: data.comparison[key].members, countries: { groups: [], shades: {}, note: 'Registered result locations.' } },
+      members: data.comparison[key].members, countries: { groups: [], shades: {}, note: 'Registered result locations.' } })),
   }]));
 }
 

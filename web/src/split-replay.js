@@ -157,8 +157,13 @@ export function splitReplayMap(data, key) {
   ctx.fillText('Case '+data.caseSha256+' · '+key,20,103);
   const projection=mapProjection(view,fitLocations(geography.locations,view));
   const scene=mapScene(geography,projection.project,view);
+  ctx.save();
   ctx.translate(0,header);
+  ctx.beginPath();
+  ctx.rect(0,0,view.width,view.height);
+  ctx.clip();
   drawMap(ctx,scene,projection.project);
+  ctx.restore();
   return canvas;
 }
 
