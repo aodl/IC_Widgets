@@ -1,0 +1,24 @@
+{
+  "pullRequest": {
+    "baseRefOid": "ec9dc60bca83fe050089d6990130872f60ad5dba",
+    "headRefOid": "7b31ca00a49081f91340d99b0c40041a2845c356",
+    "mergeCommit": {
+      "oid": "db1ca605448f7bbe7425f518efaea793cee80d41"
+    },
+    "mergedAt": "2026-12-07T09:17:42Z",
+    "state": "MERGED",
+    "url": "https://github.com/aodl/IC_Widgets/pull/30"
+  },
+  "runtimeCommit": "6b2d8232583f951aae203cb3c2721dac471b6781",
+  "runtimeTree": "ac054c02148ea19e489c968276141dd469e7be3d",
+  "qualificationCommit": "7b31ca00a49081f91340d99b0c40041a2845c356",
+  "qualificationTree": "8d738cda1b89013ec960771dca97dc88df54dd75",
+  "mergeTree": "8d738cda1b89013ec960771dca97dc88df54dd75",
+  "mergeParents": [
+    "ec9dc60bca83fe050089d6990130872f60ad5dba",
+    "7b31ca00a49081f91340d99b0c40041a2845c356"
+  ],
+  "finalMain": "101ccfe2482802d0da70eb02c441a3e9d19bfd27",
+  "finalMainTree": "2ad8205f1a31e7f48b03362843a16d0e4647c364",
+  "documentationOnly": true
+}
