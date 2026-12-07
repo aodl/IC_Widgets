@@ -21,6 +21,10 @@ The comparison shows observed registration or the effective operator record. Gov
 
 **Check selected nodes and related proposals** supplements the retained source observation at its original pin. Text references and executable administration matches are labelled separately, including matches linked through selected nodes. **Saved provider and operator reviews** reopens the original evidence and local draft. Use **Return to live review** to restore the capture inputs. **Prepare and retain ZIP** keeps a manifest-addressed revision with Markdown and technical evidence. The reviewer chooses the vote, conclusion, attribution and footer. Existing prepared versions remain downloadable.
 
+Administration cases appear in **Saved reviews**. Opening one returns to the specialist editor. The same saved selection participates in bulk preparation and download, including retained package revisions. The specialist editor uses the shared publication template and keeps any case-specific draft. Forum or social publication records remain outside the administration workflow.
+
+Reviewer checks an unfamiliar portable case by recalculating its interpretation from the retained replies. Reopening a locally retained case works offline after that check. Portable validation checks internal consistency. Original source authentication remains a separate question, and imported relationship attachments stay outside the review findings until a fresh bounded check succeeds.
+
 ## Prepare and check outputs
 
 - **Copy Markdown** copies the current review. **Copy forum Markdown with map link** uses the optional configured link.

@@ -482,13 +482,14 @@ function returnToLive() {
   else search.elements.first.focus();
 }
 
+let enterAdministration = row => openAdministrationView(() => changeView('proposal'), row);
 const library = (!widget || inspectorWidget) && !bundledCase && !activeReplay ? mountReviewLibrary(remote, async () => {
   const pending = current?.session;
   if (request?.stopped === false) request.stopped = true;
   pending?.stop();
   await previewTask;
   await pending?.settled();
-}, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA, false, { openHistorical, returnToLive }) : undefined;
+}, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA, false, { openHistorical, returnToLive, openAdministration: row => enterAdministration(row) }) : undefined;
 if (library) reportContainer.before(library.section);
 const secondaryLibrary = el('details', el('summary', 'Review library and capture queue'));
 function showSplit() {
@@ -498,16 +499,17 @@ function showSplit() {
   }
 }
 
-function openAdministrationView(exit) {
-  if (administration) return;
+function openAdministrationView(exit, row) {
+  if (administration) { if (row) void administration.open(row); return; }
   library?.pause();
   leaveBoundary?.();
   changeView('administration', false);
-  administration = mountAdministration(remote, { local: LOCAL_REPLICA, exit });
+  administration = mountAdministration(remote, { local: LOCAL_REPLICA, exit, savedCasesChanged: () => { void library?.refresh(); } });
   reportStatus.textContent = '';
   reportContainer.hidden = false;
   reportContainer.replaceChildren(administration.section);
-  administration.section.querySelector('input').focus();
+  if (row) void administration.open(row);
+  else administration.section.querySelector('input').focus();
 }
 
 if (widget) {
@@ -524,16 +526,17 @@ if (widget) {
       const empty = { kind: 'waiting', message: 'Provider and operator review has no map or performance scope.' };
       publish?.({ scene: empty, filter: empty });
     };
-    const reviewAdministration = action('Provider and operator review', () => {
+    enterAdministration = row => {
       administrationSelection = JSON.stringify(hostValues ?? {});
       publishScope = undefined;
       openAdministrationView(() => {
         changeView('proposal', false, true);
         subjectKey = undefined;
         if (hostValues) configure(hostValues, hostPublish);
-      });
+      }, row);
       clearMaps(hostPublish);
-    });
+    };
+    const reviewAdministration = action('Provider and operator review', () => enterAdministration());
     reportContainer.before(reviewAdministration);
     acceptNexusHost(widget.host, configure);
     function configure(values, publish) {

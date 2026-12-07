@@ -6,7 +6,7 @@ import { sha256 } from './review-case.js';
 import { reviewZip } from './review-export.js';
 import { escape, markdownTable } from './review-markdown.js';
 import { idlFactory } from './reviewer.did.js';
-import { branch, hex, option, principal } from './view.js';
+import { branch, hex, option, principal, words } from './view.js';
 
 export const schema = 'ic-widgets-administration-case/1';
 const encoder = new TextEncoder();
@@ -75,6 +75,12 @@ export async function openAdministration(record) {
       response.receipts.find(receipt => receipt.id === item?.source.receipt)?.observed_at).filter(Boolean) };
 }
 
+export async function verifyAdministrationImport(data, validate) {
+  const bytes = fromHex(JSON.parse(data.record.body).observation);
+  const digest = result(await validate(bytes));
+  if (hex(digest) !== await sha256(bytes)) throw new Error('Reviewer did not validate these administration evidence bytes.');
+}
+
 export async function openAdministrationRelationships(data, wire) {
   const [reply] = IDL.decode(types(relationshipMethod), fromHex(wire));
   const [response, row] = readOutcome(reply);
@@ -83,8 +89,31 @@ export async function openAdministrationRelationships(data, wire) {
       || JSON.stringify(selection(row.binding.selection)) !== JSON.stringify(selection(data.row.selection))) {
     throw new Error('These relationship findings belong to a different case, action or Registry pin.');
   }
-  await verifyEvidence(response, row.lifecycle.source);
+  await Promise.all([row.lifecycle.source, ...(option(row.related_replies ?? []) ?? []).map(([, wire]) => wire)]
+    .map(wire => verifyEvidence(response, wire)));
   return { ...row, wire, observedAt: response.usage.finished_at };
+}
+
+export const administrationKeys = id => ({
+  case: 'administration/' + id, draft: 'administration-draft/' + id,
+  relationships: 'administration-relationships/' + id, packages: 'administration-package/' + id + '/',
+});
+
+export async function restoreAdministration(row, rows, opened) {
+  const data = opened ?? await openAdministration(row.record);
+  if (row.imported && row.validation !== data.record.caseSha256) {
+    throw new Error('Open this imported case in the administration editor to validate its retained source replies.');
+  }
+  const keys = administrationKeys(data.record.caseSha256);
+  const relationship = rows.find(item => item.key === keys.relationships);
+  const trust = item => !row.imported || item?.observedLocally === true;
+  data.imported = row.imported;
+  data.unverifiedRelationships = row.unverifiedRelationships ?? (!trust(relationship) ? relationship?.value : undefined);
+  data.related = relationship?.value && trust(relationship)
+    ? await openAdministrationRelationships(data, relationship.value) : undefined;
+  data.earlierRelated = await Promise.all(rows.filter(item => item.key.startsWith(keys.relationships + '/') && trust(item))
+    .map(item => openAdministrationRelationships(data, item.value)));
+  return { data, draft: { ...rows.find(item => item.key === keys.draft)?.value } };
 }
 
 export async function retainAdministrationRelationships(data, reply) {
@@ -120,6 +149,7 @@ export function administrationSummary(data) {
     state: branch(item.state) }));
   const notes = [...row.issues];
   const fields = [];
+  const instruction = [];
   let direct;
   if (kind === 'UpdateOperator') {
     const operator = principal(option(action.node_operator_id));
@@ -131,7 +161,18 @@ export function administrationSummary(data) {
         fields.push([label, valueText(before, field), valueText(after, field)]);
       }
     }
-    direct = 'The instruction updates existing operator ' + operator + '.';
+    direct = 'The instruction requests an update to operator ' + operator + '.';
+    if (!row.accepted) {
+      for (const [label, field] of [['Provider', 'node_provider_id'], ['Data centre', 'dc_id'], ['Legacy node allowance', 'node_allowance'], ['IPv6', 'ipv6']]) {
+        const value = option(action[field]);
+        if (value !== undefined) instruction.push([label, value.toText?.() ?? String(value)]);
+      }
+      if (option(action.set_ipv6_to_none)) instruction.push(['IPv6 clearing', 'Requested']);
+      if (action.rewardable_nodes.length) instruction.push(['Rewardable nodes', valueText(action, 'rewardable_nodes')]);
+      if (option(action.max_rewardable_nodes)?.length) instruction.push(['Maximum rewardable nodes', valueText({
+        max_rewardable_nodes: option(action.max_rewardable_nodes),
+      }, 'max_rewardable_nodes')]);
+    }
     if (fields.filter(([, a, b]) => a !== b).map(([label]) => label).join() === 'Provider') {
       direct += ' The provider reference is the only change among the fields interpreted here.';
     }
@@ -139,14 +180,46 @@ export function administrationSummary(data) {
     notes.push('Allowance and reward settings are configuration. Registered node counts come from Registry node records.');
     const proposed = option(action.node_provider_id);
     const register = option(option(row.initial_providers)?.providers ?? []);
-    if (proposed && register?.some(([id, state]) => principal(id) === principal(proposed) && 'Absent' in state)) {
-      notes.push('The proposed provider principal was absent from the observed Governance register.');
+    if (proposed) {
+      const observed = register?.find(([id]) => principal(id) === principal(proposed))?.[1];
+      notes.push(observed && 'Registered' in observed
+        ? 'The proposed provider was registered in the observed Governance register.'
+        : observed && 'Absent' in observed
+          ? 'Material prerequisite concern. The proposed provider was absent from the observed Governance register. The Registry mutation’s execution conditions were not independently established.'
+          : 'Material prerequisite unchecked. Governance registration of the proposed provider could not be established.');
+    }
+    const dc = option(action.dc_id);
+    if (dc !== undefined && dc !== before?.dc_id) {
+      const check = branch(option(row.proposed_data_center ?? [])?.state ?? { Unavailable: null });
+      notes.push(check === 'Present' ? 'The proposed data-centre record was verified at the Registry pin.'
+        : check === 'Absent' ? 'The proposed data-centre record was absent at the Registry pin.'
+          : 'The proposed data-centre record could not be verified at the Registry pin.');
     }
   } else {
     const provider = principal(action.provider);
     const add = kind === 'AddProvider';
-    direct = (add ? 'This proposal registers provider ' : 'This proposal removes provider ') + provider + ' in Governance. '
-      + (add ? 'Registration leaves the operator records and node assignments as they are.' : 'Operator records, registered nodes and their roles remain separate from provider removal.');
+    direct = (add ? 'The instruction requests registration of provider ' : 'The instruction requests removal of provider ') + provider + ' in Governance. '
+      + (add ? 'Registration leaves operator assignments and existing provider entries in place and adds no physical nodes.'
+        : 'Removal changes the Governance entry. It leaves Registry operator records, physical nodes, subnet memberships and Boundary roles in place.');
+    if (!add) {
+      const dependencies = operators.filter(item => item.provider === provider);
+      const checkedNodes = administrationNodes(data);
+      for (const item of dependencies) {
+        const associated = checkedNodes.filter(node => node.record === 'Registered' && node.operator === item.id);
+        notes.push('Remaining operator dependency ' + item.id + '. ' + (associated.length
+          ? `${associated.length} registered ${associated.length === 1 ? 'node was' : 'nodes were'} observed in the selected records.`
+          : 'The operator’s node population has not been established.'));
+      }
+      const operatorScope = row.selection.operators.length;
+      const unavailable = operators.length < operatorScope || operators.some(item => item.state === 'Unavailable');
+      if (unavailable) notes.push('The dependency check is incomplete because a selected operator record was unavailable.');
+      if (!dependencies.length && operatorScope && !unavailable) notes.push('No matching dependency was found among the selected operator records.');
+      if (!operatorScope) notes.push('No operators were selected for a dependency check.');
+    }
+    if (!row.accepted) {
+      instruction.push(['Provider', provider]);
+      if (add) instruction.push(['Supplied reward account', action.reward_account.length ? hex(option(action.reward_account)) : 'Default account requested']);
+    }
     if (row.initial_providers.length && option(row.initial_providers).providers.length) {
       const prior = option(row.before_reward);
       const proposed = option(row.proposed_reward);
@@ -168,7 +241,41 @@ export function administrationSummary(data) {
     }
   }
   notes.push('Operator and node checks cover only the selected records. Other dependencies have not been ruled out.');
-  return { direct, fields, operators, notes };
+  return { direct, fields, operators, notes, instruction };
+}
+
+export function administrationNodes(data) {
+  const related = data.related;
+  const evidence = new Map((option(related?.node_states ?? []) ?? []).map(([id, state]) => [principal(id), state]));
+  const legacy = new Map((related?.observed_nodes ?? []).map(([id, owner]) => [principal(id), owner]));
+  const roles = new Map((option(related?.assignments ?? [])?.assignments ?? []).map(([id, role]) => [principal(id), role]));
+  return data.row.selection.nodes.map(principal).map(id => {
+    const state = evidence.get(id);
+    const assignment = roles.get(id);
+    const older = legacy.get(id);
+    const record = state ? branch(state) : older?.length ? 'Registered' : related ? 'Unresolved' : 'Unchecked';
+    const owner = state?.Registered?.[0] ?? older?.[0];
+    const role = assignment ? branch(assignment) : 'Unchecked';
+    const label = role === 'OtherSubnet' ? 'Consensus · ' + principal(assignment.OtherSubnet)
+      : role === 'Incomplete' || role === 'Inconsistent' ? 'Unresolved · ' + words(role) : words(role);
+    return { id, record, operator: owner && principal(owner), assignment: label };
+  });
+}
+
+export function administrationSourceNotes(data) {
+  if (data.recordedSource) {
+    const original = data.recordedSource;
+    return [original.authority, ...original.observations,
+      data.sourceTime && 'Disposable verification replay began ' + date(data.sourceTime) + '.',
+      ...(original.limitations ?? [])].filter(Boolean);
+  }
+  return [
+    data.fixture && 'Development fixture. Source access was controlled for verification.',
+    data.imported && 'Imported evidence passed internal validation. The original source authentication was not repeated.',
+    data.sourceTime && (data.fixture ? 'Proposal reply replayed ' : 'Proposal observed ') + date(data.sourceTime) + '.',
+    data.providerTimes.length && (data.fixture ? 'Governance register replies replayed ' : 'Governance provider register observed ')
+      + data.providerTimes.map(date).join(' and ') + '.',
+  ].filter(Boolean);
 }
 
 export function relatedSummary(related) {
@@ -181,16 +288,21 @@ export function relatedSummary(related) {
   ].filter(Boolean);
 }
 
-export function relatedReasons(row) {
-  return [['Text references', row.textual], ['Provider action or reference', row.providers],
-    ['Operator update', row.operators], ['Nodes linked through the pinned operator', row.linked_nodes]]
+export function relatedReasons(row, data) {
+  const action = data?.row.initial.action.RemoveProvider;
+  const records = data?.row.original_operators ?? [];
+  const outstanding = row.operators.filter(id => action && records.some(([key, item]) => principal(id) === principal(key)
+    && item.state.Registered && principal(item.state.Registered.provider) === principal(action.provider)));
+  return [['Mentions these principals in proposal text', row.textual], ['Executable provider action or new provider reference', row.providers],
+    ['Updates a selected operator', row.operators], ['Updates an operator still linked to the provider proposed for removal', outstanding],
+    ['Updates the pinned operator of these selected nodes', row.linked_nodes]]
     .filter(([, ids]) => ids.length).map(([label, ids]) => label + ' · ' + ids.map(principal).join(', '));
 }
 
 function earlierFindings(data) {
   const key = (proposal, reason) => `${proposal}/${reason}`;
-  const seen = new Set((data.related?.proposals ?? []).flatMap(row => relatedReasons(row).map(reason => key(row.proposal, reason))));
-  return (data.earlierRelated ?? []).flatMap(item => item.proposals.flatMap(row => relatedReasons(row).flatMap(reason => {
+  const seen = new Set((data.related?.proposals ?? []).flatMap(row => relatedReasons(row, data).map(reason => key(row.proposal, reason))));
+  return (data.earlierRelated ?? []).flatMap(item => item.proposals.flatMap(row => relatedReasons(row, data).flatMap(reason => {
     const identity = key(row.proposal, reason);
     if (seen.has(identity)) return [];
     seen.add(identity);
@@ -200,24 +312,28 @@ function earlierFindings(data) {
 
 function markdown(data, { vote, summary, attribution }, style) {
   const review = administrationSummary(data);
+  const nodes = administrationNodes(data);
   return [
     '# ' + escape(style.heading || 'Proposal review') + ` · [#${data.id}](${dashboardUrl('proposal', data.id)})`,
     (attribution || style.attribution) && escape(attribution || style.attribution),
     ...(style.links ?? []).map(({ label, url }) => `[${escape(label)}](${url})`),
     vote && '**VOTE** · ' + escape(vote), summary && '**Conclusion** · ' + escape(summary),
     '**TLDR** · ' + escape(review.direct),
-    data.fixture && 'Development fixture. Source access was controlled for verification.',
-    data.imported && 'Imported evidence. The original source authentication was not repeated.',
+    ...administrationSourceNotes(data).map(escape),
+    data.recordedSource?.announcement && `[Forum announcement](${data.recordedSource.announcement})`,
+    data.unverifiedRelationships && 'An imported relationship attachment was retained for reference. Its findings are excluded from this review.',
     (data.row.accepted ? 'Accepted before-state' : 'Incomplete or invalid before-state')
-      + (data.pin ? ' · Registry ' + data.pin : '') + ' · ' + lifecycleText(data.row.initial.status)
-      + (data.sourceTime ? ' at ' + date(data.sourceTime) : '') + '.',
-    data.providerTimes.length ? 'Separate Governance register observations · ' + data.providerTimes.map(date).join(' and ') + '.' : '',
+      + (data.pin ? ' · Registry ' + data.pin : '') + ' · ' + lifecycleText(data.row.initial.status) + '.',
     review.fields.length && markdownTable({ headers: ['Field', 'Observed', 'Proposed'], rows: review.fields.map(([label, before, after]) =>
       [label, before === after ? before : { text: before, role: 'del' }, before === after ? after : { text: after, role: 'ins' }]) }),
+    review.instruction.length && markdownTable({ headers: ['Proposed instruction', 'Requested value'], rows: review.instruction }),
+    nodes.length > 0 && `${nodes.filter(node => node.record === 'Registered').length} registered nodes established among ${nodes.length} selected IDs. Operator populations remain outside this check.`,
+    nodes.length > 0 && markdownTable({ headers: ['Selected node', 'Registry record', 'Operator', 'Assignment'],
+      rows: nodes.map(node => [node.id, node.record, node.operator ?? 'Unresolved', node.assignment]) }),
     review.operators.length ? review.operators.map(item => '- Operator `' + item.id + '` · ' + (item.provider ? 'observed provider `' + item.provider + '`' : item.state)).join('\n') : '',
     review.notes.map(note => '- ' + escape(note)).join('\n'),
     ...relatedSummary(data.related).map(escape),
-    ...(data.related?.proposals ?? []).map(row => `- [#${row.proposal}](${dashboardUrl('proposal', String(row.proposal))}) · ${lifecycleText(row.status)} · ${relatedReasons(row).map(escape).join(' / ')}`),
+    ...(data.related?.proposals ?? []).map(row => `- [#${row.proposal}](${dashboardUrl('proposal', String(row.proposal))}) · ${lifecycleText(row.status)} · ${relatedReasons(row, data).map(escape).join(' / ')}`),
     ...earlierFindings(data).map(row => `- [#${row.proposal}](${dashboardUrl('proposal', String(row.proposal))}) · Earlier observed relationship · ${escape(row.reason)}`),
     style.footer,
   ].filter(Boolean).join('\n\n') + '\n';
@@ -228,7 +344,9 @@ export const administrationMarkdown = (data, draft, template) => publicationRevi
 
 export async function prepareAdministration(data, draft, template) {
   const technical = JSON.stringify({ ...data.record, ...(data.related && { relationshipEvidence: data.related.wire }),
-    ...(data.earlierRelated?.length && { earlierRelationshipEvidence: data.earlierRelated.map(row => row.wire) }) }, null, 2) + '\n';
+    ...(data.earlierRelated?.length && { earlierRelationshipEvidence: data.earlierRelated.map(row => row.wire) }),
+    ...(data.unverifiedRelationships && { unverifiedRelationshipEvidence: data.unverifiedRelationships }),
+    ...(data.recordedSource && { recordedSource: data.recordedSource }) }, null, 2) + '\n';
   const files = [['review.md', encoder.encode(administrationMarkdown(data, draft, template))], ['case.json', encoder.encode(technical)]];
   const manifest = { schema: 'ic-widgets-administration-package/1', proposal: data.id, caseSha256: data.record.caseSha256,
     actionIdentity: data.actionIdentity, registry: data.pin, accepted: data.row.accepted, interpretation: data.row.interpretation,

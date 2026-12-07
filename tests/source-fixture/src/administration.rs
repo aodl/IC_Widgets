@@ -4,6 +4,7 @@ use std::cell::Cell;
 use candid::{Principal, encode_one};
 use nexus_domain::administration::OperatorUpdate;
 use nexus_ic_sources::{
+    administration::{AddOrRemoveNodeProvider, NodeProvider, NodeProviders, ProviderChange},
     decode_candid,
     governance::{
         Action, ExecuteNnsFunction, ListRequest, ListResponse, Proposal, ProposalId, ProposalInfo,
@@ -15,6 +16,7 @@ use nexus_ic_sources::{
             high_capacity_registry_get_value_response::Content,
         },
         wire::registry::{
+            dc::v1::DataCenterRecord,
             node::v1::NodeRecord,
             subnet::v1::{SubnetListRecord, SubnetRecord},
         },
@@ -48,6 +50,7 @@ const OPERATORS: [(&[u8], &[u8]); 2] = [
     ),
 ];
 const OPERATOR: &str = "yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-244v6-zae";
+const PREDECESSOR: &str = "7ryes-jnj73-bsyu4-lo6h7-lbxk5-x4ien-lylws-5qwzl-hxd5f-xjh3w-mqe";
 const PROVIDER: &str = "hyv6d-zudsu-67zna-edlv2-xe4cf-aeuwi-6jbk3-56zdc-zuudi-5cy3t-7qe";
 
 thread_local! { static MODE: Cell<u8> = const { Cell::new(0) }; }
@@ -87,6 +90,12 @@ pub fn value(request: &RegistryGetValueRequest) -> Option<Vec<u8>> {
             ..Default::default()
         }
         .encode_to_vec()
+    } else if key == Key::DataCenter("fixture-dc".into()).registry_name() {
+        DataCenterRecord {
+            id: "fixture-dc".into(),
+            ..Default::default()
+        }
+        .encode_to_vec()
     } else if key == Key::SubnetList.registry_name() {
         SubnetListRecord {
             subnets: vec![subnet.as_slice().to_vec()],
@@ -119,7 +128,12 @@ fn authentic() -> ProposalInfo {
 }
 
 fn synthetic(id: u64) -> ProposalInfo {
-    let provider = Principal::from_text(PROVIDER).unwrap();
+    let providers: NodeProviders = decode_candid(PROVIDERS).unwrap();
+    let provider = match id {
+        145281 => providers.node_providers[0].id.unwrap(),
+        145286 => Principal::from_text(OPERATOR).unwrap(),
+        _ => Principal::from_text(PROVIDER).unwrap(),
+    };
     let operator = Principal::from_text(OPERATOR).unwrap();
     let mut info = authentic();
     info.id = Some(ProposalId { id });
@@ -127,12 +141,20 @@ fn synthetic(id: u64) -> ProposalInfo {
     let update = OperatorUpdate {
         node_operator_id: Some(operator),
         node_provider_id: Some(provider),
+        node_allowance: (id == 145284).then_some(17),
+        dc_id: (id == 145284).then(|| "fixture-dc".into()),
         ..Default::default()
     };
     let action = match id {
-        145281 => Action::ExecuteNnsFunction(ExecuteNnsFunction {
+        145281 | 145284 | 145286 => Action::ExecuteNnsFunction(ExecuteNnsFunction {
             nns_function: 16,
             payload: encode_one(update).unwrap(),
+        }),
+        145285 => Action::AddOrRemoveNodeProvider(AddOrRemoveNodeProvider {
+            change: Some(ProviderChange::ToRemove(NodeProvider {
+                id: Some(Principal::from_text(PREDECESSOR).unwrap()),
+                reward_account: None,
+            })),
         }),
         145282 => Action::Motion {
             motion_text: String::new(),
@@ -173,7 +195,7 @@ pub fn individual(id: u64) -> Option<Vec<u8>> {
             }
             Some(encode_one(Some(info)).unwrap())
         }
-        145281..=145283 => Some(encode_one(Some(synthetic(id))).unwrap()),
+        145281..=145286 => Some(encode_one(Some(synthetic(id))).unwrap()),
         _ => None,
     }
 }
@@ -184,7 +206,7 @@ pub fn list(request: &ListRequest) -> Option<ListResponse> {
     }
     let before = request.before_proposal.map_or(u64::MAX, |id| id.id);
     Some(ListResponse {
-        proposal_info: (145280..=145283)
+        proposal_info: (145280..=145286)
             .rev()
             .filter(|id| *id < before)
             .take(request.limit as usize)

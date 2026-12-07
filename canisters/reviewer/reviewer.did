@@ -75,9 +75,11 @@ type AdministrationObservation = record {
   predecessor_reward : opt RewardDestination;
   initial_providers : opt ProviderObservation;
   selection : AdministrationSelection;
+  registry_heads : opt vec WireEvidence;
   interpretation : text;
   accepted : bool;
   initial : AdministrationProposal;
+  proposed_data_center : opt DataCenterObservation;
 };
 type AdministrationProposal = record {
   status : int32;
@@ -91,7 +93,9 @@ type AdministrationProposal = record {
   failed : nat64;
 };
 type AdministrationRelationships = record {
+  related_replies : opt vec record { nat64; WireEvidence };
   assignments : opt IncomingCoverage;
+  node_states : opt vec record { principal; NodeObservation };
   pagination_complete : bool;
   scan_pages : nat32;
   issues : vec text;
@@ -239,6 +243,12 @@ type DataCenter = record {
   registered_region : text;
   coordinates : opt Coordinates;
 };
+type DataCenterObservation = record {
+  receipt : nat64;
+  source : opt blob;
+  state : DataCenterState;
+};
+type DataCenterState = variant { Present; Absent; Unavailable };
 type DetailComparisonInput = record {
   after : vec principal;
   kind : int32;
@@ -759,6 +769,11 @@ type NodeMetricsHistoryRecord = record {
   timestamp_nanos : nat64;
   // Metrics of the nodes.
   node_metrics : vec NodeMetrics;
+};
+type NodeObservation = variant {
+  Missing;
+  Unavailable;
+  Registered : opt principal;
 };
 type NodeProjection = record {
   requested : vec record { nat64; principal; NodeReferenceRole };
@@ -1712,6 +1727,8 @@ service : (opt Sources) -> {
       opt vec record { nat64; principal; NodeReferenceRole },
     ) -> (Result_63);
   subnet_snapshot_on_demand : (principal) -> (Result_65);
+  // Checks internal consistency against the supplied source bytes. No source is called.
+  validate_administration_observation : (blob) -> (Result_59) query;
   // Recalculate the supplied observation without source reads. This verifies
   // internal agreement. The portable bytes and their receipts remain user-supplied.
   validate_subnet_split_observation : (blob) -> (Result_59) query;

@@ -7,6 +7,9 @@ import { createServer } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { IDL } from '@icp-sdk/core/candid';
+import { Actor, HttpAgent } from '@icp-sdk/core/agent';
+import { idlFactory } from './src/reviewer.did.js';
 
 const [host, evidence, out] = process.argv.slice(2).map(path => resolve(path));
 const web = dirname(fileURLToPath(import.meta.url));
@@ -22,21 +25,44 @@ view.bindings = view.bindings.filter(connection => {
 catalogue.widgets = catalogue.widgets.filter(widget => ['inspector', 'map'].includes(widget.definition));
 await mkdir(out, { recursive: true });
 const assets = new Map();
-const lookup = new Map([
-  ['/fixture/observe_administration', await readFile(join(evidence, 'observation.didbin'))],
-  ['/fixture/check_administration_relationships', await readFile(join(evidence, 'relationships.didbin'))],
-]);
-let release, held, blocked, calls;
+const captureType = idlFactory({ IDL }).fieldsAsObject().observe_administration.retTypes;
+const validationType = idlFactory({ IDL }).fieldsAsObject().validate_administration_observation.retTypes;
+const captures = new Map(await Promise.all(['145280', '145281', '145284', '145285', '145286'].map(async id => [
+  id, await readFile(join(evidence, id === '145280' ? 'observation.didbin' : id + '.didbin')),
+])));
+const relationships = new Map(await Promise.all(['initial', 'terminal', 'changed', 'removal'].map(async key => [
+  key, await readFile(join(evidence, key === 'initial' ? 'relationships.didbin' : 'relationships-' + key + '.didbin')),
+])));
+const validationHashes = new Set([...captures.values()].flatMap(bytes => [digest(bytes), digest(IDL.encode(captureType, IDL.decode(captureType, bytes)))]));
+const actualValidator = process.env.ADMINISTRATION_VALIDATOR_CANISTER && Actor.createActor(idlFactory, {
+  agent: await HttpAgent.create({ host: process.env.ADMINISTRATION_VALIDATOR_ORIGIN ?? 'http://127.0.0.1:4987', shouldFetchRootKey: true }),
+  canisterId: process.env.ADMINISTRATION_VALIDATOR_CANISTER,
+});
+let release, held, heldMethod, blocked, calls, relationshipReply;
 const server = createServer(async (req, res) => {
   const widget = req.headers.host.split('.')[0];
   const path = new URL(req.url, 'http://localhost').pathname;
   try {
-    if (lookup.has(path)) {
+    if (path.startsWith('/fixture/')) {
       calls.push(path);
       if (blocked) { res.writeHead(503).end(); return; }
-      if (held && path.endsWith('/observe_administration')) await held;
+      if (held && path.includes(heldMethod)) await held;
+      const method = path.split('/')[2];
+      let bytes;
+      if (method === 'observe_administration') bytes = captures.get(path.split('/')[3]);
+      if (method === 'check_administration_relationships') bytes = relationships.get(relationshipReply);
+      if (method === 'validate_administration_observation') {
+        const chunks = [];
+        for await (const part of req) chunks.push(part);
+        const input = Buffer.concat(chunks);
+        const validation = actualValidator ? await actualValidator.validate_administration_observation(input)
+          : validationHashes.has(digest(input)) ? { Ok: Buffer.from(digest(input), 'hex') }
+            : { Err: 'The interpreted observation does not agree with the retained replies.' };
+        bytes = IDL.encode(validationType, [validation]);
+      }
+      if (!bytes) { res.writeHead(404).end(); return; }
       res.setHeader('content-type', 'application/candid');
-      res.end(lookup.get(path));
+      res.end(Buffer.from(bytes));
       return;
     }
     const name = ['/', '/embed'].includes(path) ? 'index.html' : path.slice(1);
@@ -62,14 +88,15 @@ try {
   const signature = 'export async function connect() {';
   assert.equal(originalClient.split(signature).length, 2);
   const fixtureClient = originalClient.replace(signature, `export async function connect() {
-    const call = async method => {
-      const response = await fetch('/fixture/' + method);
+    const call = async (method, suffix = '', options) => {
+      const response = await fetch('/fixture/' + method + suffix, options);
       if (!response.ok) throw new Error('The controlled source is blocked');
       const { retTypes } = idlFactory({ IDL }).fieldsAsObject()[method];
       return IDL.decode(retTypes, await response.arrayBuffer())[0];
     };
-    return { observe_administration: () => call('observe_administration'),
-      check_administration_relationships: () => call('check_administration_relationships') };
+    return { observe_administration: selection => call('observe_administration', '/' + selection.proposal),
+      check_administration_relationships: () => call('check_administration_relationships'),
+      validate_administration_observation: bytes => call('validate_administration_observation', '', { method: 'POST', body: bytes }) };
   }
   async function connectOriginal() {`);
   for (const profile of ['inspector', 'standalone']) {
@@ -91,6 +118,14 @@ try {
       const context = await browser.newContext({ viewport: { width, height: 875 }, acceptDownloads: true });
       const errors = [], outside = [];
       await context.addInitScript(() => {
+        const computeDigest = SubtleCrypto.prototype.digest;
+        SubtleCrypto.prototype.digest = async function (algorithm, data) {
+          if (window.pauseAdministrationPackage && new TextDecoder().decode(data).includes('ic-widgets-administration-package/1')) {
+            window.pauseAdministrationPackage = false;
+            await new Promise(resolve => { window.releaseAdministrationPackage = resolve; });
+          }
+          return computeDigest.call(this, algorithm, data);
+        };
         Object.defineProperty(navigator, 'clipboard', { value: { async writeText() {
           throw new DOMException('Clipboard denied in controlled browser', 'NotAllowedError');
         } } });
@@ -104,6 +139,8 @@ try {
       page.on('pageerror', error => errors.push(error.message));
       page.setDefaultTimeout(20_000);
       blocked = false;
+      relationshipReply = 'initial';
+      heldMethod = 'observe_administration';
       calls = [];
       held = new Promise(done => { release = done; });
       const embedded = profile === 'inspector';
@@ -123,8 +160,8 @@ try {
       release();
       held = undefined;
       await editor.getByText(/Accepted before-state/).waitFor();
-      await editor.getByText(/Registration leaves the operator records/).waitFor();
-      await editor.getByText(/Governance provider register observed/).waitFor();
+      await editor.getByText(/Registration leaves operator assignments/).waitFor();
+      await editor.getByText(/Governance register replies replayed/).waitFor();
       assert.equal(await editor.getByLabel('Vote', { exact: true }).inputValue(), '');
       await editor.getByLabel('Vote', { exact: true }).fill('Pending');
       await editor.getByLabel('Conclusion', { exact: true }).fill('The proposal registers the new principal. Separate proposals would be needed to move the two operators.');
@@ -138,8 +175,19 @@ try {
       await editor.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
       await editor.getByText(/Package prepared and retained/).waitFor();
       const earlier = await download(page, editor.getByRole('button', { name: /Download prepared ZIP/ }), join(out, profile + '-' + width + '.zip'));
-      const firstCalls = calls.length;
+      relationshipReply = 'terminal';
+      const check = editor.getByRole('button', { name: 'Check selected nodes and related proposals' });
+      await check.click();
+      await editor.getByText('Lifecycle at the later relationship observation · Executed').waitFor();
+      relationshipReply = 'changed';
+      await check.click();
+      await editor.getByText(/instruction changed/i).waitFor();
+      await editor.getByText('Lifecycle at the later relationship observation · Executed').waitFor();
       blocked = true;
+      await check.click();
+      await editor.getByText(/controlled source is blocked/).waitFor();
+      await editor.getByText('Lifecycle at the later relationship observation · Executed').waitFor();
+      const firstCalls = calls.length;
       if (embedded) await page.getByRole('button', { name: 'Return to dashboard' }).click();
       await editor.getByText('Saved provider and operator reviews').click();
       const selection = editor.getByLabel('Saved review');
@@ -154,9 +202,31 @@ try {
       assert.equal(restored, earlier);
       assert.equal(calls.length, firstCalls);
       await page.screenshot({ path: join(out, profile + '-' + width + '.png'), fullPage: !embedded });
+      await editor.getByLabel('Conclusion', { exact: true }).fill('This aborted preparation must never be saved.');
+      await editor.evaluate(() => { window.pauseAdministrationPackage = true; });
+      await editor.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
+      await expectPoll(() => editor.evaluate(() => typeof window.releaseAdministrationPackage === 'function'));
+      await editor.getByRole('button', { name: 'Return to live review' }).click();
+      await editor.evaluate(() => window.releaseAdministrationPackage());
+      await selection.selectOption({ index: 1 });
+      await editor.getByText(/Saved review · #145280/).waitFor();
+      assert.equal(await editor.getByRole('button', { name: /Download prepared ZIP/ }).count(), 2);
+      blocked = false;
+      relationshipReply = 'initial';
+      heldMethod = 'check_administration_relationships';
+      held = new Promise(done => { release = done; });
+      const refreshRequest = page.waitForRequest(request => request.url().includes('/fixture/check_administration_relationships'));
+      await check.click();
+      await refreshRequest;
+      await editor.getByRole('button', { name: 'Return to live review' }).click();
+      release();
+      held = undefined;
+      await selection.selectOption({ index: 1 });
+      await editor.getByText('Lifecycle at the later relationship observation · Executed').waitFor();
       await editor.getByRole('button', { name: 'Return to live review' }).click();
       await editor.getByLabel('Proposal ID').waitFor();
       blocked = false;
+      heldMethod = 'observe_administration';
       held = new Promise(done => { release = done; });
       await editor.getByRole('button', { name: 'Inspect proposal' }).click();
       await editor.getByText('Capturing the proposal').waitFor();
@@ -166,10 +236,57 @@ try {
       await frame.getByRole('button', { name: 'Provider and operator review', exact: true }).click();
       await frame.getByText('Saved provider and operator reviews').click();
       assert.equal(await frame.locator('.administration-review select option').count(), 2);
+      const openFile = editor.getByLabel('Open an administration case file');
+      const upload = async (id, alter, relationshipEvidence) => {
+        const [payload] = IDL.decode(captureType, captures.get(id));
+        alter?.(payload.Ok.outcome.Ok);
+        const observation = Buffer.from(IDL.encode(captureType, [payload])).toString('hex');
+        const body = JSON.stringify({ schema: 'ic-widgets-administration-case/1', fixture: true, observation });
+        await openFile.setInputFiles({ name: 'administration.json', mimeType: 'application/json',
+          buffer: Buffer.from(JSON.stringify({ body, caseSha256: digest(body), relationshipEvidence })) });
+      };
+      await upload('145281', row => { row.effective_operator[0].node_allowance += 1n; });
+      await editor.getByText(/Portable administration validation failed/).waitFor();
+      await upload('145281', undefined, Buffer.from(relationships.get('initial')).toString('hex'));
+      await editor.getByText(/different case, action or Registry pin/).waitFor();
+      await upload('145281');
+      await editor.getByText(/Saved review · #145281.*Accepted before-state/).waitFor();
+      await editor.getByText(/The provider reference is the only change/).waitFor();
+      await editor.getByText(/The proposed provider was registered/).waitFor();
+      assert.equal(await editor.getByText(/Imported evidence passed internal validation/).count(), 1);
+      const verified = calls.length;
+      blocked = true;
+      await editor.getByLabel('Saved review').selectOption({ label: await editor.getByLabel('Saved review').locator('option').filter({ hasText: '#145281' }).textContent() });
+      await editor.getByText(/Saved review · #145281/).waitFor();
+      assert.equal(calls.length, verified);
+      blocked = false;
+      for (const [id, text] of [['145284', /Material prerequisite concern/], ['145285', /Remaining operator dependency/],
+        ['145286', /Incomplete or invalid before-state/]]) {
+        await editor.getByRole('button', { name: 'Return to live review' }).click();
+        await editor.getByLabel('Proposal ID').fill(id);
+        await editor.getByLabel('Predecessor provider principal').fill('');
+        await editor.getByLabel('Operator principals').fill(id === '145285' ? 'yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-244v6-zae' : '');
+        await editor.getByLabel('Node principals').fill(id === '145285' ? 'bxtlc-zjvai' : '');
+        await editor.getByRole('button', { name: 'Inspect proposal' }).click();
+        await editor.getByText(text).waitFor();
+        if (id === '145284') {
+          await editor.getByText('The proposed data-centre record was verified at the Registry pin.').waitFor();
+          await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
+          assert.match(await editor.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /<ins>17<\/ins>/);
+        }
+        if (id === '145285') {
+          relationshipReply = 'removal';
+          await editor.getByRole('button', { name: 'Check selected nodes and related proposals' }).click();
+          await editor.getByText(/1 registered node was observed/).waitFor();
+          await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
+          assert.match(await editor.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /Registered.*Consensus/s);
+        }
+      }
+      await editor.getByText('Proposed instruction', { exact: true }).waitFor();
       assert.deepEqual(errors, []);
       assert.deepEqual(outside, []);
       await context.close();
-      console.log(profile, width, 'accepted, focused if composed, prepared, reopened offline, preserved earlier ZIP, cancelled stale work;', earlier);
+      console.log(profile, width, 'registration, operator updates, removal, rejected before-state, lifecycle, offline reopen and portable checks;', earlier);
     }
   }
 } finally {
@@ -189,4 +306,12 @@ async function download(page, button, target) {
   assert.equal(manifest.registry, '67059');
   assert.match(extract('review.md').toString(), /<del>Absent<\/del>.*<ins>Registered<\/ins>/);
   return digest(await readFile(target));
+}
+
+async function expectPoll(ready) {
+  for (let trial = 0; trial < 60; trial++) {
+    if (await ready()) return;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  throw new Error('Package preparation did not reach its controlled wait point.');
 }

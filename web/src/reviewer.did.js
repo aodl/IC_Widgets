@@ -649,6 +649,10 @@ export const idlFactory = ({ IDL }) => {
     'identity' : AdministrationIdentity,
     'registry' : IDL.Nat64,
   });
+  const WireEvidence = IDL.Record({
+    'receipt' : IDL.Nat64,
+    'bytes' : IDL.Vec(IDL.Nat8),
+  });
   const IncomingAssignment = IDL.Variant({
     'TargetSubnet' : IDL.Null,
     'OtherSubnet' : IDL.Principal,
@@ -663,6 +667,11 @@ export const idlFactory = ({ IDL }) => {
     'assignments' : IDL.Vec(IDL.Tuple(IDL.Principal, IncomingAssignment)),
     'missing_subnets' : IDL.Vec(IDL.Principal),
     'listed' : IDL.Nat32,
+  });
+  const NodeObservation = IDL.Variant({
+    'Missing' : IDL.Null,
+    'Unavailable' : IDL.Null,
+    'Registered' : IDL.Opt(IDL.Principal),
   });
   const OperatorUpdate = IDL.Record({
     'node_operator_id' : IDL.Opt(IDL.Principal),
@@ -684,10 +693,6 @@ export const idlFactory = ({ IDL }) => {
       'provider' : IDL.Principal,
       'ignored_reward_account' : IDL.Opt(IDL.Vec(IDL.Nat8)),
     }),
-  });
-  const WireEvidence = IDL.Record({
-    'receipt' : IDL.Nat64,
-    'bytes' : IDL.Vec(IDL.Nat8),
   });
   const AdministrationProposal = IDL.Record({
     'status' : IDL.Int32,
@@ -711,7 +716,9 @@ export const idlFactory = ({ IDL }) => {
     'observed_at' : IDL.Nat64,
   });
   const AdministrationRelationships = IDL.Record({
+    'related_replies' : IDL.Opt(IDL.Vec(IDL.Tuple(IDL.Nat64, WireEvidence))),
     'assignments' : IDL.Opt(IncomingCoverage),
+    'node_states' : IDL.Opt(IDL.Vec(IDL.Tuple(IDL.Principal, NodeObservation))),
     'pagination_complete' : IDL.Bool,
     'scan_pages' : IDL.Nat32,
     'issues' : IDL.Vec(IDL.Text),
@@ -1224,6 +1231,16 @@ export const idlFactory = ({ IDL }) => {
     'source' : WireEvidence,
     'providers' : IDL.Opt(IDL.Vec(IDL.Tuple(IDL.Principal, ProviderState))),
   });
+  const DataCenterState = IDL.Variant({
+    'Present' : IDL.Null,
+    'Absent' : IDL.Null,
+    'Unavailable' : IDL.Null,
+  });
+  const DataCenterObservation = IDL.Record({
+    'receipt' : IDL.Nat64,
+    'source' : IDL.Opt(IDL.Vec(IDL.Nat8)),
+    'state' : DataCenterState,
+  });
   const AdministrationObservation = IDL.Record({
     'original_operators' : IDL.Vec(
       IDL.Tuple(IDL.Principal, OperatorObservation)
@@ -1239,9 +1256,11 @@ export const idlFactory = ({ IDL }) => {
     'predecessor_reward' : IDL.Opt(RewardDestination),
     'initial_providers' : IDL.Opt(ProviderObservation),
     'selection' : AdministrationSelection,
+    'registry_heads' : IDL.Opt(IDL.Vec(WireEvidence)),
     'interpretation' : IDL.Text,
     'accepted' : IDL.Bool,
     'initial' : AdministrationProposal,
+    'proposed_data_center' : IDL.Opt(DataCenterObservation),
   });
   const Result_41 = IDL.Variant({
     'Ok' : AdministrationObservation,
@@ -2044,6 +2063,11 @@ export const idlFactory = ({ IDL }) => {
         [],
       ),
     'subnet_snapshot_on_demand' : IDL.Func([IDL.Principal], [Result_65], []),
+    'validate_administration_observation' : IDL.Func(
+        [IDL.Vec(IDL.Nat8)],
+        [Result_59],
+        ['query'],
+      ),
     'validate_subnet_split_observation' : IDL.Func(
         [IDL.Vec(IDL.Nat8)],
         [Result_59],

@@ -2,14 +2,19 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use candid::{CandidType, Principal, encode_args, encode_one};
+use futures_util::FutureExt;
+use nexus_domain::{Hash, sha256};
 use nexus_ic_sources::{
     administration::{
         self, AdministrationAction, AdministrationIdentity, NodeProvider, NodeProviders,
     },
     decode_candid,
     governance::ProposalInfo,
-    projection::RecordKey,
-    registry::{ValueContent, decode_value_for_name, value_request_for_name, wire::registry as pb},
+    projection::{RecordKey, decode_record},
+    registry::{
+        ValueContent, decode_value_for_name, head, transport::RegistryGetLatestVersionResponse,
+        value_request_for_name, wire::registry as pb,
+    },
 };
 use nexus_review_engine::administration::{
     INTERPRETATION, OperatorConfiguration, RewardDestination, RewardEncoding, effective_operator,
@@ -19,7 +24,8 @@ use prost::Message;
 use serde::Deserialize;
 
 use super::{
-    LiveError, LiveResponse, Request, RequestGuard, activity,
+    CALL_LIMIT, LiveError, LiveReceipt, LiveResponse, RESULT_BYTES, Reply, Request, RequestGuard,
+    activity,
     capture::{self, IncomingCoverage},
     registry::{Resolver, pinned_head},
     source_error,
@@ -34,7 +40,7 @@ pub struct AdministrationSelection {
     nodes: Vec<Principal>,
 }
 
-#[derive(CandidType, Deserialize)]
+#[derive(Clone, CandidType, Deserialize)]
 struct WireEvidence {
     receipt: u64,
     bytes: Vec<u8>,
@@ -94,6 +100,20 @@ struct OperatorObservation {
 }
 
 #[derive(CandidType, Deserialize)]
+struct DataCenterObservation {
+    receipt: u64,
+    source: Option<Vec<u8>>,
+    state: DataCenterState,
+}
+
+#[derive(CandidType, Deserialize)]
+enum DataCenterState {
+    Present,
+    Absent,
+    Unavailable,
+}
+
+#[derive(CandidType, Deserialize)]
 pub struct AdministrationObservation {
     selection: AdministrationSelection,
     interpretation: String,
@@ -104,6 +124,8 @@ pub struct AdministrationObservation {
     original_operators: BTreeMap<Principal, OperatorObservation>,
     final_operators: BTreeMap<Principal, OperatorObservation>,
     final_registry: Option<u64>,
+    registry_heads: Option<Vec<WireEvidence>>,
+    proposed_data_center: Option<DataCenterObservation>,
     before_reward: Option<RewardDestination>,
     proposed_reward: Option<RewardDestination>,
     predecessor_reward: Option<RewardDestination>,
@@ -119,12 +141,252 @@ async fn observe_administration(
     validate_selection(&selection)?;
     let guard = RequestGuard::acquire()?;
     let mut request = Request::new(guard.0);
-    let result = observe(&mut request, capture::sources(), selection).await;
+    let result = observe(
+        &mut AdministrationReads::Live(&mut request),
+        capture::sources(),
+        selection,
+    )
+    .await;
     Ok(request.finish(result))
 }
 
+// Only this capture can replay its own bounded source calls. The ordinary
+// observation and portable validation use the same projection and adjudication.
+enum AdministrationReads<'a> {
+    Live(&'a mut Request),
+    Portable {
+        receipts: &'a [LiveReceipt],
+        offset: usize,
+        bodies: BTreeMap<u64, Vec<u8>>,
+        inconsistent: bool,
+        pin: Option<u64>,
+    },
+}
+
+impl AdministrationReads<'_> {
+    fn set_pin(&mut self, version: u64) {
+        match self {
+            Self::Live(request) => request.version = Some(version),
+            Self::Portable { pin, .. } => *pin = Some(version),
+        }
+    }
+
+    async fn one(
+        &mut self,
+        source: Principal,
+        method: &'static str,
+        item: String,
+        args: Vec<u8>,
+    ) -> Result<Reply, LiveError> {
+        self.read(source, method, vec![(item, args)])
+            .await?
+            .pop()
+            .ok_or(LiveError::CallLimit)
+    }
+
+    async fn read(
+        &mut self,
+        source: Principal,
+        method: &'static str,
+        calls: Vec<(String, Vec<u8>)>,
+    ) -> Result<Vec<Reply>, LiveError> {
+        let Self::Portable {
+            receipts,
+            offset,
+            bodies,
+            inconsistent,
+            ..
+        } = self
+        else {
+            let Self::Live(request) = self else {
+                unreachable!()
+            };
+            return request.read(source, method, calls).await;
+        };
+        let mut replies = Vec::with_capacity(calls.len());
+        for (item, arguments) in calls {
+            let Some(receipt) = receipts.get(*offset).filter(|row| row.method == method) else {
+                // An interrupted capture may have no receipt for an attempted stage.
+                return Err(LiveError::CallLimit);
+            };
+            *offset += 1;
+            let body = bodies.remove(&receipt.id);
+            let matches = receipt.source == source
+                && receipt.item == item
+                && receipt.argument_hash == sha256(&arguments)
+                && match (&body, &receipt.reject) {
+                    (Some(bytes), None) => {
+                        receipt.reply_bytes == bytes.len() as u64
+                            && receipt.reply_hash == Some(sha256(bytes))
+                    }
+                    (None, Some(_)) => receipt.reply_bytes == 0 && receipt.reply_hash.is_none(),
+                    _ => false,
+                };
+            if !matches {
+                *inconsistent = true;
+                return Err(source_error(
+                    receipt.id,
+                    "Portable source receipt does not match the selected record",
+                ));
+            }
+            replies.push(Reply {
+                id: receipt.id,
+                body: body.ok_or_else(|| receipt.reject.clone().expect("checked reject")),
+                observed_at: receipt.observed_at,
+                hash: receipt.reply_hash,
+            });
+        }
+        Ok(replies)
+    }
+}
+
+async fn administration_head(
+    reads: &mut AdministrationReads<'_>,
+    registry: Principal,
+) -> Result<(u64, WireEvidence), LiveError> {
+    let reply = reads
+        .one(
+            registry,
+            "get_latest_version",
+            "Registry head".into(),
+            vec![],
+        )
+        .await?;
+    let bytes = reply
+        .body
+        .map_err(|reason| source_error(reply.id, reason))?;
+    let version = head(&bytes).map_err(|reason| source_error(reply.id, reason))?;
+    if version == 0 {
+        return Err(source_error(reply.id, "invalid Registry head"));
+    }
+    Ok((
+        version,
+        WireEvidence {
+            receipt: reply.id,
+            bytes,
+        },
+    ))
+}
+
+/// Checks internal consistency against the supplied source bytes. No source is called.
+#[ic_cdk::query]
+fn validate_administration_observation(wire: Vec<u8>) -> Result<Hash, String> {
+    if wire.len() > RESULT_BYTES + 512 * 1024 {
+        return Err("Portable administration evidence exceeds the validation limit.".into());
+    }
+    let response =
+        decode_candid::<Result<LiveResponse<AdministrationObservation>, String>>(&wire)??;
+    validate_portable(response, capture::sources())?;
+    Ok(sha256(&wire))
+}
+
+fn validate_portable(
+    response: LiveResponse<AdministrationObservation>,
+    sources: Sources,
+) -> Result<(), String> {
+    let row = response
+        .outcome
+        .map_err(|_| "No retained administration observation")?;
+    validate_selection(&row.selection)?;
+    if response.receipts.len() > CALL_LIMIT
+        || response.receipts.iter().enumerate().any(|(index, row)| {
+            row.id != index as u64 + 1
+                || row.reused == Some(true)
+                || !(response.usage.started_at..=response.usage.finished_at)
+                    .contains(&row.observed_at)
+        })
+    {
+        return Err("Invalid administration receipt sequence or capture window.".into());
+    }
+    let mut bodies = BTreeMap::new();
+    let mut insert = |id, bytes: &[u8]| {
+        if bodies.insert(id, bytes.to_vec()).is_some() {
+            Err("A source reply was reused for different evidence.")
+        } else {
+            Ok(())
+        }
+    };
+    for wire in std::iter::once(&row.initial.source)
+        .chain(row.final_proposal.iter().map(|p| &p.source))
+        .chain(
+            row.initial_providers
+                .iter()
+                .chain(&row.final_providers)
+                .map(|p| &p.source),
+        )
+        .chain(row.registry_heads.iter().flatten())
+    {
+        insert(wire.receipt, &wire.bytes)?;
+    }
+    for item in row
+        .original_operators
+        .values()
+        .chain(row.final_operators.values())
+    {
+        if let Some(bytes) = &item.source {
+            insert(item.receipt, bytes)?;
+        }
+    }
+    if let Some(center) = &row.proposed_data_center
+        && let Some(bytes) = &center.source
+    {
+        insert(center.receipt, bytes)?;
+    }
+    // Early cases retained the hash of the Registry head response. Recover the
+    // canonical protobuf representation only when it agrees with that receipt.
+    if row.registry_heads.is_none() {
+        let versions = [response.registry_version, row.final_registry];
+        for (receipt, version) in response
+            .receipts
+            .iter()
+            .filter(|r| r.method == "get_latest_version")
+            .zip(versions)
+        {
+            if let Some(version) = version.filter(|_| receipt.reject.is_none()) {
+                insert(
+                    receipt.id,
+                    &RegistryGetLatestVersionResponse { version }.encode_to_vec(),
+                )?;
+            }
+        }
+    }
+    let selection = AdministrationSelection {
+        proposal: row.selection.proposal,
+        predecessor: row.selection.predecessor,
+        operators: row.selection.operators.clone(),
+        nodes: row.selection.nodes.clone(),
+    };
+    let mut reader = AdministrationReads::Portable {
+        receipts: &response.receipts,
+        offset: 0,
+        bodies,
+        inconsistent: false,
+        pin: None,
+    };
+    let mut expected = observe(&mut reader, sources, selection)
+        .now_or_never()
+        .ok_or("Portable validation attempted a source call")?
+        .map_err(|_| "The retained proposal could not be decoded")?;
+    if !matches!(reader, AdministrationReads::Portable { offset, ref bodies, inconsistent: false, pin, .. }
+        if offset == response.receipts.len() && bodies.is_empty() && pin == response.registry_version)
+    {
+        return Err(
+            "Portable source evidence does not match the receipt sequence or Registry pin.".into(),
+        );
+    }
+    if row.registry_heads.is_none() {
+        expected.registry_heads = None;
+    }
+    if encode_one(&expected).map_err(|e| e.to_string())?
+        != encode_one(&row).map_err(|e| e.to_string())?
+    {
+        return Err("The interpreted administration observation does not agree with the retained source replies.".into());
+    }
+    Ok(())
+}
+
 async fn proposal(
-    request: &mut Request,
+    request: &mut AdministrationReads<'_>,
     governance: Principal,
     id: u64,
 ) -> Result<AdministrationProposal, LiveError> {
@@ -183,7 +445,7 @@ fn project_providers(
 }
 
 async fn providers(
-    request: &mut Request,
+    request: &mut AdministrationReads<'_>,
     governance: Principal,
     scope: &BTreeSet<Principal>,
 ) -> Result<ProviderObservation, LiveError> {
@@ -237,7 +499,7 @@ fn operator_state(
 }
 
 async fn operators(
-    request: &mut Request,
+    request: &mut AdministrationReads<'_>,
     registry: Principal,
     pin: u64,
     ids: &BTreeSet<Principal>,
@@ -288,7 +550,7 @@ fn remember<T>(outcome: Result<T, LiveError>, issues: &mut Vec<String>, reason: 
 }
 
 async fn observe(
-    request: &mut Request,
+    request: &mut AdministrationReads<'_>,
     sources: Sources,
     selection: AdministrationSelection,
 ) -> Result<AdministrationObservation, LiveError> {
@@ -303,6 +565,8 @@ async fn observe(
         original_operators: BTreeMap::new(),
         final_operators: BTreeMap::new(),
         final_registry: None,
+        registry_heads: Some(Vec::new()),
+        proposed_data_center: None,
         before_reward: None,
         proposed_reward: None,
         predecessor_reward: None,
@@ -326,13 +590,18 @@ async fn observe(
             scope.extend(update.node_provider_id);
         }
     }
-    let Some(pin) = remember(
-        pinned_head(request, sources.registry).await,
+    let Some((pin, original_head)) = remember(
+        administration_head(request, sources.registry).await,
         &mut row.issues,
         "A Registry pin could not be established. Earlier proposal evidence was retained.",
     ) else {
         return Ok(row);
     };
+    request.set_pin(pin);
+    row.registry_heads
+        .as_mut()
+        .expect("capture records the heads")
+        .push(original_head);
     row.original_operators = remember(
         operators(request, sources.registry, pin, &operator_ids).await,
         &mut row.issues,
@@ -352,12 +621,17 @@ async fn observe(
     let initial_issues = row.issues.len();
     assess_baseline(&mut row);
     let usable = initial_issues == 0 && row.issues.is_empty();
-    row.final_registry = remember(
-        pinned_head(request, sources.registry).await,
+    if let Some((version, final_head)) = remember(
+        administration_head(request, sources.registry).await,
         &mut row.issues,
         "The Registry could not be rechecked.",
-    );
-    request.version = Some(pin);
+    ) {
+        row.final_registry = Some(version);
+        row.registry_heads
+            .as_mut()
+            .expect("capture records the heads")
+            .push(final_head);
+    }
     let mut same_operators = row.original_operators.len() == operator_ids.len()
         && row
             .original_operators
@@ -420,12 +694,60 @@ async fn observe(
         .final_proposal
         .as_ref()
         .is_some_and(|after| row.initial.same_baseline(after) && after.pending());
+    if let AdministrationAction::UpdateOperator(update) = &row.initial.action
+        && let Some(id) = update.dc_id.as_ref().filter(|id| id.len() <= 128)
+        && let Some(OperatorState::Registered(before)) = update
+            .node_operator_id
+            .and_then(|key| row.original_operators.get(&key))
+            .map(|item| &item.state)
+        && before.dc_id != *id
+    {
+        row.proposed_data_center = data_center(request, sources.registry, pin, id).await.ok();
+    }
     if !same_proposal {
         row.issues.push("The instruction or lifecycle could not be confirmed. The first observation was retained.".into());
     }
     row.accepted =
         usable && same_proposal && same_providers && same_operators && row.final_registry.is_some();
     Ok(row)
+}
+
+async fn data_center(
+    reads: &mut AdministrationReads<'_>,
+    registry: Principal,
+    pin: u64,
+    id: &str,
+) -> Result<DataCenterObservation, LiveError> {
+    let key = RecordKey::DataCenter(id.to_owned());
+    let name = key.name();
+    let reply = reads
+        .one(
+            registry,
+            "get_value",
+            name.clone(),
+            value_request_for_name(&name, pin),
+        )
+        .await?;
+    let state = match reply
+        .body
+        .as_ref()
+        .ok()
+        .map(|bytes| decode_value_for_name(bytes, &name, pin))
+    {
+        Some(Ok(None)) => DataCenterState::Absent,
+        Some(Ok(Some(record))) => match record.content {
+            ValueContent::Inline(bytes) if decode_record(&key, &bytes).is_ok() => {
+                DataCenterState::Present
+            }
+            _ => DataCenterState::Unavailable,
+        },
+        _ => DataCenterState::Unavailable,
+    };
+    Ok(DataCenterObservation {
+        receipt: reply.id,
+        source: reply.body.ok(),
+        state,
+    })
 }
 
 fn assess_baseline(row: &mut AdministrationObservation) {
@@ -531,10 +853,19 @@ struct RelatedAdministrationProposal {
 }
 
 #[derive(CandidType, Deserialize)]
+enum NodeObservation {
+    Registered(Option<Principal>),
+    Missing,
+    Unavailable,
+}
+
+#[derive(CandidType, Deserialize)]
 pub struct AdministrationRelationships {
     binding: AdministrationBinding,
     lifecycle: AdministrationProposal,
     observed_nodes: BTreeMap<Principal, Option<Principal>>,
+    node_states: Option<BTreeMap<Principal, NodeObservation>>,
+    related_replies: Option<BTreeMap<u64, WireEvidence>>,
     assignments: Option<IncomingCoverage>,
     proposals: Vec<RelatedAdministrationProposal>,
     scan_pages: u32,
@@ -572,7 +903,12 @@ async fn relationships(
         ));
     }
     request.version = Some(binding.registry);
-    let current = proposal(request, sources.governance, binding.selection.proposal).await?;
+    let current = proposal(
+        &mut AdministrationReads::Live(request),
+        sources.governance,
+        binding.selection.proposal,
+    )
+    .await?;
     if current.identity != binding.identity {
         return Err(source_error(
             current.source.receipt,
@@ -586,6 +922,7 @@ async fn relationships(
     operators.extend(operator);
     let selected_nodes: BTreeSet<_> = binding.selection.nodes.iter().copied().collect();
     let mut observed_nodes = BTreeMap::new();
+    let mut node_states = BTreeMap::new();
     let mut issues = vec![];
     let mut resolver = Resolver {
         request,
@@ -611,11 +948,23 @@ async fn relationships(
             "The selected Registry node records could not be checked.",
         ) {
             for (id, row) in selected_nodes.iter().zip(nodes) {
-                if matches!(row, nexus_review_engine::Record::Unavailable { .. }) {
-                    issues.push(format!("The selected node {id} could not be decoded."));
-                    continue;
-                }
-                observed_nodes.insert(*id, row.value().and_then(|node| node.operator));
+                let state = match row {
+                    nexus_review_engine::Record::Unavailable { .. } => {
+                        issues.push(format!("The selected node {id} could not be decoded."));
+                        NodeObservation::Unavailable
+                    }
+                    _ => match row.value() {
+                        Some(node) => {
+                            observed_nodes.insert(*id, node.operator);
+                            NodeObservation::Registered(node.operator)
+                        }
+                        None => {
+                            observed_nodes.insert(*id, None);
+                            NodeObservation::Missing
+                        }
+                    },
+                };
+                node_states.insert(*id, state);
             }
         }
         // No target subnet is implied by an administration proposal.
@@ -668,14 +1017,28 @@ async fn relationships(
                 && let Ok(Some(info)) = decode_candid::<Option<ProposalInfo>>(&bytes)
                 && info.id.is_some_and(|row| row.id == *id)
             {
-                complete.insert(*id, (info, reply.observed_at));
+                complete.insert(
+                    *id,
+                    (
+                        (info, reply.observed_at),
+                        WireEvidence {
+                            receipt: reply.id,
+                            bytes,
+                        },
+                    ),
+                );
             }
         }
     }
+    let mut related_replies = BTreeMap::new();
+    let mut retained_reply_bytes = 0;
+    let mut omitted_replies = 0;
     for (id, listed) in pending {
-        let full = complete.remove(&id);
-        let hydrated = full.is_some();
-        let (info, observed_at) = full.unwrap_or(listed);
+        let (full, source) = complete
+            .remove(&id)
+            .map_or((listed, None), |(value, wire)| (value, Some(wire)));
+        let hydrated = source.is_some();
+        let (info, observed_at) = full;
         if activity::lifecycle(&info).is_none() {
             continue;
         }
@@ -729,10 +1092,28 @@ async fn relationships(
             || !finding.operators.is_empty()
             || !finding.linked_nodes.is_empty()
         {
+            if let Some(wire) = source {
+                if retained_reply_bytes + wire.bytes.len() <= 256 * 1024 {
+                    retained_reply_bytes += wire.bytes.len();
+                    related_replies.insert(id, wire);
+                } else {
+                    omitted_replies += 1;
+                }
+            }
             matches.push(finding);
         }
     }
-    let lifecycle = proposal(request, sources.governance, binding.selection.proposal).await?;
+    if omitted_replies > 0 {
+        issues.push(format!(
+            "{omitted_replies} matched source replies exceeded the relationship retention limit."
+        ));
+    }
+    let lifecycle = proposal(
+        &mut AdministrationReads::Live(request),
+        sources.governance,
+        binding.selection.proposal,
+    )
+    .await?;
     if lifecycle.identity != binding.identity {
         return Err(source_error(
             lifecycle.source.receipt,
@@ -743,6 +1124,8 @@ async fn relationships(
         binding,
         lifecycle,
         observed_nodes,
+        node_states: Some(node_states),
+        related_replies: Some(related_replies),
         assignments,
         proposals: matches,
         scan_pages: scan.pages,
@@ -761,5 +1144,268 @@ fn action_targets(action: &AdministrationAction) -> (Option<Principal>, Option<P
         AdministrationAction::UpdateOperator(update) => {
             (update.node_provider_id, update.node_operator_id)
         }
+    }
+}
+
+#[cfg(test)]
+mod portable_tests {
+    use super::*;
+    use nexus_domain::administration::OperatorUpdate;
+    use nexus_ic_sources::governance::{Action, ExecuteNnsFunction, ProposalId};
+
+    const ORIGINAL: &[u8] = include_bytes!(
+        "../../../../crates/ic-sources/tests/fixtures/administration-145280/proposal.didbin"
+    );
+    const REGISTER: &[u8] = include_bytes!(
+        "../../../../crates/ic-sources/tests/fixtures/administration-145280/providers.didbin"
+    );
+    const OPERATOR: &[u8] = include_bytes!(
+        "../../../../crates/ic-sources/tests/fixtures/administration-145280/operator-1.reply.pb"
+    );
+    const PIN: u64 = 67059;
+
+    fn retained(operator_update: bool) -> (Sources, LiveResponse<AdministrationObservation>) {
+        let sources = Sources::canonical();
+        let operator =
+            Principal::from_text("yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-244v6-zae")
+                .unwrap();
+        let provider =
+            Principal::from_text("hyv6d-zudsu-67zna-edlv2-xe4cf-aeuwi-6jbk3-56zdc-zuudi-5cy3t-7qe")
+                .unwrap();
+        let proposal_id = if operator_update { 920001 } else { 145280 };
+        let proposal_bytes = if operator_update {
+            let mut proposal = decode_candid::<Option<ProposalInfo>>(ORIGINAL)
+                .unwrap()
+                .unwrap();
+            proposal.id = Some(ProposalId { id: proposal_id });
+            proposal.proposal.as_mut().unwrap().action =
+                Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                    nns_function: 16,
+                    payload: encode_one(OperatorUpdate {
+                        node_operator_id: Some(operator),
+                        node_provider_id: Some(provider),
+                        node_allowance: Some(17),
+                        ..Default::default()
+                    })
+                    .unwrap(),
+                }));
+            encode_one(Some(proposal)).unwrap()
+        } else {
+            ORIGINAL.to_vec()
+        };
+        let head_bytes = RegistryGetLatestVersionResponse { version: PIN }.encode_to_vec();
+        let operator_key = RecordKey::Operator(operator).name();
+        let proposal_args = encode_one(proposal_id).unwrap();
+        let governance_args = encode_args(()).unwrap();
+        let operator_args = value_request_for_name(&operator_key, PIN);
+        let proposal_label = proposal_id.to_string();
+        let calls = [
+            (
+                sources.governance,
+                "get_proposal_info",
+                proposal_label.as_str(),
+                proposal_args.as_slice(),
+                proposal_bytes.as_slice(),
+            ),
+            (
+                sources.registry,
+                "get_latest_version",
+                "Registry head",
+                &[],
+                head_bytes.as_slice(),
+            ),
+            (
+                sources.registry,
+                "get_value",
+                operator_key.as_str(),
+                operator_args.as_slice(),
+                OPERATOR,
+            ),
+            (
+                sources.governance,
+                "list_node_providers",
+                "Governance provider register",
+                governance_args.as_slice(),
+                REGISTER,
+            ),
+            (
+                sources.registry,
+                "get_latest_version",
+                "Registry head",
+                &[],
+                head_bytes.as_slice(),
+            ),
+            (
+                sources.governance,
+                "list_node_providers",
+                "Governance provider register",
+                governance_args.as_slice(),
+                REGISTER,
+            ),
+            (
+                sources.governance,
+                "get_proposal_info",
+                proposal_label.as_str(),
+                proposal_args.as_slice(),
+                proposal_bytes.as_slice(),
+            ),
+        ];
+        let mut receipts = Vec::new();
+        let mut bodies = BTreeMap::new();
+        for (index, (source, method, item, arguments, reply)) in calls.into_iter().enumerate() {
+            let id = index as u64 + 1;
+            bodies.insert(id, reply.to_vec());
+            receipts.push(LiveReceipt {
+                id,
+                source,
+                method: method.into(),
+                item: item.into(),
+                argument_hash: sha256(arguments),
+                observed_at: id,
+                reply_hash: Some(sha256(reply)),
+                reply_bytes: reply.len() as u64,
+                reject: None,
+                reused: None,
+            });
+        }
+        let row = observe(
+            &mut AdministrationReads::Portable {
+                receipts: &receipts,
+                offset: 0,
+                bodies,
+                inconsistent: false,
+                pin: None,
+            },
+            sources,
+            AdministrationSelection {
+                proposal: proposal_id,
+                predecessor: None,
+                operators: vec![operator],
+                nodes: vec![],
+            },
+        )
+        .now_or_never()
+        .unwrap()
+        .unwrap();
+        assert!(row.accepted, "fixture before-state must validate");
+        let usage = super::super::LiveUsage {
+            started_at: 0,
+            finished_at: 9,
+            calls: receipts.len() as u32,
+            source_bytes: 0,
+            instructions: 0,
+            balance_before: 0,
+            balance_after: 0,
+            peak_batch_reservation: 0,
+            cache: None,
+        };
+        (
+            sources,
+            LiveResponse {
+                registry_version: Some(PIN),
+                outcome: Ok(row),
+                receipts,
+                usage,
+            },
+        )
+    }
+
+    fn check(
+        operator_update: bool,
+        tamper: impl FnOnce(&mut LiveResponse<AdministrationObservation>),
+        valid: bool,
+    ) {
+        let (sources, mut record) = retained(operator_update);
+        tamper(&mut record);
+        // Round-trip the edited bytes as an importer would. The digest alone cannot detect the edit.
+        let wire = encode_one(Ok::<_, String>(record)).unwrap();
+        let envelope: Result<LiveResponse<AdministrationObservation>, String> =
+            decode_candid(&wire).unwrap();
+        assert_eq!(validate_portable(envelope.unwrap(), sources).is_ok(), valid);
+    }
+
+    #[test]
+    fn rejects_rehashed_changes_to_interpretation_and_accepted_basis() {
+        check(false, |_| {}, true);
+        check(true, |_| {}, true);
+        check(
+            false,
+            |case| case.outcome.as_mut().unwrap().registry_heads = None,
+            true,
+        );
+        check(
+            false,
+            |case| {
+                let row = case.outcome.as_mut().unwrap();
+                row.initial.action = AdministrationAction::RemoveProvider {
+                    provider: Principal::anonymous(),
+                    ignored_reward_account: None,
+                };
+            },
+            false,
+        );
+        check(
+            true,
+            |case| {
+                if let OperatorState::Registered(operator) = &mut case
+                    .outcome
+                    .as_mut()
+                    .unwrap()
+                    .original_operators
+                    .values_mut()
+                    .next()
+                    .unwrap()
+                    .state
+                {
+                    operator.node_allowance += 1;
+                }
+            },
+            false,
+        );
+        check(
+            false,
+            |case| {
+                case.outcome
+                    .as_mut()
+                    .unwrap()
+                    .initial_providers
+                    .as_mut()
+                    .unwrap()
+                    .providers
+                    .as_mut()
+                    .unwrap()
+                    .clear()
+            },
+            false,
+        );
+        check(
+            true,
+            |case| {
+                case.outcome
+                    .as_mut()
+                    .unwrap()
+                    .effective_operator
+                    .as_mut()
+                    .unwrap()
+                    .node_allowance += 1
+            },
+            false,
+        );
+        check(
+            false,
+            |case| case.outcome.as_mut().unwrap().accepted = false,
+            false,
+        );
+        check(false, |case| case.registry_version = Some(PIN + 1), false);
+        check(
+            false,
+            |case| case.receipts[2].argument_hash = [0; 32],
+            false,
+        );
+        check(
+            false,
+            |case| case.receipts[0].source = Principal::anonymous(),
+            false,
+        );
     }
 }
