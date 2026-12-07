@@ -1,0 +1,31 @@
+(
+  variant {
+    Ok = record {
+      storage_page_ceiling = 3_072 : nat64;
+      allocated_pages = 2_689 : nat64;
+      verification_expires_at = opt (1_795_460_743_000_000_000 : nat64);
+      enabled = false;
+      last_observation = 24 : nat64;
+      usage = opt record {
+        cycles_reserved = 2_651_738_554_265 : nat;
+        observed_balance_decrease = 122_981_296_271 : nat;
+        initial_balance = 3_000_520_230_969 : nat;
+        calls = 24 : nat32;
+        stop = opt variant { CallLimit };
+        measured_instructions = 1_673_166_465 : nat64;
+        slices = 36 : nat32;
+        raw_bytes = 2_257_650 : nat64;
+        limits = record {
+          calls = 24 : nat32;
+          attempts = 1 : nat8;
+          slices = 160 : nat32;
+          duration_secs = 600 : nat32;
+          cycle_ceiling = 2_800_000_000_000 : nat;
+          raw_bytes = 18_874_368 : nat64;
+        };
+        started_at = 1_795_460_146_783_481_559 : nat64;
+      };
+      in_flight = null;
+    }
+  },
+)

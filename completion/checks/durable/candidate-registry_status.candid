@@ -1,0 +1,23 @@
+(
+  variant {
+    Ok = record {
+      next_due = 0 : nat64;
+      processed_mutations = 0 : nat64;
+      updated_at = null;
+      staging = null;
+      retained_value_bytes = 0 : nat64;
+      blocked = null;
+      published = null;
+      ingested_through = 0 : nat64;
+      attempts = 0 : nat8;
+      bootstrap_target = null;
+      wire_bytes = 0 : nat64;
+      last_observation = null;
+      retained_mutations = 0 : nat64;
+      block = null;
+      observed_head = null;
+      limits = null;
+      superseded_mutations = 0 : nat64;
+    }
+  },
+)

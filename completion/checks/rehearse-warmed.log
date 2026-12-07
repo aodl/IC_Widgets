@@ -1,0 +1,149 @@
+predecessor reviewer umunu-kh777-77774-qaaca-cai 6fe7527b6ad63838332313a60b03928b39d33ce61cf710c05bc9be8971368d6e 2026-12-07T22:44:26Z
+predecessor inspector ulvla-h7777-77774-qaacq-cai bf092a7ae34a9c10cc816a22c9beee7eff6d02bf8537ed13e938403d2f6c58d0 2026-12-07T22:44:26Z
+predecessor standalone ucwa4-rx777-77774-qaada-cai a648e9d0076cc5550f2d27688dfd010ad6d9cebb9fe91038edd3c08ddd86c4db 2026-12-07T22:44:26Z
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+Upgraded code for canister exact_reviewer, with canister ID umunu-kh777-77774-qaaca-cai
+candidate reviewer umunu-kh777-77774-qaaca-cai a9adf06561b8fa82dac56269c1919fc703d1f1010c34396ae34ebc873df4104b 2026-12-07T22:44:38Z
+Upgraded code for canister exact_inspector, with canister ID ulvla-h7777-77774-qaacq-cai
+candidate inspector ulvla-h7777-77774-qaacq-cai 05733845fb6eefe9d95e0f97cda6259596858b37074baf6eb81dbbf60e667b05 2026-12-07T22:44:41Z
+Upgraded code for canister exact_standalone, with canister ID ucwa4-rx777-77774-qaada-cai
+candidate standalone ucwa4-rx777-77774-qaada-cai 93105bd821b250aa9396cefee0f301be50bb968cfdf2ac55bb2e7b265e5b3c3a 2026-12-07T22:44:44Z
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+Upgraded code for canister exact_standalone, with canister ID ucwa4-rx777-77774-qaada-cai
+rollback standalone ucwa4-rx777-77774-qaada-cai a648e9d0076cc5550f2d27688dfd010ad6d9cebb9fe91038edd3c08ddd86c4db 2026-12-07T22:44:55Z
+Upgraded code for canister exact_inspector, with canister ID ulvla-h7777-77774-qaacq-cai
+rollback inspector ulvla-h7777-77774-qaacq-cai bf092a7ae34a9c10cc816a22c9beee7eff6d02bf8537ed13e938403d2f6c58d0 2026-12-07T22:44:57Z
+Upgraded code for canister exact_reviewer, with canister ID umunu-kh777-77774-qaaca-cai
+rollback reviewer umunu-kh777-77774-qaaca-cai 6fe7527b6ad63838332313a60b03928b39d33ce61cf710c05bc9be8971368d6e 2026-12-07T22:45:00Z
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+All exact modules and certified frontend routes verified, then restored in reverse order. Warmed Reviewer state, the durable probe reply and controller sets matched throughout.

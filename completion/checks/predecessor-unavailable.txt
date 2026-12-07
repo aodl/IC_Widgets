@@ -1,0 +1,10 @@
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+Error: Failed query call.
+Caused by: The replica returned a rejection error: reject code CanisterError, reject message Error from Canister umunu-kh777-77774-qaaca-cai: Canister has no query method 'validate_administration_observation'..
+Check that the method being called is exported by the target canister. See documentation: https://internetcomputer.org/docs/current/references/execution-errors#method-not-found, error code Some("IC0536")

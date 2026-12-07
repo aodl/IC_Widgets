@@ -1,0 +1,60 @@
+{
+  "observation": "2026-12-07T22:44:26Z",
+  "method": "Anonymous public Governance list_proposals query, limit 20, omit_large_fields true",
+  "reachedRegistration": true,
+  "entries": [
+    {
+      "proposal": "145470",
+      "status": 4,
+      "topic": 12,
+      "title": "Update subnet shefu to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsSubject": false
+    },
+    {
+      "proposal": "145469",
+      "status": 4,
+      "topic": 12,
+      "title": "Update subnet fuqsr to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsSubject": false
+    },
+    {
+      "proposal": "145468",
+      "status": 4,
+      "topic": 12,
+      "title": "Update subnet 4utr6 to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsSubject": false
+    },
+    {
+      "proposal": "145467",
+      "status": 4,
+      "topic": 12,
+      "title": "Update subnet io67a to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsSubject": false
+    },
+    {
+      "proposal": "145466",
+      "status": 1,
+      "topic": 7,
+      "title": "Remove 10 canister ranges from the canister migrations.",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 29,
+      "mentionsSubject": false
+    },
+    {
+      "proposal": "145280",
+      "status": 1,
+      "topic": 6,
+      "title": "Register a node provider 'Extragone SA' (new principal)",
+      "action": "AddOrRemoveNodeProvider",
+      "mentionsSubject": true
+    }
+  ]
+}

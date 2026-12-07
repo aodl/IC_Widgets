@@ -1,0 +1,12 @@
+Checking nns-144954-recorded-open
+{
+  "results": [
+    {
+      "case": "nns-144954-recorded-open",
+      "status": "Membership calculation complete",
+      "report": true
+    }
+  ],
+  "reviewerCalls": 0,
+  "externalRequests": 0
+}

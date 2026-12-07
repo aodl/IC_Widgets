@@ -1,0 +1,4 @@
+c08100021b06481863265dbd8d624e7f4b6f436ed789baa2bc4f4f5eaca3a442  /home/codexdev/src/Network_Nexus/.local/administration-145280/release-evidence/completion/browser/catalogue/candidate-144954-review.md
+c08100021b06481863265dbd8d624e7f4b6f436ed789baa2bc4f4f5eaca3a442  /home/codexdev/src/Network_Nexus/.local/administration-145280/release-evidence/completion/browser/catalogue/predecessor-144954-review.md
+27:- #144954 · Recorded status: Open · Original Governance observation 2026-11-25 13:08:13.589 UTC · Fixture backend observed 2026-11-28 08:34:33.651 UTC
+33:Synthetic NNS-role supplement · nns\_subnet\_id set to the recorded target principal

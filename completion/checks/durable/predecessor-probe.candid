@@ -1,0 +1,19 @@
+(
+  variant {
+    Ok = record {
+      caller_subnet = principal "gnkm6-o3f2j-s4j4o-tn4cp-ebkfd-46tuv-xaitz-fv54k-u7b2d-ejijp-vqe";
+      captured_registry_head = opt (67_059 : nat64);
+      receipt_count = 19 : nat32;
+      cycles = 99_832_503_155_006 : nat;
+      job_id = 1 : nat64;
+      remaining_steps = 0 : nat32;
+      detected_remote_subnet = null;
+      completed_at_nanos = opt (1_796_682_883_813_766_189 : nat64);
+      in_flight = false;
+      stable_pages = 1_153 : nat64;
+      stored_reply_bytes = 155_518 : nat64;
+      started_at_nanos = 1_796_682_832_147_302_158 : nat64;
+      stop_reason = null;
+    }
+  },
+)

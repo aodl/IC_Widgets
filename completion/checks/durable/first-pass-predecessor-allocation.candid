@@ -1,0 +1,13 @@
+(
+  variant {
+    Ok = record {
+      storage_page_ceiling = 200 : nat64;
+      allocated_pages = 1_025 : nat64;
+      verification_expires_at = null;
+      enabled = false;
+      last_observation = 0 : nat64;
+      usage = null;
+      in_flight = null;
+    }
+  },
+)

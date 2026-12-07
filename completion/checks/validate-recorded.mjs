@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { Actor, HttpAgent } from '../../split-review-workflow/web/node_modules/@icp-sdk/core/lib/esm/agent/index.js';
+import { idlFactory } from '../../split-review-workflow/web/src/reviewer.did.js';
+const observation = await readFile(new URL('recorded-validation-input.didbin', import.meta.url));
+const hasher = bytes => createHash('sha256').update(bytes).digest('hex');
+const reviewer = Actor.createActor(idlFactory, { agent: await HttpAgent.create({ host: 'http://127.0.0.1:4987', shouldFetchRootKey: true }), canisterId: 'vpyes-67777-77774-qaaeq-cai' });
+const result = await reviewer.validate_administration_observation(observation);
+assert.equal(Buffer.from(result.Ok).toString('hex'), hasher(observation));
+console.log(JSON.stringify({ validatedBytes: observation.length, sha256: hasher(observation) }, null, 2));
