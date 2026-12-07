@@ -1,0 +1,24 @@
+Checking nns-144954-recorded-open
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Bundled test case · Historical replay/. Input:
+
+'# Proposal review · [#144954](https://dashboard.internetcomputer.org/proposal/144954)\n' +
+  '\n' +
+  'Subnet [tdb26-jop6k-aogll-7ltgs-eruif-6kk7m-qpktf-gdiqx-mxtrf-vb5e6-eqe](https://dashboard.internetcomputer.org/network/subnets/tdb26-jop6k-aogll-7ltgs-eruif-6kk7m-qpktf-gdiqx-mxtrf-vb5e6-eqe)\n' +
+  '\n' +
+  'Subnet membership · 40 nodes.\n' +
+  '\n' +
+  'Add 1 node and remove 1 node.\n' +
+  '\n' +
+  'This comparison uses synthetic evidence.\n' +
+  '\n' +
+  'Synthetic role evidence supplements this recorded comparison.\n' +
+  '\n' +
+  'Incoming assignments outside the checked Registry records remain unverified.\n' +
+  '\n' +
+  'Modelled margin: 12 additional faults tolerable while incoming nodes catch up.\n' +
+  '\n' +
+  'I couldn’t check other proposals.\n' +

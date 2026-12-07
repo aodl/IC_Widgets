@@ -1,4 +1,4 @@
-def2ef52e554e16f33151dea661e2abecabd48660fcb4c1f4be808de53a2e3b4  ./README.md
+2d658b40b5bd62d4fae2df5b6c6bab38ad95d65ca198d196b622fca5ea3f6427  ./README.md
 3b9809d22d8db5cef68052279d4c68a77349d0446b84d8748b3716e76a6bf5c5  ./browser/controlled-review.zip
 e630f6de8333477b8e2dbe11c6e0f08fadef8a260716c15d190365c9f6f817c8  ./browser/inspector-1280.png
 a2895dc08e1dfc0d4b9d370e048683cf4ec7e08ceefde42722d485a9e46a3a6e  ./browser/inspector-390.png
@@ -10,6 +10,7 @@ f913ffa2963503efe99dac9f489653cb2a3367f91cabb498786c6dd961593289  ./candidate/re
 7f5720c68a06329e7a654e6118b83d89623e0e447dc4bc8f32d9de2040dcab5d  ./candidate/reviewer.wasm.gz
 dcad2c3263796eb7fce4a1103705f9b9a010b2962e34e580f314aba7b4ec17b5  ./candidate/standalone.did
 0cd6a9bd9281c774d8db395a6cbf166abba04ccfc0f9edcc3a4e5540115502dc  ./candidate/standalone.wasm.gz
+84fdc9ad2db726ffa0849b0ec7f8a84af1f0104855d23b26d0134eceba1b1103  ./checks/additional-verification.md
 fae9ffa72f05d60923e8bcd7e6f7691c4e94efac3090b12b611c9e2ad8ff68b3  ./checks/browser-final.log
 fae9ffa72f05d60923e8bcd7e6f7691c4e94efac3090b12b611c9e2ad8ff68b3  ./checks/browser-second.log
 8723f60ce3a580d1df839283a7c2142faaa762faaeda4da036d752ae4d6759b4  ./checks/candidate-collection_status.candid
@@ -31,6 +32,11 @@ bce2986463331bf4c71c8528a155893801e191e3d6cf0bd3bf542632e4eb724a  ./checks/rehea
 f85b7aee63399f7ab6170394010d0f411fbec1043b2e46dc8a950b957ead6d23  ./checks/relationships.hex
 b99d65e8127e5249153523341d379589069a7f41bdca99ea993fa433ed14c053  ./checks/reviewer-build.log
 8723f60ce3a580d1df839283a7c2142faaa762faaeda4da036d752ae4d6759b4  ./checks/rollback-collection_status.candid
+daa76ea8334624791005471c7e4f4e65fa15470bfb614151da343a6c3e51812e  ./checks/shared-catalogue-candidate-marker.log
+206cdd812e3d0c55b62d158957fa0f391ff4f4a444d88f051d95a17beb62864a  ./checks/shared-catalogue-predecessor-rerun.log
+206cdd812e3d0c55b62d158957fa0f391ff4f4a444d88f051d95a17beb62864a  ./checks/shared-catalogue-predecessor.log
+6cb3bb7298b6dfce09710eddf1cff329624cd269dcf637324217f3b3759f9273  ./checks/shared-exact_standalone-controlled.log
+6cb3bb7298b6dfce09710eddf1cff329624cd269dcf637324217f3b3759f9273  ./checks/shared-frontend-controlled.log
 7a96eed8d751c583ba920c98b10656511386282628ca41b84b728472bf45fa5d  ./checks/split-first-attempt.log
 9fcf631bf461f95f15dbe5c24068ef4c84af89ad1b2669af67c856384610fca7  ./checks/split-predecessor.log
 9fcf631bf461f95f15dbe5c24068ef4c84af89ad1b2669af67c856384610fca7  ./checks/split-rerun.log
