@@ -35,8 +35,8 @@ pub use on_demand::{
     CandidateAssignment, CapturedComparison, DetailComparisonInput, DetailKeys, DetailRecords,
     FirewallCapture, IncomingAssignment, IncomingCoverage, LiveError, LiveMembershipComparison,
     LivePerformance, LiveReceipt, LiveResponse, LiveReview, LiveSubnetActivity, LiveSubnetSnapshot,
-    LiveUsage, ObservedPurpose, PolicySnapshot, RegistryRole, RequestedReference, SplitObservation,
-    VerifiedMembershipExecution,
+    LiveUsage, ObservedPurpose, PolicySnapshot, ProposalInspection, RegistryRole,
+    RequestedReference, SplitObservation, VerifiedMembershipExecution,
 };
 pub use registry_sync::{
     Assignment, KeyPage, ProviderPage, RecordAt, RecordEvidence, RegistryBlock, RegistryLimit,

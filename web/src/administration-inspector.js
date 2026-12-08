@@ -426,6 +426,7 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
   reset();
   void run(refresh);
   return { section, isSaved: () => savedActive, importRecord,
+    inspect(id) { proposal.value = id; return run(capture); },
     open(row) { const token = reset(true); return run(() => openSaved(row, token)); },
     stop() { stopped = true; generation++; document.removeEventListener(publicationSettingsChanged, publicationChanged); } };
 }

@@ -284,7 +284,7 @@ try {
       await editor.getByText(/Saved review · #145281.*Accepted before-state/).waitFor();
       await editor.getByText(/The provider reference is the only change/).first().waitFor();
       await editor.getByText(/The proposed provider was registered/).first().waitFor();
-      assert.equal(await editor.getByText(/Imported evidence passed internal validation/).count(), 1);
+      assert.equal(await editor.getByText(/Imported evidence passed internal validation/).first().isVisible(), true);
       const verified = calls.length;
       blocked = true;
       await editor.getByLabel('Saved review').selectOption({ label: await editor.getByLabel('Saved review').locator('option').filter({ hasText: '#145281' }).textContent() });

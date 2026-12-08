@@ -124,6 +124,12 @@ export const splitModeProfile = Object.freeze({ id: 'urn:ic-widgets:split-mode',
 export const isSplitMode = input => input?.kind === 'ready' && hasProfile(input, splitModeProfile)
   && input.value === 'subnet-split';
 
+export const reviewModeProfile = Object.freeze({ id: 'urn:ic-widgets:review-mode', major: 1 });
+export function readReviewMode(input) {
+  if (input?.kind !== 'ready' || !hasProfile(input, reviewModeProfile)) return undefined;
+  return ['administration', 'subnet-operations'].includes(input.value) ? input.value : undefined;
+}
+
 export function readSplitMapScene(input) {
   return checkedMap(checked(input, splitMapProfile, value => !Object.hasOwn(value, 'subnet')
     && value.kind === 'existing' && /^[a-f0-9]{64}$/.test(value.caseSha256)

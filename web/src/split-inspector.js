@@ -467,5 +467,6 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
   }
   void refresh().catch(() => {});
   return { section, open: row => openSaved(row.key), importRecord, configure(next) { publish = next; publish(splitScenes(current)); },
+    inspectProposal(id) { proposal.value = id; return inspect(); },
     stop() { reset('Enter a Subnet Split proposal ID.'); } };
 }

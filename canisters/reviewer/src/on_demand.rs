@@ -15,6 +15,8 @@ mod policy;
 mod registry;
 mod split;
 pub use split::SplitObservation;
+mod subnet_operations;
+pub use subnet_operations::ProposalInspection;
 
 use std::{
     cell::{Cell, RefCell},

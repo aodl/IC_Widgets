@@ -269,6 +269,8 @@ inputFile.addEventListener('change', () => task(async () => {
   await stored();
 }));
 
+const selectedProposal = new URLSearchParams(location.search).get('proposal');
+if (selectedProposal && /^[1-9][0-9]{0,19}$/.test(selectedProposal)) selector.value = selectedProposal;
 app.append(el('h1', 'Firewall Review'), selectorControls, styled('div', 'actions',
   action('Discover firewall proposals', () => task(discover)),
   action('Open recorded #145100', () => task(async () => {
