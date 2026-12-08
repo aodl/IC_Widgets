@@ -11,6 +11,7 @@ import { branch, hex, option, principal, words } from './view.js';
 export const schema = 'ic-widgets-administration-case/1';
 const encoder = new TextEncoder();
 const limit = 2 * 1024 * 1024;
+const digestPattern = /^[a-f0-9]{64}$/;
 const types = method => idlFactory({ IDL }).fieldsAsObject()[method].retTypes;
 const captureMethod = 'observe_administration';
 const relationshipMethod = 'check_administration_relationships';
@@ -70,7 +71,7 @@ export async function openAdministration(record) {
       ? { receipt: item.receipt, bytes: option(item.source) } : undefined)];
   await Promise.all(wires.map(wire => verifyEvidence(response, wire)));
   return { record, row, id: String(row.selection.proposal), pin: pin ? String(pin) : undefined, actionIdentity,
-    fixture: body.fixture, sourceTime: response.receipts.find(receipt => receipt.id === row.initial.source.receipt)?.observed_at,
+    fixture: body.fixture, receipts: response.receipts, sourceTime: response.receipts.find(receipt => receipt.id === row.initial.source.receipt)?.observed_at,
     providerTimes: [option(row.initial_providers), option(row.final_providers)].map(item =>
       response.receipts.find(receipt => receipt.id === item?.source.receipt)?.observed_at).filter(Boolean) };
 }
@@ -108,7 +109,11 @@ export async function restoreAdministration(row, rows, opened) {
   const relationship = rows.find(item => item.key === keys.relationships);
   const trust = item => !row.imported || item?.observedLocally === true;
   data.imported = row.imported;
-  data.unverifiedRelationships = row.unverifiedRelationships ?? (!trust(relationship) ? relationship?.value : undefined);
+  data.importContext = row.importContext;
+  data.recordedSource = row.importContext?.recordedSource;
+  data.validatedAt = row.validatedAt;
+  data.unverifiedRelationships = row.importContext?.uncheckedCurrent?.[0] ?? row.unverifiedRelationships
+    ?? (!trust(relationship) ? relationship?.value : undefined);
   data.related = relationship?.value && trust(relationship)
     ? await openAdministrationRelationships(data, relationship.value) : undefined;
   data.earlierRelated = await Promise.all(rows.filter(item => item.key.startsWith(keys.relationships + '/') && trust(item))
@@ -119,6 +124,88 @@ export async function restoreAdministration(row, rows, opened) {
 export async function retainAdministrationRelationships(data, reply) {
   readOutcome(reply);
   return openAdministrationRelationships(data, hex(IDL.encode(types(relationshipMethod), [reply])));
+}
+
+const validTime = value => typeof value === 'string'
+  && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(value) && Number.isFinite(Date.parse(value));
+
+function recordedContext(data, source) {
+  if (source === undefined) return;
+  const textList = values => Array.isArray(values) && values.length <= 16
+    && values.every(value => typeof value === 'string' && value.length <= 2000);
+  const fail = () => { throw new Error('Recorded provenance does not match the retained administration evidence.'); };
+  if (!data.fixture || !source || typeof source.authority !== 'string' || !source.authority || source.authority.length > 2000
+      || !textList(source.observations) || !textList(source.limitations ?? [])
+      || JSON.stringify(source).length > 32768
+      || String(source.registry?.pin) !== data.pin || !data.pin
+      || typeof source.registry?.method !== 'string' || !Array.isArray(source.registry?.operators)
+      || !source.times || !Object.values(source.times).every(validTime)
+      || !validTime(source.registry.headReceived)
+      || String(data.sourceTime) !== source.verificationReplayStartedAtNanoseconds) fail();
+  if (source.announcement) {
+    const link = new URL(source.announcement);
+    if (link.origin !== 'https://forum.dfinity.org' || link.username || link.password ||
+        !/^\/t\/[a-z0-9-]+\/\d+(?:\/\d+)?\/?$/i.test(link.pathname)) fail();
+  }
+  const { row } = data;
+  // A replay can run against a disposable source principal. Original Registry
+  // authority is recorded separately, and the replay receipts bind the bytes.
+  if (source.registry.registry !== 'rwlgt-iiaaa-aaaaa-aaaaa-cai') fail();
+  const anchors = new Map([
+    ['proposal.didbin', row.initial.source.receipt],
+    ['proposal-final.didbin', option(row.final_proposal)?.source.receipt],
+    ['providers.didbin', option(row.initial_providers)?.source.receipt],
+    ['providers-final.didbin', option(row.final_providers)?.source.receipt],
+    ['registry-head.pb', row.registry_heads?.[0]?.[0]?.receipt],
+  ]);
+  for (const item of source.registry.operators) {
+    const operator = row.original_operators.find(([id]) => principal(id) === item.id)?.[1];
+    if (!operator || !/^operator-[1-9]\d*$/.test(item.file) || !validTime(item.received) ||
+        !Number.isSafeInteger(item.version) || item.version < 1 || item.version > Number(data.pin)) fail();
+    anchors.set(item.file + '.reply.pb', operator.receipt);
+  }
+  const receipts = new Map(data.receipts.map(item => [item.id, hex(option(item.reply_hash) ?? [])]));
+  if (!Array.isArray(source.evidence) || source.evidence.length !== anchors.size
+      || new Set(source.evidence.map(item => item.name)).size !== anchors.size ||
+      source.evidence.some(({ name, sha256: hash }) => !digestPattern.test(hash) || receipts.get(anchors.get(name)) !== hash)) fail();
+  return source;
+}
+
+export async function administrationImportedContext(data, record) {
+  const earlier = record.earlierRelationshipEvidence ?? [];
+  const uncheckedEarlier = record.unverifiedEarlierRelationshipEvidence ?? [];
+  const times = record.portableValidationTimes ?? [];
+  if (!Array.isArray(earlier) || !Array.isArray(uncheckedEarlier) || !Array.isArray(times) ||
+      !times.every(validTime) || times.length > 192 || earlier.length + uncheckedEarlier.length > 192) {
+    throw new Error('Invalid portable administration history.');
+  }
+  const otherCurrent = record.unverifiedCurrentRelationshipEvidence ?? [];
+  if (!Array.isArray(otherCurrent) || otherCurrent.length > 192) throw new Error('Invalid portable administration history.');
+  const current = [record.relationshipEvidence, record.unverifiedRelationshipEvidence, ...otherCurrent].filter(wire => wire !== undefined);
+  const history = [...new Set([...uncheckedEarlier, ...earlier])];
+  await Promise.all([...new Set([...current, ...history])].map(wire => openAdministrationRelationships(data, wire)));
+  return {
+    recordedSource: recordedContext(data, record.recordedSource),
+    uncheckedCurrent: [...new Set(current)],
+    uncheckedHistory: history,
+    validationTimes: [...new Set(times)],
+  };
+}
+
+export function administrationPortableRecord(data) {
+  const [first, ...other] = data.importContext?.uncheckedCurrent ?? (data.unverifiedRelationships ? [data.unverifiedRelationships] : []);
+  const uncheckedHistory = data.importContext?.uncheckedHistory ?? [];
+  const validationTimes = [...new Set([...(data.importContext?.validationTimes ?? []), ...[data.validatedAt].filter(Boolean)])];
+  return {
+    ...data.record,
+    ...(data.recordedSource && { recordedSource: data.recordedSource }),
+    ...(data.related && { relationshipEvidence: data.related.wire }),
+    ...(data.earlierRelated?.length && { earlierRelationshipEvidence: data.earlierRelated.map(row => row.wire) }),
+    ...(first && { unverifiedRelationshipEvidence: first }),
+    ...(other.length && { unverifiedCurrentRelationshipEvidence: other }),
+    ...(uncheckedHistory.length && { unverifiedEarlierRelationshipEvidence: uncheckedHistory }),
+    ...(validationTimes.length && { portableValidationTimes: validationTimes }),
+  };
 }
 
 export const date = nanos => new Date(Number(nanos / 1000000n)).toISOString().replace('T', ' ').replace('Z', ' UTC');
@@ -264,15 +351,16 @@ export function administrationNodes(data) {
 }
 
 export function administrationSourceNotes(data) {
+  const verification = data.imported && 'Imported evidence passed internal validation. The original source authentication was not repeated.';
   if (data.recordedSource) {
     const original = data.recordedSource;
-    return [original.authority, ...original.observations,
+    return [verification, data.imported && 'Original capture provenance supplied with this case.', original.authority, ...original.observations,
       data.sourceTime && 'Disposable verification replay began ' + date(data.sourceTime) + '.',
       ...(original.limitations ?? [])].filter(Boolean);
   }
   return [
     data.fixture && 'Development fixture. Source access was controlled for verification.',
-    data.imported && 'Imported evidence passed internal validation. The original source authentication was not repeated.',
+    verification,
     data.sourceTime && (data.fixture ? 'Proposal reply replayed ' : 'Proposal observed ') + date(data.sourceTime) + '.',
     data.providerTimes.length && (data.fixture ? 'Governance register replies replayed ' : 'Governance provider register observed ')
       + data.providerTimes.map(date).join(' and ') + '.',
@@ -336,7 +424,8 @@ function markdown(data, { vote, summary, attribution }, style) {
     !summary && '**Proposed effect** · ' + escape(review.direct),
     ...administrationSourceNotes(data).map(escape),
     data.recordedSource?.announcement && `[Forum announcement](${data.recordedSource.announcement})`,
-    data.unverifiedRelationships && 'An imported relationship attachment was retained for reference. Its findings are excluded from this review.',
+    (data.unverifiedRelationships || data.importContext?.uncheckedHistory.length) &&
+      'Imported relationship observations are retained for reference. Their unchecked findings are excluded from this review.',
     (data.row.accepted ? 'Accepted before-state' : 'Incomplete or invalid before-state')
       + (data.pin ? ' · Registry ' + data.pin : '') + ' · ' + lifecycleText(data.row.initial.status) + '.',
     review.fields.length && markdownTable({ headers: ['Field', 'Observed', 'Proposed'], rows: review.fields.map(([label, before, after]) =>
@@ -372,10 +461,7 @@ export function administrationMarkdown(data, draft, template) {
 }
 
 export async function prepareAdministration(data, draft, template) {
-  const technical = JSON.stringify({ ...data.record, ...(data.related && { relationshipEvidence: data.related.wire }),
-    ...(data.earlierRelated?.length && { earlierRelationshipEvidence: data.earlierRelated.map(row => row.wire) }),
-    ...(data.unverifiedRelationships && { unverifiedRelationshipEvidence: data.unverifiedRelationships }),
-    ...(data.recordedSource && { recordedSource: data.recordedSource }) }, null, 2) + '\n';
+  const technical = JSON.stringify(administrationPortableRecord(data), null, 2) + '\n';
   const files = [['review.md', encoder.encode(administrationMarkdown(data, draft, template))], ['case.json', encoder.encode(technical)]];
   const manifest = { schema: 'ic-widgets-administration-package/1', proposal: data.id, caseSha256: data.record.caseSha256,
     actionIdentity: data.actionIdentity, registry: data.pin, accepted: data.row.accepted, interpretation: data.row.interpretation,

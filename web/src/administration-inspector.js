@@ -1,6 +1,6 @@
 import { Principal } from '@icp-sdk/core/principal';
-import { administrationKeys, administrationMarkdown, administrationNodes, administrationPublicationOptions, administrationSourceNotes, administrationSummary, date, lifecycleText, openAdministration,
-  openAdministrationRelationships, prepareAdministration, relatedReasons, relatedSummary, retainAdministration,
+import { administrationImportedContext, administrationKeys, administrationMarkdown, administrationNodes, administrationPortableRecord, administrationPublicationOptions, administrationSourceNotes, administrationSummary, date, lifecycleText, openAdministration,
+  prepareAdministration, relatedReasons, relatedSummary, retainAdministration,
   retainAdministrationRelationships, restoreAdministration, verifyAdministrationImport } from './administration-review.js';
 import { dashboardLink } from './dashboard.js';
 import { onDemandRequest } from './on-demand-request.js';
@@ -108,10 +108,15 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
       operators: principalList(operators.value, 8, 'operators'), nodes: principalList(nodes.value, 12, 'nodes') };
   }
 
-  async function save(data, active, imported = false, unverifiedRelationships) {
+  async function save(data, active, { imported = false, importContext, validatedAt, savedAt = Date.now() } = {}) {
+    const bytes = encoder.encode(data.record.body).length + (importContext ? encoder.encode(JSON.stringify(importContext)).length : 0);
+    if (bytes > 8 * 1024 * 1024 - 32768 || importContext?.validationTimes.length > 191 ||
+        importContext?.uncheckedCurrent.length > 192 || importContext?.uncheckedHistory.length > 192) {
+      throw new Error('The combined administration evidence exceeds the portable case limit.');
+    }
     await writeCaseRowsIf(active, { key: savedKey(data), record: data.record, proposal: data.id, registry: data.pin,
-      imported, validation: data.record.caseSha256, unverifiedRelationships, savedAt: Date.now(),
-      bytes: encoder.encode(data.record.body).length + (unverifiedRelationships?.length ?? 0) });
+      imported, validation: data.record.caseSha256, importContext, validatedAt, savedAt,
+      bytes });
     savedCasesChanged?.();
   }
 
@@ -130,7 +135,7 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     if (row.imported && row.validation !== data.record.caseSha256) {
       await validateImport(data, token);
       if (!current(token)) return;
-      await writeCaseRowsIf(() => current(token), { ...row, validation: data.record.caseSha256 });
+      await writeCaseRowsIf(() => current(token), { ...row, validation: data.record.caseSha256, validatedAt: new Date().toISOString() });
     }
     if (current(token)) await show(data, token, true);
   }
@@ -176,11 +181,17 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     renderPublicationPreview(proposer, data.row.initial.summary);
     const details = el('details', el('summary', 'Proposal text and source times'),
       el('p', option(data.row.initial.title) ?? ''), proposer,
-      el('p', 'Interpretation ' + data.row.interpretation), el('p', data.actionIdentity));
+      el('p', 'Interpretation ' + data.row.interpretation), el('p', data.actionIdentity),
+      data.validatedAt && el('p', 'Local internal validation · ' + data.validatedAt),
+      ...(data.importContext?.validationTimes ?? []).map(time => el('p', 'Retained prior validation time · ' + time)));
     const heading = Object.assign(el('h3', dashboardLink('proposal', data.id, '#' + data.id), ' · ', lifecycleText(data.row.initial.status)), { tabIndex: -1 });
     content.append(heading,
       el('p', summary.direct), ...administrationSourceNotes(data).map(text => el('p', text)));
-    if (data.unverifiedRelationships) content.append(el('p', 'Imported relationship findings are retained as an unchecked attachment.'));
+    const uncheckedCount = (data.importContext?.uncheckedCurrent.length ?? Number(Boolean(data.unverifiedRelationships))) +
+      (data.importContext?.uncheckedHistory.length ?? 0);
+    if (uncheckedCount) content.append(el('p', uncheckedCount + ' imported relationship ' +
+      (uncheckedCount === 1 ? 'attachment retained for reference. Its findings remain unchecked.'
+        : 'attachments retained for reference. Their findings remain unchecked.')));
     if (summary.instruction.length) content.append(el('h4', 'Proposed instruction'), table(['Field', 'Requested'], summary.instruction));
     if (summary.fields.length) content.append(table(['Field', 'Observed', 'Proposed'], summary.fields.map(([label, before, after]) =>
       [label, before === after ? before : el('del', before), before === after ? after : el('ins', after)])));
@@ -351,8 +362,7 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     }));
     const exportCase = action('Download portable case', () => {
       if (!active()) return;
-      const evidence = JSON.stringify({ ...data.record, ...(data.related && { relationshipEvidence: data.related.wire }),
-        ...(data.unverifiedRelationships && { unverifiedRelationshipEvidence: data.unverifiedRelationships }) });
+      const evidence = JSON.stringify(administrationPortableRecord(data));
       saveFile('administration-' + data.id + '.json', evidence, 'application/json');
     });
     content.append(el('h4', 'Review draft'), inputFor('vote', 'Vote'), inputFor('summary', 'Reviewer summary'),
@@ -388,16 +398,28 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
       const record = await read();
       const data = await openAdministration(record);
       if (!current(token)) return;
+      const currentContext = await administrationImportedContext(data, record);
+      if (!current(token)) return;
       const existing = (await readCases()).find(row => row.key === savedKey(data));
       if (!current(token)) return;
-      if (existing) { await openSaved(existing, token); return; }
-      const wire = record.relationshipEvidence ?? record.unverifiedRelationshipEvidence;
-      if (wire) await openAdministrationRelationships(data, wire);
-      if (!current(token)) return;
-      await validateImport(data, token);
+      const previous = existing?.importContext;
+      if (previous?.recordedSource && currentContext.recordedSource &&
+          JSON.stringify(previous.recordedSource) !== JSON.stringify(currentContext.recordedSource)) {
+        throw new Error('The imported provenance conflicts with the retained description.');
+      }
+      const uncheckedCurrent = [...new Set([...(previous?.uncheckedCurrent ?? []),
+        ...[existing?.unverifiedRelationships].filter(Boolean), ...currentContext.uncheckedCurrent])];
+      const importContext = { ...currentContext, uncheckedCurrent, recordedSource: previous?.recordedSource ?? currentContext.recordedSource,
+        uncheckedHistory: [...new Set([...(previous?.uncheckedHistory ?? []), ...currentContext.uncheckedHistory])],
+        validationTimes: [...new Set([...(previous?.validationTimes ?? []), ...currentContext.validationTimes])] };
+      let validatedAt = existing?.validatedAt;
+      if (!existing || existing.imported && existing.validation !== data.record.caseSha256) {
+        await validateImport(data, token);
+        validatedAt = new Date().toISOString();
+      }
       if (!current(token)) return;
       data.record = { body: record.body, caseSha256: record.caseSha256 };
-      await save(data, () => current(token), true, wire);
+      await save(data, () => current(token), { imported: existing?.imported ?? true, importContext, validatedAt, savedAt: existing?.savedAt });
       if (current(token)) await show(data, token, true);
     });
   }

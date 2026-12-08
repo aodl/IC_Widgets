@@ -34,6 +34,8 @@ const relationships = new Map(await Promise.all(['initial', 'terminal', 'changed
   key, await readFile(join(evidence, key === 'initial' ? 'relationships.didbin' : 'relationships-' + key + '.didbin')),
 ])));
 const validationHashes = new Set([...captures.values()].flatMap(bytes => [digest(bytes), digest(IDL.encode(captureType, IDL.decode(captureType, bytes)))]));
+const authenticRecord = await readFile(join(evidence, '145280-recorded-original.json'));
+validationHashes.add(digest(Buffer.from(JSON.parse(JSON.parse(authenticRecord).body).observation, 'hex')));
 const actualValidator = process.env.ADMINISTRATION_VALIDATOR_CANISTER && Actor.createActor(idlFactory, {
   agent: await HttpAgent.create({ host: process.env.ADMINISTRATION_VALIDATOR_ORIGIN ?? 'http://127.0.0.1:4987', shouldFetchRootKey: true }),
   canisterId: process.env.ADMINISTRATION_VALIDATOR_CANISTER,
@@ -185,6 +187,7 @@ try {
       assert.equal(await generated.evaluate(text => text.selectionEnd - text.selectionStart === text.value.length), true);
       await editor.getByRole('button', { name: 'Check selected nodes and related proposals' }).click();
       await editor.getByText('Relationship observation retained.').waitFor();
+      assert.equal(await generated.count(), 0);
       await editor.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
       await editor.getByText(/Package prepared and retained/).waitFor();
       const earlier = await download(page, editor.getByRole('button', { name: /Download prepared ZIP/ }), join(out, profile + '-' + width + '.zip'));
@@ -279,8 +282,8 @@ try {
       assert.equal(validationCount(), previous);
       await upload('145281');
       await editor.getByText(/Saved review · #145281.*Accepted before-state/).waitFor();
-      await editor.getByText(/The provider reference is the only change/).waitFor();
-      await editor.getByText(/The proposed provider was registered/).waitFor();
+      await editor.getByText(/The provider reference is the only change/).first().waitFor();
+      await editor.getByText(/The proposed provider was registered/).first().waitFor();
       assert.equal(await editor.getByText(/Imported evidence passed internal validation/).count(), 1);
       const verified = calls.length;
       blocked = true;
@@ -296,16 +299,16 @@ try {
         await editor.getByLabel('Operator principals').fill(id === '145285' ? 'yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-244v6-zae' : '');
         await editor.getByLabel('Node principals').fill(id === '145285' ? 'bxtlc-zjvai' : '');
         await editor.getByRole('button', { name: 'Inspect proposal' }).click();
-        await editor.getByText(text).waitFor();
+        await editor.getByText(text).first().waitFor();
         if (id === '145284') {
-          await editor.getByText('The proposed data-centre record was verified at the Registry pin.').waitFor();
+          await editor.getByText('The proposed data-centre record was verified at the Registry pin.').first().waitFor();
           await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
           assert.match(await editor.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /<ins>17<\/ins>/);
         }
         if (id === '145285') {
           relationshipReply = 'removal';
           await editor.getByRole('button', { name: 'Check selected nodes and related proposals' }).click();
-          await editor.getByText(/1 registered node was observed/).waitFor();
+          await editor.getByText(/1 registered node was observed/).first().waitFor();
           await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
           assert.match(await editor.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /Registered.*Consensus/s);
         }
@@ -348,12 +351,29 @@ try {
         };
         const before = await saveBulk('administration-bulk.zip');
         assert.equal(before.completed.length, 5);
+        await library.getByRole('listitem').filter({ hasText: 'Provider and operator review #145280' }).getByText('Case actions', { exact: true }).click();
         page.once('dialog', dialog => dialog.accept());
         await library.getByRole('listitem').filter({ hasText: 'Provider and operator review #145280' })
           .getByRole('button', { name: 'Delete local administration case' }).click();
         await library.getByRole('button', { name: 'Open administration review #145280' }).waitFor({ state: 'detached' });
         const after = await saveBulk('administration-bulk-after-deletion.zip');
         assert.deepEqual(after.completed, before.completed);
+        const originalFile = library.getByLabel('Import portable case JSON');
+        await originalFile.setInputFiles({ name: 'recorded-145280.json', mimeType: 'application/json', buffer: authenticRecord });
+        await editor.getByText(/Saved review · #145280.*67059/).waitFor();
+        assert.match(await editor.locator('.markdown-preview').last().innerText(), /21:10:18Z/);
+        assert.match(await editor.locator('.markdown-preview').last().innerText(), /Disposable verification replay began/);
+        assert.equal(await editor.evaluate(node => node.ownerDocument.activeElement.tagName), 'H3');
+        const offline = calls.length;
+        blocked = true;
+        await editor.getByLabel('Saved review').selectOption({ index: 1 });
+        await editor.getByText(/Saved review · #145280/).waitFor();
+        const [exported] = await Promise.all([page.waitForEvent('download'),
+          editor.getByRole('button', { name: 'Download portable case', exact: true }).click()]);
+        const reopened = JSON.parse(await readFile(await exported.path()));
+        assert.deepEqual(reopened.recordedSource, JSON.parse(authenticRecord).recordedSource);
+        assert.equal(calls.length, offline);
+        blocked = false;
       }
       assert.deepEqual(errors, []);
       assert.deepEqual(outside, []);

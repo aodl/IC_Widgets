@@ -1,4 +1,4 @@
-import { administrationKeys, prepareAdministration, restoreAdministration } from './administration-review.js';
+import { administrationKeys, administrationPortableRecord, prepareAdministration, restoreAdministration } from './administration-review.js';
 import { openSplitCase } from './split-case.js';
 import { prepareSplitReview } from './split-replay.js';
 import { templatePanel } from './publication-preparation.js';
@@ -57,6 +57,18 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     control.setAttribute('aria-label', 'Select case for bulk actions');
     control.addEventListener('change', () => selection.set(id, control.checked));
     return control;
+  }
+  function administrationRevisions(revisions, proposal) {
+    if (!revisions.length) return null;
+    return el('details', el('summary', 'Prepared administration revisions (' + revisions.length + ')'),
+      revisions.map(pkg => styled('div', 'actions',
+        action('Download revision ' + pkg.revision.slice(0, 12), () => saveFile('administration-' + proposal
+          + '-' + pkg.revision.slice(0, 12) + '.zip', pkg.zip, 'application/zip')),
+        action('Delete revision ' + pkg.revision.slice(0, 12), () => void attempt(async () => {
+          if (!globalThis.confirm('Delete only this prepared ZIP? Download the revision first if you want to keep it.')) return;
+          await deleteCaseRow(pkg.key);
+          await refresh();
+        })))));
   }
   let queueWrites = Promise.resolve();
   let observedPackages = new Set(), refreshTicket = 0;
@@ -339,14 +351,30 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           saved.open = false;
           openAdministration(row);
         }) : null,
-        action('Delete local administration case', () => void attempt(async () => {
-          if (!globalThis.confirm('Delete this local administration case? Prepared ZIPs remain available in bulk downloads.')) return;
-          await deleteCaseRow(row.key);
-          await refresh();
-        }))),
-        revisions.length ? el('details', el('summary', 'Prepared administration revisions'), revisions.map(pkg =>
-          action('Download revision ' + pkg.revision.slice(0, 12), () => saveFile('administration-' + row.proposal
-            + '-' + pkg.revision.slice(0, 12) + '.zip', pkg.zip, 'application/zip')))) : null));
+        el('details', el('summary', 'Case actions'),
+          action('Export administration case JSON', () => void attempt(async () => {
+            const { data } = await restoreAdministration(row, await readCases());
+            saveFile('administration-' + row.proposal + '.json', JSON.stringify(administrationPortableRecord(data)), 'application/json');
+          })),
+          action('Delete local administration case', () => void attempt(async () => {
+            if (!globalThis.confirm('Delete this case, its draft and relationship observations? Export the case JSON first if you need its evidence. ZIPs remain under Administration packages without a saved case.')) return;
+            const associations = (await readCases()).filter(item =>
+              [keys.case, keys.draft, keys.relationships].includes(item.key) || item.key.startsWith(keys.relationships + '/'));
+            await deleteCaseRow(...associations.map(item => item.key));
+            await refresh();
+          })))), administrationRevisions(revisions, row.proposal)));
+    }
+    const orphaned = new Map();
+    for (const pkg of rows.filter(row => row.key.startsWith('administration-package/') && row.manifest)) {
+      const id = pkg.key.split('/')[1];
+      if (byKey.has(administrationKeys(id).case) || !match('Administration', pkg.manifest.proposal, pkg.manifest.registry, id)) continue;
+      if (!orphaned.has(id)) orphaned.set(id, []);
+      orphaned.get(id).push(pkg);
+    }
+    for (const [id, revisions] of orphaned) {
+      const proposal = revisions[0].manifest.proposal;
+      items.push(el('li', el('label', caseSelection(id), ' Administration packages without a saved case · #' + proposal + ' · ' + id.slice(0, 8)),
+        administrationRevisions(revisions.sort((a, b) => b.preparedAt - a.preparedAt), proposal)));
     }
     cases.replaceChildren(...items);
     for (const id of boundaryCoverage.keys()) if (!byKey.has(caseKey(id))) boundaryCoverage.delete(id);
