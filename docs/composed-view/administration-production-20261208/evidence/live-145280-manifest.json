@@ -1,0 +1,13 @@
+{
+  "schema": "ic-widgets-administration-package/1",
+  "proposal": "145280",
+  "caseSha256": "551049866a0ee3042ffd2bc55368a9de56d201f32836d6b578408fb7a82d81aa",
+  "actionIdentity": "AddOrRemoveNodeProvider/v1/1438d4a5863f23a9c71529c04db65969cd4963090d7756b2936807c31db27259",
+  "registry": "67094",
+  "accepted": true,
+  "interpretation": "ic-widgets-administration/1 (operator mutation f4249c419d71)",
+  "files": {
+    "review.md": "d66b6002d6208d605d483863e4fc11dc81c9beda86ce69c50cde7d89f784b6df",
+    "case.json": "5d7617ad20864bcca44a7ca8309d8c54a03f888ff8beeddfd85e51b95f856d6e"
+  }
+}

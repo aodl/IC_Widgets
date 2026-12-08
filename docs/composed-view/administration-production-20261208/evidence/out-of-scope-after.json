@@ -1,0 +1,26 @@
+{
+  "reviewer": {
+    "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "module": "a9adf06561b8fa82dac56269c1919fc703d1f1010c34396ae34ebc873df4104b"
+  },
+  "map": {
+    "canister": "mnmf6-dqaaa-aaaas-am2da-cai",
+    "module": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da"
+  },
+  "nexus": {
+    "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+    "module": "6bdd1c1bcc7bca36fc7377c77220b9c59173ac8c9ae38f6e703d648eb703d86e"
+  },
+  "activity": {
+    "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+    "module": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d"
+  },
+  "performance": {
+    "canister": "mkndk-oiaaa-aaaas-am2dq-cai",
+    "module": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c"
+  },
+  "jupiter": {
+    "canister": "jufzc-caaaa-aaaar-qb5da-cai",
+    "module": "7617734c602abfc4027723f2160d1e36d6816f1ae71d5a6f4c541113471306b8"
+  }
+}

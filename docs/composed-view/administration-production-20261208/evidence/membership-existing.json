@@ -1,0 +1,40 @@
+{
+  "mode": "offline",
+  "pin": "67031",
+  "manifest": {
+    "schema": "ic-widgets-review-package/1",
+    "rendering": "ic-widgets-review-map/1",
+    "caseSha256": "4bdae4d07041b5540c32d42ef54d0f4631ebc95f0ff99de0338ec3af4091d87e",
+    "proposalIds": [
+      "145273"
+    ],
+    "subnet": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+    "registry": "67031",
+    "selectedComparison": {
+      "order": "A",
+      "step": 1,
+      "state": "After proposal #145273"
+    },
+    "observedNs": {
+      "145273": "1796634859933768976"
+    },
+    "calculationInputSha256": "507e4aa4cfc379373aad3504a5b44e94d40802d844316fea66dad80a7bb97acb",
+    "portableCalculationInputSha256": "507e4aa4cfc379373aad3504a5b44e94d40802d844316fea66dad80a7bb97acb",
+    "acceptedDigestIncludesOriginalContext": false,
+    "files": {
+      "review.md": "46c9aec1890e929ddaf9ce400f32660c7414269dd38e4c58ceea3d2b41763aab",
+      "map.png": "059828729da0a1c7fa11d3ef032ddcea1780b52948bfa2d371f0e4341ca0469b"
+    },
+    "publicationRevision": "subnet-membership/3",
+    "checks": {
+      "baseline": "Verified comparison at the original pin",
+      "comparison": "Comparison verified",
+      "assignments": "Incomplete",
+      "discovery": "pending"
+    }
+  },
+  "packageSha256": "0fe4f8c57fd02cbb3cdb4e0648b6fa06de1a863e688a2d1b1d7ecdf516e7b5d8",
+  "retainedWithoutReacquisition": true,
+  "catalogueCases": 46,
+  "firewallRendered": true
+}

@@ -25,6 +25,10 @@ Administration cases appear in **Saved reviews**. Opening one returns to the spe
 
 Reviewer checks an unfamiliar portable case by recalculating its interpretation from the retained replies. Reopening a locally retained case works offline after that check. Portable validation checks internal consistency. Original source authentication remains a separate question, and imported relationship attachments stay outside the review findings until a fresh bounded check succeeds.
 
+Provider registration and removal use the native Governance action identity. Operator updates retain the Registry function and payload identities. Removal leaves Registry operator records and node assignments in place. For an operator update, the comparison highlights a missing proposed provider as a prerequisite concern and reports the pinned data-centre check when applicable. The relationship review covers up to eight selected operators and twelve selected nodes. It distinguishes a remaining provider reference, an observed registered node or assignment, an unavailable record, and an unknown total population.
+
+The corrected recorded #145280 ZIP carries the original anonymous-query times and the later disposable replay time. Its case can be inspected after portable validation. The editor shows the retained replay timestamps, and the original provenance narrative remains in the supplied ZIP and Markdown. Keep that ZIP as the provenance-bearing record. [Installed release and preserved review](composed-view/administration-production-20261208/README.md)
+
 ## Prepare and check outputs
 
 - **Copy Markdown** copies the current review. **Copy forum Markdown with map link** uses the optional configured link.

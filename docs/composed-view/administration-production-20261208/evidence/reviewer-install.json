@@ -1,0 +1,19 @@
+{
+  "alias": "reviewer",
+  "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "operation": "upgrade",
+  "started": "2026-12-08T18:05:26.674829+00:00",
+  "managementReturned": "2026-12-08T18:05:32.067984+00:00",
+  "managementReturnCode": 0,
+  "fromModule": "6fe7527b6ad63838332313a60b03928b39d33ce61cf710c05bc9be8971368d6e",
+  "expectedInstalledModule": "a9adf06561b8fa82dac56269c1919fc703d1f1010c34396ae34ebc873df4104b",
+  "preInstallLiquidCycles": 2505415084338,
+  "preInstallReservedCycles": 0,
+  "settled": {
+    "sampledAt": "2026-12-08T18:05:47.103339+00:00",
+    "module": "a9adf06561b8fa82dac56269c1919fc703d1f1010c34396ae34ebc873df4104b",
+    "liquidCycles": 2448677521878,
+    "reservedCycles": 0
+  },
+  "installationWindowDebitCycles": 56737562460
+}

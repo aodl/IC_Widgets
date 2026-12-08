@@ -1,0 +1,195 @@
+{
+  "lifecycle": {
+    "id": "145280",
+    "status": 1,
+    "title": "Register a node provider 'Extragone SA' (new principal)",
+    "action": "AddOrRemoveNodeProvider",
+    "mentionsExtragone": true
+  },
+  "lifecycleReceivedAt": "2026-12-08T18:05:46Z",
+  "followUpReceivedAt": "2026-12-08T18:11:47Z",
+  "provenance": "Anonymous public query, retained raw Governance reply",
+  "latestBound": 20,
+  "visible": [
+    {
+      "id": "145488",
+      "status": 1,
+      "title": "Install the Subnet Merging Canister at Commit 208b861",
+      "action": "InstallCode",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145487",
+      "status": 1,
+      "title": "Merge subnet qj5wi into subnet pae4o",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 59,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145485",
+      "status": 1,
+      "title": "Update configuration of subnet: pae4o",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 7,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145484",
+      "status": 1,
+      "title": "Update configuration of subnet: qj5wi",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 7,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145483",
+      "status": 1,
+      "title": "Update configuration of subnet: qj5wi",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 7,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145466",
+      "status": 1,
+      "title": "Remove 10 canister ranges from the canister migrations.",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 29,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145280",
+      "status": 1,
+      "title": "Register a node provider 'Extragone SA' (new principal)",
+      "action": "AddOrRemoveNodeProvider",
+      "mentionsExtragone": true
+    },
+    {
+      "id": "4570",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "4278",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "3473",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "3472",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "3187",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "2484",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "2320",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "2295",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "2294",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "2164",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "1520",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "1371",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "1230",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "1225",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "1095",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "728",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "715",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "713",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "517",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "364",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "340",
+      "status": 3,
+      "action": "ApproveGenesisKyc",
+      "mentionsExtragone": false
+    }
+  ]
+}

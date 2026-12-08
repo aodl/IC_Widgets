@@ -1,0 +1,79 @@
+(
+  variant {
+    Ok = record {
+      registry_version = null;
+      usage = record {
+        balance_after = 2_343_909_821_532 : nat;
+        cache = opt record {
+          record_hits = 0 : nat32;
+          retained_record_bytes = 0 : nat64;
+          record_misses = 0 : nat32;
+          evictions = 0 : nat32;
+          reused_reply_bytes = 0 : nat64;
+          reused_receipts = 0 : nat32;
+        };
+        calls = 2 : nat32;
+        balance_before = 2_343_963_233_435 : nat;
+        instructions = 17_420_122 : nat64;
+        source_bytes = 8_323 : nat64;
+        peak_batch_reservation = 220_228_168_612 : nat;
+        started_at = 1_796_753_182_611_151_101 : nat64;
+        finished_at = 1_796_753_185_293_244_716 : nat64;
+      };
+      outcome = variant {
+        Ok = vec {
+          record {
+            id = 145_096 : nat64;
+            function = 43 : int32;
+            proposed_at_seconds = opt (1_796_050_617 : nat64);
+            observed_at_nanos = 1_796_753_185_293_244_716 : nat64;
+            executed_at_seconds = opt (1_796_302_701 : nat64);
+            observation = 1 : nat64;
+            raw_hash = blob "\dd\44\9d\c9\dc\a1\8d\21\b8\b0\2c\b8\ce\6c\fa\62\a6\01\cc\14\70\2a\3e\17\52\f2\f8\80\07\ce\e8\08";
+            decoder = "on-demand-boundary-v1";
+            lifecycle_status = 4 : int32;
+            payload_hash = blob "\4b\82\de\83\86\db\0a\ff\d5\17\de\35\e4\d6\d5\f1\b5\05\71\77\e6\9e\81\29\c6\5d\d5\20\8b\da\a9\45";
+          };
+          record {
+            id = 145_097 : nat64;
+            function = 44 : int32;
+            proposed_at_seconds = opt (1_796_050_657 : nat64);
+            observed_at_nanos = 1_796_753_185_293_244_716 : nat64;
+            executed_at_seconds = opt (1_796_302_708 : nat64);
+            observation = 2 : nat64;
+            raw_hash = blob "\fa\4d\bf\46\95\33\b0\0d\dd\0e\fd\1b\46\48\85\fe\5f\2d\f5\a5\23\69\f9\4f\1b\98\f6\8f\8d\e9\36\80";
+            decoder = "on-demand-boundary-v1";
+            lifecycle_status = 4 : int32;
+            payload_hash = blob "\5b\8c\f4\c2\32\b8\4f\f8\e8\4f\5c\df\e2\9c\bc\b6\6b\3f\e2\c4\25\8b\1b\64\3f\51\77\26\4f\c6\44\84";
+          };
+        }
+      };
+      receipts = vec {
+        record {
+          id = 1 : nat64;
+          reject = null;
+          method = "get_proposal_info";
+          reused = null;
+          argument_hash = blob "\8a\39\5b\6e\45\5d\6a\9a\a9\1c\ab\dd\b8\a7\92\d4\0a\80\ba\ba\ea\00\a5\5b\82\e2\c8\f6\44\f0\ae\08";
+          reply_bytes = 4_031 : nat64;
+          source = principal "rrkah-fqaaa-aaaaa-aaaaq-cai";
+          item = "145096";
+          reply_hash = opt blob "\dd\44\9d\c9\dc\a1\8d\21\b8\b0\2c\b8\ce\6c\fa\62\a6\01\cc\14\70\2a\3e\17\52\f2\f8\80\07\ce\e8\08";
+          observed_at = 1_796_753_185_293_244_716 : nat64;
+        };
+        record {
+          id = 2 : nat64;
+          reject = null;
+          method = "get_proposal_info";
+          reused = null;
+          argument_hash = blob "\ca\fd\18\70\63\a0\cc\67\81\a6\d1\29\9b\cd\75\86\4d\22\b4\7c\d4\81\a6\69\cd\85\61\2a\49\45\d0\f0";
+          reply_bytes = 4_292 : nat64;
+          source = principal "rrkah-fqaaa-aaaaa-aaaaq-cai";
+          item = "145097";
+          reply_hash = opt blob "\fa\4d\bf\46\95\33\b0\0d\dd\0e\fd\1b\46\48\85\fe\5f\2d\f5\a5\23\69\f9\4f\1b\98\f6\8f\8d\e9\36\80";
+          observed_at = 1_796_753_185_293_244_716 : nat64;
+        };
+      };
+    }
+  },
+)

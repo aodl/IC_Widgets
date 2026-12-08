@@ -1,0 +1,16 @@
+{
+  "profile": "nexus",
+  "width": 1280,
+  "methods": [
+    "observe_administration"
+  ],
+  "rejected": [
+    "https://icp-api.io/api/v4/canister/s34gv-3qaaa-aaaar-qcifa-cai/call"
+  ],
+  "errors": [],
+  "liveCaptureStatus": "Source observation retained · #145280 · Registry 67094 · Accepted before-state",
+  "scopesCleared": true,
+  "focusReturn": true,
+  "liveRegistry": "67094",
+  "actionIdentity": "AddOrRemoveNodeProvider/v1/1438d4a5863f23a9c71529c04db65969cd4963090d7756b2936807c31db27259"
+}

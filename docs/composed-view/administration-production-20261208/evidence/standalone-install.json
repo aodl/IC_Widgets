@@ -1,0 +1,19 @@
+{
+  "alias": "standalone",
+  "canister": "s45ab-wiaaa-aaaar-qcifq-cai",
+  "operation": "upgrade",
+  "started": "2026-12-08T18:09:52.229702+00:00",
+  "managementReturned": "2026-12-08T18:09:55.968556+00:00",
+  "managementReturnCode": 0,
+  "fromModule": "a648e9d0076cc5550f2d27688dfd010ad6d9cebb9fe91038edd3c08ddd86c4db",
+  "expectedInstalledModule": "93105bd821b250aa9396cefee0f301be50bb968cfdf2ac55bb2e7b265e5b3c3a",
+  "preInstallLiquidCycles": 2390857836792,
+  "preInstallReservedCycles": 0,
+  "settled": {
+    "sampledAt": "2026-12-08T18:10:11.634599+00:00",
+    "module": "93105bd821b250aa9396cefee0f301be50bb968cfdf2ac55bb2e7b265e5b3c3a",
+    "liquidCycles": 2372063480221,
+    "reservedCycles": 0
+  },
+  "installationWindowDebitCycles": 18794356571
+}

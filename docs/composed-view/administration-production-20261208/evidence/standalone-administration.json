@@ -1,0 +1,14 @@
+{
+  "profile": "standalone",
+  "width": 390,
+  "methods": [
+    "validate_administration_observation",
+    "validate_administration_observation"
+  ],
+  "rejected": [],
+  "errors": [],
+  "withheld": [],
+  "recordedOffline": true,
+  "operatorPackage": "86abd05c0f519927d375398287dcfe2345879191bdffbb17e3010494e5da4bd4",
+  "bulkHash": "dc7399a93535f3bd5327a057def780ab9b0d3a92b85716f60fd9615e9dba31d4"
+}

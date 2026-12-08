@@ -1,0 +1,172 @@
+{
+  "lifecycle": {
+    "id": "145280",
+    "status": 1,
+    "title": "Register a node provider 'Extragone SA' (new principal)",
+    "action": "AddOrRemoveNodeProvider",
+    "mentionsExtragone": true
+  },
+  "lifecycleReceivedAt": "2026-12-08T18:05:46Z",
+  "followUpReceivedAt": "2026-12-08T18:06:05Z",
+  "provenance": "Anonymous public query, retained raw Governance reply",
+  "latestBound": 20,
+  "visible": [
+    {
+      "id": "145488",
+      "status": 1,
+      "title": "Install the Subnet Merging Canister at Commit 208b861",
+      "action": "InstallCode",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145487",
+      "status": 1,
+      "title": "Merge subnet qj5wi into subnet pae4o",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 59,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145486",
+      "status": 4,
+      "title": "Update 40% of Cloud Engines to replica version d3a3e2b",
+      "action": "UpdateStandardEngineReplicaVersion",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145485",
+      "status": 1,
+      "title": "Update configuration of subnet: pae4o",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 7,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145484",
+      "status": 1,
+      "title": "Update configuration of subnet: qj5wi",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 7,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145483",
+      "status": 1,
+      "title": "Update configuration of subnet: qj5wi",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 7,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145482",
+      "status": 4,
+      "title": "Update subnet c4isl to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145481",
+      "status": 4,
+      "title": "Update subnet re2t4 to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145480",
+      "status": 4,
+      "title": "Update subnet uzr34 to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145479",
+      "status": 4,
+      "title": "Update subnet ejbmu to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145478",
+      "status": 4,
+      "title": "Update subnet 4zbus to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145477",
+      "status": 4,
+      "title": "Update subnet snjp4 to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145476",
+      "status": 4,
+      "title": "Update subnet qxesv to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145475",
+      "status": 4,
+      "title": "Update 20% of Cloud Engines to replica version d3a3e2b",
+      "action": "UpdateStandardEngineReplicaVersion",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145474",
+      "status": 4,
+      "title": "Update subnet w4asl to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145473",
+      "status": 4,
+      "title": "Update subnet pjljw to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145472",
+      "status": 4,
+      "title": "Update subnet qdvhd to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145471",
+      "status": 4,
+      "title": "Update subnet 2fq7c to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145470",
+      "status": 4,
+      "title": "Update subnet shefu to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145469",
+      "status": 4,
+      "title": "Update subnet fuqsr to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "lifecycle": {
+    "id": "145280",
+    "status": 1,
+    "title": "Register a node provider 'Extragone SA' (new principal)",
+    "action": "AddOrRemoveNodeProvider",
+    "mentionsExtragone": true
+  },
+  "lifecycleReceivedAt": "2026-12-08T18:05:46Z",
+  "followUpReceivedAt": "2026-12-08T18:08:37Z",
+  "provenance": "Anonymous public query, retained raw Governance reply",
+  "latestBound": 20,
+  "visible": [
+    {
+      "id": "145468",
+      "status": 4,
+      "title": "Update subnet 4utr6 to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145467",
+      "status": 4,
+      "title": "Update subnet io67a to replica version d3a3e2b",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145466",
+      "status": 1,
+      "title": "Remove 10 canister ranges from the canister migrations.",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 29,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145280",
+      "status": 1,
+      "title": "Register a node provider 'Extragone SA' (new principal)",
+      "action": "AddOrRemoveNodeProvider",
+      "mentionsExtragone": true
+    },
+    {
+      "id": "145279",
+      "status": 4,
+      "title": "Update all unassigned nodes",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 48,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145278",
+      "status": 4,
+      "title": "Update subnet tdb26 to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145276",
+      "status": 4,
+      "title": "Split subnet pae4o (13 nodes moved out)",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 56,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145275",
+      "status": 4,
+      "title": "Resize subnet pae4o: stage 3 of 3",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 31,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145274",
+      "status": 4,
+      "title": "Resize subnet pae4o: stage 2 of 3",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 31,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145273",
+      "status": 4,
+      "title": "Resize subnet pae4o: stage 1 of 3",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 31,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145272",
+      "status": 4,
+      "title": "Upgrade Internet Identity Frontend Canister to 0c75b26c9",
+      "action": "InstallCode",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145271",
+      "status": 4,
+      "title": "Upgrade Internet Identity Backend Canister to 0c75b26c9",
+      "action": "InstallCode",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145270",
+      "status": 4,
+      "title": "Upgrade the Governance Canister to Commit f4249c4",
+      "action": "InstallCode",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145269",
+      "status": 4,
+      "title": "Upgrade the Registry Canister to Commit f4249c4",
+      "action": "InstallCode",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145267",
+      "status": 4,
+      "title": "Upgrade NNS Canister: mqygn-kiaaa-aaaar-qaadq-cai to wasm with hash: 70d44c5de6942e77f35c9af22a7a4388e89490282311e8fe8ff9e79e219c67c7",
+      "action": "InstallCode",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145266",
+      "status": 4,
+      "title": "Elect new IC/HostOS revision (commit d3a3e2b)",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 50,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145265",
+      "status": 4,
+      "title": "Elect new IC/GuestOS revision (commit d3a3e2b)",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 38,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145264",
+      "status": 4,
+      "title": "Update 100% of Cloud Engines to replica version eb83094",
+      "action": "UpdateStandardEngineReplicaVersion",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145263",
+      "status": 4,
+      "title": "Update subnet x4jtx to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145262",
+      "status": 4,
+      "title": "Update subnet pzp6e to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145261",
+      "status": 4,
+      "title": "Update subnet nl6hn to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145260",
+      "status": 4,
+      "title": "Update subnet 3hhby to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145259",
+      "status": 4,
+      "title": "Update subnet mpubz to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145258",
+      "status": 4,
+      "title": "Update subnet gmq5v to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145257",
+      "status": 4,
+      "title": "Update subnet x33ed to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145256",
+      "status": 4,
+      "title": "Update subnet bkfrj to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145255",
+      "status": 4,
+      "title": "Update subnet jtdsg to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145254",
+      "status": 4,
+      "title": "Update subnet yinp6 to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145253",
+      "status": 4,
+      "title": "Update subnet 6pbhf to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145252",
+      "status": 4,
+      "title": "Update subnet e66qm to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145251",
+      "status": 4,
+      "title": "Update subnet w4rem to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145249",
+      "status": 4,
+      "title": "Update 3 API boundary node(s) to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 47,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145248",
+      "status": 4,
+      "title": "Update 80% of Cloud Engines to replica version eb83094",
+      "action": "UpdateStandardEngineReplicaVersion",
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145247",
+      "status": 4,
+      "title": "Update 1 API boundary node(s) to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 47,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145246",
+      "status": 4,
+      "title": "Update 1 API boundary node(s) to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 47,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145245",
+      "status": 4,
+      "title": "Update 1 API boundary node(s) to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 47,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145244",
+      "status": 4,
+      "title": "Update 1 API boundary node(s) to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 47,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145243",
+      "status": 4,
+      "title": "Update 1 API boundary node(s) to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 47,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145242",
+      "status": 4,
+      "title": "Update subnet lspz2 to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    },
+    {
+      "id": "145241",
+      "status": 4,
+      "title": "Update subnet o3ow2 to replica version eb83094",
+      "action": "ExecuteNnsFunction",
+      "registryFunction": 11,
+      "mentionsExtragone": false
+    }
+  ]
+}
