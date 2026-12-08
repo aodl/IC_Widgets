@@ -29,7 +29,7 @@ const caseLabel = row => {
   return caseSubject(row) + ' · Registry ' + row.registry + counts;
 };
 export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false,
-  { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit } = {}) {
+  { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit, openSubnetOperation } = {}) {
   const form = el('input');
   form.placeholder = '145052, 145053';
   form.maxLength = 750;
@@ -45,7 +45,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   const publicationPreferences = templatePanel();
   const selection = new Map();
   const filter = Object.assign(el('input'), { type: 'search', placeholder: 'Proposal ID, Registry pin or digest' });
-  const family = el('select', ['All families', 'Membership', 'Boundary', 'Split', 'Administration'].map(text => el('option', text)));
+  const family = el('select', ['All families', 'Membership', 'Boundary', 'Split', 'Administration', 'Subnet operations'].map(text => el('option', text)));
   const batch = Object.assign(el('input'), { type: 'checkbox' });
   const selected = id => selection.get(id) === true;
   function match(kind, ...keys) {
@@ -375,6 +375,16 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       const proposal = revisions[0].manifest.proposal;
       items.push(el('li', el('label', caseSelection(id), ' Administration packages without a saved case · #' + proposal + ' · ' + id.slice(0, 8)),
         administrationRevisions(revisions.sort((a, b) => b.preparedAt - a.preparedAt), proposal)));
+    }
+    if (openSubnetOperation) {
+      for (const row of rows.filter(row => row.key.startsWith('subnet-operation/'))) {
+        if (!match('Subnet operations', row.proposal, row.registry, row.id)) continue;
+        items.push(el('li', 'Subnet operation #' + row.proposal + (row.registry ? ' · Registry ' + row.registry : ' · Instruction only')
+          + ' · ' + row.id.slice(0, 8), action('Open subnet operation #' + row.proposal, () => {
+          saved.open = false;
+          openSubnetOperation(row);
+        })));
+      }
     }
     cases.replaceChildren(...items);
     for (const id of boundaryCoverage.keys()) if (!byKey.has(caseKey(id))) boundaryCoverage.delete(id);

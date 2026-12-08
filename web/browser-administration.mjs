@@ -99,6 +99,7 @@ try {
     };
     return { observe_administration: selection => call('observe_administration', '/' + selection.proposal),
       check_administration_relationships: () => call('check_administration_relationships'),
+      subnet_snapshot_on_demand: principal => call('subnet_snapshot_on_demand', '/' + principal.toText()),
       validate_administration_observation: bytes => call('validate_administration_observation', '', { method: 'POST', body: bytes }) };
   }
   async function connectOriginal() {`);
@@ -121,6 +122,17 @@ try {
       const context = await browser.newContext({ viewport: { width, height: 875 }, acceptDownloads: true });
       const errors = [], outside = [];
       await context.addInitScript(() => {
+        if (window.top === window) {
+          const post = MessagePort.prototype.postMessage;
+          MessagePort.prototype.postMessage = function (message, ...transfer) {
+            if (message?.type === 'configure' && message.instance === 'inspector') {
+              window.sendInspectorSubject = (value, offset) => post.call(this, {
+                ...message, generation: message.generation + offset, values: { ...message.values, subject: value },
+              });
+            }
+            return post.call(this, message, ...transfer);
+          };
+        }
         const computeDigest = SubtleCrypto.prototype.digest;
         SubtleCrypto.prototype.digest = async function (algorithm, data) {
           if (window.pauseAdministrationPackage && new TextDecoder().decode(data).includes('ic-widgets-administration-package/1')) {
@@ -129,7 +141,8 @@ try {
           }
           return computeDigest.call(this, algorithm, data);
         };
-        Object.defineProperty(navigator, 'clipboard', { value: { async writeText() {
+        Object.defineProperty(navigator, 'clipboard', { value: { async writeText(value) {
+          if (window.allowAdministrationCopy) { window.copiedAdministrationMarkdown = value; return; }
           throw new DOMException('Clipboard denied in controlled browser', 'NotAllowedError');
         } } });
       });
@@ -180,6 +193,21 @@ try {
       assert.equal(await editor.getByLabel('Vote', { exact: true }).inputValue(), '');
       await editor.getByLabel('Vote', { exact: true }).fill('Pending');
       await editor.getByLabel('Reviewer summary', { exact: true }).fill('The proposal registers the new principal. Separate proposals would be needed to move the two operators.');
+      if (!embedded && width === 1280) {
+        await frame.locator('.saved-reviews > summary').click();
+        const preferences = frame.locator('.saved-reviews').locator('details').filter({ has: frame.getByText('Publication template and ledger', { exact: true }) }).first();
+        await preferences.getByText('Publication template and ledger', { exact: true }).click();
+        await preferences.getByLabel('Reviewer attribution', { exact: true }).fill('Saved smoke attribution');
+        await preferences.getByLabel('Labelled neuron links, one Label | URL per line').fill('Fixture link | https://dashboard.internetcomputer.org/neuron/123');
+        await preferences.getByLabel('Footer Markdown', { exact: true }).fill('Saved smoke footer');
+        await preferences.getByRole('button', { name: 'Save publication preparation' }).click();
+        await editor.locator('.markdown-preview').last().getByText('Saved smoke attribution').waitFor();
+        await editor.locator('.markdown-preview').last().getByRole('link', { name: 'Fixture link' }).waitFor();
+        await editor.getByLabel('Attribution setting').selectOption('omit');
+        await editor.getByLabel('Footer setting').selectOption('omit');
+        assert.doesNotMatch(await editor.locator('.markdown-preview').last().innerText(), /Saved smoke|Fixture link/);
+        await frame.locator('.saved-reviews > summary').click();
+      }
       await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
       await editor.getByText('Review Markdown selected for manual copying.').waitFor();
       const generated = editor.getByRole('textbox', { name: 'Generated Markdown' });
@@ -191,6 +219,12 @@ try {
       await editor.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
       await editor.getByText(/Package prepared and retained/).waitFor();
       const earlier = await download(page, editor.getByRole('button', { name: /Download prepared ZIP/ }), join(out, profile + '-' + width + '.zip'));
+      await editor.evaluate(() => { window.allowAdministrationCopy = true; });
+      await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
+      await editor.getByText('Review Markdown copied.', { exact: true }).waitFor();
+      const copied = await editor.evaluate(() => window.copiedAdministrationMarkdown);
+      assert.equal(copied, execFileSync('unzip', ['-p', join(out, profile + '-' + width + '.zip'), 'review.md']).toString());
+      await editor.evaluate(() => { window.allowAdministrationCopy = false; });
       relationshipReply = 'terminal';
       const check = editor.getByRole('button', { name: 'Check selected nodes and related proposals' });
       await check.click();
@@ -313,7 +347,7 @@ try {
           assert.match(await editor.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /Registered.*Consensus/s);
         }
         if (id === '145286') {
-          await editor.getByText('Proposed instruction', { exact: true }).waitFor();
+          await editor.getByRole('heading', { name: 'Proposed instruction', exact: true }).waitFor();
           assert.equal(await editor.getByRole('button', { name: 'Check selected nodes and related proposals' }).count(), 0);
           assert.doesNotMatch(await editor.innerText(), /\[object HTML|\bnull\b/);
         }
@@ -328,6 +362,23 @@ try {
         if (id === '145284') assert.equal(record.Ok.outcome.Ok.effective_operator[0].node_allowance, 17n);
         if (id === '145285') assert.ok(result.technical.relationshipEvidence);
         if (id !== '145286') await page.screenshot({ path: join(out, `${profile}-${width}-${id}.png`) });
+      }
+      if (embedded) {
+        await editor.getByLabel('Saved review').selectOption({ label: await editor.getByLabel('Saved review').locator('option')
+          .filter({ hasText: '#145280' }).textContent() });
+        await editor.getByText(/Saved review · #145280/).waitFor();
+        const before = calls.length;
+        const value = subnet => ({kind:'ready', profile:{id:'urn:ic-widgets:inspection-subject',major:1},
+          revision:subnet, value:{kind:'subnet',subnet}});
+        const subnets = ['qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae',
+          'pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe'];
+        await page.evaluate(values => values.forEach((value, index) => window.sendInspectorSubject(value, index + 1)), subnets.map(value));
+        await editor.getByText(/Saved review · #145280/).waitFor();
+        assert.equal(await editor.getByLabel('Vote', { exact: true }).inputValue(), 'Pending');
+        assert.equal(calls.length, before);
+        await editor.getByRole('button', { name: 'Return to live review' }).click();
+        await expectPoll(() => calls.some(path => path.includes(subnets[1])));
+        assert.equal(calls.some(path => path.includes(subnets[0])), false);
       }
       if (profile === 'standalone' && width === 1280) {
         await editor.getByRole('button', { name: 'Back to reviewing views' }).click();

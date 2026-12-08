@@ -31,7 +31,7 @@ export function recordedSubnetOperation(id = '145487') {
   return {
     id: String(id), pin: recorded.pin, title: initial.title, observed: initial.time, finalTime: row.final.time,
     function: initial.function, payload: initial.payloadSha256, lifecycle: initial.status, bracket: initial.status === row.final.status,
-    provenance: originalSource, merge,
+    provenance: originalSource, geographyObserved: locations.observedAt, merge,
     source: merge ? instruction.source_subnet.__principal__ : instruction.subnet_id.__principal__,
     destination: merge ? instruction.destination_subnet.__principal__ : undefined,
     requested: merge ? undefined : Object.fromEntries(fields.map(([, name]) => [name, option(instruction[name])])),
@@ -135,7 +135,7 @@ export function subnetOperationMarkdown(data, draft) {
   ].filter(Boolean).join('\n\n') + '\n';
 }
 
-export function mountSubnetOperation({ back }) {
+export function mountSubnetOperation({ back, onSaved }) {
   const title = Object.assign(el('h2', 'Subnet operations review'), { tabIndex: -1 });
   const content = el('div');
   const status = styled('p', 'status');
@@ -154,6 +154,17 @@ export function mountSubnetOperation({ back }) {
     const id = await sha256(encode.encode(evidence));
     const stored = await readCases();
     if (!active()) return;
+    const caseKey = 'subnet-operation/' + id;
+    if (data.source && !stored.some(row => row.key === caseKey)) {
+      try {
+        await writeCaseRowsIf(active, { key: caseKey, id, body: evidence, proposal: data.id, registry: data.pin,
+          bytes: encode.encode(evidence).length });
+        if (active()) onSaved?.();
+      } catch (error) {
+        if (active()) status.textContent = 'The case could not be retained. Its evidence is available to download. ' + error.message;
+      }
+    }
+    if (!active()) return;
     const draftKey = 'subnet-operation-draft/' + id;
     const draft = stored.find(row => row.key === draftKey)?.value ?? { vote: 'Pending' };
     if (data.merge && data.bracket) {
@@ -168,6 +179,7 @@ export function mountSubnetOperation({ back }) {
         const members = subnet.members.map(id => ({ id, role: 'Retained', label: labels.get(id), ...point.get(id) }));
         views.append(el('section', el('h3', label, ' · ', dashboardLink('subnet', scope, scope.slice(0, 5))),
           el('p', subnet.members.length + ' registered members at Registry ' + data.pin),
+          data.geographyObserved && el('p', 'Pinned location replies observed ' + data.geographyObserved + '.'),
           map.section, subnet.diversity.length ? table(['Registered group', 'Unresolved members', 'Distinct groups'], subnet.diversity) : null));
         map.update({ key: id + '/' + scope, members });
       }
@@ -216,5 +228,10 @@ export function mountSubnetOperation({ back }) {
         action('Download evidence JSON', () => saveFile('subnet-operation-' + data.id + '.json', evidence, 'application/json'))));
     title.focus();
   }
-  return { section, show: data => attempt(() => show(data)), stop: clear, status };
+  return { section, show: data => attempt(() => show(data)), open: row => attempt(async () => {
+    clear();
+    const ticket = generation;
+    if (await sha256(encode.encode(row.body)) !== row.id) throw new Error('The retained subnet operation digest does not match.');
+    if (ticket === generation && section.isConnected) await show(JSON.parse(row.body));
+  }), stop: clear, status };
 }

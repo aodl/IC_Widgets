@@ -459,10 +459,12 @@ function dismissHistorical() {
 }
 
 function openHistorical(snapshot, id) {
-  if (administration || split) {
+  if (administration || split || subnetOperation) {
     administration?.stop();
     split?.stop();
+    subnetOperation?.stop();
     administration = split = undefined;
+    subnetOperation = undefined;
     if (library) reportContainer.before(library.section);
     secondaryLibrary.remove();
     secondaryLibrary.open = false;
@@ -512,6 +514,7 @@ const library = (!widget || inspectorWidget) && !bundledCase && !activeReplay ? 
   await pending?.settled();
 }, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA, false, {
   openHistorical, returnToLive, openAdministration: row => enterAdministration(row), openSplit: row => enterSplit(row),
+  openSubnetOperation: row => void openSubnetOperations().open(row),
   importAdministration: record => enterAdministration().importRecord(() => record),
   importSplit: record => enterSplit().importRecord(() => record),
 }) : undefined;
@@ -561,7 +564,7 @@ function openSubnetOperations(data) {
     library?.pause();
     changeView('subnet-operation', false);
     unavailable('Subnet operation evidence has no Membership or Performance scope.');
-    subnetOperation = mountSubnetOperation({ back: () => changeView('proposal') });
+    subnetOperation = mountSubnetOperation({ back: () => changeView('proposal'), onSaved: () => void library?.refresh() });
     reportStatus.textContent = '';
     reportContainer.hidden = false;
     const recorded = el('details', el('summary', 'Recorded subnet operation cases'),
@@ -648,7 +651,7 @@ if (widget) {
         if (hostValues) configure(hostValues, hostPublish);
       };
       const editor = openAdministrationView(back, row, () => {
-        if (administrationSelection === JSON.stringify(hostValues ?? {})) return false;
+      if (hostValues?.subject?.kind !== 'ready' && administrationSelection === JSON.stringify(hostValues ?? {})) return false;
         back();
         return true;
       });
