@@ -382,6 +382,7 @@ function changeView(view, focus = true, reset = false) {
   if (view !== 'administration' && administration) {
     administration.stop();
     administration = undefined;
+    if (library) reportContainer.before(library.section);
   }
   if (view !== 'split' && split) {
     split.stop();
@@ -448,6 +449,15 @@ function dismissHistorical() {
 }
 
 function openHistorical(snapshot, id) {
+  if (administration || split) {
+    administration?.stop();
+    split?.stop();
+    administration = split = undefined;
+    if (library) reportContainer.before(library.section);
+    secondaryLibrary.remove();
+    secondaryLibrary.open = false;
+    activeView = 'proposal';
+  }
   savedReview ??= { searchWasHidden: proposalSearch.hidden, overviewWasHidden: subnetOverview.hidden };
   generation++;
   if (request) request.stopped = true;
@@ -483,13 +493,18 @@ function returnToLive() {
 }
 
 let enterAdministration = row => openAdministrationView(() => changeView('proposal'), row);
+let enterSplit = row => openSplitView(row);
 const library = (!widget || inspectorWidget) && !bundledCase && !activeReplay ? mountReviewLibrary(remote, async () => {
   const pending = current?.session;
   if (request?.stopped === false) request.stopped = true;
   pending?.stop();
   await previewTask;
   await pending?.settled();
-}, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA, false, { openHistorical, returnToLive, openAdministration: row => enterAdministration(row) }) : undefined;
+}, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA, false, {
+  openHistorical, returnToLive, openAdministration: row => enterAdministration(row), openSplit: row => enterSplit(row),
+  importAdministration: record => enterAdministration().importRecord(() => record),
+  importSplit: record => enterSplit().importRecord(() => record),
+}) : undefined;
 if (library) reportContainer.before(library.section);
 const secondaryLibrary = el('details', el('summary', 'Review library and capture queue'));
 function showSplit() {
@@ -499,17 +514,35 @@ function showSplit() {
   }
 }
 
-function openAdministrationView(exit, row) {
-  if (administration) { if (row) void administration.open(row); return; }
+function openAdministrationView(exit, row, returnToConnected) {
+  if (administration) { if (row) void administration.open(row); return administration; }
   library?.pause();
   leaveBoundary?.();
   changeView('administration', false);
-  administration = mountAdministration(remote, { local: LOCAL_REPLICA, exit, savedCasesChanged: () => { void library?.refresh(); } });
+  administration = mountAdministration(remote, { local: LOCAL_REPLICA, exit, returnToConnected,
+    savedCasesChanged: () => { void library?.refresh(); } });
   reportStatus.textContent = '';
   reportContainer.hidden = false;
   reportContainer.replaceChildren(administration.section);
   if (row) void administration.open(row);
-  else administration.section.querySelector('input').focus();
+  else administration.section.querySelector('input[inputmode=numeric]').focus();
+  if (library) reportContainer.after(library.section);
+  return administration;
+}
+
+function openSplitView(row, options = {}) {
+  if (!split) {
+    library?.pause();
+    leaveBoundary?.();
+    changeView('split', false);
+    split = mountSplitInspector(remote, { local: LOCAL_REPLICA, onSaved: library?.refresh, ...options });
+    reportContainer.hidden = false;
+    reportStatus.textContent = '';
+    reportContainer.replaceChildren(split.section);
+    showSplit();
+  }
+  if (row) void split.open(row);
+  return split;
 }
 
 if (widget) {
@@ -521,7 +554,7 @@ if (widget) {
     search.hidden = true;
     document.querySelector('#subnet-search').hidden = true;
     performance.visible(false);
-    let subjectKey, boundary, hostValues, hostPublish, administrationSelection;
+    let subjectKey, boundary, hostValues, hostPublish, administrationSelection, centralSplit;
     const clearMaps = publish => {
       const empty = { kind: 'waiting', message: 'Provider and operator review has no map or performance scope.' };
       publish?.({ scene: empty, filter: empty });
@@ -529,36 +562,56 @@ if (widget) {
     enterAdministration = row => {
       administrationSelection = JSON.stringify(hostValues ?? {});
       publishScope = undefined;
-      openAdministrationView(() => {
+      const back = () => {
         changeView('proposal', false, true);
         subjectKey = undefined;
+        resumeFocus = true;
         if (hostValues) configure(hostValues, hostPublish);
-      }, row);
+      };
+      const editor = openAdministrationView(back, row, () => {
+        if (administrationSelection === JSON.stringify(hostValues ?? {})) return false;
+        back();
+        return true;
+      });
       clearMaps(hostPublish);
+      return editor;
+    };
+    enterSplit = row => {
+      if (isSplitMode(hostValues?.splitMode)) return openSplitView(row, { embedded: true });
+      centralSplit = true;
+      clearMaps(hostPublish);
+      return openSplitView(row, { returnToConnected: () => {
+        centralSplit = false;
+        changeView('proposal', false, true);
+        subjectKey = undefined;
+        resumeFocus = true;
+        configure(hostValues, hostPublish);
+        return true;
+      } });
     };
     const reviewAdministration = action('Provider and operator review', () => enterAdministration());
+    let resumeFocus = false;
     reportContainer.before(reviewAdministration);
     acceptNexusHost(widget.host, configure);
-    function configure(values, publish) {
+    function configure(values = {}, publish) {
       hostValues = values;
       hostPublish = publish;
       if (administration) {
-        if (administrationSelection === JSON.stringify(values)) { clearMaps(publish); return; }
+        if (administration.isSaved() || administrationSelection === JSON.stringify(values)) {
+          clearMaps(publish);
+          return;
+        }
         changeView('proposal', false, true);
         subjectKey = undefined;
       }
+      if (split && centralSplit) { clearMaps(publish); return; }
       reviewAdministration.hidden = isSplitMode(values.splitMode) || isBoundaryMode(values.boundaryMode);
       if (isSplitMode(values.splitMode)) {
         if (!split) {
           library?.pause();
           historicalBoundary?.clear();
           historicalBoundary = boundary = undefined;
-          changeView('split', false);
-          split = mountSplitInspector(remote, { local: LOCAL_REPLICA, embedded: true, onSaved: library?.refresh });
-          reportStatus.textContent = '';
-          reportContainer.hidden = false;
-          reportContainer.replaceChildren(split.section);
-          showSplit();
+          openSplitView(undefined, { embedded: true });
         }
         split.configure(publish);
         return;
@@ -620,6 +673,10 @@ if (widget) {
         connectedEvidence = undefined;
         connectedFilter.value = 'membership-union';
         changeView(subject?.kind === 'subnet' ? 'subnet' : 'proposal', false, true);
+        if (resumeFocus) {
+          resumeFocus = false;
+          if (!reviewAdministration.hidden) reviewAdministration.focus();
+        }
         publishScope = publish;
         if (!subject) {
           reportStatus.textContent = issue ?? 'Select a proposal or subnet to inspect.';
@@ -771,16 +828,7 @@ if (!widget && !bundledCase && !FIXTURE_REPLAY && !location.pathname.startsWith(
 
 if (!widget && !bundledCase && !activeReplay && !location.pathname.startsWith('/test-cases')) {
   const openSplit = action('Subnet Split', () => {
-    if (split) return;
-    library?.pause();
-    leaveBoundary?.();
-    changeView('split', false);
-    split = mountSplitInspector(remote, { local: LOCAL_REPLICA, onSaved: library?.refresh });
-    reportContainer.hidden = false;
-    reportStatus.textContent = '';
-    reportContainer.replaceChildren(split.section);
-    showSplit();
-    split.section.querySelector('input').focus();
+    enterSplit().section.querySelector('input[inputmode=numeric]').focus();
   });
   document.querySelector('#view-switch').append(openSplit, action('Provider and operator review', () =>
     openAdministrationView(() => changeView('proposal'))));

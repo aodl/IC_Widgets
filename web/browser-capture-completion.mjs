@@ -170,6 +170,8 @@ try {
     };
   });
   const packageStart = performance.now();
+  await page.getByLabel('Select cases for bulk actions').check();
+  await page.getByRole('button', { name: 'Select visible cases', exact: true }).click();
   await button('Prepare selected reviews').click();
   await library.getByText(/21 packages saved locally.*Failed, retry available/).waitFor(wait);
   await button('Prepare selected reviews').click();
@@ -201,7 +203,7 @@ try {
     await other.goto(url);
     const imported = other.locator('.review-library');
     await imported.getByText('Saved reviews', { exact: true }).click();
-    await imported.getByLabel('Import historical review case').setInputFiles(resolve(output, 'original-case.json'));
+    await imported.getByLabel('Import portable case JSON').setInputFiles(resolve(output, 'original-case.json'));
     await imported.getByText(/Historical case imported/).waitFor();
     await imported.getByText('Publication template and ledger', { exact: true }).evaluate(node => { node.parentElement.open = true; });
     await imported.getByLabel('Review heading', { exact: true }).fill('Review');

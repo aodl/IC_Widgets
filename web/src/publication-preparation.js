@@ -57,6 +57,8 @@ function urlParts(text, hosts, pattern) {
   return match;
 }
 
+export const publicationSettingsChanged = 'ic-widgets-publication-settings-changed';
+
 const forum = text => urlParts(text, ['forum.dfinity.org'], /^\/t\/(?:[^/]+\/)?([1-9]\d*)(?:\/([1-9]\d*))?\/?$/);
 const xPost = text => urlParts(text, ['x.com', 'twitter.com'], /^\/(?:[^/]+|i\/web)\/status\/([1-9]\d*)(?:\/photo\/([1-9]\d*))?\/?$/);
 const canonicalSubnet = value => {
@@ -214,6 +216,7 @@ export function templatePanel() {
     const bytes = encoder.encode(JSON.stringify(value)).length;
     if (bytes > maxBytes || value.ledger.length > 100) throw new Error('Publication data exceeds the local limit.');
     await writeCaseRows({ key: 'publication', value, bytes });
+    document.dispatchEvent(new CustomEvent(publicationSettingsChanged, { detail: value.template }));
   }
   panel.append(styled('div', 'actions', action('Save publication preparation', () => void respond(async () => {
     if (ledger.value.length > maxBytes) throw new Error('Publication data exceeds the local limit.');

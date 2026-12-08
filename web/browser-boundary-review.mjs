@@ -209,7 +209,7 @@ if (scope !== 'source-only') {
     if (process.env.NEXUS_BOUNDARY_RETAINED_CASE) {
       const library = inspector.locator('.review-library');
       await library.getByText('Saved reviews', { exact: true }).click();
-      await library.getByLabel('Import historical review case').setInputFiles(process.env.NEXUS_BOUNDARY_RETAINED_CASE);
+      await library.getByLabel('Import portable case JSON').setInputFiles(process.env.NEXUS_BOUNDARY_RETAINED_CASE);
       await library.getByRole('button', { name: 'Open historical review', exact: true }).click();
       await library.getByRole('heading', { name: /Imported historical case.*145096/ }).waitFor();
       await map.getByText(/Historical API Boundary pool.*145096.*66,565/).waitFor();

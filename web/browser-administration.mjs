@@ -169,15 +169,15 @@ try {
       if (embedded) await page.getByRole('button', { name: 'Focus Membership inspector' }).click();
       release();
       held = undefined;
-      await editor.getByText(/Accepted before-state/).waitFor();
-      await editor.getByText(/Registration leaves operator assignments/).waitFor();
-      await editor.getByText(/Governance register replies replayed/).waitFor().catch(async error => {
+      await editor.getByText(/Source observation retained.*Accepted before-state/).waitFor();
+      await editor.getByText(/Registration leaves operator assignments/).first().waitFor();
+      await editor.getByText(/Governance register replies replayed/).first().waitFor().catch(async error => {
         console.error(await editor.innerText(), errors);
         throw error;
       });
       assert.equal(await editor.getByLabel('Vote', { exact: true }).inputValue(), '');
       await editor.getByLabel('Vote', { exact: true }).fill('Pending');
-      await editor.getByLabel('Conclusion', { exact: true }).fill('The proposal registers the new principal. Separate proposals would be needed to move the two operators.');
+      await editor.getByLabel('Reviewer summary', { exact: true }).fill('The proposal registers the new principal. Separate proposals would be needed to move the two operators.');
       await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
       await editor.getByText('Review Markdown selected for manual copying.').waitFor();
       const generated = editor.getByRole('textbox', { name: 'Generated Markdown' });
@@ -208,14 +208,14 @@ try {
       await editor.getByText(/Saved review · #145280/).waitFor();
       assert.equal(await editor.getByLabel('Vote', { exact: true }).inputValue(), 'Pending');
       assert.equal(calls.length, firstCalls);
-      await editor.getByLabel('Conclusion', { exact: true }).fill('Second draft. Original package remains available.');
+      await editor.getByLabel('Reviewer summary', { exact: true }).fill('Second draft. Original package remains available.');
       await editor.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
       await editor.getByRole('button', { name: /Download prepared ZIP/ }).nth(1).waitFor();
       const restored = await download(page, editor.getByRole('button', { name: /Download prepared ZIP/ }).nth(1), join(out, profile + '-' + width + '-earlier.zip'));
       assert.equal(restored, earlier);
       assert.equal(calls.length, firstCalls);
       await page.screenshot({ path: join(out, profile + '-' + width + '.png'), fullPage: !embedded });
-      await editor.getByLabel('Conclusion', { exact: true }).fill('This aborted preparation must never be saved.');
+      await editor.getByLabel('Reviewer summary', { exact: true }).fill('This aborted preparation must never be saved.');
       await editor.evaluate(() => { window.pauseAdministrationPackage = true; });
       await editor.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
       await expectPoll(() => editor.evaluate(() => typeof window.releaseAdministrationPackage === 'function'));
@@ -250,7 +250,7 @@ try {
       await frame.getByText('Saved provider and operator reviews').click();
       await editor.getByText('Predecessor and selected records').click();
       assert.equal(await frame.locator('.administration-review select option').count(), 2);
-      const openFile = editor.getByLabel('Open an administration case file');
+      const openFile = editor.getByLabel('Import portable case JSON');
       const upload = async (id, alter, relationshipEvidence) => {
         const [payload] = IDL.decode(captureType, captures.get(id));
         alter?.(payload.Ok.outcome.Ok, payload.Ok);
@@ -335,6 +335,8 @@ try {
         assert.equal(await editor.getByLabel('Vote', { exact: true }).inputValue(), 'Pending');
         await editor.getByRole('button', { name: 'Back to reviewing views' }).click();
         await frame.locator('.saved-reviews > summary').click();
+        await library.getByLabel('Select cases for bulk actions').check();
+        await library.getByRole('button', { name: 'Select visible cases', exact: true }).click();
         await library.getByRole('button', { name: 'Prepare selected reviews' }).click();
         await frame.getByText(/^\d+ packages saved locally\.$/).waitFor();
         const bulk = library.getByRole('button', { name: 'Download completed reviews' });

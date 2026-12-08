@@ -6,7 +6,7 @@ import { action, el, saveFile, styled, time } from './view.js';
 import { boundaryTechnical } from './boundary-report.js';
 import { boundaryLifecycleObservation } from './terminal-outcome.js';
 import { captureQueuedProposal, capturedDiscoveryBinding, checkCapturedDiscovery, continueQueuedProposal, observeQueuedBaseline, verifyCapturedAssignments } from './review-capture.js';
-import { maxCaseBytes, proposalQueue, sha256, verifyCase } from './review-case.js';
+import { caseSchema, maxCaseBytes, proposalQueue, sha256, verifyCase } from './review-case.js';
 import { caseRecord, deleteCaseRow, readCases, writeCaseRows } from './review-case-store.js';
 import { diagnosisMarkdown, evidenceJSON } from './review-diagnosis.js';
 import { assignmentComplete, assignmentLabel, resolveReviewEvidence, technicalReviewEvidence } from './review-evidence.js';
@@ -28,7 +28,8 @@ const caseLabel = row => {
     + (row.beforeCount === row.selectedCount ? '' : ' → ' + row.selectedCount) + ' roles';
   return caseSubject(row) + ' · Registry ' + row.registry + counts;
 };
-export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false, { openHistorical, returnToLive, openAdministration } = {}) {
+export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false,
+  { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit } = {}) {
   const form = el('input');
   form.placeholder = '145052, 145053';
   form.maxLength = 750;
@@ -43,6 +44,20 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   editor.hidden = true;
   const publicationPreferences = templatePanel();
   const selection = new Map();
+  const filter = Object.assign(el('input'), { type: 'search', placeholder: 'Proposal ID, Registry pin or digest' });
+  const family = el('select', ['All families', 'Membership', 'Boundary', 'Split', 'Administration'].map(text => el('option', text)));
+  const batch = Object.assign(el('input'), { type: 'checkbox' });
+  const selected = id => selection.get(id) === true;
+  function match(kind, ...keys) {
+    return (!family.selectedIndex || family.value === kind) &&
+      keys.join(' ').toLowerCase().includes(filter.value.trim().replace(/^#/, '').toLowerCase());
+  }
+  function caseSelection(id) {
+    const control = Object.assign(el('input'), { type: 'checkbox', checked: selected(id), hidden: !batch.checked });
+    control.setAttribute('aria-label', 'Select case for bulk actions');
+    control.addEventListener('change', () => selection.set(id, control.checked));
+    return control;
+  }
   let queueWrites = Promise.resolve();
   let observedPackages = new Set(), refreshTicket = 0;
   const boundaryCoverage = new Map();
@@ -107,16 +122,16 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   });
   const bulk = action('Download completed reviews', () => void attempt(async () => {
     const stored = await readCases();
-    const rows = stored.filter(row => row.key.startsWith('package/') && selection.get(row.id) !== false);
+    const rows = stored.filter(row => row.key.startsWith('package/') && selected(row.id));
     const splitPackages = new Map();
     for (const row of stored.filter(row => row.key.startsWith('split-package/') && row.manifest
-        && selection.get(row.caseId) !== false)) {
+        && selected(row.caseId))) {
       if ((splitPackages.get(row.caseId)?.preparedAt ?? -1) <= (row.preparedAt ?? 0)) splitPackages.set(row.caseId, row);
     }
     const administrationPackages = new Map();
     for (const row of stored.filter(row => row.key.startsWith('administration-package/') && row.manifest)) {
       const id = row.key.split('/')[1];
-      if (selection.get(id) !== false && (administrationPackages.get(id)?.preparedAt ?? -1) <= row.preparedAt) {
+      if (selected(id) && (administrationPackages.get(id)?.preparedAt ?? -1) <= row.preparedAt) {
         administrationPackages.set(id, row);
       }
     }
@@ -149,14 +164,31 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     const excluded = [];
     for (const row of stored.filter(row => /^(?:case|diagnosis)\//.test(row.key) && !rows.some(pkg => pkg.id === row.id))) {
       excluded.push({ proposalIds: row.ids, caseSha256: row.id, currentChecks: (await effectiveCase(row, byKey)).checks,
-        state: selection.get(row.id) === false ? 'Not selected' : 'Package pending' });
+        state: selected(row.id) ? 'Package pending' : 'Not selected' });
     }
     files.push(['batch-index.json', encoder.encode(JSON.stringify({ completed: index, excluded, queue: jobsRecord?.jobs ?? [] }, null, 2) + '\n')]);
     saveFile('completed-review-packages.zip', reviewZip(files), 'application/zip');
     message.textContent = 'Bulk package sent to the browser’s download mechanism.';
   }));
+  const chooseVisible = action('Select visible cases', () => {
+    for (const control of cases.querySelectorAll('input[type=checkbox]')) {
+      control.checked = true;
+      control.dispatchEvent(new Event('change'));
+    }
+  });
+  const batchActions = styled('div', 'actions', chooseVisible, prepare, stopPreparation, bulk);
+  batchActions.hidden = true;
+  batch.addEventListener('change', () => {
+    batchActions.hidden = !batch.checked;
+    if (!batch.checked) { selection.clear(); renderTicket++; }
+    void attempt(refresh);
+  });
   const saved = styled('details', 'card saved-reviews', el('summary', 'Saved reviews'),
-    el('label', 'Import historical review case', upload), cases, styled('div', 'actions', prepare, stopPreparation, bulk), publicationPreferences.panel);
+    el('label', 'Import portable case JSON', upload), el('p', 'Use the case JSON from the review editor or saved review.'),
+    el('label', 'Filter by proposal or capture', filter), el('label', 'Review family', family),
+    el('label', batch, 'Select cases for bulk actions'), batchActions, cases, publicationPreferences.panel);
+  filter.addEventListener('input', () => void attempt(refresh));
+  family.addEventListener('change', () => void attempt(refresh));
   const capture = styled('details', 'card capture-operations', el('summary', 'Capture queue'),
     el('p', 'Capture proposals before execution. Adoption or execution can occur before the voting deadline.'),
     el('label', 'Proposal IDs from Activity', form), el('label', 'Review domain', domain),
@@ -174,7 +206,22 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     upload.value = '';
     if (!file) return;
     if (file.size > maxCaseBytes * 2 + 1024) throw new Error('Review case file is too large.');
-    const captured = await verifyCase(JSON.parse(await file.text()));
+    const text = await file.text();
+    const record = JSON.parse(text);
+    const schema = typeof record?.body === 'string' ? JSON.parse(record.body)?.schema : record?.schema;
+    if (record?.schema && record.schema !== schema) throw new Error('The portable case declares conflicting schemas.');
+    if (schema === 'ic-widgets-administration-case/1' && importAdministration) {
+      saved.open = false;
+      await importAdministration(record);
+      return;
+    }
+    if (['ic-widgets-split-case/1', 'ic-widgets-split-replay/1'].includes(schema) && importSplit) {
+      saved.open = false;
+      await importSplit({ text, candidate: record });
+      return;
+    }
+    if (schema !== caseSchema) throw new Error('Unsupported portable case JSON schema.');
+    const captured = await verifyCase(record);
     const existing = (await readCases()).some(row => row.key === caseKey(captured.id));
     if (!existing) await writeCaseRows(caseRecord(captured, true));
     await refresh();
@@ -238,14 +285,13 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         row.evidence, 'application/json')))));
     const items = [];
     for (const row of stored) {
+      if (!match(row.scope?.pool ? 'Boundary' : 'Membership', ...row.ids, row.registry, row.id)) continue;
       const { checks: stages } = await effectiveCase(row, byKey);
       if (ticket !== refreshTicket) return;
       const prepared = packages.has(row.id);
-      const selected = Object.assign(el('input'), { type: 'checkbox', checked: selection.get(row.id) !== false });
-      selected.addEventListener('change', () => selection.set(row.id, selected.checked));
       const versions = rows.filter(item => item.key.startsWith('package-version/' + row.id + '/'));
-      items.push(el('li', el('label', selected, row.scope?.pool ? ' ' + caseLabel(row) + ' · ' + stages.comparison
-        : ' #' + row.ids.join(' + #') + ' · Original Registry ' + row.registry + ' · ' + stages.comparison),
+      items.push(el('li', el('label', caseSelection(row.id), (row.scope?.pool ? ' ' + caseLabel(row)
+        : ' #' + row.ids.join(' + #') + ' · Original Registry ' + row.registry) + ' · ' + row.id.slice(0, 8) + ' · ' + stages.comparison),
         el('p', 'Assignment: ' + stages.assignments + ' · Discovery: ' + stages.discovery + ' · Package: ' + (prepared ? 'saved' : 'not prepared')),
         styled('div', 'actions',
           action('Open historical review', () => void attempt(() => row.evidence ? openDiagnosis(row) : open(row))),
@@ -275,19 +321,20 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     }
     for (const row of rows.filter(row => row.key.startsWith('split/'))) {
       const id = row.key.slice('split/'.length);
-      const selected = Object.assign(el('input'), { type: 'checkbox', checked: selection.get(id) !== false });
-      selected.addEventListener('change', () => selection.set(id, selected.checked));
-      items.push(el('li', el('label', selected, ' Split #' + row.proposal + ' · Registry ' + row.registry + ' · ' + row.basis),
-        el('p', 'Open this case from Saved split reviews. The selection here applies to bulk preparation and download.')));
+      if (!match('Split', row.proposal, row.registry, id)) continue;
+      items.push(el('li', el('label', caseSelection(id), ' Split #' + row.proposal + ' · Registry ' + row.registry + ' · ' + row.basis + ' · ' + id.slice(0, 8)),
+        openSplit ? action('Open Split review #' + row.proposal, () => {
+          saved.open = false;
+          openSplit(row);
+        }) : el('p', 'Open this case from Saved split reviews.')));
     }
     for (const row of rows.filter(row => row.key.startsWith('administration/'))) {
       const id = row.record.caseSha256;
+      if (!match('Administration', row.proposal, row.registry, id)) continue;
       const keys = administrationKeys(id);
-      const selected = Object.assign(el('input'), { type: 'checkbox', checked: selection.get(id) !== false });
-      selected.addEventListener('change', () => selection.set(id, selected.checked));
       const revisions = rows.filter(item => item.key.startsWith(keys.packages)).sort((a, b) => b.preparedAt - a.preparedAt);
-      items.push(el('li', el('label', selected, ' Provider and operator review #' + row.proposal
-        + (row.registry ? ' · Registry ' + row.registry : ' · Proposal observation')),
+      items.push(el('li', el('label', caseSelection(id), ' Provider and operator review #' + row.proposal
+        + (row.registry ? ' · Registry ' + row.registry : ' · Proposal observation') + ' · ' + id.slice(0, 8)),
         styled('div', 'actions', openAdministration ? action('Open administration review #' + row.proposal, () => {
           saved.open = false;
           openAdministration(row);
@@ -464,7 +511,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       const rows = await readCases();
       const template = rows.find(row => row.key === 'publication')?.value.template;
       const byKey = new Map(rows.map(row => [row.key, row]));
-      for (const row of rows.filter(row => /^(?:case|diagnosis)\//.test(row.key) && selection.get(row.id) !== false)) {
+      for (const row of rows.filter(row => /^(?:case|diagnosis)\//.test(row.key) && selected(row.id))) {
         if (ticket !== renderTicket || !section.isConnected) break;
         try {
           const draft = byKey.get('draft/' + row.id)?.draft ?? {};
@@ -490,7 +537,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           failed.push('#' + row.ids.join(' + #') + ': ' + error.message);
         }
       }
-      for (const row of rows.filter(row => row.key.startsWith('split/') && selection.get(row.key.slice('split/'.length)) !== false)) {
+      for (const row of rows.filter(row => row.key.startsWith('split/') && selected(row.key.slice('split/'.length)))) {
         if (ticket !== renderTicket || !section.isConnected) break;
         try {
           const captured = await openSplitCase(row.record, { acceptedDigest: row.acceptedDigest });
@@ -509,7 +556,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           failed.push('Split #' + row.proposal + ': ' + error.message);
         }
       }
-      for (const row of rows.filter(row => row.key.startsWith('administration/') && selection.get(row.record.caseSha256) !== false)) {
+      for (const row of rows.filter(row => row.key.startsWith('administration/') && selected(row.record.caseSha256))) {
         if (ticket !== renderTicket || !section.isConnected) break;
         try {
           const { data, draft } = await restoreAdministration(row, rows);

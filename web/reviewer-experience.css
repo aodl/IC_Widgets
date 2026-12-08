@@ -53,6 +53,9 @@
 .markdown-preview ins { color: #087748; }
 .markdown-preview del { color: #ad263f; }
 .markdown-preview table { display: block; max-width: 100%; overflow-x: auto; }
+.administration-review fieldset { min-width: 0; margin-block: .7rem; }
+.administration-review .publication-default { white-space: pre-wrap; overflow-wrap: anywhere; }
+.administration-review .markdown-preview { overflow-wrap: anywhere; }
 
 .activity-current { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; }
 .activity-navigation { display: flex; gap: .35rem; grid-column: 1 / -1; }

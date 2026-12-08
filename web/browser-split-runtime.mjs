@@ -66,7 +66,7 @@ try {
     await page.goto(origin('standalone'));
     await page.getByRole('button', { name: 'Subnet Split', exact: true }).click();
     await page.getByText('Saved split reviews', { exact: true }).click();
-    await page.getByLabel('Open portable split case').setInputFiles(evidence);
+    await page.getByLabel('Import portable case JSON').setInputFiles(evidence);
     await page.getByText(/Saved split · #145276 · Registry 66961/).waitFor();
     const manuscript = page.getByRole('textbox', { name: 'Generated Markdown' });
     assert.match(await manuscript.inputValue(), /projected 26-node parent/);
@@ -115,6 +115,8 @@ try {
     const savedLibrary = page.locator('.saved-reviews');
     await savedLibrary.getByText('Saved reviews', { exact: true }).click();
     await savedLibrary.getByText(/Split #145276 · Registry/).waitFor();
+    await savedLibrary.getByLabel('Select cases for bulk actions').check();
+    await savedLibrary.getByRole('button', { name: 'Select visible cases', exact: true }).click();
     await savedLibrary.getByRole('button', { name: 'Prepare selected reviews', exact: true }).click();
     await page.getByText(/packages saved locally/).waitFor();
     const [bulk] = await Promise.all([page.waitForEvent('download'),
@@ -136,7 +138,7 @@ try {
     await page.getByRole('button', { name: 'Open prepared example' }).click();
     const inspector = page.frameLocator('iframe[title="Subnet Split Review"]');
     await inspector.getByText('Saved split reviews', { exact: true }).click();
-    await inspector.getByLabel('Open portable split case').setInputFiles(evidence);
+    await inspector.getByLabel('Import portable case JSON').setInputFiles(evidence);
     const remaining = page.frameLocator('iframe[title="Remaining subnet map"]');
     const moved = page.frameLocator('iframe[title="New subnet map"]');
     await remaining.locator('#map-widget-status').getByText(/Remaining subnet · projected parent 26 → result 13/).waitFor();

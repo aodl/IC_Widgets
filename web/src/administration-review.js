@@ -1,7 +1,7 @@
 import { IDL } from '@icp-sdk/core/candid';
 import { liveError, result } from './client.js';
 import { dashboardUrl } from './dashboard.js';
-import { publicationReview } from './publication-preparation.js';
+import { normalizedTemplate, publicationReview } from './publication-preparation.js';
 import { sha256 } from './review-case.js';
 import { reviewZip } from './review-export.js';
 import { escape, markdownTable } from './review-markdown.js';
@@ -146,6 +146,7 @@ export function administrationSummary(data) {
   const action = row.initial.action[kind];
   const operators = row.original_operators.map(([id, item]) => ({ id: principal(id),
     provider: 'Registered' in item.state ? principal(item.state.Registered.provider) : undefined,
+    centre: item.state.Registered?.dc_id,
     state: branch(item.state) }));
   const notes = [...row.issues];
   const fields = [];
@@ -278,8 +279,22 @@ export function administrationSourceNotes(data) {
   ].filter(Boolean);
 }
 
-export function relatedSummary(related) {
+export function relatedSummary(related, technical = false) {
   if (!related) return [];
+  if (!technical) {
+    const matchingText = related.proposals.some(row => row.textual.length);
+    const executable = related.proposals.some(row => row.operators.length || row.providers.length || row.linked_nodes.length);
+    return [
+      related.textual_checked
+        ? (matchingText ? 'The checked proposal texts included references to selected principals.'
+          : `No selected principal was found in the ${related.textual_checked} full proposal texts checked.`)
+        : 'No full proposal texts were checked.',
+      related.pagination_complete && !related.text_incomplete ? '' : 'The search had incomplete coverage of open and adopted proposals.',
+      related.executable_unchecked ? 'Some executable actions were unsupported or could not be decoded.'
+        : !executable && 'No supported executable relationship was found in the checked proposals.',
+      ...related.issues,
+    ].filter(Boolean);
+  }
   return [
     'Related proposal check at ' + date(related.observedAt) + '. ' + (related.pagination_complete ? 'Open and adopted pagination completed.' : 'Open and adopted pagination was partial.'),
     `${related.textual_checked} full proposal texts checked${related.text_incomplete ? `; ${related.text_incomplete} texts were incomplete` : ''}.`,
@@ -317,8 +332,8 @@ function markdown(data, { vote, summary, attribution }, style) {
     '# ' + escape(style.heading || 'Proposal review') + ` · [#${data.id}](${dashboardUrl('proposal', data.id)})`,
     (attribution || style.attribution) && escape(attribution || style.attribution),
     ...(style.links ?? []).map(({ label, url }) => `[${escape(label)}](${url})`),
-    vote && '**VOTE** · ' + escape(vote), summary && '**Conclusion** · ' + escape(summary),
-    '**TLDR** · ' + escape(review.direct),
+    vote && '**VOTE** · ' + escape(vote), summary && '**Reviewer summary** · ' + escape(summary),
+    !summary && '**Proposed effect** · ' + escape(review.direct),
     ...administrationSourceNotes(data).map(escape),
     data.recordedSource?.announcement && `[Forum announcement](${data.recordedSource.announcement})`,
     data.unverifiedRelationships && 'An imported relationship attachment was retained for reference. Its findings are excluded from this review.',
@@ -330,7 +345,8 @@ function markdown(data, { vote, summary, attribution }, style) {
     nodes.length > 0 && `${nodes.filter(node => node.record === 'Registered').length} registered nodes established among ${nodes.length} selected IDs. Operator populations remain outside this check.`,
     nodes.length > 0 && markdownTable({ headers: ['Selected node', 'Registry record', 'Operator', 'Assignment'],
       rows: nodes.map(node => [node.id, node.record, node.operator ?? 'Unresolved', node.assignment]) }),
-    review.operators.length ? review.operators.map(item => '- Operator `' + item.id + '` · ' + (item.provider ? 'observed provider `' + item.provider + '`' : item.state)).join('\n') : '',
+    review.operators.length ? review.operators.map(item => '- Operator `' + item.id + '`' + (item.centre ? ' · ' + escape(item.centre) : '')
+      + ' · ' + (item.provider ? 'observed provider `' + item.provider + '`' : item.state)).join('\n') : '',
     review.notes.map(note => '- ' + escape(note)).join('\n'),
     ...relatedSummary(data.related).map(escape),
     ...(data.related?.proposals ?? []).map(row => `- [#${row.proposal}](${dashboardUrl('proposal', String(row.proposal))}) · ${lifecycleText(row.status)} · ${relatedReasons(row, data).map(escape).join(' / ')}`),
@@ -339,8 +355,21 @@ function markdown(data, { vote, summary, attribution }, style) {
   ].filter(Boolean).join('\n\n') + '\n';
 }
 
-export const administrationMarkdown = (data, draft, template) => publicationReview(markdown, data, draft,
-  { ...template, footer: draft.footer ?? template?.footer });
+export function administrationPublicationOptions(draft, template) {
+  const saved = normalizedTemplate(template ?? {});
+  const attributionMode = draft.attributionMode ?? (draft.attribution?.trim() ? 'custom' : 'default');
+  const footerMode = draft.footerMode ?? (draft.footer === undefined ? 'default' : draft.footer ? 'custom' : 'omit');
+  const attribution = attributionMode === 'omit' ? '' : attributionMode === 'custom' ? draft.attribution ?? '' : saved.attribution;
+  // Before explicit modes, custom text could still inherit the saved links.
+  const neuronLinks = attributionMode === 'omit' ? '' : draft.attributionMode === 'custom' ? draft.attributionLinks ?? '' : saved.neuronLinks;
+  const footer = footerMode === 'omit' ? '' : footerMode === 'custom' ? draft.footer ?? '' : saved.footer;
+  return { attributionMode, footerMode, template: normalizedTemplate({ ...saved, attribution, neuronLinks, footer }) };
+}
+
+export function administrationMarkdown(data, draft, template) {
+  const options = administrationPublicationOptions(draft, template);
+  return publicationReview(markdown, data, { vote: draft.vote, summary: draft.summary }, options.template);
+}
 
 export async function prepareAdministration(data, draft, template) {
   const technical = JSON.stringify({ ...data.record, ...(data.related && { relationshipEvidence: data.related.wire }),
