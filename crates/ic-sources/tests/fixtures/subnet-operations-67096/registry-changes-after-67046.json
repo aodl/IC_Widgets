@@ -1,0 +1,11 @@
+{
+  "name": "registry-changes-after-67046",
+  "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+  "method": "get_changes_since",
+  "startedAt": "2026-12-08T21:27:10.703Z",
+  "observedAt": "2026-12-08T21:27:12.075Z",
+  "requestSha256": "4eba17d026a0e37340e30e348888fd9b737127a6bd0e8ad6f77b41abdd033290",
+  "replySha256": "7ae58445bfa5a0e4ae3e50b564bf0eb415b5fe028a15242a99e3294593b7b3f3",
+  "bytes": 975700,
+  "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+}
