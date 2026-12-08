@@ -424,6 +424,43 @@ try {
         const reopened = JSON.parse(await readFile(await exported.path()));
         assert.deepEqual(reopened.recordedSource, JSON.parse(authenticRecord).recordedSource);
         assert.equal(calls.length, offline);
+        await editor.getByLabel('Reviewer summary', { exact: true }).fill('Capacity recovery smoke.');
+        const database = async operation => editor.evaluate((_, operation) => new Promise((resolve, reject) => {
+          const open = indexedDB.open('ic-widgets-review-cases-v1', 1);
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const db = open.result;
+            const tx = db.transaction('rows', 'readwrite');
+            const rows = tx.objectStore('rows');
+            const keys = rows.getAllKeys();
+            keys.onsuccess = () => {
+              if (operation === 'fill') {
+                for (let index = keys.result.length; index < 192; index++) rows.put({key:'test-capacity/' + index, bytes:0});
+              }
+            };
+            tx.oncomplete = () => { db.close(); resolve(keys.result); };
+            tx.onerror = () => { db.close(); reject(tx.error); };
+          };
+        }), operation);
+        const originalKeys = await database('fill');
+        await editor.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
+        await editor.getByText(/Capture storage is full/).waitFor();
+        await editor.getByRole('button', { name: 'Back to reviewing views' }).click();
+        await frame.locator('.saved-reviews > summary').click();
+        const orphan = library.getByRole('listitem').filter({ hasText: 'Administration packages without a saved case · #145280' });
+        await orphan.getByText(/Prepared administration revisions/).click();
+        const remove = orphan.getByRole('button', { name: /Delete revision/ }).first();
+        const removed = (await remove.textContent()).split(' ').at(-1);
+        page.once('dialog', dialog => dialog.accept());
+        await remove.click();
+        await orphan.getByRole('button', { name: 'Delete revision ' + removed, exact:true }).waitFor({ state:'detached' });
+        await library.getByRole('button', { name: 'Open administration review #145280' }).click();
+        await editor.getByText(/Saved review · #145280/).waitFor();
+        await editor.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
+        await editor.getByText(/Package prepared and retained/).waitFor();
+        await expectPoll(async () => (await database('read')).length === 192);
+        const retainedKeys = new Set(await database('read'));
+        assert.deepEqual(originalKeys.filter(key => !retainedKeys.has(key)).map(key => key.split('/').at(-1).slice(0, 12)), [removed]);
         blocked = false;
       }
       assert.deepEqual(errors, []);
