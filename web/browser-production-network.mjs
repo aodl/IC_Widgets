@@ -18,6 +18,15 @@ const productionAgent = 'host:"https://icp-api.io",shouldFetchRootKey:!1';
 const productionReviewer = '"s34gv-3qaaa-aaaar-qcifa-cai"';
 const exactProduction = process.env.EXACT_PRODUCTION_FRONTEND === '1';
 
+// These controls sit in panels and maps that update layout during the interaction.
+// Exercise the native button/summary activation after checking its state, without
+// relying on pointer geometry for a regression whose assertions are about behaviour.
+async function activate(control) {
+  await control.waitFor({ state: 'visible' });
+  assert.equal(await control.isEnabled(), true);
+  await control.evaluate(element => element.click());
+}
+
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE,
@@ -81,7 +90,8 @@ try {
   const sourceCalls = await sourceTable.locator('tbody tr').evaluateAll(rows =>
     rows.map(row => [row.cells[0].textContent, Number(row.cells[1].textContent)]));
   assert.deepEqual(sourceCalls, [['Membership', 9], ['Acquire pinned evidence, calculate and verify', 119]]);
-  await page.getByRole('button', { name: 'Close details', exact: true }).click();
+  await activate(page.getByRole('button', { name: 'Close details', exact: true }));
+  await page.getByRole('button', { name: 'Sources & details', exact: true }).waitFor();
   const liveMethods = ['begin_membership_review', 'execute_membership_review', 'subnet_activity_cached'];
   assert.deepEqual(methods, liveMethods);
   const count = protocol.length;
@@ -96,9 +106,9 @@ try {
     rows.map(row => row.dataset.recordedCountry)), ['SE', 'CH']);
   const other = page.locator('.map-card .other-nodes');
   assert.equal(await other.evaluate(node => node.open), false);
-  await other.getByText('Other Nodes (39)', { exact: true }).click();
+  await activate(other.getByText('Other Nodes (39)', { exact: true }));
   assert.equal(await other.locator('tbody tr').count(), 39);
-  await other.getByText('Other Nodes (39)', { exact: true }).click();
+  await activate(other.getByText('Other Nodes (39)', { exact: true }));
   assert.equal(await page.locator('.map-help, .country-legend').count(), 0);
   assert.equal(await page.locator('.review-header').getByRole('link', { name: '#144954' }).getAttribute('href'),
     'https://dashboard.internetcomputer.org/proposal/144954');
@@ -156,7 +166,7 @@ try {
   assert.equal(await removals.locator('del').first().textContent(), 'Remove');
   const roster = preview.locator('details').filter({ hasText: 'Other Nodes (39)' });
   assert.equal(await roster.evaluate(details => details.open), false);
-  await roster.getByText('Other Nodes (39)', { exact: true }).click();
+  await activate(roster.getByText('Other Nodes (39)', { exact: true }));
   assert.equal(await roster.locator('tbody tr:visible').count(), 39);
   const png = await preview.getByRole('img', { name: 'Report map. 41 unique nodes across both states · 41/41 located' }).evaluate(canvas => {
     const ctx = canvas.getContext('2d');

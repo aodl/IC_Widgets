@@ -8,10 +8,22 @@ import { resolve } from 'node:path';
 import { testCatalogue } from './test-cases/catalogue.mjs';
 import { verifyEmbeddedGateway } from './verify-embedded-frontend.mjs';
 
-const [project, output, scope] = process.argv.slice(2);
+async function activate(control) {
+  await control.waitFor({ state: 'visible' });
+  assert.equal(await control.isEnabled(), true);
+  await control.evaluate(element => element.click());
+}
+
+function verifyPublicationProvenance(markdown, item) {
+  const synthetic = item.activity || /synthetic/i.test(item.kind) || item.lifecycleLabel.startsWith('Constructed');
+  assert.equal(markdown.includes('This comparison uses synthetic evidence.'), Boolean(synthetic), item.id);
+  assert.equal(markdown.includes('Synthetic role evidence supplements this recorded comparison.'), Boolean(item.roleSupplement), item.id);
+}
+
+const [project, output, scope, alias] = process.argv.slice(2);
 if (!project || !output) throw new Error('Usage: node web/browser-test-catalogue.mjs <disposable project> <output>');
 const catalogue = await testCatalogue();
-const gateway = await verifyEmbeddedGateway(resolve(project), undefined, catalogue);
+const gateway = await verifyEmbeddedGateway(resolve(project), alias, catalogue);
 await mkdir(output, { recursive: true });
 if (scope === 'bundled-only') await writeFile(resolve(output, 'certified.json'), JSON.stringify({
   certified: gateway.observed, rawRefusals: gateway.rawRefusals,
@@ -85,9 +97,9 @@ try {
     }
     if (item.boundary) {
       await page.getByRole('button', { name: /#990430 · Add a Boundary role/ }).click();
-      await page.getByRole('button', { name: 'Generate review', exact: true }).click();
+      await activate(page.getByRole('button', { name: 'Generate review', exact: true }));
       const markdown = await page.locator('textarea[aria-label="Generated Markdown"]').inputValue();
-      assert.match(markdown, /synthetic Registry and Governance fixture evidence/);
+      verifyPublicationProvenance(markdown, item);
       assert.match(markdown, /<ins>Add<\/ins>/);
       assert.deepEqual(testData.slice(before), ['/' + item.asset]);
       if (scope !== 'bundled-only') await page.screenshot({ path: resolve(output, 'boundary-bundled.png'), fullPage: true });
@@ -96,7 +108,7 @@ try {
     }
     assert.equal(await page.locator('#search input[name=first]').inputValue(), item.proposalIds[0]);
     assert.equal(await page.getByRole('button', { name: 'Subnet overview', exact: true }).isVisible(), false);
-    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    await activate(page.getByRole('button', { name: 'Review', exact: true }));
     const intro = await page.locator('.test-catalogue').innerText();
     assert.doesNotMatch(intro, /\[object HTML|(?:^|\n)\s*null\s*(?:\n|$)/);
     if (item.actionEvidence.some(entry => entry.kind === 'recorded-governance-reply' && entry.at)) {
@@ -132,10 +144,10 @@ try {
         await status.getByText('Membership calculation complete', { exact: true }).waitFor();
         await page.locator('.review-checks').getByText(/Add and Remove overlap/).first().waitFor();
       }
-      await generate.click();
+      await activate(generate);
       if (scope === 'bundled-only') {
         const markdown = await page.locator('textarea[aria-label="Generated Markdown"]').inputValue();
-        assert.match(markdown, item.activity ? /Bundled test case · Synthetic scenario/ : /Bundled test case · Historical replay/);
+        verifyPublicationProvenance(markdown, item);
         assert.match(markdown, /\(map\.png\)/);
         results.push({ case: item.id, status: expected, report: true });
         continue;
@@ -147,7 +159,7 @@ try {
       });
       const zip = await download.path();
       const markdown = execFileSync('unzip', ['-p', zip, 'review.md'], { encoding: 'utf8' });
-      assert.match(markdown, item.activity ? /Bundled test case · Synthetic scenario/ : /Bundled test case · Historical replay/);
+      verifyPublicationProvenance(markdown, item);
       const [technical] = await Promise.all([page.waitForEvent('download'),
         page.getByRole('button', { name: 'Technical evidence' }).click()]);
       const evidence = (await readFile(await technical.path(), 'utf8'));

@@ -1,0 +1,334 @@
+import { Principal } from '@icp-sdk/core/principal';
+import { administrationKeys, administrationMarkdown, administrationNodes, administrationSourceNotes, administrationSummary, date, lifecycleText, openAdministration,
+  openAdministrationRelationships, prepareAdministration, relatedReasons, relatedSummary, retainAdministration,
+  retainAdministrationRelationships, restoreAdministration, verifyAdministrationImport } from './administration-review.js';
+import { dashboardLink } from './dashboard.js';
+import { onDemandRequest } from './on-demand-request.js';
+import { readCases, writeCaseRows } from './review-case-store.js';
+import { sha256 } from './review-case.js';
+import { action, el, option, saveFile, styled, table } from './view.js';
+
+const encoder = new TextEncoder();
+const prefix = 'administration/';
+const savedKey = data => administrationKeys(data.record.caseSha256).case;
+const draftKey = data => administrationKeys(data.record.caseSha256).draft;
+const relationshipKey = data => administrationKeys(data.record.caseSha256).relationships;
+
+function principalList(value, limit, label) {
+  const input = value.trim().split(/[\s,]+/).filter(Boolean);
+  if (input.length > limit || new Set(input).size !== input.length) throw new Error('Use up to ' + limit + ' distinct ' + label + '.');
+  return input.map(text => {
+    try { return Principal.fromText(text); }
+    catch { throw new Error('Invalid principal in ' + label + '.'); }
+  });
+}
+
+export function mountAdministration(call, { local, exit, savedCasesChanged }) {
+  const proposal = Object.assign(el('input'), { inputMode: 'numeric', maxLength: 21 });
+  const predecessor = Object.assign(el('input'), { maxLength: 64 });
+  const operators = Object.assign(el('textarea'), { rows: 2, maxLength: 600 });
+  const nodes = Object.assign(el('textarea'), { rows: 2, maxLength: 850 });
+  const inspect = action('Inspect proposal', () => run(capture));
+  inspect.classList.add('primary');
+  const fields = styled('div', 'controls', el('label', 'Proposal ID', proposal), inspect);
+  const inputs = el('details', el('summary', 'Predecessor and selected records'),
+    el('p', 'Add known principals to check those relationships. Use spaces or commas between IDs.'),
+    el('label', 'Predecessor provider principal', predecessor), el('label', 'Operator principals', operators), el('label', 'Node principals', nodes));
+  const saved = el('select');
+  const portable = Object.assign(el('input'), { type: 'file', accept: '.json,application/json' });
+  const retained = el('details', el('summary', 'Saved provider and operator reviews'), el('label', 'Saved review', saved),
+    el('label', 'Open an administration case file', portable));
+  const returnLive = action('Return to live review', () => { reset(); proposal.focus(); });
+  const status = styled('p', 'status');
+  status.setAttribute('role', 'status');
+  const content = el('div');
+  const section = styled('section', 'detail-section split-review administration-review',
+    el('h2', 'Provider and operator review'), action('Back to reviewing views', exit), retained,
+    fields, inputs, returnLive, status, content);
+  let generation = 0;
+  let stopped = false;
+  let capturing = false;
+
+  async function refresh() {
+    const rows = await readCases();
+    if (stopped) return rows;
+    const selected = saved.value;
+    saved.replaceChildren(Object.assign(el('option', 'Choose a saved review'), { value: '' }),
+      ...rows.filter(row => row.key.startsWith(prefix)).sort((a, b) => b.savedAt - a.savedAt).map(row =>
+        Object.assign(el('option', '#' + row.proposal + (row.registry ? ' · Registry ' + row.registry : ' · proposal observation')
+          + ' · ' + row.record.caseSha256.slice(0, 8)), { value: row.key })));
+    saved.value = selected;
+    return rows;
+  }
+
+  async function run(task) {
+    const initial = generation;
+    try { await task(); }
+    catch (error) { if (!stopped && generation === initial) status.textContent = error.message; }
+  }
+
+  function reset(historical = false) {
+    generation++;
+    capturing = false;
+    inspect.disabled = false;
+    fields.hidden = inputs.hidden = historical;
+    returnLive.hidden = !historical;
+    if (!historical) saved.value = '';
+    status.textContent = historical ? '' : 'Enter a proposal to review provider registration, removal or an operator update.';
+    content.replaceChildren();
+    return generation;
+  }
+
+  const current = token => !stopped && token === generation && section.isConnected;
+  for (const field of [proposal, predecessor, operators, nodes]) {
+    field.addEventListener('input', () => reset());
+  }
+  proposal.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); void run(capture); }
+  });
+
+  function captureInput() {
+    const id = proposal.value.trim().replace(/^#/, '');
+    if (!/^[1-9][0-9]{0,19}$/.test(id) || BigInt(id) > 0xffffffffffffffffn) throw new Error('Enter a valid proposal ID.');
+    return { proposal: BigInt(id), predecessor: principalList(predecessor.value, 1, 'predecessor providers'),
+      operators: principalList(operators.value, 8, 'operators'), nodes: principalList(nodes.value, 12, 'nodes') };
+  }
+
+  async function save(data, imported = false, unverifiedRelationships) {
+    await writeCaseRows({ key: savedKey(data), record: data.record, proposal: data.id, registry: data.pin,
+      imported, validation: data.record.caseSha256, unverifiedRelationships, savedAt: Date.now(),
+      bytes: encoder.encode(data.record.body).length + (unverifiedRelationships?.length ?? 0) });
+    savedCasesChanged?.();
+  }
+
+  async function validateImport(data, token) {
+    status.textContent = 'Validating the retained bytes with Reviewer. Historical sources are not queried.';
+    try {
+      await verifyAdministrationImport(data, bytes => call(() => current(token), client => client.validate_administration_observation(bytes)));
+    } catch (error) {
+      throw new Error('Portable administration validation failed. ' + error.message);
+    }
+  }
+
+  async function openSaved(row, token) {
+    const data = await openAdministration(row.record);
+    if (!current(token)) return;
+    if (row.imported && row.validation !== data.record.caseSha256) {
+      await validateImport(data, token);
+      if (!current(token)) return;
+      await writeCaseRows({ ...row, validation: data.record.caseSha256 });
+    }
+    if (current(token)) await show(data, token, true);
+  }
+
+  async function capture() {
+    if (capturing) return;
+    const selected = captureInput();
+    const token = reset();
+    const active = () => current(token);
+    capturing = inspect.disabled = true;
+    status.textContent = 'Capturing the proposal and checking the source observations.';
+    try {
+      const reply = await onDemandRequest(call, active, client => client.observe_administration(selected), () => {
+        if (active()) status.textContent = 'Reviewer is busy. Waiting for a short bounded retry.';
+      });
+      if (!active()) return;
+      const data = await retainAdministration(reply, Boolean(local));
+      if (!active()) return;
+      await save(data);
+      if (!active()) return;
+      await show(data, token, false);
+    } catch (error) {
+      if (active()) status.textContent = error.message + ' You can retry using the selected proposal.';
+    } finally {
+      if (active()) capturing = inspect.disabled = false;
+    }
+  }
+
+  async function show(data, token, historical) {
+    const active = () => current(token);
+    const rows = await refresh();
+    if (!active()) return;
+    const lookup = key => rows.find(row => row.key === key);
+    const savedRow = lookup(savedKey(data));
+    const { draft } = await restoreAdministration(savedRow, rows, data);
+    const template = lookup('publication')?.value?.template;
+    if (!active()) return;
+    if (historical) { retained.open = true; saved.value = savedKey(data); }
+    const summary = administrationSummary(data);
+    status.textContent = (historical ? 'Saved review' : 'Source observation retained') + ' · #' + data.id
+      + (data.pin ? ' · Registry ' + data.pin : '') + (data.row.accepted ? ' · Accepted before-state' : ' · Incomplete or invalid before-state');
+    const details = el('details', el('summary', 'Proposal text and source times'),
+      el('p', option(data.row.initial.title) ?? ''), el('p', data.row.initial.summary),
+      el('p', 'Interpretation ' + data.row.interpretation), el('p', data.actionIdentity));
+    content.append(el('h3', dashboardLink('proposal', data.id, '#' + data.id), ' · ', lifecycleText(data.row.initial.status)),
+      el('p', summary.direct), ...administrationSourceNotes(data).map(text => el('p', text)));
+    if (data.unverifiedRelationships) content.append(el('p', 'Imported relationship findings are retained as an unchecked attachment.'));
+    if (summary.instruction.length) content.append(el('h4', 'Proposed instruction'), table(['Field', 'Requested'], summary.instruction));
+    if (summary.fields.length) content.append(table(['Field', 'Observed', 'Proposed'], summary.fields.map(([label, before, after]) =>
+      [label, before === after ? before : el('del', before), before === after ? after : el('ins', after)])));
+    if (summary.operators.length) content.append(el('h4', 'Selected operator records'), table(['Operator', 'Observed provider'],
+      summary.operators.map(item => [item.id, item.provider ?? item.state])));
+    const coverageNotes = el('ul');
+    content.append(coverageNotes, details);
+
+    const relatedSection = el('div');
+    function renderRelated() {
+      coverageNotes.replaceChildren(...administrationSummary(data).notes.map(note => el('li', note)));
+      const related = data.related;
+      if (!related) {
+        relatedSection.replaceChildren(el('p', 'Selected nodes and related open proposals have not been checked.'));
+        return;
+      }
+      const nodes = administrationNodes(data);
+      relatedSection.replaceChildren(...[...relatedSummary(related).map(text => el('p', text)),
+        el('p', 'Lifecycle at the later relationship observation · ' + lifecycleText(related.lifecycle.status)),
+        nodes.length ? el('details', el('summary', 'Selected node records and roles'),
+          table(['Node', 'Registry record', 'Observed operator', 'Pinned assignment'], nodes.map(node =>
+            [node.id, node.record, node.operator ?? 'Unresolved', node.assignment]))) : null,
+        el('ul', related.proposals.map(row => el('li', dashboardLink('proposal', String(row.proposal), '#' + row.proposal),
+          ' · ' + lifecycleText(row.status) + ' · ' + relatedReasons(row, data).join(' / ')))),
+        data.earlierRelated.length ? el('details', el('summary', 'Earlier relationship observations'),
+          ...data.earlierRelated.flatMap(item => [el('p', date(item.observedAt)),
+            el('ul', item.proposals.map(row => el('li', '#' + row.proposal + ' · ' + relatedReasons(row, data).join(' / '))))])) : null].filter(Boolean));
+    }
+    renderRelated();
+    const operationStatus = styled('p', 'status');
+    operationStatus.setAttribute('role', 'status');
+    const operate = async (button, fn) => {
+      if (button.disabled) return;
+      button.disabled = true;
+      try { await fn(); }
+      catch (error) { if (active()) operationStatus.textContent = error.message; }
+      finally { if (active()) button.disabled = false; }
+    };
+    let reviewRevision = 0;
+    const check = action('Check selected nodes and related proposals', () => operate(check, async () => {
+      operationStatus.textContent = 'Checking the original Registry pin and open or adopted proposals.';
+      const binding = { selection: data.row.selection, registry: BigInt(data.pin), identity: data.row.initial.identity };
+      const reply = await onDemandRequest(call, active, client => client.check_administration_relationships(binding), () => {
+        if (active()) operationStatus.textContent = 'Reviewer is busy. Waiting for a short bounded retry.';
+      });
+      if (!active()) return;
+      const related = await retainAdministrationRelationships(data, reply);
+      if (!active()) return;
+      const previous = data.related;
+      const older = [];
+      if (previous && previous.wire !== related.wire) {
+        const digest = await sha256(encoder.encode(previous.wire));
+        older.push({ key: relationshipKey(data) + '/' + digest, value: previous.wire, bytes: previous.wire.length, observedLocally: true });
+      }
+      if (!active()) return;
+      await writeCaseRows({ key: relationshipKey(data), value: related.wire, bytes: related.wire.length, observedLocally: true }, ...older);
+      if (!active()) return;
+      if (older.length) data.earlierRelated.push(previous);
+      data.related = related;
+      reviewRevision++;
+      renderRelated();
+      operationStatus.textContent = 'Relationship observation retained.';
+    }));
+    content.append(el('h4', 'Related proposals'));
+    if (data.pin && data.row.accepted) content.append(check);
+    content.append(relatedSection);
+
+    const generated = Object.assign(el('textarea'), { readOnly: true, rows: 8 });
+    const generatedLabel = el('label', 'Generated Markdown', generated);
+    generatedLabel.hidden = true;
+    const editor = [['vote', 'Vote'], ['summary', 'Conclusion'], ['attribution', 'Reviewer attribution'], ['footer', 'Footer Markdown']].map(([key, label]) => {
+      const input = key === 'summary' || key === 'footer' ? Object.assign(el('textarea'), { rows: 3 }) : el('input');
+      input.value = draft[key] ?? '';
+      input.maxLength = key === 'footer' ? 12000 : 2000;
+      input.addEventListener('input', () => {
+        draft[key] = input.value;
+        generatedLabel.hidden = true;
+        reviewRevision++;
+        const bytes = encoder.encode(JSON.stringify(draft)).length;
+        void writeCaseRows({ key: draftKey(data), value: { ...draft }, bytes }).catch(error => {
+          if (active()) operationStatus.textContent = error.message;
+        });
+      });
+      return el('label', label, input);
+    });
+    const packages = el('div');
+    function renderPackages(items) {
+      packages.replaceChildren(...items.map(row => action('Download prepared ZIP ' + row.revision.slice(0, 12), () => {
+        if (active()) saveFile('administration-' + data.id + '-' + row.revision.slice(0, 12) + '.zip', row.zip, 'application/zip');
+      })));
+    }
+    const packageRows = items => items.filter(row => row.key.startsWith('administration-package/' + data.record.caseSha256 + '/'))
+      .sort((a, b) => b.preparedAt - a.preparedAt);
+    renderPackages(packageRows(rows));
+    const prepare = action('Prepare and retain ZIP', () => operate(prepare, async () => {
+      const revision = reviewRevision;
+      const row = await prepareAdministration(data, { ...draft }, template);
+      if (!active() || revision !== reviewRevision) return;
+      const existing = packageRows(await readCases());
+      if (!active() || revision !== reviewRevision) return;
+      if (!existing.some(item => item.key === row.key)) await writeCaseRows(row);
+      if (!active()) return;
+      savedCasesChanged?.();
+      renderPackages(packageRows(await readCases()));
+      if (active()) operationStatus.textContent = 'Package prepared and retained · ' + row.revision.slice(0, 12);
+    }));
+    const copy = action('Copy review Markdown', () => operate(copy, async () => {
+      const markdown = administrationMarkdown(data, draft, template);
+      try {
+        await navigator.clipboard.writeText(markdown);
+        if (active()) operationStatus.textContent = 'Review Markdown copied.';
+      } catch {
+        if (!active()) return;
+        generatedLabel.hidden = false;
+        generated.value = markdown;
+        generated.focus();
+        generated.select();
+        operationStatus.textContent = 'Review Markdown selected for manual copying. Press Ctrl+C or Command+C, or use the browser’s Copy command.';
+      }
+    }));
+    const exportCase = action('Download portable case', () => {
+      if (!active()) return;
+      const evidence = JSON.stringify({ ...data.record, ...(data.related && { relationshipEvidence: data.related.wire }),
+        ...(data.unverifiedRelationships && { unverifiedRelationshipEvidence: data.unverifiedRelationships }) });
+      saveFile('administration-' + data.id + '.json', evidence, 'application/json');
+    });
+    content.append(el('h4', 'Review draft'), ...editor, styled('div', 'controls', prepare, copy, exportCase),
+      generatedLabel, packages, operationStatus);
+  }
+
+  saved.addEventListener('change', () => {
+    const key = saved.value;
+    if (!key) { reset(); return; }
+    const token = reset(true);
+    void run(async () => {
+      const row = (await readCases()).find(item => item.key === key);
+      if (!row || !current(token)) return;
+      await openSaved(row, token);
+    });
+  });
+  portable.addEventListener('change', () => {
+    const file = portable.files[0];
+    portable.value = '';
+    if (!file) return;
+    const token = reset(true);
+    void run(async () => {
+      if (file.size > 8 * 1024 * 1024) throw new Error('This portable case exceeds the file size limit.');
+      const record = JSON.parse(await file.text());
+      const data = await openAdministration(record);
+      if (!current(token)) return;
+      const existing = (await readCases()).find(row => row.key === savedKey(data));
+      if (!current(token)) return;
+      if (existing) { await openSaved(existing, token); return; }
+      const wire = record.relationshipEvidence ?? record.unverifiedRelationshipEvidence;
+      if (wire) await openAdministrationRelationships(data, wire);
+      if (!current(token)) return;
+      await validateImport(data, token);
+      if (!current(token)) return;
+      data.record = { body: record.body, caseSha256: record.caseSha256 };
+      await save(data, true, wire);
+      if (current(token)) await show(data, token, true);
+    });
+  });
+  reset();
+  void run(refresh);
+  return { section, open(row) { const token = reset(true); return run(() => openSaved(row, token)); },
+    stop() { stopped = true; generation++; } };
+}

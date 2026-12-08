@@ -1,3 +1,4 @@
+import { administrationKeys, prepareAdministration, restoreAdministration } from './administration-review.js';
 import { openSplitCase } from './split-case.js';
 import { prepareSplitReview } from './split-replay.js';
 import { templatePanel } from './publication-preparation.js';
@@ -27,7 +28,7 @@ const caseLabel = row => {
     + (row.beforeCount === row.selectedCount ? '' : ' → ' + row.selectedCount) + ' roles';
   return caseSubject(row) + ' · Registry ' + row.registry + counts;
 };
-export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false, { openHistorical, returnToLive } = {}) {
+export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false, { openHistorical, returnToLive, openAdministration } = {}) {
   const form = el('input');
   form.placeholder = '145052, 145053';
   form.maxLength = 750;
@@ -112,7 +113,14 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         && selection.get(row.caseId) !== false)) {
       if ((splitPackages.get(row.caseId)?.preparedAt ?? -1) <= (row.preparedAt ?? 0)) splitPackages.set(row.caseId, row);
     }
-    if (!rows.length && !splitPackages.size) throw new Error('Prepare at least one review package first.');
+    const administrationPackages = new Map();
+    for (const row of stored.filter(row => row.key.startsWith('administration-package/') && row.manifest)) {
+      const id = row.key.split('/')[1];
+      if (selection.get(id) !== false && (administrationPackages.get(id)?.preparedAt ?? -1) <= row.preparedAt) {
+        administrationPackages.set(id, row);
+      }
+    }
+    if (!rows.length && !splitPackages.size && !administrationPackages.size) throw new Error('Prepare at least one review package first.');
     const files = [], index = [];
     const byKey = new Map(stored.map(row => [row.key, row]));
     for (const row of rows) {
@@ -132,6 +140,11 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       const folder = 'proposal-' + row.ids.join('-') + '/' + row.caseId;
       files.push([folder + '/split-review.zip', new Uint8Array(await row.zip.arrayBuffer())]);
       index.push({ folder, manifest: JSON.parse(row.manifest) });
+    }
+    for (const [id, row] of administrationPackages) {
+      const folder = 'proposal-' + row.manifest.proposal + '/' + id;
+      files.push([folder + '/administration-review.zip', new Uint8Array(await row.zip.arrayBuffer())]);
+      index.push({ folder, manifest: row.manifest });
     }
     const excluded = [];
     for (const row of stored.filter(row => /^(?:case|diagnosis)\//.test(row.key) && !rows.some(pkg => pkg.id === row.id))) {
@@ -266,6 +279,27 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       selected.addEventListener('change', () => selection.set(id, selected.checked));
       items.push(el('li', el('label', selected, ' Split #' + row.proposal + ' · Registry ' + row.registry + ' · ' + row.basis),
         el('p', 'Open this case from Saved split reviews. The selection here applies to bulk preparation and download.')));
+    }
+    for (const row of rows.filter(row => row.key.startsWith('administration/'))) {
+      const id = row.record.caseSha256;
+      const keys = administrationKeys(id);
+      const selected = Object.assign(el('input'), { type: 'checkbox', checked: selection.get(id) !== false });
+      selected.addEventListener('change', () => selection.set(id, selected.checked));
+      const revisions = rows.filter(item => item.key.startsWith(keys.packages)).sort((a, b) => b.preparedAt - a.preparedAt);
+      items.push(el('li', el('label', selected, ' Provider and operator review #' + row.proposal
+        + (row.registry ? ' · Registry ' + row.registry : ' · Proposal observation')),
+        styled('div', 'actions', openAdministration ? action('Open administration review #' + row.proposal, () => {
+          saved.open = false;
+          openAdministration(row);
+        }) : null,
+        action('Delete local administration case', () => void attempt(async () => {
+          if (!globalThis.confirm('Delete this local administration case? Prepared ZIPs remain available in bulk downloads.')) return;
+          await deleteCaseRow(row.key);
+          await refresh();
+        }))),
+        revisions.length ? el('details', el('summary', 'Prepared administration revisions'), revisions.map(pkg =>
+          action('Download revision ' + pkg.revision.slice(0, 12), () => saveFile('administration-' + row.proposal
+            + '-' + pkg.revision.slice(0, 12) + '.zip', pkg.zip, 'application/zip')))) : null));
     }
     cases.replaceChildren(...items);
     for (const id of boundaryCoverage.keys()) if (!byKey.has(caseKey(id))) boundaryCoverage.delete(id);
@@ -474,6 +508,19 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         } catch (error) {
           failed.push('Split #' + row.proposal + ': ' + error.message);
         }
+      }
+      for (const row of rows.filter(row => row.key.startsWith('administration/') && selection.get(row.record.caseSha256) !== false)) {
+        if (ticket !== renderTicket || !section.isConnected) break;
+        try {
+          const { data, draft } = await restoreAdministration(row, rows);
+          message.textContent = 'Preparing administration review #' + row.proposal;
+          const pkg = await prepareAdministration(data, draft, template);
+          if (ticket !== renderTicket || !section.isConnected) break;
+          if (!byKey.has(pkg.key)) {
+            await writeCaseRows(pkg);
+            created++;
+          }
+        } catch (error) { failed.push('Administration #' + row.proposal + ': ' + error.message); }
       }
       await refresh();
       message.textContent = created + ' packages saved locally.' + (ticket === renderTicket ? '' : ' Preparation paused.')

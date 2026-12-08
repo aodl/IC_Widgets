@@ -296,12 +296,14 @@ fn chunk_hashes(keys: &transport::LargeValueChunkKeys, limit: usize) -> Result<V
         .collect()
 }
 
+#[derive(PartialEq, Eq)]
 pub struct Record {
     pub version: u64,
     pub timestamp_nanos: Option<u64>,
     pub content: ValueContent,
 }
 
+#[derive(PartialEq, Eq)]
 pub enum ValueContent {
     Inline(Vec<u8>),
     Chunked(Vec<Hash>),

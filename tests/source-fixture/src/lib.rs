@@ -1,6 +1,7 @@
 //! Synthetic, test-only wire endpoints. Installed on a different subnet from the probe.
 #![cfg(target_arch = "wasm32")]
 
+mod administration;
 mod boundary;
 mod capture_batch;
 mod firewall_gate;
@@ -86,7 +87,8 @@ fn proposal(id: u64, full: bool) -> ProposalInfo {
 #[cfg(not(feature = "slow-governance"))]
 #[ic_cdk::query]
 fn list_proposals(request: ListRequest) -> ListResponse {
-    boundary::list(&request)
+    administration::list(&request)
+        .or_else(|| boundary::list(&request))
         .or_else(|| replay::activity(&request))
         .or_else(|| list_demo_proposals(&request))
         .unwrap_or_else(|| list(request))
@@ -95,7 +97,8 @@ fn list_proposals(request: ListRequest) -> ListResponse {
 #[cfg(feature = "slow-governance")]
 #[ic_cdk::update]
 async fn list_proposals(request: ListRequest) -> ListResponse {
-    if let Some(reply) = boundary::list(&request)
+    if let Some(reply) = administration::list(&request)
+        .or_else(|| boundary::list(&request))
         .or_else(|| replay::activity(&request))
         .or_else(|| list_demo_proposals(&request))
     {
@@ -344,6 +347,10 @@ fn list_demo_proposals(request: &ListRequest) -> Option<ListResponse> {
 #[cfg_attr(feature = "boundary-fixture", ic_cdk::update(manual_reply = true))]
 #[cfg_attr(not(feature = "boundary-fixture"), ic_cdk::query(manual_reply = true))]
 fn get_proposal_info(id: u64) {
+    if let Some(bytes) = administration::individual(id) {
+        msg_reply(bytes);
+        return;
+    }
     if let Some(row) = firewall_gate::individual(id) {
         msg_reply(encode_one(Some(row)).expect("Firewall fixture reply"));
         return;
@@ -418,6 +425,10 @@ extern "C" fn latest() {
         msg_arg_data().is_empty(),
         "latest must receive empty protobuf"
     );
+    if let Some(bytes) = administration::head() {
+        msg_reply(bytes);
+        return;
+    }
     let captured =
         VOTING_REGISTRY.with_borrow(|registry| registry.as_ref().map(|fixture| fixture.version));
     let version = if let Some(version) = boundary::head()
@@ -519,6 +530,10 @@ fn decode_value_request(bytes: Vec<u8>) -> RegistryGetValueRequest {
 }
 
 fn reply_value(request: RegistryGetValueRequest) {
+    if let Some(bytes) = administration::value(&request) {
+        msg_reply(bytes);
+        return;
+    }
     use high_capacity_registry_get_value_response::Content;
     if let Some(reply) = boundary::value(&request) {
         msg_reply(reply.encode_to_vec());
