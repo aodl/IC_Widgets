@@ -74,6 +74,7 @@ cd33833e006392be4c30aa9a0f12e11800dd34ac502d0c50c5d5aa1b35e2d3ac  ./current-merg
 dd57ef6832bb9e799885fe3d1fa4b553e2297e469d21d1ba1b51d9fd58906fcc  ./current-merge/subnet_record_qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae.reply
 bcfa2e05215590250441ba99fdbf63420e96ba24c9cb59d15f72b168c9b314fe  ./current-merge/subnet_record_qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae.request
 f7e3c4026c4adfdcfa09a006e67c8187d38287cf80125fc3b37e10563795c3a0  ./current-merge/subnet_record_qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae.value
+60b795300d2b1816bf6c6aeaedb61a087cb66eb5cfc940430965604a073676a0  ./final-main-revisions.json
 b51b05d7e5e4dfc2449a5a7a96d3805e70da4e93c18c40ebae7c9fcac0deca26  ./gate.json
 315b8cd3d936145723b125f82f0b7138fc6d451a2d823ccd1c77ade2baba1e66  ./installations/activity-intent.json
 13319073fda53b0713ffe0955c973a7c765c7fc5b09f560acb9e3a8008f3f419  ./installations/activity-management-output.log
