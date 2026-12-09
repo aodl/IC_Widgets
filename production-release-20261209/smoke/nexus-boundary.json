@@ -1,0 +1,18 @@
+[
+  {
+    "mode": "nexus",
+    "registry": "66565",
+    "caseSha256": "a17ee870477ad0f0ea98bbcf9ff1eeca51f5cdcb4f62a7925ddcbd1aee1cc34e",
+    "originalLifecycle": "Original lifecycle: #145096 Open at 2026-12-01 14:11:15.530 UTC",
+    "currentText": "Current observation: #145096 Executed at 2026-12-09 08:08:48.247 UTC",
+    "earlierSha256": "a85b59dc33ee3136f5ccaafe851790be8cce079e6607883e1c6183beb3259241",
+    "recoveredSha256": "a85b59dc33ee3136f5ccaafe851790be8cce079e6607883e1c6183beb3259241",
+    "tablesUnchanged": true,
+    "draftPreserved": true,
+    "savedDashboardBindings": true,
+    "reviewerCalls": [
+      "boundary_proposal_lifecycle"
+    ],
+    "otherBlockedOrigins": []
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "alias": "nexus",
+  "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+  "started": "2026-12-09T08:07:50.403086+00:00",
+  "expected": "16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129",
+  "priorModule": "6bdd1c1bcc7bca36fc7377c77220b9c59173ac8c9ae38f6e703d648eb703d86e",
+  "preflight": "2026-12-09T08:07:48Z",
+  "operation": "upgrade"
+}

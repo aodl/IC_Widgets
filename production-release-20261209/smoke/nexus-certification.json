@@ -1,0 +1,47 @@
+{
+  "alias": "nexus",
+  "origin": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "paths": [
+    {
+      "url": "/",
+      "sha256": "5ce7d6461691ec8c3cdaae4b184e289a6df33ade15cac21c4a2427244553b359",
+      "version": 2
+    },
+    {
+      "url": "/styles.css",
+      "sha256": "362859baf00df36179acec2ecab445d5452ac3bf992e9eb8d68b02447b91ff45",
+      "version": 2
+    },
+    {
+      "url": "/app.js",
+      "sha256": "4348b58672be677b2d0cbbf30b7b53a26b786423ae384d0801f972398d6195dc",
+      "version": 2
+    },
+    {
+      "url": "/presentation.js",
+      "sha256": "a726340fa53453e1bc8b35e310d2722ca362b9d81b677ef88304a2ac16ad8a29",
+      "version": 2
+    },
+    {
+      "url": "/bridge.js",
+      "sha256": "a73b67c09f1465bd13520687212d70d2ba17c2a605f740d10f2da5d05b2833f9",
+      "version": 2
+    },
+    {
+      "url": "/storage.js",
+      "sha256": "7d2d0255789ebb506ea8ee9c1a850e4dd616bfcce43c344766d77aca767d2ee9",
+      "version": 2
+    },
+    {
+      "url": "/composition.js",
+      "sha256": "12b56387fc240cfcd9089640527ec856361c660b485f62161661ae8558f80d94",
+      "version": 2
+    },
+    {
+      "url": "/catalogue.json",
+      "sha256": "f8a3611c4541359e5b5f0cb4b3248d143b4514d6cff6018402c4c08f39a87320",
+      "version": 2
+    }
+  ],
+  "rehearsalHashesMatch": true
+}

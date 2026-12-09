@@ -1,0 +1,15 @@
+[
+  {
+    "id": 145487,
+    "status": 1,
+    "executedAt": "0",
+    "failedAt": "0",
+    "kind": "ExecuteNnsFunction",
+    "function": 59,
+    "payloadSha256": "24583a26105685ca667dda98f50cd69ef6bd6a0aec0cddfff9ed3ec5ab9c12ac",
+    "title": "Merge subnet qj5wi into subnet pae4o",
+    "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+    "observedAt": "2026-12-09T08:08:10.183Z",
+    "replySha256": "131b2ac9763ecadbcfddf9b578311fe8f8fda5c990fb7a5e5ceaca3a14abd354"
+  }
+]

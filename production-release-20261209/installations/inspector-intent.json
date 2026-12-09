@@ -1,0 +1,9 @@
+{
+  "alias": "inspector",
+  "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "started": "2026-12-09T08:05:54.618906+00:00",
+  "expected": "9f5b171aca0f9d0f2a6880e8e153a5493d8477addd0c99e07558df4883f7430a",
+  "priorModule": "05733845fb6eefe9d95e0f97cda6259596858b37074baf6eb81dbbf60e667b05",
+  "preflight": "2026-12-09T08:05:53Z",
+  "operation": "upgrade"
+}

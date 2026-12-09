@@ -1,0 +1,15 @@
+{
+  "icWidgets": {
+    "pr": 32,
+    "mergedRevision": "6fe12633355aef5fe718bf70e883b3093d70ee7b",
+    "qualification": "295272e26b0ca8beee051faa79b96f961db769d3",
+    "tree": "6978f86fa856a966ac481f64548be7625f30d232"
+  },
+  "nexus": {
+    "pr": 13,
+    "mergedRevision": "01ffab173409a853d4a20e75b268b6e1a523ce15",
+    "qualification": "e6d568233e0a6cc3fe0f073e80f264fbd1a7b194",
+    "tree": "8e123f75070ac5faf46ed3f3dc46810fa548c71b"
+  },
+  "artifactRevision": "471c21612908fdd996c1f55e738b6c624dccdbbf"
+}

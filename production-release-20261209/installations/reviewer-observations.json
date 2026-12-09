@@ -1,0 +1,20 @@
+[
+  {
+    "sampledAt": "2026-12-09T08:04:11.194718+00:00",
+    "module": "d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88",
+    "liquidCycles": 2374713137276,
+    "reservedCycles": 0
+  },
+  {
+    "sampledAt": "2026-12-09T08:04:18.657248+00:00",
+    "module": "d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88",
+    "liquidCycles": 2374708053255,
+    "reservedCycles": 0
+  },
+  {
+    "sampledAt": "2026-12-09T08:04:26.996542+00:00",
+    "module": "d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88",
+    "liquidCycles": 2374702969234,
+    "reservedCycles": 0
+  }
+]

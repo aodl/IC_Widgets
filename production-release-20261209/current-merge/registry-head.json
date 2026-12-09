@@ -1,0 +1,11 @@
+{
+  "name": "registry-head",
+  "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+  "method": "get_latest_version",
+  "startedAt": "2026-12-09T08:04:40.446Z",
+  "observedAt": "2026-12-09T08:04:40.753Z",
+  "requestSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "replySha256": "f5155208b880ab0149b1e61cb64e0418a7cbc4a828b3d5bb8a6d9ef6f3a94c4d",
+  "bytes": 4,
+  "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+}

@@ -1,0 +1,19 @@
+{
+  "profile": "nexus",
+  "width": 1280,
+  "methods": [],
+  "rejected": [],
+  "errors": [],
+  "withheld": [
+    "subnet_activity_cached",
+    "subnet_activity_cached",
+    "subnet_activity_cached",
+    "subnet_snapshot_on_demand"
+  ],
+  "recoveredSha256": "92058565817df8a277cb52e59e373fe361c5e579c381383a1f88be369e431f0d",
+  "savedOwnershipAndFocus": true,
+  "clipboardMatchesFreshZip": true,
+  "liveRegistry": "67094",
+  "actionIdentity": "AddOrRemoveNodeProvider/v1/1438d4a5863f23a9c71529c04db65969cd4963090d7756b2936807c31db27259",
+  "explicitReturnToConnectedScope": true
+}

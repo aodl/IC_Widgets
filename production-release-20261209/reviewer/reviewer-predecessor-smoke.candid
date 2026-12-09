@@ -1,0 +1,5 @@
+(
+  variant {
+    Ok = blob "\fb\fd\03\c5\5a\f0\22\89\5c\eb\f9\86\cd\eb\75\9a\cc\0d\e7\ce\1b\e6\c0\87\04\0d\18\da\80\eb\4e\70"
+  },
+)

@@ -1,0 +1,240 @@
+{
+  "pin": "67114",
+  "source": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+  "destination": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+  "initial": [
+    {
+      "id": 145466,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "ExecuteNnsFunction",
+      "function": 29,
+      "payloadSha256": "43318cc19b366c3aeb942180cc0f55962a4903f500e77d8437ded0b2822951d3",
+      "title": "Remove 10 canister ranges from the canister migrations.",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:40.253Z",
+      "replySha256": "00b31f1328c14f41c463ababbd7cae3a66b5815bf596c9e6428bda08900fe041"
+    },
+    {
+      "id": 145483,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "ExecuteNnsFunction",
+      "function": 7,
+      "payloadSha256": "7e85f1ff7e6961bf98aa995ce158cb77a83e59de294f0e6f4f70e3d6435e2dbf",
+      "title": "Update configuration of subnet: qj5wi",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:40.300Z",
+      "replySha256": "0d8332752d12d9ec107ab2e2365a1357ce06f649cb10b97ade8266318409a57b"
+    },
+    {
+      "id": 145484,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "ExecuteNnsFunction",
+      "function": 7,
+      "payloadSha256": "e562cf3a0590a53441d43a23d0632bd5a7ac94c4d65abea3140d62fbf46325a2",
+      "title": "Update configuration of subnet: qj5wi",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:40.279Z",
+      "replySha256": "9701fc9dbec298b8a60e0e9433a97a94edb7dc0291a7d29e73bd85fd9cde4e6c"
+    },
+    {
+      "id": 145485,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "ExecuteNnsFunction",
+      "function": 7,
+      "payloadSha256": "a611df0e3c9e949539efcd16049b534d23c88f3a76073c073d2b7d3c4a35a319",
+      "title": "Update configuration of subnet: pae4o",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:40.264Z",
+      "replySha256": "b894a3f36e56f020c324fe0c49adf19c3cb05b82c78d9b1943d766148be0068c"
+    },
+    {
+      "id": 145487,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "ExecuteNnsFunction",
+      "function": 59,
+      "payloadSha256": "24583a26105685ca667dda98f50cd69ef6bd6a0aec0cddfff9ed3ec5ab9c12ac",
+      "title": "Merge subnet qj5wi into subnet pae4o",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:40.255Z",
+      "replySha256": "742893f55b7926ddf17c43f5539c88b5a3135e47e418e62aa54729af9ef8b30a"
+    },
+    {
+      "id": 145488,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "InstallCode",
+      "title": "Install the Subnet Merging Canister at Commit 208b861",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:40.333Z",
+      "replySha256": "8b136d2fb6147a7045103af23e213f05cd6d3aca92e852b19c0b8917cebd3be0"
+    }
+  ],
+  "records": [
+    {
+      "key": "subnet_list",
+      "requestedVersion": "67114",
+      "recordVersion": "67103",
+      "valueBytes": 3565,
+      "receipt": {
+        "name": "subnet_list",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-09T08:04:40.757Z",
+        "observedAt": "2026-12-09T08:04:40.999Z",
+        "requestSha256": "5f1aa5d12f056b9bdf8d663452c7da69517c5c9f1a0cf18ecd98e4e15dad5427",
+        "replySha256": "a07d3e5f02a8942f0e8aad031cef730153a0e0caa3af051c3331e110d65d4588",
+        "bytes": 3582,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "subnet_record_qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+      "requestedVersion": "67114",
+      "recordVersion": "67110",
+      "valueBytes": 479,
+      "receipt": {
+        "name": "subnet_record_qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-09T08:04:40.757Z",
+        "observedAt": "2026-12-09T08:04:40.947Z",
+        "requestSha256": "bcfa2e05215590250441ba99fdbf63420e96ba24c9cb59d15f72b168c9b314fe",
+        "replySha256": "dd57ef6832bb9e799885fe3d1fa4b553e2297e469d21d1ba1b51d9fd58906fcc",
+        "bytes": 496,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "subnet_record_pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+      "requestedVersion": "67114",
+      "recordVersion": "67108",
+      "valueBytes": 479,
+      "receipt": {
+        "name": "subnet_record_pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-09T08:04:40.757Z",
+        "observedAt": "2026-12-09T08:04:40.988Z",
+        "requestSha256": "8105aefa8198e4069dcd403c073562b38b25bca02a95cc4e072262cf02ac60c3",
+        "replySha256": "64f8fd3f5acad0fae9953c092e9d2c2fcbfdeef865690d0030bf9e0ed2dc0acf",
+        "bytes": 496,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "routing_table",
+      "requestedVersion": "67114",
+      "recordVersion": "51979",
+      "valueBytes": 3621,
+      "receipt": {
+        "name": "routing_table",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-09T08:04:40.757Z",
+        "observedAt": "2026-12-09T08:04:41.077Z",
+        "requestSha256": "20e381e0a6cb4cae7130fcf6d291c0a6e8826aae059c1abe6888c4fe5bdc1255",
+        "replySha256": "984cda7bb3ae8d4782e15e7d09c352ad5c26a461a3f301f0d6968fcb572f8242",
+        "bytes": 3638,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "canister_migrations",
+      "requestedVersion": "67114",
+      "recordVersion": "67047",
+      "valueBytes": 1060,
+      "receipt": {
+        "name": "canister_migrations",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-09T08:04:40.757Z",
+        "observedAt": "2026-12-09T08:04:40.957Z",
+        "requestSha256": "b18f7b94b966432a9a6842588b9ba32fe1515b93001dbb390150a0183b0ce232",
+        "replySha256": "f49f20fff3163a398477d05ee696f2092e93414b45164b12f380a081a0d78b40",
+        "bytes": 1077,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    }
+  ],
+  "final": [
+    {
+      "id": 145466,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "ExecuteNnsFunction",
+      "function": 29,
+      "payloadSha256": "43318cc19b366c3aeb942180cc0f55962a4903f500e77d8437ded0b2822951d3",
+      "title": "Remove 10 canister ranges from the canister migrations.",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:41.246Z",
+      "replySha256": "ea7d3255961c2973a5d86456b78cc67361e275050b38770ecb4e7b949a00ece1"
+    },
+    {
+      "id": 145483,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "ExecuteNnsFunction",
+      "function": 7,
+      "payloadSha256": "7e85f1ff7e6961bf98aa995ce158cb77a83e59de294f0e6f4f70e3d6435e2dbf",
+      "title": "Update configuration of subnet: qj5wi",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:41.354Z",
+      "replySha256": "ee8f76d45425d33250d8ff574ac42fa5ad4580f75e7e546238186b16e0b167e3"
+    },
+    {
+      "id": 145484,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "ExecuteNnsFunction",
+      "function": 7,
+      "payloadSha256": "e562cf3a0590a53441d43a23d0632bd5a7ac94c4d65abea3140d62fbf46325a2",
+      "title": "Update configuration of subnet: qj5wi",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:41.560Z",
+      "replySha256": "a1a5486f0513af0a77a334b788d839130c298bf2e9368cd39ece494f3497d4eb"
+    },
+    {
+      "id": 145485,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "ExecuteNnsFunction",
+      "function": 7,
+      "payloadSha256": "a611df0e3c9e949539efcd16049b534d23c88f3a76073c073d2b7d3c4a35a319",
+      "title": "Update configuration of subnet: pae4o",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:41.199Z",
+      "replySha256": "b894a3f36e56f020c324fe0c49adf19c3cb05b82c78d9b1943d766148be0068c"
+    },
+    {
+      "id": 145487,
+      "error": "Error: Wrong magic number: \"{\\n  \""
+    },
+    {
+      "id": 145488,
+      "status": 1,
+      "executedAt": "0",
+      "failedAt": "0",
+      "kind": "InstallCode",
+      "title": "Install the Subnet Merging Canister at Commit 208b861",
+      "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+      "observedAt": "2026-12-09T08:04:41.289Z",
+      "replySha256": "e7a46f0d36458e54ed04017b89b532b41527f9c7740970124a297a2c4e203c64"
+    }
+  ],
+  "transportLimitation": "Node-signed public queries, separate canisters, no replicated inter-canister call and no atomic cross-canister baseline."
+}

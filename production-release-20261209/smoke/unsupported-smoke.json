@@ -1,0 +1,8 @@
+{
+  "proposal": "145488",
+  "methods": [
+    "inspect_proposal_operation"
+  ],
+  "instructionOnly": true,
+  "residualMaps": 0
+}

@@ -1,0 +1,9 @@
+{
+  "alias": "activity",
+  "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+  "started": "2026-12-09T08:04:46.598279+00:00",
+  "expected": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+  "priorModule": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+  "preflight": "2026-12-09T08:04:45Z",
+  "operation": "upgrade"
+}

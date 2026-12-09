@@ -1,0 +1,11 @@
+{
+  "name": "subnet_record_qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+  "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+  "method": "get_value",
+  "startedAt": "2026-12-09T08:04:40.757Z",
+  "observedAt": "2026-12-09T08:04:40.947Z",
+  "requestSha256": "bcfa2e05215590250441ba99fdbf63420e96ba24c9cb59d15f72b168c9b314fe",
+  "replySha256": "dd57ef6832bb9e799885fe3d1fa4b553e2297e469d21d1ba1b51d9fd58906fcc",
+  "bytes": 496,
+  "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+}

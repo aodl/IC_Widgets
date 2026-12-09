@@ -1,0 +1,12 @@
+(
+  variant {
+    Ok = record {
+      next_discovery = 0 : nat64;
+      in_progress = true;
+      last_discovery_observation = opt (24 : nat64);
+      high_watermark = null;
+      queued = 0 : nat32;
+      oldest_scanned = opt (144_910 : nat64);
+    }
+  },
+)

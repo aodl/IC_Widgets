@@ -1,0 +1,23 @@
+{
+  "alias": "standalone",
+  "origin": "https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net",
+  "paths": [
+    {
+      "url": "/",
+      "sha256": "b8f305da06abbd0c9bce991a989484be97afc73b3bdfa8938dd315311b54551b",
+      "version": 2,
+      "frameAncestors": "'none'"
+    },
+    {
+      "url": "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+      "sha256": "67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587",
+      "version": 2
+    },
+    {
+      "url": "/app.50e51661614fa84b68888042206c3a127fef8b3d095b7db6baabe692854a9ebb.js",
+      "sha256": "50e51661614fa84b68888042206c3a127fef8b3d095b7db6baabe692854a9ebb",
+      "version": 2
+    }
+  ],
+  "rehearsalHashesMatch": true
+}

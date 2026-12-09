@@ -1,0 +1,19 @@
+{
+  "alias": "activity",
+  "canister": "mdoiw-yaaaa-aaaas-am2ca-cai",
+  "operation": "upgrade",
+  "started": "2026-12-09T08:04:46.598279+00:00",
+  "managementReturned": "2026-12-09T08:04:48.535826+00:00",
+  "managementReturnCode": 0,
+  "fromModule": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+  "expectedInstalledModule": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+  "preInstallLiquidCycles": 683096339889,
+  "preInstallReservedCycles": 0,
+  "settled": {
+    "sampledAt": "2026-12-09T08:05:01.761234+00:00",
+    "module": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+    "liquidCycles": 678056579527,
+    "reservedCycles": 0
+  },
+  "installationWindowDebitCycles": 5039760362
+}

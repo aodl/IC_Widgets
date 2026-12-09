@@ -1,0 +1,10 @@
+{
+  "methods": [
+    "subnet_activity_cached"
+  ],
+  "count": "0 Membership proposals · 0 affected subnets",
+  "merge": true,
+  "configuration": true,
+  "cleanupUnsupported": true,
+  "predecessorHostAndInspector": true
+}
