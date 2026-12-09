@@ -1,0 +1,1068 @@
+{
+  "pin": "67096",
+  "observedAt": "2026-12-08T21:36:21.373Z",
+  "locations": [
+    {
+      "id": "x766n-gnzao-y5q7i-4truy-tzh26-lt3a7-nobwi-4zjjy-a73af-utbwa-wqe",
+      "operator": "xph6u-z3z2t-s7hh7-gtlxh-bbgbx-aatlm-eab4o-bsank-nqruh-3ub4q-sae",
+      "dc": "se1",
+      "owner": "Evocative",
+      "region": "North America,US,Washington",
+      "provider": "bvcsg-3od6r-jnydw-eysln-aql7w-td5zn-ay5m6-sibd2-jzojt-anwag-mqe",
+      "point": {
+        "lat": 47.61956787109375,
+        "lon": -122.34814453125
+      }
+    },
+    {
+      "id": "u3mog-24sa6-xaxdz-wsoeu-4snjf-weiig-robvj-q5wcp-g6qdr-d4qio-eqe",
+      "operator": "5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+      "dc": "ge2",
+      "owner": "SafeHost",
+      "region": "Europe,CH,Geneva",
+      "provider": "7ryes-jnj73-bsyu4-lo6h7-lbxk5-x4ien-lylws-5qwzl-hxd5f-xjh3w-mqe",
+      "point": {
+        "lat": 46.20220184326172,
+        "lon": 6.136280059814453
+      }
+    },
+    {
+      "id": "chcww-h4keq-lv3sn-kly6y-g3msn-tfy4p-kvlnm-fjurq-5mrw3-i73x5-sqe",
+      "operator": "4lp6i-khv7q-lkgk3-hhrc6-ysjag-korh7-ysojw-7gv3h-glhdz-rpjrt-sqe",
+      "dc": "to2",
+      "owner": "Cyxtera",
+      "region": "North America,CA,Ontario",
+      "provider": "7at4h-nhtvt-a4s55-jigss-wr2ha-ysxkn-e6w7x-7ggnm-qd3d5-ry66r-cae",
+      "point": {
+        "lat": 43.659698486328125,
+        "lon": -79.36949920654297
+      }
+    },
+    {
+      "id": "fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+      "operator": "mjeqs-wxqp7-tecvn-77uxe-eowch-4l4gy-6lc6f-ys6je-qnybm-5fxya-qqe",
+      "dc": "br1",
+      "owner": "Digital Realty",
+      "region": "Europe,BE,Brussels Capital",
+      "provider": "rbn2y-6vfsb-gv35j-4cyvy-pzbdu-e5aum-jzjg6-5b4n5-vuguf-ycubq-zae",
+      "point": {
+        "lat": 50.838600158691406,
+        "lon": 4.347499847412109
+      }
+    },
+    {
+      "id": "t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+      "operator": "inluf-zswst-3owy3-xklsg-jnn6r-izoj7-pf3il-fo33d-ghbka-lc34p-zqe",
+      "dc": "vl2",
+      "owner": "Data Inn",
+      "region": "Europe,LT,Vilnius",
+      "provider": "vegae-c4chr-aetfj-7gzuh-c23sx-u2paz-vmvbn-bcage-pu7lu-mptnn-eqe",
+      "point": {
+        "lat": 54.61174392700195,
+        "lon": 25.120920181274414
+      }
+    },
+    {
+      "id": "yzemk-6b2rp-oacic-mfwgt-ktwl7-u2wx3-ue4ma-wafwx-lp4oc-q3dgv-uqe",
+      "operator": "dg7of-7gsgk-b7ptj-mcrrc-bxcae-6yg2o-oa57j-64cyo-vbc4d-t3ax5-oqe",
+      "dc": "hk4",
+      "owner": "hkntt",
+      "region": "Asia,HK,HongKong",
+      "provider": "64xe5-tx2s3-4gjmj-pnozr-fejw2-77y5y-rhcjk-glnmx-62brf-qin5q-pqe",
+      "point": {
+        "lat": 22.453767776489258,
+        "lon": 114.1872329711914
+      }
+    },
+    {
+      "id": "lyoi5-7tcda-dcurx-alvkd-o6hpb-yrx6d-penu2-mlzpo-evntg-zwiji-nae",
+      "operator": "iubpe-vrzpt-cdf5f-kkzhq-rgp63-dkbfo-fje7f-6aknf-jekzg-3s7tv-oae",
+      "dc": "kr1",
+      "owner": "KT",
+      "region": "Asia,KR,Seoul",
+      "provider": "r3yjn-kthmg-pfgmb-2fngg-5c7d7-t6kqg-wi37r-j7gy6-iee64-kjdja-jae",
+      "point": {
+        "lat": 37.4776496887207,
+        "lon": 126.87979125976562
+      }
+    },
+    {
+      "id": "23jbm-6z6mi-ki2ut-fkz5x-yy4uy-6llls-yyodh-xv537-2qonk-2iod3-jae",
+      "operator": "l5lhp-734i5-tbott-vipvc-vud2f-pfh7r-g3227-tgkdj-4rggm-abc2e-cae",
+      "dc": "mn2",
+      "owner": "NEXTDC",
+      "region": "Oceania,AU,Melbourne",
+      "provider": "ihbuj-erwnc-tkjux-tqtnv-zkoar-uniy2-sk2go-xfpkc-znbb4-seukm-wqe",
+      "point": {
+        "lat": -37.708778381347656,
+        "lon": 144.8761444091797
+      }
+    },
+    {
+      "id": "6bp3h-ds5qd-6o7ae-6nmnu-brwpj-2c5iw-yjfnk-4drxh-vxa2o-qcchx-6qe",
+      "operator": "ri4lg-drli2-d5zpi-tsseq-soivo-qrydm-cvjwd-dbmgz-al7fj-4al6w-iae",
+      "dc": "nd1",
+      "owner": "Marvelous Web3 DC",
+      "region": "Asia,IN,New Delhi",
+      "provider": "7uioy-xitfw-yqcko-5gpya-3lpsw-dw7zt-dyyyf-wfqif-jvi76-fdbkg-cqe",
+      "point": {
+        "lat": 28.627477645874023,
+        "lon": 77.3839111328125
+      }
+    },
+    {
+      "id": "dv3v2-2mdnd-4ftxk-pahkk-ljuoj-jxafe-6acsz-c4xds-plvg7-635u6-uqe",
+      "operator": "ylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae",
+      "dc": "im2",
+      "owner": "Continent8",
+      "region": "Europe,IM,Douglas",
+      "provider": "glrjs-2dbzh-owbdd-fpp5e-eweoz-nsuto-e3jmk-tl42c-wem4f-qfpfa-qqe",
+      "point": {
+        "lat": 54.148109436035156,
+        "lon": -4.502293109893799
+      }
+    },
+    {
+      "id": "5zldm-3rijx-6pp6q-twp65-b34xz-6iitk-kqzov-flbdh-ekkx3-3an4a-eqe",
+      "operator": "vicvb-nkzkt-tj2lz-yzzw4-gfcsj-3eggv-izdti-tarpt-fsojm-lgq22-wae",
+      "dc": "sg3",
+      "owner": "Racks Central",
+      "region": "Asia,SG,Singapore",
+      "provider": "x7uok-pi537-itm37-unjn3-ewkze-kuetg-kptap-nuqak-auq7z-tn5ey-dqe",
+      "point": {
+        "lat": 1.3321000337600708,
+        "lon": 103.95269775390625
+      }
+    },
+    {
+      "id": "7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+      "operator": "7ldwr-vrnjp-p23uh-6czzq-7qp4h-qhvw2-c2by5-3jpqm-4nuu3-vx5dz-fae",
+      "dc": "ty3",
+      "owner": "Equinix",
+      "region": "Asia,JP,Tokyo",
+      "provider": "sixix-2nyqd-t2k2v-vlsyz-dssko-ls4hl-hyij4-y7mdp-ja6cj-nsmpf-yae",
+      "point": {
+        "lat": 35.67620086669922,
+        "lon": 139.65029907226562
+      }
+    },
+    {
+      "id": "rvizw-rkeqq-2z72o-ppdql-zs3s2-nu3nb-agb2s-tmeld-phy5m-prebd-kae",
+      "operator": "ozfkj-ugoiu-5k6fd-yicvj-k6wbj-fltwh-4vmwd-mqazn-fbdkn-j5uel-3qe",
+      "dc": "mb1",
+      "owner": "Posita.si",
+      "region": "Europe,SI,Maribor",
+      "provider": "c5svp-7pkmf-agz5x-536k7-r7rcw-4wn3a-eo7pt-ry7su-j42uq-bvnzf-iqe",
+      "point": {
+        "lat": 46.55764389038086,
+        "lon": 15.645585060119629
+      }
+    },
+    {
+      "id": "fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+      "operator": "5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+      "dc": "ge2",
+      "owner": "SafeHost",
+      "region": "Europe,CH,Geneva",
+      "provider": "7ryes-jnj73-bsyu4-lo6h7-lbxk5-x4ien-lylws-5qwzl-hxd5f-xjh3w-mqe",
+      "point": {
+        "lat": 46.20220184326172,
+        "lon": 6.136280059814453
+      }
+    },
+    {
+      "id": "qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+      "operator": "xph6u-z3z2t-s7hh7-gtlxh-bbgbx-aatlm-eab4o-bsank-nqruh-3ub4q-sae",
+      "dc": "se1",
+      "owner": "Evocative",
+      "region": "North America,US,Washington",
+      "provider": "bvcsg-3od6r-jnydw-eysln-aql7w-td5zn-ay5m6-sibd2-jzojt-anwag-mqe",
+      "point": {
+        "lat": 47.61956787109375,
+        "lon": -122.34814453125
+      }
+    },
+    {
+      "id": "bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+      "operator": "ylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae",
+      "dc": "im2",
+      "owner": "Continent8",
+      "region": "Europe,IM,Douglas",
+      "provider": "glrjs-2dbzh-owbdd-fpp5e-eweoz-nsuto-e3jmk-tl42c-wem4f-qfpfa-qqe",
+      "point": {
+        "lat": 54.148109436035156,
+        "lon": -4.502293109893799
+      }
+    },
+    {
+      "id": "klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+      "operator": "d4bin-5o2wg-ycbdq-yljr7-45pjv-ptf6d-v243j-vg6x5-dlo7t-yqu62-5qe",
+      "dc": "sg1",
+      "owner": "Telin",
+      "region": "Asia,SG,Singapore",
+      "provider": "6nbcy-kprg6-ax3db-kh3cz-7jllk-oceyh-jznhs-riguq-fvk6z-6tsds-rqe",
+      "point": {
+        "lat": 1.3521000146865845,
+        "lon": 103.82890319824219
+      }
+    },
+    {
+      "id": "3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+      "operator": "7rw6b-6r7qv-al3uk-rimg7-ifkjv-hettz-lhmly-t55g7-xrwac-25ayy-wae",
+      "dc": "pl2",
+      "owner": "Yotta",
+      "region": "Asia,IN,Panvel",
+      "provider": "zy4m7-z5mhs-zfkpl-zlsjl-blrbx-mvvmq-5z4zu-mf7eq-hhv7o-ezfro-3ae",
+      "point": {
+        "lat": 18.912172317504883,
+        "lon": 73.20085144042969
+      }
+    },
+    {
+      "id": "q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+      "operator": "ujq4k-55epc-pg2bt-jt2f5-6vaq3-diru7-edprm-42rd2-j7zzd-yjaai-2qe",
+      "dc": "fr2",
+      "owner": "Equinix",
+      "region": "Europe,DE,Hesse",
+      "provider": "wdnqm-clqti-im5yf-iapio-avjom-kyppl-xuiza-oaz6z-smmts-52wyg-5ae",
+      "point": {
+        "lat": 50.12229919433594,
+        "lon": 8.663660049438477
+      }
+    },
+    {
+      "id": "ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+      "operator": "4lp6i-khv7q-lkgk3-hhrc6-ysjag-korh7-ysojw-7gv3h-glhdz-rpjrt-sqe",
+      "dc": "to2",
+      "owner": "Cyxtera",
+      "region": "North America,CA,Ontario",
+      "provider": "7at4h-nhtvt-a4s55-jigss-wr2ha-ysxkn-e6w7x-7ggnm-qd3d5-ry66r-cae",
+      "point": {
+        "lat": 43.659698486328125,
+        "lon": -79.36949920654297
+      }
+    },
+    {
+      "id": "xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+      "operator": "l5lhp-734i5-tbott-vipvc-vud2f-pfh7r-g3227-tgkdj-4rggm-abc2e-cae",
+      "dc": "mn2",
+      "owner": "NEXTDC",
+      "region": "Oceania,AU,Melbourne",
+      "provider": "ihbuj-erwnc-tkjux-tqtnv-zkoar-uniy2-sk2go-xfpkc-znbb4-seukm-wqe",
+      "point": {
+        "lat": -37.708778381347656,
+        "lon": 144.8761444091797
+      }
+    },
+    {
+      "id": "trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+      "operator": "2rzvs-dyynq-3chdr-svjev-vdotj-blgs2-yrxfu-jbpm4-wzzht-zirb4-mqe",
+      "dc": "jb1",
+      "owner": "Teraco",
+      "region": "Africa,ZA,Gauteng",
+      "provider": "unqqg-no4b2-vbyad-ytik2-t3vly-3e57q-aje2t-sjb5l-bd4ke-chggn-uqe",
+      "point": {
+        "lat": -26.13775634765625,
+        "lon": 28.197580337524414
+      }
+    },
+    {
+      "id": "kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+      "operator": "ukji3-ju5bx-ty5r7-qwk4p-eobil-isp26-fsomg-44kwf-j4ew7-ozkqy-wqe",
+      "dc": "sl1",
+      "owner": "Megazone Cloud",
+      "region": "Asia,KR,Seoul",
+      "provider": "4dibr-2alzr-h6kva-bvwn2-yqgsl-o577t-od46o-v275p-a2zov-tcw4f-eae",
+      "point": {
+        "lat": 37.51100158691406,
+        "lon": 127.03700256347656
+      }
+    },
+    {
+      "id": "hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+      "operator": "vzsx4-ldpic-3zcoa-mfki2-gfsai-ok7ap-gb2sp-fxvaf-ckd7h-jluem-qqe",
+      "dc": "hk1",
+      "owner": "Unicom",
+      "region": "Asia,HK,HongKong",
+      "provider": "r3yjn-kthmg-pfgmb-2fngg-5c7d7-t6kqg-wi37r-j7gy6-iee64-kjdja-jae",
+      "point": {
+        "lat": 22.283580780029297,
+        "lon": 114.26856231689453
+      }
+    },
+    {
+      "id": "y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+      "operator": "eu5wc-g7r7l-zzy2o-227af-hfvin-orflw-4vdlf-j7gks-n5wrj-zezt7-tqe",
+      "dc": "lj2",
+      "owner": "Anonstake",
+      "region": "Europe,SI,Ljubljana",
+      "provider": "kos24-5xact-6aror-uofg2-tnvt6-dq3bk-c2c5z-jtptt-jbqvc-lmegy-qae",
+      "point": {
+        "lat": 46.07659912109375,
+        "lon": 14.485090255737305
+      }
+    },
+    {
+      "id": "td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe",
+      "operator": "2rqo7-ot2kv-upof3-odw3y-sjckb-qeibt-n56vj-7b4pt-bvrtg-zay53-4qe",
+      "dc": "or1",
+      "owner": "Datasite",
+      "region": "North America,US,Florida",
+      "provider": "wwdbq-xuqhf-eydzu-oyl7p-ga565-zm7s7-yrive-ozgsy-zzgh3-qwb3j-cae",
+      "point": {
+        "lat": 28.588300704956055,
+        "lon": -81.37920379638672
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "name": "node_record_x766n-gnzao-y5q7i-4truy-tzh26-lt3a7-nobwi-4zjjy-a73af-utbwa-wqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:14.588Z",
+      "observedAt": "2026-12-08T21:36:15.409Z",
+      "requestSha256": "a34639ae2ebe041ff7b2e5cc34d0f5eb2beffba0cf05644862355569de96c1af",
+      "replySha256": "908cf1ac0faebabc32e2ca1835c58b36acf5db17c512c9e833b7087b7a5b167f",
+      "bytes": 176,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_chcww-h4keq-lv3sn-kly6y-g3msn-tfy4p-kvlnm-fjurq-5mrw3-i73x5-sqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:14.588Z",
+      "observedAt": "2026-12-08T21:36:15.448Z",
+      "requestSha256": "6dcddb5e1bdc1db1f134cc96fe31baefb7f5e63b669dea7bda3332b10b8456cc",
+      "replySha256": "d2314b78ef337126eece02d632f7fecf71e8806e5b49a0fdd6171849c86fa6ac",
+      "bytes": 180,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:14.588Z",
+      "observedAt": "2026-12-08T21:36:15.427Z",
+      "requestSha256": "9553277e1eac1533230904c1c3cfc4e0a045abd3b8594ba75b1f21e02b5a760d",
+      "replySha256": "73f063ea7b3462d821f8302f7f8bb308cd5a34209c39a107ce68a8a4dbb7f847",
+      "bytes": 184,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_u3mog-24sa6-xaxdz-wsoeu-4snjf-weiig-robvj-q5wcp-g6qdr-d4qio-eqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:14.588Z",
+      "observedAt": "2026-12-08T21:36:15.454Z",
+      "requestSha256": "f479aae36c5f2fb6e4c888cc71adf824802697d6891ea7d963281f070e2dfb42",
+      "replySha256": "b4156bfa850504853577c87492dac89ab90ca87c2d19e3f974480976fbb41abc",
+      "bytes": 172,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_lyoi5-7tcda-dcurx-alvkd-o6hpb-yrx6d-penu2-mlzpo-evntg-zwiji-nae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:15.456Z",
+      "observedAt": "2026-12-08T21:36:15.634Z",
+      "requestSha256": "d814bf8f3aa0435bc9705af7711d2339933b2974515f476da4355f51f715f2f1",
+      "replySha256": "7ebfb79a73e94415707ff16d3832f57afc98f525dc973fe75b94ffdacf773f08",
+      "bytes": 247,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_yzemk-6b2rp-oacic-mfwgt-ktwl7-u2wx3-ue4ma-wafwx-lp4oc-q3dgv-uqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:15.456Z",
+      "observedAt": "2026-12-08T21:36:15.640Z",
+      "requestSha256": "b47bebaa89c478d2602fdf9f998d83fca820e6f063740e056d0006c54aafa816",
+      "replySha256": "f310cab9fac183ad71b787448b275288044d5f80ece43018c89616c3424305ab",
+      "bytes": 178,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:15.456Z",
+      "observedAt": "2026-12-08T21:36:15.655Z",
+      "requestSha256": "e3ad17641d79d66fa0cc54fa359ba2632a1beca085df557fc15ebf2edeac3e95",
+      "replySha256": "c7c600769dd8e67eebb518c5f68596503c422dd9daad172db41da8907cedcad9",
+      "bytes": 235,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_23jbm-6z6mi-ki2ut-fkz5x-yy4uy-6llls-yyodh-xv537-2qonk-2iod3-jae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:15.456Z",
+      "observedAt": "2026-12-08T21:36:15.661Z",
+      "requestSha256": "22d419771b8a83884ae8b110b73966186faa9ad5992402ca795fae6008d80cc1",
+      "replySha256": "cbbac0efdec2ecc328e6aa2a74d28ca382e5369258e48fec9a847bec2ed3fcaf",
+      "bytes": 178,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_6bp3h-ds5qd-6o7ae-6nmnu-brwpj-2c5iw-yjfnk-4drxh-vxa2o-qcchx-6qe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:15.662Z",
+      "observedAt": "2026-12-08T21:36:15.818Z",
+      "requestSha256": "105d608b9f50d19a5f6923c56f7b2aaec71d0865137219427c7cb31ab7895c17",
+      "replySha256": "b0907c15715a3b37ba1782aaceee2e8b479f340751f8e5e6d128d00f1ea7a7de",
+      "bytes": 180,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_5zldm-3rijx-6pp6q-twp65-b34xz-6iitk-kqzov-flbdh-ekkx3-3an4a-eqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:15.662Z",
+      "observedAt": "2026-12-08T21:36:15.871Z",
+      "requestSha256": "bd41cb4503ed67c8dbcb17fad4b5fb72b6dd6a5dbad3a94c4738f65b14508a6f",
+      "replySha256": "3196e73e0480d7056380fe41537ef54a617f48e5ef8e4cf10ae2e89c2681b2ab",
+      "bytes": 182,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_dv3v2-2mdnd-4ftxk-pahkk-ljuoj-jxafe-6acsz-c4xds-plvg7-635u6-uqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:15.662Z",
+      "observedAt": "2026-12-08T21:36:15.924Z",
+      "requestSha256": "25f5d85eaf25e798785c2b8f16f0a5b0d8680f97b1dd3a9f5c0cf5b2931084e1",
+      "replySha256": "46941a7511d0f9b8048d8067b49c138c3360afd4f82ea689565502a6309ca152",
+      "bytes": 184,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:15.662Z",
+      "observedAt": "2026-12-08T21:36:16.050Z",
+      "requestSha256": "ed792a45f92b1e7bf63f5abad0925a784889bcb8d131579584a9576f9fb266ca",
+      "replySha256": "bb29f206586a6b1dd412af0582ac37a62e1f87d39bcde88867fb913b3e0f3af0",
+      "bytes": 180,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_rvizw-rkeqq-2z72o-ppdql-zs3s2-nu3nb-agb2s-tmeld-phy5m-prebd-kae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.053Z",
+      "observedAt": "2026-12-08T21:36:16.236Z",
+      "requestSha256": "3f08133982255eda448cdfab33b8c48f4d90a3d831c1b7616b901b5a1987c4b5",
+      "replySha256": "dea9c544f8e90a6eb952a780d55fc358e1fd4d04ac0d0df83ec25fd91c01c954",
+      "bytes": 182,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.053Z",
+      "observedAt": "2026-12-08T21:36:16.242Z",
+      "requestSha256": "5579822c44e3c33e819de14c23c8bdd575a014d2b015390710d1be8b8cea77a9",
+      "replySha256": "1c6a556f11c2c02479b3be330d10bb22a7aac6e2e03bf7006d0a326c3720890a",
+      "bytes": 172,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.053Z",
+      "observedAt": "2026-12-08T21:36:16.249Z",
+      "requestSha256": "9cf0d42380e8a726075e3c102f45f256c6e2955c6ebfb1734029e4ed5044f0d6",
+      "replySha256": "43bd22b946668c98932062ee25627b9ceb2c71cab2447a7999b3077f71987d76",
+      "bytes": 176,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.054Z",
+      "observedAt": "2026-12-08T21:36:16.390Z",
+      "requestSha256": "cc9fa3a8d8f1f503f3a6a530f13eead13a899c2ee036d15ad264cb7b1d339d47",
+      "replySha256": "3a724ed33e35a68f30532e28f3788665d694fd992fa640eb81e265158126690f",
+      "bytes": 180,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.395Z",
+      "observedAt": "2026-12-08T21:36:16.590Z",
+      "requestSha256": "71f21a95c7f04b01c13f0be82232ecb25287bd7745132496dfeba05950ce3988",
+      "replySha256": "0581f874741e0ddaa930e86f318e28b76e64cb3af9c9987cb34c43d457447176",
+      "bytes": 182,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.393Z",
+      "observedAt": "2026-12-08T21:36:16.597Z",
+      "requestSha256": "fcb335ae7c688437cbd660c2ddb5510dd6a56e221a19847ad50e196cd455eda0",
+      "replySha256": "96da39256e26e62f8dbcc8319a441f51740d9e6f4d115c4f226ea639e9e9b8e6",
+      "bytes": 182,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.395Z",
+      "observedAt": "2026-12-08T21:36:16.685Z",
+      "requestSha256": "32c8a20e98074c3fb1fbffc4cee053d85a2cd43e17072f7b9602b1dbf7b84c04",
+      "replySha256": "0e4de6dff1e2c61af1e5c746af8a4b95e10171b4348edeb49f58539161879de3",
+      "bytes": 180,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.393Z",
+      "observedAt": "2026-12-08T21:36:16.697Z",
+      "requestSha256": "cce5d74ee25bdba894c942bb65f131c513c9cbada2c8859d8c86b0fb4e78ca34",
+      "replySha256": "3a0b9ee708eb46d1882255db7b819adccbb58c8bc68d3eeefa9d338600fa85ba",
+      "bytes": 180,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.700Z",
+      "observedAt": "2026-12-08T21:36:16.873Z",
+      "requestSha256": "28a8070352695039978b2468e190b7873400b025693bfa69838ea76f86ea5967",
+      "replySha256": "6611bdc4f463d01e6ea59b745bee6fe0be5a553abb0e3b946ddb7a2c6d0e63fd",
+      "bytes": 178,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.700Z",
+      "observedAt": "2026-12-08T21:36:16.915Z",
+      "requestSha256": "b9fb8bc5c15b579f255705e44c030334dd4e35324990da4ea9219dd42b358eae",
+      "replySha256": "3c89ca09811202be6952d2ec1fd80a47b01208391130511f6c4dbf4c60c84893",
+      "bytes": 172,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.700Z",
+      "observedAt": "2026-12-08T21:36:16.925Z",
+      "requestSha256": "1bde10ba0d2a97d1d0016c202b12751278eb2ea3e073c807f26f6282f86aab2a",
+      "replySha256": "f5423c14cf9256bf86b1c85392b73aa3dbded6e6d442e4ed4e6726692ecd6813",
+      "bytes": 178,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:16.700Z",
+      "observedAt": "2026-12-08T21:36:17.040Z",
+      "requestSha256": "7141680544b73bbd489f9fe59406bf9b5e1212d2c4f202af92ddf99c165f12d0",
+      "replySha256": "a8e360403f24349446c4143b935bbd0b357ba8b80baad8d3009c21668f0a5bd8",
+      "bytes": 176,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:17.041Z",
+      "observedAt": "2026-12-08T21:36:17.218Z",
+      "requestSha256": "b3be8c3d7593184b5a893f1693d4d60bc38d44dbfb4b21ec090b2a267ab9891b",
+      "replySha256": "e1a81dd96d9bdb6719c2ddc81da213da286e557d2a06fe293463493133458f2f",
+      "bytes": 178,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_record_td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:17.041Z",
+      "observedAt": "2026-12-08T21:36:17.225Z",
+      "requestSha256": "5cfed6f0e5151e4546922c304c2eabae5e1ef7f12aa65070647f8ce39d528866",
+      "replySha256": "20cfe35c99f65d0c24c0f56dc138e0d7993ae4432042c0309451b941da7772a0",
+      "bytes": 180,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_mjeqs-wxqp7-tecvn-77uxe-eowch-4l4gy-6lc6f-ys6je-qnybm-5fxya-qqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:17.229Z",
+      "observedAt": "2026-12-08T21:36:17.519Z",
+      "requestSha256": "25f33cf3b86ef766361183a8b3f5518f2332853aa1e1afc343eef5ad33fe4612",
+      "replySha256": "ae3b216d4e55b17f3b29fd989701236fbda7d5e2db1d3bfa9a526d26a632d251",
+      "bytes": 109,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:17.229Z",
+      "observedAt": "2026-12-08T21:36:17.535Z",
+      "requestSha256": "e0878be3d876b6ca7238bdf1c6f81d8bdee40a48ca3dda833a5fab37ebdb4791",
+      "replySha256": "1388360b56112f1080e9e265c5876cad17e78f9dfb72f6bdaa76175bd01542aa",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_4lp6i-khv7q-lkgk3-hhrc6-ysjag-korh7-ysojw-7gv3h-glhdz-rpjrt-sqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:17.229Z",
+      "observedAt": "2026-12-08T21:36:17.632Z",
+      "requestSha256": "b4c1a11410d01b6e8b659e7bd72b353a6dbc07683685d41d2308e9b80626c853",
+      "replySha256": "1c6bda60eae8cdff26d68fd39a03abc7a4a3d5a693b95fb47240be9e38353c81",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_xph6u-z3z2t-s7hh7-gtlxh-bbgbx-aatlm-eab4o-bsank-nqruh-3ub4q-sae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:17.229Z",
+      "observedAt": "2026-12-08T21:36:17.669Z",
+      "requestSha256": "25d42cd2b03c03ab21bc938f5539c3e300676c5c7596c2c7ee381ed9a581f22d",
+      "replySha256": "cab1ee51de655079d3cc5b09754f9f2d19116378a76d609f6f57dd8c39578a83",
+      "bytes": 96,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_iubpe-vrzpt-cdf5f-kkzhq-rgp63-dkbfo-fje7f-6aknf-jekzg-3s7tv-oae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:17.670Z",
+      "observedAt": "2026-12-08T21:36:17.890Z",
+      "requestSha256": "43d08dd52e4ba67c595efec356e5050368f65c77c91e23e5461ff656849c847f",
+      "replySha256": "d8d67c14feb40862f4fcb65744b2813b5b778e4036f680f3475f689256e0dad4",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_dg7of-7gsgk-b7ptj-mcrrc-bxcae-6yg2o-oa57j-64cyo-vbc4d-t3ax5-oqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:17.670Z",
+      "observedAt": "2026-12-08T21:36:17.963Z",
+      "requestSha256": "46f493072937be62d3ee5cd0dfcdf68aa1dd7cd78f9ccf4c7db929a639d31944",
+      "replySha256": "435cf337526a49a0ae540a3c2e7960bb3c353e60b60f29555a6591c654969851",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_inluf-zswst-3owy3-xklsg-jnn6r-izoj7-pf3il-fo33d-ghbka-lc34p-zqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:17.670Z",
+      "observedAt": "2026-12-08T21:36:17.986Z",
+      "requestSha256": "a516592fce87ee88d57ef8861036076aea7d7ce89b2f2d070545134e04d66622",
+      "replySha256": "6c29570765b5e28bde723db52d3434ac9135f3dd4bc530bf64fe796deedfc8c0",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_l5lhp-734i5-tbott-vipvc-vud2f-pfh7r-g3227-tgkdj-4rggm-abc2e-cae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:17.670Z",
+      "observedAt": "2026-12-08T21:36:18.057Z",
+      "requestSha256": "d920aecd9f7aed22b0c01cec7ee6f186f44a48cb1de057f3fcbf4d6318f05431",
+      "replySha256": "870a6d6179dd65e901e02a2c2f7c67aba57d6f4e5a458a8c5078ad5998331f5e",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_ylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.059Z",
+      "observedAt": "2026-12-08T21:36:18.229Z",
+      "requestSha256": "cef735b89f3a344a223c75bc28231ee1a88acbf726186a0f4ac0056a83518442",
+      "replySha256": "09d96901f2fdeef8c1268f1f40488620f22760ac23f423bcff9a478a640c6ac6",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_vicvb-nkzkt-tj2lz-yzzw4-gfcsj-3eggv-izdti-tarpt-fsojm-lgq22-wae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.058Z",
+      "observedAt": "2026-12-08T21:36:18.260Z",
+      "requestSha256": "2bc4da631713dc0fa12fea229ac3370528feeca61a0278ce56406331c7a5f19d",
+      "replySha256": "74524f4e0d2dfeb212e54508286e6ba4655c127fb7df49e27ec65e3b94a430df",
+      "bytes": 109,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_7ldwr-vrnjp-p23uh-6czzq-7qp4h-qhvw2-c2by5-3jpqm-4nuu3-vx5dz-fae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.059Z",
+      "observedAt": "2026-12-08T21:36:18.337Z",
+      "requestSha256": "1d8da8570da6fe30dcbb9165971c7cff2e3305048587f8bd7f3b92156385b334",
+      "replySha256": "3f661deea4d048c7ea4f204af8bcbd3ca65462abd531628d0f3857b96a38ce90",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_ri4lg-drli2-d5zpi-tsseq-soivo-qrydm-cvjwd-dbmgz-al7fj-4al6w-iae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.058Z",
+      "observedAt": "2026-12-08T21:36:18.494Z",
+      "requestSha256": "66a1d1065597f460d9b2eab8e075a24510064cce8d42c40da585ffed34a22f6b",
+      "replySha256": "79a030371052ac815adb87b8dd6b6d75d30b455478c87d711eccc274d9267df8",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_d4bin-5o2wg-ycbdq-yljr7-45pjv-ptf6d-v243j-vg6x5-dlo7t-yqu62-5qe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.498Z",
+      "observedAt": "2026-12-08T21:36:18.607Z",
+      "requestSha256": "fae1f43444ed2a6eab6f8a65f7a8291510360df1533b634a303fedd38ad16e8f",
+      "replySha256": "605f0773da9d12d3a9428068393a1a7c258702ca68243fe5bdee8db153e02aaa",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_7rw6b-6r7qv-al3uk-rimg7-ifkjv-hettz-lhmly-t55g7-xrwac-25ayy-wae",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.500Z",
+      "observedAt": "2026-12-08T21:36:18.823Z",
+      "requestSha256": "662bea4b7de9a89046e1662e2e04e07b3457996ed122ff1b738f7eb89df564f2",
+      "replySha256": "c3be55698ca63e14b767c582e6e52ca7d62e43a2839332ec503ae7aa9217b0dc",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_ozfkj-ugoiu-5k6fd-yicvj-k6wbj-fltwh-4vmwd-mqazn-fbdkn-j5uel-3qe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.497Z",
+      "observedAt": "2026-12-08T21:36:18.814Z",
+      "requestSha256": "d9d332ea227457a0f696fff2d4a6580f0d1d52e9096b40b749edd8e01853bf72",
+      "replySha256": "b2bf062becb3aecac82ba71e6a205a70a63a6e165b74e071db97687e0b22ae87",
+      "bytes": 109,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_ujq4k-55epc-pg2bt-jt2f5-6vaq3-diru7-edprm-42rd2-j7zzd-yjaai-2qe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.497Z",
+      "observedAt": "2026-12-08T21:36:18.830Z",
+      "requestSha256": "8a7b462e1a6bf17ecce91d57d4ba179046cc2168f67d9f0a56ba742d82f3d328",
+      "replySha256": "cbc2123e98aca0611a2c949dfa3943a6250f182dc76cbc27b877974f6d0f41e8",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_2rzvs-dyynq-3chdr-svjev-vdotj-blgs2-yrxfu-jbpm4-wzzht-zirb4-mqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.839Z",
+      "observedAt": "2026-12-08T21:36:19.141Z",
+      "requestSha256": "29d3abd225f95be49de554bab55c99dcc4f40e4c64b5f028611723895b784067",
+      "replySha256": "a44bea83dcdb0231cbda448885ebb05792538693118d82690484ef352cfcfa64",
+      "bytes": 107,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_vzsx4-ldpic-3zcoa-mfki2-gfsai-ok7ap-gb2sp-fxvaf-ckd7h-jluem-qqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.839Z",
+      "observedAt": "2026-12-08T21:36:19.214Z",
+      "requestSha256": "d6d31ed1220ec61d4f0b28991861e2f5b8b80d2383f67835c835dacf02007561",
+      "replySha256": "44bc513d4b155b70e86714f0ee2c47539051d6ba62b09dcb59ce3fe14f54d003",
+      "bytes": 133,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_ukji3-ju5bx-ty5r7-qwk4p-eobil-isp26-fsomg-44kwf-j4ew7-ozkqy-wqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.840Z",
+      "observedAt": "2026-12-08T21:36:19.239Z",
+      "requestSha256": "47578aed3661edb4119b01ffb2507bdde05b1c243e0636addab7188797ba2dfe",
+      "replySha256": "18f34b2457963b69a7a90ffed70bd83d896a84247f4360ac5e397269e4225839",
+      "bytes": 133,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_eu5wc-g7r7l-zzy2o-227af-hfvin-orflw-4vdlf-j7gks-n5wrj-zezt7-tqe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:18.840Z",
+      "observedAt": "2026-12-08T21:36:19.260Z",
+      "requestSha256": "87fd4055ed14484b601e36f5713845f0058c76f645b36e7c606cbc11cd6ad215",
+      "replySha256": "2a3d6e4269931c35145bb89744a4dbe5d821650788676da30525cf73bf6b8651",
+      "bytes": 107,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "node_operator_record_2rqo7-ot2kv-upof3-odw3y-sjckb-qeibt-n56vj-7b4pt-bvrtg-zay53-4qe",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:19.265Z",
+      "observedAt": "2026-12-08T21:36:19.566Z",
+      "requestSha256": "9c1148235e213b6adfc7a1248ac9610deb88cc8fb3a661695589b9d2556ff968",
+      "replySha256": "ec47ce2ccdadfe9d44b7609d6cea9b71f5d4019ebad83bf248856c7e3d8010ff",
+      "bytes": 111,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_ge2",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:19.568Z",
+      "observedAt": "2026-12-08T21:36:19.689Z",
+      "requestSha256": "980d03f89c0899dadbd0940c6e47ca39f6aefd5e30335d5b8913bfd281662bef",
+      "replySha256": "f5fe58753652335ca955fa15826fe946c69cd3d4350511c5d5916827829d0e78",
+      "bytes": 51,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_to2",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:19.568Z",
+      "observedAt": "2026-12-08T21:36:19.807Z",
+      "requestSha256": "a6e1e51c735434b97850ca64d5f4a6fe07fc3e8661a8d62c9f30164bb7b496b2",
+      "replySha256": "7161762007c951239545c9fc2ea667c99df4da49bb96ee366972bceaf74e6741",
+      "bytes": 58,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_se1",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:19.568Z",
+      "observedAt": "2026-12-08T21:36:19.866Z",
+      "requestSha256": "f856211b655f73d717dc4bc55e1c96addfefdcc8f63a1ab6d39ac01f0273e094",
+      "replySha256": "238e5022764dd3faa7009b341dde8aa355d698b49f1f85907cf9d6a709978bae",
+      "bytes": 63,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_br1",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:19.568Z",
+      "observedAt": "2026-12-08T21:36:19.959Z",
+      "requestSha256": "040997290d35c403e13b76beca1e9c7f817f956701b572e9d1de1bd3c4fca0ba",
+      "replySha256": "4fc261cf09c16eed9e98270570b088d571e5ebb8f7b564547fd1600cad3ef5fa",
+      "bytes": 67,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_vl2",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:19.960Z",
+      "observedAt": "2026-12-08T21:36:20.116Z",
+      "requestSha256": "26b33b98160373f8f0a6598e6cf0473f626daf581097f987b61a1af94ffdee6c",
+      "replySha256": "7a1b478834c3448ddca33a5f3741b0fa644083d770e870406c686cca473cc2aa",
+      "bytes": 52,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_mn2",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:19.960Z",
+      "observedAt": "2026-12-08T21:36:20.192Z",
+      "requestSha256": "6e18c2133c01e747e07d6f7cea30c52422a2236910857802e9f7bea27b3a9282",
+      "replySha256": "fcd7ea30f65e5626fc407494a5a67c98a1c9107c39bb4a404d12e002d4751982",
+      "bytes": 53,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_kr1",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:19.960Z",
+      "observedAt": "2026-12-08T21:36:20.235Z",
+      "requestSha256": "6b173378185628f897320847408693d56ebc346c2f21a985bdf740f7673428fe",
+      "replySha256": "e9f8c63be7e127b33d1150cfd70776bd3c884fe2a511906e8e413e57ae11c531",
+      "bytes": 42,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_hk4",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:19.960Z",
+      "observedAt": "2026-12-08T21:36:20.265Z",
+      "requestSha256": "08115dc28da8dc5ac72b0a6c50e67755a2b28d166297fe208b0b7555dd6a05b1",
+      "replySha256": "ef55f61f9e75cbc5b03f6084221cd013af6bf61d45018e1ea249f3ffb8684921",
+      "bytes": 48,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_sg3",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.269Z",
+      "observedAt": "2026-12-08T21:36:20.504Z",
+      "requestSha256": "c9c87532bcc4babae532a0ebcae29422ce2f49b32d4f4c3e159a4ddfc039eace",
+      "replySha256": "90929f77df0b87158be9d169b7a4530d3702cdbcf5a548deaf9d1c9a98d34e66",
+      "bytes": 57,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_ty3",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.269Z",
+      "observedAt": "2026-12-08T21:36:20.547Z",
+      "requestSha256": "80d6d72625907c074a50f286993467ba56207d09f4bd34f587f4231491646219",
+      "replySha256": "9b914fd2c10cfb81862c10844447af01e280a5af3008521561e21955cbc5c0c3",
+      "bytes": 47,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_nd1",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.269Z",
+      "observedAt": "2026-12-08T21:36:20.557Z",
+      "requestSha256": "bfac545d09bbc9155913ff0ab4d0ee1ae5474d8712ff07587bf2a7aa3c57616a",
+      "replySha256": "f82211b477eab656aacf2a8dd2c122b1ab365cac8118616e034961d55f1f8e08",
+      "bytes": 61,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_im2",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.269Z",
+      "observedAt": "2026-12-08T21:36:20.595Z",
+      "requestSha256": "c44cf5ff1058ee3c6a4584d1b13b5e5a8b003a860ceb92f3efd7c88025f9aab3",
+      "replySha256": "b6342cf5bae017509ffdab3a2097920ca6217207bb9b2723f282a329bb05c628",
+      "bytes": 54,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_mb1",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.598Z",
+      "observedAt": "2026-12-08T21:36:20.825Z",
+      "requestSha256": "7d27589bbd1a7ac583d714f2d1ff585965a960a4c351e84a0a7e1faeecec99a5",
+      "replySha256": "0f2f0864280c7194e987163feee911fd7190935a417cdc1cd8ce7d418ae53df2",
+      "bytes": 53,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_pl2",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.598Z",
+      "observedAt": "2026-12-08T21:36:20.855Z",
+      "requestSha256": "2e3f55dd14b19012c1698260568c7d04d0986c404638e9b1a27ba9acd50be778",
+      "replySha256": "7e0739d8f49ab5e841be5444a4bf280c278bf3fc5b6c1a29c3c7178cd235bc97",
+      "bytes": 46,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_fr2",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.598Z",
+      "observedAt": "2026-12-08T21:36:20.923Z",
+      "requestSha256": "e8a8c6757bf083f108582eb17093edf364ddc54a8e0aa0e68cec4d70152b43ff",
+      "replySha256": "345865e3cee7bbb84b0a5a5d52cf9e33ced722edb8c0c89c25d41785110c240a",
+      "bytes": 49,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_sg1",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.598Z",
+      "observedAt": "2026-12-08T21:36:20.952Z",
+      "requestSha256": "265735dbcce826cdbc3ef1f51677e51ba720e76ccbafccf14e5ea5a4433c6957",
+      "replySha256": "8063f1b111f69a286f34d0ee712ad6a834f57a52f62aab5634039a231095e7c2",
+      "bytes": 49,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_jb1",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.955Z",
+      "observedAt": "2026-12-08T21:36:21.151Z",
+      "requestSha256": "628abc1fc40ad37456128d53956c1e83738acc0c5c5b718943075c7432940ccd",
+      "replySha256": "d693cb85c6fc7094feafbe5188d74c089d3f47b6377619b945faee38220c490d",
+      "bytes": 50,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_sl1",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.955Z",
+      "observedAt": "2026-12-08T21:36:21.171Z",
+      "requestSha256": "28ee66b59f8810c65136957b0a172c347b9940278647a227558f21e6e2c8478f",
+      "replySha256": "8db4a62cd24fdfc1c6ac20dd26e04d6c22fbb2d0a0c5a69fb6a6843fea4b60ad",
+      "bytes": 54,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_hk1",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.955Z",
+      "observedAt": "2026-12-08T21:36:21.190Z",
+      "requestSha256": "b0cf3dac84f940dd68eeaca88582fa2df8a7e062c8da923c48a825da4da195cc",
+      "replySha256": "a0623e80bc5fc3d5997b639dc9df02b6b416761e26f48d8a04c020945680943e",
+      "bytes": 49,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_lj2",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:20.956Z",
+      "observedAt": "2026-12-08T21:36:21.198Z",
+      "requestSha256": "3e170ef210010d15c33440ec2faa2575514c9e160a457c962f5b98c1f213a35c",
+      "replySha256": "ce255c8a6ab1ef92f40f537c193b09158abe7744a6b680a0dc6fe49365d13ad6",
+      "bytes": 55,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    },
+    {
+      "name": "data_center_record_or1",
+      "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+      "method": "get_value",
+      "startedAt": "2026-12-08T21:36:21.200Z",
+      "observedAt": "2026-12-08T21:36:21.359Z",
+      "requestSha256": "4e7c46d77bccb0a190b52b936a5635b61ebdef824a4e6ced27fdae04bdc6cfd2",
+      "replySha256": "8639cc2729338ee9c39e0116b48648651b839d50f5c5964729c2674fd7a6caee",
+      "bytes": 59,
+      "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+    }
+  ]
+}

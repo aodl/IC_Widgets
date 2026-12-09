@@ -9,6 +9,7 @@ use nexus_domain::{Hash, MembershipAction, sha256};
 use nexus_ic_sources::{
     decode_candid,
     governance::{self, Action, BoundaryAction, ProposalInfo},
+    subnet_operations::{self, MERGE_SUBNETS, UPDATE_SUBNET},
 };
 use nexus_review_engine::requested_nodes;
 use serde::Deserialize;
@@ -207,7 +208,20 @@ fn membership_roles(action: &MembershipAction, refs: &mut References) {
 fn supported_function(function: i32) -> bool {
     matches!(
         function,
-        1 | 2 | 6 | 13 | 18 | 31 | 41 | 43 | 44 | 46 | 47 | 51 | governance::SPLIT_SUBNET_FUNCTION
+        1 | 2
+            | 6
+            | 13
+            | 18
+            | 31
+            | 41
+            | 43
+            | 44
+            | 46
+            | 47
+            | 51
+            | governance::SPLIT_SUBNET_FUNCTION
+            | UPDATE_SUBNET
+            | MERGE_SUBNETS
     )
 }
 
@@ -241,6 +255,9 @@ fn executable(
                 .map(|id| (id, NodeReferenceRole::NewSubnetMember)),
         );
         return Ok(Some(Some(split.source_subnet_id)));
+    }
+    if let Some(operation) = subnet_operations::subnet_operation(action)? {
+        return Ok(Some(operation.subnets().first().copied()));
     }
     if let Some(operation) = governance::boundary_action(action)? {
         let (nodes, role) = match operation {
@@ -721,7 +738,22 @@ async fn observe(
         let mut targets = Vec::new();
         let mut unresolved = false;
         if let Some(subnets) = &subnets {
-            if let Some(target) = target_subnet {
+            if matches!(function, Some(UPDATE_SUBNET | MERGE_SUBNETS)) {
+                let decoded = info
+                    .executable()
+                    .and_then(|action| subnet_operations::subnet_operation(action).ok().flatten());
+                if let Some(decoded) = decoded {
+                    for id in decoded.subnets() {
+                        if subnets.contains(&id) {
+                            targets.push(id);
+                        } else {
+                            unresolved = true;
+                        }
+                    }
+                } else {
+                    unresolved = true;
+                }
+            } else if let Some(target) = target_subnet {
                 unresolved = !subnets.contains(&target);
                 if !unresolved {
                     targets.push(target);

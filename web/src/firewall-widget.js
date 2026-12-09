@@ -269,6 +269,8 @@ inputFile.addEventListener('change', () => task(async () => {
   await stored();
 }));
 
+const selectedProposal = new URLSearchParams(location.search).get('proposal');
+if (selectedProposal && /^[1-9][0-9]{0,19}$/.test(selectedProposal)) selector.value = selectedProposal;
 app.append(el('h1', 'Firewall Review'), selectorControls, styled('div', 'actions',
   action('Discover firewall proposals', () => task(discover)),
   action('Open recorded #145100', () => task(async () => {
@@ -276,7 +278,8 @@ app.append(el('h1', 'Firewall Review'), selectorControls, styled('div', 'actions
     await writeCaseRows(row);
     await openStored(row);
     await stored();
-  }))), status, observedList, details('Saved firewall reviews', savedList, el('label', 'Import firewall case', inputFile)), review);
+  }))), status, observedList, details('Saved firewall reviews', savedList, el('label', 'Import portable case JSON', inputFile),
+    el('p', 'Use the JSON from Export portable case.')), review);
 task(stored);
 
 let boundId;

@@ -109,6 +109,8 @@ try {
   assert.match(await library.locator('ol > li').filter({ hasText: '#880001' }).textContent(), /Failed modeled precondition/);
   assert.match(await library.locator('ol > li').filter({ hasText: '#880000' }).textContent(), /Comparison verified/);
   await library.getByText('Saved reviews', { exact: true }).click();
+  await library.getByLabel('Select cases for bulk actions').check();
+  await library.getByRole('button', { name: 'Select visible cases', exact: true }).click();
   await library.getByRole('button', { name: 'Prepare selected reviews' }).click();
   await library.getByText('2 packages saved locally.', { exact: true }).waitFor({ timeout: 90_000 });
   await library.getByRole('button', { name: 'Open historical review', exact: true }).last().click();

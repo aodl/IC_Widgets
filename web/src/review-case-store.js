@@ -40,9 +40,14 @@ export const deleteCaseRow = (...keys) => transaction('readwrite', store => { fo
 // Related case and progress updates commit together. Storage failure leaves
 // every previous artifact intact. No browser tab can exceed the shared bound.
 export function writeCaseRows(...rows) {
+  return writeCaseRowsIf(() => true, ...rows);
+}
+
+export function writeCaseRowsIf(isCurrent, ...rows) {
   return transaction('readwrite', (store, _, fail) => {
     const request = store.getAll();
     request.onsuccess = () => {
+      if (!isCurrent()) return;
       const current = new Map(request.result.map(row => [row.key, row]));
       for (const row of rows) current.set(row.key, row);
       if (current.size > maxRows || [...current.values()].reduce((sum, row) => sum + row.bytes, 0) > maxBytes) {

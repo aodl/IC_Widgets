@@ -212,6 +212,8 @@ try {
   await savedPreview.getByText(retainedConclusion, { exact: false }).waitFor();
   await page.getByRole('button', { name: 'Return to live review', exact: true }).click();
   await page.getByText('Saved reviews', { exact: true }).click();
+  await page.getByLabel('Select cases for bulk actions').check();
+  await page.getByRole('button', { name: 'Select visible cases', exact: true }).click();
   await page.getByRole('button', { name: 'Prepare selected reviews', exact: true }).click();
   await page.getByText('1 packages saved locally.', { exact: true }).waitFor();
   const bulk = page.waitForEvent('download');

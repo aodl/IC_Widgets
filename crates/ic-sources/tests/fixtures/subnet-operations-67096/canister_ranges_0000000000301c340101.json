@@ -1,0 +1,11 @@
+{
+  "name": "canister_ranges_0000000000301c340101",
+  "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+  "method": "get_value",
+  "startedAt": "2026-12-08T21:27:12.442Z",
+  "observedAt": "2026-12-08T21:27:12.788Z",
+  "requestSha256": "a7614f56a89f06dd89318a99e1f448ebbfd015de0c4704e79157e60ae1733a40",
+  "replySha256": "585357c93c9bba990092a8ceab4b747d78aa4716cc6a32480828f8ccbe7d7395",
+  "bytes": 727,
+  "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+}

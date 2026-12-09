@@ -1,0 +1,99 @@
+{
+  "start": "67046",
+  "pin": "67096",
+  "keys": [
+    "canister_ranges_00000000000000000101",
+    "canister_ranges_0000000000301c340101",
+    "canister_ranges_000000000030399c0101",
+    "canister_ranges_0000000008d000000101",
+    "canister_ranges_000000000d5000000101"
+  ],
+  "records": [
+    {
+      "key": "canister_ranges_00000000000000000101",
+      "requestedVersion": "67096",
+      "recordVersion": "67047",
+      "valueBytes": 710,
+      "receipt": {
+        "name": "canister_ranges_00000000000000000101",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-08T21:27:12.442Z",
+        "observedAt": "2026-12-08T21:27:12.927Z",
+        "requestSha256": "df032b4c338ed1111590a2c54e257cdb817782903857ca918e430358ad2c35b1",
+        "replySha256": "e2ef6fccd1166b93e5d189000ab7417f1ddb100516bb7345407d3b28e4325f2b",
+        "bytes": 727,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "canister_ranges_0000000000301c340101",
+      "requestedVersion": "67096",
+      "recordVersion": "67047",
+      "valueBytes": 710,
+      "receipt": {
+        "name": "canister_ranges_0000000000301c340101",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-08T21:27:12.442Z",
+        "observedAt": "2026-12-08T21:27:12.788Z",
+        "requestSha256": "a7614f56a89f06dd89318a99e1f448ebbfd015de0c4704e79157e60ae1733a40",
+        "replySha256": "585357c93c9bba990092a8ceab4b747d78aa4716cc6a32480828f8ccbe7d7395",
+        "bytes": 727,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "canister_ranges_000000000030399c0101",
+      "requestedVersion": "67096",
+      "recordVersion": "67047",
+      "valueBytes": 852,
+      "receipt": {
+        "name": "canister_ranges_000000000030399c0101",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-08T21:27:12.442Z",
+        "observedAt": "2026-12-08T21:27:12.883Z",
+        "requestSha256": "0ab3eddaa8a9578ba06fb06be6e7315e5f3b38a554795701c374a28f219bfb46",
+        "replySha256": "36f030ab045cb9223b7d63d89bcc7f20333cbb1f3964297f39995030de50962b",
+        "bytes": 869,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "canister_ranges_0000000008d000000101",
+      "requestedVersion": "67096",
+      "recordVersion": "67086",
+      "valueBytes": 426,
+      "receipt": {
+        "name": "canister_ranges_0000000008d000000101",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-08T21:27:12.442Z",
+        "observedAt": "2026-12-08T21:27:12.763Z",
+        "requestSha256": "058bf9b8085d039632a43fdf81b230e328885306071e53cc713efb9756a389c1",
+        "replySha256": "7d4aa4300eadd1c4752fac92d4f3e895c860b2a203bf466a3173260fbc93c6b5",
+        "bytes": 443,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "canister_ranges_000000000d5000000101",
+      "requestedVersion": "67096",
+      "recordVersion": "67093",
+      "valueBytes": 1349,
+      "receipt": {
+        "name": "canister_ranges_000000000d5000000101",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-08T21:27:12.931Z",
+        "observedAt": "2026-12-08T21:27:13.163Z",
+        "requestSha256": "0512a883bb8f3e97b2e040e49626208f2d4ec64ec139c27616ccbd2fd873fc6e",
+        "replySha256": "7bc670fdfaa3223685cc5e1268918d4d49816bd920195575567f2b3f4ca5a1d9",
+        "bytes": 1366,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    }
+  ],
+  "scope": "Keys discovered from one recorded change reply; the full routing key family was not enumerated."
+}

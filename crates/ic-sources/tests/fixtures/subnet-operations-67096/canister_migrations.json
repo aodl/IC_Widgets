@@ -1,0 +1,11 @@
+{
+  "name": "canister_migrations",
+  "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+  "method": "get_value",
+  "startedAt": "2026-12-08T21:18:50.745Z",
+  "observedAt": "2026-12-08T21:18:50.948Z",
+  "requestSha256": "cc0173dd9b56c7d79e85b8c3866acf899921cb51a3395333374db44f1ff8889b",
+  "replySha256": "f49f20fff3163a398477d05ee696f2092e93414b45164b12f380a081a0d78b40",
+  "bytes": 1077,
+  "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+}

@@ -30,7 +30,7 @@ export function splitScenes(data) {
   }]));
 }
 
-export function mountSplitInspector(call, { local = false, embedded = false, onSaved } = {}) {
+export function mountSplitInspector(call, { local = false, embedded = false, onSaved, returnToConnected } = {}) {
   const proposal = Object.assign(el('input'), { inputMode: 'numeric', maxLength: 20 });
   const preparation = Object.assign(el('input'), { placeholder: 'Optional, in execution order', maxLength: 64 });
   const inspectButton = action('Inspect split', inspect);
@@ -49,8 +49,9 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
   saved.setAttribute('aria-label', 'Saved split');
   const portable = Object.assign(el('input'), { type: 'file', accept: '.json,application/json' });
   const retained = el('details', el('summary', 'Saved split reviews'), el('label', 'Saved split', saved),
-    el('label', 'Open portable split case', portable));
+    el('label', 'Import portable case JSON', portable), el('p', 'Use the JSON from Download portable split case.'));
   const returnLive = action('Return to live review', () => {
+    if (returnToConnected?.()) return;
     reset('Enter a Subnet Split proposal ID.');
     proposal.focus();
   });
@@ -120,14 +121,16 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
     const basis = el('p', 'Observed parent · ' + data.observedParent.length + ' nodes'
       + (data.observedPartitionFindings.length ? ' · membership requirements for this split were not met.' : '.'));
     const findings = [...data.partitionFindings, ...data.prerequisiteFindings];
-    content.append(el('h3', dashboardLink('proposal', data.id, '#' + data.id), ' · ',
-      data.observedLifecycle === 1 ? 'Open at capture' : 'Adopted at capture'),
+    const heading = Object.assign(el('h3', dashboardLink('proposal', data.id, '#' + data.id), ' · ',
+      data.observedLifecycle === 1 ? 'Open at capture' : 'Adopted at capture'), { tabIndex: -1 });
+    content.append(heading,
     el('p', 'Source subnet ', dashboardLink('subnet', data.source)), basis);
     if (data.synthetic) content.append(el('p', 'Synthetic source fixture.'));
     if (imported) {
       data.imported = true;
       content.append(el('p', 'Imported split evidence. Content checks passed. Source authentication was not repeated.'));
     }
+    if (historical) heading.focus();
     if (data.comparison) {
       const { parent, remaining, destination } = data.comparison;
       content.append(el('p', el('strong', (data.basis === 'projected' ? 'After the specified preparations' : 'Observed comparison')
@@ -422,8 +425,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
     return active() && reply ? result(reply) : undefined;
   };
 
-  saved.addEventListener('change', async () => {
-    const key = saved.value;
+  async function openSaved(key) {
     if (!key) return;
     const token = reset('Opening retained split evidence…', true);
     try {
@@ -432,18 +434,26 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
       const captured = await openSplitCase(original?.record, { acceptedDigest: original?.acceptedDigest, validate: validateFor(token) });
       show(captured, token, true, rows.find(row => row.key === 'split-draft/' + captured.data.caseSha256)?.value, original.imported, rows);
     } catch (error) { if (generation === token) status.textContent = error.message; }
-  });
+  }
+  saved.addEventListener('change', () => void openSaved(saved.value));
   portable.addEventListener('change', async () => {
     const [file] = portable.files;
     portable.value = '';
     if (!file) return;
+    await importRecord(async () => {
+      if (file.size > 4 * 1024 * 1024 + 512) throw new Error('The portable case exceeds the import limit.');
+      const text = await file.text();
+      return { text, candidate: JSON.parse(text) };
+    });
+  });
+  async function importRecord(read) {
     const token = reset('Checking portable split evidence…', true);
     try {
-      if (file.size > 4 * 1024 * 1024 + 512) throw new Error('The portable case exceeds the import limit.');
-      const body = await file.text();
-      const candidate = JSON.parse(body);
+      const { text, candidate } = await read();
+      const existingRecord = candidate.caseSha256 && (await readCases()).find(row => row.record?.caseSha256 === candidate.caseSha256 && row.key.startsWith('split/'));
       const captured = await openSplitCase(candidate.schema === 'ic-widgets-split-replay/1'
-        ? { body, caseSha256: await sha256(encoder.encode(body)) } : candidate, { validate: validateFor(token) });
+        ? { body: text, caseSha256: await sha256(encoder.encode(text)) } : candidate,
+      { acceptedDigest: existingRecord?.acceptedDigest, validate: validateFor(token) });
       if (generation !== token) return;
       const before = await readCases();
       const existing = before.find(row => row.key === 'split/' + captured.data.caseSha256);
@@ -454,8 +464,9 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
       await onSaved?.();
       show(captured, token, true, rows.find(row => row.key === 'split-draft/' + captured.data.caseSha256)?.value, existing?.imported ?? !captured.data.recorded, rows);
     } catch (error) { if (generation === token) status.textContent = error.message; }
-  });
+  }
   void refresh().catch(() => {});
-  return { section, configure(next) { publish = next; publish(splitScenes(current)); },
+  return { section, open: row => openSaved(row.key), importRecord, configure(next) { publish = next; publish(splitScenes(current)); },
+    inspectProposal(id) { proposal.value = id; return inspect(); },
     stop() { reset('Enter a Subnet Split proposal ID.'); } };
 }

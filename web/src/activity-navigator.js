@@ -5,6 +5,8 @@ import { action, el, option, styled, time } from './view.js';
 
 const decisions = { 1: 'Undecided', 2: 'Rejected', 3: 'Adopted', 4: 'Adopted', 5: 'Adopted' };
 const actions = { 2: 'Add nodes', 13: 'Remove nodes', 31: 'Change subnet membership' };
+const otherActions = new Map([[7, 'Subnet configuration'], [16, 'Operator update'], [29, 'Migration-entry cleanup'],
+  [56, 'Subnet Split'], [59, 'Subnet Merge']]);
 const supported = row => Object.hasOwn(actions, option(row.function));
 const subnetAction = row => supported(row) || option(row.function) === 6 || (row.topic === 7 && option(row.function) === undefined);
 const ids = row => (option(row.targets) ?? []).map(id => id.toText());
@@ -178,11 +180,13 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
       dateTime: new Date(Number(observed / 1_000_000n)).toISOString(), title: time(observed),
     });
     const countLine = styled('p', 'activity-total', rows.membershipCount
-      + (rows.membershipCount === 1 ? ' proposal · ' : ' proposals · ') + rows.affectedCount
+      + (rows.membershipCount === 1 ? ' Membership proposal · ' : ' Membership proposals · ') + rows.affectedCount
       + (rows.affectedCount === 1 ? ' affected subnet' : ' affected subnets')
       + (filter === 'all' ? ' · ' + roster.length + ' Registry subnets' : '')
       + (rows.unresolved.length ? ' · ' + rows.unresolved.length + ' unresolved' : ''));
     countLine.title = 'Distinct observed Membership proposals and confirmed affected subnets';
+    const other = payload.proposals.filter(row => otherActions.has(option(row.function))
+      && ('Open' in row.lifecycle || 'AdoptedPendingExecution' in row.lifecycle));
     content.push(countLine,
     styled('p', 'observation-time', observedClock, ' · ', clock(now => observationAge(Number(observed / 1_000_000n), now))),
     styled('p', 'activity-registry', 'Registry ' + (option(observation.response.registry_version) ?? 'unavailable') + ' · '
@@ -194,6 +198,15 @@ export function mountActivityNavigator(call, { open, inspectSubnet, refreshed, r
     rows.membershipCount === 0 && filter !== 'all' ? el('p', option(payload.voting_pagination_complete) && !issue
       ? 'No matching Membership proposals were observed within the checked coverage.'
       : 'No matching Membership proposals were seen in this incomplete observation.') : null,
+    other.length ? el('details', el('summary', 'Other observed proposal families (' + other.length + ')'),
+      el('ul', other.map(row => {
+        const fn = option(row.function);
+        const targets = ids(row);
+        return el('li', dashboardLink('proposal', row.id, '#' + row.id), ' · ' + otherActions.get(fn),
+          el('p', option(row.title) ?? '', ' · Observed ' + time(row.observed_at)),
+          el('p', targets.length ? targets.map(id => dashboardLink('subnet', id, id.slice(0, 5) + ' ')) : 'Affected scope unresolved.'),
+          fn === 29 ? el('p', 'Specialist review unavailable.') : action('Inspect #' + row.id, () => choose(row)));
+      }))) : null,
     pending.length && filter !== 'all' ? el('details', el('summary', 'Adopted awaiting execution (' + pending.length + ')'),
       el('ul', pending.map(row => renderProposal(row, ids(row).length === 1 ? ids(row)[0] : undefined)))) : null,
     selected ? styled('div', 'controls activity-current', el('strong', selected.id === undefined

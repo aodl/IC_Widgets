@@ -1,0 +1,737 @@
+{
+  "pin": "67096",
+  "source": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+  "destination": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+  "observations": [
+    {
+      "id": 145466,
+      "initial": {
+        "status": 1,
+        "time": "2026-12-08T21:18:50.305Z",
+        "replySha256": "52d908edf008fb23affead8fbfe2654ba07abce4100253a6b740df23e5ed13b9",
+        "function": 29,
+        "action": "ExecuteNnsFunction",
+        "title": "Remove 10 canister ranges from the canister migrations.",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "payloadSha256": "43318cc19b366c3aeb942180cc0f55962a4903f500e77d8437ded0b2822951d3",
+        "instruction": {
+          "canister_id_ranges": [
+            {
+              "end": {
+                "__principal__": "je4qa-5yaaa-aaaab-qb3oq-cai"
+              },
+              "start": {
+                "__principal__": "eksib-hyaaa-aaaab-qaaea-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "nhifd-4iaaa-aaaab-qcu2q-cai"
+              },
+              "start": {
+                "__principal__": "lbuh6-fqaaa-aaaab-qctrq-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "cz3k6-zaaaa-aaaab-qedhq-cai"
+              },
+              "start": {
+                "__principal__": "cunhi-taaaa-aaaab-qdq2a-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "kgzi7-maaaa-aaaab-qe2lq-cai"
+              },
+              "start": {
+                "__principal__": "utklq-liaaa-aaaab-qelmq-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "muxty-cyaaa-aaaab-qftxa-cai"
+              },
+              "start": {
+                "__principal__": "o6p5i-6iaaa-aaaab-qe2sa-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "dvrou-paaaa-aaaab-qg56q-cai"
+              },
+              "start": {
+                "__principal__": "wntag-iyaaa-aaaab-qgzrq-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "qcyjk-giaaa-aaaab-qhe3q-cai"
+              },
+              "start": {
+                "__principal__": "vfgpk-xyaaa-aaaab-qhegq-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "kwosp-gaaaa-aaaab-qhgoa-cai"
+              },
+              "start": {
+                "__principal__": "kwosp-gaaaa-aaaab-qhgoa-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "hqa5h-2aaaa-aaaab-qhmuq-cai"
+              },
+              "start": {
+                "__principal__": "hxb3t-xyaaa-aaaab-qhmua-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "w2wa6-haaaa-aaaab-qhq3a-cai"
+              },
+              "start": {
+                "__principal__": "wuczu-2qaaa-aaaab-qhp7q-cai"
+              }
+            }
+          ],
+          "migration_trace": [
+            {
+              "__principal__": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe"
+            },
+            {
+              "__principal__": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+            }
+          ]
+        }
+      },
+      "final": {
+        "status": 1,
+        "time": "2026-12-08T21:18:51.446Z",
+        "replySha256": "340c4d9b0f87cbbc3d0fec46175ed0d69ad12c04b5cf7ccf6c1964e32d2b170c",
+        "function": 29,
+        "action": "ExecuteNnsFunction",
+        "title": "Remove 10 canister ranges from the canister migrations.",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "payloadSha256": "43318cc19b366c3aeb942180cc0f55962a4903f500e77d8437ded0b2822951d3",
+        "instruction": {
+          "canister_id_ranges": [
+            {
+              "end": {
+                "__principal__": "je4qa-5yaaa-aaaab-qb3oq-cai"
+              },
+              "start": {
+                "__principal__": "eksib-hyaaa-aaaab-qaaea-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "nhifd-4iaaa-aaaab-qcu2q-cai"
+              },
+              "start": {
+                "__principal__": "lbuh6-fqaaa-aaaab-qctrq-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "cz3k6-zaaaa-aaaab-qedhq-cai"
+              },
+              "start": {
+                "__principal__": "cunhi-taaaa-aaaab-qdq2a-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "kgzi7-maaaa-aaaab-qe2lq-cai"
+              },
+              "start": {
+                "__principal__": "utklq-liaaa-aaaab-qelmq-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "muxty-cyaaa-aaaab-qftxa-cai"
+              },
+              "start": {
+                "__principal__": "o6p5i-6iaaa-aaaab-qe2sa-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "dvrou-paaaa-aaaab-qg56q-cai"
+              },
+              "start": {
+                "__principal__": "wntag-iyaaa-aaaab-qgzrq-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "qcyjk-giaaa-aaaab-qhe3q-cai"
+              },
+              "start": {
+                "__principal__": "vfgpk-xyaaa-aaaab-qhegq-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "kwosp-gaaaa-aaaab-qhgoa-cai"
+              },
+              "start": {
+                "__principal__": "kwosp-gaaaa-aaaab-qhgoa-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "hqa5h-2aaaa-aaaab-qhmuq-cai"
+              },
+              "start": {
+                "__principal__": "hxb3t-xyaaa-aaaab-qhmua-cai"
+              }
+            },
+            {
+              "end": {
+                "__principal__": "w2wa6-haaaa-aaaab-qhq3a-cai"
+              },
+              "start": {
+                "__principal__": "wuczu-2qaaa-aaaab-qhp7q-cai"
+              }
+            }
+          ],
+          "migration_trace": [
+            {
+              "__principal__": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe"
+            },
+            {
+              "__principal__": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 145483,
+      "initial": {
+        "status": 1,
+        "time": "2026-12-08T21:18:50.335Z",
+        "replySha256": "e4468d974f0b0f82886c4626cbc9a326c5a36f35a1224b79a0ec211eae0a118c",
+        "function": 7,
+        "action": "ExecuteNnsFunction",
+        "title": "Update configuration of subnet: qj5wi",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "payloadSha256": "7e85f1ff7e6961bf98aa995ce158cb77a83e59de294f0e6f4f70e3d6435e2dbf",
+        "instruction": {
+          "cooling_down": [
+            true
+          ],
+          "halt_at_cup_height": [],
+          "subnet_id": {
+            "__principal__": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+          },
+          "is_halted": []
+        }
+      },
+      "final": {
+        "status": 1,
+        "time": "2026-12-08T21:18:52.134Z",
+        "replySha256": "612620206776e1e6b636acfd053281e9b7256401d6396f4a8dbba01b4ad6d88d",
+        "function": 7,
+        "action": "ExecuteNnsFunction",
+        "title": "Update configuration of subnet: qj5wi",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "payloadSha256": "7e85f1ff7e6961bf98aa995ce158cb77a83e59de294f0e6f4f70e3d6435e2dbf",
+        "instruction": {
+          "cooling_down": [
+            true
+          ],
+          "halt_at_cup_height": [],
+          "subnet_id": {
+            "__principal__": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+          },
+          "is_halted": []
+        }
+      }
+    },
+    {
+      "id": 145484,
+      "initial": {
+        "status": 1,
+        "time": "2026-12-08T21:18:50.309Z",
+        "replySha256": "0068fb25053bdd87149889f84dbc7bad1dc4a9e2e90a2933bb71decfc1b17c89",
+        "function": 7,
+        "action": "ExecuteNnsFunction",
+        "title": "Update configuration of subnet: qj5wi",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "payloadSha256": "e562cf3a0590a53441d43a23d0632bd5a7ac94c4d65abea3140d62fbf46325a2",
+        "instruction": {
+          "cooling_down": [],
+          "halt_at_cup_height": [
+            true
+          ],
+          "subnet_id": {
+            "__principal__": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+          },
+          "is_halted": []
+        }
+      },
+      "final": {
+        "status": 1,
+        "time": "2026-12-08T21:18:51.486Z",
+        "replySha256": "0bb9bdca0d2d0e6e114a923b55a19511f9ce57b8262a4fba488695ccc6398887",
+        "function": 7,
+        "action": "ExecuteNnsFunction",
+        "title": "Update configuration of subnet: qj5wi",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "payloadSha256": "e562cf3a0590a53441d43a23d0632bd5a7ac94c4d65abea3140d62fbf46325a2",
+        "instruction": {
+          "cooling_down": [],
+          "halt_at_cup_height": [
+            true
+          ],
+          "subnet_id": {
+            "__principal__": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+          },
+          "is_halted": []
+        }
+      }
+    },
+    {
+      "id": 145485,
+      "initial": {
+        "status": 1,
+        "time": "2026-12-08T21:18:50.311Z",
+        "replySha256": "c6dceac03fc75a30dd943e616a811cfc2be5ad13125074bf4150106e0453ab48",
+        "function": 7,
+        "action": "ExecuteNnsFunction",
+        "title": "Update configuration of subnet: pae4o",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "payloadSha256": "a611df0e3c9e949539efcd16049b534d23c88f3a76073c073d2b7d3c4a35a319",
+        "instruction": {
+          "cooling_down": [],
+          "halt_at_cup_height": [
+            true
+          ],
+          "subnet_id": {
+            "__principal__": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe"
+          },
+          "is_halted": []
+        }
+      },
+      "final": {
+        "status": 1,
+        "time": "2026-12-08T21:18:51.277Z",
+        "replySha256": "08416a7055cf517d4a64b02183d9df195595078d7e989a4717e226a13b16dcb7",
+        "function": 7,
+        "action": "ExecuteNnsFunction",
+        "title": "Update configuration of subnet: pae4o",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "payloadSha256": "a611df0e3c9e949539efcd16049b534d23c88f3a76073c073d2b7d3c4a35a319",
+        "instruction": {
+          "cooling_down": [],
+          "halt_at_cup_height": [
+            true
+          ],
+          "subnet_id": {
+            "__principal__": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe"
+          },
+          "is_halted": []
+        }
+      }
+    },
+    {
+      "id": 145487,
+      "initial": {
+        "status": 1,
+        "time": "2026-12-08T21:18:50.324Z",
+        "replySha256": "d5d7afd0edb7f199a81737370d6d309d7ae0149e1c9effa5e8bd078bccd3ac74",
+        "function": 59,
+        "action": "ExecuteNnsFunction",
+        "title": "Merge subnet qj5wi into subnet pae4o",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "payloadSha256": "24583a26105685ca667dda98f50cd69ef6bd6a0aec0cddfff9ed3ec5ab9c12ac",
+        "instruction": {
+          "source_subnet": {
+            "__principal__": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+          },
+          "destination_subnet": {
+            "__principal__": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe"
+          }
+        }
+      },
+      "final": {
+        "status": 1,
+        "time": "2026-12-08T21:18:51.296Z",
+        "replySha256": "d5d7afd0edb7f199a81737370d6d309d7ae0149e1c9effa5e8bd078bccd3ac74",
+        "function": 59,
+        "action": "ExecuteNnsFunction",
+        "title": "Merge subnet qj5wi into subnet pae4o",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "payloadSha256": "24583a26105685ca667dda98f50cd69ef6bd6a0aec0cddfff9ed3ec5ab9c12ac",
+        "instruction": {
+          "source_subnet": {
+            "__principal__": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+          },
+          "destination_subnet": {
+            "__principal__": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe"
+          }
+        }
+      }
+    },
+    {
+      "id": 145488,
+      "initial": {
+        "status": 1,
+        "time": "2026-12-08T21:18:50.314Z",
+        "replySha256": "350f2e73da1db69205f947fc7b45a323220adefec466bfd593e95a5a76b19b66",
+        "action": "InstallCode",
+        "title": "Install the Subnet Merging Canister at Commit 208b861",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "instruction": {
+          "canister": {
+            "__principal__": "3vcoz-ayaaa-aaaay-aafjq-cai"
+          },
+          "installMode": 1,
+          "wasmSha256": "89529d1ca109e3315c1157a8324bb3526eba6bdd79425e2911e63529bcc187eb",
+          "argSha256": "148fdf2966fa8987b24266f844a6dd413a5aa451ac6932901a895b02594a9470"
+        }
+      },
+      "final": {
+        "status": 1,
+        "time": "2026-12-08T21:18:52.154Z",
+        "replySha256": "f28386ea3a682d9faa15749b11e1e0eef27689131600af2852052ac26ebb1d46",
+        "action": "InstallCode",
+        "title": "Install the Subnet Merging Canister at Commit 208b861",
+        "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+        "instruction": {
+          "canister": {
+            "__principal__": "3vcoz-ayaaa-aaaay-aafjq-cai"
+          },
+          "installMode": 1,
+          "wasmSha256": "89529d1ca109e3315c1157a8324bb3526eba6bdd79425e2911e63529bcc187eb",
+          "argSha256": "148fdf2966fa8987b24266f844a6dd413a5aa451ac6932901a895b02594a9470"
+        }
+      }
+    }
+  ],
+  "registryRecords": [
+    {
+      "key": "subnet_list",
+      "requestedVersion": "67096",
+      "recordVersion": "67093",
+      "valueBytes": 3534,
+      "receipt": {
+        "name": "subnet_list",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-08T21:18:50.745Z",
+        "observedAt": "2026-12-08T21:18:51.059Z",
+        "requestSha256": "7f2feff338f5c5a2ca010c8c7b898fecf2df50b0a2af0d330c4b11ea282ee4ce",
+        "replySha256": "3e4a94728f12da13a3649a6ad70280bb34f16db455670feb09506af539b0863e",
+        "bytes": 3551,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "subnet_record_qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+      "requestedVersion": "67096",
+      "recordVersion": "67047",
+      "valueBytes": 479,
+      "receipt": {
+        "name": "subnet_record_qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-08T21:18:50.745Z",
+        "observedAt": "2026-12-08T21:18:51.085Z",
+        "requestSha256": "6c17571b153802061ff61b0b2d96c8e5b6405a99f2919bdd24eeda5b5358171c",
+        "replySha256": "2464d6cf421f7078a5fc282807663bfe29c632e0bedd49e28925a8843d343688",
+        "bytes": 496,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "subnet_record_pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+      "requestedVersion": "67096",
+      "recordVersion": "67047",
+      "valueBytes": 479,
+      "receipt": {
+        "name": "subnet_record_pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-08T21:18:50.745Z",
+        "observedAt": "2026-12-08T21:18:51.105Z",
+        "requestSha256": "491fb770033594fcbc03421712397b37a2f553d125bc88c8a87fcc1135e06ed0",
+        "replySha256": "6524eea9d966282fff3958e187c90767ac96f86277c7c77d2e85ff7e0bda92dd",
+        "bytes": 496,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "routing_table",
+      "requestedVersion": "67096",
+      "recordVersion": "51979",
+      "valueBytes": 3621,
+      "receipt": {
+        "name": "routing_table",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-08T21:18:50.745Z",
+        "observedAt": "2026-12-08T21:18:50.903Z",
+        "requestSha256": "7f1c40092b271678621f4eb09e273189e200b1b5e548d964dfa08a96965abf4d",
+        "replySha256": "984cda7bb3ae8d4782e15e7d09c352ad5c26a461a3f301f0d6968fcb572f8242",
+        "bytes": 3638,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    },
+    {
+      "key": "canister_migrations",
+      "requestedVersion": "67096",
+      "recordVersion": "67047",
+      "valueBytes": 1060,
+      "receipt": {
+        "name": "canister_migrations",
+        "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+        "method": "get_value",
+        "startedAt": "2026-12-08T21:18:50.745Z",
+        "observedAt": "2026-12-08T21:18:50.948Z",
+        "requestSha256": "cc0173dd9b56c7d79e85b8c3866acf899921cb51a3395333374db44f1ff8889b",
+        "replySha256": "f49f20fff3163a398477d05ee696f2092e93414b45164b12f380a081a0d78b40",
+        "bytes": 1077,
+        "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+      }
+    }
+  ],
+  "subnets": [
+    {
+      "id": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+      "members": [
+        "x766n-gnzao-y5q7i-4truy-tzh26-lt3a7-nobwi-4zjjy-a73af-utbwa-wqe",
+        "u3mog-24sa6-xaxdz-wsoeu-4snjf-weiig-robvj-q5wcp-g6qdr-d4qio-eqe",
+        "chcww-h4keq-lv3sn-kly6y-g3msn-tfy4p-kvlnm-fjurq-5mrw3-i73x5-sqe",
+        "fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+        "t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+        "yzemk-6b2rp-oacic-mfwgt-ktwl7-u2wx3-ue4ma-wafwx-lp4oc-q3dgv-uqe",
+        "lyoi5-7tcda-dcurx-alvkd-o6hpb-yrx6d-penu2-mlzpo-evntg-zwiji-nae",
+        "23jbm-6z6mi-ki2ut-fkz5x-yy4uy-6llls-yyodh-xv537-2qonk-2iod3-jae",
+        "6bp3h-ds5qd-6o7ae-6nmnu-brwpj-2c5iw-yjfnk-4drxh-vxa2o-qcchx-6qe",
+        "dv3v2-2mdnd-4ftxk-pahkk-ljuoj-jxafe-6acsz-c4xds-plvg7-635u6-uqe",
+        "5zldm-3rijx-6pp6q-twp65-b34xz-6iitk-kqzov-flbdh-ekkx3-3an4a-eqe",
+        "7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+        "rvizw-rkeqq-2z72o-ppdql-zs3s2-nu3nb-agb2s-tmeld-phy5m-prebd-kae"
+      ],
+      "listed": true,
+      "isHalted": false,
+      "haltAtCupHeight": false,
+      "coolingDown": false
+    },
+    {
+      "id": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+      "members": [
+        "fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+        "qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+        "bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+        "klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+        "3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+        "q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+        "ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+        "xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+        "trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+        "kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+        "hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+        "y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+        "td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe"
+      ],
+      "listed": true,
+      "isHalted": false,
+      "haltAtCupHeight": false,
+      "coolingDown": false
+    }
+  ],
+  "routingCoverage": "Keys discovered from one recorded change reply; the full routing key family was not enumerated.",
+  "routeEntries": 57,
+  "legacyRouteEntries": 51,
+  "sourceRanges": [
+    {
+      "start": "eksib-hyaaa-aaaab-qaaea-cai",
+      "end": "je4qa-5yaaa-aaaab-qb3oq-cai",
+      "first": "3145736",
+      "last": "3149533",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    },
+    {
+      "start": "lbuh6-fqaaa-aaaab-qctrq-cai",
+      "end": "nhifd-4iaaa-aaaab-qcu2q-cai",
+      "first": "3151075",
+      "last": "3151157",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    },
+    {
+      "start": "cunhi-taaaa-aaaab-qdq2a-cai",
+      "end": "cz3k6-zaaaa-aaaab-qedhq-cai",
+      "first": "3152948",
+      "last": "3154127",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    },
+    {
+      "start": "utklq-liaaa-aaaab-qelmq-cai",
+      "end": "kgzi7-maaaa-aaaab-qe2lq-cai",
+      "first": "3154649",
+      "last": "3155607",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    },
+    {
+      "start": "o6p5i-6iaaa-aaaab-qe2sa-cai",
+      "end": "muxty-cyaaa-aaaab-qftxa-cai",
+      "first": "3155620",
+      "last": "3157230",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    },
+    {
+      "start": "wntag-iyaaa-aaaab-qgzrq-cai",
+      "end": "dvrou-paaaa-aaaab-qg56q-cai",
+      "first": "3159651",
+      "last": "3159933",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    },
+    {
+      "start": "vfgpk-xyaaa-aaaab-qhegq-cai",
+      "end": "qcyjk-giaaa-aaaab-qhe3q-cai",
+      "first": "3160333",
+      "last": "3160375",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    },
+    {
+      "start": "kwosp-gaaaa-aaaab-qhgoa-cai",
+      "end": "kwosp-gaaaa-aaaab-qhgoa-cai",
+      "first": "3160476",
+      "last": "3160476",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    },
+    {
+      "start": "hxb3t-xyaaa-aaaab-qhmua-cai",
+      "end": "hqa5h-2aaaa-aaaab-qhmuq-cai",
+      "first": "3160872",
+      "last": "3160873",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    },
+    {
+      "start": "wuczu-2qaaa-aaaab-qhp7q-cai",
+      "end": "w2wa6-haaaa-aaaab-qhq3a-cai",
+      "first": "3161087",
+      "last": "3161142",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    },
+    {
+      "start": "c263a-vyaaa-aaadr-qaaaa-cai",
+      "end": "6rybl-gqaaa-aaadr-7777q-cai",
+      "first": "238026752",
+      "last": "239075327",
+      "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+    }
+  ],
+  "destinationRangeCount": 11,
+  "migrationEntries": 10,
+  "overlaps": [
+    {
+      "start": "eksib-hyaaa-aaaab-qaaea-cai",
+      "end": "je4qa-5yaaa-aaaab-qb3oq-cai",
+      "first": "3145736",
+      "last": "3149533",
+      "trace": [
+        "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+      ]
+    },
+    {
+      "start": "lbuh6-fqaaa-aaaab-qctrq-cai",
+      "end": "nhifd-4iaaa-aaaab-qcu2q-cai",
+      "first": "3151075",
+      "last": "3151157",
+      "trace": [
+        "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+      ]
+    },
+    {
+      "start": "cunhi-taaaa-aaaab-qdq2a-cai",
+      "end": "cz3k6-zaaaa-aaaab-qedhq-cai",
+      "first": "3152948",
+      "last": "3154127",
+      "trace": [
+        "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+      ]
+    },
+    {
+      "start": "utklq-liaaa-aaaab-qelmq-cai",
+      "end": "kgzi7-maaaa-aaaab-qe2lq-cai",
+      "first": "3154649",
+      "last": "3155607",
+      "trace": [
+        "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+      ]
+    },
+    {
+      "start": "o6p5i-6iaaa-aaaab-qe2sa-cai",
+      "end": "muxty-cyaaa-aaaab-qftxa-cai",
+      "first": "3155620",
+      "last": "3157230",
+      "trace": [
+        "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+      ]
+    },
+    {
+      "start": "wntag-iyaaa-aaaab-qgzrq-cai",
+      "end": "dvrou-paaaa-aaaab-qg56q-cai",
+      "first": "3159651",
+      "last": "3159933",
+      "trace": [
+        "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+      ]
+    },
+    {
+      "start": "vfgpk-xyaaa-aaaab-qhegq-cai",
+      "end": "qcyjk-giaaa-aaaab-qhe3q-cai",
+      "first": "3160333",
+      "last": "3160375",
+      "trace": [
+        "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+      ]
+    },
+    {
+      "start": "kwosp-gaaaa-aaaab-qhgoa-cai",
+      "end": "kwosp-gaaaa-aaaab-qhgoa-cai",
+      "first": "3160476",
+      "last": "3160476",
+      "trace": [
+        "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+      ]
+    },
+    {
+      "start": "hxb3t-xyaaa-aaaab-qhmua-cai",
+      "end": "hqa5h-2aaaa-aaaab-qhmuq-cai",
+      "first": "3160872",
+      "last": "3160873",
+      "trace": [
+        "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+      ]
+    },
+    {
+      "start": "wuczu-2qaaa-aaaab-qhp7q-cai",
+      "end": "w2wa6-haaaa-aaaab-qhq3a-cai",
+      "first": "3161087",
+      "last": "3161142",
+      "trace": [
+        "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae"
+      ]
+    }
+  ],
+  "cleanupMatchesAllObservedOverlaps": true
+}

@@ -165,7 +165,7 @@ try {
     await fresh.goto(url);
     const imported = fresh.locator('.review-library');
     await imported.getByText('Saved reviews', { exact: true }).click();
-    const upload = imported.getByLabel('Import historical review case');
+    const upload = imported.getByLabel('Import portable case JSON');
     await upload.setInputFiles(resolve(directory, 'case.json'));
     await fresh.getByText(/Historical case imported/).waitFor();
     await imported.getByRole('button', { name: 'Open historical review', exact: true }).click();

@@ -3,6 +3,7 @@ pub mod governance;
 pub mod management;
 pub mod projection;
 pub mod registry;
+pub mod subnet_operations;
 
 pub const DECODER_REVISION: &str = "m1.1";
 pub const MAX_RESPONSE_BYTES: usize = 2 * 1024 * 1024;

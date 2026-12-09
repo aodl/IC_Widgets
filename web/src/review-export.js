@@ -20,6 +20,10 @@ publicationPreview.renderer.rules.html_block = (tokens, i) => {
 };
 publicationPreview.renderer.rules.image = (tokens, i) => tokens[i].attrGet('src') === 'map.png' ? '<span data-report-map></span>' : '';
 
+export function renderPublicationPreview(element, markdown) {
+  element.innerHTML = publicationPreview.render(markdown);
+}
+
 export function reportMap(snapshot) {
   const view = { width: 1600, height: 790 };
   const projection = mapProjection(view, fitLocations(snapshot.geography.locations, view));
@@ -202,7 +206,7 @@ export function markdownEditor(report, draft, isCurrent, draftChanged,
   }
   function draw() {
     raw.value = membershipPublication(snapshot, draft, template);
-    preview.innerHTML = publicationPreview.render(raw.value);
+    renderPublicationPreview(preview, raw.value);
     if (image) preview.querySelector('[data-report-map]')?.replaceWith(image);
   }
   for (const input of [vote, summary, attribution]) input.addEventListener('input', update);
