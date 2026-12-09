@@ -137,8 +137,10 @@ try {
     await page.goto(hostOrigin);
     await page.getByRole('button', { name: 'Open prepared example' }).click();
     const inspector = page.frameLocator('iframe[title="Subnet Split Review"]');
-    await inspector.getByText('Saved split reviews', { exact: true }).click();
-    await inspector.getByLabel('Import portable case JSON').setInputFiles(evidence);
+    await inspector.getByText('Review library and capture queue', { exact: true }).click();
+    const library = inspector.locator('.saved-reviews');
+    await library.getByText('Saved reviews', { exact: true }).click();
+    await library.getByLabel('Import portable case JSON').setInputFiles(evidence);
     const remaining = page.frameLocator('iframe[title="Remaining subnet map"]');
     const moved = page.frameLocator('iframe[title="New subnet map"]');
     await remaining.locator('#map-widget-status').getByText(/Remaining subnet · projected parent 26 → result 13/).waitFor();
