@@ -66,7 +66,7 @@ try {
     await page.goto(origin('standalone'));
     await page.getByRole('button', { name: 'Subnet Split', exact: true }).click();
     await page.getByText('Saved split reviews', { exact: true }).click();
-    await page.getByLabel('Import portable case JSON').setInputFiles(evidence);
+    await page.locator('.split-review').getByLabel('Import portable case JSON').setInputFiles(evidence);
     await page.getByText(/Saved split · #145276 · Registry 66961/).waitFor();
     const manuscript = page.getByRole('textbox', { name: 'Generated Markdown' });
     assert.match(await manuscript.inputValue(), /projected 26-node parent/);
