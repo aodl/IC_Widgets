@@ -1,5 +1,19 @@
 # Implementation status
 
+## Production review workflows, 9 December 2026
+
+Reviewer and Activity use runtime revision `5652c96`. Inspector and Standalone
+use `3d08016`. The release used the frozen Wasm packages qualified before the
+test-only commits ending at `295272e`. The production Reviewer retains the
+previous observation inventory and Registry checkpoint with its collector
+disabled. [Production release and smoke evidence](https://github.com/aodl/IC_Widgets/tree/ec4e4ea3468fa58410706db3ac0229094599a3f8/production-release-20261209)
+
+Activity counts observed Membership proposals within the displayed coverage.
+Separately observed proposal families appear in their own list. Administration
+supports saved editing, previews, explicit attribution and footer choices,
+prepared revisions and portable validation. Boundary lifecycle checks
+supplement the original comparison and Registry pin.
+
 The [review guide](REVIEW_GUIDE.md) describes the maintained workflow.
 
 | Area | Current status |

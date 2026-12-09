@@ -39,3 +39,26 @@ node web/browser-production-network.mjs "$project" "$PWD/.local/production-netwo
 The browser driver uses the actual certified responses from the loopback IC HTTP gateway. It independently verifies v2 responses, allows only the hashed frontend assets and the intended reviewer protocol routes, and blocks outside requests, service workers and external DNS. The installed local profile fetches the replica trust root through the standard local IC status endpoint. The test does not rewrite the bundle or bypass certification. The separately reproducible production artifact embeds the mainnet reviewer ID and uses the SDK's pinned mainnet trust root. The guide also checks that exact production artifact through the local gateway without running mainnet application calls.
 
 The embedded frontend includes [/test-cases](../docs/test-cases/README.md), which serves immutable fixture evidence through certified case URLs. The disposable historical launcher continues to exercise the full backend evidence workflow.
+
+
+## Subnet operations and Administration
+
+Use Provider and operator review for Administration cases. Preview the
+effective attribution and footer before copying or preparing a ZIP.
+Portable import validates the supplied Administration observation and retains
+its historical provenance. Existing saved revisions can reopen offline.
+
+Use Subnet operations review for bounded Registry configuration comparisons
+and function-59 routing review. The Merge editor reopens cases in the same
+browser and origin. Its contextual maps depict the registered rosters.
+They are displayed in the editor and are available as separate release evidence
+for #145487. The prepared ZIP contains the review and technical evidence.
+
+Cross-origin portable Merge import, later lifecycle checks in that editor,
+configuration sequence projections, complete routing enumeration, live
+related-proposal parity, shared publication settings and clipboard parity,
+map PNG export, recorder enrichment, general InstallCode verification and
+complete case and revision management remain outside this capability.
+For #145487, ten migration entries map one-to-one to ten observed source
+ranges. Report those counts separately when they differ in later reviews.
+[Production release and retained evidence](https://github.com/aodl/IC_Widgets/tree/ec4e4ea3468fa58410706db3ac0229094599a3f8/production-release-20261209)
