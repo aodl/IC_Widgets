@@ -1,0 +1,11 @@
+{
+  "name": "routing_table",
+  "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+  "method": "get_value",
+  "startedAt": "2026-12-09T07:08:15.416Z",
+  "observedAt": "2026-12-09T07:08:15.747Z",
+  "requestSha256": "7fb1edbcd21342df893cf070f0934fe574dbec8c23b90e15fe4c96424d44bb24",
+  "replySha256": "984cda7bb3ae8d4782e15e7d09c352ad5c26a461a3f301f0d6968fcb572f8242",
+  "bytes": 3638,
+  "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+}

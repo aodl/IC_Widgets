@@ -1,0 +1,11 @@
+WARNING: DEPRECATION WARNING: Cannot fetch Candid interface from canister metadata, reading Candid interface from the local build artifact. In a future dfx release, we will only read candid interface from canister metadata.
+WARNING: Please add the following to dfx.json to store local candid file into metadata:
+"metadata": [
+   {
+     "name": "candid:service"
+   }
+]
+WARNING: Cannot fetch Candid interface for inspect_proposal_operation, sending arguments with inferred types.
+Error: Failed update call.
+Caused by: The replica returned a rejection error: reject code CanisterError, reject message Error from Canister uxrrr-q7777-77774-qaaaq-cai: Canister has no update method 'inspect_proposal_operation'..
+Check that the method being called is exported by the target canister. See documentation: https://internetcomputer.org/docs/current/references/execution-errors#method-not-found, error code Some("IC0536")

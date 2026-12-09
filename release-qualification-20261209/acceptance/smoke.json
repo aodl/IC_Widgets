@@ -1,0 +1,90 @@
+[
+  {
+    "mode": "nexus",
+    "width": 1280,
+    "editorWidth": 1209,
+    "maps": [
+      {
+        "heading": "Source subnet · qj5wi",
+        "pins": 13
+      },
+      {
+        "heading": "Destination subnet · pae4o",
+        "pins": 13
+      }
+    ],
+    "reportedRoles": [
+      13,
+      13
+    ],
+    "earlierZipSha256": "7b6bfa7109d59b7edad11cce097c90df75e7f6346464b22e283f3a3762782f19",
+    "sourceCalls": [],
+    "denied": []
+  },
+  {
+    "mode": "nexus",
+    "width": 390,
+    "editorWidth": 346,
+    "maps": [
+      {
+        "heading": "Source subnet · qj5wi",
+        "pins": 13
+      },
+      {
+        "heading": "Destination subnet · pae4o",
+        "pins": 13
+      }
+    ],
+    "reportedRoles": [
+      13,
+      13
+    ],
+    "earlierZipSha256": "7b6bfa7109d59b7edad11cce097c90df75e7f6346464b22e283f3a3762782f19",
+    "sourceCalls": [],
+    "denied": []
+  },
+  {
+    "mode": "standalone",
+    "width": 1280,
+    "editorWidth": 1280,
+    "maps": [
+      {
+        "heading": "Source subnet · qj5wi",
+        "pins": 13
+      },
+      {
+        "heading": "Destination subnet · pae4o",
+        "pins": 13
+      }
+    ],
+    "reportedRoles": [
+      13,
+      13
+    ],
+    "earlierZipSha256": "7b6bfa7109d59b7edad11cce097c90df75e7f6346464b22e283f3a3762782f19",
+    "sourceCalls": [],
+    "denied": []
+  },
+  {
+    "mode": "standalone",
+    "width": 390,
+    "editorWidth": 390,
+    "maps": [
+      {
+        "heading": "Source subnet · qj5wi",
+        "pins": 13
+      },
+      {
+        "heading": "Destination subnet · pae4o",
+        "pins": 13
+      }
+    ],
+    "reportedRoles": [
+      13,
+      13
+    ],
+    "earlierZipSha256": "7b6bfa7109d59b7edad11cce097c90df75e7f6346464b22e283f3a3762782f19",
+    "sourceCalls": [],
+    "denied": []
+  }
+]

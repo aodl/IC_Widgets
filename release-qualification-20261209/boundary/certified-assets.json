@@ -1,0 +1,121 @@
+[
+  {
+    "url": "https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net/",
+    "moduleCanister": "uzt4z-lp777-77774-qaabq-cai",
+    "hash": "b8f305da06abbd0c9bce991a989484be97afc73b3bdfa8938dd315311b54551b",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+  },
+  {
+    "url": "https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+    "moduleCanister": "uzt4z-lp777-77774-qaabq-cai",
+    "hash": "67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+  },
+  {
+    "url": "https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net/app.50e51661614fa84b68888042206c3a127fef8b3d095b7db6baabe692854a9ebb.js",
+    "moduleCanister": "uzt4z-lp777-77774-qaabq-cai",
+    "hash": "50e51661614fa84b68888042206c3a127fef8b3d095b7db6baabe692854a9ebb",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+  },
+  {
+    "url": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/",
+    "moduleCanister": "uxrrr-q7777-77774-qaaaq-cai",
+    "hash": "5ce7d6461691ec8c3cdaae4b184e289a6df33ade15cac21c4a2427244553b359",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://*.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  {
+    "url": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/app.js",
+    "moduleCanister": "uxrrr-q7777-77774-qaaaq-cai",
+    "hash": "4348b58672be677b2d0cbbf30b7b53a26b786423ae384d0801f972398d6195dc",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://*.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  {
+    "url": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/styles.css",
+    "moduleCanister": "uxrrr-q7777-77774-qaaaq-cai",
+    "hash": "362859baf00df36179acec2ecab445d5452ac3bf992e9eb8d68b02447b91ff45",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://*.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  {
+    "url": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/storage.js",
+    "moduleCanister": "uxrrr-q7777-77774-qaaaq-cai",
+    "hash": "7d2d0255789ebb506ea8ee9c1a850e4dd616bfcce43c344766d77aca767d2ee9",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://*.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  {
+    "url": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/composition.js",
+    "moduleCanister": "uxrrr-q7777-77774-qaaaq-cai",
+    "hash": "12b56387fc240cfcd9089640527ec856361c660b485f62161661ae8558f80d94",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://*.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  {
+    "url": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/presentation.js",
+    "moduleCanister": "uxrrr-q7777-77774-qaaaq-cai",
+    "hash": "a726340fa53453e1bc8b35e310d2722ca362b9d81b677ef88304a2ac16ad8a29",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://*.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  {
+    "url": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/bridge.js",
+    "moduleCanister": "uxrrr-q7777-77774-qaaaq-cai",
+    "hash": "a73b67c09f1465bd13520687212d70d2ba17c2a605f740d10f2da5d05b2833f9",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://*.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  {
+    "url": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/catalogue.json",
+    "moduleCanister": "uxrrr-q7777-77774-qaaaq-cai",
+    "hash": "f8a3611c4541359e5b5f0cb4b3248d143b4514d6cff6018402c4c08f39a87320",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://*.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  {
+    "url": "https://mdoiw-yaaaa-aaaas-am2ca-cai.icp.net/embed",
+    "moduleCanister": "umunu-kh777-77774-qaaca-cai",
+    "hash": "a8b6cd0890f4394e54c91826050ac2406a54aa525090fa4fd3c95d9a15e5fc2f",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+  },
+  {
+    "url": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net/embed",
+    "moduleCanister": "u6s2n-gx777-77774-qaaba-cai",
+    "hash": "8c3af8d7d062194223be7dc29dd1e0c526a96289e4914c2d233010c9e564475f",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+  },
+  {
+    "url": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net/app.853a9dc091f1fe86f4e83f0941365815f6f04fea4305dfe19b19fb3011710d78.js",
+    "moduleCanister": "u6s2n-gx777-77774-qaaba-cai",
+    "hash": "853a9dc091f1fe86f4e83f0941365815f6f04fea4305dfe19b19fb3011710d78",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+  },
+  {
+    "url": "https://mdoiw-yaaaa-aaaas-am2ca-cai.icp.net/styles.152fa05689de4cbd754321c42f2b3b615cc705c9a09e0944c252c59c0e7b1db9.css",
+    "moduleCanister": "umunu-kh777-77774-qaaca-cai",
+    "hash": "152fa05689de4cbd754321c42f2b3b615cc705c9a09e0944c252c59c0e7b1db9",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+  },
+  {
+    "url": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+    "moduleCanister": "u6s2n-gx777-77774-qaaba-cai",
+    "hash": "67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+  },
+  {
+    "url": "https://mdoiw-yaaaa-aaaas-am2ca-cai.icp.net/app.7cd746a7515b4855882614b8cf6eb24d07b058b71f99659c6de3881778db8e28.js",
+    "moduleCanister": "umunu-kh777-77774-qaaca-cai",
+    "hash": "7cd746a7515b4855882614b8cf6eb24d07b058b71f99659c6de3881778db8e28",
+    "verificationVersion": 2,
+    "csp": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+  }
+]

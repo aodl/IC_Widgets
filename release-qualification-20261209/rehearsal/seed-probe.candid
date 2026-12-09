@@ -1,0 +1,1 @@
+(variant { Ok = 1 : nat64 })

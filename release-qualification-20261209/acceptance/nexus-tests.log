@@ -1,0 +1,32 @@
+
+> test
+> node --test
+
+✔ approval pins the certified digest, preserves existing alias, and grants explicit permissions only (7.079162ms)
+✔ inspection rejects index digest drift, missing identity, and unsupported embedding host (1.564036ms)
+✔ approval and runtime recognise the same reordered contract and reject real changes (4.481902ms)
+✔ a finite ready-empty output differs from pending and stale results stay superseded (8.003184ms)
+✔ validates ports by profile, permits zero anchors, and rejects incompatible, duplicate and cyclic connections (1.794741ms)
+✔ browser persistence protects a newer revision and saves view inputs without runtime output (6.090639ms)
+✔ frame validation rejects arbitrary, raw and unchecked redirect destinations (1.170427ms)
+✔ reconciliation retains accepted values during editing and invalidates only changed connections (1.810441ms)
+✔ sidebar layout retains existing widget sessions and bindings (1.583336ms)
+✔ sidebar dashboards have a supported fallback in saved and exported documents (3.46858ms)
+✔ prepared gallery has independently configured tracker instances and an unchanged review baseline (38.693788ms)
+✔ actual accepted widget fixtures keep their ports and defaults while requests stay unapproved (30.215893ms)
+✔ malformed, ambiguous, cross-origin and oversized proposals are rejected (6.515949ms)
+✔ versions, port profile matching and generic values remain compatible with saved dashboards (47.097179ms)
+✔ edited saved configuration cannot introduce sandbox grants or a mounting origin (1.995046ms)
+✔ the trusted Firewall view uses one proposal binding and download-only optional capability (10.970251ms)
+✔ publisher preparation preserves exact descriptor bytes and binds path, digest and qualified identity (5.716031ms)
+✔ publisher preparation rejects mixed publishers and duplicate identities (3.817387ms)
+✔ publisher index rejects cross-origin paths, changed paths, duplicate IDs and permission fields (1.514035ms)
+✔ the prepared Split Review uses two independent instances of the same Map definition (7.737977ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1260.542597

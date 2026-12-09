@@ -1,0 +1,78 @@
+[
+  {
+    "id": 145466,
+    "status": 1,
+    "executedAt": "0",
+    "failedAt": "0",
+    "kind": "ExecuteNnsFunction",
+    "function": 29,
+    "payloadSha256": "43318cc19b366c3aeb942180cc0f55962a4903f500e77d8437ded0b2822951d3",
+    "title": "Remove 10 canister ranges from the canister migrations.",
+    "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+    "observedAt": "2026-12-09T07:08:14.967Z",
+    "replySha256": "63ea22109583f710e2663a3bcaaad9d50a399d4c7771c8bd2815ab5d91b2a817"
+  },
+  {
+    "id": 145483,
+    "status": 1,
+    "executedAt": "0",
+    "failedAt": "0",
+    "kind": "ExecuteNnsFunction",
+    "function": 7,
+    "payloadSha256": "7e85f1ff7e6961bf98aa995ce158cb77a83e59de294f0e6f4f70e3d6435e2dbf",
+    "title": "Update configuration of subnet: qj5wi",
+    "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+    "observedAt": "2026-12-09T07:08:14.984Z",
+    "replySha256": "1e00800760c6522a8c8325d0320f13e6db8bf0b30e45a99139cf65016465ed47"
+  },
+  {
+    "id": 145484,
+    "status": 1,
+    "executedAt": "0",
+    "failedAt": "0",
+    "kind": "ExecuteNnsFunction",
+    "function": 7,
+    "payloadSha256": "e562cf3a0590a53441d43a23d0632bd5a7ac94c4d65abea3140d62fbf46325a2",
+    "title": "Update configuration of subnet: qj5wi",
+    "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+    "observedAt": "2026-12-09T07:08:15.009Z",
+    "replySha256": "c1fe53e307b204f11a751fcc2229bfcf955bcf676ab72bd045944f52082a6884"
+  },
+  {
+    "id": 145485,
+    "status": 1,
+    "executedAt": "0",
+    "failedAt": "0",
+    "kind": "ExecuteNnsFunction",
+    "function": 7,
+    "payloadSha256": "a611df0e3c9e949539efcd16049b534d23c88f3a76073c073d2b7d3c4a35a319",
+    "title": "Update configuration of subnet: pae4o",
+    "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+    "observedAt": "2026-12-09T07:08:14.964Z",
+    "replySha256": "365b504df321ff5e558db7023ee47feb79547ca03188e96836969a46a7128429"
+  },
+  {
+    "id": 145487,
+    "status": 1,
+    "executedAt": "0",
+    "failedAt": "0",
+    "kind": "ExecuteNnsFunction",
+    "function": 59,
+    "payloadSha256": "24583a26105685ca667dda98f50cd69ef6bd6a0aec0cddfff9ed3ec5ab9c12ac",
+    "title": "Merge subnet qj5wi into subnet pae4o",
+    "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+    "observedAt": "2026-12-09T07:08:14.966Z",
+    "replySha256": "d54946fc2af89b78a8c5d96b68560418d16ffdf344c8a17498126a9b4e2cab61"
+  },
+  {
+    "id": 145488,
+    "status": 1,
+    "executedAt": "0",
+    "failedAt": "0",
+    "kind": "InstallCode",
+    "title": "Install the Subnet Merging Canister at Commit 208b861",
+    "url": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708",
+    "observedAt": "2026-12-09T07:08:14.970Z",
+    "replySha256": "34043193b0f39d2da184c30be29f4b0e35a30409289fa78e7f2c995b68390f78"
+  }
+]

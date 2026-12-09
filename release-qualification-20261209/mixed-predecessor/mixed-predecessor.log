@@ -1,0 +1,34 @@
+{
+  "embeddedGateway": "http://umunu-kh777-77774-qaaca-cai.localhost:4987",
+  "exactProduction": true,
+  "certifiedResponses": 11,
+  "productionNetworkAllowlist": "certified frontend assets and reviewer IC protocol routes",
+  "reviewProtocolRequests": 9,
+  "reviewReviewerMethods": [
+    "begin_membership_review",
+    "execute_membership_review",
+    "subnet_activity_cached"
+  ],
+  "sourceCalls": [
+    [
+      "Membership",
+      9
+    ],
+    [
+      "Acquire pinned evidence, calculate and verify",
+      119
+    ]
+  ],
+  "matchedSavedRecords": 2,
+  "mapAndReportProtocolRequests": 0,
+  "overviewReviewerCalls": [
+    "subnet_snapshot_on_demand"
+  ],
+  "externalRequests": 0,
+  "zoomedSwissFillPixels": 5246,
+  "pixels": {
+    "green": 724,
+    "red": 24,
+    "borders": 14004
+  }
+}

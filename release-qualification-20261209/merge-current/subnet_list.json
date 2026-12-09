@@ -1,0 +1,11 @@
+{
+  "name": "subnet_list",
+  "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+  "method": "get_value",
+  "startedAt": "2026-12-09T07:08:15.416Z",
+  "observedAt": "2026-12-09T07:08:15.743Z",
+  "requestSha256": "6939828139ccf6fb231fad2d7255353b9607dbbd8816d8bff99468828404f146",
+  "replySha256": "a07d3e5f02a8942f0e8aad031cef730153a0e0caa3af051c3331e110d65d4588",
+  "bytes": 3582,
+  "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+}

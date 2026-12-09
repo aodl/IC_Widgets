@@ -1,0 +1,15 @@
+rollback host dispatch 2026-12-08T21:55:48Z
+Upgraded code for canister host, with canister ID u6s2n-gx777-77774-qaaba-cai
+rollback host verified 6bdd1c1bcc7bca36fc7377c77220b9c59173ac8c9ae38f6e703d648eb703d86e 2026-12-08T21:55:51Z
+rollback standalone dispatch 2026-12-08T21:55:51Z
+Upgraded code for canister standalone, with canister ID umunu-kh777-77774-qaaca-cai
+rollback standalone verified 93105bd821b250aa9396cefee0f301be50bb968cfdf2ac55bb2e7b265e5b3c3a 2026-12-08T21:55:54Z
+rollback inspector dispatch 2026-12-08T21:55:54Z
+Upgraded code for canister inspector, with canister ID uzt4z-lp777-77774-qaabq-cai
+rollback inspector verified 05733845fb6eefe9d95e0f97cda6259596858b37074baf6eb81dbbf60e667b05 2026-12-08T21:55:57Z
+rollback activity dispatch 2026-12-08T21:55:57Z
+Upgraded code for canister activity, with canister ID ulvla-h7777-77774-qaacq-cai
+rollback activity verified 92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d 2026-12-08T21:56:00Z
+rollback reviewer dispatch 2026-12-08T21:56:00Z
+Upgraded code for canister reviewer, with canister ID uxrrr-q7777-77774-qaaaq-cai
+rollback reviewer verified a9adf06561b8fa82dac56269c1919fc703d1f1010c34396ae34ebc873df4104b 2026-12-08T21:56:09Z

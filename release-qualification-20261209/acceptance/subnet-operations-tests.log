@@ -1,0 +1,12 @@
+   Compiling nexus-ic-sources v0.1.0 (/home/codexdev/src/Network_Nexus/.local/split-review-workflow/crates/ic-sources)
+   Compiling nexus-domain v0.1.0 (/home/codexdev/src/Network_Nexus/.local/split-review-workflow/crates/domain)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 34s
+     Running tests/subnet_operations.rs (/home/codexdev/src/Network_Nexus/target/debug/deps/subnet_operations-51edeb71d2a301b0)
+
+running 3 tests
+test observed_config_distinguishes_cooling_down_and_halt_at_cup_height ... ok
+test supplied_additional_fields_remain_visible_and_wrong_flag_type_is_rejected ... ok
+test recorded_shards_establish_eleven_source_ranges_and_ten_migration_overlaps ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -1,0 +1,31 @@
+packages reviewer dispatch 2026-12-08T21:56:56Z
+Upgraded code for canister reviewer, with canister ID uxrrr-q7777-77774-qaaaq-cai
+packages reviewer verified d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88 2026-12-08T21:56:58Z
+packages activity dispatch 2026-12-08T21:56:58Z
+Upgraded code for canister activity, with canister ID ulvla-h7777-77774-qaacq-cai
+packages activity verified a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929 2026-12-08T21:56:59Z
+packages inspector dispatch 2026-12-08T21:56:59Z
+Upgraded code for canister inspector, with canister ID uzt4z-lp777-77774-qaabq-cai
+packages inspector verified 9f5b171aca0f9d0f2a6880e8e153a5493d8477addd0c99e07558df4883f7430a 2026-12-08T21:57:01Z
+packages standalone dispatch 2026-12-08T21:57:01Z
+Upgraded code for canister standalone, with canister ID umunu-kh777-77774-qaaca-cai
+packages standalone verified 74b4be0cd4c322662e812a1ed8f2b1780d238f14325d014a369bfaf3dece708b 2026-12-08T21:57:02Z
+packages host dispatch 2026-12-08T21:57:02Z
+Upgraded code for canister host, with canister ID u6s2n-gx777-77774-qaaba-cai
+packages host verified 16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129 2026-12-08T21:57:03Z
+rollback host dispatch 2026-12-08T21:57:10Z
+Upgraded code for canister host, with canister ID u6s2n-gx777-77774-qaaba-cai
+rollback host verified 6bdd1c1bcc7bca36fc7377c77220b9c59173ac8c9ae38f6e703d648eb703d86e 2026-12-08T21:57:12Z
+rollback standalone dispatch 2026-12-08T21:57:12Z
+Upgraded code for canister standalone, with canister ID umunu-kh777-77774-qaaca-cai
+rollback standalone verified 93105bd821b250aa9396cefee0f301be50bb968cfdf2ac55bb2e7b265e5b3c3a 2026-12-08T21:57:13Z
+rollback inspector dispatch 2026-12-08T21:57:13Z
+Upgraded code for canister inspector, with canister ID uzt4z-lp777-77774-qaabq-cai
+rollback inspector verified 05733845fb6eefe9d95e0f97cda6259596858b37074baf6eb81dbbf60e667b05 2026-12-08T21:57:15Z
+rollback activity dispatch 2026-12-08T21:57:15Z
+Upgraded code for canister activity, with canister ID ulvla-h7777-77774-qaacq-cai
+rollback activity verified 92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d 2026-12-08T21:57:16Z
+rollback reviewer dispatch 2026-12-08T21:57:16Z
+Upgraded code for canister reviewer, with canister ID uxrrr-q7777-77774-qaaaq-cai
+rollback reviewer verified a9adf06561b8fa82dac56269c1919fc703d1f1010c34396ae34ebc873df4104b 2026-12-08T21:57:18Z
+Exact reverse rollback and durable local probe bytes verified.

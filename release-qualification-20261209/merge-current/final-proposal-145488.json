@@ -1,0 +1,11 @@
+{
+  "name": "final-proposal-145488",
+  "canister": "rrkah-fqaaa-aaaaa-aaaaq-cai",
+  "method": "get_proposal_info",
+  "startedAt": "2026-12-09T07:08:15.749Z",
+  "observedAt": "2026-12-09T07:08:16.078Z",
+  "requestSha256": "249a8de670fe80a3fd04bea354bd1f5ae541324dd4e50ee937bd5baccafb7a21",
+  "replySha256": "ea463c20a0b7f4752148beab2afd23f555b92be4f844f3b7285a27f89a3db51c",
+  "bytes": 6211,
+  "transport": "Anonymous public IC query via icp-api.io, SDK verification of node query signatures with pinned IC root"
+}

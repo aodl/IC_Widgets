@@ -1,0 +1,27 @@
+[
+  {
+    "family": "Membership",
+    "centralImport": true,
+    "centralOpen": true
+  },
+  {
+    "family": "Split",
+    "centralImport": true,
+    "centralOpen": true
+  },
+  {
+    "family": "Administration",
+    "centralImport": true,
+    "centralOpen": true,
+    "headingFocus": "H3",
+    "reviewerCalls": [
+      "validate_administration_observation"
+    ]
+  },
+  {
+    "family": "Subnet operations",
+    "centralLocalOpen": true,
+    "portableImportRejected": true,
+    "mergeVote": "Pending"
+  }
+]

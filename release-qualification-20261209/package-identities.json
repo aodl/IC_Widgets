@@ -1,0 +1,180 @@
+{
+  "qualification": {
+    "revision": "a64ca3152828898c5f379de12d30de56de350b7b",
+    "tree": "b01b31738424b21c89ef3968041bcf96cc16c4c4",
+    "reviewer_and_activity": "Later changes are outside these runtime inputs."
+  },
+  "candidate_scope": "Reviewer provides a bounded inspection method; Activity names proposal coverage; Inspector and Standalone implement the review workflow; Nexus packages two catalogue declarations with unchanged host runtime source.",
+  "out_of_scope": [
+    "Map",
+    "Performance",
+    "Jupiter"
+  ],
+  "packages": {
+    "reviewer": {
+      "runtime_inputs": {
+        "repository": "IC Widgets",
+        "revision": "5652c9646cbdb122bf7494011f821bf2e3008993",
+        "tree": "b674332a1903ff7f9927efb100f03034c0bd844a"
+      },
+      "candidate": {
+        "path": "packages/reviewer.wasm.gz",
+        "gzip": {
+          "sha256": "d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88",
+          "bytes": 1331230
+        },
+        "raw_wasm": {
+          "sha256": "62b2c4a56363bd4f63be4560b2dbdbcf3e7c19c95f5424d079daedc3befc39ad",
+          "bytes": 7331809
+        }
+      },
+      "predecessor": {
+        "path": "rollback/reviewer.wasm.gz",
+        "gzip": {
+          "sha256": "a9adf06561b8fa82dac56269c1919fc703d1f1010c34396ae34ebc873df4104b",
+          "bytes": 1276407
+        },
+        "raw_wasm": {
+          "sha256": "dfb06dc3c42f9f44fe01bbef2d47d852e29e8f30377a8fd5629a177ee8de5978",
+          "bytes": 7083084
+        }
+      },
+      "generated_candid": {
+        "path": "packages/reviewer.did",
+        "sha256": "41315d66c226f42bda1e7bd5aee66afdd9272d25c1b25ca7db5fcf1ab1814ccf",
+        "bytes": 52868
+      }
+    },
+    "activity": {
+      "runtime_inputs": {
+        "repository": "IC Widgets",
+        "revision": "5652c9646cbdb122bf7494011f821bf2e3008993",
+        "tree": "b674332a1903ff7f9927efb100f03034c0bd844a"
+      },
+      "candidate": {
+        "path": "packages/activity.wasm.gz",
+        "gzip": {
+          "sha256": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+          "bytes": 536022
+        },
+        "raw_wasm": {
+          "sha256": "e37aef8137cad7fed619feab5e0258f8be44cda46563bf6d555e8b5b1afd709f",
+          "bytes": 1639575
+        }
+      },
+      "predecessor": {
+        "path": "rollback/activity.wasm.gz",
+        "gzip": {
+          "sha256": "92a315f5bc008530d60edc96e7e824b2859c022136847658262da6a0aba4a12d",
+          "bytes": 533508
+        },
+        "raw_wasm": {
+          "sha256": "09570464788effd11fef2cb41358d4523b50a17482029131faad18b018edf47b",
+          "bytes": 1628205
+        }
+      },
+      "generated_candid": {
+        "path": "packages/activity.did",
+        "sha256": "a05b8fe59cae045610e388eca42a71d6c18cd1ec2043cba6e2b72f874b11536b",
+        "bytes": 3830
+      }
+    },
+    "inspector": {
+      "runtime_inputs": {
+        "repository": "IC Widgets",
+        "revision": "3d0801694bd2136927b8418f0f91809f157cbbf6",
+        "tree": "1c29ac669701723b3a9096a7fb50f7a8502159d8"
+      },
+      "candidate": {
+        "path": "packages/inspector.wasm.gz",
+        "gzip": {
+          "sha256": "9f5b171aca0f9d0f2a6880e8e153a5493d8477addd0c99e07558df4883f7430a",
+          "bytes": 870585
+        },
+        "raw_wasm": {
+          "sha256": "8236701fd19ee1794d96e7549c87e8ef80e7c1a77a949250a442bc29c1cb6d77",
+          "bytes": 2367383
+        }
+      },
+      "predecessor": {
+        "path": "rollback/inspector.wasm.gz",
+        "gzip": {
+          "sha256": "05733845fb6eefe9d95e0f97cda6259596858b37074baf6eb81dbbf60e667b05",
+          "bytes": 846039
+        },
+        "raw_wasm": {
+          "sha256": "95d977ef783a4ceef3a585bf538a79817487bdf5b957a88d9d7f8158dea21144",
+          "bytes": 2280084
+        }
+      },
+      "generated_candid": {
+        "path": "packages/inspector.did",
+        "sha256": "a05b8fe59cae045610e388eca42a71d6c18cd1ec2043cba6e2b72f874b11536b",
+        "bytes": 3830
+      }
+    },
+    "standalone": {
+      "runtime_inputs": {
+        "repository": "IC Widgets",
+        "revision": "3d0801694bd2136927b8418f0f91809f157cbbf6",
+        "tree": "1c29ac669701723b3a9096a7fb50f7a8502159d8"
+      },
+      "candidate": {
+        "path": "packages/standalone.wasm.gz",
+        "gzip": {
+          "sha256": "74b4be0cd4c322662e812a1ed8f2b1780d238f14325d014a369bfaf3dece708b",
+          "bytes": 1399039
+        },
+        "raw_wasm": {
+          "sha256": "0e6a480177ed088fbf7449225b30fd77b665df2f71a524d550c93e685b1b4083",
+          "bytes": 3833927
+        }
+      },
+      "predecessor": {
+        "path": "rollback/standalone.wasm.gz",
+        "gzip": {
+          "sha256": "93105bd821b250aa9396cefee0f301be50bb968cfdf2ac55bb2e7b265e5b3c3a",
+          "bytes": 1374109
+        },
+        "raw_wasm": {
+          "sha256": "f3ac9f458354fad837d34efdef1187b69f17a9cfbddb4ddf408d38e625413718",
+          "bytes": 3744964
+        }
+      },
+      "generated_candid": {
+        "path": "packages/standalone.did",
+        "sha256": "a05b8fe59cae045610e388eca42a71d6c18cd1ec2043cba6e2b72f874b11536b",
+        "bytes": 3830
+      }
+    },
+    "nexus": {
+      "runtime_inputs": {
+        "repository": "Network Nexus",
+        "revision": "e6d568233e0a6cc3fe0f073e80f264fbd1a7b194",
+        "tree": "8e123f75070ac5faf46ed3f3dc46810fa548c71b"
+      },
+      "candidate": {
+        "path": "packages/nexus.wasm.gz",
+        "gzip": {
+          "sha256": "16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129",
+          "bytes": 453378
+        },
+        "raw_wasm": {
+          "sha256": "9fbe8a6c004e3740ed4e101b0e98c82a8f8d6b38f92c61f79c1bdb790b58c548",
+          "bytes": 1402988
+        }
+      },
+      "predecessor": {
+        "path": "rollback/nexus.wasm.gz",
+        "gzip": {
+          "sha256": "6bdd1c1bcc7bca36fc7377c77220b9c59173ac8c9ae38f6e703d648eb703d86e",
+          "bytes": 453075
+        },
+        "raw_wasm": {
+          "sha256": "f408d13993be5c40107355cd9e7351d31e4ee16b34ba81e12301a6a7d3dc0b7e",
+          "bytes": 1399404
+        }
+      }
+    }
+  }
+}

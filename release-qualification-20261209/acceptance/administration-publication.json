@@ -1,0 +1,18 @@
+{
+  "bulkBeforeAndAfterCaseDeletionIdenticalEntries": true,
+  "retainedEarlierZipSha256": "994478a18713cae2d652ac2721b5f5e0ee652eb87ac5790f31d68be4a249ab9b",
+  "individualAndBulk": [
+    {
+      "proposal": "145284",
+      "exactBulkAndIndividualZip": true,
+      "sha256": "61f0972e7118b42be93b19633849d8a51f39849c86cdb7a8f21a482ed91e9bff"
+    },
+    {
+      "proposal": "145285",
+      "exactBulkAndIndividualZip": true,
+      "sha256": "6092b3508b489900d97a18d52555789e6c90525b347bdcc2a85fc28ea74eab8c"
+    }
+  ],
+  "scopeAndLabelsVerified": true,
+  "neutralVoteAndInheritedAttributionFooterVerified": true
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "id": 145487,
+    "kind": "SubnetOperation",
+    "pin": "67096",
+    "callCount": 80,
+    "bracket": true,
+    "members": [
+      13,
+      13
+    ],
+    "maps": [
+      13,
+      13
+    ],
+    "ranges": 11,
+    "overlaps": 10,
+    "issues": [
+      "Routing coverage is limited to shards found in one recent Registry changes page."
+    ]
+  },
+  {
+    "id": 145483,
+    "kind": "SubnetOperation",
+    "pin": "67096",
+    "callCount": 4,
+    "bracket": true,
+    "members": [
+      13
+    ],
+    "maps": [
+      0
+    ],
+    "ranges": 0,
+    "issues": []
+  },
+  {
+    "id": 145484,
+    "kind": "SubnetOperation",
+    "pin": "67096",
+    "callCount": 4,
+    "bracket": true,
+    "members": [
+      13
+    ],
+    "maps": [
+      0
+    ],
+    "ranges": 0,
+    "issues": []
+  },
+  {
+    "id": 145485,
+    "kind": "SubnetOperation",
+    "pin": "67096",
+    "callCount": 4,
+    "bracket": true,
+    "members": [
+      13
+    ],
+    "maps": [
+      0
+    ],
+    "ranges": 0,
+    "issues": []
+  },
+  {
+    "id": 145488,
+    "kind": "InstallCode",
+    "callCount": 1,
+    "bracket": false,
+    "members": [],
+    "maps": [],
+    "ranges": 0,
+    "issues": []
+  }
+]

@@ -1,0 +1,3 @@
+* -text
+packages/*.did whitespace=-blank-at-eol
+acceptance/subnet-operations-tests.log whitespace=-blank-at-eof
