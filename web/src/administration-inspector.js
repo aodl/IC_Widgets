@@ -1,3 +1,4 @@
+import { pendingVote, summaryPrompt } from './review-drafts.js';
 import { Principal } from '@icp-sdk/core/principal';
 import { administrationImportedContext, administrationKeys, administrationMarkdown, administrationNodes, administrationPortableRecord, administrationPublicationOptions, administrationSourceNotes, administrationSummary, date, lifecycleText, openAdministration,
   prepareAdministration, relatedReasons, relatedSummary, retainAdministration,
@@ -288,7 +289,8 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     }
     function draftInput(key, label) {
       const input = key === 'vote' ? el('input') : Object.assign(el('textarea'), { rows: 3 });
-      input.value = draft[key] ?? '';
+      input.value = draft[key] ?? (key === 'vote' ? pendingVote : '');
+      if (key === 'summary') input.placeholder = summaryPrompt;
       input.maxLength = 2000;
       input.addEventListener('input', () => {
         draft[key] = input.value;

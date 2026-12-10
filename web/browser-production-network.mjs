@@ -154,7 +154,7 @@ try {
   await page.getByRole('button', { name: 'Generate review' }).click();
   const preview = page.locator('.markdown-preview');
   await preview.getByText('Subnet membership · 40 nodes.', { exact: true }).waitFor();
-  await preview.getByText('Add 1 node and remove 1 node.', { exact: true }).waitFor();
+  await preview.getByText('The selected comparison would add 1 node and remove 1 node.', { exact: true }).waitFor();
   const additions = preview.getByRole('row').filter({ hasText: 'kaoz3-4okcl-' });
   const removals = preview.getByRole('row').filter({ hasText: 'tg4ec-b2g4p-' });
   assert.deepEqual(await additions.locator('ins').allTextContents(), [
@@ -207,7 +207,7 @@ try {
   await savedPreview.getByText('Subnet membership · 40 nodes.', { exact: true }).waitFor();
   await savedPreview.locator('ins').getByText('Sweden (SE)', { exact: true }).waitFor();
   await savedPreview.locator('del').getByText('Switzerland (CH)', { exact: true }).waitFor();
-  const retainedConclusion = 'Offline qualification of the retained comparison.';
+  const retainedConclusion = 'I recommend rejection until the required explanation for removing the node is supplied.';
   await page.getByLabel('Reviewer summary', { exact: true }).fill(retainedConclusion);
   await savedPreview.getByText(retainedConclusion, { exact: false }).waitFor();
   await page.getByRole('button', { name: 'Return to live review', exact: true }).click();
@@ -224,6 +224,7 @@ try {
   assert.equal(completed.length, 1);
   const retainedMarkdown = execFileSync('unzip', ['-p', retainedZip, completed[0].folder + '/review.md'], { encoding: 'utf8' });
   assert.ok(retainedMarkdown.includes(retainedConclusion));
+  assert.match(retainedMarkdown, /\*\*VOTE\*\*: Pending\n\n\*\*TLDR\*\*: I recommend rejection/);
   assert.deepEqual(execFileSync('unzip', ['-p', retainedZip, completed[0].folder + '/map.png']),
     execFileSync('unzip', ['-p', zip, 'map.png']));
   assert.equal(protocol.length, count, 'Reopening or preparing locally retained evidence issued new source requests.');

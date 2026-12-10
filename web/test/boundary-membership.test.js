@@ -91,8 +91,9 @@ test('Boundary publication reuses membership sections and roles without a consen
   const members = [node('first', 'a', 0), node('second', 'b', 1), node('out', 'c', 2, 'Removed', { configurationKnown: true }),
     node('new', 'd', 4, 'Added', { configurationKnown: true, ipv4: '8.8.4.4', domain: 'custom.example.org' }),
     node('newer', 'e', 5, 'Added')];
+  const dimensions = [{ label: 'Country', coefficient: { text: '2' } }];
   const markdown = boundaryPublication({ scope: { ids: ['145096'], registry: '66565', step: 1 }, members,
-    proposed: true, beforeCount: 3, selectedCount: 4, notes: [], final: [], dimensions: [],
+    proposed: true, beforeCount: 3, selectedCount: 4, notes: [], final: [], dimensions,
     geography: { mapped: 5, total: 5 } });
   assert.match(markdown, /API Boundary Node pool/);
   assert.match(markdown, /<ins>Add<\/ins>/);
@@ -100,10 +101,13 @@ test('Boundary publication reuses membership sections and roles without a consen
   assert.match(markdown, /<del>Not recorded<\/del> \| <del>Not recorded<\/del>/);
   assert.match(markdown, /<summary>Other Nodes \(2\)<\/summary>/);
   assert.match(markdown, /Nakamoto coefficients/);
+  assert.match(markdown, /Boundary role removal leaves the node registered/);
+  assert.match(markdown, /more than one-third of the pool’s roles/);
+  assert.doesNotMatch(markdown, /service health|reachability/);
   assert.doesNotMatch(markdown, /Reviewer vote|Reviewer attribution|fault margin|Configured version \|/);
   assert.match(markdown, /\]\(map\.png\)/);
   const changed = boundaryPublication({ scope: { ids: ['145096'], registry: '66565', step: 1 }, members,
-    proposed: true, beforeCount: 2, selectedCount: 3, notes: [], final: [], dimensions: [],
+    proposed: true, beforeCount: 2, selectedCount: 3, notes: [], final: [], dimensions,
     geography: { mapped: 5, total: 5 } });
   assert.match(changed, /maximum possible is <del>1<\/del> → <ins>2<\/ins>/);
 });

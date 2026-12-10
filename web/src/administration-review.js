@@ -4,7 +4,7 @@ import { dashboardUrl } from './dashboard.js';
 import { publicationOptions, publicationReview } from './publication-preparation.js';
 import { sha256 } from './review-case.js';
 import { reviewZip } from './review-export.js';
-import { escape, markdownTable } from './review-markdown.js';
+import { collapsed, escape, markdownTable, reviewDecision } from './review-markdown.js';
 import { idlFactory } from './reviewer.did.js';
 import { branch, hex, option, principal, words } from './view.js';
 
@@ -236,6 +236,7 @@ export function administrationSummary(data) {
     centre: item.state.Registered?.dc_id,
     state: branch(item.state) }));
   const notes = [...row.issues];
+  const technicalNotes = [];
   const fields = [];
   const instruction = [];
   let direct;
@@ -264,8 +265,11 @@ export function administrationSummary(data) {
     if (fields.filter(([, a, b]) => a !== b).map(([label]) => label).join() === 'Provider') {
       direct += ' The provider reference is the only change among the fields interpreted here.';
     }
-    notes.push('The comparison covers the fields of the audited Registry mutation. Other schema fields and Registry execution invariants were not evaluated.');
-    notes.push('Allowance and reward settings are configuration. Registered node counts come from Registry node records.');
+    const allowance = option(action.node_allowance);
+    if (allowance !== undefined) notes.push('The requested allowance is the number of additional node registrations the operator can make.');
+    if (action.rewardable_nodes.length) notes.push('The supplied rewardable-node counts replace the recorded totals for the operator.');
+    technicalNotes.push('The comparison covers the fields of the audited Registry mutation. Other schema fields and Registry execution invariants were not evaluated.');
+    if (before && after && row.accepted) technicalNotes.push('The table compares effective values at the pin. Fields omitted by the instruction retain their current values under the audited mutation.');
     const proposed = option(action.node_provider_id);
     const register = option(option(row.initial_providers)?.providers ?? []);
     if (proposed) {
@@ -273,8 +277,8 @@ export function administrationSummary(data) {
       notes.push(observed && 'Registered' in observed
         ? 'The proposed provider was registered in the observed Governance register.'
         : observed && 'Absent' in observed
-          ? 'Material prerequisite concern. The proposed provider was absent from the observed Governance register. The Registry mutation’s execution conditions were not independently established.'
-          : 'Material prerequisite unchecked. Governance registration of the proposed provider could not be established.');
+          ? 'The observed Governance register did not contain the proposed provider. Verify that registration before relying on the transfer.'
+          : 'The check could not establish whether Governance had registered the proposed provider. Verify the registration before relying on the transfer.');
     }
     const dc = option(action.dc_id);
     if (dc !== undefined && dc !== before?.dc_id) {
@@ -319,7 +323,7 @@ export function administrationSummary(data) {
     if (row.selection.predecessor.length) {
       const prior = option(row.predecessor_reward);
       const proposed = option(row.proposed_reward);
-      notes.push('Reviewer-supplied predecessor ' + principal(option(row.selection.predecessor))
+      technicalNotes.push('Reviewer-supplied predecessor ' + principal(option(row.selection.predecessor))
         + (prior ? ' had reward destination ' + reward(prior) : ' has no confirmed reward destination in this observation') + '.');
       if (option(prior?.account ?? []) && option(proposed?.account ?? [])) {
         notes.push(hex(option(prior.account)) === hex(option(proposed.account))
@@ -328,8 +332,12 @@ export function administrationSummary(data) {
       }
     }
   }
-  notes.push('Operator and node checks cover only the selected records. Other dependencies have not been ruled out.');
-  return { direct, fields, operators, notes, instruction };
+  if (kind === 'RemoveProvider' && row.selection.operators.length) {
+    notes.push('The dependency check covers the selected Registry records.');
+  } else {
+    technicalNotes.push('Operator and node checks cover only the selected records. Other dependencies have not been ruled out.');
+  }
+  return { direct, fields, operators, notes: [...notes, ...technicalNotes], findings: notes, instruction };
 }
 
 export function administrationNodes(data) {
@@ -416,30 +424,36 @@ function earlierFindings(data) {
 function markdown(data, { vote, summary, attribution }, style) {
   const review = administrationSummary(data);
   const nodes = administrationNodes(data);
+  const changes = review.fields.filter(([, before, after]) => before !== after);
+  const sources = administrationSourceNotes(data);
   return [
     '# ' + escape(style.heading || 'Proposal review') + ` · [#${data.id}](${dashboardUrl('proposal', data.id)})`,
     (attribution || style.attribution) && escape(attribution || style.attribution),
     ...(style.links ?? []).map(({ label, url }) => `[${escape(label)}](${url})`),
-    vote && '**VOTE** · ' + escape(vote), summary && '**Reviewer summary** · ' + escape(summary),
-    !summary && '**Proposed effect** · ' + escape(review.direct),
-    ...administrationSourceNotes(data).map(escape),
+    ...reviewDecision({ vote, summary }),
+    escape(review.direct),
+    (data.fixture && !data.recordedSource) && 'This comparison uses a development fixture.',
+    data.recordedSource && 'This comparison uses retained source observations.',
+    data.imported && 'The imported evidence passed an internal consistency check.',
     data.recordedSource?.announcement && `[Forum announcement](${data.recordedSource.announcement})`,
     (data.unverifiedRelationships || data.importContext?.uncheckedHistory.length) &&
       'Imported relationship observations are retained for reference. Their unchecked findings are excluded from this review.',
     (data.row.accepted ? 'Accepted before-state' : 'Incomplete or invalid before-state')
       + (data.pin ? ' · Registry ' + data.pin : '') + ' · ' + lifecycleText(data.row.initial.status) + '.',
-    review.fields.length && markdownTable({ headers: ['Field', 'Observed', 'Proposed'], rows: review.fields.map(([label, before, after]) =>
-      [label, before === after ? before : { text: before, role: 'del' }, before === after ? after : { text: after, role: 'ins' }]) }),
+    review.findings.map(escape).join(' '),
+    changes.length && markdownTable({ headers: ['Field', 'Observed', 'Proposed'], rows: changes.map(([label, before, after]) =>
+      [label, { text: before, role: 'del' }, { text: after, role: 'ins' }]) }),
     review.instruction.length && markdownTable({ headers: ['Proposed instruction', 'Requested value'], rows: review.instruction }),
     nodes.length > 0 && `${nodes.filter(node => node.record === 'Registered').length} registered nodes established among ${nodes.length} selected IDs. Operator populations remain outside this check.`,
     nodes.length > 0 && markdownTable({ headers: ['Selected node', 'Registry record', 'Operator', 'Assignment'],
       rows: nodes.map(node => [node.id, node.record, node.operator ?? 'Unresolved', node.assignment]) }),
     review.operators.length ? review.operators.map(item => '- Operator `' + item.id + '`' + (item.centre ? ' · ' + escape(item.centre) : '')
       + ' · ' + (item.provider ? 'observed provider `' + item.provider + '`' : item.state)).join('\n') : '',
-    review.notes.map(note => '- ' + escape(note)).join('\n'),
+    data.related && 'Related proposals checked ' + date(data.related.observedAt) + '.',
     ...relatedSummary(data.related).map(escape),
     ...(data.related?.proposals ?? []).map(row => `- [#${row.proposal}](${dashboardUrl('proposal', String(row.proposal))}) · ${lifecycleText(row.status)} · ${relatedReasons(row, data).map(escape).join(' / ')}`),
     ...earlierFindings(data).map(row => `- [#${row.proposal}](${dashboardUrl('proposal', String(row.proposal))}) · Earlier observed relationship · ${escape(row.reason)}`),
+    sources.length && collapsed('Source observations', sources.map(escape).join('\n\n')),
     style.footer,
   ].filter(Boolean).join('\n\n') + '\n';
 }

@@ -1,3 +1,4 @@
+import { pendingVote, summaryPrompt } from './review-drafts.js';
 import { Principal } from '@icp-sdk/core/principal';
 import recorded from '../../crates/ic-sources/tests/fixtures/subnet-operations-67096/summary.json' with { type: 'json' };
 import locations from '../../crates/ic-sources/tests/fixtures/subnet-operations-67096/topology/topology-supplement.json' with { type: 'json' };
@@ -6,7 +7,7 @@ import { readCases, writeCaseRowsIf } from './review-case-store.js';
 import { mapPng, markdownCopyField, renderPublicationPreview, reviewZip } from './review-export.js';
 import { publicationChoices, publicationOptions, publicationReview, publicationSettingsChanged } from './publication-preparation.js';
 import { drawMap, fitLocations, mapCoverage, mapLocations, mapProjection, mapScene } from './review-map.js';
-import { escape, markdownTable } from './review-markdown.js';
+import { escape, markdownTable, reviewDecision } from './review-markdown.js';
 import { shortIds } from './detail-model.js';
 import { nodeMap } from './map-interaction.js';
 import { dashboardLink, dashboardUrl } from './dashboard.js';
@@ -184,8 +185,7 @@ export function subnetOperationMarkdown(data, draft, style = {}, rosters = []) {
     '# ' + escape(style.heading || 'Proposal review') + ' · [#' + data.id + '](' + dashboardUrl('proposal', data.id) + ')',
     style.attribution && escape(style.attribution),
     ...(style.links ?? []).map(({ label, url }) => `[${escape(label)}](${url})`),
-    draft.vote && '**VOTE** · ' + escape(draft.vote),
-    draft.summary && '**Reviewer summary** · ' + escape(draft.summary),
+    ...reviewDecision(draft),
     data.title && escape(data.title),
     escape(lifecycleText(data.lifecycle) + ' at the Governance observation ' + data.observed + '.'),
     data.pin && 'Registry ' + data.pin + (data.bracket ? ' · lifecycle bracket retained.' : ' · before-state unverified.'),
@@ -243,7 +243,7 @@ export function mountSubnetOperation({ back, onSaved }) {
       ' · ' + (data.merge ? 'Subnet merge' : data.source ? 'Subnet configuration' : 'Proposal instruction'),
       ' · ' + state + (data.pin ? ' · Registry ' + data.pin : ' · Instruction only'));
     const draftKey = 'subnet-operation-draft/' + id;
-    const draft = stored.find(row => row.key === draftKey)?.value ?? { vote: 'Pending' };
+    const draft = stored.find(row => row.key === draftKey)?.value ?? { vote: pendingVote };
     let template = stored.find(row => row.key === 'publication')?.value?.template;
     const publicationStatus = styled('p', 'status');
     publicationStatus.setAttribute('role', 'status');
@@ -286,8 +286,8 @@ export function mountSubnetOperation({ back, onSaved }) {
     }
     const preview = styled('article', 'markdown-preview');
     const generated = markdownCopyField();
-    const vote = Object.assign(el('input'), { value: draft.vote ?? '', maxLength: 80 });
-    const summary = Object.assign(el('textarea'), { value: draft.summary ?? '', maxLength: 2000, rows: 3 });
+    const vote = Object.assign(el('input'), { value: draft.vote ?? pendingVote, maxLength: 80 });
+    const summary = Object.assign(el('textarea'), { value: draft.summary ?? '', placeholder: summaryPrompt, maxLength: 2000, rows: 3 });
     const choices = data.merge ? publicationChoices(draft, saveDraft) : undefined;
     const markdown = options => choices
       ? publicationReview((value, text, style) => subnetOperationMarkdown(value, text, style, rosters),

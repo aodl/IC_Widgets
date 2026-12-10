@@ -1,6 +1,6 @@
 // Render the shared split review model for live and recorded evidence.
 import { mapLocations, mapProjection, fitLocations, mapScene, drawMap } from './review-map.js';
-import { collapsed, markdownTable, escape, publicationCoverage } from './review-markdown.js';
+import { collapsed, markdownTable, escape, publicationCoverage, reviewDecision } from './review-markdown.js';
 import { dashboardUrl } from './dashboard.js';
 import { metrics as labels } from './detail-model.js';
 import { mapPng, reviewZip } from './review-export.js';
@@ -13,7 +13,7 @@ const transition = (before, after) => '<del>' + before + '</del> → <ins>' + af
 const link = (type, id, label = id) => '[' + escape(label) + '](' + dashboardUrl(type, id) + ')';
 const findings = {
   InvalidSource: 'The proposal does not identify a valid source subnet in this observation.',
-  SourceRosterUnavailable: 'I could not verify the complete listed subnet roster.',
+  SourceRosterUnavailable: 'The listed subnet roster is incomplete, so the full membership could not be verified.',
   InvalidParent: 'The parent roster is empty, exceeds the review limit or contains invalid or duplicate members.',
   InvalidDestination: 'The proposed destination roster is empty, exceeds the review limit or contains an invalid node identity.',
   DuplicateDestination: 'The destination roster lists a node more than once.',
@@ -22,25 +22,25 @@ const findings = {
   PreparationLimit: 'The proposed preparation sequence exceeds the three-operation review limit.',
   IncompatiblePreparation: 'This preparation does not match the accepted proposal, source subnet or Registry pin.',
   ConflictingPreparation: 'This preparation attempts a conflicting or invalid change to the projected roster.',
-  PreparationAssignmentUnavailable: 'I could not complete the assignment checks for this preparation.',
+  PreparationAssignmentUnavailable: 'The assignment check could not establish that every incoming node can join the source subnet.',
   PreparationAssignmentConflict: 'The retained assignment checks identified an incompatible assignment for an incoming node.',
   UnsupportedSubnetType: 'The inspected split implementation does not support the recorded source subnet type.',
   HaltedSource: 'The source subnet is halted at the captured pin. This fails an execution prerequisite.',
   SigningSource: 'The source has chain-key signing keys. The inspected split implementation disallows this configuration.',
   RentalSource: 'The recorded rental cycles schedule excludes this application subnet from splitting.',
   InvalidInitialDkgSubnet: 'The explicitly requested initial DKG subnet is invalid, unlisted or identical to the source.',
-  InitialDkgEvidenceUnavailable: 'I could not verify the explicitly requested initial DKG subnet.',
+  InitialDkgEvidenceUnavailable: 'The initial DKG subnet specified by the proposal could not be verified.',
   FeatureDisabled: 'The captured evidence shows that Registry split execution is disabled.',
-  FeatureEvidenceUnavailable: 'I could not independently verify that the deployed Registry enables split execution.',
+  FeatureEvidenceUnavailable: 'Split execution requires the feature to be enabled. The retained evidence does not establish whether it is enabled.',
   EmptyDestinationRanges: 'The proposal supplies no destination canister ranges.',
   MalformedDestinationRanges: 'A destination range has an invalid canister ID, reversed endpoints or exceeds the structural review bound.',
   UnsortedDestinationRanges: 'The destination ranges are out of the order required for upstream containment checks.',
   OverlappingDestinationRanges: 'The proposed destination ranges overlap.',
   UnhostedDestinationRanges: 'At least one proposed destination range falls outside the source routing coverage.',
   AllSourceRangesMigrated: 'The proposal would leave the continuing subnet without a routed range.',
-  RoutingEvidenceUnavailable: 'I could not verify that the proposed ranges belong to the source or that routing ranges remain with it.',
+  RoutingEvidenceUnavailable: 'The split requires the proposed ranges to belong to the source and leave it with at least one range. The routing records retained here could not establish both conditions.',
   MigrationConflict: 'The pinned migration record shows the source is involved in an active migration.',
-  MigrationEvidenceUnavailable: 'I could not verify the pinned migration record.',
+  MigrationEvidenceUnavailable: 'The pinned migration record could not be verified. An active migration involving the source would prevent this split.',
 };
 export function splitFindingText(issue) {
   const [key, id] = issue.split(/[()]/);
@@ -86,8 +86,8 @@ function comparison(data, child, sameCoefficients) {
     + ' and maximum ' + transition(...distance('maximumMetres')) + '.';
 }
 
-function splitInteractionMarkdown(checks) {
-  if (!checks || checks.state === 'pending') return ['I haven’t checked for other open proposals yet.'];
+function splitInteractionMarkdown(checks, historical) {
+  if (!checks) return [];
   const groups = new Map();
   for (const item of checks.findings) {
     const relationship = item.publicationGroup ?? (item.text.includes('exact textual principal reference')
@@ -107,8 +107,8 @@ function splitInteractionMarkdown(checks) {
   const coverage = checks.state === 'incomplete' && textChecked && unsupported && listed
     && Number(textChecked) === Number(listed[1]) + Number(listed[2])
     ? 'The text search covered all ' + textChecked + ' listed open proposals and proposals awaiting execution. '
-      + 'I couldn’t check executable relationships for ' + unsupported + ' with unsupported actions.'
-    : publicationCoverage(checks);
+      + 'The search could not check executable relationships for ' + unsupported + ' with unsupported actions.'
+    : publicationCoverage(checks, historical);
   return [
     ...[...groups.values()].map(({ proposal, relationship, nodes }) =>
       link('proposal', proposal, 'Proposal #' + proposal) + ' · ' + nodes.size + (nodes.size === 1 ? ' node. ' : ' nodes. ') + escape(relationship)),
@@ -118,7 +118,7 @@ function splitInteractionMarkdown(checks) {
   ].filter(Boolean);
 }
 
-export function splitReplayMarkdown(data, { vote = '', summary = '', attribution = '' } = {}, style = {}) {
+export function splitReplayMarkdown(data, { vote, summary, attribution = '' } = {}, style = {}) {
   const stages = data.projectedStages;
   const count = data.observedParent.length;
   const results = data.comparison;
@@ -132,9 +132,10 @@ export function splitReplayMarkdown(data, { vote = '', summary = '', attribution
       .filter(Boolean).map((value, index) => index === 0 && (attribution.trim() || style.attribution) ? escape(value) : value).join(' · '),
     data.synthetic && 'Synthetic source fixture. These results are for testing.',
     data.imported && 'This review uses imported evidence. Source authentication was not repeated.',
-    vote.trim() && '**VOTE**: ' + escape(vote.trim()),
-    summary.trim() && '**TLDR**: ' + escape(summary.trim()),
+    ...reviewDecision({ vote, summary }),
     'Split ' + link('subnet', data.source) + ' · Registry ' + data.pin + '.',
+    data.governanceTimes && (data.synthetic ? 'Governance fixture replies served ' : 'Governance observations ')
+      + data.governanceTimes.join(' and ') + '.',
     'Observed parent · ' + count + ' nodes'
       + (data.observedPartitionFindings.length ? ' · membership requirements for this split were not met.' : '.'),
     data.basis === 'projected' && stages.length > 0 && (results ? 'The comparison uses the projected ' + results.parent.count + '-node parent after ' : 'The partial projection applies ')
@@ -146,12 +147,12 @@ export function splitReplayMarkdown(data, { vote = '', summary = '', attribution
       : '') + 'Registered membership does not establish that additions have synchronised between stages.',
     ...splitConfiguration(data),
     results ? 'The comparison verifies the membership partition on the stated basis. Execution readiness requires the other prerequisites to be satisfied.' :
-      'I could not produce a valid two-result comparison from the retained evidence.',
+      'The retained evidence could not establish a valid two-result comparison.',
     results && data.observedPartitionFindings.length > 0 && collapsed('Observed parent findings',
       data.observedPartitionFindings.map(issue => '- ' + escape(splitFindingText(issue))).join('\n')),
     data.migrationPathSubnetReferencesAtPin === 0 && 'The pinned migration record contained no active migrations.',
     ...new Set(qualifications),
-    ...splitInteractionMarkdown(data.interactions),
+    ...splitInteractionMarkdown(data.interactions, [2, 4, 5].includes(data.observedLifecycle)),
     'The proposal specifies ' + data.destinationRanges.length + ' destination canister ranges. Range size does not measure installed canisters or workload.',
     collapsed('Proposed destination ranges', data.destinationRanges.map(([start, end]) => '- `' + start + '` to `' + end + '`').join('\n')),
     results && (sameCoefficients

@@ -21,7 +21,11 @@ test('the unchanged recorded Extragone case carries original and replay provenan
   assert.deepEqual(portable.recordedSource, original.recordedSource);
   assert.equal(portable.caseSha256, original.caseSha256);
   assert.equal(portable.body, original.body);
-  const report = administrationMarkdown(data, { vote: 'Pending' });
+  const summary = 'I recommend rejection until the provider confirms the required authority for the new principal.';
+  const report = administrationMarkdown(data, { vote: 'Pending', summary });
+  assert.match(report, /\*\*VOTE\*\*: Pending\n\n\*\*TLDR\*\*: I recommend rejection/);
+  assert.match(report, /requests registration.*normalized reward accounts match/s);
+  assert.doesNotMatch(report, /fraud|I voted|VOTE\*\*: NO/);
   assert.match(report, /21:10:18Z/);
   assert.match(report, /Disposable verification replay began .*22:32:25/);
   assert.match(report, /original source authentication was not repeated/);

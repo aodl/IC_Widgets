@@ -37,6 +37,12 @@ For Merge, read the number of observed source ranges, the separate migration-ent
 
 Download the **Source subnet registered roster** and **Destination subnet registered roster** independently. The maps show the registered rosters at the case pin. **Copy review Markdown** offers a selected manual-copy field when the browser blocks clipboard access. Attribution and footer can use the saved default, a custom value or no value. **Prepare and retain ZIP** records the current Markdown, technical evidence, both available PNGs and their digests. Earlier ZIPs remain available in the same origin and profile. Portable Subnet operations case import is outside this workflow.
 
+## Write the reviewer summary
+
+The **Reviewer summary** appears as **TLDR** at the top of the public review. Lead with what you recommend and the reason that controls the decision. If a fundamental requirement remains unverified after you finish your review, recommend rejection and name the evidence or correction you need. A useful summary is “I recommend rejection until the provider confirms it authorised the replacement principal.” The reward-account comparison then explains what the records did establish. Keep unresolved optional questions out of the conclusion unless their scope needs explaining.
+
+Leave **Vote** as **Pending** until you want to record a vote outcome in this review. Pending describes the draft's vote field. An adoption or rejection recommendation, a voting intention and a Governance lifecycle status can each appear while the vote field remains Pending. Use first person for checks you performed or whose results you reviewed and accept. When a later observation changes your conclusion, say what changed and prepare a new revision. The earlier ZIP retains its original wording and evidence.
+
 ## Prepare and check outputs
 
 - **Copy Markdown** copies the current review. **Copy forum Markdown with map link** uses the optional configured link.

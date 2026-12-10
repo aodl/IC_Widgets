@@ -6,7 +6,7 @@ const encoder = new TextEncoder();
 const fields = [
   ['heading', 'Review heading'], ['attribution', 'Reviewer attribution'],
   ['neuronLinks', 'Labelled neuron links, one Label | URL per line'],
-  ['vote', 'Suggested vote, applied only when requested'], ['summary', 'TLDR starting text'],
+  ['vote', 'Suggested vote, applied only when requested'], ['summary', 'Reviewer summary starting text'],
   ['mapPlaceholder', 'Forum map link or placeholder'], ['footer', 'Footer Markdown'],
 ];
 const maxBytes = 96 * 1024;
@@ -91,7 +91,7 @@ export function publicationReview(renderer, snapshot, draft = {}, template) {
   const footer = (template?.footer ?? '').split('\n').map(line => line.startsWith('>') ? line : line
     .split(/(https?:\/\/[^\s>\])]+)/).map(part => /^https?:\/\//.test(part) ? part : ordinary(part)).join('')).join('\n').trim();
   return renderer(snapshot, {
-    vote: ordinary(draft.vote), summary: ordinary(draft.summary), attribution: ordinary(draft.attribution),
+    vote: draft.vote, summary: draft.summary, attribution: ordinary(draft.attribution),
   }, { heading, links, attribution: ordinary(template?.attribution).trim(), footer });
 }
 

@@ -243,7 +243,7 @@ try {
     assert.equal(await inspector.getByRole('button', { name: 'Check related open proposals' }).isVisible(), true);
     const markdown = await inspector.getByRole('textbox', { name: 'Generated Markdown' }).inputValue();
     assert.match(markdown, /text search covered all 32 listed/);
-    assert.match(markdown, /couldn’t check executable relationships for 28/);
+    assert.match(markdown, /could not check executable relationships for 28/);
     assert.match(markdown, /<summary>Per-node proposal references<\/summary>/);
     assert.equal((markdown.split('<summary>Per-node proposal references')[0].match(/Proposal #14527[345]/g) ?? []).length, 6);
     assert.match(markdown, /\| Coefficient \/ maximum \|/);
@@ -288,7 +288,7 @@ try {
     await waiting();
     assert.equal(await inspector.getByText('null', { exact: true }).count(), 0);
     assert.equal(await inspector.getByText('Forum and map links', { exact: true }).count(), 0);
-    assert.match(await inspector.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /I haven’t checked for other open proposals yet/);
+    assert.match(await inspector.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /The search for related proposals is still in progress/);
     await inspector.getByLabel('Split proposal ID').fill('0');
     await inspector.getByRole('button', { name: 'Inspect split' }).click();
     await inspector.getByText(/Enter a split and up to three distinct/).waitFor();

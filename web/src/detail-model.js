@@ -315,7 +315,7 @@ export function governanceText(proposal, replay, delivery = false) {
   if (!replay) return '#' + proposal.id + ' · ' + status + ' observed ' + time(proposal.observed_at_nanos);
   if (replay.compositionFixture) return '#' + proposal.id + ' · Fixture status: ' + status
     + (delivery ? ' · Local replay served ' + time(proposal.observed_at_nanos) : '');
-  const capture = replay.actionEvidence.find(row => row.id === String(proposal.id));
+  const capture = replay.actionEvidence?.find(row => row.id === String(proposal.id));
   const when = utc(capture?.at);
   const origin = capture?.kind === 'recorded-governance-reply' ? 'Original Governance observation'
     : 'Original indexed observation';

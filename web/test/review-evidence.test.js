@@ -111,7 +111,7 @@ test('unavailable embedded discovery survives missing or rejected enrichment', (
   for (const row of [undefined, attach(r, { summary: search('complete') }, { registry: '66345' })]) {
     const effective = resolveReviewEvidence(r, undefined, row);
     assert.equal(effective.checks.discovery, 'failed');
-    assert.match(publicationCoverage(effective.discovery), /couldn’t check/);
+    assert.match(publicationCoverage(effective.discovery), /did not complete/);
   }
   const pending = record('pending');
   assert.equal(resolveReviewEvidence(pending, undefined, attach(pending, { summary: search('failed') })).checks.discovery, 'failed');

@@ -3,7 +3,7 @@ import { idlFactory } from './reviewer.did.js';
 import { liveError, result } from './client.js';
 import { memberEvidence, metrics, shortIds } from './detail-model.js';
 import { sha256 } from './review-case.js';
-import { branch, hex, option, principal } from './view.js';
+import { branch, hex, option, principal, time } from './view.js';
 
 const encode = new TextEncoder();
 const caseSchema = 'ic-widgets-split-case/1';
@@ -148,6 +148,7 @@ export async function openSplitCase(record, { acceptedDigest, validate } = {}) {
       sourceConfig: { subnetType: data.subnet_type, halted: data.halted, signingKeys: data.signing_keys,
         replicaVersion: data.replica_version, rental: data.rental },
       observedLifecycle: initial[0].lifecycle_status,
+      governanceTimes: [time(initial[0].observed_at_nanos), time(final[0].observed_at_nanos)],
       migrationPathSubnetReferencesAtPin: option(data.migration_path_subnet_references),
       assignmentEvidence: { listed: data.preparation_coverage.listed, checked: data.preparation_coverage.checked,
         assignments: data.preparation_coverage.assignments.map(([id, assignment]) => [principal(id), branch(assignment)]) },

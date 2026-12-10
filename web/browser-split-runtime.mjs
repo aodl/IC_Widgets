@@ -77,10 +77,11 @@ try {
         page.getByRole('button', { name: 'Download review package', exact: true }).click()]);
       await neutral.saveAs(generated('neutral-review.zip'));
       const markdown = await manuscript.inputValue();
-      assert.doesNotMatch(markdown, /\*\*VOTE\*\*|\*\*TLDR\*\*/);
+      assert.match(markdown, /\*\*VOTE\*\*: Pending/);
+      assert.doesNotMatch(markdown, /\*\*TLDR\*\*/);
       await writeFile(generated('neutral-review.md'), markdown);
     }
-    await page.getByLabel('TLDR', { exact: true }).fill('Synthetic reviewer draft for browser verification.');
+    await page.getByLabel('Reviewer summary', { exact: true }).fill('I recommend rejection until the required preparation order and synchronisation are established.');
     const [pkg] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download review package', exact: true }).click()]);
     const [png] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download remaining subnet PNG' }).click()]);
     const [destination] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download new subnet PNG' }).click()]);
@@ -106,7 +107,7 @@ try {
     await page.getByText('Saved split reviews', { exact: true }).click();
     await page.getByLabel('Saved split', { exact: true }).selectOption({ index: 1 });
     await page.getByText(/Saved split · #145276/).waitFor();
-    assert.match(await page.getByLabel('TLDR', { exact: true }).inputValue(), /Synthetic reviewer draft/);
+    assert.match(await page.getByLabel('Reviewer summary', { exact: true }).inputValue(), /I recommend rejection/);
     const [revision] = await Promise.all([page.waitForEvent('download'), page.getByText('Prepared revisions', { exact: true })
       .click().then(() => page.getByRole('button', { name: 'Download revision ' + sha(execFileSync('unzip',
         ['-p', archive, 'manifest.json'])).slice(0, 12), exact: true }).click())]);
