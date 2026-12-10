@@ -1,0 +1,103 @@
+membership: "\254iC\r\222\231\347\326\224\354\252<~\341\327*?\"\266 \032\251\324\277G\3141\305\002"
+membership: "\353\311\316\333h\202aq8<\265\263\311-\033\351\027\023\002\305\203w\274\317#<.\320\002"
+membership: "\316$|A\"q\2675\223\350\030b[\263L &$\246\014\303\026\337\317~d\3425\002"
+membership: "=Z$\022\231\203!\307\302\357\023\002\223\344\343l\270\350;\035\000\017\003\001\025\024\226\274\002"
+membership: "6b\365\3025\200U\217\023>Ze\311\277\016\013P\365!\030T\203\022\2056*\330l\002"
+membership: "\371@\267s\3132a\302\006:\035b\275x+\233\357Wy\200.J\211\202\200\215\207\317\002"
+membership: "\037\371\271\016Z\\\r\223_\246\345Hm\325\241\315\334w\347\245[\035\346i\246e\220\013\002"
+membership: ":\007\264\361I\027\263;\3031wQ\212}\214s+\214\177\273}\256Y\337[\347\337=\002"
+membership: "A\225\266\t\352\275\244\277\266\007\343\014{\223\205H\347\263\323x\264\327\212\025\037\250A]\002"
+membership: "o\266\360}\230\224s\n6:\000\354\356\n\214\242\247\344\336\352\260\025\325\330G\2218M\002"
+membership: "\0304\360\365:\372\231\207\034U\371{\237<\022\340\311!V\276\335x&\r\361+Y-\002"
+membership: "\037\025S\366\341i\027X)\375n]\222\352\035\247\364\330\0208 \266b\017M\330\177Q\002"
+membership: "L\\\363Yu\326-\214U\352\002I\347\013r\243\177\t\332\211H\361\007F\0213\206R\002"
+membership: "\367I\256\223$1& \r\217\240\350\252k\3472\021A\201K9\336\205JF\207\277V\002"
+membership: "\270\344S\300i\231]g\245%<C\354C\264\263\2208\322r\364\306\177\251\025^nI\002"
+membership: "\\\247\222\276\357\025W\036_]\311\267(\313\n=\352p\234c\360/\014\312Z\253E\265\002"
+membership: "\245\326\251\253:s5\362\332\356\201\2271H@\270\261\377\311\251_^5s\307\241\301\231\002"
+membership: "d?\356\207p\225\236\010\013[\236xI\205\213d\334\267\203\326\230C|\221\235=\203\267\002"
+membership: "\223=E\022\310Y\314:C )\310\330\314=\221_\211UU\0037|C\241\013\023\t\002"
+membership: "7\222\342\341<N\254\010t\233b\237\333V \331{Yt\261\234\241\024d\306\024\\\251\002"
+membership: "\230\377\000S\340rEr\366\247u]O\254\254\343\225k\2125iV\301\'\346H5\004\002"
+membership: "\270\037e\0041\237\205\301Y]\224(\272\224\244/\2046!>N7\223\002\350\034\303\203\002"
+membership: "\235\273\027,\013\312\006A\037\252\271O\302\202\226\271\237u\243\214w>\3063<\243\333P\002"
+membership: "kc&\371\2305\324\346G=\254\341p#\246g}I~8\264\023yW{\024:\341\002"
+membership: "\222w\342\305B5\312\253\322\033B\032\257}\271!KDN\3158$\361\327\307<\251i\002"
+membership: "\301\"p\257\357\036\234\322\027\020\270\250\236\231\203\363\234\024NPK\354o(WA\001\262\002"
+membership: "\274\200bV\024\nT\311\231vi\2244\203\220\240\316\025\200\321\335Y\026\337Wb*\006\002"
+membership: "\311<\213\030u`\332\376\257\336\247\022\234\272\347D\344\334\361\227\213\272(F\037\372\016\303\002"
+membership: "\002\357A$k\376#\211H\267\341\205\323\226dy\271\264\373\304\266\201\020\333b)\356\276\002"
+membership: "L$\355\252\334<^i,\360\247(\321R&\034\361\213j\274\212\032}\363\225\363\220\300\002"
+membership: "K\244\351\\\336\215\212\342\237p<\203\231\301x\014\2258\331X\211C\266\321\360\312Q\274\002"
+membership: "zq7\270\\\326\207\361\354\345\353V\366\223\261\2742\357\241}\tV\270\326\2442\224\356\002"
+membership: "\335\251\210\265\26016\376\303\023\256\211\266(\347u\014P\316I\360\"\306\250WU\227\336\002"
+membership: "_\351.Z\242\310\302\006y\242\270\314~Z\333\361\345\346\000Y\017\023\377Vq\024\325b\002"
+max_ingress_bytes_per_message: 2097152
+unit_delay_millis: 3000
+initial_notary_delay_millis: 300
+replica_version_id: "d3a3e2bbf45554f2bd8164b877df31f9ff758740"
+dkg_interval_length: 499
+subnet_type: SUBNET_TYPE_APPLICATION
+dkg_dealings_per_block: 1
+max_ingress_messages_per_block: 1000
+max_block_payload_size: 4194304
+features {
+  http_requests: true
+}
+ssh_backup_access: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEVcbYyW9CASaIa8wh07Dvm5dCeh0P/YgRP9Kwr38gB5 consensus@10.31.0.141"
+ssh_backup_access: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICsO2IEV96tOVfjoOj450TZr4MD8PauHqhcLYvrmRRue pfops@sf1-spm12"
+ssh_backup_access: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMz75Tyjsl6gxOJz0zHIvcQcMquIm7DHBB62ReJbRkk9 op@pyr07"
+chain_key_config {
+  key_configs {
+    key_id {
+      ecdsa {
+        curve: ECDSA_CURVE_SECP256K1
+        name: "key_1"
+      }
+    }
+    pre_signatures_to_create_in_advance: 100
+    max_queue_size: 20
+  }
+  key_configs {
+    key_id {
+      ecdsa {
+        curve: ECDSA_CURVE_SECP256R1
+        name: "key_1"
+      }
+    }
+    pre_signatures_to_create_in_advance: 20
+    max_queue_size: 20
+  }
+  key_configs {
+    key_id {
+      schnorr {
+        algorithm: SCHNORR_ALGORITHM_BIP340SECP256K1
+        name: "key_1"
+      }
+    }
+    pre_signatures_to_create_in_advance: 100
+    max_queue_size: 30
+  }
+  key_configs {
+    key_id {
+      schnorr {
+        algorithm: SCHNORR_ALGORITHM_ED25519
+        name: "key_1"
+      }
+    }
+    pre_signatures_to_create_in_advance: 100
+    max_queue_size: 30
+  }
+  key_configs {
+    key_id {
+      vetkd {
+        curve: VET_KD_CURVE_BLS12_381_G2
+        name: "key_1"
+      }
+    }
+    max_queue_size: 30
+  }
+  signature_request_timeout_ns: 1800000000000
+  idkg_key_rotation_period_ms: 1209600000
+  max_parallel_pre_signature_transcripts_in_creation: 12
+}

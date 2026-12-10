@@ -1,0 +1,29 @@
+Running dfx start for version 0.31.0
+Using project-specific network 'local' defined in /home/codexdev/src/IC_Widgets_Operations_Followup/.local/semantic-correction/local-exact/dfx.json
+Replica API running in the background on 127.0.0.1:4997
+Created a wallet canister on the "local" network for user "codex_local" with ID "uqqxf-5h777-77774-qaaaa-cai"
+inspector canister created with canister id: uxrrr-q7777-77774-qaaaq-cai
+map canister created with canister id: u6s2n-gx777-77774-qaaba-cai
+nexus canister created with canister id: uzt4z-lp777-77774-qaabq-cai
+reviewer canister created with canister id: umunu-kh777-77774-qaaca-cai
+standalone canister created with canister id: ulvla-h7777-77774-qaacq-cai
+Installed code for canister inspector, with canister ID uxrrr-q7777-77774-qaaaq-cai
+Installed code for canister standalone, with canister ID ulvla-h7777-77774-qaacq-cai
+Installed code for canister map, with canister ID u6s2n-gx777-77774-qaaba-cai
+Installed code for canister nexus, with canister ID uzt4z-lp777-77774-qaabq-cai
+Installed code for canister reviewer, with canister ID umunu-kh777-77774-qaaca-cai
+inspector
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x9f5b171aca0f9d0f2a6880e8e153a5493d8477addd0c99e07558df4883f7430a
+standalone
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x74b4be0cd4c322662e812a1ed8f2b1780d238f14325d014a369bfaf3dece708b
+map
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0xa27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da
+nexus
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129
+reviewer
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0xd56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88

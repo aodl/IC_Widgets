@@ -1,0 +1,116 @@
+{
+  "source": {
+    "ic_widgets": "8a72aabaebec4bf01bf23174f3f833c3b14868fe",
+    "tree": "baf4e9dc4879bd6733cca19487be7d589170397c",
+    "operations_checkpoint": "4c56ce760f832d321231a0f1215eb336839b1684",
+    "ic_widgets_previous_main": "d7e0a920b947c27ae32916d513a852e8de85f3ca",
+    "nexus_previous_main": "733ecf52edd1cdc8196899a9dfd36fc205c799d7",
+    "operations_checkpoint_tree": "aaf10fd085450fe2e3a98e9ab3136c37a52afc2b",
+    "original_qualification": "26ab285fcfc243be251ac8644645de176c460bb8",
+    "original_qualification_tree": "8880fa9270fadf35a2bbf770efc2323a2ba0e81c"
+  },
+  "build": {
+    "network_profile": "ic",
+    "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "nexus_host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+    "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+    "node": "v24.15.0",
+    "gzip": "gzip 1.10"
+  },
+  "packages": {
+    "inspector": {
+      "gzip": {
+        "path": "packages/inspector.wasm.gz",
+        "sha256": "69a3bc90e8081d6145c50e2742694c7648e07df4cd79353dd4406f84058cdb99",
+        "bytes": 873553
+      },
+      "raw_wasm": {
+        "path": "packages/inspector.wasm",
+        "sha256": "470fdcf0eb27bfbfa47ef92f831eecc41e7ae4d3ba7f5ea0223e8c753bd02739",
+        "bytes": 2376724
+      },
+      "deployed_predecessor": {
+        "runtime_inputs": {
+          "repository": "IC Widgets",
+          "revision": "3d0801694bd2136927b8418f0f91809f157cbbf6",
+          "tree": "1c29ac669701723b3a9096a7fb50f7a8502159d8"
+        },
+        "gzip": {
+          "path": "rollback/inspector.wasm.gz",
+          "sha256": "9f5b171aca0f9d0f2a6880e8e153a5493d8477addd0c99e07558df4883f7430a",
+          "bytes": 870585
+        },
+        "raw_wasm": {
+          "path": "rollback/inspector.wasm",
+          "bytes": 2367383,
+          "sha256": "8236701fd19ee1794d96e7549c87e8ef80e7c1a77a949250a442bc29c1cb6d77"
+        }
+      }
+    },
+    "standalone": {
+      "gzip": {
+        "path": "packages/standalone.wasm.gz",
+        "sha256": "850eb05360333440f82c3d04a0a5eacb8bb6e4b6e3d0f58cd72bdac3153c28ea",
+        "bytes": 1402039
+      },
+      "raw_wasm": {
+        "path": "packages/standalone.wasm",
+        "sha256": "2c33ed9390d9f88ca2f7711970513711f7a000cb4e01bcd9fdcbd551ddd10425",
+        "bytes": 3843268
+      },
+      "deployed_predecessor": {
+        "runtime_inputs": {
+          "repository": "IC Widgets",
+          "revision": "3d0801694bd2136927b8418f0f91809f157cbbf6",
+          "tree": "1c29ac669701723b3a9096a7fb50f7a8502159d8"
+        },
+        "gzip": {
+          "path": "rollback/standalone.wasm.gz",
+          "sha256": "74b4be0cd4c322662e812a1ed8f2b1780d238f14325d014a369bfaf3dece708b",
+          "bytes": 1399039
+        },
+        "raw_wasm": {
+          "path": "rollback/standalone.wasm",
+          "bytes": 3833927,
+          "sha256": "0e6a480177ed088fbf7449225b30fd77b665df2f71a524d550c93e685b1b4083"
+        }
+      }
+    }
+  },
+  "other_release_components": {
+    "reviewer": {
+      "runtime_inputs": {
+        "repository": "IC Widgets",
+        "revision": "5652c9646cbdb122bf7494011f821bf2e3008993",
+        "tree": "b674332a1903ff7f9927efb100f03034c0bd844a"
+      },
+      "gzip": {
+        "sha256": "d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88",
+        "bytes": 1331230
+      }
+    },
+    "activity": {
+      "runtime_inputs": {
+        "repository": "IC Widgets",
+        "revision": "5652c9646cbdb122bf7494011f821bf2e3008993",
+        "tree": "b674332a1903ff7f9927efb100f03034c0bd844a"
+      },
+      "gzip": {
+        "sha256": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+        "bytes": 536022
+      }
+    },
+    "nexus": {
+      "runtime_inputs": {
+        "repository": "Network Nexus",
+        "revision": "e6d568233e0a6cc3fe0f073e80f264fbd1a7b194",
+        "tree": "8e123f75070ac5faf46ed3f3dc46810fa548c71b"
+      },
+      "gzip": {
+        "sha256": "16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129",
+        "bytes": 453378
+      }
+    }
+  },
+  "predecessor_evidence": "https://github.com/aodl/IC_Widgets/tree/971deac6c89e7a3ebde4bd3b3f7141e57983e889/production-release-20261209"
+}

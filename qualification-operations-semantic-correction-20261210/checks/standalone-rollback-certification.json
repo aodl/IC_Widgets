@@ -1,0 +1,118 @@
+{
+  "port": "4997",
+  "frontend": "ulvla-h7777-77774-qaacq-cai",
+  "reviewer": "umunu-kh777-77774-qaaca-cai",
+  "origin": "http://ulvla-h7777-77774-qaacq-cai.localhost:4997",
+  "paths": [
+    "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+    "/app.50e51661614fa84b68888042206c3a127fef8b3d095b7db6baabe692854a9ebb.js"
+  ],
+  "observed": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3735
+    },
+    {
+      "method": "GET",
+      "path": "/index.html",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3735
+    },
+    {
+      "method": "GET",
+      "path": "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 27151
+    },
+    {
+      "method": "HEAD",
+      "path": "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.50e51661614fa84b68888042206c3a127fef8b3d095b7db6baabe692854a9ebb.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1032049
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.50e51661614fa84b68888042206c3a127fef8b3d095b7db6baabe692854a9ebb.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "HEAD",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    },
+    {
+      "method": "GET",
+      "path": "/.ic-assets.json5",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    },
+    {
+      "method": "GET",
+      "path": "/unmatched/nested/path",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    },
+    {
+      "method": "HEAD",
+      "path": "/unmatched/nested/path",
+      "status": 404,
+      "certification": 2,
+      "bytes": 0
+    }
+  ],
+  "rawOrigin": "http://ulvla-h7777-77774-qaacq-cai.raw.localhost:4997",
+  "rawRefusals": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 403
+    },
+    {
+      "method": "HEAD",
+      "path": "/",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/app.50e51661614fa84b68888042206c3a127fef8b3d095b7db6baabe692854a9ebb.js",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/?canisterId=ulvla-h7777-77774-qaacq-cai",
+      "status": 503,
+      "origin": "http://raw.localhost:4997"
+    }
+  ]
+}
