@@ -1,0 +1,17 @@
+{
+  "runs": [
+    {
+      "profile": "nexus",
+      "width": 1280,
+      "recordedAndSavedFocus": true,
+      "manualLiveIdRestored": true,
+      "originalMergeCase": "2808691060cc60f4743f318d2fb88e0a7a72b5df1b06d656ca4f2b3802de59d1",
+      "mergePin": "67096",
+      "pngEntriesMatch": 2,
+      "legacyZipSha256": "7b6bfa7109d59b7edad11cce097c90df75e7f6346464b22e283f3a3762782f19",
+      "copyMatchesZip": true,
+      "liveAcquisitionBlocked": true,
+      "blockedRequests": []
+    }
+  ]
+}

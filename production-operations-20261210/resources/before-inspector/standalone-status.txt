@@ -1,0 +1,19 @@
+Canister status call result for s45ab-wiaaa-aaaar-qcifq-cai.
+Status: Running
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe
+Memory allocation: 0 Bytes
+Compute allocation: 0 %
+Freezing threshold: 2_592_000 Seconds
+Idle cycles burned per day: 2_669_515_742 Cycles
+Memory Size: 6_133_433 Bytes
+Balance: 2_347_588_973_410 Cycles
+Reserved: 0 Cycles
+Reserved cycles limit: 5_000_000_000_000 Cycles
+Wasm memory limit: 3_221_225_472 Bytes
+Wasm memory threshold: 0 Bytes
+Module hash: 0x74b4be0cd4c322662e812a1ed8f2b1780d238f14325d014a369bfaf3dece708b
+Number of queries: 714
+Instructions spent in queries: 1_350_095_018
+Total query request payload size: 267_342 Bytes
+Total query response payload size: 5_554_784 Bytes
+Log visibility: public

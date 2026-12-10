@@ -1,0 +1,12 @@
+{
+  "activity": "0 Membership proposals · 0 affected subnets",
+  "requests": [
+    "subnet_activity_cached"
+  ],
+  "withheld": [],
+  "savedBindings": 3,
+  "performanceAndMapClearedOnAdministration": true,
+  "firewallFramed": true,
+  "boundaryAndSplitFrames": true,
+  "performanceSamplesRequested": false
+}
