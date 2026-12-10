@@ -1,6 +1,6 @@
 import { IDL } from '@icp-sdk/core/candid';
 import { committee } from '../prototypes/proposal-overview/committee.js';
-import { connectPrepared, preparedRead, readPreparedReply } from './prepared-spike-client.mjs';
+import { connectPrepared, preparedRead, readPreparedCatalogue, readPreparedReply } from './prepared-spike-client.mjs';
 import { reviewZip } from './src/review-export.js';
 import { saveFile } from './src/view.js';
 import { insertCaseRow, readCases } from './src/review-case-store.js';
@@ -154,6 +154,7 @@ async function start() {
   const connection = await connectPrepared({
     ...config, rootKey: Uint8Array.from(config.rootKey),
   });
+  let selection = 0;
   const legacyKey = 'prepared-membership-fixture/' + config.canisterId;
   const caseKey = data => 'prepared-membership/' + data.reviewer + '/' + data.revision;
   async function retain(data, wire) {
@@ -203,6 +204,7 @@ async function start() {
   }, async () => {}, () => 'subnet', false, false, {
     openSplit: (row, event) => {
       event.preventDefault();
+      selection++;
       void showSplit(event.currentTarget).open(row);
     },
     importPrepared: async file => {
@@ -211,6 +213,8 @@ async function start() {
       return retain(await verifyStored(wire), wire);
     },
     openPrepared: async (row, trigger, isCurrent) => {
+      const ticket = ++selection;
+      const active = () => ticket === selection && isCurrent();
       try {
         const data = await verifyStored(row.wire);
         if (caseKey(data) !== row.key
@@ -219,9 +223,9 @@ async function start() {
           throw new Error('Saved evidence does not match this library entry.');
         }
         const publication = await openPreparedPublication(data, row.wire);
-        if (isCurrent()) show(data, trigger, row.wire, undefined, publication);
+        if (active()) show(data, trigger, row.wire, undefined, publication);
       } catch {
-        if (isCurrent()) throw new Error('Saved evidence could not be verified.');
+        if (active()) throw new Error('Saved evidence could not be verified.');
       }
     },
   });
@@ -241,19 +245,72 @@ async function start() {
     }
   }
   await library.refresh();
-  const reply = await connection.read();
-  const data = await readPreparedReply(reply, connection.trust);
-  status.textContent = data.snapshot.complete_discovery ? data.snapshot.state : 'Governance scan incomplete. ' + data.snapshot.state;
-  if (!data.review && !data.split) return;
-  const proposal = data.snapshot.proposal[0];
-  const wire = new Uint8Array(IDL.encode([preparedRead], [reply]));
-  const open = data.split
-    ? button('Open Split proposal #' + proposal, () => void showSplit(open, data, wire).openPrepared(data.split))
-    : button('Open Membership proposal #' + proposal, () => show(data, open, wire, async () => {
-      await retain(data, wire);
-      await library.refresh();
-    }));
-  results.replaceChildren(el('p', voteLabel(data.snapshot.observed[0])), open);
+  const refresh = button('Refresh proposal list', () => void loadCatalogue());
+  status.after(refresh);
+  async function loadCatalogue() {
+    const ticket = ++selection;
+    const previousStatus = status.textContent;
+    refresh.disabled = true;
+    status.textContent = 'Checking the prepared proposal list…';
+    try {
+      const catalogue = await readPreparedCatalogue(await connection.catalogue(), connection.trust);
+      if (ticket !== selection) return;
+      status.textContent = catalogue.complete_discovery ? 'Governance scan complete in the selected public scope.'
+        : 'Governance scan incomplete. Additional proposals may be missing.';
+      if (catalogue.scanned_at_ns[0]) status.append(' Last scan ' + date(catalogue.scanned_at_ns[0]) + '.');
+      const list = el('ul');
+      list.className = 'proposals';
+      for (const row of catalogue.rows) {
+        const family = row.family[0] || 'Proposal';
+        const observed = row.observed[0];
+        const decision = ['Awaiting decision', 'Rejected', 'Adopted', 'Executed', 'Failed'][observed?.decision_status - 1]
+          || 'Decision status unverified';
+        const card = el('li');
+        card.append(el('h2', '#' + row.id + ' · ' + (row.title[0] || family)),
+          el('p', decision + (observed ? ' · Observed ' + date(observed.received_at_ns) : '')),
+          el('p', voteLabel(observed)), el('p', row.state));
+        if (row.result_sha256[0]) {
+          const feedback = el('p');
+          feedback.setAttribute('role', 'status');
+          const open = button('Open ' + family + ' proposal #' + row.id, async () => {
+            const active = ++selection;
+            open.disabled = true;
+            feedback.textContent = 'Checking the prepared evidence…';
+            try {
+              const reply = await connection.result(row.id, row.result_sha256[0]);
+              const data = await readPreparedReply(reply, connection.trust);
+              if (active !== selection) return;
+              if (data.snapshot.proposal[0] !== row.id || data.revision !== new Uint8Array(row.result_sha256[0]).toHex()) {
+                throw new Error('Selected revision differs from the verified result.');
+              }
+              const wire = new Uint8Array(IDL.encode([preparedRead], [reply]));
+              open.disabled = false;
+              if (data.split) await showSplit(open, data, wire).openPrepared(data.split);
+              else show(data, open, wire, async () => {
+                await retain(data, wire);
+                await library.refresh();
+              });
+              feedback.textContent = '';
+            } catch {
+              if (active === selection) feedback.textContent = 'This result could not be opened. Refresh the proposal list and try again.';
+            } finally {
+              open.disabled = false;
+              if (active !== selection) feedback.textContent = '';
+            }
+          });
+          card.append(open, feedback);
+        }
+        list.append(card);
+      }
+      results.replaceChildren(list.childElementCount ? list : el('p', 'No proposals are available in this scan.'));
+    } catch {
+      if (ticket === selection) status.textContent = 'The proposal list could not be verified.';
+    } finally {
+      refresh.disabled = false;
+      if (ticket !== selection) status.textContent = previousStatus;
+    }
+  }
+  await loadCatalogue();
 }
 
 start().catch(() => { status.textContent = 'Prepared results could not be verified.'; });

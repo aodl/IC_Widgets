@@ -1,4 +1,4 @@
-// Development verifier for the disposable spike's single committed snapshot.
+// Verify the disposable spike's catalogue or an earlier directly certified snapshot.
 // A valid certificate authenticates bytes; source freshness is separate.
 import { Certificate, lookupResultToBuffer } from '@icp-sdk/core/agent';
 

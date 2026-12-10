@@ -4,26 +4,37 @@ import { join } from 'node:path';
 import { IDL } from '@icp-sdk/core/candid';
 import { Principal } from '@icp-sdk/core/principal';
 import { verifyPreparedSnapshot } from './prepared-spike-proof.mjs';
-import { preparedRead, readPreparedReply } from './prepared-spike-client.mjs';
+import { preparedRead, readPreparedCatalogue, readPreparedReply } from './prepared-spike-client.mjs';
 
-const directory = process.argv[2] ?? '.local/proposal-overview';
+const args = process.argv.slice(2);
+const historical = args.includes('--historical');
+const directory = args.find(arg => arg !== '--historical') ?? '.local/proposal-overview';
 const read = name => readFile(join(directory, name));
 const [wire, rootKey, id] = await Promise.all([
   read('prepared-read.didbin'), read('prepared-root.der'), read('prepared-canister.txt'),
 ]);
 const [reply] = IDL.decode([preparedRead], wire);
+const [catalogueBytes] = reply.catalogue_bytes;
 const options = {
-  bytes: reply.snapshot_bytes,
+  bytes: catalogueBytes ?? reply.snapshot_bytes,
   certificate: reply.certificate[0],
   canister: Principal.fromText(id.toString().trim()),
   rootKey,
+  historical,
 };
 assert.deepEqual(await verifyPreparedSnapshot(options), options.bytes);
 const mismatched = new Uint8Array(options.bytes);
 mismatched[mismatched.length - 1] ^= 1;
 await assert.rejects(verifyPreparedSnapshot({ ...options, bytes: mismatched }), /certified digest/);
 await assert.rejects(verifyPreparedSnapshot({ ...options, canister: Principal.anonymous() }));
-const { snapshot, review } = await readPreparedReply(reply, options);
+if (catalogueBytes) {
+  const catalogue = await readPreparedCatalogue({ ...reply, snapshot_bytes: catalogueBytes }, options, { historical });
+  assert.ok(catalogue.rows.length >= 2);
+  const altered = new Uint8Array(reply.snapshot_bytes);
+  altered[altered.length - 1] ^= 1;
+  await assert.rejects(readPreparedReply({ ...reply, snapshot_bytes: altered }, options, { historical }));
+}
+const { snapshot, review } = await readPreparedReply(reply, options, { historical });
 assert.deepEqual(review.report.manifest.proposals.map(row => row.id), snapshot.proposal);
 assert.deepEqual(review.review_context, []);
 assert.ok(review.report.manifest.registry_version > 0n);

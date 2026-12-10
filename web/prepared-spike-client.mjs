@@ -6,22 +6,32 @@ import { saveableSplitCase } from './src/split-case.js';
 import { verifyPreparedSnapshot } from './prepared-spike-proof.mjs';
 
 const bytes = IDL.Vec(IDL.Nat8);
-export const preparedRead = IDL.Record({ snapshot_bytes: bytes, certificate: IDL.Opt(bytes) });
+export const preparedRead = IDL.Record({
+  snapshot_bytes: bytes, certificate: IDL.Opt(bytes), catalogue_bytes: IDL.Opt(bytes),
+});
+const observationType = IDL.Record({
+  decision_status: IDL.Int32,
+  reward_status: IDL.Opt(IDL.Int32),
+  deadline_seconds: IDL.Opt(IDL.Nat64),
+  received_at_ns: IDL.Nat64,
+  receipt_sha256: bytes,
+  hydrated: IDL.Opt(IDL.Bool),
+});
 const snapshotType = IDL.Record({
   proposal: IDL.Opt(IDL.Nat64),
-  observed: IDL.Opt(IDL.Record({
-    decision_status: IDL.Int32,
-    reward_status: IDL.Opt(IDL.Int32),
-    deadline_seconds: IDL.Opt(IDL.Nat64),
-    received_at_ns: IDL.Nat64,
-    receipt_sha256: bytes,
-  })),
+  observed: IDL.Opt(observationType),
   complete_discovery: IDL.Bool,
   result: IDL.Opt(bytes),
   result_sha256: IDL.Opt(bytes),
   result_schema: IDL.Opt(IDL.Nat16),
   state: IDL.Text,
   source_calls: IDL.Nat32,
+});
+const catalogueType = IDL.Record({
+  complete_discovery: IDL.Bool,
+  scanned_at_ns: IDL.Opt(IDL.Nat64),
+  rows: IDL.Vec(IDL.Record({ id: IDL.Nat64, title: IDL.Opt(IDL.Text), family: IDL.Opt(IDL.Text),
+    state: IDL.Text, observed: IDL.Opt(observationType), result_sha256: IDL.Opt(bytes), snapshot_sha256: IDL.Opt(bytes) })),
 });
 const methods = idlFactory({ IDL }).fieldsAsObject();
 const response = methods.review_on_demand.retTypes[0].alternativesAsObject[idlLabelToId('Ok')].fieldsAsObject;
@@ -57,13 +67,34 @@ async function verifySourceReplies(wire, receipts) {
   return wire;
 }
 
+export async function readPreparedCatalogue({ snapshot_bytes: data, certificate: [certificate] }, trust,
+  { historical = false } = {}) {
+  if (!certificate || data.length > 16_384 || certificate.length > 32_768) {
+    throw new Error('The catalogue is missing its proof or exceeds its size limit.');
+  }
+  await verifyPreparedSnapshot({ ...trust, bytes: data, certificate, historical });
+  const [catalogue] = IDL.decode([catalogueType], data);
+  if (catalogue.rows.length > 8 || new Set(catalogue.rows.map(row => row.id)).size !== catalogue.rows.length) {
+    throw new Error('The certified catalogue exceeds its entry limit or repeats an entry.');
+  }
+  return catalogue;
+}
+
 export async function readPreparedReply(reply, trust, { historical = false } = {}) {
-  const { snapshot_bytes: data, certificate: [certificate] } = reply;
+  const { snapshot_bytes: data, certificate: [certificate], catalogue_bytes: [catalogueBytes] = [] } = reply;
   if (!certificate || data.length > 300_000 || certificate.length > 32_768) {
     throw new Error('The prepared reply is missing a proof or exceeds its size limit.');
   }
-  await verifyPreparedSnapshot({ ...trust, bytes: data, certificate, historical });
+  const catalogue = catalogueBytes && await readPreparedCatalogue({ snapshot_bytes: catalogueBytes, certificate: [certificate] },
+    trust, { historical });
+  if (!catalogue) await verifyPreparedSnapshot({ ...trust, bytes: data, certificate, historical });
   const [snapshot] = IDL.decode([snapshotType], data);
+  if (catalogue) {
+    const row = catalogue.rows.find(row => row.id === snapshot.proposal[0]);
+    if (!await matchesDigest(data, row?.snapshot_sha256[0])) {
+      throw new Error('The prepared snapshot does not match the certified catalogue entry.');
+    }
+  }
   const [result] = snapshot.result;
   if (!result) return { snapshot };
   const [expected] = snapshot.result_sha256;
@@ -106,7 +137,12 @@ export async function connectPrepared({ host, canisterId, rootKey }) {
   const trust = { canister, rootKey };
   const agent = await HttpAgent.create({ host, rootKey, shouldFetchRootKey: false });
   const actor = Actor.createActor(() => IDL.Service({
-    prepared_spike_read: IDL.Func([], [preparedRead], ['query']),
+    prepared_spike_catalogue: IDL.Func([], [preparedRead], ['query']),
+    prepared_spike_result: IDL.Func([IDL.Nat64, bytes], [IDL.Variant({ Ok: preparedRead, Err: IDL.Text })], ['query']),
   }), { agent, canisterId });
-  return { trust, read: () => actor.prepared_spike_read() };
+  return { trust, catalogue: () => actor.prepared_spike_catalogue(), result: async (id, revision) => {
+    const reply = await actor.prepared_spike_result(id, revision);
+    if ('Err' in reply) throw new Error(reply.Err);
+    return reply.Ok;
+  } };
 }

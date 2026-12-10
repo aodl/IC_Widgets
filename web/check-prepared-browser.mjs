@@ -37,8 +37,16 @@ try {
         assert.match(path, /^\/api\/v[234]\/(?:canister|subnet)\/[a-z0-9-]+\/(?:query|read_state)$/);
         queryPaths.push(path);
         if (replica.unavailable) return route.abort();
+        const held = path.endsWith('/query') && replica.holdNextQuery;
+        if (held) {
+          replica.holdNextQuery = undefined;
+          held.started.resolve();
+          await held.release.promise;
+        }
         const response = await route.fetch({ url: new URL(path, gateway).href });
-        return route.fulfill({ response });
+        await route.fulfill({ response });
+        if (held) held.completed.resolve();
+        return;
       }
     }
   });
@@ -54,11 +62,22 @@ try {
 }
 
 async function checkSplit(page, replica) {
+  const membership = page.getByRole('button', { name: 'Open Membership proposal #90' });
+  await membership.waitFor();
+  const held = { started: Promise.withResolvers(), release: Promise.withResolvers(), completed: Promise.withResolvers() };
+  replica.holdNextQuery = held;
+  await membership.click();
+  await held.started.promise;
   const open = page.getByRole('button', { name: 'Open Split proposal #91' });
   await open.focus();
   await page.keyboard.press('Enter');
   const pin = page.getByText(/Certified prepared split · #91 · Registry \d+/);
   await pin.waitFor();
+  held.release.resolve();
+  await held.completed.promise;
+  await page.waitForFunction(() => ![...document.querySelectorAll('#results button')]
+    .find(button => button.textContent === 'Open Membership proposal #90')?.disabled);
+  assert.equal(await pin.isVisible(), true);
   const original = await pin.textContent();
   await page.getByText('Observed parent · 50 nodes.', { exact: true }).waitFor();
   for (const name of ['Remaining subnet', 'New subnet']) {
@@ -80,6 +99,7 @@ async function checkSplit(page, replica) {
   await page.getByRole('textbox', { name: 'Reviewer summary' }).fill('Hold for routing and execution checks.');
   await page.getByRole('button', { name: 'Back to proposals' }).click();
   assert.equal(await open.evaluate(el => el === document.activeElement), true);
+  assert.equal(await page.getByText('Checking the prepared evidence…', { exact: true }).count(), 0);
   replica.unavailable = true;
   await page.reload();
   await page.getByText('Saved reviews', { exact: true }).click();

@@ -16,7 +16,8 @@ mod policy;
 mod prepared_spike;
 #[cfg(feature = "prepared-spike")]
 pub use prepared_spike::{
-    PreparedObservation, PreparedRead, PreparedSnapshot, restore_prepared_certificate,
+    PreparedCatalogue, PreparedObservation, PreparedRead, PreparedSnapshot,
+    restore_prepared_certificate,
 };
 mod registry;
 mod split;

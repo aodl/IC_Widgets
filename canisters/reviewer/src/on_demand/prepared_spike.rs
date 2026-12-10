@@ -1,18 +1,22 @@
 //! Disposable-replica feasibility slice. The feature is excluded from release
 //! builds. Controller-driven ticks measure reuse of the native Reviewer path;
-//! a production scheduler and wide catalogue are outside this experiment.
+//! the production scheduler and operating policy are outside this experiment.
 
-use std::{borrow::Cow, cell::RefCell};
+use std::{borrow::Cow, cell::RefCell, collections::BTreeMap};
 
 use candid::{CandidType, decode_one};
 use ic_cdk::api::{certified_data_set, data_certificate};
 use ic_stable_structures::{StableCell, Storable, storable::Bound};
-use nexus_ic_sources::governance::voting::{VotingObservation, VotingWindow};
+use nexus_ic_sources::governance::{
+    Action,
+    voting::{VotingObservation, VotingWindow},
+};
 
 use super::*;
 
 const MAX_AGE: u64 = 30 * SECOND;
 const MAX_RESULT_BYTES: usize = 256 * 1024;
+const MAX_ENTRIES: usize = 8;
 
 #[derive(Clone, CandidType, Deserialize)]
 pub struct PreparedObservation {
@@ -21,6 +25,7 @@ pub struct PreparedObservation {
     pub deadline_seconds: Option<u64>,
     pub received_at_ns: u64,
     pub receipt_sha256: Hash,
+    pub hydrated: Option<bool>,
 }
 
 #[derive(Clone, Default, CandidType, Deserialize)]
@@ -37,10 +42,59 @@ pub struct PreparedSnapshot {
     pub latest_tick_instructions: u64,
 }
 
+#[derive(Clone, CandidType, Deserialize)]
+struct Entry {
+    title: Option<String>,
+    family: Option<String>,
+    last_attempt: u64,
+    action: Option<(i32, Hash)>,
+    snapshot: PreparedSnapshot,
+    snapshot_sha256: Option<Hash>,
+}
+
+impl Entry {
+    fn decided_and_closed(&self) -> bool {
+        self.snapshot.state == "Voting closed"
+            && self
+                .snapshot
+                .observed
+                .as_ref()
+                .is_some_and(|row| matches!(row.decision_status, 2..=5))
+    }
+
+    fn commit_snapshot(&mut self) {
+        self.snapshot_sha256 = self
+            .snapshot
+            .result
+            .as_ref()
+            .map(|_| sha256(&snapshot_bytes(&self.snapshot)));
+    }
+
+    fn clear_result(&mut self) {
+        self.snapshot.result = None;
+        self.snapshot.result_sha256 = None;
+        self.snapshot.result_schema = None;
+    }
+}
+
+#[derive(Clone, CandidType, Deserialize)]
+enum Work {
+    Discover,
+    Refresh(u64),
+}
+
 #[derive(Clone, Default, CandidType, Deserialize)]
 struct State {
     generation: u64,
-    pending: bool,
+    work: Option<Work>,
+    entries: BTreeMap<u64, Entry>,
+    complete_discovery: bool,
+    scanned_at_ns: Option<u64>,
+}
+
+#[derive(CandidType, Deserialize)]
+struct LegacyState {
+    generation: u64,
     action: Option<(i32, Hash)>,
     snapshot: PreparedSnapshot,
 }
@@ -57,7 +111,40 @@ impl Storable for State {
     }
 
     fn from_bytes(bytes: Cow<'_, [u8]>) -> Self {
-        decode_one(&bytes).expect("decode prepared spike")
+        decode_one(&bytes).unwrap_or_else(|_| {
+            let LegacyState {
+                generation,
+                action,
+                snapshot,
+            } = decode_one(&bytes).expect("decode previous prepared spike");
+            let complete_discovery = snapshot.complete_discovery;
+            let entries = snapshot
+                .proposal
+                .into_iter()
+                .map(|id| {
+                    (
+                        id,
+                        Entry {
+                            title: None,
+                            family: family(action.map(|(function, _)| function), false),
+                            last_attempt: 0,
+                            action,
+                            snapshot_sha256: snapshot
+                                .result
+                                .as_ref()
+                                .map(|_| sha256(&snapshot_bytes(&snapshot))),
+                            snapshot: snapshot.clone(),
+                        },
+                    )
+                })
+                .collect();
+            Self {
+                generation,
+                entries,
+                complete_discovery,
+                ..Self::default()
+            }
+        })
     }
 }
 
@@ -70,32 +157,105 @@ thread_local! {
 pub struct PreparedRead {
     pub snapshot_bytes: Vec<u8>,
     pub certificate: Option<Vec<u8>>,
+    pub catalogue_bytes: Option<Vec<u8>>,
+}
+
+#[derive(CandidType, Deserialize)]
+pub struct PreparedCatalogue {
+    pub rows: Vec<PreparedCatalogueRow>,
+    pub complete_discovery: bool,
+    pub scanned_at_ns: Option<u64>,
+}
+
+#[derive(CandidType, Deserialize)]
+pub struct PreparedCatalogueRow {
+    pub id: u64,
+    pub title: Option<String>,
+    pub family: Option<String>,
+    pub observed: Option<PreparedObservation>,
+    pub state: String,
+    pub result_sha256: Option<Hash>,
+    pub snapshot_sha256: Option<Hash>,
 }
 
 fn snapshot_bytes(snapshot: &PreparedSnapshot) -> Vec<u8> {
-    encode_one(snapshot).expect("encode prepared catalogue snapshot")
+    encode_one(snapshot).expect("encode prepared snapshot")
+}
+
+fn catalogue_bytes(state: &State) -> Vec<u8> {
+    encode_one(PreparedCatalogue {
+        rows: state
+            .entries
+            .iter()
+            .rev()
+            .map(|(&id, entry)| PreparedCatalogueRow {
+                id,
+                title: entry.title.clone(),
+                family: entry.family.clone(),
+                observed: entry.snapshot.observed.clone(),
+                state: entry.snapshot.state.clone(),
+                result_sha256: entry.snapshot.result_sha256,
+                snapshot_sha256: entry.snapshot_sha256,
+            })
+            .collect(),
+        complete_discovery: state.complete_discovery,
+        scanned_at_ns: state.scanned_at_ns,
+    })
+    .expect("encode prepared catalogue")
 }
 
 pub fn restore_prepared_certificate() {
-    STATE.with_borrow(|cell| certified_data_set(sha256(&snapshot_bytes(&cell.get().snapshot))));
+    STATE.with_borrow(|cell| certified_data_set(sha256(&catalogue_bytes(cell.get()))));
 }
 
 #[ic_cdk::query]
-fn prepared_spike_read() -> PreparedRead {
+fn prepared_spike_catalogue() -> PreparedRead {
     STATE.with_borrow(|cell| PreparedRead {
-        snapshot_bytes: snapshot_bytes(&cell.get().snapshot),
+        snapshot_bytes: catalogue_bytes(cell.get()),
         certificate: data_certificate(),
+        catalogue_bytes: None,
     })
 }
 
-fn load_state() -> State {
-    STATE.with_borrow(|cell| cell.get().clone())
+#[ic_cdk::query]
+fn prepared_spike_result(id: u64, revision: Hash) -> Result<PreparedRead, String> {
+    STATE.with_borrow(|cell| {
+        let state = cell.get();
+        let entry = state
+            .entries
+            .get(&id)
+            .filter(|entry| entry.snapshot.result_sha256 == Some(revision))
+            .ok_or("This revision is no longer active. Refresh the proposal list.")?;
+        Ok(PreparedRead {
+            snapshot_bytes: snapshot_bytes(&entry.snapshot),
+            certificate: data_certificate(),
+            catalogue_bytes: Some(catalogue_bytes(state)),
+        })
+    })
 }
 
-fn commit(state: State) {
-    let digest = sha256(&snapshot_bytes(&state.snapshot));
-    STATE.with_borrow_mut(|cell| cell.set(state));
-    certified_data_set(digest);
+fn begin(work: Work) -> u64 {
+    STATE.with_borrow_mut(|cell| {
+        let mut state = cell.get().clone();
+        state.generation = state.generation.checked_add(1).expect("spike generation");
+        state.work = Some(work);
+        let generation = state.generation;
+        cell.set(state);
+        generation
+    })
+}
+
+fn settle(generation: u64, apply: impl FnOnce(&mut State)) {
+    STATE.with_borrow_mut(|cell| {
+        if cell.get().generation != generation {
+            return;
+        }
+        let mut state = cell.get().clone();
+        apply(&mut state);
+        state.work = None;
+        certified_data_set(sha256(&catalogue_bytes(&state)));
+        cell.set(state);
+    });
 }
 
 async fn observe(
@@ -129,26 +289,34 @@ async fn observe(
 }
 
 fn apply_observation(
-    state: &mut State,
+    entry: &mut Entry,
     observation: VotingObservation,
     receipt_sha256: Hash,
     action: Option<(i32, Hash)>,
 ) -> VotingWindow {
-    state.snapshot.observed = Some(PreparedObservation {
+    entry.snapshot.observed = Some(metadata(observation, Some(receipt_sha256)));
+    let window = observation.voting_window(time(), MAX_AGE);
+    if entry.action != action
+        || matches!(
+            window,
+            VotingWindow::ConfirmedClosed | VotingWindow::Ineligible
+        )
+    {
+        entry.clear_result();
+    }
+    entry.action = action;
+    window
+}
+
+fn metadata(observation: VotingObservation, receipt_sha256: Option<Hash>) -> PreparedObservation {
+    PreparedObservation {
         decision_status: observation.decision_status,
         reward_status: observation.reward_status,
         deadline_seconds: observation.effective_deadline_seconds,
         received_at_ns: observation.received_at_ns,
-        receipt_sha256,
-    });
-    let window = observation.voting_window(time(), MAX_AGE);
-    if state.action != action || window == VotingWindow::ConfirmedClosed {
-        state.snapshot.result = None;
-        state.snapshot.result_sha256 = None;
-        state.snapshot.result_schema = None;
+        receipt_sha256: receipt_sha256.unwrap_or_default(),
+        hydrated: Some(receipt_sha256.is_some()),
     }
-    state.action = action;
-    window
 }
 
 enum PreparedAnalysis {
@@ -156,90 +324,146 @@ enum PreparedAnalysis {
     Split(Box<SplitObservation>),
 }
 
-fn supported(function: i32) -> bool {
-    governance::is_membership(function) || function == governance::SPLIT_SUBNET_FUNCTION
+fn family(function: Option<i32>, install_code: bool) -> Option<String> {
+    match function {
+        Some(governance::SPLIT_SUBNET_FUNCTION) => Some("Split".into()),
+        Some(function) if governance::is_membership(function) => Some("Membership".into()),
+        _ if install_code => Some("Install code".into()),
+        _ => None,
+    }
+}
+
+#[ic_cdk::update]
+async fn prepared_spike_discover() -> Result<(), String> {
+    crate::require_controller()?;
+    let guard = RequestGuard::acquire()?;
+    let generation = begin(Work::Discover);
+    let mut request = Request::new(guard.0);
+    let (pending, voting) =
+        activity::discover(&mut request, store::config().sources.governance, true).await;
+    let voting = voting.expect("voting scan requested");
+    let complete = pending.complete && voting.complete;
+    let voting_ids: BTreeSet<_> = voting.rows.keys().copied().collect();
+    let mut found = pending.rows;
+    for (id, row) in voting.rows {
+        if found.get(&id).is_none_or(|(_, at)| *at <= row.1) {
+            found.insert(id, row);
+        }
+    }
+    settle(generation, |state| {
+        state.complete_discovery = complete;
+        state.scanned_at_ns = Some(time());
+        for (id, (row, received)) in found.into_iter().rev() {
+            let observation = VotingObservation::new(&row, received);
+            let window = observation.voting_window(time(), MAX_AGE);
+            let in_scope = observation.awaiting_decision()
+                || window == VotingWindow::AcceptingVotes
+                || (window == VotingWindow::Unknown && voting_ids.contains(&id));
+            if state.entries.contains_key(&id) || window == VotingWindow::Ineligible || !in_scope {
+                continue;
+            }
+            if state.entries.len() == MAX_ENTRIES {
+                let retired = state
+                    .entries
+                    .iter()
+                    .find(|(_, entry)| entry.decided_and_closed())
+                    .map(|(&id, _)| id);
+                let Some(retired) = retired else {
+                    state.complete_discovery = false;
+                    break;
+                };
+                state.entries.remove(&retired);
+            }
+            let function = row.executable().map(|action| action.nns_function);
+            let install_code = row
+                .proposal
+                .as_ref()
+                .is_some_and(|proposal| matches!(proposal.action, Some(Action::InstallCode(_))));
+            let family = family(function, install_code);
+            let status = match family.as_deref() {
+                Some("Install code") => "Recognised instruction; no code analysis",
+                Some(_) => "Awaiting preparation",
+                None => "Family or executable not yet verified",
+            };
+            state.entries.insert(
+                id,
+                Entry {
+                    title: row
+                        .proposal
+                        .and_then(|proposal| proposal.title)
+                        .map(|title| title.chars().take(180).collect()),
+                    family,
+                    last_attempt: 0,
+                    action: None,
+                    snapshot_sha256: None,
+                    snapshot: PreparedSnapshot {
+                        proposal: Some(id),
+                        observed: Some(metadata(observation, None)),
+                        state: status.into(),
+                        ..PreparedSnapshot::default()
+                    },
+                },
+            );
+        }
+    });
+    Ok(())
 }
 
 #[ic_cdk::update]
 async fn prepared_spike_tick() -> Result<(), String> {
     crate::require_controller()?;
     let guard = RequestGuard::acquire()?;
-    let mut request = Request::new(guard.0);
-    let mut state = load_state();
-    state.generation = state.generation.checked_add(1).expect("spike generation");
-    let generation = state.generation;
-    state.pending = true;
-    commit(state.clone());
-
-    let decided_and_closed = state.snapshot.state == "Voting closed"
-        && state
-            .snapshot
-            .observed
-            .as_ref()
-            .is_some_and(|row| matches!(row.decision_status, 2..=5));
-    if state.snapshot.proposal.is_none() || decided_and_closed {
-        let retired = state.snapshot.proposal;
-        let sources = store::config().sources;
-        let (pending, voting) = activity::discover(&mut request, sources.governance, true).await;
-        let voting = voting.expect("voting scan requested");
-        state.snapshot.complete_discovery = pending.complete && voting.complete;
-        let selected = voting
-            .rows
-            .into_iter()
-            .rev()
-            .find_map(|(id, (row, received))| {
-                let window = VotingObservation::new(&row, received).voting_window(time(), MAX_AGE);
-                (window == VotingWindow::AcceptingVotes
-                    && Some(id) != retired
-                    && row
-                        .executable()
-                        .is_some_and(|action| supported(action.nns_function)))
-                .then_some(id)
-            });
-        if selected.is_some() {
-            state.snapshot.proposal = selected;
-            state.snapshot.observed = None;
-        }
-    }
-    let outcome = if decided_and_closed && state.snapshot.observed.is_some() {
-        // Keep serving the closed observation until discovery selects a replacement.
-        Ok(())
-    } else if let Some(id) = state.snapshot.proposal {
-        refresh(&mut request, &mut state, id).await
-    } else {
-        state.snapshot.state = "No supported accepting-votes proposal in scanned scope".into();
-        Ok(())
+    let candidate = STATE.with_borrow(|cell| {
+        cell.get()
+            .entries
+            .iter()
+            .filter(|(_, entry)| {
+                !entry.decided_and_closed() && entry.snapshot.state != "Outside public voting scope"
+            })
+            .min_by_key(|(_, entry)| entry.last_attempt)
+            .map(|(&id, entry)| (id, entry.clone()))
+    });
+    let Some((id, mut entry)) = candidate else {
+        return Ok(());
     };
-
+    let generation = begin(Work::Refresh(id));
+    let mut request = Request::new(guard.0);
+    let outcome = refresh(&mut request, &mut entry, id).await;
     if let Err(error) = &outcome {
-        state.snapshot.state = format!("Paused after source or analysis error: {error:?}");
+        let reason: String = format!("{error:?}").chars().take(220).collect();
+        entry.snapshot.state = format!("Refresh failed: {reason}");
     }
     let usage = request.finish(Ok(())).usage;
-    state.snapshot.source_calls = state.snapshot.source_calls.saturating_add(usage.calls);
-    state.snapshot.source_bytes = state
+    entry.last_attempt = time();
+    entry.snapshot.source_calls = entry.snapshot.source_calls.saturating_add(usage.calls);
+    entry.snapshot.source_bytes = entry
         .snapshot
         .source_bytes
         .saturating_add(usage.source_bytes);
-    state.snapshot.latest_tick_instructions = usage.instructions;
-    state.pending = false;
-    if load_state().generation == generation {
-        commit(state);
-    }
+    entry.snapshot.latest_tick_instructions = usage.instructions;
+    settle(generation, |state| {
+        entry.snapshot.complete_discovery = state.complete_discovery;
+        entry.commit_snapshot();
+        state.entries.insert(id, entry);
+    });
     outcome.map_err(|error| format!("{error:?}"))
 }
 
-async fn refresh(request: &mut Request, state: &mut State, id: u64) -> Result<(), LiveError> {
+async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<(), LiveError> {
     let sources = store::config().sources;
-    if state.snapshot.result.is_none() {
+    if entry.snapshot.result.is_none() {
         request.prepared_sources = Some(PreparedSourceArchive::default());
     }
     let (initial, receipt, action) = observe(request, sources.governance, id).await?;
-    match apply_observation(state, initial, receipt, action) {
-        VotingWindow::ConfirmedClosed => state.snapshot.state = "Voting closed".into(),
-        VotingWindow::Unknown => state.snapshot.state = "Voting window unverified".into(),
-        VotingWindow::Ineligible => state.snapshot.state = "Outside public voting scope".into(),
-        VotingWindow::AcceptingVotes if state.snapshot.result.is_some() => {
-            state.snapshot.state = "Prepared".into();
+    if let Some((function, _)) = action {
+        entry.family = family(Some(function), false);
+    }
+    match apply_observation(entry, initial, receipt, action) {
+        VotingWindow::ConfirmedClosed => entry.snapshot.state = "Voting closed".into(),
+        VotingWindow::Unknown => entry.snapshot.state = "Voting window unverified".into(),
+        VotingWindow::Ineligible => entry.snapshot.state = "Outside public voting scope".into(),
+        VotingWindow::AcceptingVotes if entry.snapshot.result.is_some() => {
+            entry.snapshot.state = "Prepared".into();
         }
         VotingWindow::AcceptingVotes
             if initial.decision_status == 1 && request.needs_wire_replies() =>
@@ -254,22 +478,27 @@ async fn refresh(request: &mut Request, state: &mut State, id: u64) -> Result<()
                         .map(|(review, _)| PreparedAnalysis::Membership(Box::new(review)))
                 }
                 _ => {
-                    state.snapshot.state = "This executable has no prepared analysis".into();
+                    entry.snapshot.state = if entry.family.as_deref() == Some("Install code") {
+                        "Recognised instruction; no code analysis"
+                    } else {
+                        "No prepared analysis for this action"
+                    }
+                    .into();
                     return Ok(());
                 }
             };
             let (current, receipt, current_action) =
                 observe(request, sources.governance, id).await?;
-            let window = apply_observation(state, current, receipt, current_action);
+            let window = apply_observation(entry, current, receipt, current_action);
             if window == VotingWindow::ConfirmedClosed {
-                state.snapshot.state = "Voting closed".into();
+                entry.snapshot.state = "Voting closed".into();
                 return Ok(());
             }
             if window != VotingWindow::AcceptingVotes
                 || current_action != action
                 || current.decision_status != initial.decision_status
             {
-                state.snapshot.state = "Analysis stopped because the proposal changed".into();
+                entry.snapshot.state = "Analysis stopped because the proposal changed".into();
                 return Ok(());
             }
             let analysis = analysis?;
@@ -278,7 +507,7 @@ async fn refresh(request: &mut Request, state: &mut State, id: u64) -> Result<()
                 .as_ref()
                 .expect("preparation captures source replies");
             if archive.overflow {
-                state.snapshot.state = "Source evidence exceeds the spike byte limit".into();
+                entry.snapshot.state = "Source evidence exceeds the spike byte limit".into();
                 return Ok(());
             }
             let source_replies = Some(&archive.replies);
@@ -311,19 +540,19 @@ async fn refresh(request: &mut Request, state: &mut State, id: u64) -> Result<()
             };
             let bytes = bytes.expect("encode factual result");
             if bytes.len() > MAX_RESULT_BYTES {
-                state.snapshot.state = "Analysis exceeds the spike byte limit".into();
+                entry.snapshot.state = "Analysis exceeds the spike byte limit".into();
             } else {
-                state.snapshot.result_sha256 = Some(sha256(&bytes));
-                state.snapshot.result_schema = Some(schema);
-                state.snapshot.result = Some(bytes);
-                state.snapshot.state = "Prepared".into();
+                entry.snapshot.result_sha256 = Some(sha256(&bytes));
+                entry.snapshot.result_schema = Some(schema);
+                entry.snapshot.result = Some(bytes);
+                entry.snapshot.state = "Prepared".into();
             }
         }
         VotingWindow::AcceptingVotes if initial.decision_status == 1 => {
-            state.snapshot.state = "Action changed; waiting to prepare the new revision".into();
+            entry.snapshot.state = "Action changed; waiting to prepare the new revision".into();
         }
         VotingWindow::AcceptingVotes => {
-            state.snapshot.state = "Historical before-state unavailable".into();
+            entry.snapshot.state = "Historical before-state unavailable".into();
         }
     }
     Ok(())

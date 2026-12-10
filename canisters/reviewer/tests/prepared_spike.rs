@@ -11,8 +11,8 @@ use nexus_ic_sources::governance::{
     Action, ExecuteNnsFunction, Proposal, ProposalId, ProposalInfo,
 };
 use nexus_reviewer::{
-    LiveReceipt, LiveResponse, LiveReview, PreparedRead, PreparedSnapshot, PreparedSourceReply,
-    Sources, SplitObservation,
+    LiveReceipt, LiveResponse, LiveReview, PreparedCatalogue, PreparedRead, PreparedSnapshot,
+    PreparedSourceReply, Sources, SplitObservation,
 };
 use pocket_ic::{PocketIc, PocketIcBuilder};
 use serde::de::DeserializeOwned;
@@ -41,16 +41,16 @@ fn call<T: CandidType + DeserializeOwned>(
     decode_one(&pic.update_call(canister, caller, method, bytes).unwrap()).unwrap()
 }
 
-fn read(
+fn catalogue(
     pic: &PocketIc,
     reviewer: Principal,
     caller: Principal,
-) -> (PreparedRead, PreparedSnapshot) {
+) -> (PreparedRead, PreparedCatalogue) {
     let reply: PreparedRead = decode_one(
         &pic.query_call(
             reviewer,
             caller,
-            "prepared_spike_read",
+            "prepared_spike_catalogue",
             encode_args(()).unwrap(),
         )
         .unwrap(),
@@ -62,13 +62,47 @@ fn read(
             .as_ref()
             .is_some_and(|certificate| !certificate.is_empty())
     );
+    let catalogue = decode_one(&reply.snapshot_bytes).unwrap();
+    (reply, catalogue)
+}
+
+fn read_result(
+    pic: &PocketIc,
+    reviewer: Principal,
+    caller: Principal,
+    id: u64,
+    revision: [u8; 32],
+) -> Result<PreparedRead, String> {
+    decode_one(
+        &pic.query_call(
+            reviewer,
+            caller,
+            "prepared_spike_result",
+            encode_args((id, revision)).unwrap(),
+        )
+        .unwrap(),
+    )
+    .unwrap()
+}
+
+fn read(
+    pic: &PocketIc,
+    reviewer: Principal,
+    caller: Principal,
+    id: u64,
+) -> (PreparedRead, PreparedSnapshot) {
+    let (proof, catalogue) = catalogue(pic, reviewer, caller);
+    let row = catalogue.rows.iter().find(|row| row.id == id).unwrap();
+    let reply = read_result(pic, reviewer, caller, id, row.result_sha256.unwrap()).unwrap();
+    assert_eq!(reply.catalogue_bytes.as_ref(), Some(&proof.snapshot_bytes));
+    assert_eq!(row.snapshot_sha256, Some(sha256(&reply.snapshot_bytes)));
     let snapshot = decode_one(&reply.snapshot_bytes).unwrap();
     (reply, snapshot)
 }
 
 #[test]
 #[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
-fn prepared_membership_and_split_reuse_a_certified_slot() {
+fn prepared_membership_and_split_share_the_certified_catalogue() {
     let wasm_path =
         PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").expect("fixture Wasm directory"));
     let wasm = |name: &str| std::fs::read(wasm_path.join(name)).unwrap();
@@ -169,7 +203,107 @@ fn prepared_membership_and_split_reuse_a_certified_slot() {
     };
 
     write(&pic, 1, 1, deadline, 0);
+    if let Some(path) = std::env::var_os("PREVIOUS_PREPARED_SPIKE_WASM") {
+        let predecessor =
+            pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+        pic.add_cycles(predecessor, FUNDING);
+        pic.install_canister(
+            predecessor,
+            std::fs::read(path).unwrap(),
+            encode_one(Some(sources)).unwrap(),
+            Some(controller),
+        );
+        call::<Result<(), String>>(
+            &pic,
+            predecessor,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        let old: PreparedRead = decode_one(
+            &pic.query_call(
+                predecessor,
+                viewer_a,
+                "prepared_spike_read",
+                encode_args(()).unwrap(),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let before: PreparedSnapshot = decode_one(&old.snapshot_bytes).unwrap();
+        assert_eq!(before.proposal, Some(90));
+        assert!(before.result.is_some());
+        assert!(old.catalogue_bytes.is_none());
+        pic.upgrade_canister(
+            predecessor,
+            reviewer_wasm.clone(),
+            encode_args(()).unwrap(),
+            Some(controller),
+        )
+        .unwrap();
+        let (_, migrated) = read(&pic, predecessor, viewer_b, 90);
+        assert_eq!(before.result, migrated.result);
+        assert_eq!(before.result_sha256, migrated.result_sha256);
+        assert_eq!(before.source_calls, migrated.source_calls);
+        println!("Migrated the preceding single-slot Wasm with unchanged result bytes.");
+    }
+    let range_end = |index| Principal::from_slice(&[0, 0, 0, 0, 0, 0, 0, index, 1, 1]);
+    let proposal = ProposalInfo {
+        id: Some(ProposalId { id: 91 }),
+        status: 1,
+        reward_status: Some(1),
+        deadline_timestamp_seconds: Some(deadline + 600),
+        executed_timestamp_seconds: 0,
+        failed_timestamp_seconds: None,
+        decided_timestamp_seconds: None,
+        topic: 3,
+        proposal_timestamp_seconds: seconds,
+        proposal: Some(Proposal {
+            title: Some("Synthetic Split".into()),
+            summary: "Disposable recorded-service fixture".into(),
+            action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: 56,
+                payload: encode_one(SplitSubnet {
+                    source_subnet_id: id(22, 0),
+                    destination_node_ids: (25..50).map(|index| id(21, index)).collect(),
+                    destination_canister_ranges: vec![CanisterRange {
+                        start: range_end(1),
+                        end: range_end(9),
+                    }],
+                    initial_dkg_subnet_id: None,
+                })
+                .unwrap(),
+            })),
+        }),
+    };
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_demo_proposal",
+        encode_args((91u64, encode_one(Some(proposal)).unwrap())).unwrap(),
+    );
+    let discover = |pic: &PocketIc, caller| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            caller,
+            "prepared_spike_discover",
+            encode_args(()).unwrap(),
+        )
+    };
     assert!(tick(&pic, viewer_a).unwrap_err().contains("controller"));
+    assert!(discover(&pic, viewer_a).unwrap_err().contains("controller"));
+    discover(&pic, controller).unwrap();
+    let (_, pending) = catalogue(&pic, reviewer, viewer_a);
+    assert!(pending.complete_discovery);
+    assert_eq!(
+        pending.rows.iter().map(|row| row.id).collect::<Vec<_>>(),
+        [91, 90]
+    );
+    assert!(pending.rows.iter().all(|row| row.result_sha256.is_none()));
+
     for viewer in [viewer_a, viewer_b] {
         let before = pic.cycle_balance(interactive);
         let start = Instant::now();
@@ -203,10 +337,10 @@ fn prepared_membership_and_split_reuse_a_certified_slot() {
     let cold_cost = initial_balance - pic.cycle_balance(reviewer);
 
     let start = Instant::now();
-    let (first_read, prepared) = read(&pic, reviewer, viewer_a);
+    let (first_read, prepared) = read(&pic, reviewer, viewer_a, 90);
     let first_ms = start.elapsed().as_millis();
     let start = Instant::now();
-    let (second_read, repeated) = read(&pic, reviewer, viewer_b);
+    let (second_read, repeated) = read(&pic, reviewer, viewer_b, 90);
     let second_ms = start.elapsed().as_millis();
     assert_eq!(first_read.snapshot_bytes, second_read.snapshot_bytes);
     assert_eq!(prepared.source_calls, repeated.source_calls);
@@ -266,84 +400,11 @@ fn prepared_membership_and_split_reuse_a_certified_slot() {
 
     check_browser(&mut pic, reviewer, "membership");
 
-    write(&pic, 4, 1, deadline + 60, seconds);
-    tick(&pic, controller).unwrap();
-    let (_, after_execution) = read(&pic, reviewer, viewer_a);
-    assert_eq!(after_execution.source_calls - prepared.source_calls, 1);
-    assert_eq!(after_execution.result_sha256, prepared.result_sha256);
-    assert_eq!(
-        after_execution.observed.unwrap().deadline_seconds,
-        Some(deadline + 60)
-    );
-    pic.upgrade_canister(
-        reviewer,
-        reviewer_wasm,
-        encode_args(()).unwrap(),
-        Some(controller),
-    )
-    .unwrap();
-    let (_, reopened) = read(&pic, reviewer, viewer_b);
-    assert_eq!(reopened.result_sha256, prepared.result_sha256);
-    assert_eq!(reopened.source_calls, after_execution.source_calls);
-
-    pic.advance_time(Duration::from_secs(141));
-    let (_, before_fresh_reply) = read(&pic, reviewer, viewer_b);
-    assert_eq!(before_fresh_reply.result_sha256, prepared.result_sha256);
-    write(&pic, 4, 2, deadline + 60, seconds);
-    tick(&pic, controller).unwrap();
-    let (_, closed) = read(&pic, reviewer, viewer_b);
-    assert_eq!(closed.state, "Voting closed");
-    assert_eq!(closed.observed.unwrap().decision_status, 4);
-    assert!(closed.result.is_none());
-    assert!(closed.result_sha256.is_none());
-    assert!(closed.result_schema.is_none());
-    assert_eq!(closed.source_calls - reopened.source_calls, 1);
-    tick(&pic, controller).unwrap();
-    let (_, still_closed) = read(&pic, reviewer, viewer_a);
-    assert_eq!(still_closed.proposal, Some(90));
-    assert_eq!(still_closed.state, "Voting closed");
-
-    let range_end = |index| Principal::from_slice(&[0, 0, 0, 0, 0, 0, 0, index, 1, 1]);
-    let proposal = ProposalInfo {
-        id: Some(ProposalId { id: 91 }),
-        status: 1,
-        reward_status: Some(1),
-        deadline_timestamp_seconds: Some(deadline + 600),
-        executed_timestamp_seconds: 0,
-        failed_timestamp_seconds: None,
-        decided_timestamp_seconds: None,
-        topic: 3,
-        proposal_timestamp_seconds: seconds + 141,
-        proposal: Some(Proposal {
-            title: Some("Synthetic Split".into()),
-            summary: "Disposable recorded-service fixture".into(),
-            action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
-                nns_function: 56,
-                payload: encode_one(SplitSubnet {
-                    source_subnet_id: id(22, 0),
-                    destination_node_ids: (25..50).map(|index| id(21, index)).collect(),
-                    destination_canister_ranges: vec![CanisterRange {
-                        start: range_end(1),
-                        end: range_end(9),
-                    }],
-                    initial_dkg_subnet_id: None,
-                })
-                .unwrap(),
-            })),
-        }),
-    };
-    call::<()>(
-        &pic,
-        fixture,
-        controller,
-        "set_demo_proposal",
-        encode_args((91u64, encode_one(Some(proposal)).unwrap())).unwrap(),
-    );
     let before_split = pic.cycle_balance(reviewer);
     let split_start = Instant::now();
     tick(&pic, controller).unwrap();
-    let (first_split, prepared_split) = read(&pic, reviewer, viewer_a);
-    let (second_split, _) = read(&pic, reviewer, viewer_b);
+    let (first_split, prepared_split) = read(&pic, reviewer, viewer_a, 91);
+    let (second_split, _) = read(&pic, reviewer, viewer_b, 91);
     assert_eq!(prepared_split.proposal, Some(91));
     assert_eq!(prepared_split.result_schema, Some(2));
     assert_eq!(first_split.snapshot_bytes, second_split.snapshot_bytes);
@@ -364,10 +425,141 @@ fn prepared_membership_and_split_reuse_a_certified_slot() {
         "Split preparation and two queries: {} ms, {} cycles, {} additional source calls, {} result bytes",
         split_start.elapsed().as_millis(),
         before_split - pic.cycle_balance(reviewer),
-        prepared_split.source_calls - still_closed.source_calls,
+        prepared_split.source_calls,
         split_bytes.len()
     );
     check_browser(&mut pic, reviewer, "split");
+    let (shared, both) = catalogue(&pic, reviewer, viewer_a);
+    assert!(shared.snapshot_bytes.len() < 2048);
+    println!(
+        "Two-entry catalogue: {} certified bytes before certificate overhead",
+        shared.snapshot_bytes.len()
+    );
+    assert_eq!(both.rows.len(), 2);
+    assert_eq!(
+        both.rows
+            .iter()
+            .filter(|row| row.result_sha256.is_some())
+            .count(),
+        2
+    );
+    assert!(
+        read_result(
+            &pic,
+            reviewer,
+            viewer_a,
+            91,
+            prepared.result_sha256.unwrap()
+        )
+        .is_err()
+    );
+
+    write(&pic, 4, 1, deadline + 60, seconds);
+    tick(&pic, controller).unwrap();
+    let (_, after_execution) = read(&pic, reviewer, viewer_a, 90);
+    assert_eq!(after_execution.source_calls - prepared.source_calls, 1);
+    assert_eq!(after_execution.result_sha256, prepared.result_sha256);
+    assert_eq!(
+        after_execution.observed.unwrap().deadline_seconds,
+        Some(deadline + 60)
+    );
+    pic.upgrade_canister(
+        reviewer,
+        reviewer_wasm,
+        encode_args(()).unwrap(),
+        Some(controller),
+    )
+    .unwrap();
+    let (_, reopened) = read(&pic, reviewer, viewer_b, 90);
+    assert_eq!(reopened.result_sha256, prepared.result_sha256);
+    assert_eq!(reopened.source_calls, after_execution.source_calls);
+
+    pic.advance_time(Duration::from_secs(141));
+    let (_, before_fresh_reply) = read(&pic, reviewer, viewer_b, 90);
+    assert_eq!(before_fresh_reply.result_sha256, prepared.result_sha256);
+    // The other entry remains independently eligible for its scheduled lifecycle refresh.
+    tick(&pic, controller).unwrap();
+    write(&pic, 1, 2, deadline + 60, 0);
+    tick(&pic, controller).unwrap();
+    let (_, closed) = catalogue(&pic, reviewer, viewer_a);
+    let retired = closed.rows.iter().find(|row| row.id == 90).unwrap();
+    assert_eq!(retired.state, "Voting closed");
+    assert_eq!(retired.observed.as_ref().unwrap().decision_status, 1);
+    assert!(retired.result_sha256.is_none());
+    assert!(retired.snapshot_sha256.is_none());
+    assert!(
+        read_result(
+            &pic,
+            reviewer,
+            viewer_a,
+            90,
+            prepared.result_sha256.unwrap()
+        )
+        .is_err()
+    );
+    let (_, still_split) = read(&pic, reviewer, viewer_b, 91);
+    assert_eq!(still_split.result_sha256, prepared_split.result_sha256);
+
+    // Fill the bounded source fixture until its listing drops both original cases.
+    for id in 200..209 {
+        let motion = ProposalInfo {
+            id: Some(ProposalId { id }),
+            status: if id == 208 { 4 } else { 1 },
+            reward_status: Some(1),
+            deadline_timestamp_seconds: (id != 208).then_some(deadline + 600),
+            executed_timestamp_seconds: 0,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: seconds,
+            proposal: Some(Proposal {
+                title: Some("Public motion fixture".into()),
+                summary: String::new(),
+                action: Some(Action::Motion {
+                    motion_text: String::new(),
+                }),
+            }),
+        };
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "set_demo_proposal",
+            encode_args((id, encode_one(Some(motion)).unwrap())).unwrap(),
+        );
+    }
+    let omitted: Option<ProposalInfo> = decode_one(
+        &pic.query_call(
+            fixture,
+            viewer_a,
+            "get_proposal_info",
+            encode_one(91u64).unwrap(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert!(omitted.is_none());
+    discover(&pic, controller).unwrap();
+    let (_, limited) = catalogue(&pic, reviewer, viewer_a);
+    assert!(!limited.complete_discovery);
+    assert_eq!(limited.rows.len(), 8);
+    let unknown_deadline = limited.rows.iter().find(|row| row.id == 208).unwrap();
+    let observed = unknown_deadline.observed.as_ref().unwrap();
+    assert_eq!(observed.decision_status, 4);
+    assert!(observed.deadline_seconds.is_none());
+
+    assert!(
+        limited
+            .rows
+            .iter()
+            .any(|row| row.id == 90 && row.state == "Voting closed")
+    );
+    let (_, omitted_but_retained) = read(&pic, reviewer, viewer_b, 91);
+    assert_eq!(
+        omitted_but_retained.result_sha256,
+        prepared_split.result_sha256
+    );
+
     let final_stable = pic
         .canister_status(reviewer, Some(controller))
         .unwrap()
