@@ -38,3 +38,5 @@ select { font: inherit; padding: 0.35rem; }
 }
 .committee-dots .replacement { background: white; }
 summary { cursor: pointer; }
+
+#review { overflow-wrap: anywhere; }

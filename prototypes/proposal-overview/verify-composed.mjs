@@ -58,7 +58,7 @@ try {
     if (['/widget-entry.js','/bridge.js','/composition.js'].includes(path)) {
       return reply(res, 'text/javascript', await readFile(new URL(path.slice(1), hostFiles)), csp);
     }
-    if (['/overview.js','/cases.js','/style.css'].includes(path)) {
+    if (['/overview.js','/cases.js','/committee.js','/style.css'].includes(path)) {
       return reply(res, path.endsWith('.js') ? 'text/javascript' : 'text/css',
         await readFile(new URL('.' + path, import.meta.url)), csp);
     }

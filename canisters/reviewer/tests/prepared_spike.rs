@@ -72,7 +72,7 @@ fn prepared_membership_is_reused_and_evicted_after_fresh_closure() {
         PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").expect("fixture Wasm directory"));
     let wasm = |name: &str| std::fs::read(wasm_path.join(name)).unwrap();
     let now = (SystemTime::now() - Duration::from_secs(1)).into();
-    let pic = PocketIcBuilder::new()
+    let mut pic = PocketIcBuilder::new()
         .with_nns_subnet()
         .with_application_subnet()
         .with_initial_time(now)
@@ -120,7 +120,11 @@ fn prepared_membership_is_reused_and_evicted_after_fresh_closure() {
     );
     let seconds = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000;
     let deadline = seconds + 300;
-    let write = |status, reward_status, deadline_timestamp_seconds, executed_timestamp_seconds| {
+    let write = |pic: &PocketIc,
+                 status,
+                 reward_status,
+                 deadline_timestamp_seconds,
+                 executed_timestamp_seconds| {
         let proposal = ProposalInfo {
             id: Some(ProposalId { id: 90 }),
             status,
@@ -146,16 +150,16 @@ fn prepared_membership_is_reused_and_evicted_after_fresh_closure() {
             }),
         };
         call::<()>(
-            &pic,
+            pic,
             fixture,
             controller,
             "set_demo_proposal",
             encode_args((90u64, encode_one(Some(proposal)).unwrap())).unwrap(),
         );
     };
-    let tick = |caller| {
+    let tick = |pic: &PocketIc, caller| {
         call::<Result<(), String>>(
-            &pic,
+            pic,
             reviewer,
             caller,
             "prepared_spike_tick",
@@ -163,8 +167,8 @@ fn prepared_membership_is_reused_and_evicted_after_fresh_closure() {
         )
     };
 
-    write(1, 1, deadline, 0);
-    assert!(tick(viewer_a).unwrap_err().contains("controller"));
+    write(&pic, 1, 1, deadline, 0);
+    assert!(tick(&pic, viewer_a).unwrap_err().contains("controller"));
     for viewer in [viewer_a, viewer_b] {
         let before = pic.cycle_balance(interactive);
         let start = Instant::now();
@@ -193,7 +197,7 @@ fn prepared_membership_is_reused_and_evicted_after_fresh_closure() {
         .memory_metrics
         .stable_memory_size;
     let start = Instant::now();
-    tick(controller).unwrap();
+    tick(&pic, controller).unwrap();
     let prepare_ms = start.elapsed().as_millis();
     let cold_cost = initial_balance - pic.cycle_balance(reviewer);
 
@@ -222,8 +226,27 @@ fn prepared_membership_is_reused_and_evicted_after_fresh_closure() {
     assert_eq!(proposed.added, [id(21, 1201)]);
     assert_eq!(proposed.removed, [id(21, 1)]);
 
-    write(4, 1, deadline + 100, seconds);
-    tick(controller).unwrap();
+    if std::env::var_os("CHECK_PREPARED_BROWSER").is_some() {
+        let gateway = pic.make_live(None);
+        let script =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/check-prepared-browser.mjs");
+        let root_key: String = pic
+            .root_key()
+            .unwrap()
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        let status = std::process::Command::new("node")
+            .arg(script)
+            .args([gateway.as_str(), &reviewer.to_text(), &root_key])
+            .status()
+            .unwrap();
+        pic.stop_live();
+        assert!(status.success(), "prepared-result browser check");
+    }
+
+    write(&pic, 4, 1, deadline + 100, seconds);
+    tick(&pic, controller).unwrap();
     let (_, after_execution) = read(&pic, reviewer, viewer_a);
     assert_eq!(after_execution.source_calls - prepared.source_calls, 1);
     assert_eq!(after_execution.result_sha256, prepared.result_sha256);
@@ -245,8 +268,8 @@ fn prepared_membership_is_reused_and_evicted_after_fresh_closure() {
     pic.advance_time(Duration::from_secs(401));
     let (_, before_fresh_reply) = read(&pic, reviewer, viewer_b);
     assert_eq!(before_fresh_reply.result_sha256, prepared.result_sha256);
-    write(4, 2, deadline + 100, seconds);
-    tick(controller).unwrap();
+    write(&pic, 4, 2, deadline + 100, seconds);
+    tick(&pic, controller).unwrap();
     let (_, closed) = read(&pic, reviewer, viewer_b);
     assert_eq!(closed.state, "Voting closed");
     assert_eq!(closed.observed.unwrap().decision_status, 4);

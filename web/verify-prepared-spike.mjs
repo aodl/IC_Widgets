@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { IDL, idlLabelToId } from '@icp-sdk/core/candid';
+import { IDL } from '@icp-sdk/core/candid';
 import { Principal } from '@icp-sdk/core/principal';
 import { verifyPreparedSnapshot } from './prepared-spike-proof.mjs';
-import { idlFactory } from './src/reviewer.did.js';
+import { preparedRead, readPreparedReply } from './prepared-spike-client.mjs';
 
 const directory = process.argv[2] ?? '.local/proposal-overview';
 const read = name => readFile(join(directory, name));
 const [wire, rootKey, id] = await Promise.all([
   read('prepared-read.didbin'), read('prepared-root.der'), read('prepared-canister.txt'),
 ]);
-const schema = IDL.Record({ snapshot_bytes: IDL.Vec(IDL.Nat8), certificate: IDL.Opt(IDL.Vec(IDL.Nat8)) });
-const [reply] = IDL.decode([schema], wire);
+const [reply] = IDL.decode([preparedRead], wire);
 const options = {
   bytes: reply.snapshot_bytes,
   certificate: reply.certificate[0],
@@ -24,15 +23,7 @@ const mismatched = new Uint8Array(options.bytes);
 mismatched[mismatched.length - 1] ^= 1;
 await assert.rejects(verifyPreparedSnapshot({ ...options, bytes: mismatched }), /certified digest/);
 await assert.rejects(verifyPreparedSnapshot({ ...options, canister: Principal.anonymous() }));
-const [snapshot] = IDL.decode([IDL.Record({
-  proposal: IDL.Opt(IDL.Nat64), result: IDL.Opt(IDL.Vec(IDL.Nat8)),
-})], options.bytes);
-const response = idlFactory({ IDL }).fieldsAsObject().review_on_demand.retTypes[0]
-  .alternativesAsObject[idlLabelToId('Ok')].fieldsAsObject;
-const [, , review] = IDL.decode([
-  IDL.Nat16, IDL.Record({ governance: IDL.Principal, registry: IDL.Principal }),
-  response[idlLabelToId('outcome')].alternativesAsObject[idlLabelToId('Ok')], response[idlLabelToId('receipts')],
-], snapshot.result[0]);
+const { snapshot, review } = await readPreparedReply(reply, options);
 assert.deepEqual(review.report.manifest.proposals.map(row => row.id), snapshot.proposal);
 assert.deepEqual(review.review_context, []);
 assert.ok(review.report.manifest.registry_version > 0n);

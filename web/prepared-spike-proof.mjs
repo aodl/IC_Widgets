@@ -2,9 +2,10 @@
 // A valid certificate authenticates bytes; source freshness is separate.
 import { Certificate, lookupResultToBuffer } from '@icp-sdk/core/agent';
 
-export async function verifyPreparedSnapshot({ bytes, certificate, canister, rootKey }) {
+export async function verifyPreparedSnapshot({ bytes, certificate, canister, rootKey, historical = false }) {
   const proof = await Certificate.create({
     certificate, rootKey, principal: { canisterId: canister }, maxAgeInMinutes: 1,
+    disableTimeVerification: historical,
   });
   const encode = label => new TextEncoder().encode(label);
   const committed = lookupResultToBuffer(proof.lookup_path([

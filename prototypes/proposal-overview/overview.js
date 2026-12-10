@@ -1,4 +1,5 @@
 import { cases } from './cases.js';
+import { committee } from './committee.js';
 
 const overview = document.querySelector('#overview');
 const detail = document.querySelector('#detail');
@@ -48,19 +49,6 @@ function showOverview() {
   for (const subject of new Set(rows.map(row => row.subject))) {
     proposals.append(element('h2', subject), proposalList(rows.filter(row => row.subject === subject)));
   }
-}
-
-function committee(state) {
-  const dots = element('div');
-  dots.className = 'committee-dots';
-  dots.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < state.count; i++) {
-    const member = element('span');
-    if (i < (state.changed ?? 0)) member.className = 'replacement';
-    dots.append(member);
-  }
-  const text = state.count + ' members' + (state.changed ? ', including ' + state.changed + ' replacements' : '');
-  return element('li', [element('h3', state.label), element('p', text), dots]);
 }
 
 function navigate() {

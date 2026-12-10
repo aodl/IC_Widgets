@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+
+const [gateway, canisterId, key] = process.argv.slice(2);
+const rootKey = Array.from(Buffer.from(key, 'hex'));
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_EXECUTABLE,
+  args: ['--no-sandbox', '--disable-background-networking'],
+});
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
+  const bundle = await build({
+    entryPoints: [new URL('./prepared-spike-page.mjs', import.meta.url).pathname],
+    bundle: true, write: false, format: 'esm',
+  });
+  const html = await readFile(new URL('../prototypes/proposal-overview/prepared.html', import.meta.url));
+  const css = await readFile(new URL('../prototypes/proposal-overview/style.css', import.meta.url));
+  const origin = 'http://127.0.0.1:8686';
+  const queryPaths = [];
+  let unavailable = false;
+  await page.route('**/*', async route => {
+    const path = new URL(route.request().url()).pathname;
+    assert.equal(new URL(route.request().url()).origin, origin);
+    switch (path) {
+      case '/': return route.fulfill({ body: html, contentType: 'text/html' });
+      case '/style.css': return route.fulfill({ body: css, contentType: 'text/css' });
+      case '/prepared.js': return route.fulfill({ body: bundle.outputFiles[0].text, contentType: 'text/javascript' });
+      case '/fixture.json': return route.fulfill({ json: { host: origin, canisterId, rootKey } });
+      default: {
+        // A local development proxy. The browser still verifies the replica proof.
+        assert.match(path, /^\/api\/v[234]\/(?:canister|subnet)\/[a-z0-9-]+\/(?:query|read_state)$/);
+        queryPaths.push(path);
+        if (unavailable) return route.abort();
+        const response = await route.fetch({ url: new URL(path, gateway).href });
+        return route.fulfill({ response });
+      }
+    }
+  });
+  await page.goto(origin);
+  const open = page.getByRole('button', { name: 'Open Membership proposal #90' });
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await page.getByText('50 members · 1 leaving', { exact: true }).waitFor({ timeout: 8000 });
+  await page.getByText('50 members · 1 joining', { exact: true }).waitFor();
+  await page.getByText('Technical evidence', { exact: true }).click();
+  const pinned = await page.getByText(/Registry \d+ · Checked/).textContent();
+  const revision = await page.getByText(/Analysis version .* Revision/).textContent();
+  await page.getByRole('button', { name: 'Retain evidence' }).click();
+  await page.getByText('Evidence saved in this browser.').waitFor();
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  assert.equal(await open.evaluate(el => el === document.activeElement), true);
+  unavailable = true;
+  await page.reload();
+  const reopen = page.getByRole('button', { name: 'Open saved Membership evidence' });
+  await reopen.click();
+  await page.getByText('Saved evidence · Historical snapshot').waitFor();
+  await page.getByText('Technical evidence', { exact: true }).click();
+  await page.getByText(revision, { exact: true }).waitFor();
+  await page.getByText(pinned, { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  assert.equal(await reopen.evaluate(el => el === document.activeElement), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await page.evaluate(id => localStorage.setItem('prepared-membership-fixture/' + id, 'AA=='), canisterId);
+  await reopen.click();
+  await page.getByText('Saved evidence could not be verified.', { exact: true }).waitFor();
+  assert.equal(await page.getByText('Saved evidence · Historical snapshot').isVisible(), false);
+  assert.deepEqual(queryPaths.filter(path => path.endsWith('/call')), []);
+  assert.ok(queryPaths.some(path => path.endsWith('/query')));
+  console.log('Browser verified a live prepared query, retained and reopened the same pinned evidence during an outage, and restored keyboard focus.');
+} finally {
+  await browser.close();
+}
