@@ -673,8 +673,12 @@ async function dispatchProposal(id, active, running) {
     const response = result(reply);
     if (!response.outcome.Ok) return { kind: 'failed', message: liveError(response.outcome.Err) };
     const row = response.outcome.Ok;
+    const family = branch(row.kind);
+    if (family === 'SubnetOperation' && !option(row.operation)) {
+      return { kind: 'failed', message: row.issues[0] ?? 'The subnet operation instruction could not be interpreted.' };
+    }
     let link;
-    switch (branch(row.kind)) {
+    switch (family) {
       case 'Administration': void enterAdministration().inspect(String(id)); return { kind: 'handled' };
       case 'Split': void enterSplit().inspectProposal(String(id)); return { kind: 'handled' };
       case 'Boundary':

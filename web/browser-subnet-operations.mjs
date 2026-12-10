@@ -301,7 +301,10 @@ try {
     assert.equal(await noNull(), true);
     assert.match(await review.innerText(), /0 distinct source ranges/);
     assert.match(await review.innerText(), /Historical context · Registry 67096/);
-    for (const failure of [504, { Err: 'another on-demand request is running' }, live({ Err: { PublicBudget: null } })]) {
+    const interpreted = inspection('145487');
+    interpreted.Ok.outcome.Ok.operation = [];
+    interpreted.Ok.outcome.Ok.issues = ['Executable instruction could not be decoded.'];
+    for (const failure of [504, { Err: 'another on-demand request is running' }, live({ Err: { PublicBudget: null } }), interpreted]) {
       reply = failure;
       await start('145487');
       await frame.getByText(/Inspection failed/).waitFor();
