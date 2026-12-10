@@ -1,0 +1,48 @@
+1806:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:12.8424631Z running 13 tests
+1821:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:12.8443393Z test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1825:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:12.8454064Z running 16 tests
+1843:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:12.9403435Z test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+1847:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:12.9422787Z running 15 tests
+1864:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3082127Z test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+1868:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3109631Z running 5 tests
+1872:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3112588Z test ordinary_live_editor_captures_reopens_and_exports ... ignored, run the ordinary editor against a disposable Reviewer gateway
+1873:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3114229Z test split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines ... ignored, run against the built Reviewer in disposable PocketIC
+1875:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3114876Z test result: ok. 0 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1880:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3129780Z test committed_replays_resolve_exact_subnet_and_boundary_cases ... ignored, built and explicitly selected by scripts/test-m0.sh
+1882:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3130348Z test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1886:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3147508Z running 4 tests
+1892:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3151091Z test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1896:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3166214Z running 5 tests
+1903:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3171084Z test result: ok. 0 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1910:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3185804Z test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1914:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3204045Z running 7 tests
+1915:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3205031Z test boundary_lifecycle_uses_only_governance_for_open_and_terminal_proposals ... ignored, run through scripts/test-m0.sh to build Wasms and start PocketIC
+1924:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3212392Z test result: ok. 0 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1930:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3225955Z test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1937:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3245253Z test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1941:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3255004Z running 0 tests
+1943:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3255563Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1947:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3267319Z running 3 tests
+1952:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3542717Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+1956:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3889099Z running 0 tests
+1958:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.3889509Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1962:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.6703643Z running 0 tests
+1964:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.6704340Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1968:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.9320381Z running 0 tests
+1970:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:13.9321183Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1974:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:14.6604254Z running 0 tests
+1976:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:14.6604785Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+1981:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:14.8394934Z running 4 tests
+2066:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:42.5800546Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.74s
+2071:rust	Run ./scripts/test-m0.sh	2026-12-10T18:38:42.7515255Z running 5 tests
+2079:rust	Run ./scripts/test-m0.sh	2026-12-10T18:39:06.7689210Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.02s
+2088:rust	Run ./scripts/test-m0.sh	2026-12-10T18:39:14.8589525Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.92s
+2093:rust	Run ./scripts/test-m0.sh	2026-12-10T18:39:15.0261916Z running 7 tests
+2095:rust	Run ./scripts/test-m0.sh	2026-12-10T18:39:27.3286959Z test boundary_lifecycle_uses_only_governance_for_open_and_terminal_proposals ... ok
+3396:rust	Run ./scripts/test-m0.sh	2026-12-10T18:39:43.8561872Z test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.83s
+3401:rust	Run ./scripts/test-m0.sh	2026-12-10T18:39:44.0253809Z running 5 tests
+3402:rust	Run ./scripts/test-m0.sh	2026-12-10T18:39:44.0264318Z test ordinary_live_editor_captures_reopens_and_exports ... ok
+3405:rust	Run ./scripts/test-m0.sh	2026-12-10T18:40:01.8811574Z test split_live_capture_is_pinned_bounded_and_rejects_terminal_baselines ... ok
+3409:rust	Run ./scripts/test-m0.sh	2026-12-10T18:40:10.6494947Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.62s
+3421:rust	Run ./scripts/test-m0.sh	2026-12-10T18:40:20.1356798Z test committed_replays_resolve_exact_subnet_and_boundary_cases ... ok
+3423:rust	Run ./scripts/test-m0.sh	2026-12-10T18:40:20.1357503Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.31s

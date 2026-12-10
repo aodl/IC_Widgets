@@ -1,0 +1,7 @@
+{
+  "observation": "Synthetic separate blockmaking check",
+  "availability": "up",
+  "peerPeriod": "same synthetic observation window",
+  "blocksProposed": 5,
+  "blockProposalsFailed": 15
+}

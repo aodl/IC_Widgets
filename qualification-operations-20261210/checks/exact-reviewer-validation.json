@@ -1,0 +1,6 @@
+{
+  "canisterId": "ulvla-h7777-77774-qaacq-cai",
+  "moduleHash": "d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88",
+  "retainedObservationValidationDigest": "fbfd03c55af022895cebf986cdeb759acc0de7ce1be6c087040d18da80eb4e70",
+  "typedInspectionError": "call rejected: 3 - Canister rrkah-fqaaa-aaaaa-aaaaq-cai not found"
+}

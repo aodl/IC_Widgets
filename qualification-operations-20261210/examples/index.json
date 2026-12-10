@@ -1,0 +1,104 @@
+[
+  {
+    "stem": "01-affirmative-administration",
+    "provenance": "Controlled Administration reply; accepted operator changes. Illustrative recommendation.",
+    "priorWords": 204,
+    "newWords": 128
+  },
+  {
+    "stem": "02-unverified-requirement",
+    "provenance": "Original retained provider-rotation case. Authority is a requirement chosen for this example.",
+    "priorWords": 256,
+    "newWords": 268
+  },
+  {
+    "stem": "03-contradicted-requirement",
+    "provenance": "Controlled provider removal reply with established operator references. Illustrative recommendation.",
+    "priorWords": 174,
+    "newWords": 199
+  },
+  {
+    "stem": "03c-incomplete-dependency",
+    "provenance": "Synthetic variant removes the selected operator replies. It establishes no positive dependency result.",
+    "priorWords": 166,
+    "newWords": 191
+  },
+  {
+    "stem": "03b-operator-field-semantics",
+    "provenance": "Synthetic variation of a controlled reply, holding the operator and source pin fixed for wording review.",
+    "priorWords": 198,
+    "newWords": 150
+  },
+  {
+    "stem": "04-membership-distribution",
+    "provenance": "Synthetic calculation input representing improved distribution and a separate required provider rationale.",
+    "priorWords": 609,
+    "newWords": 578
+  },
+  {
+    "stem": "04b-concentration-denominator",
+    "provenance": "Synthetic 13-to-seven comparison. The largest group count stays at two.",
+    "priorWords": 584,
+    "newWords": 571
+  },
+  {
+    "stem": "04c-blockmaking",
+    "provenance": "Synthetic Membership comparison with a separately supplied synthetic blockmaking sample. The renderer acquires no extra measurements.",
+    "priorWords": 616,
+    "newWords": 585
+  },
+  {
+    "stem": "05-nonblocking-uncertainty",
+    "provenance": "Same retained administration evidence; only the review question changes. Illustrative scope judgment.",
+    "priorWords": 210,
+    "newWords": 134
+  },
+  {
+    "stem": "06-boundary-role",
+    "provenance": "Synthetic role addition/removal and documented address fixture. No operational health observations.",
+    "priorWords": 531,
+    "newWords": 467
+  },
+  {
+    "stem": "07-split-sequence",
+    "provenance": "Retained projected Split capture with an observed 13-node parent and projected 26-node preparation.",
+    "priorWords": 921,
+    "newWords": 938
+  },
+  {
+    "stem": "08-merge-overlaps",
+    "provenance": "Retained Registry 67096 Merge evidence. The optional roster image links are those of the original pin.",
+    "priorWords": 258,
+    "newWords": 255
+  },
+  {
+    "stem": "08b-narrower-merge",
+    "provenance": "Synthetic reconstruction of the narrower Edge observation. It uses an illustrative endpoint and has no reconstructed rosters.",
+    "priorWords": 163,
+    "newWords": 160
+  },
+  {
+    "stem": "09-historical-discovery",
+    "provenance": "Synthetic dated partial search. A failed refresh retains its older text-reference observation.",
+    "priorWords": 609,
+    "newWords": 576
+  },
+  {
+    "stem": "10-retained-provenance",
+    "provenance": "Original retained provider-rotation case. The summary identifies the material actually consulted.",
+    "priorWords": 251,
+    "newWords": 263
+  },
+  {
+    "stem": "11-bulk-pending",
+    "provenance": "Synthetic comparison using the same explicit Pending recommendation as the separately qualified exact-package Membership bulk workflow.",
+    "priorWords": 600,
+    "newWords": 569
+  },
+  {
+    "stem": "12-correction",
+    "provenance": "Synthetic correction on the same original pin. The later provider explanation is supplied by the reviewer in this example.",
+    "priorWords": 609,
+    "newWords": 578
+  }
+]

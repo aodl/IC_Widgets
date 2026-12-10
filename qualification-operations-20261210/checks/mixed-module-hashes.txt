@@ -1,0 +1,15 @@
+inspector
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x18677574c8c53e331c03d55cbbd0dbc913caebadf99b26740b9d6253b5a95246
+standalone
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0xd9e81fb63fb085b406785c71189c48d8504e1d13aa8fdbbb1d70290d29f947a3
+map
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0xa27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da
+nexus
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0x16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129
+reviewer
+Controllers: amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae uqqxf-5h777-77774-qaaaa-cai
+Module hash: 0xd56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88

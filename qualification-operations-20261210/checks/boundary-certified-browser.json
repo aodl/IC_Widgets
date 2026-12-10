@@ -1,0 +1,9 @@
+{
+  "package": "standalone",
+  "width": 390,
+  "certifiedResponses": 19,
+  "case": "boundary-synthetic-roles",
+  "pin": "70000",
+  "extraRequests": 0,
+  "errors": []
+}

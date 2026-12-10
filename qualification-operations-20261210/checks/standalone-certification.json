@@ -1,0 +1,118 @@
+{
+  "port": "4995",
+  "frontend": "u6s2n-gx777-77774-qaaba-cai",
+  "reviewer": "umunu-kh777-77774-qaaca-cai",
+  "origin": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4995",
+  "paths": [
+    "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+    "/app.ae69ddf1d706212ecac9188f77c95b37f7b623d3fcceb17af15b4b7eba119b08.js"
+  ],
+  "observed": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3735
+    },
+    {
+      "method": "GET",
+      "path": "/index.html",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3735
+    },
+    {
+      "method": "GET",
+      "path": "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 27151
+    },
+    {
+      "method": "HEAD",
+      "path": "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.ae69ddf1d706212ecac9188f77c95b37f7b623d3fcceb17af15b4b7eba119b08.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1040804
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.ae69ddf1d706212ecac9188f77c95b37f7b623d3fcceb17af15b4b7eba119b08.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "HEAD",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    },
+    {
+      "method": "GET",
+      "path": "/.ic-assets.json5",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    },
+    {
+      "method": "GET",
+      "path": "/unmatched/nested/path",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    },
+    {
+      "method": "HEAD",
+      "path": "/unmatched/nested/path",
+      "status": 404,
+      "certification": 2,
+      "bytes": 0
+    }
+  ],
+  "rawOrigin": "http://u6s2n-gx777-77774-qaaba-cai.raw.localhost:4995",
+  "rawRefusals": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 403
+    },
+    {
+      "method": "HEAD",
+      "path": "/",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/app.ae69ddf1d706212ecac9188f77c95b37f7b623d3fcceb17af15b4b7eba119b08.js",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/?canisterId=u6s2n-gx777-77774-qaaba-cai",
+      "status": 503,
+      "origin": "http://raw.localhost:4995"
+    }
+  ]
+}

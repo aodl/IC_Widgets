@@ -1,0 +1,114 @@
+{
+  "source": {
+    "ic_widgets": "26ab285fcfc243be251ac8644645de176c460bb8",
+    "tree": "8880fa9270fadf35a2bbf770efc2323a2ba0e81c",
+    "operations_checkpoint": "4c56ce760f832d321231a0f1215eb336839b1684",
+    "ic_widgets_previous_main": "d7e0a920b947c27ae32916d513a852e8de85f3ca",
+    "nexus_previous_main": "733ecf52edd1cdc8196899a9dfd36fc205c799d7",
+    "operations_checkpoint_tree": "aaf10fd085450fe2e3a98e9ab3136c37a52afc2b"
+  },
+  "build": {
+    "network_profile": "ic",
+    "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "nexus_host": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+    "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+    "node": "v24.15.0",
+    "gzip": "gzip 1.10"
+  },
+  "packages": {
+    "inspector": {
+      "gzip": {
+        "path": "packages/inspector.wasm.gz",
+        "sha256": "18677574c8c53e331c03d55cbbd0dbc913caebadf99b26740b9d6253b5a95246",
+        "bytes": 873417
+      },
+      "raw_wasm": {
+        "path": "packages/inspector.wasm",
+        "sha256": "1c2124bc4d34560f0434dc65f8fad0c89d3619e801237ab05062462273d7216b",
+        "bytes": 2376212
+      },
+      "deployed_predecessor": {
+        "runtime_inputs": {
+          "repository": "IC Widgets",
+          "revision": "3d0801694bd2136927b8418f0f91809f157cbbf6",
+          "tree": "1c29ac669701723b3a9096a7fb50f7a8502159d8"
+        },
+        "gzip": {
+          "path": "rollback/inspector.wasm.gz",
+          "sha256": "9f5b171aca0f9d0f2a6880e8e153a5493d8477addd0c99e07558df4883f7430a",
+          "bytes": 870585
+        },
+        "raw_wasm": {
+          "path": "rollback/inspector.wasm",
+          "bytes": 2367383,
+          "sha256": "8236701fd19ee1794d96e7549c87e8ef80e7c1a77a949250a442bc29c1cb6d77"
+        }
+      }
+    },
+    "standalone": {
+      "gzip": {
+        "path": "packages/standalone.wasm.gz",
+        "sha256": "d9e81fb63fb085b406785c71189c48d8504e1d13aa8fdbbb1d70290d29f947a3",
+        "bytes": 1402072
+      },
+      "raw_wasm": {
+        "path": "packages/standalone.wasm",
+        "sha256": "afb62153e2d91a5d0aa1779af4b34cdd6bbe6aeeed210b8053917d434b72d4ce",
+        "bytes": 3842756
+      },
+      "deployed_predecessor": {
+        "runtime_inputs": {
+          "repository": "IC Widgets",
+          "revision": "3d0801694bd2136927b8418f0f91809f157cbbf6",
+          "tree": "1c29ac669701723b3a9096a7fb50f7a8502159d8"
+        },
+        "gzip": {
+          "path": "rollback/standalone.wasm.gz",
+          "sha256": "74b4be0cd4c322662e812a1ed8f2b1780d238f14325d014a369bfaf3dece708b",
+          "bytes": 1399039
+        },
+        "raw_wasm": {
+          "path": "rollback/standalone.wasm",
+          "bytes": 3833927,
+          "sha256": "0e6a480177ed088fbf7449225b30fd77b665df2f71a524d550c93e685b1b4083"
+        }
+      }
+    }
+  },
+  "other_release_components": {
+    "reviewer": {
+      "runtime_inputs": {
+        "repository": "IC Widgets",
+        "revision": "5652c9646cbdb122bf7494011f821bf2e3008993",
+        "tree": "b674332a1903ff7f9927efb100f03034c0bd844a"
+      },
+      "gzip": {
+        "sha256": "d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88",
+        "bytes": 1331230
+      }
+    },
+    "activity": {
+      "runtime_inputs": {
+        "repository": "IC Widgets",
+        "revision": "5652c9646cbdb122bf7494011f821bf2e3008993",
+        "tree": "b674332a1903ff7f9927efb100f03034c0bd844a"
+      },
+      "gzip": {
+        "sha256": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+        "bytes": 536022
+      }
+    },
+    "nexus": {
+      "runtime_inputs": {
+        "repository": "Network Nexus",
+        "revision": "e6d568233e0a6cc3fe0f073e80f264fbd1a7b194",
+        "tree": "8e123f75070ac5faf46ed3f3dc46810fa548c71b"
+      },
+      "gzip": {
+        "sha256": "16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129",
+        "bytes": 453378
+      }
+    }
+  },
+  "predecessor_evidence": "https://github.com/aodl/IC_Widgets/tree/971deac6c89e7a3ebde4bd3b3f7141e57983e889/production-release-20261209"
+}

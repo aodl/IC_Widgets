@@ -1,0 +1,27 @@
+# Proposal review · [#145285](https://dashboard.internetcomputer.org/proposal/145285)
+
+**VOTE** · Pending
+
+**Reviewer summary** · I recommend rejection until the selected operator records can be checked. Their absence from this review leaves the dependency unresolved.
+
+Development fixture. Source access was controlled for verification.
+
+Proposal reply replayed 2026-12-07 22:32:56.643 UTC.
+
+Governance register replies replayed 2026-12-07 22:32:59.306 UTC and 2026-12-07 22:33:01.197 UTC.
+
+Accepted before-state · Registry 67059 · Open.
+
+| Field | Observed | Proposed |
+| --- | --- | --- |
+| Provider registration | <del>Registered</del> | <ins>Absent</ins> |
+| Reward destination | <del>820d21432aa9960c2c437a67f64113603ae06d8dcc337e4dea8b21b5ad30bcea</del> | <ins>Absent</ins> |
+
+0 registered nodes established among 1 selected IDs. Operator populations remain outside this check.
+
+| Selected node | Registry record | Operator | Assignment |
+| --- | --- | --- | --- |
+| bxtlc-zjvai | Unchecked | Unresolved | Unchecked |
+
+- The dependency check is incomplete because a selected operator record was unavailable.
+- Operator and node checks cover only the selected records. Other dependencies have not been ruled out.
