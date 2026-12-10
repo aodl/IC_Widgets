@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  font: 1rem/1.55 system-ui, sans-serif;
+  color: #172839;
+  background: #f5f8fa;
+}
+body { margin: 0; }
+header, main { padding: 1rem clamp(1rem, 5vw, 4rem); }
+header { background: #e5eef3; }
+header p { margin-top: 0; }
+header nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+main { max-width: 68rem; margin-inline: auto; }
+h1, h2, h3 { line-height: 1.2; }
+a { color: #075278; }
+:focus-visible { outline: 3px solid #164daa; outline-offset: 4px; }
+select { font: inherit; padding: 0.35rem; }
+.proposals, .committees {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}
+.proposals > li, .committees > li, details {
+  padding: 1rem;
+  background: white;
+  border: 1px solid #8393a3;
+  border-radius: 0.35rem;
+}
+.proposals h3, .committees h3 { margin-top: 0; }
+.committee-dots { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.committee-dots span {
+  height: 0.75rem;
+  width: 0.75rem;
+  border-radius: 50%;
+  background: #176c64;
+  border: 2px solid #176c64;
+}
+.committee-dots .replacement { background: white; }
+summary { cursor: pointer; }

@@ -1,0 +1,73 @@
+# Prepared proposal overview
+
+This checkpoint is based on the 10 December 2026 goal pack. Production remains on the existing releases. The reviewer build with the `prepared-spike` feature is for a disposable replica.
+
+## Source and deployed baseline
+
+| Scope | Verified source / runtime identity |
+| --- | --- |
+| IC Widgets main | `777ec4159e0d33611b663f58d3e0f471407d22ed`, tree `baf4e9dc4879bd6733cca19487be7d589170397c` |
+| Network Nexus main | `733ecf52edd1cdc8196899a9dfd36fc205c799d7`, tree `08a85855a9f59e0de138eda972f9b3a6fdbcee4a` |
+| Inspector | `69a3bc90e8081d6145c50e2742694c7648e07df4cd79353dd4406f84058cdb99` |
+| Standalone | `850eb05360333440f82c3d04a0a5eacb8bb6e4b6e3d0f58cd72bdac3153c28ea` |
+| Reviewer | `d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88` |
+| Nexus | `16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129` |
+| Activity | `a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929` |
+| Map | `a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da` |
+| Performance | `df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c` |
+| Jupiter | `7617734c602abfc4027723f2160d1e36d6816f1ae71d5a6f4c541113471306b8` |
+
+Certified state reads matched the release records at 22:51 UTC on 10 December 2026. The baseline used read-only state queries. [Production records](https://github.com/aodl/IC_Widgets/tree/e3acaf5866f4def201c6c8e8c34b759245c2582e/production-operations-20261210)
+
+## Journey audit
+
+| Evidence | Finding |
+| --- | --- |
+| Existing source and release checks | The prepared Nexus workspace separates authoring from ordinary use. It preserves saved layouts and connections. Focus and Return preserve navigation and bounded frame retention. |
+| Existing source and release checks | Specialist review supports evidence, drafts and prepared revisions. Subnet operations retains case ownership and original pins when switching between live, recorded and saved states. |
+| Source-supported friction hypothesis | The prepared entry exposes task/family names before a visitor can see outcomes across families. Activity primarily presents Membership; other observed families are visible separately. |
+| Source-supported service gap | Source records and Activity observations can be reused within their existing scope. There is no generic prepared-result catalogue. Starting a specialist flow still runs request-local work and competes for the shared interactive slot. |
+| Open measurement | New-user comprehension, assistive technology coverage and repeatable warm p95 across browser and replica remain to be measured. An automated walk-through does not establish those outcomes. |
+
+## Navigation decision
+
+The [recorded prototype](../../prototypes/proposal-overview/index.html) uses the same detail flow in two views. Start a local server with `python3 -m http.server 8766 --bind 127.0.0.1 --directory prototypes/proposal-overview`. Use `/` for proposal-first and `/?order=subject` for subject-first grouping.
+
+Start with proposal-first navigation. One entry can describe a multi-subnet change without duplicating it under multiple subjects. Subject grouping remains a candidate filter. Both alternatives distinguish awaiting a decision from accepting votes. Lifecycle labels are synthetic and the Merge and Split text draws on their retained cases. The diagrams show committee sizes and roles. Geographic scenes, ranked distributions and evidence retention still need integration.
+
+## Placement decision under test
+
+| Candidate | Evidence and trade-off |
+| --- | --- |
+| Reviewer service | Can call the same bounded source path and deterministic Membership analysis without re-creating evidence or borrowing public caller-bound continuation tokens. The local spike reuses those paths. A released design needs explicit foreground priority, resource accounting and stable-state compatibility. |
+| Dedicated on-chain worker | Separates budget, storage, upgrades and work admission. A real implementation needs a shared acquisition boundary or code extraction, a distinct certified identity, and more rollout and recovery work. Repeated public interactive calls would still contend and are excluded as the final design. |
+
+The working recommendation is to test the Reviewer placement first with strict admission and foreground priority. Reject it if measured busy time, combined resource use, or upgrade constraints fail the interactive budget. The spike has one controller-driven slot, a 256 KiB result cap, bounded source work inherited from Reviewer, a stable generation, and a certified snapshot commitment. It is deliberately unavailable in release builds. The final service needs durable scheduling, separate lifecycle metadata for every relevant proposal, storage reclamation, independent operational budgets, and a verified browser read contract.
+
+## Capability matrix
+
+| Family | Existing expert workflow | Prototype |
+| --- | --- | --- |
+| Membership | Native pinned comparison, multiple subnets and scenarios | Synthetic diagram, native single-proposal service experiment |
+| Merge | Pinned routing observations and contextual registered rosters | Destination hosting committee and earlier incomplete overlap evidence |
+| Split | Parent, preparation basis and two result maps | Four states from the selected preparation example |
+| API Boundary, Firewall, Administration, subnet configuration | Existing bounded specialist workflows | Await explicit overview and prepared-result coverage |
+| InstallCode, including the excluded merging-canister code proposal | Recognition alone gives no substantive code analysis | Recognised without a result |
+
+## Next development slices
+
+1. Connect the overview to a verified prepared result in a generic Nexus composition. Keep lifecycle acquisition off the browser rendering path.
+2. Implement user-controlled retention of the exact accepted revision, evidence drill-down and focus-preserving return. Exercise stale, partial and unavailable states.
+3. Measure foreground/background contention and closure/restart failure modes before choosing the scheduled workload and storage budget.
+4. Extend the measured slice to the currently supported families and finish result-focused Membership, Merge and Split views. Use the pack's acceptance matrix and keep human feedback distinct from automation.
+
+## Initial browser measurements
+
+| Chromium viewport | Existing production host to recorded Merge | Recorded prototype overview | Proposal result after activation |
+| --- | ---: | ---: | ---: |
+| 1280 px | 7,134 ms | 377 ms | 214 ms |
+| 390 px | 6,194 ms | 269 ms | 147 ms |
+
+The existing journey took four ordinary interactions and preserved an edited draft on reopening. The observed landing control appeared at 1,889 ms desktop and 1,983 ms mobile. Both existing runs withheld optional mainnet requests and used the retained Registry 67,096 case. Prototype timings are single local loopback observations and illustrate navigation only. They cannot be compared as a production speedup or used as p95. The subject-first mobile alternative measured 265 ms to the fixture overview and 138 ms after activating its proposal. Both alternatives supported keyboard evidence expansion and restoration of card focus, and showed no horizontal overflow at 390 pixels. No outside requests were observed in the prototype.
+
+The loopback composition also passed at 390 pixels using the unchanged Nexus host at its main source revision and the existing exact-origin handshake. The configured first view opened the overview without composition. Host Focus and Return preserved the active detail frame, and the widget's Back action restored focus. Run this check from the IC Widgets checkout with `node prototypes/proposal-overview/verify-composed.mjs /path/to/Network_Nexus` and the Playwright module and Chromium executable configured as in the existing browser fixtures.
