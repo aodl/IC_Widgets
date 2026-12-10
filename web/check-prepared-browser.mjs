@@ -40,6 +40,9 @@ try {
       }
     }
   });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });
+  });
   await page.goto(origin);
   const open = page.getByRole('button', { name: 'Open Membership proposal #90' });
   await open.focus();
@@ -83,8 +86,45 @@ try {
   await page.getByText('Saved evidence · Historical snapshot').waitFor();
   await page.getByText('Technical evidence', { exact: true }).click();
   await page.getByText(revision, { exact: true }).waitFor();
-  await page.getByText(pinned, { exact: true }).waitFor();
+  await page.getByText(pinned, { exact: true }).first().waitFor();
   assert.deepEqual(await readFile(await downloadEvidence()), await readFile(online));
+  assert.equal(await page.getByRole('textbox', { name: 'Vote', exact: true }).inputValue(), 'Pending');
+  assert.equal(await page.locator('.markdown-preview').getByText('TLDR', { exact: false }).count(), 0);
+  const summary = page.getByRole('textbox', { name: 'Reviewer summary', exact: true });
+  for (const text of ['Recommend adoption based on the checked comparison.', 'Defer pending synchronization evidence.']) {
+    await summary.fill(text);
+    if (text.startsWith('Defer')) {
+      await page.getByLabel('Attribution setting').selectOption('custom');
+      await page.getByRole('textbox', { name: 'Reviewer attribution', exact: true }).fill('Fixture reviewer');
+    }
+    await page.getByText('TLDR: ' + text, { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Prepare and retain review ZIP' }).click();
+    await page.getByText(/Review ZIP prepared and retained/).waitFor();
+  }
+  const packageButtons = page.getByRole('button', { name: /^Download review ZIP / });
+  assert.equal(await packageButtons.count(), 2);
+  const prepared = new Map();
+  for (const item of await packageButtons.all()) {
+    const name = await item.textContent();
+    const download = page.waitForEvent('download');
+    await item.click();
+    const path = await (await download).path();
+    const entry = file => execFileSync('unzip', ['-p', path, file]);
+    const metadata = JSON.parse(entry('manifest.json'));
+    assert.match(name, new RegExp(digest(entry('manifest.json')).slice(0, 12) + '$'));
+    assert.equal(digest(entry('review.md')), metadata.files['review.md']);
+    assert.equal(digest(entry('certified-snapshot.didbin')), metadata.files['certified-snapshot.didbin']);
+    assert.deepEqual(entry('certified-snapshot.didbin'), readEntry('certified-snapshot.didbin'));
+    assert.match(entry('review.md').toString(), /\*\*VOTE\*\*: Pending/);
+    assert.equal(metadata.registry, manifest.registry);
+    prepared.set(name, { zip: await readFile(path), markdown: entry('review.md').toString() });
+  }
+  assert.ok([...prepared.values()].some(item => item.markdown.includes('Recommend adoption')));
+  assert.ok([...prepared.values()].some(item => item.markdown.includes('Defer pending synchronization')
+    && item.markdown.includes('Fixture reviewer')));
+  await page.getByRole('button', { name: 'Copy review Markdown' }).click();
+  const copied = await page.getByRole('textbox', { name: 'Generated Markdown' }).inputValue();
+  assert.ok([...prepared.values()].some(item => copied === item.markdown && copied.includes('Defer pending synchronization')));
   await page.getByRole('button', { name: 'Back to proposals' }).click();
   assert.equal(await reopen.evaluate(el => el === document.activeElement), true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -103,7 +143,7 @@ try {
         const store = tx.objectStore('rows');
         const request = store.getAll();
         request.onsuccess = () => {
-          const [row] = request.result;
+          const row = request.result.find(item => item.key.startsWith('prepared-membership/'));
           if (mode === 'legacy') {
             localStorage.setItem('prepared-membership-fixture/' + id, row.wire.toBase64());
             store.delete(row.key);
@@ -123,10 +163,13 @@ try {
   await page.getByText('Saved reviews', { exact: true }).click();
   await reopen.waitFor();
   assert.equal(await page.evaluate(id => localStorage.getItem('prepared-membership-fixture/' + id), canisterId), null);
-  await changeStore('delete');
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Delete local prepared evidence' }).click();
+  await page.getByText(/Prepared Membership package without a saved case/).first().waitFor();
   await page.reload();
   await page.getByText('Saved reviews', { exact: true }).click();
-  await page.getByText('No reviews have been saved in this widget origin and browser profile.').waitFor();
+  await page.getByText(/Prepared Membership package without a saved case/).nth(1).waitFor();
+  assert.equal(await page.getByText(/Prepared Membership package without a saved case/).count(), 2);
   const upload = page.getByLabel('Import portable case or certified snapshot');
   await upload.setInputFiles({ name: 'membership-certified-snapshot.didbin', mimeType: 'application/octet-stream',
     buffer: readEntry('certified-snapshot.didbin') });
@@ -137,6 +180,12 @@ try {
   assert.equal(await reopen.count(), 1);
   await reopen.click();
   await page.getByText('Saved evidence · Historical snapshot', { exact: true }).waitFor();
+  assert.equal(await summary.inputValue(), 'Defer pending synchronization evidence.');
+  for (const item of await packageButtons.all()) {
+    const download = page.waitForEvent('download');
+    await item.click();
+    assert.deepEqual(await readFile(await (await download).path()), prepared.get(await item.textContent()).zip);
+  }
   await page.getByText('Technical evidence', { exact: true }).click();
   assert.deepEqual(await readFile(await downloadEvidence()), await readFile(online));
   await page.getByRole('button', { name: 'Back to proposals' }).click();

@@ -405,16 +405,31 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         items.push(el('li', 'Prepared Membership #' + row.proposal + ' · Original Registry '
           + row.registry + ' · ' + row.revision.slice(0, 8), styled('div', 'actions', open,
             action('Delete local prepared evidence', () => void attempt(async () => {
-              if (!globalThis.confirm('Delete this local prepared evidence?')) return;
+              if (!globalThis.confirm('Delete this local prepared evidence? Prepared review ZIPs stay available.')) return;
               openTicket++;
               await deleteCaseRow(row.key);
               await refresh();
             })))));
       }
     }
+    const preparedPackages = openPrepared ? rows.filter(row => row.key.startsWith('prepared-membership-package/')
+      && !byKey.has(row.caseKey)) : [];
+    for (const row of preparedPackages) {
+      if (!match('Membership', row.proposal, row.registry, row.revision)) continue;
+      const short = row.revision.slice(0, 12);
+      items.push(el('li', 'Prepared Membership package without a saved case · #' + row.proposal
+        + ' · Registry ' + row.registry, styled('div', 'actions',
+        action('Download review ZIP ' + short, () => saveFile('prepared-membership-' + row.proposal + '-' + short + '.zip',
+          row.zip, 'application/zip')),
+        action('Delete review ZIP ' + short, () => void attempt(async () => {
+          if (!globalThis.confirm('Delete this local review ZIP?')) return;
+          await deleteCaseRow(row.key);
+          await refresh();
+        })))));
+    }
     const hasCases = rows.some(row => /^(case|split|administration|subnet-operation)\//.test(row.key)
       || (row.key.startsWith('administration-package/') && row.manifest)
-      || (openPrepared && row.key.startsWith('prepared-membership/')));
+      || (openPrepared && row.key.startsWith('prepared-membership/'))) || preparedPackages.length > 0;
     emptyCases.hidden = items.length > 0;
     emptyCases.textContent = hasCases ? 'No saved reviews match these filters.'
       : 'No reviews have been saved in this widget origin and browser profile.';

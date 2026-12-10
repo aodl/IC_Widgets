@@ -5,6 +5,7 @@ import { reviewZip } from './src/review-export.js';
 import { saveFile } from './src/view.js';
 import { insertCaseRow, readCases } from './src/review-case-store.js';
 import { mountReviewLibrary } from './src/review-library.js';
+import { openPreparedPublication } from './prepared-spike-publication.mjs';
 
 const overview = document.querySelector('#overview');
 const detail = document.querySelector('#review');
@@ -76,7 +77,7 @@ function downloadSources(data, wire) {
     reviewZip(files), 'application/zip');
 }
 
-function show(data, trigger, wire, save) {
+function show(data, trigger, wire, save, publication) {
   const { snapshot, review, sources, version, receipts, revision } = data;
   const [proposal] = review.report.manifest.proposals;
   const title = review.proposal_text[0]?.[0]?.title[0] || 'Membership change';
@@ -84,6 +85,7 @@ function show(data, trigger, wire, save) {
   const note = save ? voteLabel(snapshot.observed[0]) : 'Saved evidence · Historical snapshot';
   const back = button('Back to proposals', () => {
     detail.hidden = true;
+    detail.replaceChildren();
     overview.hidden = false;
     trigger.focus();
   });
@@ -138,6 +140,7 @@ function show(data, trigger, wire, save) {
       }
     }), feedback);
   }
+  if (publication) detail.append(publication);
   overview.hidden = true;
   detail.hidden = false;
   heading.tabIndex = -1;
@@ -189,7 +192,8 @@ async function start() {
             || String(data.review.report.manifest.registry_version) !== row.registry) {
           throw new Error('Saved evidence does not match this library entry.');
         }
-        if (isCurrent()) show(data, trigger, row.wire);
+        const publication = await openPreparedPublication(data, row.wire);
+        if (isCurrent()) show(data, trigger, row.wire, undefined, publication);
       } catch {
         if (isCurrent()) throw new Error('Saved evidence could not be verified.');
       }
