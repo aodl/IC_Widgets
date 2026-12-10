@@ -26,6 +26,7 @@ try {
     assert.equal(await page.getByRole('link', { name: 'Split a prepared subnet into two' }).count(), 0);
     assert.match(await merge.locator('xpath=../..').innerText(), /Adopted · Accepting votes/);
     await merge.focus();
+    const overviewScroll = await page.evaluate(() => scrollY);
     const detailStarted = performance.now();
     await page.keyboard.press('Enter');
     const heading = page.getByRole('heading', { level: 1, name: 'Merge routing from qj5wi into pae4o' });
@@ -41,6 +42,7 @@ try {
     await merge.waitFor();
     assert.equal(await merge.evaluate(el => document.activeElement === el), true);
     assert.equal(await filters.inputValue(), 'voting');
+    await page.waitForFunction(previous => scrollY === previous, overviewScroll);
     await filters.selectOption('open');
     const split = page.getByRole('link', { name: 'Split a prepared subnet into two' });
     assert.match(await split.locator('xpath=../..').innerText(), /Awaiting a decision · Voting closed/);

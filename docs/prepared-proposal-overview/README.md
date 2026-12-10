@@ -71,3 +71,24 @@ The working recommendation is to test the Reviewer placement first with strict a
 The existing journey took four ordinary interactions and preserved an edited draft on reopening. The observed landing control appeared at 1,889 ms desktop and 1,983 ms mobile. Both existing runs withheld optional mainnet requests and used the retained Registry 67,096 case. Prototype timings are single local loopback observations and illustrate navigation only. They cannot be compared as a production speedup or used as p95. The subject-first mobile alternative measured 265 ms to the fixture overview and 138 ms after activating its proposal. Both alternatives supported keyboard evidence expansion and restoration of card focus, and showed no horizontal overflow at 390 pixels. No outside requests were observed in the prototype.
 
 The loopback composition also passed at 390 pixels using the unchanged Nexus host at its main source revision and the existing exact-origin handshake. The configured first view opened the overview without composition. Host Focus and Return preserved the active detail frame, and the widget's Back action restored focus. Run this check from the IC Widgets checkout with `node prototypes/proposal-overview/verify-composed.mjs /path/to/Network_Nexus` and the Playwright module and Chromium executable configured as in the existing browser fixtures.
+
+The service uses Governance's returned effective deadline and reward status, independently of the decision. A local countdown can prompt refresh. Only a recent, consistent Governance reply can establish closure. A missing, conflicting or stale observation stays unknown. The experimental certified query binds the exact complete snapshot to the disposable canister identity. The browser verifier checks freshness of the certificate separately from freshness and coverage of the underlying source observation. [Pinned Governance semantics](https://github.com/dfinity/ic/blob/9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24/rs/nns/governance/src/governance.rs#L526-L598) · [Certified variables](https://docs.internetcomputer.org/guides/backends/certified-variables/)
+
+## Disposable replica measurements
+
+PocketIC 14 ran synthetic Governance and Registry on a separate subnet from two Reviewer instances. One Reviewer provided the unchanged interactive baseline. The second hosted the spike using the same acquisition and analysis functions. An interactive repeat could reuse some exact-pin Registry records. Both prepared viewers queried the same committed result.
+
+| Task | Source calls | Source reply bytes | Wall time | Settled cycles |
+| --- | ---: | ---: | ---: | ---: |
+| First interactive review | 9 | 3,751 | 106 ms | 86,449,803 |
+| Second interactive review, different caller | 3 | 1,136 | 67 ms | 53,796,730 |
+| Discover and prepare one result | 15 | 6,685 | 153 ms | 127,617,043 |
+| Two independent cache reads | 0 | 0 | 7 ms each | Not separately measured |
+| Refresh after execution, voting still open | 1 | Measured by the spike | Not timed | Not separately measured |
+| Refresh after voting closed | 1 | Measured by the spike | Not timed | Not separately measured |
+
+The fixture projected one replacement in a 50-member subnet at the original Registry pin. The canonical result occupied 14,474 bytes and the certified snapshot was 14,714 bytes before transport certificate overhead. Stable allocation was 8,454,144 bytes before preparation and 25,231,360 bytes after the lifecycle sequence. Closure removed the result bytes and pointer from the logical snapshot. It did not shrink allocated stable memory. A released service needs hard logical limits and a measured allocator and eviction policy; per-result byte size alone is insufficient.
+
+The spike kept the accepted result through a deadline extension, execution while votes remained open, and a canister upgrade. A fresh closure reply retired the expensive result while preserving lifecycle metadata. Two independent callers received the same snapshot bytes. The browser-side verifier accepted the fresh certificate and bound canister identity and digest. Altered bytes, a different expected canister and an expired disposable certificate were rejected. Run `POCKET_IC_BIN=/path/to/pocket-ic scripts/test-prepared-spike.sh` after installing the existing web dependencies.
+
+These observations establish a cold and warm starting point under a synthetic workload. They compare the native interactive path with an isolated Reviewer code copy, and leave dedicated-worker extraction, production trust cost, foreground contention and periodic workload unmeasured. Initial prep adds discovery and rechecks. For two viewers in this fixture it used more source calls and slightly fewer cycles than two independent interactive requests, before subsequent lifecycle reads. Benefits depend on reuse and refresh frequency. The recommendation to test in-Reviewer placement still depends on scheduling and storage qualifications.

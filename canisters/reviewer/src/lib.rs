@@ -38,6 +38,8 @@ pub use on_demand::{
     LiveUsage, ObservedPurpose, PolicySnapshot, ProposalInspection, RegistryRole,
     RequestedReference, SplitObservation, VerifiedMembershipExecution,
 };
+#[cfg(feature = "prepared-spike")]
+pub use on_demand::{PreparedObservation, PreparedRead, PreparedSnapshot};
 pub use registry_sync::{
     Assignment, KeyPage, ProviderPage, RecordAt, RecordEvidence, RegistryBlock, RegistryLimit,
     RegistryLimits, RegistryRecovery, RegistryStatus,
@@ -61,6 +63,8 @@ fn init(local_sources: Option<Sources>) {
 
 #[ic_cdk::post_upgrade]
 fn post_upgrade() {
+    #[cfg(feature = "prepared-spike")]
+    on_demand::restore_prepared_certificate();
     diagnostics::restore();
     ingestion::restore();
 }

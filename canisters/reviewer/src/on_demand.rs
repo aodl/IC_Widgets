@@ -12,6 +12,12 @@ mod detail;
 mod firewall;
 pub use firewall::FirewallCapture;
 mod policy;
+#[cfg(feature = "prepared-spike")]
+mod prepared_spike;
+#[cfg(feature = "prepared-spike")]
+pub use prepared_spike::{
+    PreparedObservation, PreparedRead, PreparedSnapshot, restore_prepared_certificate,
+};
 mod registry;
 mod split;
 pub use split::SplitObservation;

@@ -26,7 +26,7 @@ export const cases = [
       { label: 'qj5wi registered input committee', count: 13 },
       { label: 'pae4o projected hosting committee', count: 13 },
     ],
-    comparison: 'Routing would change. The source record can remain after routing moves. The two committees are separate.',
+    comparison: 'The committees use the registered rosters at Registry 67,210. Routing would change. The source record can remain after routing moves.',
     evidence: 'The retained Registry 67,096 check found ten overlaps in eleven observed source ranges. The later Registry 67,128 check covered one range and found no overlap in that range. It leaves the earlier findings unresolved.',
   },
   {
