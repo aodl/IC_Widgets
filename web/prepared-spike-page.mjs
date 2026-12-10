@@ -3,6 +3,8 @@ import { committee } from '../prototypes/proposal-overview/committee.js';
 import { connectPrepared, preparedRead, readPreparedReply } from './prepared-spike-client.mjs';
 import { reviewZip } from './src/review-export.js';
 import { saveFile } from './src/view.js';
+import { insertCaseRow, readCases } from './src/review-case-store.js';
+import { mountReviewLibrary } from './src/review-library.js';
 
 const overview = document.querySelector('#overview');
 const detail = document.querySelector('#review');
@@ -117,6 +119,8 @@ function show(data, trigger, wire, save) {
   }
   evidence.append(entries);
   detail.append(evidence);
+  evidence.append(button('Download certified snapshot', () => saveFile(
+    'membership-' + proposal.id + '-certified-snapshot.didbin', wire, 'application/octet-stream')));
   if (data.sourceReplies) {
     evidence.append(button('Download source evidence', () => downloadSources(data, wire)));
   } else {
@@ -125,9 +129,9 @@ function show(data, trigger, wire, save) {
   if (save) {
     const feedback = el('p');
     feedback.setAttribute('role', 'status');
-    detail.append(button('Retain evidence', () => {
+    detail.append(button('Retain evidence', async () => {
       try {
-        save();
+        await save();
         feedback.textContent = 'Evidence saved in this browser.';
       } catch {
         feedback.textContent = 'The browser could not save this evidence.';
@@ -145,34 +149,77 @@ async function start() {
   const connection = await connectPrepared({
     ...config, rootKey: Uint8Array.from(config.rootKey),
   });
-  const key = 'prepared-membership-fixture/' + config.canisterId;
-  function showSaved() {
-    if (!localStorage.getItem(key)) return;
-    const open = button('Open saved Membership evidence', async () => {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw || raw.length > 450_000) throw new Error('Saved evidence unavailable.');
-        const wire = Uint8Array.from(atob(raw), character => character.charCodeAt(0));
-        const [reply] = IDL.decode([preparedRead], wire);
-        const data = await readPreparedReply(reply, connection.trust, { historical: true });
-        if (!data.review) throw new Error('Saved evidence has no analysis.');
-        show(data, open, wire);
-      } catch {
-        status.textContent = 'Saved evidence could not be verified.';
-      }
+  const legacyKey = 'prepared-membership-fixture/' + config.canisterId;
+  const caseKey = data => 'prepared-membership/' + data.reviewer + '/' + data.revision;
+  async function retain(data, wire) {
+    const [proposal] = data.review.report.manifest.proposals;
+    const key = caseKey(data);
+    const inserted = await insertCaseRow({
+      key, revision: data.revision, proposal: String(proposal.id),
+      registry: String(data.review.report.manifest.registry_version), wire, bytes: wire.length,
     });
-    saved.replaceChildren(open);
+    if (!inserted) {
+      const existing = (await readCases()).find(row => row.key === key);
+      if (!existing || caseKey(await verifyStored(existing.wire)) !== key) {
+        throw new Error('The existing saved revision could not be verified.');
+      }
+    }
+    return inserted;
   }
-  showSaved();
+  async function verifyStored(wire) {
+    if (!(wire instanceof Uint8Array) || wire.length > 340_000) throw new Error('Saved evidence unavailable.');
+    const [reply] = IDL.decode([preparedRead], wire);
+    const data = await readPreparedReply(reply, connection.trust, { historical: true });
+    if (!data.review) throw new Error('Saved evidence has no analysis.');
+    return data;
+  }
+  const library = mountReviewLibrary(async () => {
+    throw new Error('Use a Review widget for interactive capture.');
+  }, async () => {}, () => 'subnet', false, false, {
+    importPrepared: async file => {
+      if (file.size > 340_000) throw new Error('The certified snapshot exceeds the size limit.');
+      const wire = new Uint8Array(await file.arrayBuffer());
+      return retain(await verifyStored(wire), wire);
+    },
+    openPrepared: async (row, trigger, isCurrent) => {
+      try {
+        const data = await verifyStored(row.wire);
+        if (caseKey(data) !== row.key
+            || String(data.snapshot.proposal[0]) !== row.proposal
+            || String(data.review.report.manifest.registry_version) !== row.registry) {
+          throw new Error('Saved evidence does not match this library entry.');
+        }
+        if (isCurrent()) show(data, trigger, row.wire);
+      } catch {
+        if (isCurrent()) throw new Error('Saved evidence could not be verified.');
+      }
+    },
+  });
+  library.section.querySelector('.capture-operations').hidden = true;
+  saved.append(library.section);
+  const legacy = localStorage.getItem(legacyKey);
+  if (legacy) {
+    try {
+      if (legacy.length > 450_000) throw new Error('Saved evidence exceeds the retention limit.');
+      const wire = Uint8Array.from(atob(legacy), character => character.charCodeAt(0));
+      await retain(await verifyStored(wire), wire);
+      localStorage.removeItem(legacyKey);
+    } catch {
+      const failure = el('p', 'The earlier browser copy could not be migrated to Saved reviews.');
+      failure.setAttribute('role', 'status');
+      saved.prepend(failure);
+    }
+  }
+  await library.refresh();
   const reply = await connection.read();
   const data = await readPreparedReply(reply, connection.trust);
   status.textContent = data.snapshot.complete_discovery ? data.snapshot.state : 'Governance scan incomplete. ' + data.snapshot.state;
   if (!data.review) return;
   const proposal = data.snapshot.proposal[0];
   const wire = new Uint8Array(IDL.encode([preparedRead], [reply]));
-  const open = button('Open Membership proposal #' + proposal, () => show(data, open, wire, () => {
-    localStorage.setItem(key, wire.toBase64());
-    showSaved();
+  const open = button('Open Membership proposal #' + proposal, () => show(data, open, wire, async () => {
+    await retain(data, wire);
+    await library.refresh();
   }));
   results.replaceChildren(el('p', voteLabel(data.snapshot.observed[0])), open);
 }

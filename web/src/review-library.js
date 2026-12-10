@@ -29,12 +29,12 @@ const caseLabel = row => {
   return caseSubject(row) + ' · Registry ' + row.registry + counts;
 };
 export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false,
-  { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit, openSubnetOperation } = {}) {
+  { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit, openSubnetOperation, openPrepared, importPrepared } = {}) {
   const form = el('input');
   form.placeholder = '145052, 145053';
   form.maxLength = 750;
   const domain = el('select', el('option', 'Subnet Membership'), el('option', 'API Boundary Membership'));
-  const upload = Object.assign(el('input'), { type: 'file', accept: '.json,application/json' });
+  const upload = Object.assign(el('input'), { type: 'file', accept: importPrepared ? '.json,application/json,.didbin' : '.json,application/json' });
   const message = styled('p', 'status');
   message.setAttribute('role', 'status');
   const cases = el('ul');
@@ -197,7 +197,8 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     void attempt(refresh);
   });
   const saved = styled('details', 'card saved-reviews', el('summary', 'Saved reviews'),
-    el('label', 'Import portable case JSON', upload), el('p', 'Use the case JSON from the review editor or saved review.'),
+    el('label', importPrepared ? 'Import portable case or certified snapshot' : 'Import portable case JSON', upload),
+    el('p', importPrepared ? 'Use a saved case JSON or certified snapshot from a trusted Reviewer.' : 'Use the case JSON from the review editor or saved review.'),
     el('label', 'Filter by proposal or capture', filter), el('label', 'Review family', family),
     el('label', batch, 'Select cases for bulk actions'), batchActions, emptyCases, cases, publicationPreferences.panel);
   filter.addEventListener('input', () => void attempt(refresh));
@@ -218,6 +219,13 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     const file = upload.files[0];
     upload.value = '';
     if (!file) return;
+    if (importPrepared && file.name.toLowerCase().endsWith('.didbin')) {
+      const added = await importPrepared(file);
+      await refresh();
+      message.textContent = added ? 'Certified snapshot imported as historical evidence.'
+        : 'This revision is already in Saved reviews.';
+      return;
+    }
     if (file.size > maxCaseBytes * 2 + 1024) throw new Error('Review case file is too large.');
     const text = await file.text();
     const record = JSON.parse(text);
@@ -387,8 +395,26 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         })));
       }
     }
+    if (openPrepared) {
+      for (const row of rows.filter(row => row.key.startsWith('prepared-membership/'))) {
+        if (!match('Membership', row.proposal, row.registry, row.revision)) continue;
+        const open = action('Open saved Membership evidence #' + row.proposal, () => void attempt(async () => {
+          const ticket = ++openTicket;
+          await openPrepared(row, open, () => ticket === openTicket);
+        }));
+        items.push(el('li', 'Prepared Membership #' + row.proposal + ' · Original Registry '
+          + row.registry + ' · ' + row.revision.slice(0, 8), styled('div', 'actions', open,
+            action('Delete local prepared evidence', () => void attempt(async () => {
+              if (!globalThis.confirm('Delete this local prepared evidence?')) return;
+              openTicket++;
+              await deleteCaseRow(row.key);
+              await refresh();
+            })))));
+      }
+    }
     const hasCases = rows.some(row => /^(case|split|administration|subnet-operation)\//.test(row.key)
-      || (row.key.startsWith('administration-package/') && row.manifest));
+      || (row.key.startsWith('administration-package/') && row.manifest)
+      || (openPrepared && row.key.startsWith('prepared-membership/')));
     emptyCases.hidden = items.length > 0;
     emptyCases.textContent = hasCases ? 'No saved reviews match these filters.'
       : 'No reviews have been saved in this widget origin and browser profile.';

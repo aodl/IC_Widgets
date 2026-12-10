@@ -72,7 +72,13 @@ try {
   assert.equal(await open.evaluate(el => el === document.activeElement), true);
   unavailable = true;
   await page.reload();
-  const reopen = page.getByRole('button', { name: 'Open saved Membership evidence' });
+  await page.getByText('Saved reviews', { exact: true }).click();
+  const filter = page.getByRole('searchbox', { name: 'Filter by proposal or capture' });
+  const reopen = page.getByRole('button', { name: 'Open saved Membership evidence #90' });
+  await filter.fill('#999');
+  await page.getByText('No saved reviews match these filters.').waitFor();
+  assert.equal(await reopen.isVisible(), false);
+  await filter.fill('#90');
   await reopen.click();
   await page.getByText('Saved evidence · Historical snapshot').waitFor();
   await page.getByText('Technical evidence', { exact: true }).click();
@@ -82,13 +88,69 @@ try {
   await page.getByRole('button', { name: 'Back to proposals' }).click();
   assert.equal(await reopen.evaluate(el => el === document.activeElement), true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  await page.evaluate(id => localStorage.setItem('prepared-membership-fixture/' + id, 'AA=='), canisterId);
+  // Migrate the previous fixture's single-copy store with the replica unavailable.
+  const changeStore = mode => page.evaluate(async ({ mode, id }) => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('ic-widgets-review-cases-v1', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('rows', 'readwrite');
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        const store = tx.objectStore('rows');
+        const request = store.getAll();
+        request.onsuccess = () => {
+          const [row] = request.result;
+          if (mode === 'legacy') {
+            localStorage.setItem('prepared-membership-fixture/' + id, row.wire.toBase64());
+            store.delete(row.key);
+          } else if (mode === 'delete') {
+            store.delete(row.key);
+          } else {
+            store.put({ ...row, wire: Uint8Array.of(0) });
+          }
+        };
+      });
+    } finally {
+      db.close();
+    }
+  }, { mode, id: canisterId });
+  await changeStore('legacy');
+  await page.reload();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await reopen.waitFor();
+  assert.equal(await page.evaluate(id => localStorage.getItem('prepared-membership-fixture/' + id), canisterId), null);
+  await changeStore('delete');
+  await page.reload();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await page.getByText('No reviews have been saved in this widget origin and browser profile.').waitFor();
+  const upload = page.getByLabel('Import portable case or certified snapshot');
+  await upload.setInputFiles({ name: 'membership-certified-snapshot.didbin', mimeType: 'application/octet-stream',
+    buffer: readEntry('certified-snapshot.didbin') });
+  await page.getByText('Certified snapshot imported as historical evidence.', { exact: true }).waitFor();
+  await upload.setInputFiles({ name: 'membership-certified-snapshot.didbin', mimeType: 'application/octet-stream',
+    buffer: readEntry('certified-snapshot.didbin') });
+  await page.getByText('This revision is already in Saved reviews.', { exact: true }).waitFor();
+  assert.equal(await reopen.count(), 1);
+  await reopen.click();
+  await page.getByText('Saved evidence · Historical snapshot', { exact: true }).waitFor();
+  await page.getByText('Technical evidence', { exact: true }).click();
+  assert.deepEqual(await readFile(await downloadEvidence()), await readFile(online));
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  await changeStore('corrupt');
+  // The entry on screen still represents the previously verified store read.
+  await filter.fill('999');
+  await page.getByText('No saved reviews match these filters.').waitFor();
+  await filter.fill('90');
   await reopen.click();
   await page.getByText('Saved evidence could not be verified.', { exact: true }).waitFor();
   assert.equal(await page.getByText('Saved evidence · Historical snapshot').isVisible(), false);
   assert.deepEqual(queryPaths.filter(path => path.endsWith('/call')), []);
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
-  console.log('Browser verified a live prepared query, retained and reopened the same pinned evidence with identical source ZIP during an outage, and restored keyboard focus.');
+  console.log('Browser verified a live prepared query, retained and reopened the same pinned evidence with identical source ZIP during an outage, migrated the earlier save, and restored keyboard focus.');
 } finally {
   await browser.close();
 }

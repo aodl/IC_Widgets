@@ -44,17 +44,27 @@ export function writeCaseRows(...rows) {
 }
 
 export function writeCaseRowsIf(isCurrent, ...rows) {
-  return transaction('readwrite', (store, _, fail) => {
+  return storeCaseRows(isCurrent, rows, false);
+}
+
+export function insertCaseRow(row) {
+  return storeCaseRows(() => true, [row], true);
+}
+
+function storeCaseRows(isCurrent, rows, preserveExisting) {
+  return transaction('readwrite', (store, done, fail) => {
     const request = store.getAll();
     request.onsuccess = () => {
       if (!isCurrent()) return;
       const current = new Map(request.result.map(row => [row.key, row]));
-      for (const row of rows) current.set(row.key, row);
+      const writes = preserveExisting ? rows.filter(row => !current.has(row.key)) : rows;
+      for (const row of writes) current.set(row.key, row);
       if (current.size > maxRows || [...current.values()].reduce((sum, row) => sum + row.bytes, 0) > maxBytes) {
         fail(new Error('Capture storage is full. Export and delete cases or packages before continuing.'));
         return;
       }
-      for (const row of rows) store.put(row);
+      for (const row of writes) store.put(row);
+      if (preserveExisting) done(writes.length > 0);
     };
   });
 }
