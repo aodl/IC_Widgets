@@ -4,8 +4,8 @@ import { administrationImportedContext, administrationKeys, administrationMarkdo
   retainAdministrationRelationships, restoreAdministration, verifyAdministrationImport } from './administration-review.js';
 import { dashboardLink } from './dashboard.js';
 import { onDemandRequest } from './on-demand-request.js';
-import { publicationSettingsChanged } from './publication-preparation.js';
-import { renderPublicationPreview } from './review-export.js';
+import { publicationChoices, publicationSettingsChanged } from './publication-preparation.js';
+import { markdownCopyField, renderPublicationPreview } from './review-export.js';
 import { readCases, writeCaseRows, writeCaseRowsIf } from './review-case-store.js';
 import { sha256 } from './review-case.js';
 import { action, el, option, saveFile, styled, table } from './view.js';
@@ -262,9 +262,7 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     if (data.pin && data.row.accepted) content.append(check);
     content.append(relatedSection);
 
-    const generated = Object.assign(el('textarea'), { readOnly: true, rows: 8 });
-    const generatedLabel = el('label', 'Generated Markdown', generated);
-    generatedLabel.hidden = true;
+    const generated = markdownCopyField();
     const preview = styled('article', 'markdown-preview');
     const previewError = styled('p', 'status');
     previewError.setAttribute('role', 'status');
@@ -288,47 +286,23 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
         if (active()) operationStatus.textContent = error.message;
       });
     }
-    function inputFor(key, label) {
-      const input = key === 'vote' || key === 'attribution' ? el('input') : Object.assign(el('textarea'), { rows: 3 });
+    function draftInput(key, label) {
+      const input = key === 'vote' ? el('input') : Object.assign(el('textarea'), { rows: 3 });
       input.value = draft[key] ?? '';
-      input.maxLength = key === 'footer' ? 12000 : 2000;
+      input.maxLength = 2000;
       input.addEventListener('input', () => {
         draft[key] = input.value;
         updateDraft();
       });
       return el('label', label, input);
     }
-    function optionalBlock(key, label, ...fields) {
-      const modeKey = key + 'Mode';
-      const mode = el('select', [['default', 'Use saved default'], ['custom', 'Customize'], ['omit', 'Omit']]
-        .map(([value, text]) => Object.assign(el('option', text), { value })));
-      const effective = styled('pre', 'publication-default');
-      const custom = el('div', fields);
-      const block = el('fieldset', el('legend', label), el('label', label + ' setting', mode), effective, custom);
-      mode.addEventListener('change', () => {
-        draft[modeKey] = mode.value;
-        updateDraft();
-      });
-      return { block, mode, effective, custom };
-    }
-    const attribution = optionalBlock('attribution', 'Attribution', inputFor('attribution', 'Reviewer attribution'),
-      inputFor('attributionLinks', 'Attribution links (Label | Dashboard neuron URL)'));
-    const footer = optionalBlock('footer', 'Footer', inputFor('footer', 'Footer Markdown'));
+    const publication = publicationChoices(draft, updateDraft);
     function drawPreview() {
       reviewRevision++;
-      if (!generatedLabel.hidden) operationStatus.textContent = 'Review changed. Use Copy review Markdown again.';
-      generatedLabel.hidden = true;
-      generated.value = '';
+      if (!generated.label.hidden) operationStatus.textContent = 'Review changed. Use Copy review Markdown again.';
+      generated.clear();
       try {
-        const effective = administrationPublicationOptions(draft, template);
-        attribution.mode.value = effective.attributionMode;
-        footer.mode.value = effective.footerMode;
-        for (const [block, value] of [[attribution, [effective.template.attribution, effective.template.neuronLinks].filter(Boolean).join('\n')],
-          [footer, effective.template.footer]]) {
-          block.custom.hidden = block.mode.value !== 'custom';
-          block.effective.textContent = block.mode.value === 'omit' ? 'Omitted from the review.'
-            : (block.mode.value === 'default' ? 'Saved default' : 'Current custom value') + (value ? '\n' + value : ' · empty');
-        }
+        publication.show(administrationPublicationOptions(draft, template));
         previewError.textContent = '';
         renderPublicationPreview(preview, administrationMarkdown(data, draft, template));
       } catch (error) {
@@ -347,27 +321,17 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     renderPackages(packageRows(rows));
     const copy = action('Copy review Markdown', () => operate(copy, async () => {
       const revision = reviewRevision;
-      const markdown = administrationMarkdown(data, draft, template);
-      try {
-        await navigator.clipboard.writeText(markdown);
-        if (active() && revision === reviewRevision) operationStatus.textContent = 'Review Markdown copied.';
-      } catch {
-        if (!active() || revision !== reviewRevision) return;
-        generatedLabel.hidden = false;
-        generated.value = markdown;
-        generated.focus();
-        generated.select();
-        operationStatus.textContent = 'Review Markdown selected for manual copying. Press Ctrl+C or Command+C, or use the browser’s Copy command.';
-      }
+      await generated.copy(administrationMarkdown(data, draft, template),
+        () => active() && revision === reviewRevision, operationStatus);
     }));
     const exportCase = action('Download portable case', () => {
       if (!active()) return;
       const evidence = JSON.stringify(administrationPortableRecord(data));
       saveFile('administration-' + data.id + '.json', evidence, 'application/json');
     });
-    content.append(el('h4', 'Review draft'), inputFor('vote', 'Vote'), inputFor('summary', 'Reviewer summary'),
-      attribution.block, footer.block, el('h4', 'Publication preview'), previewError, preview,
-      styled('div', 'controls', prepare, copy, exportCase), generatedLabel, packages, operationStatus);
+    content.append(el('h4', 'Review draft'), draftInput('vote', 'Vote'), draftInput('summary', 'Reviewer summary'),
+      ...publication.fields, el('h4', 'Publication preview'), previewError, preview,
+      styled('div', 'controls', prepare, copy, exportCase), generated.label, packages, operationStatus);
     updatePublication = value => { template = value; drawPreview(); };
     drawPreview();
     if (historical) heading.focus();

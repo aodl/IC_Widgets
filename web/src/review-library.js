@@ -38,6 +38,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   const message = styled('p', 'status');
   message.setAttribute('role', 'status');
   const cases = el('ul');
+  const emptyCases = styled('p', 'muted');
   const jobs = el('ol');
   const partial = el('ul');
   const editor = styled('section', 'card active-saved-review');
@@ -198,7 +199,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   const saved = styled('details', 'card saved-reviews', el('summary', 'Saved reviews'),
     el('label', 'Import portable case JSON', upload), el('p', 'Use the case JSON from the review editor or saved review.'),
     el('label', 'Filter by proposal or capture', filter), el('label', 'Review family', family),
-    el('label', batch, 'Select cases for bulk actions'), batchActions, cases, publicationPreferences.panel);
+    el('label', batch, 'Select cases for bulk actions'), batchActions, emptyCases, cases, publicationPreferences.panel);
   filter.addEventListener('input', () => void attempt(refresh));
   family.addEventListener('change', () => void attempt(refresh));
   const capture = styled('details', 'card capture-operations', el('summary', 'Capture queue'),
@@ -386,6 +387,11 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         })));
       }
     }
+    const hasCases = rows.some(row => /^(case|split|administration|subnet-operation)\//.test(row.key)
+      || (row.key.startsWith('administration-package/') && row.manifest));
+    emptyCases.hidden = items.length > 0;
+    emptyCases.textContent = hasCases ? 'No saved reviews match these filters.'
+      : 'No reviews have been saved in this widget origin and browser profile.';
     cases.replaceChildren(...items);
     for (const id of boundaryCoverage.keys()) if (!byKey.has(caseKey(id))) boundaryCoverage.delete(id);
   }

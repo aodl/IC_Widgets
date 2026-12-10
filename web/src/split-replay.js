@@ -3,7 +3,7 @@ import { mapLocations, mapProjection, fitLocations, mapScene, drawMap } from './
 import { collapsed, markdownTable, escape, publicationCoverage } from './review-markdown.js';
 import { dashboardUrl } from './dashboard.js';
 import { metrics as labels } from './detail-model.js';
-import { reviewZip } from './review-export.js';
+import { mapPng, reviewZip } from './review-export.js';
 import { publicationReview, splitMapLink } from './publication-preparation.js';
 import { sha256 } from './review-case.js';
 
@@ -213,7 +213,7 @@ export async function splitReplayPackage(data, draft, { template, mapBytes, reco
   if (record) files.push(['split-case.json', encode(JSON.stringify(record) + '\n')]);
   const identities={};
   for (const [result] of data.comparison ? splitChildren : []) {
-    const bytes = await (mapBytes?.(result) ?? splitPng(splitReplayMap(data,result)));
+    const bytes = await (mapBytes?.(result) ?? mapPng(splitReplayMap(data,result)));
     const name=splitMapName(data,result);
     files.push([name,bytes]);
     identities[result]={identity:data.caseSha256+'/'+result, map:name, rosterSha256:await sha256(encode(JSON.stringify(data.comparison[result].members.map(row=>row.id))))};
@@ -228,11 +228,7 @@ export async function splitReplayPackage(data, draft, { template, mapBytes, reco
   return {files,zip:reviewZip(files)};
 }
 
-export async function splitPng(canvas) {
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-  if (!blob) throw new Error('The map PNG could not be generated.');
-  return new Uint8Array(await blob.arrayBuffer());
-}
+export { mapPng as splitPng };
 
 export function splitForumMarkdown(data, markdown, links) {
   for (const [key, label] of splitChildren) {

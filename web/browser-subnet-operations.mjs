@@ -1,6 +1,7 @@
 // Controlled Candid replies exercise the normal app, case store and exact-origin bridge.
 import assert from 'node:assert/strict';
-import { readFile, mkdir } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { IDL } from '@icp-sdk/core/candid';
@@ -8,12 +9,13 @@ import { Principal } from '@icp-sdk/core/principal';
 import { idlFactory } from './src/reviewer.did.js';
 import { recordedSubnetOperation } from './src/subnet-operation-review.js';
 
-const output = process.argv[2];
-if (!output) throw new Error('Usage: node web/browser-subnet-operations.mjs output-directory');
+const [output, legacyZip] = process.argv.slice(2);
+if (!output) throw new Error('Usage: node web/browser-subnet-operations.mjs output-directory [predecessor-zip]');
 await mkdir(output, { recursive: true });
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-sandbox'] });
 const fixture = recordedSubnetOperation();
+const unzip = (path, name) => execFileSync('unzip', ['-p', path, name]);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const principal = value => Principal.fromText(value);
 const src = principal(fixture.source), dst = principal(fixture.destination);
@@ -127,6 +129,7 @@ try {
     const frame = profile === 'inspector' ? page.frameLocator('iframe') : page;
     const review = frame.locator('.subnet-operation-review');
     const status = frame.locator('#report > .status');
+    const prepared = frame.getByText(/^Package prepared and retained/);
     const button = name => frame.getByRole('button', { name, exact: typeof name === 'string' });
     const inspect = button('Inspect proposal ID');
     const input = frame.getByLabel('Live proposal ID');
@@ -158,11 +161,13 @@ try {
       // Enqueue a succeeding live inspection or assert the already-rendered selection below.
     };
     const returnLive = () => button('Return to live review').click();
-    const packageBytes = async () => {
+    async function download(name) {
       const downloaded = page.waitForEvent('download');
-      await button(/Download prepared ZIP/).first().click();
-      return readFile(await (await downloaded).path());
-    };
+      await button(name).first().click();
+      const file = await downloaded;
+      return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) };
+    }
+    const packageBytes = async (name = /Download prepared ZIP/) => (await download(name)).bytes;
     const holdInspection = async id => {
       hold = true;
       const requested = page.waitForRequest(row => row.url().endsWith('/inspect_proposal_operation/' + id));
@@ -183,17 +188,68 @@ try {
     await input.press('Enter');
     assert.equal(calls.length, 1);
     await recorded('145487');
+    if (legacyZip) {
+      const bytes = await readFile(legacyZip);
+      const manifest = unzip(legacyZip, 'manifest.json');
+      const { caseSha256 } = JSON.parse(manifest);
+      const revision = digest(manifest);
+      await heading.evaluate((el, record) => new Promise((resolve, reject) => {
+        const open = el.ownerDocument.defaultView.indexedDB.open('ic-widgets-review-cases-v1', 1);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('rows', 'readwrite');
+          const store = tx.objectStore('rows');
+          const row = store.get('subnet-operation/' + record.caseSha256);
+          row.onsuccess = () => {
+            if (!row.result) { reject(new Error('The production case identity changed')); tx.abort(); return; }
+            store.put({ key: 'subnet-operation-package/' + record.caseSha256 + '/' + record.revision,
+              revision: record.revision, zip: new Blob([new Uint8Array(record.bytes)], { type: 'application/zip' }),
+              bytes: record.bytes.length });
+          };
+          tx.oncomplete = () => { open.result.close(); resolve(); };
+          tx.onabort = () => reject(tx.error);
+        };
+      }), { caseSha256, revision, bytes: Array.from(bytes) });
+    }
+    const attribution = review.getByLabel('Attribution setting');
+    const footer = review.getByLabel('Footer setting');
+    assert.equal(await attribution.inputValue(), 'default');
+    await attribution.selectOption('custom');
+    await review.getByLabel('Reviewer attribution', { exact: true }).fill('Local test attribution');
+    await footer.selectOption('custom');
+    await review.getByLabel('Footer Markdown', { exact: true }).fill('Optional local footer');
     await summary.fill('Recorded Pending summary ' + profile);
     await button('Prepare and retain ZIP').click();
     await button(/Download prepared ZIP/).first().waitFor();
     const firstPackage = await packageBytes();
+    const firstPath = output + '/' + profile + '-prepared.zip';
+    await writeFile(firstPath, firstPackage);
+    const manifest = JSON.parse(unzip(firstPath, 'manifest.json'));
+    assert.equal(manifest.registry, '67096');
+    assert.equal(manifest.caseSha256, digest(unzip(firstPath, 'evidence.json')));
+    for (const role of ['source', 'destination']) {
+      const { name, bytes } = await download('Download ' + role + ' subnet registered roster PNG');
+      assert.equal(manifest.rosters[role].image, name);
+      assert.equal(manifest.files[name], digest(bytes));
+      assert.deepEqual(bytes, unzip(firstPath, name));
+    }
+    await button('Copy review Markdown').click();
+    if (profile === 'inspector') {
+      const generated = review.getByLabel('Generated Markdown');
+      await generated.waitFor();
+      assert.equal(await generated.inputValue(), unzip(firstPath, 'review.md').toString());
+      assert.equal(await generated.evaluate(input => input.selectionEnd - input.selectionStart), (await generated.inputValue()).length);
+    }
+    assert.match(unzip(firstPath, 'review.md').toString(), /Pending[\s\S]*Local test attribution|Local test attribution[\s\S]*Pending/);
+    assert.match(unzip(firstPath, 'review.md').toString(), /Optional local footer/);
+    if (legacyZip) assert.deepEqual(await packageBytes(/Download earlier ZIP/), await readFile(legacyZip));
     const report = await review.locator(':scope > div').innerText();
     assert.match(report, /11 distinct source ranges/);
     assert.match(report, /10 observed source ranges overlap 10 migration entries/);
     await heading.evaluate(el => el.focus());
     await release();
     await assertCase('Recorded', '145487', 'Recorded Pending summary ' + profile, report);
-    assert.equal(await status.innerText(), 'Package prepared and retained · ' + (await button(/Download prepared ZIP/).first().innerText()).split(' ').at(-1));
+    assert.equal(await status.innerText(), 'Recorded case opened.');
 
     for (const failure of [null, 504, { Err: 'another on-demand request is running' },
       live({ Err: { InvalidEvidence: { MalformedPayload: { id: 145483n, observation: 1n } } } })]) {
@@ -212,6 +268,18 @@ try {
       assert.equal(digest(await packageBytes()), digest(firstPackage));
     }
     assert.equal(calls.filter(([method]) => method === 'begin_membership_review').length, 0);
+    await attribution.selectOption('omit');
+    await footer.selectOption('omit');
+    await button('Prepare and retain ZIP').click();
+    await prepared.waitFor();
+    const revision = await packageBytes();
+    assert.notEqual(digest(revision), digest(firstPackage));
+    const finalPath = output + '/' + profile + '-current.zip';
+    await writeFile(finalPath, revision);
+    assert.doesNotMatch(unzip(finalPath, 'review.md').toString(), /Local test attribution|Optional local footer/);
+    assert.deepEqual(await packageBytes(/Download earlier ZIP/), firstPackage);
+    await openSaved('145487');
+    assert.deepEqual(await packageBytes(), revision);
 
     await returnLive();
     await holdInspection('145487');
@@ -240,6 +308,37 @@ try {
       assert.equal(await inspect.isEnabled(), true);
     }
     assert.equal(calls.filter(([method]) => method === 'begin_membership_review').length, 0);
+    if (profile === 'inspector') {
+      await page.reload();
+      await page.waitForFunction(() => typeof window.configure === 'function');
+      const configure = id => page.evaluate(id => window.configure({ subject: { kind: 'ready',
+        profile: { id: 'urn:ic-widgets:inspection-subject', major: 1 }, value: { kind: 'proposals', proposalIds: [id] },
+      } }), id);
+      const unsupported = id => live({ Err: { InvalidEvidence: { UnsupportedAction:
+        { id: BigInt(id), function: [7], observation: 1n } } } });
+      hold = true;
+      mode = 'config';
+      membershipFailure = unsupported('145483');
+      const membership = page.waitForRequest(row => row.url().endsWith('/begin_membership_review/145483'));
+      await configure('145483');
+      await membership;
+      assert.match(await frame.locator('#report-status').innerText(), /Identifying proposal/);
+      const specialist = page.waitForRequest(row => row.url().endsWith('/inspect_proposal_operation/145483'));
+      const firstReply = pending;
+      pending = undefined;
+      hold = true;
+      firstReply();
+      await specialist;
+      await openSaved('145487');
+      await configure('145484');
+      await release();
+      assert.match(await heading.innerText(), /#145487.*Saved.*Registry 67096/);
+      assert.equal(await heading.evaluate(el => el.ownerDocument.activeElement === el), true);
+      membershipFailure = unsupported('145484');
+      await returnLive();
+      await heading.getByText('#145484', { exact: true }).waitFor();
+      assert.match(await heading.innerText(), /Subnet configuration.*Live/);
+    }
     await page.screenshot({ path: output + '/' + profile + '.png' });
     assert.deepEqual(errors, []);
     assert.deepEqual(outside, []);

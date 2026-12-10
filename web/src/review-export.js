@@ -24,6 +24,31 @@ export function renderPublicationPreview(element, markdown) {
   element.innerHTML = publicationPreview.render(markdown);
 }
 
+export function markdownCopyField() {
+  const input = Object.assign(el('textarea'), { readOnly: true, rows: 8 });
+  const label = el('label', 'Generated Markdown', input);
+  label.hidden = true;
+  return { label, clear() { label.hidden = true; input.value = ''; }, async copy(markdown, active, status) {
+    try {
+      await navigator.clipboard.writeText(markdown);
+      if (active()) status.textContent = 'Review Markdown copied.';
+    } catch {
+      if (!active()) return;
+      label.hidden = false;
+      input.value = markdown;
+      input.focus();
+      input.select();
+      status.textContent = 'Review Markdown selected for manual copying. Press Ctrl+C or Command+C, or use the browser’s Copy command.';
+    }
+  } };
+}
+
+export async function mapPng(canvas) {
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('The map PNG could not be generated.');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
 export function reportMap(snapshot) {
   const view = { width: 1600, height: 790 };
   const projection = mapProjection(view, fitLocations(snapshot.geography.locations, view));

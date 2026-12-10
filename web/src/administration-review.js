@@ -1,7 +1,7 @@
 import { IDL } from '@icp-sdk/core/candid';
 import { liveError, result } from './client.js';
 import { dashboardUrl } from './dashboard.js';
-import { normalizedTemplate, publicationReview } from './publication-preparation.js';
+import { publicationOptions, publicationReview } from './publication-preparation.js';
 import { sha256 } from './review-case.js';
 import { reviewZip } from './review-export.js';
 import { escape, markdownTable } from './review-markdown.js';
@@ -444,19 +444,10 @@ function markdown(data, { vote, summary, attribution }, style) {
   ].filter(Boolean).join('\n\n') + '\n';
 }
 
-export function administrationPublicationOptions(draft, template) {
-  const saved = normalizedTemplate(template ?? {});
-  const attributionMode = draft.attributionMode ?? (draft.attribution?.trim() ? 'custom' : 'default');
-  const footerMode = draft.footerMode ?? (draft.footer === undefined ? 'default' : draft.footer ? 'custom' : 'omit');
-  const attribution = attributionMode === 'omit' ? '' : attributionMode === 'custom' ? draft.attribution ?? '' : saved.attribution;
-  // Before explicit modes, custom text could still inherit the saved links.
-  const neuronLinks = attributionMode === 'omit' ? '' : draft.attributionMode === 'custom' ? draft.attributionLinks ?? '' : saved.neuronLinks;
-  const footer = footerMode === 'omit' ? '' : footerMode === 'custom' ? draft.footer ?? '' : saved.footer;
-  return { attributionMode, footerMode, template: normalizedTemplate({ ...saved, attribution, neuronLinks, footer }) };
-}
+export { publicationOptions as administrationPublicationOptions } from './publication-preparation.js';
 
 export function administrationMarkdown(data, draft, template) {
-  const options = administrationPublicationOptions(draft, template);
+  const options = publicationOptions(draft, template);
   return publicationReview(markdown, data, { vote: draft.vote, summary: draft.summary }, options.template);
 }
 
