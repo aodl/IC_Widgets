@@ -151,6 +151,15 @@ fn apply_observation(
     window
 }
 
+enum PreparedAnalysis {
+    Membership(Box<LiveReview>),
+    Split(Box<SplitObservation>),
+}
+
+fn supported(function: i32) -> bool {
+    governance::is_membership(function) || function == governance::SPLIT_SUBNET_FUNCTION
+}
+
 #[ic_cdk::update]
 async fn prepared_spike_tick() -> Result<(), String> {
     crate::require_controller()?;
@@ -162,27 +171,40 @@ async fn prepared_spike_tick() -> Result<(), String> {
     state.pending = true;
     commit(state.clone());
 
-    if state.snapshot.proposal.is_none() {
+    let decided_and_closed = state.snapshot.state == "Voting closed"
+        && state
+            .snapshot
+            .observed
+            .as_ref()
+            .is_some_and(|row| matches!(row.decision_status, 2..=5));
+    if state.snapshot.proposal.is_none() || decided_and_closed {
+        let retired = state.snapshot.proposal;
         let sources = store::config().sources;
         let (pending, voting) = activity::discover(&mut request, sources.governance, true).await;
         let voting = voting.expect("voting scan requested");
         state.snapshot.complete_discovery = pending.complete && voting.complete;
-        state.snapshot.proposal =
-            voting
-                .rows
-                .into_iter()
-                .rev()
-                .find_map(|(id, (row, received))| {
-                    let window =
-                        VotingObservation::new(&row, received).voting_window(time(), MAX_AGE);
-                    (window == VotingWindow::AcceptingVotes
-                        && row
-                            .executable()
-                            .is_some_and(|action| governance::is_membership(action.nns_function)))
-                    .then_some(id)
-                });
+        let selected = voting
+            .rows
+            .into_iter()
+            .rev()
+            .find_map(|(id, (row, received))| {
+                let window = VotingObservation::new(&row, received).voting_window(time(), MAX_AGE);
+                (window == VotingWindow::AcceptingVotes
+                    && Some(id) != retired
+                    && row
+                        .executable()
+                        .is_some_and(|action| supported(action.nns_function)))
+                .then_some(id)
+            });
+        if selected.is_some() {
+            state.snapshot.proposal = selected;
+            state.snapshot.observed = None;
+        }
     }
-    let outcome = if let Some(id) = state.snapshot.proposal {
+    let outcome = if decided_and_closed && state.snapshot.observed.is_some() {
+        // Keep serving the closed observation until discovery selects a replacement.
+        Ok(())
+    } else if let Some(id) = state.snapshot.proposal {
         refresh(&mut request, &mut state, id).await
     } else {
         state.snapshot.state = "No supported accepting-votes proposal in scanned scope".into();
@@ -222,7 +244,20 @@ async fn refresh(request: &mut Request, state: &mut State, id: u64) -> Result<()
         VotingWindow::AcceptingVotes
             if initial.decision_status == 1 && request.needs_wire_replies() =>
         {
-            let review = review(request, sources, &[id]).await;
+            let analysis = match action.map(|(function, _)| function) {
+                Some(governance::SPLIT_SUBNET_FUNCTION) => split::observe(request, sources, &[id])
+                    .await
+                    .map(|split| PreparedAnalysis::Split(Box::new(split))),
+                Some(function) if governance::is_membership(function) => {
+                    review(request, sources, &[id])
+                        .await
+                        .map(|(review, _)| PreparedAnalysis::Membership(Box::new(review)))
+                }
+                _ => {
+                    state.snapshot.state = "This executable has no prepared analysis".into();
+                    return Ok(());
+                }
+            };
             let (current, receipt, current_action) =
                 observe(request, sources.governance, id).await?;
             let window = apply_observation(state, current, receipt, current_action);
@@ -237,7 +272,7 @@ async fn refresh(request: &mut Request, state: &mut State, id: u64) -> Result<()
                 state.snapshot.state = "Analysis stopped because the proposal changed".into();
                 return Ok(());
             }
-            let (review, _) = review?;
+            let analysis = analysis?;
             let archive = request
                 .prepared_sources
                 .as_ref()
@@ -246,19 +281,40 @@ async fn refresh(request: &mut Request, state: &mut State, id: u64) -> Result<()
                 state.snapshot.state = "Source evidence exceeds the spike byte limit".into();
                 return Ok(());
             }
-            let bytes = candid::encode_args((
-                nexus_review_engine::ANALYSIS_VERSION,
-                sources,
-                &review,
-                &request.receipts,
-                Some(&archive.replies),
-            ))
-            .expect("encode factual result");
+            let source_replies = Some(&archive.replies);
+            let version = nexus_review_engine::ANALYSIS_VERSION;
+            let (schema, bytes) = match analysis {
+                PreparedAnalysis::Membership(review) => (
+                    1,
+                    candid::encode_args((
+                        version,
+                        sources,
+                        review,
+                        &request.receipts,
+                        source_replies,
+                    )),
+                ),
+                PreparedAnalysis::Split(split) => (
+                    2,
+                    candid::encode_args((
+                        version,
+                        sources,
+                        LiveResponse {
+                            registry_version: request.version,
+                            outcome: Ok(split),
+                            receipts: request.receipts.clone(),
+                            usage: request.usage(),
+                        },
+                        source_replies,
+                    )),
+                ),
+            };
+            let bytes = bytes.expect("encode factual result");
             if bytes.len() > MAX_RESULT_BYTES {
                 state.snapshot.state = "Analysis exceeds the spike byte limit".into();
             } else {
                 state.snapshot.result_sha256 = Some(sha256(&bytes));
-                state.snapshot.result_schema = Some(1);
+                state.snapshot.result_schema = Some(schema);
                 state.snapshot.result = Some(bytes);
                 state.snapshot.state = "Prepared".into();
             }

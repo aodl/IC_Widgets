@@ -708,18 +708,22 @@ impl Request {
         LiveResponse {
             registry_version: self.version,
             outcome,
-            usage: LiveUsage {
-                started_at: self.started_at,
-                finished_at: time(),
-                calls: self.physical_calls,
-                source_bytes: self.bytes,
-                instructions: call_context_instruction_counter(),
-                balance_before: self.balance_before,
-                balance_after: canister_cycle_balance(),
-                peak_batch_reservation: self.peak_batch_reservation,
-                cache: Some(self.cache),
-            },
+            usage: self.usage(),
             receipts: self.receipts,
+        }
+    }
+
+    fn usage(&self) -> LiveUsage {
+        LiveUsage {
+            started_at: self.started_at,
+            finished_at: time(),
+            calls: self.physical_calls,
+            source_bytes: self.bytes,
+            instructions: call_context_instruction_counter(),
+            balance_before: self.balance_before,
+            balance_after: canister_cycle_balance(),
+            peak_batch_reservation: self.peak_batch_reservation,
+            cache: Some(self.cache.clone()),
         }
     }
 

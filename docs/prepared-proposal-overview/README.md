@@ -50,7 +50,7 @@ The working recommendation is to test the Reviewer placement first with strict a
 | --- | --- | --- |
 | Membership | Native pinned comparison, multiple subnets and scenarios | Synthetic diagram, native single-proposal service experiment |
 | Merge | Pinned routing observations and contextual registered rosters | Destination hosting committee and earlier incomplete overlap evidence |
-| Split | Parent, preparation basis and two result maps | Four states from the selected preparation example |
+| Split | Parent, preparation basis and two result maps | Certified observed-parent result in the disposable replica, plus the recorded preparation example |
 | API Boundary, Firewall, Administration, subnet configuration | Existing bounded specialist workflows | Await explicit overview and prepared-result coverage |
 | InstallCode, including the excluded merging-canister code proposal | Recognition alone gives no substantive code analysis | Recognised without a result |
 
@@ -122,3 +122,11 @@ A retained certified comparison now opens a local review editor. The independent
 Each review ZIP contains the generated Markdown, the exact certified snapshot and a manifest with both file digests and the original result revision. Changed drafts create separately downloadable ZIPs and leave earlier bytes intact. Deleting the saved evidence entry leaves its prepared ZIPs accessible in Saved reviews. An offline re-import can reconnect the earlier draft and packages to the same certified revision. Geographic maps, bulk preparation and production publishing remain outside this prepared fixture.
 
 The offline PocketIC browser test retained two different Markdown versions with Vote Pending, verified both manifest digests and the exact embedded certified snapshot, and matched the blocked-clipboard fallback to the selected Markdown. It verified that both ZIPs remained listed after local evidence deletion and reopened byte-for-byte after re-import, with the latest draft restored.
+
+### Prepared Split
+
+The disposable Reviewer uses the same pinned Split analysis as the expert editor. The prepared request checks the observed parent. It assumes no preparatory proposals. The editor shows both results against that parent when the partition is valid and carries forward the existing execution prerequisites and gaps. Switching to the next eligible proposal requires a fresh observation establishing that Governance has reached a decision and voting has closed. When discovery finds no replacement, the closed observation remains visible. An awaiting-decision case still occupies the single slot.
+
+The browser verifies the certificate, result digest and raw-source receipts before opening the native Split editor. The certified source archive is separately downloadable from that editor. Retaining the Split case uses the existing portable Split record and Saved reviews workflow. Its ordinary review ZIP carries the Split case and its evidence, while the outer certified snapshot remains in the separate source archive. A saved Split can be reopened without the replica, retaining the original pin, basis, draft and publication tools.
+
+The PocketIC run stored a 58,582-byte Split result. Selecting and preparing it added 70 source calls and used 444,137,356 cycles across preparation and two certificate-bearing queries. Both queries returned the same snapshot. Chromium at 390 pixels verified the observed 50-node parent and independent 25-node result maps, saved-case and draft reopening during a gateway outage, focus return, both PNG/ZIP comparisons and the manual-copy Markdown fallback.

@@ -2,6 +2,7 @@ import { Actor, HttpAgent } from '@icp-sdk/core/agent';
 import { IDL, idlLabelToId } from '@icp-sdk/core/candid';
 import { Principal } from '@icp-sdk/core/principal';
 import { idlFactory } from './src/reviewer.did.js';
+import { saveableSplitCase } from './src/split-case.js';
 import { verifyPreparedSnapshot } from './prepared-spike-proof.mjs';
 
 const bytes = IDL.Vec(IDL.Nat8);
@@ -22,8 +23,9 @@ const snapshotType = IDL.Record({
   state: IDL.Text,
   source_calls: IDL.Nat32,
 });
-const response = idlFactory({ IDL }).fieldsAsObject().review_on_demand.retTypes[0]
-  .alternativesAsObject[idlLabelToId('Ok')].fieldsAsObject;
+const methods = idlFactory({ IDL }).fieldsAsObject();
+const response = methods.review_on_demand.retTypes[0].alternativesAsObject[idlLabelToId('Ok')].fieldsAsObject;
+const splitResponse = methods.observe_subnet_split.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
 const sourceReplyType = IDL.Record({
   observation: IDL.Nat64, argument: bytes, reply: IDL.Opt(bytes),
 });
@@ -70,6 +72,20 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
     throw new Error('The prepared result does not match its revision digest.');
   }
   const [schema] = snapshot.result_schema;
+  const identity = { snapshot, reviewer: trust.canister.toText(),
+    revision: Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') };
+  if (schema === 2) {
+    const [version, sources, response, [wire]] = IDL.decode([
+      ...resultTypes.slice(0, 2), splitResponse, IDL.Opt(IDL.Vec(sourceReplyType)),
+    ], result);
+    if (!wire) throw new Error('The certified source archive is missing.');
+    const sourceReplies = await verifySourceReplies(wire, response.receipts);
+    const split = await saveableSplitCase({ Ok: response }, true);
+    if (split.data.id !== String(snapshot.proposal[0])) {
+      throw new Error('The prepared split is inconsistent with the catalogue entry.');
+    }
+    return { ...identity, split, version, sources, receipts: response.receipts, sourceReplies };
+  }
   if (schema !== undefined && schema !== 1) throw new Error('Prepared result schema is unsupported.');
   const [version, sources, review, receipts, archive] = IDL.decode(
     schema === 1 ? [...resultTypes, IDL.Opt(IDL.Vec(sourceReplyType))] : resultTypes, result,
@@ -82,8 +98,7 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
     throw new Error('The prepared review is inconsistent with the catalogue entry.');
   }
   const sourceReplies = wire && await verifySourceReplies(wire, receipts);
-  return { snapshot, version, sources, review, receipts, sourceReplies, reviewer: trust.canister.toText(),
-    revision: Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') };
+  return { ...identity, version, sources, review, receipts, sourceReplies };
 }
 
 export async function connectPrepared({ host, canisterId, rootKey }) {

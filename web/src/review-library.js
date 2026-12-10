@@ -344,9 +344,9 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       const id = row.key.slice('split/'.length);
       if (!match('Split', row.proposal, row.registry, id)) continue;
       items.push(el('li', el('label', caseSelection(id), ' Split #' + row.proposal + ' · Registry ' + row.registry + ' · ' + row.basis + ' · ' + id.slice(0, 8)),
-        openSplit ? action('Open Split review #' + row.proposal, () => {
-          saved.open = false;
-          openSplit(row);
+        openSplit ? action('Open Split review #' + row.proposal, event => {
+          openSplit(row, event);
+          if (!event.defaultPrevented) saved.open = false;
         }) : el('p', 'Open this case from Saved split reviews.')));
     }
     for (const row of rows.filter(row => row.key.startsWith('administration/'))) {

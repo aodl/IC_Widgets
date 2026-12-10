@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 
-const [gateway, canisterId, key] = process.argv.slice(2);
+const [gateway, canisterId, key, family] = process.argv.slice(2);
 const rootKey = Array.from(Buffer.from(key, 'hex'));
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({
@@ -19,22 +19,24 @@ try {
   });
   const html = await readFile(new URL('../prototypes/proposal-overview/prepared.html', import.meta.url));
   const css = await readFile(new URL('../prototypes/proposal-overview/style.css', import.meta.url));
+  const widgetCss = await readFile(new URL('./styles.css', import.meta.url));
   const origin = 'http://127.0.0.1:8686';
   const queryPaths = [];
-  let unavailable = false;
+  const replica = { unavailable: false };
   await page.route('**/*', async route => {
     const path = new URL(route.request().url()).pathname;
     assert.equal(new URL(route.request().url()).origin, origin);
     switch (path) {
       case '/': return route.fulfill({ body: html, contentType: 'text/html' });
       case '/style.css': return route.fulfill({ body: css, contentType: 'text/css' });
+      case '/widget.css': return route.fulfill({ body: widgetCss, contentType: 'text/css' });
       case '/prepared.js': return route.fulfill({ body: bundle.outputFiles[0].text, contentType: 'text/javascript' });
       case '/fixture.json': return route.fulfill({ json: { host: origin, canisterId, rootKey } });
       default: {
         // A local development proxy. The browser still verifies the replica proof.
         assert.match(path, /^\/api\/v[234]\/(?:canister|subnet)\/[a-z0-9-]+\/(?:query|read_state)$/);
         queryPaths.push(path);
-        if (unavailable) return route.abort();
+        if (replica.unavailable) return route.abort();
         const response = await route.fetch({ url: new URL(path, gateway).href });
         return route.fulfill({ response });
       }
@@ -44,6 +46,77 @@ try {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });
   });
   await page.goto(origin);
+  if (family === 'split') await checkSplit(page, replica);
+  else await checkMembership(page, replica, queryPaths);
+  assert.ok(queryPaths.some(path => path.endsWith('/query')));
+} finally {
+  await browser.close();
+}
+
+async function checkSplit(page, replica) {
+  const open = page.getByRole('button', { name: 'Open Split proposal #91' });
+  await open.focus();
+  await page.keyboard.press('Enter');
+  const pin = page.getByText(/Certified prepared split · #91 · Registry \d+/);
+  await pin.waitFor();
+  const original = await pin.textContent();
+  await page.getByText('Observed parent · 50 nodes.', { exact: true }).waitFor();
+  for (const name of ['Remaining subnet', 'New subnet']) {
+    await page.getByRole('heading', { name: name + ' · 25 nodes · observed basis' }).waitFor();
+    await page.getByRole('group', { name: name + ' · observed result map' }).waitFor();
+  }
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await page.getByText('Certified preparation evidence', { exact: true }).click();
+  const archive = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download source evidence' }).click();
+  const zip = await (await archive).path();
+  const readEntry = name => execFileSync('unzip', ['-p', zip, name]);
+  const manifest = JSON.parse(readEntry('manifest.json'));
+  assert.ok(original.endsWith(manifest.registry));
+  assert.match(readEntry('certified-snapshot.didbin').subarray(0, 4).toString(), /^DIDL$/);
+  assert.ok(manifest.observations.some(row => row.method === 'get_value'));
+  await page.getByRole('button', { name: 'Retain split case' }).click();
+  await page.getByText('Split case saved in this browser.').waitFor();
+  await page.getByRole('textbox', { name: 'Reviewer summary' }).fill('Hold for routing and execution checks.');
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  assert.equal(await open.evaluate(el => el === document.activeElement), true);
+  replica.unavailable = true;
+  await page.reload();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await page.getByRole('button', { name: 'Open Split review #91' }).click();
+  await page.getByText(original.replace('Certified prepared split', 'Saved split'), { exact: true }).waitFor();
+  assert.equal(await page.getByRole('textbox', { name: 'Reviewer summary' }).inputValue(), 'Hold for routing and execution checks.');
+  assert.equal(await page.getByRole('textbox', { name: 'Vote' }).inputValue(), 'Pending');
+  const direct = new Map();
+  for (const name of ['remaining subnet', 'new subnet']) {
+    const png = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download ' + name + ' PNG' }).click();
+    const file = await png;
+    direct.set(file.suggestedFilename(), await readFile(await file.path()));
+  }
+  const pkg = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download review package' }).click();
+  const path = await (await pkg).path();
+  const entry = name => execFileSync('unzip', ['-p', path, name]);
+  const packageManifest = JSON.parse(entry('manifest.json'));
+  assert.equal(packageManifest.registry, manifest.registry);
+  assert.equal(packageManifest.basis, 'observed');
+  assert.notEqual(packageManifest.results.remaining.rosterSha256, packageManifest.results.destination.rosterSha256);
+  assert.equal(direct.size, 2);
+  const markdown = entry('review.md').toString();
+  assert.match(markdown, /Hold for routing and execution checks\./);
+  assert.match(markdown, /\*\*VOTE\*\*: Pending/);
+  for (const [name, bytes] of direct) assert.deepEqual(entry(name), bytes);
+  await page.getByRole('button', { name: 'Copy Markdown' }).click();
+  await page.getByText('Markdown selected for manual copying.', { exact: true }).waitFor();
+  assert.equal(await page.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), markdown);
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  assert.equal(await page.getByRole('button', { name: 'Open Split review #91' })
+    .evaluate(el => el === document.activeElement), true);
+  console.log('Browser verified prepared Split, two observed-basis result maps, certified source download, offline reopening, PNG/ZIP and copy parity.');
+}
+
+async function checkMembership(page, replica, queryPaths) {
   const open = page.getByRole('button', { name: 'Open Membership proposal #90' });
   await open.focus();
   await page.keyboard.press('Enter');
@@ -73,7 +146,7 @@ try {
   await page.getByText('Evidence saved in this browser.').waitFor();
   await page.getByRole('button', { name: 'Back to proposals' }).click();
   assert.equal(await open.evaluate(el => el === document.activeElement), true);
-  unavailable = true;
+  replica.unavailable = true;
   await page.reload();
   await page.getByText('Saved reviews', { exact: true }).click();
   const filter = page.getByRole('searchbox', { name: 'Filter by proposal or capture' });
@@ -198,8 +271,5 @@ try {
   await page.getByText('Saved evidence could not be verified.', { exact: true }).waitFor();
   assert.equal(await page.getByText('Saved evidence · Historical snapshot').isVisible(), false);
   assert.deepEqual(queryPaths.filter(path => path.endsWith('/call')), []);
-  assert.ok(queryPaths.some(path => path.endsWith('/query')));
   console.log('Browser verified a live prepared query, retained and reopened the same pinned evidence with identical source ZIP during an outage, migrated the earlier save, and restored keyboard focus.');
-} finally {
-  await browser.close();
 }

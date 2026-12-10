@@ -5,6 +5,7 @@ import { reviewZip } from './src/review-export.js';
 import { saveFile } from './src/view.js';
 import { insertCaseRow, readCases } from './src/review-case-store.js';
 import { mountReviewLibrary } from './src/review-library.js';
+import { mountSplitInspector } from './src/split-inspector.js';
 import { openPreparedPublication } from './prepared-spike-publication.mjs';
 
 const overview = document.querySelector('#overview');
@@ -51,7 +52,7 @@ function downloadSources(data, wire) {
   const files = [['certified-snapshot.didbin', wire]];
   const manifest = {
     schema: 'ic-widgets-prepared-source-evidence/1', reviewer, revision, analysisVersion: version,
-    registry: String(review.report.manifest.registry_version),
+    registry: data.split?.data.pin ?? String(review.report.manifest.registry_version),
     governance: sources.governance.toText(), registryCanister: sources.registry.toText(),
     observations: [],
   };
@@ -73,7 +74,8 @@ function downloadSources(data, wire) {
     });
   }
   files.push(['manifest.json', new TextEncoder().encode(JSON.stringify(manifest, null, 2))]);
-  saveFile('membership-' + review.report.manifest.proposals[0].id + '-source-evidence.zip',
+  const family = data.split ? 'split' : 'membership';
+  saveFile(family + '-' + data.snapshot.proposal[0] + '-source-evidence.zip',
     reviewZip(files), 'application/zip');
 }
 
@@ -176,9 +178,33 @@ async function start() {
     if (!data.review) throw new Error('Saved evidence has no analysis.');
     return data;
   }
+  function showSplit(trigger, data, wire) {
+    const back = () => {
+      inspector.stop();
+      detail.hidden = true;
+      detail.replaceChildren();
+      overview.hidden = false;
+      trigger?.focus();
+    };
+    const inspector = mountSplitInspector(undefined, { onSaved: () => library.refresh() });
+    detail.replaceChildren(button('Back to proposals', back), inspector.section);
+    if (data) {
+      const evidence = el('details');
+      evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision),
+        button('Download source evidence', () => downloadSources(data, wire)));
+      detail.append(el('p', voteLabel(data.snapshot.observed[0])), evidence);
+    }
+    overview.hidden = true;
+    detail.hidden = false;
+    return inspector;
+  }
   const library = mountReviewLibrary(async () => {
     throw new Error('Use a Review widget for interactive capture.');
   }, async () => {}, () => 'subnet', false, false, {
+    openSplit: (row, event) => {
+      event.preventDefault();
+      void showSplit(event.currentTarget).open(row);
+    },
     importPrepared: async file => {
       if (file.size > 340_000) throw new Error('The certified snapshot exceeds the size limit.');
       const wire = new Uint8Array(await file.arrayBuffer());
@@ -218,13 +244,15 @@ async function start() {
   const reply = await connection.read();
   const data = await readPreparedReply(reply, connection.trust);
   status.textContent = data.snapshot.complete_discovery ? data.snapshot.state : 'Governance scan incomplete. ' + data.snapshot.state;
-  if (!data.review) return;
+  if (!data.review && !data.split) return;
   const proposal = data.snapshot.proposal[0];
   const wire = new Uint8Array(IDL.encode([preparedRead], [reply]));
-  const open = button('Open Membership proposal #' + proposal, () => show(data, open, wire, async () => {
-    await retain(data, wire);
-    await library.refresh();
-  }));
+  const open = data.split
+    ? button('Open Split proposal #' + proposal, () => void showSplit(open, data, wire).openPrepared(data.split))
+    : button('Open Membership proposal #' + proposal, () => show(data, open, wire, async () => {
+      await retain(data, wire);
+      await library.refresh();
+    }));
   results.replaceChildren(el('p', voteLabel(data.snapshot.observed[0])), open);
 }
 
