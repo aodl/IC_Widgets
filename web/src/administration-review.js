@@ -265,9 +265,13 @@ export function administrationSummary(data) {
     if (fields.filter(([, a, b]) => a !== b).map(([label]) => label).join() === 'Provider') {
       direct += ' The provider reference is the only change among the fields interpreted here.';
     }
-    const allowance = option(action.node_allowance);
-    if (allowance !== undefined) notes.push('The requested allowance is the number of additional node registrations the operator can make.');
+    if (option(action.node_allowance) !== undefined) {
+      notes.push('The instruction sets the legacy node allowance. That value alone does not establish registration capacity.');
+    }
     if (action.rewardable_nodes.length) notes.push('The supplied rewardable-node counts replace the recorded totals for the operator.');
+    if (option(action.node_allowance) !== undefined || option(action.max_rewardable_nodes)?.length) {
+      notes.push('With node rewards enabled, the audited admission code checks type-specific maximum rewardable-node counts, subject to exceptions.');
+    }
     technicalNotes.push('The comparison covers the fields of the audited Registry mutation. Other schema fields and Registry execution invariants were not evaluated.');
     if (before && after && row.accepted) technicalNotes.push('The table compares effective values at the pin. Fields omitted by the instruction retain their current values under the audited mutation.');
     const proposed = option(action.node_provider_id);
@@ -298,7 +302,7 @@ export function administrationSummary(data) {
       const checkedNodes = administrationNodes(data);
       for (const item of dependencies) {
         const associated = checkedNodes.filter(node => node.record === 'Registered' && node.operator === item.id);
-        notes.push('Remaining operator dependency ' + item.id + '. ' + (associated.length
+        notes.push('Operator ' + item.id + ' references this provider in the pinned Registry record. ' + (associated.length
           ? `${associated.length} registered ${associated.length === 1 ? 'node was' : 'nodes were'} observed in the selected records.`
           : 'The operator’s node population has not been established.'));
       }
@@ -337,7 +341,7 @@ export function administrationSummary(data) {
   } else {
     technicalNotes.push('Operator and node checks cover only the selected records. Other dependencies have not been ruled out.');
   }
-  return { direct, fields, operators, notes: [...notes, ...technicalNotes], findings: notes, instruction };
+  return { direct, fields, operators, findings: notes, technicalNotes, instruction };
 }
 
 export function administrationNodes(data) {
@@ -453,6 +457,7 @@ function markdown(data, { vote, summary, attribution }, style) {
     ...relatedSummary(data.related).map(escape),
     ...(data.related?.proposals ?? []).map(row => `- [#${row.proposal}](${dashboardUrl('proposal', String(row.proposal))}) · ${lifecycleText(row.status)} · ${relatedReasons(row, data).map(escape).join(' / ')}`),
     ...earlierFindings(data).map(row => `- [#${row.proposal}](${dashboardUrl('proposal', String(row.proposal))}) · Earlier observed relationship · ${escape(row.reason)}`),
+    review.technicalNotes.length && collapsed('Comparison scope and qualifications', review.technicalNotes.map(escape).join('\n\n')),
     sources.length && collapsed('Source observations', sources.map(escape).join('\n\n')),
     style.footer,
   ].filter(Boolean).join('\n\n') + '\n';

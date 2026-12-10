@@ -201,11 +201,16 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
         [el('details', el('summary', item.id.slice(0, 11) + '…'), item.id), item.centre || 'Unresolved',
           item.provider ? dashboardLink('provider', item.provider, item.provider.slice(0, 11) + '…') : item.state])));
     const coverageNotes = el('ul');
-    content.append(coverageNotes, details);
+    content.append(coverageNotes);
+    if (summary.technicalNotes.length) {
+      content.append(el('details', el('summary', 'Comparison scope and qualifications'),
+        ...summary.technicalNotes.map(note => el('p', note))));
+    }
+    content.append(details);
 
     const relatedSection = el('div');
     function renderRelated() {
-      coverageNotes.replaceChildren(...administrationSummary(data).notes.map(note => el('li', note)));
+      coverageNotes.replaceChildren(...administrationSummary(data).findings.map(note => el('li', note)));
       const related = data.related;
       if (!related) {
         relatedSection.replaceChildren(el('p', 'Selected nodes and related open proposals have not been checked.'));

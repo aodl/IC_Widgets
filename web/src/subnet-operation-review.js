@@ -124,7 +124,7 @@ function findings(data) {
   const observed = distinctRanges(data.sourceRanges);
   return [
     'If executed successfully, this instruction changes canister routing from the source to the destination. Both Registry subnet records and their node rosters remain in place.',
-    `Checked routing shards yielded ${observed} distinct source ranges. The routing inventory is incomplete.`,
+    `Checked routing shards yielded ${observed} distinct source ${observed === 1 ? 'range' : 'ranges'}. The routing inventory is incomplete.`,
     count?.entries ? `${count.ranges} observed source ranges overlap ${count.entries} migration entries. The audited mutation rejects while those overlaps remain.`
       : count && observed ? 'No overlap was found among the observed source ranges. Other ranges remain unchecked.'
         : 'The observed data do not establish overlap coverage.',

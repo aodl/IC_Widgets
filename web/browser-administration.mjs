@@ -326,7 +326,7 @@ try {
       assert.equal(calls.length, verified);
       blocked = false;
       await editor.getByRole('button', { name: 'Return to live review' }).click();
-      for (const [id, text] of [['145284', /did not contain the proposed provider/], ['145285', /Remaining operator dependency/],
+      for (const [id, text] of [['145284', /did not contain the proposed provider/], ['145285', /references this provider in the pinned Registry record/],
         ['145286', /Incomplete or invalid before-state/]]) {
         await editor.getByLabel('Proposal ID').fill(id);
         await editor.getByLabel('Predecessor provider principal').fill('');
@@ -337,7 +337,10 @@ try {
         if (id === '145284') {
           await editor.getByText('The proposed data-centre record was verified at the Registry pin.').first().waitFor();
           await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
-          assert.match(await editor.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /<ins>17<\/ins>/);
+          const markdown = await editor.getByRole('textbox', { name: 'Generated Markdown' }).inputValue();
+          assert.match(markdown, /<ins>17<\/ins>/);
+          assert.match(markdown, /legacy node allowance.*does not establish registration capacity/);
+          assert.match(markdown, /Comparison scope and qualifications[\s\S]*audited Registry mutation/);
         }
         if (id === '145285') {
           relationshipReply = 'removal';
