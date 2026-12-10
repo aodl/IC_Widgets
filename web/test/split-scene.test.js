@@ -49,7 +49,7 @@ test('split discovery preserves a typed relationship in JSON-safe publication ev
   assert.match(publicationInteractions(fromSplit).join(' '), /Proposal #11.*would add the node to the source subnet/);
   const fromMembership = reviewCheckSummary([], undefined, observation(11n, 12n, 'Incoming', 'NewSubnetMember', 56)).interactions;
   assert.match(publicationInteractions(fromMembership).join(' '), /Proposal #12.*allocates this node to the new subnet/);
-  assert.match(publicationInteractions(fromMembership).join(' '), /wasn’t able to complete all checks/);
+  assert.match(publicationInteractions(fromMembership).join(' '), /partial search/);
 });
 
 test('forum links replace exact local split images while the package Markdown retains both paths', async () => {

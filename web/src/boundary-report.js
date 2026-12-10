@@ -44,10 +44,10 @@ export function boundaryCoverageTables(model, detailed = false) {
 
 export function boundaryPublication(model, draft, style) {
   const tables = boundaryCoverageTables(model);
-  return reviewMarkdown(model, draft, style, { headers: configs, fields, sections: [
+  return reviewMarkdown({ ...model, governance: model.final ?? model.governance }, draft, style, { headers: configs, fields, sections: [
     '## Geographical coverage and redundancy',
     markdownTable(tables.regions),
-    'Distances compare registered locations at ' + tables.referenceCount + ' fixed reference sites, including outgoing sites. Alternatives require a different registered data centre. Affiliation compares the selected nodes’ registered labels. Registered configuration and distances do not establish service health, capacity, latency or failover.',
+    'Distances compare registered locations at ' + tables.referenceCount + ' fixed reference sites, including outgoing sites. Alternatives require a different registered data centre. Affiliation compares the selected nodes’ registered labels.',
     markdownTable(tables.summary),
     tables.locations.rows.length && '### Affected registered locations',
     tables.locations.rows.length && markdownTable(tables.locations),
@@ -81,6 +81,6 @@ export function boundaryTechnical(model, draft) {
     '### All registered geographical references',
     'Ties use rounded metres, then registered data-centre ID and node principal in lexical order.',
     markdownTable(boundaryCoverageTables(model, true).locations),
-    'Registry domains, addresses and configured versions are configuration evidence.',
+    'Registry domains, addresses, configured versions and geographical distances describe configuration. Service health, capacity, latency and failover require operational measurements.',
   ].filter(Boolean).join('\n\n') + '\n';
 }

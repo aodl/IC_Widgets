@@ -1,3 +1,4 @@
+import { pendingVote, summaryPrompt } from './review-drafts.js';
 import MarkdownIt from 'markdown-it';
 import { replayLabel, roles } from './detail-model.js';
 import { drawMap, fitLocations, mapCoverage, mapProjection, mapScene, siteLabel } from './review-map.js';
@@ -22,6 +23,31 @@ publicationPreview.renderer.rules.image = (tokens, i) => tokens[i].attrGet('src'
 
 export function renderPublicationPreview(element, markdown) {
   element.innerHTML = publicationPreview.render(markdown);
+}
+
+export function markdownCopyField() {
+  const input = Object.assign(el('textarea'), { readOnly: true, rows: 8 });
+  const label = el('label', 'Generated Markdown', input);
+  label.hidden = true;
+  return { label, clear() { label.hidden = true; input.value = ''; }, async copy(markdown, active, status) {
+    try {
+      await navigator.clipboard.writeText(markdown);
+      if (active()) status.textContent = 'Review Markdown copied.';
+    } catch {
+      if (!active()) return;
+      label.hidden = false;
+      input.value = markdown;
+      input.focus();
+      input.select();
+      status.textContent = 'Review Markdown selected for manual copying. Press Ctrl+C or Command+C, or use the browser’s Copy command.';
+    }
+  } };
+}
+
+export async function mapPng(canvas) {
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('The map PNG could not be generated.');
+  return new Uint8Array(await blob.arrayBuffer());
 }
 
 export function reportMap(snapshot) {
@@ -123,7 +149,7 @@ export function publicationVariant(markdown, mapLink) {
   return markdown.replace(/^!\[[^\n]*\]\(map\.png\)$/m, () => text);
 }
 
-export const publicationRevision = scope => scope.pool ? 'boundary-membership/6' : 'subnet-membership/3';
+export const publicationRevision = scope => scope.pool ? 'boundary-membership/7' : 'subnet-membership/4';
 
 export function membershipPublication(snapshot, draft, template) {
   return publicationReview(snapshot.scope.pool ? boundaryPublication : reviewMarkdown, snapshot, draft, template);
@@ -190,8 +216,8 @@ export function markdownEditor(report, draft, isCurrent, draftChanged,
   let image, png = preparedMap && Promise.resolve(preparedMap), capturePromise;
   try { image = reportMap(snapshot); } catch { /* Offer a retry in the package action. */ }
   const ensureCapture = () => captured ?? (capturePromise ??= capture?.().catch(error => { capturePromise = undefined; throw error; }));
-  const vote = Object.assign(el('input'), { value: draft.vote ?? '' });
-  const summary = Object.assign(el('textarea'), { rows: 3, value: draft.summary ?? '' });
+  const vote = Object.assign(el('input'), { value: draft.vote ?? pendingVote });
+  const summary = Object.assign(el('textarea'), { rows: 3, value: draft.summary ?? '', placeholder: summaryPrompt });
   const attribution = Object.assign(el('input'), { value: draft.attribution ?? '' });
   const raw = Object.assign(el('textarea'), { readOnly: true, rows: 14 });
   raw.setAttribute('aria-label', 'Generated Markdown');
@@ -234,7 +260,7 @@ export function markdownEditor(report, draft, isCurrent, draftChanged,
     copyForum.hidden = !template?.mapPlaceholder;
     suggested.replaceChildren(...[
       template?.vote && action('Apply saved vote', () => { vote.value = template.vote; update(); }),
-      template?.summary && action('Apply saved TLDR', () => { summary.value = template.summary; update(); }),
+      template?.summary && action('Apply saved reviewer summary', () => { summary.value = template.summary; update(); }),
     ].filter(Boolean));
     draw();
   };

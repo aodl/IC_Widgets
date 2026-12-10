@@ -199,19 +199,39 @@ test('publication marks each changed value and keeps material coverage with the 
   assert.doesNotMatch(report, /<script>|Governance check|Other interactions|3 would exceed|Step [0-9]/);
   model.reviewChecks.interactions.findings.push({ proposal: '2', publication: 'A text reference to ' + add + ' requires context.' });
   assert.match(reviewMarkdown(model), /\[Proposal #2\].*text reference/s);
-  assert.match(reviewMarkdown(model), /wasn’t able to complete all checks/);
+  assert.match(reviewMarkdown(model), /partial search/);
 });
 
 
-test('publication distinguishes pending, failed, incomplete and complete search evidence', () => {
-  assert.match(publicationCoverage({ state: 'pending', findings: [] }), /hadn’t finished/);
-  assert.doesNotMatch(publicationCoverage({ state: 'pending', findings: [] }), /No references/);
-  assert.match(publicationCoverage({ state: 'failed', findings: [] }), /couldn’t check/);
-  assert.match(publicationCoverage({ state: 'incomplete', findings: [] }), /wasn’t able to complete all checks/);
-  assert.match(publicationCoverage({ state: 'stale', findings: [], previousIncomplete: true }), /earlier search.*wasn’t able to complete all checks/);
-  assert.match(publicationCoverage({ state: 'complete', findings: [] }), /I found no other open proposals referencing these nodes\./);
-  assert.match(publicationCoverage({ state: 'incomplete', findings: [{}] }), /wasn’t able to complete all checks/);
-  assert.match(publicationCoverage({ findings: [] }), /couldn’t verify/);
+test('publication distinguishes pending, failed, bounded, historical and complete search evidence', () => {
+  assert.match(publicationCoverage({ state: 'pending', findings: [] }), /still in progress/);
+  assert.match(publicationCoverage({ state: 'failed', findings: [] }), /did not complete/);
+  const bounded = publicationCoverage({ state: 'incomplete', findings: [] });
+  assert.match(bounded, /in the proposals checked/);
+  assert.doesNotMatch(bounded, /no other open proposals/);
+  const observedAt = '2026-12-09 12:30 UTC';
+  assert.match(publicationCoverage({ state: 'stale', findings: [], previousIncomplete: true, observedAt }),
+    /refresh failed.*2026-12-09 12:30 UTC.*part of the relevant proposals/);
+  assert.match(publicationCoverage({ state: 'complete', findings: [] }), /The search found no other open proposals referencing these nodes\./);
+  assert.match(publicationCoverage({ state: 'complete', findings: [], observedAt }, true), /historical search.*in its scope/);
+  assert.match(publicationCoverage({ state: 'incomplete', findings: [{}] }), /partial search/);
+  assert.match(publicationCoverage({ findings: [] }), /could not be verified/);
+});
+
+test('an explicit recommendation leads the review without changing Pending or the observed facts', () => {
+  const snapshot = {
+    scope: { ids: ['1'], step: 1, registry: '66344', subnet: 'subnet' }, beforeCount: 13, selectedCount: 7,
+    members: [{ id: 'outgoing', role: 'Removed' }], geography: {},
+    dimensions: [{ key: 'RegisteredCountry', label: 'Country', largest: metricDelta(2, 2) }],
+    governance: [{ id: 1n, lifecycle_status: 1, observed_at_nanos: 1n }],
+  };
+  const summary = 'I recommend rejection — the provider has not explained why this removal is necessary.';
+  const markdown = reviewMarkdown(snapshot, { vote: 'Pending', summary });
+  assert.match(markdown, /\*\*VOTE\*\*: Pending\n\n\*\*TLDR\*\*: I recommend rejection —/);
+  assert.ok(markdown.includes(summary));
+  assert.match(markdown, /largest country group contains 2 nodes in both states, representing 15% before and 29% after/);
+  assert.match(markdown, /Registry 66344.*#1 · Open observed/s);
+  assert.doesNotMatch(markdown, /I voted|VOTE\*\*: (?:NO|YES)|recommend adoption/);
 });
 
 test('publication keeps material checks as paragraphs and preserves the live structure on replay', () => {
@@ -228,8 +248,8 @@ test('publication keeps material checks as paragraphs and preserves the live str
     caseSha256: 'case', registry: '66344',
     coverage: { checked: 4, listed: 4, assignments: [[{ __principal__: 'incoming' }, { OtherSubnet: { __principal__: 'other' } }]] },
   }) }).snapshot);
-  assert.match(markdown, /Modelled margin: 2 additional faults tolerable[\s\S]*Incoming assignment concern for incoming: assigned to other\.\n\nI found no other open proposals referencing these nodes, although I wasn’t able to complete all checks\./);
-  assert.doesNotMatch(markdown, /unverified|## Summary|## Review findings|66344/);
+  assert.match(markdown, /Modelled margin: 2 additional faults tolerable[\s\S]*Incoming assignment concern for incoming: assigned to other\.\n\nThe search found no other references in the proposals checked\. Coverage was incomplete\./);
+  assert.doesNotMatch(markdown, /unverified|## Summary|## Review findings/);
   assert.match(reviewMarkdown({ ...snapshot, replay: { kind: 'Recorded action with synthetic evidence' } }),
     /This comparison uses synthetic evidence\./);
 });

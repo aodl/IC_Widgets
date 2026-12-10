@@ -1,5 +1,8 @@
 import { branch, hex, principal } from './view.js';
 
+export const pendingVote = 'Pending';
+export const summaryPrompt = 'Give your recommendation and the reason that decides it. If you finish with a required condition unverified, recommend rejection and say what would resolve it.';
+
 export function draftsByScene() {
   const drafts = new Map();
   return key => {

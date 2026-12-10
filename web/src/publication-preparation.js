@@ -6,7 +6,7 @@ const encoder = new TextEncoder();
 const fields = [
   ['heading', 'Review heading'], ['attribution', 'Reviewer attribution'],
   ['neuronLinks', 'Labelled neuron links, one Label | URL per line'],
-  ['vote', 'Suggested vote, applied only when requested'], ['summary', 'TLDR starting text'],
+  ['vote', 'Suggested vote, applied only when requested'], ['summary', 'Reviewer summary starting text'],
   ['mapPlaceholder', 'Forum map link or placeholder'], ['footer', 'Footer Markdown'],
 ];
 const maxBytes = 96 * 1024;
@@ -36,13 +36,62 @@ export function normalizedTemplate(value) {
   return out;
 }
 
+export function publicationOptions(draft, template) {
+  const saved = normalizedTemplate(template ?? {});
+  const attributionMode = draft.attributionMode ?? (draft.attribution?.trim() ? 'custom' : 'default');
+  const footerMode = draft.footerMode ?? (draft.footer === undefined ? 'default' : draft.footer ? 'custom' : 'omit');
+  const attribution = attributionMode === 'omit' ? '' : attributionMode === 'custom' ? draft.attribution ?? '' : saved.attribution;
+  // Before explicit modes, custom text could still inherit the saved links.
+  const neuronLinks = attributionMode === 'omit' ? '' : draft.attributionMode === 'custom' ? draft.attributionLinks ?? '' : saved.neuronLinks;
+  const footer = footerMode === 'omit' ? '' : footerMode === 'custom' ? draft.footer ?? '' : saved.footer;
+  return { attributionMode, footerMode, template: normalizedTemplate({ ...saved, attribution, neuronLinks, footer }) };
+}
+
+export function publicationChoices(draft, changed) {
+  function inputFor(key, label) {
+    const input = key === 'attribution' ? el('input') : Object.assign(el('textarea'), { rows: 3 });
+    input.value = draft[key] ?? '';
+    input.maxLength = key === 'footer' ? 12000 : 2000;
+    input.addEventListener('input', () => {
+      draft[key] = input.value;
+      changed();
+    });
+    return el('label', label, input);
+  }
+  function optionalBlock(key, label, ...fields) {
+    const mode = el('select', [['default', 'Use saved default'], ['custom', 'Customize'], ['omit', 'Omit']]
+      .map(([value, name]) => Object.assign(el('option', name), { value })));
+    const effective = styled('pre', 'publication-default');
+    const custom = el('div', fields);
+    const block = el('fieldset', el('legend', label), el('label', label + ' setting', mode), effective, custom);
+    mode.addEventListener('change', () => {
+      draft[key + 'Mode'] = mode.value;
+      changed();
+    });
+    return { block, mode, effective, custom };
+  }
+  const attribution = optionalBlock('attribution', 'Attribution', inputFor('attribution', 'Reviewer attribution'),
+    inputFor('attributionLinks', 'Attribution links (Label | Dashboard neuron URL)'));
+  const footer = optionalBlock('footer', 'Footer', inputFor('footer', 'Footer Markdown'));
+  return { fields: [attribution.block, footer.block], show(options) {
+    attribution.mode.value = options.attributionMode;
+    footer.mode.value = options.footerMode;
+    for (const [block, value] of [[attribution, [options.template.attribution, options.template.neuronLinks].filter(Boolean).join('\n')],
+      [footer, options.template.footer]]) {
+      block.custom.hidden = block.mode.value !== 'custom';
+      block.effective.textContent = block.mode.value === 'omit' ? 'Omitted from the review.'
+        : (block.mode.value === 'default' ? 'Saved default' : 'Current custom value') + (value ? '\n' + value : ' · empty');
+    }
+  } };
+}
+
 export function publicationReview(renderer, snapshot, draft = {}, template) {
   const heading = ordinary(template?.heading?.trim()).replace(/^#+\s+/, '');
   const links = neuronLinks(template?.neuronLinks ?? '').map(link => ({ ...link, label: ordinary(link.label) }));
   const footer = (template?.footer ?? '').split('\n').map(line => line.startsWith('>') ? line : line
     .split(/(https?:\/\/[^\s>\])]+)/).map(part => /^https?:\/\//.test(part) ? part : ordinary(part)).join('')).join('\n').trim();
   return renderer(snapshot, {
-    vote: ordinary(draft.vote), summary: ordinary(draft.summary), attribution: ordinary(draft.attribution),
+    vote: draft.vote, summary: draft.summary, attribution: ordinary(draft.attribution),
   }, { heading, links, attribution: ordinary(template?.attribution).trim(), footer });
 }
 

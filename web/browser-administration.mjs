@@ -190,9 +190,9 @@ try {
         console.error(await editor.innerText(), errors);
         throw error;
       });
-      assert.equal(await editor.getByLabel('Vote', { exact: true }).inputValue(), '');
+      assert.equal(await editor.getByLabel('Vote', { exact: true }).inputValue(), 'Pending');
       await editor.getByLabel('Vote', { exact: true }).fill('Pending');
-      await editor.getByLabel('Reviewer summary', { exact: true }).fill('The proposal registers the new principal. Separate proposals would be needed to move the two operators.');
+      await editor.getByLabel('Reviewer summary', { exact: true }).fill('I recommend rejection until the provider explains why the principal needs replacing.');
       if (!embedded && width === 1280) {
         await frame.locator('.saved-reviews > summary').click();
         const preferences = frame.locator('.saved-reviews').locator('details').filter({ has: frame.getByText('Publication template and ledger', { exact: true }) }).first();
@@ -211,7 +211,7 @@ try {
       await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
       await editor.getByText('Review Markdown selected for manual copying.').waitFor();
       const generated = editor.getByRole('textbox', { name: 'Generated Markdown' });
-      assert.match(await generated.inputValue(), /\*\*VOTE\*\* · Pending/);
+      assert.match(await generated.inputValue(), /\*\*VOTE\*\*: Pending\n\n\*\*TLDR\*\*: I recommend rejection/);
       assert.equal(await generated.evaluate(text => text.selectionEnd - text.selectionStart === text.value.length), true);
       await editor.getByRole('button', { name: 'Check selected nodes and related proposals' }).click();
       await editor.getByText('Relationship observation retained.').waitFor();
@@ -326,7 +326,7 @@ try {
       assert.equal(calls.length, verified);
       blocked = false;
       await editor.getByRole('button', { name: 'Return to live review' }).click();
-      for (const [id, text] of [['145284', /Material prerequisite concern/], ['145285', /Remaining operator dependency/],
+      for (const [id, text] of [['145284', /did not contain the proposed provider/], ['145285', /references this provider in the pinned Registry record/],
         ['145286', /Incomplete or invalid before-state/]]) {
         await editor.getByLabel('Proposal ID').fill(id);
         await editor.getByLabel('Predecessor provider principal').fill('');
@@ -337,7 +337,10 @@ try {
         if (id === '145284') {
           await editor.getByText('The proposed data-centre record was verified at the Registry pin.').first().waitFor();
           await editor.getByRole('button', { name: 'Copy review Markdown' }).click();
-          assert.match(await editor.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), /<ins>17<\/ins>/);
+          const markdown = await editor.getByRole('textbox', { name: 'Generated Markdown' }).inputValue();
+          assert.match(markdown, /<ins>17<\/ins>/);
+          assert.match(markdown, /legacy node allowance.*does not establish registration capacity/);
+          assert.match(markdown, /Comparison scope and qualifications[\s\S]*audited Registry mutation/);
         }
         if (id === '145285') {
           relationshipReply = 'removal';
@@ -412,9 +415,11 @@ try {
         const originalFile = library.getByLabel('Import portable case JSON');
         await originalFile.setInputFiles({ name: 'recorded-145280.json', mimeType: 'application/json', buffer: authenticRecord });
         await editor.getByText(/Saved review · #145280.*67059/).waitFor();
-        assert.match(await editor.locator('.markdown-preview').last().innerText(), /21:10:18Z/);
-        assert.match(await editor.locator('.markdown-preview').last().innerText(), /Disposable verification replay began/);
         assert.equal(await editor.evaluate(node => node.ownerDocument.activeElement.tagName), 'H3');
+        const preview = editor.locator('.markdown-preview').last();
+        await preview.getByText('Source observations', { exact: true }).click();
+        assert.match(await preview.innerText(), /21:10:18Z/);
+        assert.match(await preview.innerText(), /Disposable verification replay began/);
         const offline = calls.length;
         blocked = true;
         await editor.getByLabel('Saved review').selectOption({ index: 1 });

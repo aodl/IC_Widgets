@@ -51,8 +51,9 @@ its historical provenance. Existing saved revisions can reopen offline.
 Use Subnet operations review for bounded Registry configuration comparisons
 and function-59 routing review. The Merge editor reopens cases in the same
 browser and origin. Its contextual maps depict the registered rosters.
-They are displayed in the editor and are available as separate release evidence
-for #145487. The prepared ZIP contains the review and technical evidence.
+The editor exports each roster as a PNG and includes the same images with
+Markdown and technical evidence in the prepared ZIP. The original pin and
+each file digest are recorded in the manifest.
 
 Cross-origin portable Merge import, later lifecycle checks in that editor,
 configuration sequence projections, complete routing enumeration, live

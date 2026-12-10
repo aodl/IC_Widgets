@@ -1,3 +1,4 @@
+import { pendingVote } from './review-drafts.js';
 import { boundaryNote, countryMarkdown, countryToken } from './country-presentation.js';
 import { dashboardUrl } from './dashboard.js';
 import { calculationNote, comparisonCaption, criteriaNote, distanceHelp, distanceTitle, distributionTables, geographyNote,
@@ -42,6 +43,13 @@ export function reportScope(model) {
 export function escape(text) {
   return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replace(/[\\`*_{}\[\]|]/g, '\\$&').replace(/[\r\n]+/g, ' ');
+}
+
+export function reviewDecision({ vote = pendingVote, summary = '' }) {
+  return [
+    vote.trim() && '**VOTE**: ' + escape(vote.trim()),
+    summary.trim() && '**TLDR**: ' + summary.trim().split(/\n\s*\n/).map(escape).join('\n\n'),
+  ].filter(Boolean);
 }
 
 export function markdownTable({ headers, rows }) {
@@ -161,25 +169,27 @@ export function technicalMarkdown(model, { vote = '', summary = '', attribution 
   return blocks.filter(Boolean).join('\n\n') + '\n';
 }
 
-export function publicationCoverage(checks) {
+export function publicationCoverage(checks, historical = false) {
   if (!checks) return undefined;
   const found = checks.findings.length > 0;
-  const noMatches = 'I found no other open proposals referencing these nodes';
+  const when = checks.observedAt ? ' on ' + checks.observedAt : '';
   switch (checks.state) {
-    case 'pending': return 'I hadn’t finished checking other proposals when I prepared this review.';
+    case 'pending': return 'The search for related proposals is still in progress.';
     case 'failed':
-    case 'unavailable': return 'I couldn’t check other proposals.';
-    case 'stale': return 'I couldn’t refresh the search for related proposals. '
-      + (found ? 'The findings include earlier observations' : 'My earlier search found no other open proposals referencing these nodes')
-      + (checks.previousIncomplete !== false ? ', although I wasn’t able to complete all checks.' : '.');
-    case 'complete': return found ? undefined : noMatches + '.';
-    case 'incomplete': return found ? 'I wasn’t able to complete all checks for related proposals.'
-      : noMatches + ', although I wasn’t able to complete all checks.';
-    default: return 'I couldn’t verify the search for other proposals.';
+    case 'unavailable': return 'The search for related proposals did not complete.';
+    case 'stale': return 'The refresh failed. The last successful search' + when
+      + (found ? ' found the references listed here' : ' found no references in the proposals checked')
+      + (checks.previousIncomplete !== false ? ' and covered only part of the relevant proposals.' : '.');
+    case 'complete': return found ? undefined : historical
+      ? 'The historical search' + when + ' found no other references in its scope.'
+      : 'The search' + when + ' found no other open proposals referencing these nodes.';
+    case 'incomplete': return found ? 'The references shown come from a partial search.'
+      : 'The search found no other references in the proposals checked. Coverage was incomplete.';
+    default: return 'The scope of the search for related proposals could not be verified.';
   }
 }
 
-export function publicationInteractions(checks) {
+export function publicationInteractions(checks, historical = false) {
   if (!checks) return [];
   const groups = new Map();
   for (const item of checks.findings) {
@@ -202,10 +212,10 @@ export function publicationInteractions(checks) {
       .replace(/Both executable instructions reference this node\. Inspect the proposed operations and their applicability\.$/,
         'Both executable instructions refer to this node.');
     return markdownLink('proposal', item.proposal, 'Proposal #' + item.proposal) + ' · ' + escape(text);
-  }), ...[publicationCoverage(checks)].filter(Boolean).map(escape)];
+  }), ...[publicationCoverage(checks, historical)].filter(Boolean).map(escape)];
 }
 
-export function reviewMarkdown(model, { vote = '', summary = '', attribution = '' } = {}, style = {}, boundary) {
+export function reviewMarkdown(model, { vote, summary, attribution = '' } = {}, style = {}, boundary) {
   const { scope, members, dimensions, distances, geography, reviewChecks } = model;
   const [before, after] = [model.beforeCount, model.selectedCount];
   const maximum = value => value === undefined ? undefined : Math.floor(value / 3) + 1;
@@ -215,6 +225,15 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
   const removals = changes.length - additions;
   const count = n => n + (boundary ? ' Boundary role' : ' node') + (n === 1 ? '' : 's');
   const changeCount = [additions && 'add ' + count(additions), removals && 'remove ' + count(removals)].filter(Boolean).join(' and ');
+  const governance = model.governance ?? [];
+  const historical = governance.some(row => [2, 4, 5].includes(row.lifecycle_status));
+  const stableGroupSize = item => {
+    const n = Number(item.largest?.text);
+    return !item.partial && Number.isInteger(n) && n > 0 && n <= Math.min(before, after);
+  };
+  const concentration = before > 0 && after > 0 && before !== after
+    && (dimensions.find(item => item.key === 'RegisteredCountry' && stableGroupSize(item)) ?? dimensions.find(stableGroupSize));
+  const share = n => Math.round(Number(concentration.largest.text) / n * 100) + '%';
   const concernLines = (reviewChecks?.instructions ?? []).flatMap(row => {
     if (!row.publication || !scope.ids.slice(0, scope.step).includes(row.proposal)) return [];
     const relevant = row.publication.transitions.filter(item => item.subnet === scope.subnet);
@@ -232,7 +251,7 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
   const headers = [...nodeHeaders, ...(boundary?.headers ?? [])];
   const concerns = [
     ...new Set([...(boundary ? model.notes : concernLines), ...(model.publicationConcerns ?? [])].map(escape)),
-    ...publicationInteractions(checks),
+    ...publicationInteractions(checks, historical),
   ];
   const blocks = [
     (style.heading || style.links?.length || attribution.trim() || style.attribution)
@@ -240,16 +259,15 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
         + ([escape(attribution.trim() || style.attribution || ''), ...(style.links ?? []).map(({ label, url }) => '[' + escape(label) + '](' + url + ')')]
           .filter(Boolean).map((text, index) => (index ? ' - ' : ' | ') + text).join(''))
       : '# Proposal review · ' + scope.ids.map(id => markdownLink('proposal', id, '#' + id)).join(' + '),
-    vote.trim() && '**VOTE**: ' + escape(vote.trim()),
-    summary.trim() && '**TLDR**: ' + summary.trim().split(/\n\s*\n/).map(escape).join('\n\n'),
+    ...reviewDecision({ vote, summary }),
     !boundary && 'Subnet ' + markdownLink('subnet', scope.subnet),
     before !== undefined && after !== undefined
       ? (boundary ? 'API Boundary Node pool · ' : 'Subnet membership · ') + change(metricDelta(before, after))
         + (boundary ? (after === 1 ? ' role.' : ' roles.') : after === 1 ? ' node.' : ' nodes.')
       : boundary && 'API Boundary Node pool',
     boundary && !model.proposed ? 'The selected change is inapplicable at this pin. The map shows the registered baseline.'
-      : changeCount ? changeCount[0].toUpperCase() + changeCount.slice(1) + '.'
-      : 'Membership is unchanged.',
+      : changeCount ? 'The selected comparison would ' + changeCount + '.'
+      : boundary ? 'The registered role pool is unchanged in the selected comparison.' : 'Membership is unchanged in the selected comparison.',
     boundary && changes.some(node => node.role === 'Removed') && 'Boundary role removal leaves the node registered.',
     escape(reportScope(model)),
     (model.replay?.activity || model.replay?.compositionFixture || /synthetic/i.test(model.replay?.kind ?? '')
@@ -257,27 +275,34 @@ export function reviewMarkdown(model, { vote = '', summary = '', attribution = '
       && 'This comparison uses synthetic evidence.',
     model.replay?.roleSupplement && 'Synthetic role evidence supplements this recorded comparison.',
     ...concerns,
+    scope.registry && 'Registry ' + scope.registry + '.',
+    ...governance.filter(row => row.observed_at_nanos !== undefined).map(row => escape(governanceText(row, model.replay))),
     '## Map', '![Map of registered node locations for the selected comparison](map.png)',
     'Add (green) · Remove (red) · Unchanged (blue).',
     geography.mapped < geography.total && (geography.total - geography.mapped) + ' nodes have no usable registered location.',
     '## Node changes',
     changes.length ? markdownTable({ headers, rows: nodeRows(changes, true, boundary?.fields) }) : 'No membership changes in the selected comparison.',
     retained.length && collapsed('Other Nodes (' + retained.length + ')', markdownTable({ headers, rows: nodeRows(retained, false, boundary?.fields) })),
-    '## Decentralisation', 'Arrows show <del>before</del> → <ins>proposed</ins>. A single value is unchanged.',
-    ...distributionTables.flatMap(({ key, title, help }) => [
-      '### ' + title, key === 'coefficient'
-        ? (boundary ? 'The smallest number of registered entities that together contain more than one-third of the pool’s roles. This describes registered concentration.'
-          : "The smallest number of registered entities that together contain more than one-third of the subnet's nodes.")
-          + (before === undefined || after === undefined ? '' : ' The maximum possible is ' + change(metricDelta(maximum(before), maximum(after))) + '.')
-        : boundary ? help.replaceAll('subnet', 'pool') : help,
-      markdownTable({ headers: dimensions.map(item => item.label), rows: [dimensions.map(item => ({ delta: item[key] ?? {} }))] }),
-    ]),
+    dimensions.length && '## Decentralisation',
+    ...(dimensions.length ? distributionTables.flatMap(({ key, title }) => {
+      const row = markdownTable({ headers: dimensions.map(item => item.label), rows: [dimensions.map(item => ({ delta: item[key] ?? {} }))] });
+      if (key === 'distinct') return [collapsed(title, row)];
+      if (key === 'largest') return ['### ' + title, row];
+      return ['### ' + title,
+        (boundary ? 'The coefficient counts the fewest registered groups containing more than one-third of the pool’s roles.'
+          : 'The coefficient counts the fewest registered groups containing more than one-third of the subnet’s nodes.')
+          + (before === undefined || after === undefined ? '' : ' The maximum possible is ' + change(metricDelta(maximum(before), maximum(after))) + '.'),
+        row,
+      ];
+    }) : []),
+    concentration && 'The largest ' + escape(concentration.label.toLowerCase()) + ' group contains ' + concentration.largest.text
+      + (boundary ? ' roles' : ' nodes') + ' in both states, representing ' + share(before) + ' before and ' + share(after) + ' after the change.',
     dimensions.some(item => item.partial) && 'Some grouping evidence is missing. Values marked ≥ are recorded minimums.',
-    '### ' + distanceTitle,
-    'Straight-line distances between registered node locations.',
-    distances?.partial && 'Distances use only node pairs with usable registered coordinates.',
-    distances ? markdownTable({ headers: distances.columns.map(column => column.label),
-      rows: [distances.columns.map(column => ({ delta: column.delta }))] }) : 'Distance evidence unavailable.',
+    distances && collapsed(distanceTitle, [
+      distances.partial && 'Distances use only node pairs with usable registered coordinates.',
+      markdownTable({ headers: distances.columns.map(column => column.label),
+        rows: [distances.columns.map(column => ({ delta: column.delta }))] }),
+    ].filter(Boolean).join('\n\n')),
     ...(boundary?.sections ?? []), style.footer,
   ];
   return blocks.filter(Boolean).join('\n\n') + '\n';

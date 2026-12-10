@@ -1,9 +1,13 @@
+import { pendingVote, summaryPrompt } from './review-drafts.js';
+import { Principal } from '@icp-sdk/core/principal';
 import recorded from '../../crates/ic-sources/tests/fixtures/subnet-operations-67096/summary.json' with { type: 'json' };
 import locations from '../../crates/ic-sources/tests/fixtures/subnet-operations-67096/topology/topology-supplement.json' with { type: 'json' };
 import { sha256 } from './review-case.js';
 import { readCases, writeCaseRowsIf } from './review-case-store.js';
-import { renderPublicationPreview, reviewZip } from './review-export.js';
-import { escape, markdownTable } from './review-markdown.js';
+import { mapPng, markdownCopyField, renderPublicationPreview, reviewZip } from './review-export.js';
+import { publicationChoices, publicationOptions, publicationReview, publicationSettingsChanged } from './publication-preparation.js';
+import { drawMap, fitLocations, mapCoverage, mapLocations, mapProjection, mapScene } from './review-map.js';
+import { escape, markdownTable, reviewDecision } from './review-markdown.js';
 import { shortIds } from './detail-model.js';
 import { nodeMap } from './map-interaction.js';
 import { dashboardLink, dashboardUrl } from './dashboard.js';
@@ -17,6 +21,28 @@ const text = id => id.toText();
 const flag = value => value === undefined ? 'Unavailable' : value ? 'True' : 'False';
 const ranges = values => values.map(row => [text(row.start), text(row.end)]);
 const recordRange = row => [row.start, row.end];
+const dimensionLabels = { DataCenter: 'Data centres', RegisteredOwner: 'Data-centre owners',
+  RegisteredCountry: 'Countries', RegisteredContinent: 'Continents' };
+const distinctRanges = rows => new Set(rows.map(([start, end]) => start + '/' + end)).size;
+
+function overlapCounts(data) {
+  if (!data.overlaps) return undefined;
+  // Hex preserves the lexicographic byte order used by Registry for endpoints.
+  const keys = rows => rows.map(row => row.map(value => hex(Principal.fromText(value).toUint8Array())));
+  const entries = keys(data.overlaps);
+  const hit = keys(data.sourceRanges).filter(([start, end]) =>
+    entries.some(([otherStart, otherEnd]) => start <= otherEnd && otherStart <= end));
+  return { entries: entries.length, ranges: distinctRanges(hit) };
+}
+
+function earlierMergeFinding(data) {
+  if (!data.merge) return undefined;
+  const previous = recordedSubnetOperation();
+  if (data.pin === previous.pin || data.id !== previous.id || data.payload !== previous.payload
+      || data.source !== previous.source || data.destination !== previous.destination) return undefined;
+  const count = overlapCounts(previous);
+  return `Historical context · Registry ${previous.pin} (${previous.observed}) covered ${distinctRanges(previous.sourceRanges)} observed source ranges. ${count.ranges} overlapped ${count.entries} migration entries. This inspection does not reverify or resolve those findings.`;
+}
 const fields = [['Cooling down', 'cooling_down', 'coolingDown'], ['Halt at CUP height', 'halt_at_cup_height', 'haltAtCupHeight'],
   ['Halted', 'is_halted', 'isHalted']];
 const originalSource = 'Anonymous public IC queries with SDK query-signature verification. The recorded Governance bracket, routing and location observations were taken separately at the stated times.';
@@ -94,15 +120,26 @@ function findings(data) {
     'The instruction changes only supplied configuration fields. Registry flags alone do not establish a halted CUP, drained streams or synchronization.',
     data.otherFields.length ? 'Additional supplied fields are shown without evaluating their execution effects.' : '',
   ].filter(Boolean);
+  const count = overlapCounts(data);
+  const observed = distinctRanges(data.sourceRanges);
   return [
     'If executed successfully, this instruction changes canister routing from the source to the destination. Both Registry subnet records and their node rosters remain in place.',
-    data.sourceRanges.length ? `${data.sourceRanges.length} source ranges were found in the checked routing shards. Full routing inventory coverage is unknown.`
-      : 'No source range was established in the checked shards. Full routing inventory coverage is unknown.',
-    data.overlaps?.length ? `${data.overlaps.length} observed source ranges overlap migration entries. The audited mutation rejects while those overlaps remain.`
-      : data.overlaps ? 'No overlap was found among the observed source ranges. Unchecked routing shards remain outside this finding.'
-        : 'Migration overlap could not be checked.',
-    'Destination recovery, propagation, source removal and service health are separate operational outcomes.',
-  ];
+    `Checked routing shards yielded ${observed} distinct source ${observed === 1 ? 'range' : 'ranges'}. The routing inventory is incomplete.`,
+    count?.entries ? `${count.ranges} observed source ranges overlap ${count.entries} migration entries. The audited mutation rejects while those overlaps remain.`
+      : count && observed ? 'No overlap was found among the observed source ranges. Other ranges remain unchecked.'
+        : 'The observed data do not establish overlap coverage.',
+    earlierMergeFinding(data),
+    'Registry flags describe configuration. Halted CUP attainment, recovery, synchronization, subnet deletion and service health require separate operational evidence.',
+  ].filter(Boolean);
+}
+
+function registryObservationTimes(data) {
+  const records = data.technical?.recorded?.registryRecords;
+  const relevant = item => /^(canister_migrations|canister_ranges_|routing_table|subnet_record_)/.test(item);
+  if (records) return records.filter(row => relevant(row.key) && row.receipt?.observedAt)
+    .map(row => [row.key, row.receipt.observedAt]);
+  return (data.technical?.receipts ?? []).filter(row => relevant(row.item))
+    .map(row => [row.item, time(BigInt(row.observed_at))]);
 }
 
 function configuration(data) {
@@ -111,14 +148,44 @@ function configuration(data) {
     ? 'Omitted' : flag(data.requested[name])]);
 }
 
-export function subnetOperationMarkdown(data, draft) {
+const rosterMapName = (data, role) => `proposal-${data.id}-${role}-registered-roster-registry-${data.pin}.png`;
+
+function rosterMap(roster, data, id) {
+  const geography = mapLocations(roster.members);
+  const view = { width: 1600, height: 790 };
+  const header = 116;
+  const canvas = el('canvas');
+  canvas.width = view.width;
+  canvas.height = view.height + header;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#f7fbfb';
+  ctx.fillRect(0, 0, canvas.width, header);
+  ctx.fillStyle = '#132637';
+  ctx.font = 'bold 24px system-ui';
+  ctx.fillText('Proposal #' + data.id + ' · ' + roster.label, 20, 30);
+  ctx.font = '16px system-ui';
+  ctx.fillText('Registry ' + data.pin + ' · Subnet ' + roster.scope, 20, 56);
+  ctx.fillText(mapCoverage(geography, true) + ' · Dotted halo: co-located nodes', 20, 80);
+  ctx.fillText('Case ' + id, 20, 103);
+  const projection = mapProjection(view, fitLocations(geography.locations, view));
+  const scene = mapScene(geography, projection.project, view);
+  ctx.translate(0, header);
+  ctx.beginPath();
+  ctx.rect(0, 0, view.width, view.height);
+  ctx.clip();
+  drawMap(ctx, scene, projection.project);
+  return canvas;
+}
+
+export function subnetOperationMarkdown(data, draft, style = {}, rosters = []) {
   const comparison = data.requested && markdownTable({ headers: ['Configuration field', 'Observed', 'Requested'],
     rows: configuration(data).map(([label, before, requested]) => requested === 'Omitted' || requested === before || before === 'Unavailable'
       ? [label, before, requested] : [label, { text: before, role: 'del' }, { text: requested, role: 'ins' }]) });
   return [
-    '# Proposal review · [#' + data.id + '](' + dashboardUrl('proposal', data.id) + ')',
-    draft.vote && '**VOTE** · ' + escape(draft.vote),
-    draft.summary && '**Reviewer summary** · ' + escape(draft.summary),
+    '# ' + escape(style.heading || 'Proposal review') + ' · [#' + data.id + '](' + dashboardUrl('proposal', data.id) + ')',
+    style.attribution && escape(style.attribution),
+    ...(style.links ?? []).map(({ label, url }) => `[${escape(label)}](${url})`),
+    ...reviewDecision(draft),
     data.title && escape(data.title),
     escape(lifecycleText(data.lifecycle) + ' at the Governance observation ' + data.observed + '.'),
     data.pin && 'Registry ' + data.pin + (data.bracket ? ' · lifecycle bracket retained.' : ' · before-state unverified.'),
@@ -129,9 +196,12 @@ export function subnetOperationMarkdown(data, draft) {
     data.otherFields.length && markdownTable({ headers: ['Additional supplied field', 'Requested value'], rows: data.otherFields }),
     data.merge && data.bracket && data.subnets.length && markdownTable({ headers: ['Subnet', 'Registered members', 'Cooling down', 'Halt at CUP height', 'Halted'],
       rows: data.subnets.map(row => [row.id, String(row.members.length), flag(row.coolingDown), flag(row.haltAtCupHeight), flag(row.isHalted)]) }),
+    ...rosters.map(({ role, label }) => '![' + label + '](' + rosterMapName(data, role) + ')'),
     ...data.issues.map(escape),
+    data.related.length && '**Historically recorded related proposals**',
     ...data.related.map(([id, description]) => '- [#' + id + '](' + dashboardUrl('proposal', id) + ') · ' + escape(description)),
     escape(data.provenance),
+    style.footer,
   ].filter(Boolean).join('\n\n') + '\n';
 }
 
@@ -140,22 +210,26 @@ export function mountSubnetOperation({ back, onSaved }) {
   const content = el('div');
   const status = styled('p', 'status');
   status.setAttribute('role', 'status');
-  const section = styled('section', 'detail-section subnet-operation-review', title, action('Back to reviewing views', back), content, status);
+  const section = styled('section', 'detail-section subnet-operation-review', title, action('Back to reviewing views', back), content);
   const maps = [];
-  let generation = 0;
-  function clear() { generation++; maps.splice(0).forEach(map => map.dispose()); content.replaceChildren(); }
-  const attempt = async run => { try { await run(); } catch (error) { status.textContent = error.message; } };
-  async function show(data) {
-    clear();
-    const ticket = generation;
-    const active = () => ticket === generation && section.isConnected;
-    title.replaceChildren(dashboardLink('proposal', data.id, '#' + data.id), ' · ' + (data.merge ? 'Subnet merge' : data.source ? 'Subnet configuration' : 'Proposal instruction'));
-    const evidence = pretty(data);
-    const id = await sha256(encode.encode(evidence));
+  let publicationChanged;
+  function clear() {
+    if (publicationChanged) document.removeEventListener(publicationSettingsChanged, publicationChanged);
+    publicationChanged = undefined;
+    maps.splice(0).forEach(map => map.dispose());
+    content.replaceChildren();
+    title.textContent = 'Subnet operations review';
+    status.textContent = '';
+  }
+  const attempt = async (active, run) => {
+    try { await run(); } catch (error) { if (active()) status.textContent = error.message; }
+  };
+  async function show(data, state, active, link, evidence = pretty(data), retainedId) {
+    const id = retainedId ?? await sha256(encode.encode(evidence));
     const stored = await readCases();
     if (!active()) return;
     const caseKey = 'subnet-operation/' + id;
-    if (data.source && !stored.some(row => row.key === caseKey)) {
+    if (!retainedId && data.source && !stored.some(row => row.key === caseKey)) {
       try {
         await writeCaseRowsIf(active, { key: caseKey, id, body: evidence, proposal: data.id, registry: data.pin,
           bytes: encode.encode(evidence).length });
@@ -165,11 +239,29 @@ export function mountSubnetOperation({ back, onSaved }) {
       }
     }
     if (!active()) return;
+    title.replaceChildren(dashboardLink('proposal', data.id, '#' + data.id),
+      ' · ' + (data.merge ? 'Subnet merge' : data.source ? 'Subnet configuration' : 'Proposal instruction'),
+      ' · ' + state + (data.pin ? ' · Registry ' + data.pin : ' · Instruction only'));
     const draftKey = 'subnet-operation-draft/' + id;
-    const draft = stored.find(row => row.key === draftKey)?.value ?? { vote: 'Pending' };
+    const draft = stored.find(row => row.key === draftKey)?.value ?? { vote: pendingVote };
+    let template = stored.find(row => row.key === 'publication')?.value?.template;
+    const publicationStatus = styled('p', 'status');
+    publicationStatus.setAttribute('role', 'status');
+    const rosters = [];
+    async function publish(run) {
+      try { if (active()) await run(); }
+      catch (error) { if (active()) publicationStatus.textContent = error.message; }
+    }
+    function png(roster) {
+      roster.png ??= mapPng(rosterMap(roster, data, id)).catch(error => {
+        roster.png = undefined;
+        throw error;
+      });
+      return roster.png;
+    }
     if (data.merge && data.bracket) {
       const views = styled('div', 'subnet-operation-maps');
-      for (const [scope, label] of [[data.source, 'Source subnet'], [data.destination, 'Destination subnet']]) {
+      for (const [role, scope, label] of [['source', data.source, 'Source subnet'], ['destination', data.destination, 'Destination subnet']]) {
         const subnet = data.subnets.find(row => row.id === scope);
         if (!subnet) continue;
         const map = nodeMap({ existing: true, membershipLabel: label + ' members' });
@@ -177,61 +269,132 @@ export function mountSubnetOperation({ back, onSaved }) {
         const point = new Map(subnet.points.map(item => [item.id, item]));
         const labels = shortIds(subnet.members);
         const members = subnet.members.map(id => ({ id, role: 'Retained', label: labels.get(id), ...point.get(id) }));
-        views.append(el('section', el('h3', label, ' · ', dashboardLink('subnet', scope, scope.slice(0, 5))),
+        const roster = { role, scope, label: label + ' registered roster', members };
+        rosters.push(roster);
+        views.append(el('section', el('h3', roster.label, ' · ', dashboardLink('subnet', scope, scope.slice(0, 5))),
           el('p', subnet.members.length + ' registered members at Registry ' + data.pin),
           data.geographyObserved && el('p', 'Pinned location replies observed ' + data.geographyObserved + '.'),
-          map.section, subnet.diversity.length ? table(['Registered group', 'Unresolved members', 'Distinct groups'], subnet.diversity) : null));
+          map.section, action('Download ' + roster.label.toLowerCase() + ' PNG', () => void publish(async () => {
+            const bytes = await png(roster);
+            if (active()) saveFile(rosterMapName(data, role), bytes, 'image/png');
+          })),
+          subnet.diversity.length ? table(['Registered group', 'Unresolved members', 'Distinct groups'],
+            subnet.diversity.map(([dimension, ...counts]) => [dimensionLabels[dimension] ?? dimension, ...counts])) : null));
         map.update({ key: id + '/' + scope, members });
       }
       content.append(views);
     }
     const preview = styled('article', 'markdown-preview');
-    const vote = Object.assign(el('input'), { value: draft.vote ?? '', maxLength: 80 });
-    const summary = Object.assign(el('textarea'), { value: draft.summary ?? '', maxLength: 2000, rows: 3 });
-    const draw = () => renderPublicationPreview(preview, subnetOperationMarkdown(data, draft));
+    const generated = markdownCopyField();
+    const vote = Object.assign(el('input'), { value: draft.vote ?? pendingVote, maxLength: 80 });
+    const summary = Object.assign(el('textarea'), { value: draft.summary ?? '', placeholder: summaryPrompt, maxLength: 2000, rows: 3 });
+    const choices = data.merge ? publicationChoices(draft, saveDraft) : undefined;
+    const markdown = options => choices
+      ? publicationReview((value, text, style) => subnetOperationMarkdown(value, text, style, rosters),
+        data, { vote: draft.vote, summary: draft.summary }, options.template)
+      : subnetOperationMarkdown(data, draft);
+    let rendered, editingRevision = 0;
+    const prefix = 'subnet-operation-package/' + id + '/';
+    const downloads = el('div');
+    const packageRows = rows => rows.filter(row => row.key.startsWith(prefix))
+      .sort((a, b) => (b.preparedAt ?? 0) - (a.preparedAt ?? 0));
+    let packages = packageRows(stored);
+    function buttons() {
+      downloads.replaceChildren(...packages.map((row, index) =>
+        action((index === 0 ? 'Download prepared ZIP ' : 'Download earlier ZIP ') + row.revision.slice(0, 12), () => {
+          if (active()) saveFile('subnet-operation-' + data.id + '-' + row.revision.slice(0, 12) + '.zip', row.zip, 'application/zip');
+        })));
+    }
+    function draw(edited = false) {
+      editingRevision++;
+      generated.clear();
+      try {
+        const options = choices && publicationOptions(draft, template);
+        if (choices) choices.show(options);
+        rendered = markdown(options);
+        renderPublicationPreview(preview, rendered);
+        publicationStatus.textContent = edited && packages.length ? 'Review changed. Prepare a new ZIP to include these edits.' : '';
+      } catch (error) {
+        rendered = undefined;
+        preview.replaceChildren();
+        publicationStatus.textContent = error.message;
+      }
+    }
     function saveDraft() {
+      if (!active()) return;
       draft.vote = vote.value;
       draft.summary = summary.value;
       const value = { ...draft };
-      draw();
-      void attempt(() => writeCaseRowsIf(active, { key: draftKey, value, bytes: encode.encode(pretty(value)).length }));
+      draw(true);
+      void publish(() => writeCaseRowsIf(active, { key: draftKey, value, bytes: encode.encode(pretty(value)).length }));
     }
     vote.addEventListener('input', saveDraft);
     summary.addEventListener('input', saveDraft);
+    if (choices) {
+      publicationChanged = event => {
+        if (!active()) return;
+        template = event.detail;
+        draw(true);
+      };
+      document.addEventListener(publicationSettingsChanged, publicationChanged);
+    }
     draw();
-    const prefix = 'subnet-operation-package/' + id + '/';
-    const downloads = el('div');
-    const buttons = rows => downloads.replaceChildren(...rows.filter(row => row.key.startsWith(prefix)).map(row =>
-      action('Download prepared ZIP ' + row.revision.slice(0, 12), () => {
-        if (active()) saveFile('subnet-operation-' + data.id + '.zip', row.zip, 'application/zip');
-      })));
-    buttons(stored);
-    const prepare = action('Prepare and retain ZIP', () => void attempt(async () => {
-      const markdown = subnetOperationMarkdown(data, draft);
-      const files = [['review.md', encode.encode(markdown)], ['evidence.json', encode.encode(evidence)]];
-      const manifest = { schema: 'ic-widgets-subnet-operation-package/1', proposal: data.id, registry: data.pin,
-        caseSha256: id, files: Object.fromEntries(await Promise.all(files.map(async ([name, bytes]) => [name, await sha256(bytes)]))) };
-      const manifestBytes = encode.encode(pretty(manifest) + '\n');
-      const revision = await sha256(manifestBytes);
-      if (!active() || markdown !== subnetOperationMarkdown(data, draft)) return;
-      const zip = reviewZip([...files, ['manifest.json', manifestBytes]]);
-      await writeCaseRowsIf(() => active() && markdown === subnetOperationMarkdown(data, draft),
-        { key: prefix + revision, revision, zip, bytes: zip.size });
-      if (active()) buttons(await readCases());
+    buttons();
+    const copy = action('Copy review Markdown', () => void publish(async () => {
+      const ticket = editingRevision;
+      if (!rendered) throw new Error('Correct the publication settings before copying.');
+      await generated.copy(rendered, () => active() && ticket === editingRevision, publicationStatus);
     }));
-    content.prepend(el('p', lifecycleText(data.lifecycle) + ' · ' + data.observed),
+    const prepare = action('Prepare and retain ZIP', () => void publish(async () => {
+      if (prepare.disabled) return;
+      if (!rendered) throw new Error('Correct the publication settings before preparing the ZIP.');
+      const current = rendered, ticket = editingRevision;
+      const currentDraft = () => active() && ticket === editingRevision;
+      prepare.disabled = true;
+      publicationStatus.textContent = 'Preparing ZIP…';
+      try {
+        const files = [['review.md', encode.encode(current)], ['evidence.json', encode.encode(evidence)]];
+        for (const roster of rosters) files.push([rosterMapName(data, roster.role), await png(roster)]);
+        const manifest = { schema: 'ic-widgets-subnet-operation-package/1', proposal: data.id, registry: data.pin,
+          caseSha256: id, ...(rosters.length && { rosters: Object.fromEntries(rosters.map(({ role, scope }) =>
+            [role, { subnet: scope, image: rosterMapName(data, role) }])) }), files: Object.fromEntries(await Promise.all(files.map(async ([name, bytes]) => [name, await sha256(bytes)]))) };
+        const manifestBytes = encode.encode(pretty(manifest) + '\n');
+        const revision = await sha256(manifestBytes);
+        const key = prefix + revision;
+        if (!currentDraft()) return;
+        const previous = packageRows(await readCases()).find(row => row.key === key);
+        if (!currentDraft()) return;
+        const zip = previous?.zip ?? reviewZip([...files, ['manifest.json', manifestBytes]]);
+        await writeCaseRowsIf(currentDraft, { key, revision, zip, bytes: zip.size, preparedAt: Date.now() });
+        const rows = await readCases();
+        if (currentDraft()) {
+          packages = packageRows(rows);
+          buttons();
+          publicationStatus.textContent = 'Package prepared and retained · ' + revision.slice(0, 12);
+        }
+      } finally { if (active()) prepare.disabled = false; }
+    }));
+    content.prepend(el('div',
+      el('p', lifecycleText(data.lifecycle) + ' · Governance observation ' + data.observed),
+      data.finalTime && el('p', 'Final Governance observation ' + data.finalTime),
       ...findings(data).map(finding => el('p', finding)),
       data.merge && data.sourceRanges.length ? el('details', el('summary', 'Observed source routing ranges'),
-        table(['Start', 'End', 'Projected destination on execution'], data.sourceRanges.map(pair => [...pair, data.destination]))) : null);
-    content.append(el('label', 'Vote', vote), el('label', 'Reviewer summary', summary), preview, prepare, downloads,
+        table(['Start', 'End', 'Projected destination on execution'], data.sourceRanges.map(pair => [...pair, data.destination]))) : null,
+      link));
+    const registryTimes = registryObservationTimes(data);
+    content.append(el('label', 'Vote', vote), el('label', 'Reviewer summary', summary), ...(choices?.fields ?? []),
+      preview, styled('div', 'controls', prepare, copy), publicationStatus, generated.label, downloads,
       el('details', el('summary', 'Technical evidence'), el('p', 'Executable SHA-256 ' + (data.payload ?? 'unavailable')),
-        action('Download evidence JSON', () => saveFile('subnet-operation-' + data.id + '.json', evidence, 'application/json'))));
+        registryTimes.length ? table(['Registry record', 'Original observation time'], registryTimes) : null,
+        action('Download evidence JSON', () => {
+          if (active()) saveFile('subnet-operation-' + data.id + '.json', evidence, 'application/json');
+        })));
+    if (!status.textContent) status.textContent = state === 'Live' ? 'Inspection complete.' : state + ' case opened.';
     title.focus();
   }
-  return { section, show: data => attempt(() => show(data)), open: row => attempt(async () => {
-    clear();
-    const ticket = generation;
-    if (await sha256(encode.encode(row.body)) !== row.id) throw new Error('The retained subnet operation digest does not match.');
-    if (ticket === generation && section.isConnected) await show(JSON.parse(row.body));
-  }), stop: clear, status };
+  return { section, show: (data, state, active, link) => attempt(active, () => show(data, state, active, link)),
+    open: (row, active) => attempt(active, async () => {
+      if (await sha256(encode.encode(row.body)) !== row.id) throw new Error('The retained subnet operation digest does not match.');
+      if (active()) await show(JSON.parse(row.body), 'Saved', active, undefined, row.body, row.id);
+    }), clear, status };
 }

@@ -32,6 +32,9 @@ export async function connect() {
   return Actor.createActor(idlFactory, { agent, canisterId: activeReplay?.reviewer ?? REVIEWER_ID });
 }
 
+// The IC reports an absent canister method with IC0536.
+export const missingUpdateMethod = error => error?.code?.rejectErrorCode === 'IC0536';
+
 export function result(reply) {
   if ('Err' in reply) throw new Error(reply.Err);
   return reply.Ok;

@@ -1,3 +1,4 @@
+import { pendingVote, summaryPrompt } from './review-drafts.js';
 import { reviewCheckSummary } from './review-checks.js';
 import { result } from './client.js';
 import { splitMapProfile } from './composed-scope.js';
@@ -269,8 +270,8 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
       return map.bytes ??= splitPng(splitReplayMap(data, key)).catch(error => { map.bytes = undefined; throw error; });
     };
     const attribution = Object.assign(el('input'), { value: draft.attribution ?? '', maxLength: 2000 });
-    const vote = Object.assign(el('input'), { value: draft.vote ?? '', maxLength: 2000 });
-    const summary = Object.assign(el('textarea'), { value: draft.summary ?? '', maxLength: 2000, rows: 3 });
+    const vote = Object.assign(el('input'), { value: draft.vote ?? pendingVote, maxLength: 2000 });
+    const summary = Object.assign(el('textarea'), { value: draft.summary ?? '', placeholder: summaryPrompt, maxLength: 2000, rows: 3 });
     const markdown = Object.assign(el('textarea'), { readOnly: true, rows: 12 });
     markdown.setAttribute('aria-label', 'Generated Markdown');
     const editorStatus = el('p');
@@ -346,7 +347,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
     rows.filter(row => row.key.startsWith('split-package/' + data.caseSha256 + '/')).forEach(addRevision);
     redraw();
     content.append(el('h3', 'Prepare review'), el('label', 'Optional reviewer attribution', attribution),
-      el('label', 'Vote', vote), el('label', 'TLDR', summary),
+      el('label', 'Vote', vote), el('label', 'Reviewer summary', summary),
       styled('div', 'actions', action('Copy Markdown', () => operate(() => copy(
         publicationReview(splitReplayMarkdown, data, draft, template)))),
       action('Download review package', event => operate(async () => {

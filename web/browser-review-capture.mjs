@@ -110,7 +110,7 @@ try {
   await library().getByRole('listitem').filter({ hasText: new RegExp('#' + subject + '.*Registry') })
     .filter({ has: page.getByRole('button', { name: 'Open historical review', exact: true }) }).first().getByRole('button', { name: 'Open historical review' }).click();
   await page.getByRole('heading', { name: /Historical capture/ }).waitFor();
-  assert.equal(await page.getByLabel('Reviewer vote').inputValue(), '');
+  assert.equal(await page.getByLabel('Reviewer vote').inputValue(), 'Pending');
   await page.getByLabel('Reviewer summary').fill('Original evidence is preserved.');
   await page.evaluate(id => { window.executed = id; }, subject);
   await button('Check current lifecycle').click();
