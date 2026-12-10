@@ -614,6 +614,22 @@ struct Reply {
     body: Result<Vec<u8>, String>,
 }
 
+#[cfg(feature = "prepared-spike")]
+#[derive(CandidType, Deserialize)]
+pub struct PreparedSourceReply {
+    pub observation: u64,
+    pub argument: Vec<u8>,
+    pub reply: Option<Vec<u8>>,
+}
+
+#[cfg(feature = "prepared-spike")]
+#[derive(Default)]
+struct PreparedSourceArchive {
+    bytes: usize,
+    overflow: bool,
+    replies: Vec<PreparedSourceReply>,
+}
+
 struct Request {
     started_at: u64,
     deadline: u64,
@@ -624,6 +640,8 @@ struct Request {
     physical_calls: u32,
     cache: CacheUsage,
     receipts: Vec<LiveReceipt>,
+    #[cfg(feature = "prepared-spike")]
+    prepared_sources: Option<PreparedSourceArchive>,
 }
 
 impl Request {
@@ -638,7 +656,17 @@ impl Request {
             physical_calls: 0,
             cache: CacheUsage::default(),
             receipts: vec![],
+            #[cfg(feature = "prepared-spike")]
+            prepared_sources: None,
         }
+    }
+
+    fn needs_wire_replies(&self) -> bool {
+        #[cfg(feature = "prepared-spike")]
+        if self.prepared_sources.is_some() {
+            return true;
+        }
+        false
     }
 
     fn reuse_receipts(&mut self, receipts: &[LiveReceipt]) -> Result<Vec<u64>, LiveError> {
@@ -770,6 +798,23 @@ impl Request {
                     reject: body.as_ref().err().cloned(),
                     reused: None,
                 });
+                #[cfg(feature = "prepared-spike")]
+                if let Some(archive) = &mut self.prepared_sources
+                    && !archive.overflow
+                {
+                    const WIRE_BYTES: usize = 192 * 1024;
+                    archive.bytes += args.len() + body.as_ref().map_or(0, Vec::len);
+                    if archive.bytes > WIRE_BYTES {
+                        archive.replies.clear();
+                        archive.overflow = true;
+                    } else {
+                        archive.replies.push(PreparedSourceReply {
+                            observation: id,
+                            argument: args.clone(),
+                            reply: body.as_ref().ok().cloned(),
+                        });
+                    }
+                }
                 replies.push(Reply {
                     id,
                     observed_at,

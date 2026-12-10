@@ -30,6 +30,7 @@ pub struct PreparedSnapshot {
     pub complete_discovery: bool,
     pub result: Option<Vec<u8>>,
     pub result_sha256: Option<Hash>,
+    pub result_schema: Option<u16>,
     pub state: String,
     pub source_calls: u32,
     pub source_bytes: u64,
@@ -144,6 +145,7 @@ fn apply_observation(
     if state.action != action || window == VotingWindow::ConfirmedClosed {
         state.snapshot.result = None;
         state.snapshot.result_sha256 = None;
+        state.snapshot.result_schema = None;
     }
     state.action = action;
     window
@@ -206,6 +208,9 @@ async fn prepared_spike_tick() -> Result<(), String> {
 
 async fn refresh(request: &mut Request, state: &mut State, id: u64) -> Result<(), LiveError> {
     let sources = store::config().sources;
+    if state.snapshot.result.is_none() {
+        request.prepared_sources = Some(PreparedSourceArchive::default());
+    }
     let (initial, receipt, action) = observe(request, sources.governance, id).await?;
     match apply_observation(state, initial, receipt, action) {
         VotingWindow::ConfirmedClosed => state.snapshot.state = "Voting closed".into(),
@@ -214,7 +219,9 @@ async fn refresh(request: &mut Request, state: &mut State, id: u64) -> Result<()
         VotingWindow::AcceptingVotes if state.snapshot.result.is_some() => {
             state.snapshot.state = "Prepared".into();
         }
-        VotingWindow::AcceptingVotes if initial.decision_status == 1 => {
+        VotingWindow::AcceptingVotes
+            if initial.decision_status == 1 && request.needs_wire_replies() =>
+        {
             let review = review(request, sources, &[id]).await;
             let (current, receipt, current_action) =
                 observe(request, sources.governance, id).await?;
@@ -231,20 +238,33 @@ async fn refresh(request: &mut Request, state: &mut State, id: u64) -> Result<()
                 return Ok(());
             }
             let (review, _) = review?;
+            let archive = request
+                .prepared_sources
+                .as_ref()
+                .expect("preparation captures source replies");
+            if archive.overflow {
+                state.snapshot.state = "Source evidence exceeds the spike byte limit".into();
+                return Ok(());
+            }
             let bytes = candid::encode_args((
                 nexus_review_engine::ANALYSIS_VERSION,
                 sources,
                 &review,
                 &request.receipts,
+                Some(&archive.replies),
             ))
             .expect("encode factual result");
             if bytes.len() > MAX_RESULT_BYTES {
                 state.snapshot.state = "Analysis exceeds the spike byte limit".into();
             } else {
                 state.snapshot.result_sha256 = Some(sha256(&bytes));
+                state.snapshot.result_schema = Some(1);
                 state.snapshot.result = Some(bytes);
                 state.snapshot.state = "Prepared".into();
             }
+        }
+        VotingWindow::AcceptingVotes if initial.decision_status == 1 => {
+            state.snapshot.state = "Action changed; waiting to prepare the new revision".into();
         }
         VotingWindow::AcceptingVotes => {
             state.snapshot.state = "Historical before-state unavailable".into();

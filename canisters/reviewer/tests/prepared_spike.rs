@@ -11,7 +11,8 @@ use nexus_ic_sources::governance::{
     Action, ExecuteNnsFunction, Proposal, ProposalId, ProposalInfo,
 };
 use nexus_reviewer::{
-    LiveReceipt, LiveResponse, LiveReview, PreparedRead, PreparedSnapshot, Sources,
+    LiveReceipt, LiveResponse, LiveReview, PreparedRead, PreparedSnapshot, PreparedSourceReply,
+    Sources,
 };
 use pocket_ic::{PocketIc, PocketIcBuilder};
 use serde::de::DeserializeOwned;
@@ -212,10 +213,47 @@ fn prepared_membership_is_reused_and_evicted_after_fresh_closure() {
     assert_eq!(prepared.state, "Prepared");
     assert!(prepared.complete_discovery);
     assert_eq!(prepared.proposal, Some(90));
+    assert_eq!(prepared.result_schema, Some(1));
     let result = prepared.result.as_ref().unwrap();
     assert_eq!(prepared.result_sha256, Some(sha256(result)));
-    let (analysis, provenance, review, _): (u16, Sources, LiveReview, Vec<LiveReceipt>) =
-        candid::decode_args(result).unwrap();
+    let (analysis, provenance, review, receipts, archive): (
+        u16,
+        Sources,
+        LiveReview,
+        Vec<LiveReceipt>,
+        Option<Vec<PreparedSourceReply>>,
+    ) = candid::decode_args(result).unwrap();
+    let archive = archive.unwrap();
+    let relevant: Vec<_> = receipts
+        .iter()
+        .filter(|receipt| receipt.method != "list_proposals")
+        .collect();
+    assert_eq!(archive.len(), relevant.len());
+    assert!(
+        relevant
+            .iter()
+            .any(|receipt| receipt.method == "get_latest_version")
+    );
+    assert!(relevant.iter().any(|receipt| receipt.method == "get_value"));
+    assert!(
+        relevant
+            .iter()
+            .filter(|receipt| receipt.method == "get_proposal_info")
+            .count()
+            >= 2
+    );
+    for (wire, receipt) in archive.iter().zip(relevant) {
+        assert_eq!(wire.observation, receipt.id);
+        assert_eq!(sha256(&wire.argument), receipt.argument_hash);
+        assert_eq!(
+            wire.reply.as_ref().map(|bytes| sha256(bytes)),
+            receipt.reply_hash
+        );
+        assert_eq!(
+            wire.reply.as_ref().map_or(0, |bytes| bytes.len() as u64),
+            receipt.reply_bytes
+        );
+    }
     assert_eq!(analysis, nexus_review_engine::ANALYSIS_VERSION);
     assert_eq!(provenance.governance, fixture);
     assert!(review.review_context.is_none());
@@ -275,6 +313,7 @@ fn prepared_membership_is_reused_and_evicted_after_fresh_closure() {
     assert_eq!(closed.observed.unwrap().decision_status, 4);
     assert!(closed.result.is_none());
     assert!(closed.result_sha256.is_none());
+    assert!(closed.result_schema.is_none());
     assert_eq!(closed.source_calls - reopened.source_calls, 1);
     let final_stable = pic
         .canister_status(reviewer, Some(controller))

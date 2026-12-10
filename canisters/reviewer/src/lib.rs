@@ -39,7 +39,7 @@ pub use on_demand::{
     RequestedReference, SplitObservation, VerifiedMembershipExecution,
 };
 #[cfg(feature = "prepared-spike")]
-pub use on_demand::{PreparedObservation, PreparedRead, PreparedSnapshot};
+pub use on_demand::{PreparedObservation, PreparedRead, PreparedSnapshot, PreparedSourceReply};
 pub use registry_sync::{
     Assignment, KeyPage, ProviderPage, RecordAt, RecordEvidence, RegistryBlock, RegistryLimit,
     RegistryLimits, RegistryRecovery, RegistryStatus,

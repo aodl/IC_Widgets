@@ -260,8 +260,7 @@ impl Resolver<'_> {
                 self.version,
                 key.clone(),
             );
-            let cached = self
-                .pinned
+            let cached = (self.pinned && !self.request.needs_wire_replies())
                 .then(|| RECORD_CACHE.with_borrow_mut(|cache| cache.get(&cache_key)))
                 .flatten();
             if let Some(cached) = cached {

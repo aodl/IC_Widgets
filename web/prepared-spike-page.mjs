@@ -1,6 +1,8 @@
 import { IDL } from '@icp-sdk/core/candid';
 import { committee } from '../prototypes/proposal-overview/committee.js';
 import { connectPrepared, preparedRead, readPreparedReply } from './prepared-spike-client.mjs';
+import { reviewZip } from './src/review-export.js';
+import { saveFile } from './src/view.js';
 
 const overview = document.querySelector('#overview');
 const detail = document.querySelector('#review');
@@ -41,7 +43,38 @@ function voteLabel(observed) {
   return 'Voting window unverified.';
 }
 
-function show(data, trigger, save) {
+function downloadSources(data, wire) {
+  const { review, sourceReplies, receipts, sources, revision, reviewer, version } = data;
+  const files = [['certified-snapshot.didbin', wire]];
+  const manifest = {
+    schema: 'ic-widgets-prepared-source-evidence/1', reviewer, revision, analysisVersion: version,
+    registry: String(review.report.manifest.registry_version),
+    governance: sources.governance.toText(), registryCanister: sources.registry.toText(),
+    observations: [],
+  };
+  const byId = new Map(receipts.map(row => [row.id, row]));
+  for (const source of sourceReplies) {
+    const receipt = byId.get(source.observation);
+    const prefix = 'sources/' + source.observation;
+    const request = prefix + '-argument.bin';
+    files.push([request, source.argument]);
+    const [reply] = source.reply;
+    const response = reply === undefined ? undefined : prefix + '-reply.bin';
+    if (response) files.push([response, reply]);
+    manifest.observations.push({
+      id: String(receipt.id), method: receipt.method, source: receipt.source.toText(),
+      item: receipt.item, observedAt: date(receipt.observed_at), request, response,
+      argumentSha256: new Uint8Array(receipt.argument_hash).toHex(),
+      replySha256: receipt.reply_hash[0] && new Uint8Array(receipt.reply_hash[0]).toHex(),
+      rejection: receipt.reject[0],
+    });
+  }
+  files.push(['manifest.json', new TextEncoder().encode(JSON.stringify(manifest, null, 2))]);
+  saveFile('membership-' + review.report.manifest.proposals[0].id + '-source-evidence.zip',
+    reviewZip(files), 'application/zip');
+}
+
+function show(data, trigger, wire, save) {
   const { snapshot, review, sources, version, receipts, revision } = data;
   const [proposal] = review.report.manifest.proposals;
   const title = review.proposal_text[0]?.[0]?.title[0] || 'Membership change';
@@ -84,6 +117,11 @@ function show(data, trigger, save) {
   }
   evidence.append(entries);
   detail.append(evidence);
+  if (data.sourceReplies) {
+    evidence.append(button('Download source evidence', () => downloadSources(data, wire)));
+  } else {
+    evidence.append(el('p', 'This revision contains source receipts. Raw source replies are unavailable.'));
+  }
   if (save) {
     const feedback = el('p');
     feedback.setAttribute('role', 'status');
@@ -114,10 +152,11 @@ async function start() {
       try {
         const raw = localStorage.getItem(key);
         if (!raw || raw.length > 450_000) throw new Error('Saved evidence unavailable.');
-        const [reply] = IDL.decode([preparedRead], Uint8Array.from(atob(raw), character => character.charCodeAt(0)));
+        const wire = Uint8Array.from(atob(raw), character => character.charCodeAt(0));
+        const [reply] = IDL.decode([preparedRead], wire);
         const data = await readPreparedReply(reply, connection.trust, { historical: true });
         if (!data.review) throw new Error('Saved evidence has no analysis.');
-        show(data, open);
+        show(data, open, wire);
       } catch {
         status.textContent = 'Saved evidence could not be verified.';
       }
@@ -130,8 +169,8 @@ async function start() {
   status.textContent = data.snapshot.complete_discovery ? data.snapshot.state : 'Governance scan incomplete. ' + data.snapshot.state;
   if (!data.review) return;
   const proposal = data.snapshot.proposal[0];
-  const open = button('Open Membership proposal #' + proposal, () => show(data, open, () => {
-    const wire = new Uint8Array(IDL.encode([preparedRead], [reply]));
+  const wire = new Uint8Array(IDL.encode([preparedRead], [reply]));
+  const open = button('Open Membership proposal #' + proposal, () => show(data, open, wire, () => {
     localStorage.setItem(key, wire.toBase64());
     showSaved();
   }));

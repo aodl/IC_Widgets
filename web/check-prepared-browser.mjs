@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 
@@ -45,6 +47,23 @@ try {
   await page.getByText('50 members · 1 leaving', { exact: true }).waitFor({ timeout: 8000 });
   await page.getByText('50 members · 1 joining', { exact: true }).waitFor();
   await page.getByText('Technical evidence', { exact: true }).click();
+  async function downloadEvidence() {
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download source evidence' }).click();
+    return (await download).path();
+  }
+  const online = await downloadEvidence();
+  const readEntry = name => execFileSync('unzip', ['-p', online, name]);
+  const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+  const manifest = JSON.parse(readEntry('manifest.json'));
+  assert.ok(manifest.observations.some(row => row.method === 'get_proposal_info'));
+  assert.ok(manifest.observations.some(row => row.method === 'get_value'));
+  assert.match(readEntry('certified-snapshot.didbin').subarray(0, 4).toString(), /^DIDL$/);
+  for (const row of manifest.observations) {
+    assert.equal(digest(readEntry(row.request)), row.argumentSha256);
+    if (row.response) assert.equal(digest(readEntry(row.response)), row.replySha256);
+    else assert.ok(row.rejection);
+  }
   const pinned = await page.getByText(/Registry \d+ · Checked/).textContent();
   const revision = await page.getByText(/Analysis version .* Revision/).textContent();
   await page.getByRole('button', { name: 'Retain evidence' }).click();
@@ -59,6 +78,7 @@ try {
   await page.getByText('Technical evidence', { exact: true }).click();
   await page.getByText(revision, { exact: true }).waitFor();
   await page.getByText(pinned, { exact: true }).waitFor();
+  assert.deepEqual(await readFile(await downloadEvidence()), await readFile(online));
   await page.getByRole('button', { name: 'Back to proposals' }).click();
   assert.equal(await reopen.evaluate(el => el === document.activeElement), true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -68,7 +88,7 @@ try {
   assert.equal(await page.getByText('Saved evidence · Historical snapshot').isVisible(), false);
   assert.deepEqual(queryPaths.filter(path => path.endsWith('/call')), []);
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
-  console.log('Browser verified a live prepared query, retained and reopened the same pinned evidence during an outage, and restored keyboard focus.');
+  console.log('Browser verified a live prepared query, retained and reopened the same pinned evidence with identical source ZIP during an outage, and restored keyboard focus.');
 } finally {
   await browser.close();
 }

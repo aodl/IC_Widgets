@@ -18,15 +18,42 @@ const snapshotType = IDL.Record({
   complete_discovery: IDL.Bool,
   result: IDL.Opt(bytes),
   result_sha256: IDL.Opt(bytes),
+  result_schema: IDL.Opt(IDL.Nat16),
   state: IDL.Text,
   source_calls: IDL.Nat32,
 });
 const response = idlFactory({ IDL }).fieldsAsObject().review_on_demand.retTypes[0]
   .alternativesAsObject[idlLabelToId('Ok')].fieldsAsObject;
+const sourceReplyType = IDL.Record({
+  observation: IDL.Nat64, argument: bytes, reply: IDL.Opt(bytes),
+});
 const resultTypes = [
   IDL.Nat16, IDL.Record({ governance: IDL.Principal, registry: IDL.Principal }),
   response[idlLabelToId('outcome')].alternativesAsObject[idlLabelToId('Ok')], response[idlLabelToId('receipts')],
 ];
+
+async function matchesDigest(value, expected) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', value));
+  return expected?.length === digest.length && digest.every((byte, index) => byte === expected[index]);
+}
+
+async function verifySourceReplies(wire, receipts) {
+  const pending = new Map(receipts.filter(row => row.method !== 'list_proposals').map(row => [row.id, row]));
+  for (const row of wire) {
+    const receipt = pending.get(row.observation);
+    const [reply] = row.reply;
+    if (!receipt || !await matchesDigest(row.argument, receipt.argument_hash)
+        || (reply === undefined
+          ? !receipt.reject.length || receipt.reply_hash.length || receipt.reply_bytes !== 0n
+          : receipt.reject.length || BigInt(reply.length) !== receipt.reply_bytes
+            || !await matchesDigest(reply, receipt.reply_hash[0]))) {
+      throw new Error('The source replies do not match their certified receipts.');
+    }
+    pending.delete(row.observation);
+  }
+  if (pending.size) throw new Error('The certified source archive is incomplete.');
+  return wire;
+}
 
 export async function readPreparedReply(reply, trust, { historical = false } = {}) {
   const { snapshot_bytes: data, certificate: [certificate] } = reply;
@@ -42,13 +69,20 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
   if (expected?.length !== digest.length || !digest.every((byte, index) => byte === expected[index])) {
     throw new Error('The prepared result does not match its revision digest.');
   }
-  const [version, sources, review, receipts] = IDL.decode(resultTypes, result);
+  const [schema] = snapshot.result_schema;
+  if (schema !== undefined && schema !== 1) throw new Error('Prepared result schema is unsupported.');
+  const [version, sources, review, receipts, archive] = IDL.decode(
+    schema === 1 ? [...resultTypes, IDL.Opt(IDL.Vec(sourceReplyType))] : resultTypes, result,
+  );
+  const [wire] = archive ?? [];
+  if (schema === 1 && !wire) throw new Error('The certified source archive is missing.');
   const manifest = review.report.manifest;
   if (manifest.proposals.length !== 1 || manifest.proposals[0].id !== snapshot.proposal[0]
       || version !== manifest.analysis_version || review.review_context.length) {
     throw new Error('The prepared review is inconsistent with the catalogue entry.');
   }
-  return { snapshot, version, sources, review, receipts,
+  const sourceReplies = wire && await verifySourceReplies(wire, receipts);
+  return { snapshot, version, sources, review, receipts, sourceReplies, reviewer: trust.canister.toText(),
     revision: Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') };
 }
 
