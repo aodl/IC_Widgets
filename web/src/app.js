@@ -6,7 +6,7 @@ import { mountBoundaryInspector } from './boundary-inspector.js';
 import { mountSplitInspector } from './split-inspector.js';
 import { liveSubnetOperation, mountSubnetOperation, recordedSubnetOperation } from './subnet-operation-review.js';
 import { mountActivityNavigator } from './activity-navigator.js';
-import { activeReplay, bundledCase, connect, liveError, replays, result, testCases } from './client.js';
+import { activeReplay, bundledCase, connect, liveError, missingUpdateMethod, replays, result, testCases } from './client.js';
 import { proposalHeading } from './dashboard.js';
 import { proposerStatement } from './proposer-statement.js';
 import { replayLabel } from './detail-model.js';
@@ -127,6 +127,7 @@ const membershipPerformance = connectedReview ? { ...performance, filterControl:
 } : performance;
 
 const phases = {
+  Identifying: 'Identifying proposal',
   Preview: 'Proposal and membership · Reading pinned evidence',
   Execution: 'Reading pinned Registry evidence, calculating and checking Governance',
   Nodes: 'Registered nodes · Loading node records',
@@ -252,7 +253,8 @@ function startReview(ids, discovered, preferredSubnet, hint) {
   }
   clearInterval(timer);
   timer = undefined;
-  status({ work: 'running', stage: 'Preview' });
+  const identifying = connectedReview && ids.length === 1 && !bundledCase && !activeReplay;
+  status({ work: 'running', stage: identifying ? 'Identifying' : 'Preview' });
   if (inspectorWidget && !bundledCase && ids.length === 1) {
     // This query reads a recent, source-observed statement from the reviewer
     // without acquiring any sources or blocking the concurrent live preview.
@@ -275,7 +277,7 @@ function startReview(ids, discovered, preferredSubnet, hint) {
     try {
       let response = await remote(waiting, client => client.begin_membership_review(ids));
       if (response?.Err === 'another on-demand request is running' && waiting()) {
-        reportStatus.textContent = 'Waiting to start Membership while the reviewer finishes another request…';
+        reportStatus.textContent = 'Waiting for the reviewer to finish another request…';
         await new Promise(resolve => setTimeout(resolve, 1800));
         if (waiting()) response = await remote(waiting, client => client.begin_membership_review(ids));
       }
@@ -283,8 +285,14 @@ function startReview(ids, discovered, preferredSubnet, hint) {
       const live = result(response);
       if ('Err' in live.outcome) {
         if (ids.length === 1 && live.outcome.Err.InvalidEvidence?.UnsupportedAction && !bundledCase && !activeReplay) {
-          if (await dispatchProposal(ids[0], waiting)) return;
-          if (!waiting()) return;
+          status({ work: 'running', stage: 'Identifying' });
+          const outcome = await dispatchProposal(ids[0], waiting);
+          if (!waiting() || outcome.kind === 'handled' || outcome.kind === 'stale') return;
+          if (outcome.kind === 'failed') {
+            status({ work: 'settled', stage: 'Blocked', reason: outcome.message });
+            unavailable(outcome.message);
+            return;
+          }
         }
         status({ work: 'settled', stage: 'Blocked', reason: liveError(live.outcome.Err) });
         unavailable(liveError(live.outcome.Err));
@@ -443,7 +451,7 @@ function unavailable(reason) {
   publishEvidence(undefined, undefined, reason ?? 'Membership evidence is unavailable.');
 }
 
-let boundaryMode = false, historicalBoundary, savedReview, resumeSubnet, split, leaveBoundary, administration, subnetOperation;
+let boundaryMode = false, historicalBoundary, savedReview, resumeSubnet, split, leaveBoundary, administration, subnetOperation, resumeConnectedOperations;
 let enterBoundary;
 const proposalSearch = document.querySelector('#proposal-search');
 const subnetOverview = document.querySelector('#subnet-overview');
@@ -514,7 +522,7 @@ const library = (!widget || inspectorWidget) && !bundledCase && !activeReplay ? 
   await pending?.settled();
 }, () => boundaryMode ? 'boundary' : 'subnet', LOCAL_REPLICA, false, {
   openHistorical, returnToLive, openAdministration: row => enterAdministration(row), openSplit: row => enterSplit(row),
-  openSubnetOperation: row => void openSubnetOperations().open(row),
+  openSubnetOperation: row => openSubnetOperations().open(row),
   importAdministration: record => enterAdministration().importRecord(() => record),
   importSplit: record => enterSplit().importRecord(() => record),
 }) : undefined;
@@ -558,73 +566,136 @@ function openSplitView(row, options = {}) {
   return split;
 }
 
-function openSubnetOperations(data) {
-  if (!subnetOperation) {
-    leaveBoundary?.();
-    library?.pause();
-    changeView('subnet-operation', false);
-    unavailable('Subnet operation evidence has no Membership or Performance scope.');
-    subnetOperation = mountSubnetOperation({ back: () => changeView('proposal'), onSaved: () => void library?.refresh() });
-    reportStatus.textContent = '';
-    reportContainer.hidden = false;
-    const recorded = el('details', el('summary', 'Recorded subnet operation cases'),
-      [['145487', 'Merge qj5wi into pae4o'], ['145483', 'Cool down qj5wi'], ['145484', 'Halt qj5wi at CUP height'],
-        ['145485', 'Halt pae4o at CUP height']].map(([id, label]) => action('#' + id + ' · ' + label,
-        () => subnetOperation.show(recordedSubnetOperation(id)))));
-    const input = Object.assign(el('input'), { inputMode: 'numeric', maxLength: 20 });
-    const inspect = action('Inspect proposal ID', async () => {
-      const selected = subnetOperation;
-      try {
-        const [id] = proposalInput(input.value, '').value.map(BigInt);
-        const ticket = ++generation;
-        const active = () => generation === ticket && selected === subnetOperation;
-        selected.status.textContent = 'Observing the proposal.';
-        if (!await dispatchProposal(id, active) && active()) {
-          changeView('proposal', false);
-          startReview([id]);
-        }
-      } catch (error) { if (selected === subnetOperation) selected.status.textContent = error.message; }
-    });
-    input.addEventListener('keydown', event => {
-      if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); inspect.click(); }
-    });
-    reportContainer.replaceChildren(subnetOperation.section, styled('div', 'controls',
-      el('label', 'Live proposal ID', input), inspect), recorded);
+function openSubnetOperations() {
+  if (subnetOperation) return subnetOperation;
+  leaveBoundary?.();
+  library?.pause();
+  changeView('subnet-operation', false);
+  unavailable('Subnet operation evidence has no Membership or Performance scope.');
+  const editor = mountSubnetOperation({ back: () => changeView('proposal', false), onSaved: () => void library?.refresh() });
+  reportContainer.hidden = false;
+  const input = Object.assign(el('input'), { inputMode: 'numeric', maxLength: 20 });
+  let latestInput = '', pendingId;
+
+  function select() {
+    const ticket = ++generation;
+    editor.clear();
+    pendingId = undefined;
+    updateInspect();
+    return () => ticket === generation;
   }
-  if (data) void subnetOperation.show(data);
+  const returnLive = action('Return to live review', () => {
+    select();
+    returnLive.hidden = true;
+    controls.hidden = false;
+    if (!latestInput && resumeConnectedOperations?.()) return;
+    input.value = latestInput || input.value;
+    input.focus();
+  });
+  returnLive.hidden = true;
+
+  function openCase(state, show) {
+    const active = select();
+    const live = state === 'Live';
+    returnLive.hidden = live;
+    controls.hidden = !live;
+    void show(active);
+  }
+  const inspect = action('Inspect proposal ID', () => {
+    try {
+      const [id] = proposalInput(input.value, '').value.map(BigInt);
+      void inspectLive(id, true);
+    } catch (error) { editor.status.textContent = error.message; }
+  });
+  function updateInspect() {
+    inspect.disabled = pendingId !== undefined && input.value.trim() === String(pendingId);
+  }
+  async function inspectLive(id, manual = false) {
+    if (pendingId === id) return;
+    if (manual) latestInput = input.value = String(id);
+    else if (!latestInput) input.value = String(id);
+    const active = select();
+    returnLive.hidden = true;
+    controls.hidden = false;
+    pendingId = id;
+    updateInspect();
+    editor.status.textContent = 'Waiting for the reviewer…';
+    try {
+      const outcome = await dispatchProposal(id, active, () => {
+        editor.status.textContent = 'Identifying proposal #' + id + '…';
+      });
+      if (!active()) return;
+      if (outcome.kind === 'membership' || (manual && outcome.kind === 'predecessor')) {
+        changeView('proposal', false);
+        search.elements.first.value = String(id);
+        search.elements.second.value = '';
+        startReview([id]);
+      } else if (outcome.kind === 'failed' || outcome.kind === 'predecessor') {
+        editor.status.textContent = 'Inspection failed · ' + outcome.message;
+      }
+    } finally {
+      if (active()) {
+        pendingId = undefined;
+        updateInspect();
+      }
+    }
+  }
+  input.addEventListener('input', updateInspect);
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); inspect.click(); }
+  });
+  const recorded = el('details', el('summary', 'Recorded subnet operation cases'),
+    [['145487', 'Merge qj5wi into pae4o'], ['145483', 'Cool down qj5wi'], ['145484', 'Halt qj5wi at CUP height'],
+      ['145485', 'Halt pae4o at CUP height']].map(([id, label]) => action('#' + id + ' · ' + label,
+      () => openCase('Recorded', active => editor.show(recordedSubnetOperation(id), 'Recorded', active)))));
+  subnetOperation = {
+    stop: editor.clear,
+    open: row => openCase('Saved', active => editor.open(row, active)),
+    show: (data, link) => {
+      if (!latestInput) input.value = data.id;
+      openCase('Live', active => editor.show(data, 'Live', active, link));
+    },
+    inspect: inspectLive,
+  };
+  editor.section.querySelector('h2').after(returnLive);
+  const controls = styled('div', 'controls', el('label', 'Live proposal ID', input), inspect);
+  reportContainer.replaceChildren(controls, editor.status, editor.section, recorded);
   return subnetOperation;
 }
 
-async function dispatchProposal(id, active) {
-  let reply;
+async function dispatchProposal(id, active, running) {
   try {
-    reply = await remote(active, client => client.inspect_proposal_operation(id));
-  } catch {
-    return false; // The previous Reviewer can still serve the existing editors.
-  }
-  if (!active() || !reply) return true;
-  if ('Err' in reply) return false;
-  const response = result(reply);
-  if (!response.outcome.Ok) return false;
-  const row = response.outcome.Ok;
-  switch (branch(row.kind)) {
-    case 'Administration': void enterAdministration().inspect(String(id)); return true;
-    case 'Split': void enterSplit().inspectProposal(String(id)); return true;
-    case 'Boundary':
-      if (enterBoundary) { enterBoundary(String(id)); return true; }
-      break;
-    case 'Firewall': {
-      const editor = openSubnetOperations(liveSubnetOperation(response));
-      const link = el('a', 'Open Firewall Review for #' + id);
-      link.href = (widget ? 'https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net' : '') + '/firewall?proposal=' + id;
-      if (widget) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
-      editor.section.append(link);
-      return true;
+    const reply = await remote(active, client => {
+      running?.();
+      return client.inspect_proposal_operation(id);
+    });
+    if (!active() || !reply) return { kind: 'stale' };
+    const response = result(reply);
+    if (!response.outcome.Ok) return { kind: 'failed', message: liveError(response.outcome.Err) };
+    const row = response.outcome.Ok;
+    let link;
+    switch (branch(row.kind)) {
+      case 'Administration': void enterAdministration().inspect(String(id)); return { kind: 'handled' };
+      case 'Split': void enterSplit().inspectProposal(String(id)); return { kind: 'handled' };
+      case 'Boundary':
+        if (enterBoundary) { enterBoundary(String(id)); return { kind: 'handled' }; }
+        break;
+      case 'Firewall':
+        link = el('a', 'Open Firewall Review for #' + id);
+        link.href = (widget ? 'https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net' : '') + '/firewall?proposal=' + id;
+        if (widget) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+        break;
+      case 'Membership': return { kind: 'membership' };
     }
-    case 'Membership': return false;
+    openSubnetOperations().show(liveSubnetOperation(response), link);
+    return { kind: 'handled' };
+  } catch (error) {
+    if (!active()) return { kind: 'stale' };
+    if (missingUpdateMethod(error)) {
+      return { kind: 'predecessor', message: 'Specialist inspection is unavailable on this Reviewer version.' };
+    }
+    return { kind: 'failed', message: error.message };
   }
-  void openSubnetOperations(liveSubnetOperation(response));
-  return true;
 }
 
 if (widget) {
@@ -674,11 +745,24 @@ if (widget) {
     const reviewAdministration = action('Provider and operator review', () => enterAdministration());
     const reviewOperations = action('Subnet operations review', () => openSubnetOperations());
     let resumeFocus = false;
+    resumeConnectedOperations = () => {
+      if (readReviewMode(hostValues?.reviewMode) || hostValues?.subject?.kind !== 'ready') return false;
+      changeView('proposal', false, true);
+      subjectKey = undefined;
+      resumeFocus = true;
+      configure(hostValues, hostPublish);
+      return true;
+    };
     reportContainer.before(reviewAdministration, reviewOperations);
     acceptNexusHost(widget.host, configure);
     function configure(values = {}, publish) {
       hostValues = values;
       hostPublish = publish;
+      if (subnetOperation) {
+        publishScope = publish;
+        if (latestOutputs) publish(latestOutputs);
+        return;
+      }
       const mode = readReviewMode(values.reviewMode);
       if (mode) {
         reviewAdministration.hidden = reviewOperations.hidden = true;
@@ -879,10 +963,7 @@ if (!widget && !bundledCase && !FIXTURE_REPLAY && !location.pathname.startsWith(
     capture: rows => void library?.addObserved(rows.map(row => ({ ...row, domain: 'subnet' }))),
     open(id, subnet, observation, row) {
       if ([7, 16, 56, 59].includes(option(row?.function ?? []))) {
-        const ticket = ++generation;
-        void dispatchProposal(id, () => ticket === generation).then(found => {
-          if (!found && ticket === generation) openSubnetOperations().status.textContent = 'Specialist inspection is unavailable on this Reviewer.';
-        });
+        void openSubnetOperations().inspect(id);
         return;
       }
       changeView('proposal', false);
