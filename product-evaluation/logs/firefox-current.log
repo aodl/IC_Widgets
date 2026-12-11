@@ -1,0 +1,44 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_membership_and_split_share_the_certified_catalogue ... 2026-12-11T10:50:45.781072Z  INFO pocket_ic_server: The PocketIC server is listening on port 35173
+Interactive baseline: 105 ms, 9 source calls, 3751 reply bytes, 20368078 instructions, 86694459 cycles
+Interactive baseline: 55 ms, 3 source calls, 1136 reply bytes, 21252541 instructions, 53921136 cycles
+Reading mode showed the first prepared proposal at 346 px and its open action at 490 px. Workspace restored the existing controls.
+The embedded manual-copy fallback selected the full current review, including its summary and Pending vote.
+Certified Nexus composition at 390 px. 2834 ms to the overview, 379 ms to the cached network result. Focus, saved dashboard and offline ZIP verified.
+Browser verified a live prepared query, retained and reopened the same pinned evidence with identical source ZIP during an outage, migrated the earlier save, and restored keyboard focus.
+Split preparation and two queries: 183 ms, 91349989 cycles, 7 additional source calls, 57197 result bytes
+Browser verified prepared Split, two observed-basis result maps, certified source download, offline reopening, PNG/ZIP and copy parity.
+Two-entry catalogue: 750 certified bytes before certificate overhead
+Prepared Merge: 24327 result bytes; 426427-byte routing discovery page bound by its receipt
+Browser verified prepared Merge and configuration, destination-only result, original routing scope, three PNGs, copy parity and byte-identical ZIP reopening offline.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('Affected subnet') to be visible[22m
+
+    at /home/codexdev/src/IC_Widgets_Proposal_Overview/web/check-prepared-browser.mjs:202:20 {
+  log: [ "  - waiting for getByLabel('Affected subnet') to be visible" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.15.0
+
+thread 'prepared_membership_and_split_share_the_certified_catalogue' (676032) panicked at canisters/reviewer/tests/prepared_spike.rs:1057:5:
+prepared-result browser check for membership-multi
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    prepared_membership_and_split_share_the_certified_catalogue
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 124.41s
+
+error: test failed, to rerun pass `-p nexus-reviewer --test prepared_spike`

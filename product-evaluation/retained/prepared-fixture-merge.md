@@ -6,11 +6,11 @@
 
 Synthetic routing merge
 
-Open at the Governance observation 2026-12-11 10:44:12.157 UTC.
+Open at the Governance observation 2026-12-11 10:48:12.864 UTC.
 
 Registry 12 · lifecycle bracket retained.
 
-Final Governance observation 2026-12-11 10:44:12.157 UTC.
+Final Governance observation 2026-12-11 10:48:12.864 UTC.
 
 ## Proposed hosting committee
 
@@ -37,32 +37,32 @@ Registry flags describe configuration. Halted CUP attainment, recovery, synchron
 | Registered topology | Source before | Destination before and result |
 | --- | --- | --- |
 | Operators · distinct groups | 1 | 1 |
-| Operators · largest known group | 13 (100.0%) | 13 (100.0%) |
+| Operators · largest known group | 13 (100%) | 13 (100%) |
 | Operators · coverage | 13 recorded · 0 unresolved | 13 recorded · 0 unresolved |
 | Operators · groups over one third | 1 · threshold 5 | 1 · threshold 5 |
 | Operators · groups at fault-budget threshold | 1 · threshold 5 | 1 · threshold 5 |
 | Providers · distinct groups | 1 | 1 |
-| Providers · largest known group | 13 (100.0%) | 13 (100.0%) |
+| Providers · largest known group | 13 (100%) | 13 (100%) |
 | Providers · coverage | 13 recorded · 0 unresolved | 13 recorded · 0 unresolved |
 | Providers · groups over one third | 1 · threshold 5 | 1 · threshold 5 |
 | Providers · groups at fault-budget threshold | 1 · threshold 5 | 1 · threshold 5 |
 | Data centres · distinct groups | 1 | 1 |
-| Data centres · largest known group | 13 (100.0%) | 13 (100.0%) |
+| Data centres · largest known group | 13 (100%) | 13 (100%) |
 | Data centres · coverage | 13 recorded · 0 unresolved | 13 recorded · 0 unresolved |
 | Data centres · groups over one third | 1 · threshold 5 | 1 · threshold 5 |
 | Data centres · groups at fault-budget threshold | 1 · threshold 5 | 1 · threshold 5 |
 | Data-centre owners · distinct groups | 1 | 1 |
-| Data-centre owners · largest known group | 13 (100.0%) | 13 (100.0%) |
+| Data-centre owners · largest known group | 13 (100%) | 13 (100%) |
 | Data-centre owners · coverage | 13 recorded · 0 unresolved | 13 recorded · 0 unresolved |
 | Data-centre owners · groups over one third | 1 · threshold 5 | 1 · threshold 5 |
 | Data-centre owners · groups at fault-budget threshold | 1 · threshold 5 | 1 · threshold 5 |
 | Countries · distinct groups | 1 | 1 |
-| Countries · largest known group | 13 (100.0%) | 13 (100.0%) |
+| Countries · largest known group | 13 (100%) | 13 (100%) |
 | Countries · coverage | 13 recorded · 0 unresolved | 13 recorded · 0 unresolved |
 | Countries · groups over one third | 1 · threshold 5 | 1 · threshold 5 |
 | Countries · groups at fault-budget threshold | 1 · threshold 5 | 1 · threshold 5 |
 | Continents · distinct groups | 1 | 1 |
-| Continents · largest known group | 13 (100.0%) | 13 (100.0%) |
+| Continents · largest known group | 13 (100%) | 13 (100%) |
 | Continents · coverage | 13 recorded · 0 unresolved | 13 recorded · 0 unresolved |
 | Continents · groups over one third | 1 · threshold 5 | 1 · threshold 5 |
 | Continents · groups at fault-budget threshold | 1 · threshold 5 | 1 · threshold 5 |
@@ -78,8 +78,8 @@ Shares use each full committee. The ≥ sign marks a lower bound when some regis
 
 | Committee | Group | Members |
 | --- | --- | --- |
-| Source before | z2suv-6aaae-lrofy-xc4lr-ofyxc-4lrof-yxc4l-rofyx-c4lro-fyxc4-lqe | 13 (100.0%) |
-| Destination before and result | z2suv-6aaae-lrofy-xc4lr-ofyxc-4lrof-yxc4l-rofyx-c4lro-fyxc4-lqe | 13 (100.0%) |
+| Source before | z2suv-6aaae-lrofy-xc4lr-ofyxc-4lrof-yxc4l-rofyx-c4lro-fyxc4-lqe | 13 (100%) |
+| Destination before and result | z2suv-6aaae-lrofy-xc4lr-ofyxc-4lrof-yxc4l-rofyx-c4lro-fyxc4-lqe | 13 (100%) |
 
 </details>
 
@@ -88,8 +88,8 @@ Shares use each full committee. The ≥ sign marks a lower bound when some regis
 
 | Committee | Group | Members |
 | --- | --- | --- |
-| Source before | k626g-zqaae-mbqga-ydamb-qgayd-ambqg-aydam-bqgay-dambq-gayda-mae | 13 (100.0%) |
-| Destination before and result | k626g-zqaae-mbqga-ydamb-qgayd-ambqg-aydam-bqgay-dambq-gayda-mae | 13 (100.0%) |
+| Source before | k626g-zqaae-mbqga-ydamb-qgayd-ambqg-aydam-bqgay-dambq-gayda-mae | 13 (100%) |
+| Destination before and result | k626g-zqaae-mbqga-ydamb-qgayd-ambqg-aydam-bqgay-dambq-gayda-mae | 13 (100%) |
 
 </details>
 
@@ -98,8 +98,8 @@ Shares use each full committee. The ≥ sign marks a lower bound when some regis
 
 | Committee | Group | Members |
 | --- | --- | --- |
-| Source before | example | 13 (100.0%) |
-| Destination before and result | example | 13 (100.0%) |
+| Source before | example | 13 (100%) |
+| Destination before and result | example | 13 (100%) |
 
 </details>
 
@@ -108,8 +108,8 @@ Shares use each full committee. The ≥ sign marks a lower bound when some regis
 
 | Committee | Group | Members |
 | --- | --- | --- |
-| Source before | Fixture owner | 13 (100.0%) |
-| Destination before and result | Fixture owner | 13 (100.0%) |
+| Source before | Fixture owner | 13 (100%) |
+| Destination before and result | Fixture owner | 13 (100%) |
 
 </details>
 
@@ -118,8 +118,8 @@ Shares use each full committee. The ≥ sign marks a lower bound when some regis
 
 | Committee | Group | Members |
 | --- | --- | --- |
-| Source before | GB | 13 (100.0%) |
-| Destination before and result | GB | 13 (100.0%) |
+| Source before | GB | 13 (100%) |
+| Destination before and result | GB | 13 (100%) |
 
 </details>
 
@@ -128,8 +128,8 @@ Shares use each full committee. The ≥ sign marks a lower bound when some regis
 
 | Committee | Group | Members |
 | --- | --- | --- |
-| Source before | EU | 13 (100.0%) |
-| Destination before and result | EU | 13 (100.0%) |
+| Source before | EU | 13 (100%) |
+| Destination before and result | EU | 13 (100%) |
 
 </details>
 

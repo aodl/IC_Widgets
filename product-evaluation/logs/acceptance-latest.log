@@ -1,0 +1,23 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.78s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_membership_and_split_share_the_certified_catalogue ... 2026-12-11T10:47:03.306868Z  INFO pocket_ic_server: The PocketIC server is listening on port 44353
+Interactive baseline: 207 ms, 9 source calls, 3751 reply bytes, 20368078 instructions, 86694459 cycles
+Interactive baseline: 79 ms, 3 source calls, 1136 reply bytes, 21252541 instructions, 53921136 cycles
+Reading mode showed the first prepared proposal at 345 px and its open action at 490 px. Workspace restored the existing controls.
+The embedded manual-copy fallback selected the full current review, including its summary and Pending vote.
+Certified Nexus composition at 390 px. 2070 ms to the overview, 373 ms to the cached network result. Focus, saved dashboard and offline ZIP verified.
+Browser verified a live prepared query, retained and reopened the same pinned evidence with identical source ZIP during an outage, migrated the earlier save, and restored keyboard focus.
+Split preparation and two queries: 284 ms, 91349989 cycles, 7 additional source calls, 57197 result bytes
+Browser verified prepared Split, two observed-basis result maps, certified source download, offline reopening, PNG/ZIP and copy parity.
+Two-entry catalogue: 750 certified bytes before certificate overhead
+Prepared Merge: 24327 result bytes; 426427-byte routing discovery page bound by its receipt
+Browser verified prepared Merge and configuration, destination-only result, original routing scope, three PNGs, copy parity and byte-identical ZIP reopening offline.
+Cold preparation: 528 ms, 408811361 cycles, 63 source calls, 7894 bytes, 46384104 instructions
+Prepared result 51977 bytes. Shared query 52257 bytes, viewers 38/58 ms. Stable allocation 16_842_752/25_231_360 bytes before/after.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 113.94s

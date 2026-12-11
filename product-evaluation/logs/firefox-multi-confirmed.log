@@ -1,0 +1,16 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_membership_and_split_share_the_certified_catalogue ... 2026-12-11T10:54:47.332039Z  INFO pocket_ic_server: The PocketIC server is listening on port 38131
+Interactive baseline: 97 ms, 9 source calls, 3751 reply bytes, 20368078 instructions, 86694459 cycles
+Interactive baseline: 55 ms, 3 source calls, 1136 reply bytes, 21252541 instructions, 53921136 cycles
+Split preparation and two queries: 169 ms, 91349989 cycles, 7 additional source calls, 57197 result bytes
+Two-entry catalogue: 750 certified bytes before certificate overhead
+Prepared Merge: 24327 result bytes; 426427-byte routing discovery page bound by its receipt
+Running the Firefox multi-subnet Membership browser workflow.
+Cold preparation: 342 ms, 408811361 cycles, 63 source calls, 7894 bytes, 46384104 instructions
+Prepared result 51977 bytes. Shared query 52257 bytes, viewers 22/25 ms. Stable allocation 16_842_752/25_231_360 bytes before/after.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 34.46s

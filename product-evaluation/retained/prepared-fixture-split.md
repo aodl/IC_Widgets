@@ -8,7 +8,7 @@ Synthetic source fixture. These results are for testing.
 
 Split [mlbwo-waaaa-lbmfq-wcylb-mfqwc-ylbmf-qwcyl-bmfqw-cylbm-fqwcy-lae](https://dashboard.internetcomputer.org/network/subnets/mlbwo-waaaa-lbmfq-wcylb-mfqwc-ylbmf-qwcyl-bmfqw-cylbm-fqwcy-lae) · Registry 7.
 
-Governance fixture replies served 2026-12-11 10:43:38.922 UTC and 2026-12-11 10:43:38.922 UTC.
+Governance fixture replies served 2026-12-11 10:48:02.950 UTC and 2026-12-11 10:48:02.950 UTC.
 
 Observed parent · 50 nodes.
 

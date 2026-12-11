@@ -1,0 +1,382 @@
+    Blocking waiting for file lock on build directory
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Proposal_Overview/canisters/reviewer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 20s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_release_packages_use_canonical_sources_and_approved_framing ... 2026-12-11T10:49:40.917015Z  INFO pocket_ic_server: The PocketIC server is listening on port 34197
+{
+  "inspector": [
+    {
+      "method": "GET",
+      "path": "/embed",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3735
+    },
+    {
+      "method": "GET",
+      "path": "/proposals",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1028
+    },
+    {
+      "method": "GET",
+      "path": "/proposals/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1028
+    },
+    {
+      "method": "GET",
+      "path": "/prepared-overview.html",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1028
+    },
+    {
+      "method": "HEAD",
+      "path": "/proposals",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/styles.e7b1023b58edba7b17503002cc1612dc5ff344cb223bf87d3f744adbe5009d26.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 30232
+    },
+    {
+      "method": "HEAD",
+      "path": "/styles.e7b1023b58edba7b17503002cc1612dc5ff344cb223bf87d3f744adbe5009d26.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.443b9a7e8f67af8102cd7599bc3524c3779549c423252a0740cc9c52755edb07.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 6432
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.443b9a7e8f67af8102cd7599bc3524c3779549c423252a0740cc9c52755edb07.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2528
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.2544f6be6ae6c72d9d8b2ff1c1daf484bb4357c8ac06cbb8662e3b4c4fc31a2f.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 202744
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.2544f6be6ae6c72d9d8b2ff1c1daf484bb4357c8ac06cbb8662e3b4c4fc31a2f.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 205
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.13d4a3ee8e1da1ada87c292373a905afcf321bb9805e6017e814335329eec8c7.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 420
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.13d4a3ee8e1da1ada87c292373a905afcf321bb9805e6017e814335329eec8c7.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.665fae9162fac0bc26e6aa39c02ac5d0fd8b9abe865d48bb6b0496ada4be1fd0.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2019
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.665fae9162fac0bc26e6aa39c02ac5d0fd8b9abe865d48bb6b0496ada4be1fd0.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.d0cd4c1a9cd463de893b84ffb969300c81831156451511ebd336bad7ee9e9a63.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 133106
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.d0cd4c1a9cd463de893b84ffb969300c81831156451511ebd336bad7ee9e9a63.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.e8ddd55e645d4e5964b02bdf599ab2aa11a79589efbdb3cb8e1b9d91bc47183e.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 653965
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.e8ddd55e645d4e5964b02bdf599ab2aa11a79589efbdb3cb8e1b9d91bc47183e.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/fixture.json",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    }
+  ],
+  "host": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2265
+    },
+    {
+      "method": "GET",
+      "path": "/catalogue.json",
+      "status": 200,
+      "certification": 2,
+      "bytes": 27650
+    },
+    {
+      "method": "GET",
+      "path": "/styles.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 7371
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 25189
+    },
+    {
+      "method": "GET",
+      "path": "/bridge.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 5568
+    },
+    {
+      "method": "GET",
+      "path": "/presentation.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 208
+    },
+    {
+      "method": "GET",
+      "path": "/composition.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 8894
+    },
+    {
+      "method": "GET",
+      "path": "/storage.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3314
+    }
+  ],
+  "intercepted": [
+    "prepared_catalogue",
+    "read_state",
+    "prepared_catalogue",
+    "read_state",
+    "prepared_catalogue",
+    "read_state",
+    "prepared_catalogue"
+  ],
+  "migration": {
+    "priorViews": 8,
+    "customViews": 2,
+    "preservedRevision": 1,
+    "preservedBytes": 1028,
+    "restoredView": "firewall-review",
+    "fleetFrame": "jupiter-memo-tracker"
+  },
+  "fleet": {
+    "certifiedTrackerAssets": [
+      {
+        "method": "GET",
+        "path": "/generated/chunks/chunk-BA74K5BV.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 1081
+      },
+      {
+        "method": "GET",
+        "path": "/generated/chunks/chunk-HROXXERD.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 208429
+      },
+      {
+        "method": "GET",
+        "path": "/generated/chunks/chunk-PLOU2XXK.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 46719
+      },
+      {
+        "method": "GET",
+        "path": "/generated/chunks/chunk-YEI47CZU.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 51772
+      },
+      {
+        "method": "GET",
+        "path": "/generated/tracker.0f173e489a0a.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 4754
+      },
+      {
+        "method": "GET",
+        "path": "/generated/tracker.41f409cb157c.css",
+        "status": 200,
+        "certification": 2,
+        "bytes": 1503
+      },
+      {
+        "method": "GET",
+        "path": "/jupiter_faucet_token_logo.svg",
+        "status": 200,
+        "certification": 2,
+        "bytes": 398120
+      },
+      {
+        "method": "GET",
+        "path": "/memo-tracker",
+        "status": 200,
+        "certification": 2,
+        "bytes": 1877
+      },
+      {
+        "method": "GET",
+        "path": "/metrics.css",
+        "status": 200,
+        "certification": 2,
+        "bytes": 41512
+      },
+      {
+        "method": "GET",
+        "path": "/metrics.css?v=b6f585b91dea",
+        "status": 200,
+        "certification": 2,
+        "bytes": 41512
+      }
+    ],
+    "subjects": [
+      "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "mdoiw-yaaaa-aaaas-am2ca-cai",
+      "mepoc-vyaaa-aaaas-am2cq-cai",
+      "mnmf6-dqaaa-aaaas-am2da-cai",
+      "mkndk-oiaaa-aaaas-am2dq-cai",
+      "s34gv-3qaaa-aaaar-qcifa-cai",
+      "s45ab-wiaaa-aaaar-qcifq-cai"
+    ],
+    "blocked": [
+      "POST https://icp-api.io/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/query",
+      "POST https://icp-api.io/api/v3/canister/s34gv-3qaaa-aaaar-qcifa-cai/read_state",
+      "POST https://jufzc-caaaa-aaaar-qb5da-cai.icp.net/api/v3/canister/j5gs6-uiaaa-aaaar-qb5cq-cai/query",
+      "POST https://jufzc-caaaa-aaaar-qb5da-cai.icp.net/api/v3/canister/j5gs6-uiaaa-aaaar-qb5cq-cai/read_state"
+    ]
+  }
+}
+Legacy Registry and collector checkpoint preserved while disabled. Stable pages before/upgrade/rollback: 257/513/513.
+{
+  "inspector": [
+    {
+      "method": "GET",
+      "path": "/embed",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3735
+    },
+    {
+      "method": "GET",
+      "path": "/proposals",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    }
+  ],
+  "host": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2094
+    },
+    {
+      "method": "GET",
+      "path": "/catalogue.json",
+      "status": 200,
+      "certification": 2,
+      "bytes": 26792
+    }
+  ]
+}
+Restored the exact three predecessors in reverse order. Stopped and restarted Reviewer for every module replacement, and recovered the paused prepared result after re-upgrading Reviewer.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 70.68s
