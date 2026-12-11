@@ -225,6 +225,17 @@ The headless Chromium run used a 390 × 850 viewport, the loopback gateway and N
 
 The host preserved the review when leaving Focus and switching to another workspace and back. Dashboard export contained the saved layout and widget configuration. The draft and byte-identical review ZIP reopened from the widget's saved library after a reload. Keyboard activation and focus return passed, and the widget fit the viewport without horizontal overflow. These measurements cover one headless loopback profile. High-latency, assistive-technology and human sessions remain open.
 
+With `PREPARED_NEXUS_NETWORK=wan`, the test adds 150 ms to each response and adds transfer time at 5 Mbit/s for each response independently. This profile used a 978,018-byte minified fixture bundle, the same viewport and the usable result and catalogue markers above.
+
+| Task on the simulated WAN | Samples | Time or median | p95 | Range |
+| --- | ---: | ---: | ---: | ---: |
+| Initial certified overview | 1 | 3,784 ms | — | — |
+| First certified result fetched from the shared cache | 1 | 324 ms | — | — |
+| Warm certified catalogue refresh | 20 | 277 ms | 306 ms | 254–308 ms |
+| Reopen a retained signed result offline | 20 | 140 ms | 150 ms | 121–152 ms |
+
+The warm samples were within the fixture targets of two seconds for the catalogue and one second for the locally held result. Shared-link throughput, the target devices and production delivery remain open. The cold sample includes loading the host and widget assets and verifying the first catalogue.
+
 ### Facilitated usability session
 
 Use a fresh profile in the prepared dashboard with an open, a decided but still votable and a closed proposal. Provide the retained Merge #145487 and Split #145276 cases for the evidence tasks. Tell participants that the session uses a disposable or recorded setup, then let them navigate without hints.
@@ -253,3 +264,5 @@ Set `PREPARED_RELEASE_DIR` to the package directory with `reviewer.wasm.gz`, `in
 The candidate uses the locked release Wasm builders with `CARGO_INCREMENTAL=0` and deterministic gzip. Build Inspector and Nexus with `DFX_NETWORK=ic`. Inspector takes `CANISTER_ID_REVIEWER=s34gv-3qaaa-aaaar-qcifa-cai` and `IC_WIDGET_HOST_ORIGIN=https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net`. The local package directory `.local/prepared-overview-candidate/` contains the raw and compressed modules, extracted Reviewer Candid, checksum ledger and rehearsal logs. Reviewer and Inspector come from IC Widgets. The paired default catalogue and host package come from Network Nexus.
 
 The prepared entry bundles 979,146 bytes of JavaScript and 28,359 bytes of CSS before transport compression. A fixture run during concurrent local builds took 3,191 ms to show the verified overview and 472 ms to open the network-cached result. Measure cold delivery on the target network before drawing a production latency conclusion.
+
+The [operating envelope](OPERATING_POLICY.md) records the sustained disposable workload, the allowance stop, and the proposed pilot gates.

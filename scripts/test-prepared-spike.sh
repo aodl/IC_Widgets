@@ -8,5 +8,5 @@ target="${CARGO_TARGET_DIR:-$PWD/target}"
 export PREPARED_SPIKE_WASM_DIR="$target/wasm32-unknown-unknown/release"
 cargo build --locked --release --target wasm32-unknown-unknown \
     -p nexus-reviewer --features prepared-spike -p nexus-source-fixture
-cargo test --locked -p nexus-reviewer --features prepared-spike --test prepared_spike -- --ignored --nocapture --skip prepared_release_packages
+cargo test --locked -p nexus-reviewer --features prepared-spike --test prepared_spike -- --ignored --nocapture --skip prepared_release_packages --skip prepared_pilot
 node web/verify-prepared-spike.mjs --historical

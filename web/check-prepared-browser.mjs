@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 import { build } from 'esbuild';
 import { checkPreparedNexus, preparedNexusFixture } from './check-prepared-nexus.mjs';
 
@@ -14,9 +15,11 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
+  const wan = family === 'nexus' && process.env.PREPARED_NEXUS_NETWORK === 'wan';
   const bundle = await build({
     entryPoints: [new URL('./prepared-spike-fixture.mjs', import.meta.url).pathname],
     bundle: true, write: false, format: 'esm',
+    ...(wan && { minify: true, target: 'es2022' }),
   });
   const nativeFirewall = family === 'firewall' && await build({
     entryPoints: [new URL('./src/firewall-widget.js', import.meta.url).pathname],
@@ -33,10 +36,19 @@ try {
   const queryPaths = [];
   const replica = { unavailable: false };
   await page.route('**/*', async route => {
+    const fulfill = async options => {
+      if (wan) {
+        const body = options.response ? await options.response.body()
+          : options.json === undefined ? options.body ?? '' : JSON.stringify(options.json);
+        // Model each response independently. The 5 Mbit/s rate is 625 bytes per ms.
+        await delay(150 + Math.ceil(Buffer.byteLength(body) / 625));
+      }
+      return route.fulfill(options);
+    };
     const url = new URL(route.request().url());
     const path = url.pathname;
     if (nexus) {
-      if (url.origin === nexus.origin) return nexus.serve(route, path);
+      if (url.origin === nexus.origin) return nexus.serve(fulfill, path);
       if (url.origin !== origin) {
         nexus.foreign.push(url.origin);
         return route.abort();
@@ -44,23 +56,23 @@ try {
       if (path === '/embed') {
         widgetDocuments.push(path);
         const body = html.toString().replace('</head>', '<script type="module" src="/embed-handshake.js"></script></head>');
-        return route.fulfill({ body, contentType: 'text/html', headers: { 'content-security-policy': nexus.widgetPolicy } });
+        return fulfill({ body, contentType: 'text/html', headers: { 'content-security-policy': nexus.widgetPolicy } });
       }
       const asset = await nexus.embed(path);
-      if (asset) return route.fulfill(asset);
+      if (asset) return fulfill(asset);
     }
     assert.equal(url.origin, origin);
     switch (path) {
-      case '/': return route.fulfill({ body: html, contentType: 'text/html' });
-      case '/style.css': return route.fulfill({ body: css, contentType: 'text/css' });
-      case '/widget.css': return route.fulfill({ body: widgetCss, contentType: 'text/css' });
-      case '/prepared.js': return route.fulfill({ body: bundle.outputFiles[0].text, contentType: 'text/javascript' });
-      case '/fixture.json': return route.fulfill({ json: { host: origin, canisterId, rootKey } });
+      case '/': return fulfill({ body: html, contentType: 'text/html' });
+      case '/style.css': return fulfill({ body: css, contentType: 'text/css' });
+      case '/widget.css': return fulfill({ body: widgetCss, contentType: 'text/css' });
+      case '/prepared.js': return fulfill({ body: bundle.outputFiles[0].text, contentType: 'text/javascript' });
+      case '/fixture.json': return fulfill({ json: { host: origin, canisterId, rootKey } });
       case '/firewall-native': {
         const page = await readFile(new URL('./firewall.html', import.meta.url), 'utf8');
-        return route.fulfill({ body: page.replace('./app.js', '/firewall-native.js').replace('./styles.css', '/widget.css'), contentType: 'text/html' });
+        return fulfill({ body: page.replace('./app.js', '/firewall-native.js').replace('./styles.css', '/widget.css'), contentType: 'text/html' });
       }
-      case '/firewall-native.js': return route.fulfill({ body: nativeFirewall.outputFiles[0].text, contentType: 'text/javascript' });
+      case '/firewall-native.js': return fulfill({ body: nativeFirewall.outputFiles[0].text, contentType: 'text/javascript' });
       default: {
         // A local development proxy. The browser still verifies the replica proof.
         assert.match(path, /^\/api\/v[234]\/(?:canister|subnet)\/[a-z0-9-]+\/(?:query|read_state)$/);
@@ -73,7 +85,7 @@ try {
           await held.release.promise;
         }
         const response = await route.fetch({ url: new URL(path, gateway).href });
-        await route.fulfill({ response });
+        await fulfill({ response });
         if (held) held.completed.resolve();
         return;
       }
@@ -82,6 +94,8 @@ try {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });
   });
+  if (wan) console.log('WAN fixture: 150 ms per response plus 5 Mbit/s per-response transfer. Prepared JavaScript: '
+    + bundle.outputFiles[0].contents.length + ' bytes.');
   const start = performance.now();
   await page.goto(nexus?.origin ?? origin);
   if (nexus) {

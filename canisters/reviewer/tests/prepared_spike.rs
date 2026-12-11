@@ -1939,3 +1939,468 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
         "Restored the exact three predecessors in reverse order and recovered the paused prepared result after re-upgrading Reviewer."
     );
 }
+
+struct PreparedPilot {
+    pic: PocketIc,
+    controller: Principal,
+    viewer: Principal,
+    reviewer: Principal,
+    sources: Sources,
+}
+
+impl PreparedPilot {
+    fn start() -> Self {
+        let fixture = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+        let release = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+        let now = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        let start = SystemTime::UNIX_EPOCH + Duration::from_secs(now / 86_400 * 86_400 + 60);
+        let pic = PocketIcBuilder::new()
+            .with_nns_subnet()
+            .with_application_subnet()
+            .with_initial_time(start.into())
+            .build();
+        let controller = id(196, 1);
+        let viewer = id(196, 2);
+        let sources = Sources::canonical();
+        let wasm = std::fs::read(fixture.join("nexus_source_fixture.wasm")).unwrap();
+        for canister in [sources.governance, sources.registry] {
+            pic.create_canister_with_id(Some(controller), None, canister)
+                .unwrap();
+            pic.install_canister(
+                canister,
+                wasm.clone(),
+                encode_args(()).unwrap(),
+                Some(controller),
+            );
+        }
+        call::<()>(
+            &pic,
+            sources.governance,
+            controller,
+            "enable_demo_listing",
+            encode_args(()).unwrap(),
+        );
+        call::<()>(
+            &pic,
+            sources.registry,
+            controller,
+            "prepare_direct_registry",
+            encode_args(()).unwrap(),
+        );
+
+        let reviewer = pic.create_canister_on_subnet(
+            Some(controller),
+            None,
+            pic.topology().get_app_subnets()[0],
+        );
+        let candidate = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();
+        let identity = sha256(&candidate).to_vec();
+        pic.install_canister(
+            reviewer,
+            candidate,
+            encode_one(None::<Sources>).unwrap(),
+            Some(controller),
+        );
+        assert_eq!(
+            pic.canister_status(reviewer, Some(controller))
+                .unwrap()
+                .module_hash,
+            Some(identity)
+        );
+        Self {
+            pic,
+            controller,
+            viewer,
+            reviewer,
+            sources,
+        }
+    }
+
+    fn now(&self) -> u64 {
+        self.pic.get_time().as_nanos_since_unix_epoch()
+    }
+
+    fn catalogue(&self) -> PreparedCatalogue {
+        catalogue(&self.pic, self.reviewer, self.viewer).1
+    }
+
+    fn schedule(&self, enabled: bool) {
+        call::<Result<(), String>>(
+            &self.pic,
+            self.reviewer,
+            self.controller,
+            "set_prepared_schedule",
+            encode_one(enabled).unwrap(),
+        )
+        .unwrap();
+    }
+
+    fn proposal(
+        &self,
+        proposal: u64,
+        function: i32,
+        payload: Vec<u8>,
+        status: i32,
+        reward: i32,
+        deadline: u64,
+    ) {
+        let info = ProposalInfo {
+            id: Some(ProposalId { id: proposal }),
+            status,
+            reward_status: Some(reward),
+            deadline_timestamp_seconds: Some(deadline),
+            executed_timestamp_seconds: 0,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: deadline.saturating_sub(2 * 86_400),
+            proposal: Some(Proposal {
+                title: Some(format!("Disposable pilot proposal #{proposal}")),
+                summary: "Synthetic inputs for scheduled preparation qualification.".into(),
+                action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                    nns_function: function,
+                    payload,
+                })),
+            }),
+        };
+        call::<()>(
+            &self.pic,
+            self.sources.governance,
+            self.controller,
+            "set_demo_proposal",
+            encode_args((proposal, encode_one(Some(info)).unwrap())).unwrap(),
+        );
+    }
+
+    fn tick_to_settlement(&self) -> PreparedCatalogue {
+        // Dispatch a due timer without advancing the clock across its source awaits.
+        for _ in 0..4 {
+            self.pic.tick();
+        }
+        for _ in 0..120 {
+            let catalogue = self.catalogue();
+            if catalogue.service.as_ref().unwrap().state != "Checking proposal sources" {
+                return catalogue;
+            }
+            for _ in 0..4 {
+                self.pic.tick();
+            }
+        }
+        panic!("scheduled job failed to settle within the simulated round bound");
+    }
+
+    fn stable_bytes(&self) -> u64 {
+        self.pic
+            .canister_status(self.reviewer, Some(self.controller))
+            .unwrap()
+            .memory_metrics
+            .stable_memory_size
+            .0
+            .try_into()
+            .unwrap()
+    }
+
+    fn membership_payload() -> Vec<u8> {
+        encode_one(Change {
+            subnet_id: id(22, 0),
+            node_ids_add: vec![id(21, 1201)],
+            node_ids_remove: vec![id(21, 1)],
+        })
+        .unwrap()
+    }
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
+    let pilot = PreparedPilot::start();
+    let gate = firewall_gate();
+    let firewall_payload = gate
+        .proposals
+        .into_iter()
+        .find(|row| row.0 == 990_505)
+        .unwrap()
+        .2;
+    call::<()>(
+        &pilot.pic,
+        pilot.sources.registry,
+        pilot.controller,
+        "set_direct_registry_record",
+        encode_args(("firewall_rules_replica_nodes", Some(gate.replica))).unwrap(),
+    );
+    let membership_payload = PreparedPilot::membership_payload();
+    let deadline = pilot.now() / 1_000_000_000 + 2 * 86_400;
+    for proposal in 1000..1008 {
+        let (function, payload) = if proposal % 2 == 0 {
+            (31, &membership_payload)
+        } else {
+            (25, &firewall_payload)
+        };
+        pilot.proposal(proposal, function, payload.clone(), 1, 1, deadline);
+    }
+    let initial_stable = pilot.stable_bytes();
+    let initial_balance = pilot.pic.cycle_balance(pilot.reviewer);
+    pilot.schedule(true);
+    let start = pilot.now();
+    let warm = (0..24)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(5));
+            let catalogue = pilot.tick_to_settlement();
+            (catalogue.rows.len() == 8
+                && catalogue.rows.iter().all(|row| row.result_sha256.is_some()))
+            .then_some(catalogue)
+        })
+        .expect("all eight entries should prepare within two virtual minutes");
+    let warmed_ns = pilot.now();
+    let warm_stable = pilot.stable_bytes();
+    let warm_jobs = warm.service.as_ref().unwrap().jobs_started;
+    let warm_calls = warm.service.as_ref().unwrap().source_calls;
+    let exact = warm
+        .rows
+        .iter()
+        .find(|row| row.id == 1004)
+        .unwrap()
+        .result_sha256
+        .unwrap();
+
+    let before_reads = pilot.catalogue().service.unwrap().source_calls;
+    // Independent callers fetch the same accepted result through the public query.
+    for _ in 0..8 {
+        std::thread::scope(|scope| {
+            let a = scope.spawn(|| {
+                read_result(&pilot.pic, pilot.reviewer, pilot.viewer, 1004, exact).unwrap()
+            });
+            let b = scope.spawn(|| {
+                read_result(&pilot.pic, pilot.reviewer, id(196, 3), 1004, exact).unwrap()
+            });
+            assert_eq!(
+                a.join().unwrap().snapshot_bytes,
+                b.join().unwrap().snapshot_bytes
+            );
+        });
+    }
+    assert_eq!(
+        pilot.catalogue().service.unwrap().source_calls,
+        before_reads
+    );
+    let (_, missing_baseline) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    let mut healthy_ages = Vec::new();
+    let mut foreground_ms = Vec::new();
+    let mut overload_seen = false;
+    let mut closure_at = None;
+    let mut closure_delay_secs = None;
+    let mut replacement_seen = false;
+    for step in 1..=240 {
+        pilot.pic.advance_time(Duration::from_secs(5));
+        let catalogue = pilot.tick_to_settlement();
+        let now = pilot.now();
+        assert!(catalogue.rows.len() <= 8);
+        let costs = catalogue.service.as_ref().unwrap();
+        assert!(costs.reserved_today <= costs.daily_allowance);
+
+        if step < 60 {
+            healthy_ages.extend(catalogue.rows.iter().filter_map(|row| {
+                row.observed
+                    .as_ref()
+                    .map(|seen| now.saturating_sub(seen.received_at_ns) / 1_000_000_000)
+            }));
+        }
+        if step == 60 {
+            // The bounded demo source replaces its oldest row. Its absence cannot prove closure.
+            pilot.proposal(1008, 31, membership_payload.clone(), 1, 1, deadline);
+        }
+        if step == 120 {
+            let closed = now / 1_000_000_000;
+            pilot.proposal(1001, 25, firewall_payload.clone(), 2, 2, closed);
+            closure_at = Some(now);
+        }
+        if step > 60 && step < 120 && !catalogue.complete_discovery {
+            overload_seen = true;
+        }
+        if let Some(closed) = closure_at
+            && catalogue
+                .rows
+                .iter()
+                .all(|row| row.id != 1001 || row.result_sha256.is_none())
+        {
+            closure_delay_secs.get_or_insert(now.saturating_sub(closed) / 1_000_000_000);
+        }
+        replacement_seen |= catalogue
+            .rows
+            .iter()
+            .any(|row| row.id == 1008 && row.result_sha256.is_some());
+        if step % 48 == 0 {
+            let entered = Instant::now();
+            let response = call::<Result<LiveResponse<LiveReview>, String>>(
+                &pilot.pic,
+                pilot.reviewer,
+                pilot.viewer,
+                "review_on_demand",
+                encode_one(vec![1002u64]).unwrap(),
+            );
+            let review = response
+                .expect("foreground review is admitted between scheduled jobs")
+                .outcome
+                .unwrap();
+            assert!(review.report.scenarios[0].completed);
+            foreground_ms.push(entered.elapsed().as_millis());
+        }
+    }
+    let final_catalogue = pilot.catalogue();
+    let counts = final_catalogue.service.as_ref().unwrap();
+    assert!(!healthy_ages.is_empty());
+    assert!(overload_seen && replacement_seen);
+    assert!(closure_delay_secs.is_some_and(|seconds| seconds <= 120));
+    let (_, missing_after) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(missing_after.result_sha256, missing_baseline.result_sha256);
+    assert!(missing_after.state.starts_with("Refresh failed"));
+    let (_, renewed) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1004);
+    assert_ne!(renewed.result_sha256, Some(exact));
+    assert_eq!(foreground_ms.len(), 5);
+    let logical_bytes: usize = final_catalogue
+        .rows
+        .iter()
+        .filter(|row| row.result_sha256.is_some())
+        .map(|row| {
+            read(&pilot.pic, pilot.reviewer, pilot.viewer, row.id)
+                .1
+                .result
+                .unwrap()
+                .len()
+        })
+        .sum();
+    assert!(logical_bytes <= 8 * 256 * 1024);
+    let count_fresh = healthy_ages.iter().filter(|&&age| age <= 30).count();
+    healthy_ages.sort_unstable();
+    let p95_age = healthy_ages[(healthy_ages.len() * 95).div_ceil(100) - 1];
+    println!(
+        "PILOT_LOAD {}",
+        serde_json::json!({
+            "virtualSeconds": (pilot.now() - warmed_ns) / 1_000_000_000,
+            "warmupSeconds": (warmed_ns - start) / 1_000_000_000,
+            "initialStableBytes": initial_stable,
+            "warmStableBytes": warm_stable,
+            "finalStableBytes": pilot.stable_bytes(),
+            "finalLogicalResultBytes": logical_bytes,
+            "warmupJobs": warm_jobs,
+            "warmupSourceCalls": warm_calls,
+            "jobs": counts.jobs_started,
+            "sourceCalls": counts.source_calls,
+            "sourceReplyBytes": counts.source_reply_bytes,
+            "peakBatchPrepayment": counts.peak_batch_prepayment,
+            "observedSettledCycleDecrease": counts.observed_cycle_decrease,
+            "accountedCycleAllowance": counts.reserved_today,
+            "totalBalanceDecrease": initial_balance - pilot.pic.cycle_balance(pilot.reviewer),
+            "freshnessSamples": healthy_ages.len(),
+            "within30Seconds": count_fresh,
+            "p95VotingObservationAgeSeconds": p95_age,
+            "closureDelaySeconds": closure_delay_secs,
+            "foregroundReviewMilliseconds": foreground_ms,
+            "cacheQueriesWithNoSourceWork": 16,
+        })
+    );
+    pilot.schedule(false);
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result() {
+    let pilot = PreparedPilot::start();
+    let deadline = pilot.now() / 1_000_000_000 + 2 * 86_400;
+    pilot.proposal(
+        1000,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        1,
+        deadline,
+    );
+    pilot.schedule(true);
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, prepared) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    let revision = prepared.result_sha256.unwrap();
+    pilot.schedule(false);
+
+    // Pause between admission and settlement. The durable reservation covers
+    // an attempt whose callback can no longer settle the accounting.
+    for _ in 0..9 {
+        let jobs = pilot.catalogue().service.unwrap().jobs_started;
+        pilot.schedule(true);
+        pilot
+            .pic
+            .advance_time(Duration::from_secs(1) + Duration::from_millis(10));
+        for _ in 0..25 {
+            pilot.pic.tick();
+            if pilot.catalogue().service.unwrap().state == "Checking proposal sources" {
+                break;
+            }
+        }
+        let running = pilot.catalogue().service.unwrap();
+        assert_eq!(running.jobs_started, jobs + 1);
+        assert_eq!(running.state, "Checking proposal sources");
+        pilot.schedule(false);
+        pilot.tick_to_settlement();
+        assert_eq!(
+            pilot.catalogue().service.unwrap().reserved_today,
+            running.reserved_today
+        );
+    }
+
+    pilot.schedule(true);
+    pilot.pic.advance_time(Duration::from_secs(2));
+    let exhausted = pilot.tick_to_settlement().service.unwrap();
+    assert_eq!(exhausted.state, "Daily work allowance reached");
+    assert!(exhausted.reserved_today < exhausted.daily_allowance);
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000)
+            .1
+            .result_sha256,
+        Some(revision)
+    );
+
+    pilot.pic.advance_time(Duration::from_secs(60 * 60));
+    let still_exhausted = pilot.tick_to_settlement().service.unwrap();
+    assert_eq!(still_exhausted.jobs_started, exhausted.jobs_started);
+    assert_eq!(still_exhausted.source_calls, exhausted.source_calls);
+
+    let now = pilot.now() / 1_000_000_000;
+    pilot
+        .pic
+        .advance_time(Duration::from_secs((now / 86_400 + 1) * 86_400 - now + 1));
+    let resumed = pilot.tick_to_settlement().service.unwrap();
+    assert!(resumed.jobs_started > exhausted.jobs_started);
+    assert!(resumed.reserved_today < exhausted.reserved_today);
+    assert!(resumed.source_calls > exhausted.source_calls);
+    assert!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000)
+            .1
+            .result
+            .is_some()
+    );
+    println!(
+        "PILOT_ALLOWANCE {}",
+        serde_json::json!({
+            "jobsBeforePause": exhausted.jobs_started,
+            "settledCallsBeforePause": exhausted.source_calls,
+            "accountedCyclesBeforePause": exhausted.reserved_today,
+            "allowance": exhausted.daily_allowance,
+            "interruptedReservations": 9,
+            "afterRolloverAccountedCycles": resumed.reserved_today,
+            "afterRolloverJobs": resumed.jobs_started
+        })
+    );
+    pilot.schedule(false);
+}

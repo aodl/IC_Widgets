@@ -19,14 +19,14 @@ export function preparedNexusFixture(root, widgetOrigin) {
   const headers = { 'content-security-policy': policy + "frame-ancestors 'none'; frame-src " + widgetOrigin, 'cache-control': 'no-store' };
   return {
     origin, foreign, widgetPolicy,
-    async serve(route, path) {
+    async serve(fulfill, path) {
       if (path === '/catalogue.json') {
-        return route.fulfill({ headers, json: nexusFixtureCatalogue({
+        return fulfill({ headers, json: nexusFixtureCatalogue({
           definition, title, origin: widgetOrigin, id, dashboardTitle, downloads: true,
         }) });
       }
       const file = await nexusFixtureAsset(root, path);
-      return file ? route.fulfill({ ...file, headers }) : route.fulfill({ status: 404 });
+      return file ? fulfill({ ...file, headers }) : fulfill({ status: 404 });
     },
     embed(path) {
       if (path === '/embed-handshake.js') {
