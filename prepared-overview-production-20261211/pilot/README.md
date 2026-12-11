@@ -1,5 +1,7 @@
 # Attended prepared-results pilot
 
+**Paused early.** Production discovery hit the existing per-job admission cap on three attempts. The quoted peak batch prepayment was 220,228,534,766 cycles against a 100-billion-cycle cap. The guard dispatched zero background source calls. The scheduler was certified paused at 17:06:31 UTC. [Pause observation](pause-observation.json)
+
 Production activation was certified at **2026-12-11 17:05:19 UTC** with a latest possible deadline of **2026-12-11 19:05:19 UTC**. An earlier stop is possible under the runbook. The first certified read reported **Background job cycle allowance reached**, with 0 source calls and 0 entries at that observation.
 
 [Open the live proposal overview](https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/) · [Activation observation](activation.json) · [Refreshed production gates](preflight.json) · [Facilitated session guide](../../product-evaluation/README.md)
