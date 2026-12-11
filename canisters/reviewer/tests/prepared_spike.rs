@@ -2158,6 +2158,10 @@ struct PreparedPilot {
 impl PreparedPilot {
     fn start() -> Self {
         let fixture = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+        Self::start_with_fixture(std::fs::read(fixture.join("nexus_source_fixture.wasm")).unwrap())
+    }
+
+    fn start_with_fixture(wasm: Vec<u8>) -> Self {
         let release = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
         let now = SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
@@ -2172,7 +2176,6 @@ impl PreparedPilot {
         let controller = id(196, 1);
         let viewer = id(196, 2);
         let sources = Sources::canonical();
-        let wasm = std::fs::read(fixture.join("nexus_source_fixture.wasm")).unwrap();
         for canister in [sources.governance, sources.registry] {
             pic.create_canister_with_id(Some(controller), None, canister)
                 .unwrap();
@@ -2254,16 +2257,17 @@ impl PreparedPilot {
         reward: i32,
         deadline: u64,
     ) {
+        let now = self.now() / 1_000_000_000;
         let info = ProposalInfo {
             id: Some(ProposalId { id: proposal }),
             status,
             reward_status: Some(reward),
             deadline_timestamp_seconds: Some(deadline),
-            executed_timestamp_seconds: 0,
+            executed_timestamp_seconds: if status == 4 { now - 1 } else { 0 },
             failed_timestamp_seconds: None,
             decided_timestamp_seconds: None,
             topic: 3,
-            proposal_timestamp_seconds: self.now() / 1_000_000_000 / 86_400 * 86_400,
+            proposal_timestamp_seconds: now / 86_400 * 86_400,
             proposal: Some(Proposal {
                 title: Some(format!("Disposable pilot proposal #{proposal}")),
                 summary: "Synthetic inputs for scheduled preparation qualification.".into(),
@@ -2875,6 +2879,126 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
         assert!(counts[4] >= 32);
     }
     pilot.schedule(false);
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_fences_closed_capture_and_preserves_shared_evidence() {
+    let slow_fixture = std::env::var_os("PREPARED_SLOW_SOURCE_WASM").expect("slow source fixture");
+    let pilot = PreparedPilot::start_with_fixture(std::fs::read(slow_fixture).unwrap());
+    let now = pilot.now() / 1_000_000_000;
+    let deadline = now + 600;
+    let payload = PreparedPilot::membership_payload();
+    for (proposal, status) in [(1000, 1), (1001, 1), (1002, 3), (1003, 4)] {
+        pilot.proposal(proposal, 31, payload.clone(), status, 1, deadline);
+    }
+    pilot.schedule(true);
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.id == 1000 && row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, sibling) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    let revision = sibling.result_sha256.unwrap();
+    let before = pilot.catalogue().service.unwrap();
+
+    // A new pin prevents the first result's wire cache from satisfying the
+    // second capture. The fixture holds the location reply across rounds.
+    call::<()>(
+        &pilot.pic,
+        pilot.sources.registry,
+        pilot.controller,
+        "set_direct_registry_record",
+        encode_args(("prepared_closure_fixture", Some(vec![1u8]))).unwrap(),
+    );
+    call::<()>(
+        &pilot.pic,
+        pilot.sources.registry,
+        pilot.controller,
+        "set_delay_target",
+        encode_one(pilot.sources.governance).unwrap(),
+    );
+    pilot.pic.advance_time(Duration::from_secs(1));
+    let entered_registry = (0..80).any(|_| {
+        pilot.pic.tick();
+        let reply = pilot
+            .pic
+            .query_call(
+                pilot.sources.registry,
+                pilot.viewer,
+                "delayed_registry_reads",
+                encode_args(()).unwrap(),
+            )
+            .unwrap();
+        decode_one::<u32>(&reply).unwrap() > 0
+    });
+    assert!(
+        entered_registry,
+        "the second capture requested a delayed Registry record"
+    );
+    let running = pilot.catalogue().service.unwrap();
+    assert_eq!(running.jobs_started, before.jobs_started + 1);
+    assert_eq!(running.state, "Checking proposal sources");
+
+    let closed_at = pilot.now() / 1_000_000_000;
+    pilot.proposal(1001, 31, payload, 1, 2, closed_at);
+    let settled = (0..300)
+        .find_map(|_| {
+            pilot.pic.tick();
+            let state = pilot.catalogue();
+            let row = state.rows.iter().find(|row| row.id == 1001).unwrap();
+            assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
+            (state.service.as_ref().unwrap().state != "Checking proposal sources").then_some(state)
+        })
+        .expect("the closed capture settled");
+    let after = settled.service.unwrap();
+    assert_eq!(after.jobs_started, before.jobs_started + 1);
+    let capture_calls = after.source_calls - before.source_calls;
+    assert!(
+        capture_calls > 3,
+        "the job must enter Registry analysis before observing closure"
+    );
+    let row = settled.rows.iter().find(|row| row.id == 1001).unwrap();
+    assert_eq!(row.state, "Voting closed");
+    assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
+    let observation = row.observed.as_ref().unwrap();
+    assert_eq!(observation.decision_status, 1);
+    assert_eq!(observation.reward_status, Some(2));
+    assert_eq!(observation.deadline_seconds, Some(closed_at));
+    assert_eq!(observation.hydrated, Some(true));
+
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        let catalogue = pilot.tick_to_settlement();
+        if [1002, 1003].iter().all(|id| {
+            catalogue
+                .rows
+                .iter()
+                .any(|row| row.id == *id && row.state == "Historical before-state unavailable")
+        }) {
+            break;
+        }
+    }
+    let current = pilot.catalogue();
+    for id in [1002, 1003] {
+        let row = current.rows.iter().find(|row| row.id == id).unwrap();
+        assert_eq!(row.state, "Historical before-state unavailable");
+        assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
+        assert_eq!(row.observed.as_ref().unwrap().reward_status, Some(1));
+    }
+    let (_, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(retained.result_sha256, Some(revision));
+    assert_eq!(retained.result, sibling.result);
+    pilot.schedule(false);
+    println!(
+        "A Membership capture made {capture_calls} source calls before confirmed closure withheld its result. The sibling result was byte-identical. First-seen Adopted and Executed cases kept their voting state and withheld a historical baseline."
+    );
 }
 
 #[test]

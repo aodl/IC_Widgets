@@ -122,6 +122,13 @@ fn delay_round() {}
 #[cfg(feature = "slow-governance")]
 thread_local! {
     static DELAY_TARGET: std::cell::Cell<Option<Principal>> = const { std::cell::Cell::new(None) };
+    static DELAYED_REGISTRY_READS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::query]
+fn delayed_registry_reads() -> u32 {
+    DELAYED_REGISTRY_READS.get()
 }
 
 #[cfg(feature = "slow-governance")]
@@ -520,6 +527,7 @@ async fn value(request: RegistryGetValueRequest) {
     if request.key.starts_with(b"data_center_record_")
         && let Some(target) = DELAY_TARGET.get()
     {
+        DELAYED_REGISTRY_READS.set(DELAYED_REGISTRY_READS.get() + 1);
         for _ in 0..64 {
             ic_cdk::call::Call::bounded_wait(target, "delay_round")
                 .await

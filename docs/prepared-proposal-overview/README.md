@@ -225,6 +225,10 @@ In PocketIC, the first automatic publication followed four admitted jobs, includ
 
 The schedule resumed after upgrading Reviewer and preserved a voting-deadline extension without rewriting the accepted result. At expiry, a stopped Governance fixture produced a visible refresh failure and left that result and its last observed deadline available. A fresh closure reply then retired the result while preserving the awaiting-decision row. The pause test fenced a live callback. PocketIC settled the active call before applying the upgrade, so this run exercised timer restart and durable accounting across upgrade without forcing an upgrade-aborted callback.
 
+An exact-package fixture held a Registry location reply during a second Membership capture. Governance then confirmed that voting had closed while the decision was still open. After 68 source calls the capture settled with an awaiting-decision row and no published result or evidence pin. Every sampled intermediate catalogue also withheld the result. A sibling proposal using the same Registry records retained its exact result bytes. First-seen Adopted and Executed proposals kept their AcceptVotes observation and reported an unavailable historical before-state.
+
+Reproduce with the ignored `prepared_pilot_fences_closed_capture_and_preserves_shared_evidence` test. Set `PREPARED_SLOW_SOURCE_WASM` to the test-only `nexus-source-fixture` built for `wasm32-unknown-unknown` with `--features slow-governance`. Set `PREPARED_RELEASE_DIR` to the frozen production-profile candidate directory.
+
 ### Refreshing Registry evidence
 
 Routine lifecycle polls reuse the accepted result. After 15 minutes, a proposal that is still open and accepting votes becomes eligible for a fresh specialist capture. Earlier versions that lack refresh metadata and captures made under a different analysis version are also eligible. The worker pins the Registry version it observes, reruns the same bounded checks and requires a fresh final Governance bracket. This policy covers negative dependencies as well as existing records. It does not rely on a complete Registry change feed or infer that an unchecked record is unchanged.
