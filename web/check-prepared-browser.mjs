@@ -24,11 +24,13 @@ try {
   const wan = family === 'nexus' && process.env.PREPARED_NEXUS_NETWORK === 'wan';
   const cold = family === 'nexus' && process.env.PREPARED_NEXUS_COLD === '1';
   const split = process.env.PREPARED_NEXUS_SPLIT === '1';
+  const preload = split && process.env.PREPARED_NEXUS_PRELOAD === '1';
   const bundle = await build({
     entryPoints: [new URL('./prepared-spike-fixture.mjs', import.meta.url).pathname],
     bundle: true, write: false, format: 'esm',
     ...((wan || cold || split) && { minify: true, target: 'es2022' }),
     ...(split && { splitting: true, outdir: 'prepared-fixture', entryNames: 'prepared', chunkNames: 'prepared-[hash]' }),
+    ...(preload && { metafile: true }),
   });
   const scripts = new Map(bundle.outputFiles.map(file =>
     [split ? '/' + basename(file.path) : '/prepared.js', file.text]));
@@ -38,7 +40,16 @@ try {
     bundle: true, write: false, format: 'esm',
     define: { LOCAL_REPLICA: 'true', REVIEWER_ID: JSON.stringify(canisterId), EMBED_WIDGET: '{}', FIXTURE_REPLAY: 'null' },
   });
-  const html = await readFile(new URL('../prototypes/proposal-overview/prepared.html', import.meta.url));
+  let html = await readFile(new URL('../prototypes/proposal-overview/prepared.html', import.meta.url), 'utf8');
+  if (preload) {
+    const entry = Object.entries(bundle.metafile.outputs).find(([path]) => basename(path) === 'prepared.js')?.[1];
+    assert.ok(entry);
+    const staticModules = entry.imports.filter(dependency => dependency.kind === 'import-statement');
+    assert.equal(staticModules.length, 1);
+    const links = staticModules.map(dependency =>
+      `<link rel="modulepreload" href="/${basename(dependency.path)}">`).join('\n');
+    html = html.replace('</head>', links + '\n</head>');
+  }
   const css = await readFile(new URL('../prototypes/proposal-overview/style.css', import.meta.url));
   const widgetCss = (await Promise.all(['./styles.css', './reviewer-experience.css'].map(path =>
     readFile(new URL(path, import.meta.url), 'utf8')))).join('\n');
@@ -68,7 +79,7 @@ try {
       }
       if (path === '/embed') {
         widgetDocuments.push(path);
-        const body = html.toString().replace('</head>', '<script type="module" src="/embed-handshake.js"></script></head>');
+        const body = html.replace('</head>', '<script type="module" src="/embed-handshake.js"></script></head>');
         return fulfill({ body, contentType: 'text/html', headers: { 'content-security-policy': nexus.widgetPolicy } });
       }
       const asset = await nexus.embed(path);
@@ -122,7 +133,7 @@ try {
     + scriptBytes + ' bytes.');
   if (cold && !wan) console.log('Loopback fixture with no added delay. Total fixture scripts: ' + scriptBytes + ' bytes.');
   if (cold) {
-    await measureColdNexus(browser, nexus, routeFixture, queryPaths, deliveredScripts);
+    await measureColdNexus(browser, nexus, routeFixture, queryPaths, deliveredScripts, preload);
   }
   if (family === 'nexus' && process.env.PREPARED_NEXUS_FRESHNESS === '1') await page.clock.install();
   const start = performance.now();
@@ -230,7 +241,7 @@ try {
   await browser.close();
 }
 
-async function measureColdNexus(browser, nexus, routeFixture, queryPaths, deliveredScripts) {
+async function measureColdNexus(browser, nexus, routeFixture, queryPaths, deliveredScripts, preload) {
   const samples = [];
   for (let attempt = 0; attempt < 5; attempt++) {
     // A new context starts with an empty origin profile and browser cache.
@@ -244,7 +255,9 @@ async function measureColdNexus(browser, nexus, routeFixture, queryPaths, delive
       const open = frame.getByRole('button', { name: 'Open Membership proposal #90' });
       await open.waitFor();
       const overviewMs = Math.round(performance.now() - start);
-      const startupScriptBytes = deliveredScripts.slice(transferStart).reduce((sum, asset) => sum + asset.bytes, 0);
+      const startupScripts = deliveredScripts.slice(transferStart);
+      const startupScriptBytes = startupScripts.reduce((sum, asset) => sum + asset.bytes, 0);
+      if (preload) assert.equal(new Set(startupScripts.map(asset => asset.path)).size, startupScripts.length);
       const before = queryPaths.length;
       const detailStart = performance.now();
       await open.click();

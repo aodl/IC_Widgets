@@ -63,9 +63,12 @@ export async function verifyPreparedOverviewGateway(canisters, host, time) {
   assert.ok(csp.endsWith('frame-ancestors ' + host));
   const paths = [...page.toString().matchAll(/(?:src|href)="(\/(?:app\.[a-f0-9]{64}\.js|styles\.[a-f0-9]{64}\.css))"/g)]
     .map(match => match[1]);
-  assert.deepEqual(paths.map(path => path.split('.').at(-1)).sort(), ['css', 'js']);
+  const preloaded = [...page.toString().matchAll(/rel="modulepreload" href="(\/app\.[a-f0-9]{64}\.js)"/g)]
+    .map(match => match[1]);
+  assert.deepEqual(paths.filter(path => !preloaded.includes(path)).map(path => path.split('.').at(-1)).sort(), ['css', 'js']);
   const checked = new Set();
   const deferred = new Set();
+  const imports = new Set();
   for (const path of paths) {
     if (checked.has(path)) continue;
     checked.add(path);
@@ -76,14 +79,16 @@ export async function verifyPreparedOverviewGateway(canisters, host, time) {
       const source = bytes.toString();
       for (const [, name] of source.matchAll(/["']\.\/(app\.[a-f0-9]{64}\.js)["']/g)) {
         paths.push('/' + name);
+        imports.add('/' + name);
       }
       for (const [, name] of source.matchAll(/import\(["']\.\/(app\.[a-f0-9]{64}\.js)["']\)/g)) {
         deferred.add('/' + name);
       }
     }
   }
+  assert.ok(preloaded.every(path => imports.has(path) && !deferred.has(path)));
   await verify('GET', '/fixture.json', 404);
-  return { observed, responses, deferred: [...deferred] };
+  return { observed, responses, deferred: [...deferred], preloaded };
 }
 
 export async function verifyPreparedHostGateway(canisters, widgetOrigin, time, { previous = false } = {}) {

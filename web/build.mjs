@@ -84,13 +84,17 @@ if (embedded) {
     const entry = 'src/prepared-overview-widget.js';
     const prepared = await buildEntry(entry, widget, [], true);
     const assets = fingerprintModules(prepared, filename);
-    const entryPath = Object.entries(prepared.metafile.outputs).find(([, info]) => info.entryPoint === entry)?.[0];
+    const [entryPath, entryInfo] = Object.entries(prepared.metafile.outputs)
+      .find(([, info]) => info.entryPoint === entry) ?? [];
     if (!entryPath) throw new Error('Prepared overview entry was not built.');
     const preparedScript = assets.get(basename(entryPath)).name;
+    const preloads = entryInfo.imports.filter(dependency => dependency.kind === 'import-statement')
+      .map(dependency => `<link rel="modulepreload" href="/${assets.get(basename(dependency.path)).name}">`).join('\n');
     const css = Buffer.concat([stylesheet, Buffer.from('\n'), await readFile('../prototypes/proposal-overview/style.css')]);
     const preparedStyle = filename('styles', 'css', css);
     const doc = (await readFile('prepared-overview.html', 'utf8'))
-      .replace('./app.js', '/' + preparedScript).replace('./styles.css', '/' + preparedStyle);
+      .replace('./app.js', '/' + preparedScript).replace('./styles.css', '/' + preparedStyle)
+      .replace('</head>', preloads + '\n</head>');
     preparedAssets = { 'prepared-overview.html': doc, [preparedStyle]: css,
       ...Object.fromEntries([...assets.values()].map(asset => [asset.name, asset.bytes])) };
   }

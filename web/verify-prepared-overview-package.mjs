@@ -23,6 +23,7 @@ async function verifyCandidate() {
   }
   const inspector = await verifyPreparedOverviewGateway(canister(frontend), host, time);
   if (process.env.PREPARED_VERIFY_SPLIT === '1') assert.equal(inspector.deferred.length, 1);
+  if (process.env.PREPARED_VERIFY_PRELOAD === '1') assert.equal(inspector.preloaded.length, 1);
   const dashboard = await verifyPreparedHostGateway(canister(nexus), widget, time);
   const previous = await verifyPreparedHostGateway(canister(previousNexus), widget, time, { previous: true });
   assert.deepEqual(dashboard.catalogue.dashboard.views.slice(1), previous.catalogue.dashboard.views);
@@ -36,7 +37,7 @@ async function verifyCandidate() {
     const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
     const intercepted = [];
     const unexpected = [];
-    const servedWidgetAssets = new Set();
+    const servedWidgetAssets = new Map();
     const reviewerPath = new RegExp('^/api/v[234]/canister/' + reviewer + '/(query|read_state)$');
     await page.route('**/*', route => {
       const request = route.request();
@@ -45,7 +46,9 @@ async function verifyCandidate() {
         const asset = (url.origin === host ? dashboard : url.origin === widget ? inspector : null)
           ?.responses.get(url.pathname);
         if (asset) {
-          if (url.origin === widget) servedWidgetAssets.add(url.pathname);
+          if (url.origin === widget) {
+            servedWidgetAssets.set(url.pathname, (servedWidgetAssets.get(url.pathname) ?? 0) + 1);
+          }
           return route.fulfill(asset);
         }
       }
@@ -69,6 +72,7 @@ async function verifyCandidate() {
     await frame.getByText('The proposal list could not be verified.', { exact: true }).waitFor();
     assert.ok(intercepted.includes('prepared_catalogue'));
     assert.ok(intercepted.every(method => ['prepared_catalogue', 'read_state'].includes(method)));
+    assert.ok(inspector.preloaded.every(path => servedWidgetAssets.get(path) === 1));
     if (inspector.deferred.length) {
       assert.ok(inspector.deferred.every(path => !servedWidgetAssets.has(path)));
       await frame.getByText('Saved reviews', { exact: true }).click();
