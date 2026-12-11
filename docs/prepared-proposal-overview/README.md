@@ -347,7 +347,7 @@ For a spoken-output session, start on the prepared Nexus dashboard with NVDA and
 
 The headed fixture session opens a fresh browser with certified synthetic Membership, Merge and Split results. It includes an executed Membership proposal that still accepts votes, open Split and Merge proposals, and a motion with voting closed that still awaits a decision. Browser routes stay within the loopback fixture. Retained Merge #145487 or Split #145276 can be supplied separately through the saved library if the session needs the historical evidence cases.
 
-Use a desktop display, the headed Chromium executable and the same Playwright, PocketIC and fixture Wasm settings as the composed browser tests. From the IC Widgets checkout, set `PREPARED_NEXUS_ROOT` to the Nexus candidate checkout and run:
+Use a desktop display, the headed Chromium executable and the same Playwright, PocketIC and fixture Wasm settings as the composed browser tests. Set a short writable `TMPDIR` for Chromium's profile socket. Set `PREPARED_NEXUS_ROOT` to the Nexus candidate checkout and run the session command from IC Widgets.
 
 ```sh
 DFX_IDENTITY=codex_local CHECK_PREPARED_BROWSER=1 PREPARED_NEXUS_SESSION_SECONDS=600 \
@@ -356,9 +356,9 @@ DFX_IDENTITY=codex_local CHECK_PREPARED_BROWSER=1 PREPARED_NEXUS_SESSION_SECONDS
   -- --ignored --nocapture --test-threads=1
 ```
 
-The timer starts after the verified catalogue is visible. Close the browser to finish early. The browser profile and scheduled source reads belong to the disposable session. Use the [participant script and scoring sheet](SESSION.md).
+The timer starts after the verified catalogue is visible. The readiness message reports the browser viewport and session duration. Close the browser to finish early. The browser profile and scheduled source reads belong to the disposable session. Use the [participant script and scoring sheet](SESSION.md).
 
-Set `PREPARED_NEXUS_SESSION_SMOKE=1` with the same launch command for the automated preflight. It checks the synthetic voting cases, the Merge limitation, both Split maps, and the Membership evidence, ZIP, dashboard export and offline reopening. It uses a separate browser profile at 390 pixels. The rehearsal and untouched-session launch logs are in `.local/prepared-participant-rehearsal/`. Human sessions remain pending.
+Set `PREPARED_NEXUS_SESSION_SMOKE=1` with the same launch command for the automated preflight. It checks the public scope, synthetic voting cases, Merge limitation, both Split maps, and Membership evidence, ZIP, dashboard export and offline reopening. It uses a separate browser profile at 390 pixels. The scope candidate passed this preflight with keyboard and reflow checks, and a separate untouched launch reached the verified dashboard at 1,050 × 793 CSS pixels. Latest logs are in `.local/prepared-scope-label/participant-session/`. Human sessions remain pending.
 
 For the separate fleet task, use the exact-package test below with the reviewed Jupiter settings and `PREPARED_JUPITER_SESSION_SECONDS=180`. Use a headed Chromium executable and the same desktop display. Once the terminal reports readiness, use the fresh browser on the Proposal overview. This session serves the certified host and Tracker assets from the disposable test and blocks mainnet queries. The fleet task concerns independent navigation and subject selection. The opening overview and the Tracker can report unavailable data.
 

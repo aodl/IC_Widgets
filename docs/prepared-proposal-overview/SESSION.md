@@ -4,6 +4,8 @@ Use the [disposable session launcher](README.md#facilitated-usability-session). 
 
 The repeatable fixture uses Membership #90, Split #91 and Merge #92. Run retained Merge #145487 and Split #145276 in a separately labelled historical round if their saved cases are available. Start the first task from the ordinary dashboard. Give the prompts without showing the scoring notes.
 
+Run the automated preflight before the first session, then launch a fresh participant session for each person. Record the browser viewport and available session time from the ready message.
+
 ## Participant prompts
 
 | Task | Prompt |
@@ -48,3 +50,7 @@ Task 1 elapsed __________ · Subject correct __________ · Result correct ______
 | 8 | | | | |
 | 9 | | | | |
 | 10 | | | | |
+
+## Cohort result
+
+Record the number of participants who answered all three task 1 checks correctly within 60 seconds without help, out of the number who attempted it. Apply the four-of-five target after five new or occasional users have attempted the task. Keep unfinished sessions and assisted answers visible in the aggregate. Record the most frequent wrong turns and comprehension errors with their task numbers so the same cases can be compared after changes.

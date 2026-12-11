@@ -889,6 +889,7 @@ async function checkLifecycleCatalogue(page) {
 
 async function checkSessionCatalogue(page) {
   const frame = page.frameLocator('iframe[title="Proposal overview"]');
+  await frame.getByText(/^Discovery covers public proposals/).waitFor();
   for (const [family, id] of [['Membership', 90], ['Split', 91], ['Merge', 92]]) {
     await frame.getByRole('button', { name: 'Open ' + family + ' proposal #' + id }).waitFor();
   }
@@ -927,7 +928,8 @@ async function runFacilitatedSession(page) {
   const duration = Number(process.env.PREPARED_NEXUS_SESSION_SECONDS ?? 600);
   assert.ok(Number.isInteger(duration) && duration >= 1 && duration <= 900,
     'Set PREPARED_NEXUS_SESSION_SECONDS to a whole number from 1 to 900.');
-  console.log('Facilitated session ready in a fresh browser. Close the browser to end the session.');
+  const viewport = await page.evaluate(() => [innerWidth, innerHeight].join(' × '));
+  console.log(`Facilitated session ready in a fresh browser at ${viewport} CSS pixels for ${duration} seconds. Close the browser to end the session.`);
   await waitForFixtureSession(page, duration);
   console.log('Facilitated session ended. Record any participant observations separately.');
 }
