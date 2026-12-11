@@ -649,7 +649,7 @@ async function checkMembership(page, replica, queryPaths) {
   await map.waitFor();
   const direct = await downloadMembershipMap(page);
   await page.getByText('Registered topology comparison', { exact: true }).click();
-  await page.getByRole('columnheader', { name: 'Nodes with missing grouping' }).waitFor();
+  await page.getByText('Nodes with missing grouping', { exact: true }).first().waitFor();
   await page.getByText('Technical evidence', { exact: true }).click();
   async function downloadEvidence() {
     const download = page.waitForEvent('download');

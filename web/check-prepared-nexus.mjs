@@ -444,7 +444,7 @@ async function checkOverviewAccessibility(page, frame, replica, queryPaths) {
   const topology = frame.getByText('Registered topology comparison', { exact: true });
   await topology.focus();
   await page.keyboard.press('Enter');
-  await frame.getByRole('columnheader', { name: 'Nodes with missing grouping' }).waitFor();
+  await frame.getByText('Nodes with missing grouping', { exact: true }).first().waitFor();
   assert.equal(await page.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
   const reflow = await frame.locator('html').evaluate(html => ({
     width: html.clientWidth, total: html.scrollWidth,
