@@ -4925,7 +4925,12 @@ fn prepared_mixed_admission_captures_older_supported_work_at_production_prices()
     );
 
     pilot.schedule(false);
-    let gateway = pilot.pic.make_live(None);
+    let mut gateway_pic = PocketIc::new_from_existing_instance(
+        pilot.pic.get_server_url(),
+        pilot.pic.instance_id(),
+        Some(60_000),
+    );
+    let gateway = gateway_pic.make_live(None);
     let proof = std::process::Command::new("node")
         .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web"))
         .args(["--input-type=module", "-e", r#"
@@ -4942,13 +4947,100 @@ fn prepared_mixed_admission_captures_older_supported_work_at_production_prices()
             }
         "#, gateway.as_str(), &pilot.reviewer.to_text(), &SLOW.to_string(), &TRANSIENT.to_string(), &OMITTED.to_string()])
         .output().unwrap();
-    pilot.pic.stop_live();
+    gateway_pic.stop_live();
     assert!(
         proof.status.success(),
         "{}",
         String::from_utf8_lossy(&proof.stderr)
     );
     assert_eq!(calls(), checked);
+
+    // The scheduled guard must yield to an ordinary foreground request
+    // without admitting a competing expensive capture.
+    pilot.schedule(true);
+    for _ in 0..40 {
+        pilot.pic.advance_time(Duration::from_millis(100));
+        pilot.pic.tick();
+        if pilot.catalogue().service.unwrap().state == "Checking proposal sources" {
+            break;
+        }
+    }
+    assert_eq!(
+        pilot.catalogue().service.unwrap().state,
+        "Checking proposal sources"
+    );
+    let foreground = || {
+        call::<Result<LiveResponse<LiveReview>, String>>(
+            &pilot.pic,
+            pilot.reviewer,
+            pilot.viewer,
+            "review_on_demand",
+            encode_one(vec![RETAINED]).unwrap(),
+        )
+    };
+    assert!(
+        matches!(foreground(), Err(reason) if reason == "another on-demand request is running")
+    );
+    settle_until(
+        &|c| {
+            c.service
+                .as_ref()
+                .and_then(|s| s.acquisition.as_ref())
+                .is_some_and(|counts| counts.foreground_yields > 0)
+        },
+        300,
+    );
+    assert!(foreground().unwrap().outcome.unwrap().report.scenarios[0].completed);
+
+    // A deadline or list omission cannot retire an accepted open observation.
+    // Require the public exact lifecycle recheck to retire a closed revision.
+    pilot.schedule(false);
+    configure_delay(SLOW, 0u64);
+    let closed_deadline = pilot.now() / 1_000_000_000;
+    let closing_revision = read(&pilot.pic, pilot.reviewer, pilot.viewer, SLOW)
+        .1
+        .result_sha256
+        .unwrap();
+    pilot.proposal(
+        SLOW,
+        31,
+        PreparedPilot::membership_payload(),
+        2,
+        2,
+        closed_deadline,
+    );
+    pilot.schedule(true);
+    settle_until(
+        &|c| {
+            c.rows.iter().any(|row| {
+                row.id == SLOW
+                    && row.state == "Voting closed"
+                    && row.result_sha256.is_none()
+                    && row
+                        .observed
+                        .as_ref()
+                        .is_some_and(|observation| observation.hydrated == Some(true))
+            })
+        },
+        1450,
+    );
+    assert!(
+        read_result(
+            &pilot.pic,
+            pilot.reviewer,
+            pilot.viewer,
+            SLOW,
+            closing_revision
+        )
+        .is_err()
+    );
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, RETAINED)
+            .1
+            .result_sha256,
+        Some(accepted)
+    );
+    pilot.schedule(false);
 
     // Restore the exact current production WASM while paused and verify that
     // it can read candidate state and the original accepted revision.
