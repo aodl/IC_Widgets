@@ -3874,6 +3874,40 @@ fn prepared_pilot_browser_checks_nexus_screen_reader_speech() {
 
 #[test]
 #[ignore = "requires exact candidate Reviewer, a disposable replica and Chromium"]
+fn prepared_pilot_browser_profiles_share_evidence_and_keep_publication_private() {
+    assert!(std::env::var_os("CHECK_PREPARED_BROWSER").is_some());
+    let mut pilot = PreparedPilot::start();
+    pilot
+        .pic
+        .set_time((SystemTime::now() - Duration::from_secs(8)).into());
+    let deadline = pilot.now() / 1_000_000_000 + 600;
+    pilot.proposal(90, 31, PreparedPilot::membership_payload(), 1, 1, deadline);
+    pilot.schedule(true);
+    for _ in 0..12 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, accepted) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 90);
+    pilot.schedule(false);
+    let before = pilot.catalogue().service.unwrap();
+    check_browser(&mut pilot.pic, pilot.reviewer, "membership-private", None);
+    let after = pilot.catalogue().service.unwrap();
+    assert_eq!(after.source_calls, before.source_calls);
+    assert_eq!(after.jobs_started, before.jobs_started);
+    let (_, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 90);
+    assert_eq!(retained.result_sha256, accepted.result_sha256);
+    assert_eq!(retained.result, accepted.result);
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer, a disposable replica and Chromium"]
 fn prepared_pilot_browser_retains_complete_evidence_across_eviction() {
     assert!(std::env::var_os("CHECK_PREPARED_BROWSER").is_some());
     let mut pilot = PreparedPilot::start();

@@ -5,8 +5,10 @@ import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { build } from 'esbuild';
+import { IDL } from '@icp-sdk/core/candid';
 import { checkPreparedNexus, preparedNexusFixture } from './check-prepared-nexus.mjs';
 import { waitForFixtureSession } from '../prototypes/proposal-overview/nexus-fixture.mjs';
+import { preparedRead } from './prepared-spike-catalogue.mjs';
 
 const [gateway, canisterId, key, family, earlierProof] = process.argv.slice(2);
 const rootKey = Array.from(Buffer.from(key, 'hex'));
@@ -158,6 +160,7 @@ try {
   else if (family === 'firewall-refresh') await checkFirewallRefresh(page, replica, earlierProof);
   else if (family === 'administration') await checkAdministration(page, replica);
   else if (family === 'lifecycle') await checkLifecycleCatalogue(page);
+  else if (family === 'membership-private') await checkMembershipPrivacy(page, browser, routeFixture, origin);
   else if (family === 'membership-eviction') await checkMembershipEviction(page, replica, queryPaths);
   else if (family === 'membership-legacy') {
     await page.getByRole('button', { name: 'Open Membership proposal #90' }).click();
@@ -885,6 +888,60 @@ async function runFacilitatedSession(page) {
   console.log('Facilitated session ready in a fresh browser. Close the browser to end the session.');
   await waitForFixtureSession(page, duration);
   console.log('Facilitated session ended. Record any participant observations separately.');
+}
+
+async function checkMembershipPrivacy(first, browser, routeFixture, origin) {
+  const button = (page, name) => page.getByRole('button', { name, exact: true });
+  const field = (page, name) => page.getByRole('textbox', { name, exact: true });
+  async function capture(page) {
+    await page.getByText('Technical evidence', { exact: true }).click();
+    const download = page.waitForEvent('download');
+    await button(page, 'Download certified snapshot').click();
+    const wire = await readFile(await (await download).path());
+    const [reply] = IDL.decode([preparedRead], wire);
+    return reply.snapshot_bytes;
+  }
+  async function retainAndOpen(page) {
+    await button(page, 'Retain evidence').click();
+    await page.getByText('Evidence saved in this browser.', { exact: true }).waitFor();
+    await button(page, 'Back to proposals').click();
+    await page.getByText('Saved reviews', { exact: true }).click();
+    await button(page, 'Open saved Membership evidence #90').click();
+    await page.getByText('Saved evidence · Historical snapshot', { exact: true }).waitFor();
+  }
+
+  await button(first, 'Open Membership proposal #90').click();
+  const accepted = await capture(first);
+  await retainAndOpen(first);
+  const judgment = 'First browser private judgment.';
+  const vote = 'Reject';
+  const attribution = 'First browser private attribution';
+  await field(first, 'Reviewer summary').fill(judgment);
+  await field(first, 'Vote').fill(vote);
+  await first.getByLabel('Attribution setting').selectOption('custom');
+  await field(first, 'Reviewer attribution').fill(attribution);
+  await button(first, 'Prepare and retain review ZIP').click();
+  await first.getByText(/Review ZIP prepared and retained/).waitFor();
+
+  const second = await browser.newPage({ viewport: { width: 390, height: 850 } });
+  try {
+    await second.route('**/*', routeFixture);
+    await second.goto(origin);
+    await button(second, 'Open Membership proposal #90').click();
+    assert.deepEqual(await capture(second), accepted);
+    await retainAndOpen(second);
+    assert.equal(await field(second, 'Reviewer summary').inputValue(), '');
+    assert.equal(await field(second, 'Vote').inputValue(), 'Pending');
+    assert.equal(await second.getByLabel('Attribution setting').inputValue(), 'default');
+    assert.equal(await second.getByRole('button', { name: /^Download review ZIP / }).count(), 0);
+    assert.equal((await second.locator('.markdown-preview').innerText()).includes(attribution), false);
+    assert.equal(await field(first, 'Reviewer summary').inputValue(), judgment);
+    assert.equal(await field(first, 'Vote').inputValue(), vote);
+    assert.equal(await field(first, 'Reviewer attribution').inputValue(), attribution);
+  } finally {
+    await second.close();
+  }
+  console.log('Two browser profiles verified the same prepared snapshot bytes with separate drafts, votes, attribution and packages.');
 }
 
 async function checkMembershipEviction(page, replica, queryPaths) {
