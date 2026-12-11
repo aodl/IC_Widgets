@@ -31,6 +31,17 @@ The local archive `.local/prepared-module-preload/prepared-proposal-overview-was
 
 The workloads, browser conditions and evidence locations are in the [journey record](README.md#acceptance-status), [timing comparison](README.md#inspector-option-with-deferred-review-code) and [operating policy](OPERATING_POLICY.md).
 
+### Local source verification
+
+The source checks ran on IC Widgets `6883a386056b6cb86363b713700c93292c041843` (tree `eaa39f87b75f28b54cd86d820852adddb696eefa`) and the frozen Nexus revision above. Only documentation differs between the tested IC Widgets checkout and the frozen Inspector source.
+
+- IC Widgets passed 102 web tests and 74 Rust tests. Formatting, native and Wasm Clippy with warnings denied, and the checked-in Reviewer JavaScript bindings also passed. The standard workspace invocation left 49 fixture-dependent tests ignored, including the 24 opt-in prepared service tests.
+- Network Nexus passed 21 JavaScript tests and all three descriptor certificate tests. The Rust workspace command passed and reported zero tests.
+- The exact-package Chromium rehearsal matched all eight prior view definitions, reopened the saved Firewall selection and preserved all 1,028 bytes of the custom dashboard. In the same rehearsal, the certified Tracker served nine verified assets, exposed its seven configured subjects and returned to the retained overview iframe. Tracker queries were blocked to keep the rehearsal local, so live balances remained outside this run. Reverse rollback restored all three predecessors.
+- Four more opt-in runs used the frozen Reviewer. A failed list continuation preserved accepted bytes and later hydrated the omitted payload on recovery. Closure or execution during capture withheld a late result and kept a sibling result byte-identical. After eviction, Chromium verified a visible refusal to open the retired result and byte-identical offline reopening from the last complete response.
+
+The fresh logs and tested source identities are in `.local/prepared-module-preload/source-qualification/`. These are local executions. The hosted workflow and the remaining opt-in fixture suites were outside this verification run.
+
 ## Production funding gates
 
 Read-only observations from 11 December 2026, 05:54:28–05:54:34 UTC, matched all eight previous certified module identities, controller sets and placements. Management settings matched for the three targets, and each had zero reserved cycles. The sample and comparison are in `.local/prepared-module-preload/readiness-20261211-0554/`.
