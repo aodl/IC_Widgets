@@ -631,7 +631,7 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     let (_, still_split) = read(&pic, reviewer, viewer_b, 91);
     assert_eq!(still_split.result_sha256, prepared_split.result_sha256);
 
-    let removal = ProposalInfo {
+    let mut removal = ProposalInfo {
         id: Some(ProposalId { id: 94 }),
         status: 1,
         reward_status: Some(1),
@@ -658,7 +658,7 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
         fixture,
         controller,
         "set_demo_proposal",
-        encode_args((94u64, encode_one(Some(removal)).unwrap())).unwrap(),
+        encode_args((94u64, encode_one(Some(&removal)).unwrap())).unwrap(),
     );
     discover(&pic, controller).unwrap();
     tick(&pic, controller).unwrap();
@@ -674,6 +674,43 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
         assert!(!profile.selected.members.contains(&removed));
     }
     check_browser(&mut pic, reviewer, "membership-multi", None);
+
+    let oversized = pb::node::v1::NodeRecord {
+        node_operator_id: id(23, 1).as_slice().to_vec(),
+        hostos_version_id: Some("x".repeat(200 * 1024)),
+        ..Default::default()
+    };
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_direct_registry_record",
+        encode_args((
+            format!("node_record_{}", id(21, 3)),
+            Some(oversized.encode_to_vec()),
+        ))
+        .unwrap(),
+    );
+    removal.id = Some(ProposalId { id: 95 });
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_demo_proposal",
+        encode_args((95u64, encode_one(Some(removal)).unwrap())).unwrap(),
+    );
+    discover(&pic, controller).unwrap();
+    tick(&pic, controller).unwrap();
+    let (_, roster_only) = read(&pic, reviewer, viewer_a, 95);
+    assert_eq!(roster_only.result_schema, Some(1));
+    let (_, _, review, _, _): (
+        u16,
+        Sources,
+        LiveReview,
+        Vec<LiveReceipt>,
+        Option<Vec<PreparedSourceReply>>,
+    ) = candid::decode_args(roster_only.result.as_ref().unwrap()).unwrap();
+    assert_eq!(review.report.scenarios[0].subnets.len(), 2);
 
     // Fill the bounded source fixture until its listing drops both original cases.
     for id in 200..209 {
