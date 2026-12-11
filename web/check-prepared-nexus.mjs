@@ -221,6 +221,15 @@ async function checkOverviewAccessibility(page, frame, replica, queryPaths) {
   assert.match(tree, /heading "#90 · Synthetic 50-member replacement"/);
   assert.match(tree, /group "Resulting committee registered locations"/);
   assert.match(tree, /Unmapped nodes \(1\)/);
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: viewport.height });
+  const topology = frame.getByText('Registered topology comparison', { exact: true });
+  await topology.focus();
+  await page.keyboard.press('Enter');
+  await frame.getByRole('columnheader', { name: 'Nodes with missing grouping' }).waitFor();
+  assert.equal(await page.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
+  assert.equal(await frame.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
+  await page.setViewportSize(viewport);
   const back = frame.getByRole('button', { name: 'Back to proposals' });
   await back.focus();
   await page.keyboard.press('Enter');
@@ -258,7 +267,6 @@ async function checkOverviewAccessibility(page, frame, replica, queryPaths) {
     assert.ok(ratio >= 4.5, 'Overview text and controls meet 4.5:1 in the default theme');
   }
 
-  const viewport = page.viewportSize();
   await page.setViewportSize({ width: 320, height: viewport.height });
   assert.equal(await page.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
   assert.equal(await frame.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
