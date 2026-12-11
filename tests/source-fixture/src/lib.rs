@@ -450,6 +450,10 @@ extern "C" fn changes() {
     let after = RegistryGetChangesSinceRequest::decode(msg_arg_data().as_slice())
         .unwrap()
         .version;
+    if let Some(reply) = registry_fixture::direct_routing_changes(after) {
+        msg_reply(reply.encode_to_vec());
+        return;
+    }
     if registry_fixture::MODE.get() != 0 {
         msg_reply(registry_fixture::changes(after).encode_to_vec());
         return;

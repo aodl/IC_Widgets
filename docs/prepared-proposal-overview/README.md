@@ -49,9 +49,10 @@ The working recommendation is to test the Reviewer placement first with strict a
 | Family | Existing expert workflow | Prototype |
 | --- | --- | --- |
 | Membership | Native pinned comparison, multiple subnets and scenarios | Certified single-proposal result in the shared catalogue |
-| Merge | Pinned routing observations and contextual registered rosters | Destination hosting committee and earlier incomplete overlap evidence |
+| Merge | Pinned routing observations and contextual registered rosters | Certified destination hosting result with bounded routing coverage, comparisons and publication |
 | Split | Parent, preparation basis and two result maps | Certified observed-parent result in the disposable replica, plus the recorded preparation example |
-| API Boundary, Firewall, Administration, subnet configuration | Existing bounded specialist workflows | Await explicit overview and prepared-result coverage |
+| Subnet configuration | Pinned configuration flags and exact supplied fields | Certified configuration comparison |
+| API Boundary, Firewall, Administration | Existing bounded specialist workflows | Await explicit overview and prepared-result coverage |
 | InstallCode, including the excluded merging-canister code proposal | Recognition alone gives no substantive code analysis | Recognised without a result |
 
 ## Next development slices
@@ -138,3 +139,13 @@ Controller discovery uses the existing two Governance scans and admits bounded m
 Confirmed closure clears only the affected result and digest. An open decision remains visible after its voting window closes. A later listing may omit a known result without establishing closure. The capacity limit is reported as incomplete coverage when it prevents admission. The fixture still uses manual controller ticks and the shared request guard. Foreground priority, automatic refresh cadence, retry and budget policy remain to be measured and implemented.
 
 In PocketIC, the catalogue for Membership and Split occupied 497 bytes before the certificate. Chromium exercised a delayed Membership read while opening Split and checked that Split kept the editor and keyboard return. Both viewers reused each result. The measured Split result occupied 57,980 bytes and used 66 source calls and 415,319,683 cycles across preparation and two queries. Discovery ran separately. An upgrade from the previous disposable Wasm preserved the Membership result bytes without a new source read. Set `PREVIOUS_PREPARED_SPIKE_WASM` to that Wasm when running `scripts/test-prepared-spike.sh` to include the migration check. The browser checks live certificate age. The final command verifies the archived output in historical mode, retaining the canister, signature and content checks.
+
+### Prepared Merge and subnet configuration
+
+The prepared result uses the existing specialist acquisition and Registry pin. The Merge profile leads with the unchanged destination roster as the projected hosting committee. It compares the source before the change with the destination before and after the change. Measures use each committee's full denominator, expose missing registrations and withhold the concentration coefficient where coverage is incomplete. The retained Registry 67,096 Merge fixture supports the roster result and its original eleven-range coverage with ten overlap entries. Its fuller topology distributions remain unavailable. A narrower later observation leaves those findings unresolved.
+
+The synthetic fixture retained a 24,543-byte prepared Merge result. Its 426,330-byte recent changes page was represented in the prepared archive by the source receipt with hash, size and observation time. The archive includes the exact selected Registry shard replies and the proposal's lifecycle bracket. The ordinary expert capture still retains the discovery page. This method deliberately reports incomplete routing inventory and gives no assurance about halted CUP, drained streams, recovery, synchronization or health.
+
+The review ZIP includes the projected result PNG, both contextual roster PNGs, Markdown, the case evidence and the certified response when available. The manifest distinguishes the map roles and binds each ordered roster and image digest. The projected result is the inline publication map. Both contextual maps link from the Markdown. Saved evidence and prior packages retain their original identities and bytes.
+
+Chromium at 390 pixels verified the 13-node result, one checked source range and one migration overlap in the synthetic case. It matched all three direct PNGs to ZIP entries, matched copied Markdown to the package and reopened the case, draft and exact ZIP during a replica outage. Re-importing the certificate-bearing artifact kept the existing saved revision. The same run checked a prepared subnet configuration without a routing discovery call.

@@ -1,11 +1,12 @@
 import { IDL } from '@icp-sdk/core/candid';
 import { committee } from '../prototypes/proposal-overview/committee.js';
-import { connectPrepared, preparedRead, readPreparedCatalogue, readPreparedReply } from './prepared-spike-client.mjs';
+import { connectPrepared, preparedRead, readPreparedCatalogue, readPreparedReply, routingDiscoveryReceipt } from './prepared-spike-client.mjs';
 import { reviewZip } from './src/review-export.js';
 import { saveFile } from './src/view.js';
 import { insertCaseRow, readCases } from './src/review-case-store.js';
 import { mountReviewLibrary } from './src/review-library.js';
 import { mountSplitInspector } from './src/split-inspector.js';
+import { mountSubnetOperation, subnetOperationRecord } from './src/subnet-operation-review.js';
 import { openPreparedPublication } from './prepared-spike-publication.mjs';
 
 const overview = document.querySelector('#overview');
@@ -52,7 +53,7 @@ function downloadSources(data, wire) {
   const files = [['certified-snapshot.didbin', wire]];
   const manifest = {
     schema: 'ic-widgets-prepared-source-evidence/1', reviewer, revision, analysisVersion: version,
-    registry: data.split?.data.pin ?? String(review.report.manifest.registry_version),
+    registry: data.split?.data.pin ?? data.operation?.pin ?? String(review.report.manifest.registry_version),
     governance: sources.governance.toText(), registryCanister: sources.registry.toText(),
     observations: [],
   };
@@ -73,8 +74,16 @@ function downloadSources(data, wire) {
       rejection: receipt.reject[0],
     });
   }
+  for (const receipt of data.operation ? receipts.filter(routingDiscoveryReceipt) : []) {
+    manifest.observations.push({
+      id: String(receipt.id), method: receipt.method, source: receipt.source.toText(), item: receipt.item,
+      observedAt: date(receipt.observed_at), archive: 'receipt only', replyBytes: String(receipt.reply_bytes),
+      argumentSha256: new Uint8Array(receipt.argument_hash).toHex(),
+      replySha256: receipt.reply_hash[0] && new Uint8Array(receipt.reply_hash[0]).toHex(), rejection: receipt.reject[0],
+    });
+  }
   files.push(['manifest.json', new TextEncoder().encode(JSON.stringify(manifest, null, 2))]);
-  const family = data.split ? 'split' : 'membership';
+  const family = data.split ? 'split' : data.operation ? 'subnet-operation' : 'membership';
   saveFile(family + '-' + data.snapshot.proposal[0] + '-source-evidence.zip',
     reviewZip(files), 'application/zip');
 }
@@ -176,7 +185,7 @@ async function start() {
     if (!(wire instanceof Uint8Array) || wire.length > 340_000) throw new Error('Saved evidence unavailable.');
     const [reply] = IDL.decode([preparedRead], wire);
     const data = await readPreparedReply(reply, connection.trust, { historical: true });
-    if (!data.review) throw new Error('Saved evidence has no analysis.');
+    if (!data.review && !data.operation) throw new Error('This certified result type cannot be imported here.');
     return data;
   }
   function showSplit(trigger, data, wire) {
@@ -199,6 +208,30 @@ async function start() {
     detail.hidden = false;
     return inspector;
   }
+  function showOperation(trigger, data, wire) {
+    const owner = selection;
+    const active = () => owner === selection && !detail.hidden;
+    const back = () => {
+      selection++;
+      inspector.clear();
+      detail.hidden = true;
+      detail.replaceChildren();
+      overview.hidden = false;
+      trigger.focus();
+    };
+    const inspector = mountSubnetOperation({ back, backLabel: 'Back to proposals', onSaved: () => library.refresh() });
+    detail.replaceChildren(inspector.section, inspector.status);
+    overview.hidden = true;
+    detail.hidden = false;
+    if (data && wire) {
+      const evidence = el('details');
+      evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision));
+      if (data.operation.merge) evidence.append(el('p', 'The routing discovery page is represented by its receipt. The archive includes the exact replies for the selected Registry shards.'));
+      evidence.append(button('Download source evidence', () => downloadSources(data, wire)));
+      detail.append(evidence);
+    }
+    return { inspector, active };
+  }
   const library = mountReviewLibrary(async () => {
     throw new Error('Use a Review widget for interactive capture.');
   }, async () => {}, () => 'subnet', false, false, {
@@ -207,10 +240,36 @@ async function start() {
       selection++;
       void showSplit(event.currentTarget).open(row);
     },
+    openSubnetOperation: (row, event) => {
+      event.preventDefault();
+      const trigger = event.currentTarget;
+      const ticket = ++selection;
+      void (async () => {
+        try {
+          let data;
+          if (row.preparedWire) {
+            if (!(row.preparedWire instanceof Uint8Array) || row.preparedWire.length > 340_000) {
+              throw new Error('The retained certified snapshot exceeds its size limit.');
+            }
+            const [reply] = IDL.decode([preparedRead], row.preparedWire);
+            data = await readPreparedReply(reply, connection.trust, { historical: true });
+            if (data.operation?.id !== row.proposal || data.operation.pin !== row.registry) {
+              throw new Error('Saved evidence differs from its certified preparation.');
+            }
+          }
+          if (ticket !== selection) return;
+          const { inspector, active } = showOperation(trigger, data, row.preparedWire);
+          await inspector.open(row, active, data?.operation);
+        } catch {
+          if (ticket === selection) status.textContent = 'Saved subnet operation evidence could not be verified.';
+        }
+      })();
+    },
     importPrepared: async file => {
       if (file.size > 340_000) throw new Error('The certified snapshot exceeds the size limit.');
       const wire = new Uint8Array(await file.arrayBuffer());
-      return retain(await verifyStored(wire), wire);
+      const data = await verifyStored(wire);
+      return data.operation ? insertCaseRow(await subnetOperationRecord(data.operation, { preparedWire: wire })) : retain(data, wire);
     },
     openPrepared: async (row, trigger, isCurrent) => {
       const ticket = ++selection;
@@ -250,8 +309,9 @@ async function start() {
   async function loadCatalogue() {
     const ticket = ++selection;
     const previousStatus = status.textContent;
+    const loading = 'Checking the prepared proposal list…';
     refresh.disabled = true;
-    status.textContent = 'Checking the prepared proposal list…';
+    status.textContent = loading;
     try {
       const catalogue = await readPreparedCatalogue(await connection.catalogue(), connection.trust);
       if (ticket !== selection) return;
@@ -286,7 +346,10 @@ async function start() {
               const wire = new Uint8Array(IDL.encode([preparedRead], [reply]));
               open.disabled = false;
               if (data.split) await showSplit(open, data, wire).openPrepared(data.split);
-              else show(data, open, wire, async () => {
+              else if (data.operation) {
+                const { inspector, active } = showOperation(open, data, wire);
+                await inspector.showPrepared(data.operation, active, wire);
+              } else show(data, open, wire, async () => {
                 await retain(data, wire);
                 await library.refresh();
               });
@@ -307,7 +370,7 @@ async function start() {
       if (ticket === selection) status.textContent = 'The proposal list could not be verified.';
     } finally {
       refresh.disabled = false;
-      if (ticket !== selection) status.textContent = previousStatus;
+      if (ticket !== selection && status.textContent === loading) status.textContent = previousStatus;
     }
   }
   await loadCatalogue();

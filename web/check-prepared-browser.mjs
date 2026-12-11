@@ -19,7 +19,8 @@ try {
   });
   const html = await readFile(new URL('../prototypes/proposal-overview/prepared.html', import.meta.url));
   const css = await readFile(new URL('../prototypes/proposal-overview/style.css', import.meta.url));
-  const widgetCss = await readFile(new URL('./styles.css', import.meta.url));
+  const widgetCss = (await Promise.all(['./styles.css', './reviewer-experience.css'].map(path =>
+    readFile(new URL(path, import.meta.url), 'utf8')))).join('\n');
   const origin = 'http://127.0.0.1:8686';
   const queryPaths = [];
   const replica = { unavailable: false };
@@ -55,10 +56,99 @@ try {
   });
   await page.goto(origin);
   if (family === 'split') await checkSplit(page, replica);
+  else if (family === 'operations') await checkOperations(page, replica);
   else await checkMembership(page, replica, queryPaths);
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
 } finally {
   await browser.close();
+}
+
+async function checkOperations(page, replica) {
+  const open = page.getByRole('button', { name: 'Open Merge proposal #92' });
+  await open.click();
+  const result = page.getByRole('heading', { name: /Projected hosting committee/ });
+  await result.waitFor();
+  await page.getByText(/13-node committee would host both workloads/).first().waitFor();
+  await page.getByText(/1 observed source range overlaps 1 migration entry/).first().waitFor();
+  await page.getByText('Registered topology comparison', { exact: true }).click();
+  await page.locator('details').filter({ hasText: 'Registered topology comparison' })
+    .getByRole('columnheader', { name: 'Destination before and result' }).waitFor();
+  await page.getByText(/1 distinct source range\./).first().waitFor();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth &&
+    [...document.querySelectorAll('#review *')].filter(node => node.getBoundingClientRect().right > innerWidth)
+      .slice(0, 12).map(node => node.tagName + '.' + node.className));
+  assert.equal(overflow, false, JSON.stringify(overflow));
+  await page.getByText('Registered input roster maps', { exact: true }).click();
+  const direct = new Map();
+  for (const label of ['projected hosting committee', 'source subnet registered roster', 'destination subnet registered roster']) {
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download ' + label + ' PNG' }).click();
+    const file = await download;
+    direct.set(file.suggestedFilename(), await readFile(await file.path()));
+  }
+  assert.equal(direct.size, 3);
+  await page.getByText('Certified preparation evidence', { exact: true }).click();
+  const sourceDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download source evidence' }).click();
+  const archive = await (await sourceDownload).path();
+  const evidence = name => execFileSync('unzip', ['-p', archive, name]);
+  const provenance = JSON.parse(evidence('manifest.json'));
+  const discovery = provenance.observations.find(row => row.method === 'get_changes_since');
+  assert.equal(discovery.archive, 'receipt only');
+  assert.match(discovery.replySha256, /^[a-f0-9]{64}$/);
+  assert.ok(Number(discovery.replyBytes) > 192 * 1024);
+  assert.ok(provenance.observations.some(row => row.response && row.item.startsWith('canister_ranges_')));
+  await page.getByRole('button', { name: 'Retain operation evidence' }).click();
+  await page.getByText('Operation evidence saved in this browser.', { exact: true }).waitFor();
+  const summary = page.getByRole('textbox', { name: 'Reviewer summary', exact: true });
+  await summary.fill('Resolve the routing overlap before proceeding.');
+  await page.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
+  await page.getByText(/Package prepared and retained/).waitFor();
+  const zipButton = page.getByRole('button', { name: /^Download prepared ZIP / });
+  async function packagePath() {
+    const wait = page.waitForEvent('download');
+    await zipButton.click();
+    return (await wait).path();
+  }
+  const path = await packagePath();
+  const entry = name => execFileSync('unzip', ['-p', path, name]);
+  const manifest = JSON.parse(entry('manifest.json'));
+  const markdown = entry('review.md').toString();
+  assert.equal(manifest.registry, provenance.registry);
+  assert.equal(manifest.rosters.result.subnet, manifest.rosters.destination.subnet);
+  assert.equal(manifest.rosters.result.rosterSha256, manifest.rosters.destination.rosterSha256);
+  assert.notEqual(manifest.rosters.result.rosterSha256, manifest.rosters.source.rosterSha256);
+  assert.equal(manifest.rosters.result.members, 13);
+  assert.match(manifest.rosters.result.basis, /^projected hosting/);
+  assert.notEqual(manifest.rosters.result.subnet, manifest.rosters.source.subnet);
+  assert.deepEqual(entry('certified-snapshot.didbin'), evidence('certified-snapshot.didbin'));
+  for (const [name, bytes] of direct) assert.deepEqual(entry(name), bytes);
+  assert.match(markdown, /Resolve the routing overlap/);
+  assert.match(markdown, /\*\*VOTE\*\*: Pending/);
+  assert.match(markdown, /Destination before and result/);
+  assert.match(markdown, /13-node committee would host both workloads/);
+  await page.getByRole('button', { name: 'Copy review Markdown' }).click();
+  assert.equal(await page.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), markdown);
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  assert.equal(await open.evaluate(el => el === document.activeElement), true);
+  await page.getByRole('button', { name: 'Open Subnet configuration proposal #93' }).click();
+  await page.getByRole('heading', { name: /#93 · Subnet configuration · Certified prepared/ }).waitFor();
+  await page.getByRole('cell', { name: 'Cooling down' }).waitFor();
+  assert.equal(await result.count(), 0);
+  replica.unavailable = true;
+  await page.reload();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await page.getByRole('button', { name: 'Open subnet operation #92' }).click();
+  await page.getByRole('heading', { name: /#92 · Subnet merge · Saved/ }).waitFor();
+  await result.waitFor();
+  assert.equal(await summary.inputValue(), 'Resolve the routing overlap before proceeding.');
+  assert.deepEqual(await readFile(await packagePath()), await readFile(path));
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  await page.getByLabel('Import portable case or certified snapshot').setInputFiles({
+    name: 'certified-snapshot.didbin', mimeType: 'application/octet-stream', buffer: evidence('certified-snapshot.didbin'),
+  });
+  await page.getByText('This revision is already in Saved reviews.', { exact: true }).waitFor();
+  console.log('Browser verified prepared Merge and configuration, destination-only result, original routing scope, three PNGs, copy parity and byte-identical ZIP reopening offline.');
 }
 
 async function checkSplit(page, replica) {

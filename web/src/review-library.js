@@ -389,9 +389,9 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       for (const row of rows.filter(row => row.key.startsWith('subnet-operation/'))) {
         if (!match('Subnet operations', row.proposal, row.registry, row.id)) continue;
         items.push(el('li', 'Subnet operation #' + row.proposal + (row.registry ? ' · Registry ' + row.registry : ' · Instruction only')
-          + ' · ' + row.id.slice(0, 8), action('Open subnet operation #' + row.proposal, () => {
-          saved.open = false;
-          openSubnetOperation(row);
+          + ' · ' + row.id.slice(0, 8), action('Open subnet operation #' + row.proposal, event => {
+          openSubnetOperation(row, event);
+          if (!event.defaultPrevented) saved.open = false;
         })));
       }
     }

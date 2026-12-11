@@ -47,8 +47,8 @@ export function writeCaseRowsIf(isCurrent, ...rows) {
   return storeCaseRows(isCurrent, rows, false);
 }
 
-export function insertCaseRow(row) {
-  return storeCaseRows(() => true, [row], true);
+export function insertCaseRow(row, isCurrent = () => true) {
+  return storeCaseRows(isCurrent, [row], true);
 }
 
 function storeCaseRows(isCurrent, rows, preserveExisting) {

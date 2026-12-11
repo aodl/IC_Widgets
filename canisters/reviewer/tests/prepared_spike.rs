@@ -10,11 +10,16 @@ use nexus_domain::{CanisterRange, SplitSubnet, sha256};
 use nexus_ic_sources::governance::{
     Action, ExecuteNnsFunction, Proposal, ProposalId, ProposalInfo,
 };
+use nexus_ic_sources::{
+    registry::wire::{registry as pb, types::v1 as ids},
+    subnet_operations::{MERGE_SUBNETS, MergeSubnets, UPDATE_SUBNET},
+};
 use nexus_reviewer::{
     LiveReceipt, LiveResponse, LiveReview, PreparedCatalogue, PreparedRead, PreparedSnapshot,
-    PreparedSourceReply, Sources, SplitObservation,
+    PreparedSourceReply, ProposalInspection, Sources, SplitObservation,
 };
 use pocket_ic::{PocketIc, PocketIcBuilder};
+use prost::Message;
 use serde::de::DeserializeOwned;
 
 #[derive(CandidType)]
@@ -22,6 +27,12 @@ struct Change {
     subnet_id: Principal,
     node_ids_add: Vec<Principal>,
     node_ids_remove: Vec<Principal>,
+}
+
+#[derive(CandidType)]
+struct Configure {
+    subnet_id: Principal,
+    cooling_down: Option<bool>,
 }
 
 fn id(kind: u8, index: u16) -> Principal {
@@ -454,6 +465,61 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
         .is_err()
     );
 
+    seed_operations(&pic, fixture, controller, seconds, deadline + 600);
+    discover(&pic, controller).unwrap();
+    for proposal in [92, 93] {
+        tick(&pic, controller).unwrap();
+        let (_, operation) = read(&pic, reviewer, viewer_a, proposal);
+        assert_eq!(operation.result_schema, Some(3));
+        let (version, provenance, response, archive): (
+            u16,
+            Sources,
+            LiveResponse<ProposalInspection>,
+            Option<Vec<PreparedSourceReply>>,
+        ) = candid::decode_args(operation.result.as_ref().unwrap()).unwrap();
+        assert_eq!(version, nexus_review_engine::ANALYSIS_VERSION);
+        assert_eq!(provenance.registry, fixture);
+        assert!(response.registry_version.is_some());
+        assert!(response.outcome.is_ok());
+        let replies = archive.unwrap();
+        let discovery = response
+            .receipts
+            .iter()
+            .find(|receipt| receipt.method == "get_changes_since");
+        if proposal == 92 {
+            assert_eq!(operation.state, "Prepared · bounded routing coverage");
+            let discovery = discovery.unwrap();
+            assert!(discovery.reply_bytes > 192 * 1024);
+            assert!(discovery.reply_hash.is_some());
+            assert!(
+                !replies
+                    .iter()
+                    .any(|reply| reply.observation == discovery.id)
+            );
+            let shard = response
+                .receipts
+                .iter()
+                .find(|receipt| receipt.item.starts_with("canister_ranges_"))
+                .unwrap();
+            let reply = replies
+                .iter()
+                .find(|reply| reply.observation == shard.id)
+                .unwrap();
+            assert_eq!(
+                sha256(reply.reply.as_ref().unwrap()),
+                shard.reply_hash.unwrap()
+            );
+            println!(
+                "Prepared Merge: {} result bytes; {}-byte routing discovery page bound by its receipt",
+                operation.result.unwrap().len(),
+                discovery.reply_bytes
+            );
+        } else {
+            assert!(discovery.is_none());
+        }
+    }
+    check_browser(&mut pic, reviewer, "operations");
+
     write(&pic, 4, 1, deadline + 60, seconds);
     tick(&pic, controller).unwrap();
     let (_, after_execution) = read(&pic, reviewer, viewer_a, 90);
@@ -478,9 +544,10 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     let (_, before_fresh_reply) = read(&pic, reviewer, viewer_b, 90);
     assert_eq!(before_fresh_reply.result_sha256, prepared.result_sha256);
     // The other entry remains independently eligible for its scheduled lifecycle refresh.
-    tick(&pic, controller).unwrap();
     write(&pic, 1, 2, deadline + 60, 0);
-    tick(&pic, controller).unwrap();
+    for _ in 0..4 {
+        tick(&pic, controller).unwrap();
+    }
     let (_, closed) = catalogue(&pic, reviewer, viewer_a);
     let retired = closed.rows.iter().find(|row| row.id == 90).unwrap();
     assert_eq!(retired.state, "Voting closed");
@@ -583,6 +650,127 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     .unwrap();
     std::fs::write(output.join("prepared-root.der"), pic.root_key().unwrap()).unwrap();
     std::fs::write(output.join("prepared-canister.txt"), reviewer.to_text()).unwrap();
+}
+
+fn seed_operations(
+    pic: &PocketIc,
+    fixture: Principal,
+    controller: Principal,
+    created: u64,
+    deadline: u64,
+) {
+    let source = id(22, 2);
+    let destination = id(22, 3);
+    let write = |key: String, bytes: Vec<u8>| {
+        call::<()>(
+            pic,
+            fixture,
+            controller,
+            "set_direct_registry_record",
+            encode_args((key, Some(bytes))).unwrap(),
+        );
+    };
+    for (subnet, start) in [(source, 100), (destination, 150)] {
+        let record = pb::subnet::v1::SubnetRecord {
+            membership: (start..start + 13)
+                .map(|index| id(21, index).as_slice().to_vec())
+                .collect(),
+            subnet_type: 1,
+            ..Default::default()
+        };
+        write(format!("subnet_record_{subnet}"), record.encode_to_vec());
+    }
+    use pb::routing_table::v1 as routing;
+    let canister = |index| ids::CanisterId {
+        principal_id: Some(ids::PrincipalId {
+            raw: vec![0, 0, 0, 0, 0, 0, 0, index, 1, 1],
+        }),
+    };
+    let range = |start, end| routing::CanisterIdRange {
+        start_canister_id: Some(canister(start)),
+        end_canister_id: Some(canister(end)),
+    };
+    let subnet = |id: Principal| ids::SubnetId {
+        principal_id: Some(ids::PrincipalId {
+            raw: id.as_slice().to_vec(),
+        }),
+    };
+    write(
+        "canister_ranges_00000000000000000101".into(),
+        routing::RoutingTable {
+            entries: vec![
+                routing::routing_table::Entry {
+                    range: Some(range(0, 9)),
+                    subnet_id: Some(subnet(source)),
+                },
+                routing::routing_table::Entry {
+                    range: Some(range(10, 19)),
+                    subnet_id: Some(subnet(destination)),
+                },
+            ],
+        }
+        .encode_to_vec(),
+    );
+    write(
+        "canister_migrations".into(),
+        routing::CanisterMigrations {
+            entries: vec![routing::canister_migrations::Entry {
+                range: Some(range(2, 4)),
+                subnet_ids: vec![subnet(source), subnet(destination)],
+            }],
+        }
+        .encode_to_vec(),
+    );
+    write("unrelated_fixture_record".into(), vec![5; 212 * 1024]);
+    for (id, title, function, payload) in [
+        (
+            92,
+            "Synthetic routing merge",
+            MERGE_SUBNETS,
+            encode_one(MergeSubnets {
+                source_subnet: source,
+                destination_subnet: destination,
+            })
+            .unwrap(),
+        ),
+        (
+            93,
+            "Synthetic subnet configuration",
+            UPDATE_SUBNET,
+            encode_one(Configure {
+                subnet_id: source,
+                cooling_down: Some(true),
+            })
+            .unwrap(),
+        ),
+    ] {
+        let proposal = ProposalInfo {
+            id: Some(ProposalId { id }),
+            status: 1,
+            reward_status: Some(1),
+            deadline_timestamp_seconds: Some(deadline),
+            executed_timestamp_seconds: 0,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: created,
+            proposal: Some(Proposal {
+                title: Some(title.into()),
+                summary: "Disposable subnet-operation fixture".into(),
+                action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                    nns_function: function,
+                    payload,
+                })),
+            }),
+        };
+        call::<()>(
+            pic,
+            fixture,
+            controller,
+            "set_demo_proposal",
+            encode_args((id, encode_one(Some(proposal)).unwrap())).unwrap(),
+        );
+    }
 }
 
 fn check_browser(pic: &mut PocketIc, reviewer: Principal, family: &str) {

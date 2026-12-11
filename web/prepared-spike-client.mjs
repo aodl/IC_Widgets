@@ -3,6 +3,7 @@ import { IDL, idlLabelToId } from '@icp-sdk/core/candid';
 import { Principal } from '@icp-sdk/core/principal';
 import { idlFactory } from './src/reviewer.did.js';
 import { saveableSplitCase } from './src/split-case.js';
+import { liveSubnetOperation } from './src/subnet-operation-review.js';
 import { verifyPreparedSnapshot } from './prepared-spike-proof.mjs';
 
 const bytes = IDL.Vec(IDL.Nat8);
@@ -36,6 +37,7 @@ const catalogueType = IDL.Record({
 const methods = idlFactory({ IDL }).fieldsAsObject();
 const response = methods.review_on_demand.retTypes[0].alternativesAsObject[idlLabelToId('Ok')].fieldsAsObject;
 const splitResponse = methods.observe_subnet_split.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
+const operationResponse = methods.inspect_proposal_operation.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
 const sourceReplyType = IDL.Record({
   observation: IDL.Nat64, argument: bytes, reply: IDL.Opt(bytes),
 });
@@ -49,8 +51,13 @@ async function matchesDigest(value, expected) {
   return expected?.length === digest.length && digest.every((byte, index) => byte === expected[index]);
 }
 
-async function verifySourceReplies(wire, receipts) {
-  const pending = new Map(receipts.filter(row => row.method !== 'list_proposals').map(row => [row.id, row]));
+export function routingDiscoveryReceipt(row) {
+  return row.method === 'get_changes_since' && row.item === 'Recent routing shard keys';
+}
+
+async function verifySourceReplies(wire, receipts, operation = false) {
+  const pending = new Map(receipts.filter(row => row.method !== 'list_proposals'
+    && !(operation && routingDiscoveryReceipt(row))).map(row => [row.id, row]));
   for (const row of wire) {
     const receipt = pending.get(row.observation);
     const [reply] = row.reply;
@@ -105,17 +112,18 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
   const [schema] = snapshot.result_schema;
   const identity = { snapshot, reviewer: trust.canister.toText(),
     revision: Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') };
-  if (schema === 2) {
+  if (schema === 2 || schema === 3) {
     const [version, sources, response, [wire]] = IDL.decode([
-      ...resultTypes.slice(0, 2), splitResponse, IDL.Opt(IDL.Vec(sourceReplyType)),
+      ...resultTypes.slice(0, 2), schema === 2 ? splitResponse : operationResponse, IDL.Opt(IDL.Vec(sourceReplyType)),
     ], result);
     if (!wire) throw new Error('The certified source archive is missing.');
-    const sourceReplies = await verifySourceReplies(wire, response.receipts);
-    const split = await saveableSplitCase({ Ok: response }, true);
-    if (split.data.id !== String(snapshot.proposal[0])) {
-      throw new Error('The prepared split is inconsistent with the catalogue entry.');
+    const sourceReplies = await verifySourceReplies(wire, response.receipts, schema === 3);
+    const family = schema === 2 ? { split: await saveableSplitCase({ Ok: response }, true) }
+      : { operation: liveSubnetOperation(response) };
+    if ((family.split?.data.id ?? family.operation?.id) !== String(snapshot.proposal[0])) {
+      throw new Error('The prepared analysis is inconsistent with the catalogue entry.');
     }
-    return { ...identity, split, version, sources, receipts: response.receipts, sourceReplies };
+    return { ...identity, ...family, version, sources, receipts: response.receipts, sourceReplies };
   }
   if (schema !== undefined && schema !== 1) throw new Error('Prepared result schema is unsupported.');
   const [version, sources, review, receipts, archive] = IDL.decode(

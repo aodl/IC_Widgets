@@ -806,6 +806,7 @@ impl Request {
                 #[cfg(feature = "prepared-spike")]
                 if let Some(archive) = &mut self.prepared_sources
                     && !archive.overflow
+                    && !(method == "get_changes_since" && item == "Recent routing shard keys")
                 {
                     const WIRE_BYTES: usize = 192 * 1024;
                     archive.bytes += args.len() + body.as_ref().map_or(0, Vec::len);

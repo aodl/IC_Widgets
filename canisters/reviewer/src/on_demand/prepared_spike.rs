@@ -11,6 +11,7 @@ use nexus_ic_sources::governance::{
     Action,
     voting::{VotingObservation, VotingWindow},
 };
+use nexus_ic_sources::subnet_operations::{MERGE_SUBNETS, UPDATE_SUBNET};
 
 use super::*;
 
@@ -36,6 +37,7 @@ pub struct PreparedSnapshot {
     pub result: Option<Vec<u8>>,
     pub result_sha256: Option<Hash>,
     pub result_schema: Option<u16>,
+    pub prepared_status: Option<String>,
     pub state: String,
     pub source_calls: u32,
     pub source_bytes: u64,
@@ -74,6 +76,7 @@ impl Entry {
         self.snapshot.result = None;
         self.snapshot.result_sha256 = None;
         self.snapshot.result_schema = None;
+        self.snapshot.prepared_status = None;
     }
 }
 
@@ -322,11 +325,14 @@ fn metadata(observation: VotingObservation, receipt_sha256: Option<Hash>) -> Pre
 enum PreparedAnalysis {
     Membership(Box<LiveReview>),
     Split(Box<SplitObservation>),
+    SubnetOperation(Box<ProposalInspection>),
 }
 
 fn family(function: Option<i32>, install_code: bool) -> Option<String> {
     match function {
         Some(governance::SPLIT_SUBNET_FUNCTION) => Some("Split".into()),
+        Some(MERGE_SUBNETS) => Some("Merge".into()),
+        Some(UPDATE_SUBNET) => Some("Subnet configuration".into()),
         Some(function) if governance::is_membership(function) => Some("Membership".into()),
         _ if install_code => Some("Install code".into()),
         _ => None,
@@ -463,7 +469,11 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
         VotingWindow::Unknown => entry.snapshot.state = "Voting window unverified".into(),
         VotingWindow::Ineligible => entry.snapshot.state = "Outside public voting scope".into(),
         VotingWindow::AcceptingVotes if entry.snapshot.result.is_some() => {
-            entry.snapshot.state = "Prepared".into();
+            entry.snapshot.state = entry
+                .snapshot
+                .prepared_status
+                .clone()
+                .unwrap_or_else(|| "Prepared".into());
         }
         VotingWindow::AcceptingVotes
             if initial.decision_status == 1 && request.needs_wire_replies() =>
@@ -472,6 +482,11 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 Some(governance::SPLIT_SUBNET_FUNCTION) => split::observe(request, sources, &[id])
                     .await
                     .map(|split| PreparedAnalysis::Split(Box::new(split))),
+                Some(MERGE_SUBNETS | UPDATE_SUBNET) => {
+                    subnet_operations::inspect(request, sources, id)
+                        .await
+                        .map(|operation| PreparedAnalysis::SubnetOperation(Box::new(operation)))
+                }
                 Some(function) if governance::is_membership(function) => {
                     review(request, sources, &[id])
                         .await
@@ -512,6 +527,7 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
             }
             let source_replies = Some(&archive.replies);
             let version = nexus_review_engine::ANALYSIS_VERSION;
+            let mut status = "Prepared";
             let (schema, bytes) = match analysis {
                 PreparedAnalysis::Membership(review) => (
                     1,
@@ -525,18 +541,26 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 ),
                 PreparedAnalysis::Split(split) => (
                     2,
-                    candid::encode_args((
-                        version,
-                        sources,
-                        LiveResponse {
-                            registry_version: request.version,
-                            outcome: Ok(split),
-                            receipts: request.receipts.clone(),
-                            usage: request.usage(),
-                        },
-                        source_replies,
-                    )),
+                    encode_specialist(request, sources, split, &archive.replies),
                 ),
+                PreparedAnalysis::SubnetOperation(operation) => {
+                    if !operation.matches_preparation(action) {
+                        entry.snapshot.state =
+                            "Analysis stopped because the operation changed".into();
+                        return Ok(());
+                    }
+                    status = if !operation.has_pinned_context() {
+                        "Prepared instruction · Registry context incomplete"
+                    } else if action.is_some_and(|(function, _)| function == MERGE_SUBNETS) {
+                        "Prepared · bounded routing coverage"
+                    } else {
+                        "Prepared"
+                    };
+                    (
+                        3,
+                        encode_specialist(request, sources, operation, &archive.replies),
+                    )
+                }
             };
             let bytes = bytes.expect("encode factual result");
             if bytes.len() > MAX_RESULT_BYTES {
@@ -545,7 +569,8 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 entry.snapshot.result_sha256 = Some(sha256(&bytes));
                 entry.snapshot.result_schema = Some(schema);
                 entry.snapshot.result = Some(bytes);
-                entry.snapshot.state = "Prepared".into();
+                entry.snapshot.prepared_status = Some(status.into());
+                entry.snapshot.state = status.into();
             }
         }
         VotingWindow::AcceptingVotes if initial.decision_status == 1 => {
@@ -556,4 +581,23 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
         }
     }
     Ok(())
+}
+
+fn encode_specialist<T: CandidType>(
+    request: &Request,
+    sources: Sources,
+    result: T,
+    archive: &[PreparedSourceReply],
+) -> candid::Result<Vec<u8>> {
+    candid::encode_args((
+        nexus_review_engine::ANALYSIS_VERSION,
+        sources,
+        LiveResponse {
+            registry_version: request.version,
+            outcome: Ok(result),
+            receipts: request.receipts.clone(),
+            usage: request.usage(),
+        },
+        Some(archive),
+    ))
 }
