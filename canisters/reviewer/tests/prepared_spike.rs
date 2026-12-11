@@ -2103,6 +2103,34 @@ impl PreparedPilot {
             .unwrap()
     }
 
+    fn seed_mixed_workload(&self) -> (Vec<u8>, Vec<u8>, u64) {
+        let gate = firewall_gate();
+        let firewall_payload = gate
+            .proposals
+            .into_iter()
+            .find(|row| row.0 == 990_505)
+            .unwrap()
+            .2;
+        call::<()>(
+            &self.pic,
+            self.sources.registry,
+            self.controller,
+            "set_direct_registry_record",
+            encode_args(("firewall_rules_replica_nodes", Some(gate.replica))).unwrap(),
+        );
+        let membership_payload = PreparedPilot::membership_payload();
+        let deadline = self.now() / 1_000_000_000 + 2 * 86_400;
+        for proposal in 1000..1008 {
+            let (function, payload) = if proposal % 2 == 0 {
+                (31, &membership_payload)
+            } else {
+                (25, &firewall_payload)
+            };
+            self.proposal(proposal, function, payload.clone(), 1, 1, deadline);
+        }
+        (membership_payload, firewall_payload, deadline)
+    }
+
     fn membership_payload() -> Vec<u8> {
         encode_one(Change {
             subnet_id: id(22, 0),
@@ -2117,30 +2145,7 @@ impl PreparedPilot {
 #[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
 fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
     let pilot = PreparedPilot::start();
-    let gate = firewall_gate();
-    let firewall_payload = gate
-        .proposals
-        .into_iter()
-        .find(|row| row.0 == 990_505)
-        .unwrap()
-        .2;
-    call::<()>(
-        &pilot.pic,
-        pilot.sources.registry,
-        pilot.controller,
-        "set_direct_registry_record",
-        encode_args(("firewall_rules_replica_nodes", Some(gate.replica))).unwrap(),
-    );
-    let membership_payload = PreparedPilot::membership_payload();
-    let deadline = pilot.now() / 1_000_000_000 + 2 * 86_400;
-    for proposal in 1000..1008 {
-        let (function, payload) = if proposal % 2 == 0 {
-            (31, &membership_payload)
-        } else {
-            (25, &firewall_payload)
-        };
-        pilot.proposal(proposal, function, payload.clone(), 1, 1, deadline);
-    }
+    let (membership_payload, firewall_payload, deadline) = pilot.seed_mixed_workload();
     let initial_stable = pilot.stable_bytes();
     let initial_balance = pilot.pic.cycle_balance(pilot.reviewer);
     pilot.schedule(true);
@@ -2327,6 +2332,110 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
             "deadlineExtensionPreservedAcceptedResult": listed_extension_seen,
             "foregroundReviewMilliseconds": foreground_ms,
             "cacheQueriesWithNoSourceWork": 16,
+        })
+    );
+    pilot.schedule(false);
+}
+
+#[test]
+#[ignore = "requires an exact candidate and a disposable canonical NNS replica"]
+fn prepared_pilot_profiles_sustained_eight_entry_work() {
+    let pilot = PreparedPilot::start();
+    pilot.seed_mixed_workload();
+    pilot.schedule(true);
+    let mut previous = (0..24)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(5));
+            let catalogue = pilot.tick_to_settlement();
+            (catalogue.rows.len() == 8
+                && catalogue.rows.iter().all(|row| row.result_sha256.is_some()))
+            .then_some(catalogue)
+        })
+        .expect("all eight rows prepared within two virtual minutes");
+    let start = pilot.now();
+    let mut previous_balance = pilot.pic.cycle_balance(pilot.reviewer);
+    let mut counts = [0u64; 4];
+    let mut source_calls = [0u64; 4];
+    let mut charged = [0u128; 4];
+    let mut max_total_cycles = [0u128; 4];
+    let mut age_samples = 0;
+    let mut fresh_samples = 0;
+    for _ in 0..900 {
+        pilot.pic.advance_time(Duration::from_secs(5));
+        let current = pilot.tick_to_settlement();
+        let current_balance = pilot.pic.cycle_balance(pilot.reviewer);
+        let now = pilot.now();
+        assert_eq!(current.rows.len(), 8);
+        assert!(current.rows.iter().all(|row| row.result_sha256.is_some()));
+        for row in &current.rows {
+            age_samples += 1;
+            if row.observed.as_ref().is_some_and(|seen| {
+                now.checked_sub(seen.received_at_ns)
+                    .is_some_and(|age| age <= 30_000_000_000)
+            }) {
+                fresh_samples += 1;
+            }
+        }
+        let before = previous.service.as_ref().unwrap();
+        let after = current.service.as_ref().unwrap();
+        assert!(after.reserved_today <= after.daily_allowance);
+        let new_jobs = after.jobs_started - before.jobs_started;
+        if new_jobs != 0 {
+            assert_eq!(new_jobs, 1);
+            let cost = after.reserved_today - before.reserved_today;
+            let debit = after.observed_cycle_decrease - before.observed_cycle_decrease;
+            let margin = cost - debit;
+            let class = if margin == 100_000_000 {
+                0 // One voting page.
+            } else if current.scanned_at_ns != previous.scanned_at_ns {
+                1 // Discovery published its scan receipt.
+            } else if current.rows.iter().zip(&previous.rows).any(|(a, b)| {
+                a.evidence_basis.as_ref().map(|basis| basis.prepared_at_ns)
+                    != b.evidence_basis.as_ref().map(|basis| basis.prepared_at_ns)
+            }) {
+                2 // The exact check led to a new evidence capture.
+            } else {
+                3 // Individual checks and any unsuccessful full jobs.
+            };
+            counts[class] += 1;
+            source_calls[class] += after.source_calls - before.source_calls;
+            charged[class] += cost;
+            max_total_cycles[class] =
+                max_total_cycles[class].max(previous_balance.saturating_sub(current_balance));
+        }
+        previous_balance = current_balance;
+        previous = current;
+    }
+    let names = [
+        "votingPage",
+        "discovery",
+        "evidenceRecapture",
+        "individualOrFailed",
+    ];
+    let jobs: std::collections::BTreeMap<_, _> = names
+        .into_iter()
+        .enumerate()
+        .map(|(class, name)| {
+            (
+                name,
+                serde_json::json!({
+                    "settlements": counts[class],
+                    "sourceCalls": source_calls[class],
+                    "accountedCycles": charged[class],
+                    "maxCycleDebitIncludingIdle": max_total_cycles[class],
+                }),
+            )
+        })
+        .collect();
+    assert!(counts[1] >= 30 && counts[2] >= 32);
+    println!(
+        "PILOT_SUSTAINED {}",
+        serde_json::json!({
+            "virtualSeconds": (pilot.now() - start) / 1_000_000_000,
+            "ageSamples": age_samples,
+            "within30Seconds": fresh_samples,
+            "jobClasses": jobs,
+            "stableBytes": pilot.stable_bytes(),
         })
     );
     pilot.schedule(false);

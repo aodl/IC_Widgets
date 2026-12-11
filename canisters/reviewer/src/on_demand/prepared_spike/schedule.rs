@@ -8,6 +8,10 @@ const DAY: u64 = 86_400 * SECOND;
 const DISCOVERY_INTERVAL: u64 = 120 * SECOND;
 const LIFECYCLE_INTERVAL: u64 = 90 * SECOND;
 const VOTING_INTERVAL: u64 = 25 * SECOND;
+// Allow a queued or briefly contended shared poll to settle before fanning
+// out individual checks. The catalogue still uses the 30-second freshness
+// label, and observed deadlines and conflicts still prompt individual work.
+const VOTING_FALLBACK_AGE: u64 = VOTING_INTERVAL + 15 * SECOND;
 const VOTING_LOCAL_ALLOWANCE: u128 = 100_000_000;
 const RETRY: u64 = 15 * SECOND;
 const MAX_RETRY: u64 = 300 * SECOND;
@@ -244,10 +248,15 @@ fn next_work(state: &State, policy: &Schedule, now: u64) -> (u64, Work) {
                 .and_then(|row| row.deadline_seconds)
                 .map(|seconds| seconds.saturating_mul(SECOND));
             let fallback = entry.last_attempt.saturating_add(LIFECYCLE_INTERVAL);
-            let interval = listed
-                .filter(|row| now <= row.received_at_ns.saturating_add(MAX_AGE))
-                .zip(entry.evidence_basis.as_ref())
-                .map_or(fallback, |(_, basis)| basis.refresh_after_ns);
+            let interval =
+                listed
+                    .zip(entry.evidence_basis.as_ref())
+                    .map_or(fallback, |(row, basis)| {
+                        // A successful page moves this deadline. If the page
+                        // backs off, exact work still wakes when its grace ends.
+                        let page_due = row.received_at_ns.saturating_add(VOTING_FALLBACK_AGE);
+                        basis.refresh_after_ns.min(fallback.max(page_due))
+                    });
             let check = if entry.last_attempt == 0
                 || matches!(entry.listed_voting, Some(ListedVoting::Recheck))
             {
@@ -434,6 +443,78 @@ mod tests {
         schedule.reserve(5 * DAY);
         assert_eq!(schedule.reserved_today, RESERVE_PER_JOB);
         assert_eq!(schedule.jobs_started, 2);
+    }
+
+    #[test]
+    fn short_page_delay_defers_fallback_but_expiry_and_conflicts_do_not_wait() {
+        let row = PreparedObservation {
+            decision_status: 1,
+            reward_status: Some(1),
+            deadline_seconds: Some(240),
+            received_at_ns: 200 * SECOND,
+            receipt_sha256: [1; 32],
+            hydrated: Some(false),
+        };
+        let mut state = State::default();
+        state.entries.insert(
+            1,
+            Entry {
+                title: None,
+                family: None,
+                last_attempt: 100 * SECOND,
+                failures: None,
+                retry_at: None,
+                action: None,
+                provider: None,
+                evidence_basis: Some(PreparedBasis {
+                    registry_version: Some(1),
+                    prepared_at_ns: 100 * SECOND,
+                    refresh_after_ns: 900 * SECOND,
+                    analysis_version: nexus_review_engine::ANALYSIS_VERSION,
+                }),
+                snapshot: PreparedSnapshot {
+                    result: Some(vec![1]),
+                    ..PreparedSnapshot::default()
+                },
+                snapshot_sha256: None,
+                listed_voting: Some(ListedVoting::Accepting(row.clone())),
+            },
+        );
+        let policy = Schedule {
+            next_scan: 299 * SECOND,
+            next_voting: Some(225 * SECOND),
+            ..Schedule::default()
+        };
+        assert!(matches!(
+            next_work(&state, &policy, 231 * SECOND),
+            (_, Work::Voting)
+        ));
+        assert!(matches!(
+            next_work(&state, &policy, 240 * SECOND),
+            (0, Work::Refresh(1))
+        ));
+        let entry = state.entries.get_mut(&1).unwrap();
+        entry.listed_voting = Some(ListedVoting::Accepting(PreparedObservation {
+            deadline_seconds: Some(270),
+            ..row
+        }));
+        assert!(matches!(
+            next_work(&state, &policy, 241 * SECOND),
+            (at, Work::Voting) if at == 225 * SECOND
+        ));
+        let voting_backoff = Schedule {
+            next_voting: Some(275 * SECOND),
+            ..policy.clone()
+        };
+        assert!(matches!(
+            next_work(&state, &voting_backoff, 231 * SECOND),
+            (at, Work::Refresh(1)) if at == 240 * SECOND
+        ));
+        state.entries.get_mut(&1).unwrap().listed_voting = Some(ListedVoting::Recheck);
+        assert!(matches!(
+            next_work(&state, &policy, 201 * SECOND),
+            (0, Work::Refresh(1))
+        ));
     }
 
     #[test]
