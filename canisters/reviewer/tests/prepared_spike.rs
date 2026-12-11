@@ -3805,6 +3805,14 @@ fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
         });
         pilot.proposal_with_action(id, Some(action), 1, reward, ends);
     }
+    pilot.proposal(
+        1006,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        4,
+        deadline,
+    );
 
     pilot.schedule(true);
     let verified = (0..20)
@@ -3820,6 +3828,7 @@ fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
             .then_some(state)
         })
         .expect("all lifecycle cases were independently hydrated");
+    assert!(!verified.rows.iter().any(|row| row.id == 1006));
     for row in &verified.rows {
         assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
     }

@@ -826,6 +826,8 @@ async function checkAdministration(page, replica) {
 
 
 async function checkLifecycleCatalogue(page) {
+  await page.getByText('Discovery covers public proposals awaiting a decision or accepting votes. '
+    + 'Proposals marked ineligible for voting rewards are excluded.', { exact: true }).waitFor();
   const catalogue = page.getByRole('list', { name: 'Prepared proposals' });
   const card = id => catalogue.getByRole('listitem').filter({
     has: page.getByRole('heading', { name: new RegExp('^#' + id + ' · ') }),
@@ -841,6 +843,7 @@ async function checkLifecycleCatalogue(page) {
     await proposal.getByText('Voting window unverified.', { exact: true }).waitFor();
     assert.equal(await proposal.getByText(/^Voting closed/).count(), 0);
   }
+  assert.equal(await card(1006).count(), 0);
   assert.equal(await catalogue.getByRole('button').count(), 0);
   console.log('Chromium verified separate decision and voting labels, with unknown voting windows when reward status or deadline was missing.');
 }

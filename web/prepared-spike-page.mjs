@@ -29,6 +29,8 @@ export async function mountPreparedOverview(connection) {
 
   const refresh = button('Refresh proposal list', () => void loadCatalogue());
   refresh.setAttribute('aria-describedby', status.id);
+  status.before(el('p', 'Discovery covers public proposals awaiting a decision or accepting votes. '
+    + 'Proposals marked ineligible for voting rewards are excluded.'));
   status.after(refresh);
   async function loadCatalogue() {
     const ticket = ++selection.current;
@@ -40,7 +42,7 @@ export async function mountPreparedOverview(connection) {
       const catalogue = await readPreparedCatalogue(await connection.catalogue(), connection.trust);
       if (ticket !== selection.current) return;
       const focus = resultFocus();
-      status.textContent = catalogue.complete_discovery ? 'Governance scan complete in the selected public scope.'
+      status.textContent = catalogue.complete_discovery ? 'Governance scan complete for this scope.'
         : 'Governance scan incomplete. Additional proposals may be missing.';
       if (catalogue.scanned_at_ns[0]) status.append(' Last scan ' + date(catalogue.scanned_at_ns[0]) + '.');
       const [service] = catalogue.service;
@@ -100,7 +102,7 @@ export async function mountPreparedOverview(connection) {
         list.append(card);
       }
       const empty = !catalogue.scanned_at_ns.length ? 'Discovery has not run yet.'
-        : catalogue.complete_discovery ? 'No proposals were found in the selected scope.'
+        : catalogue.complete_discovery ? 'No proposals were found in this scope.'
           : 'No proposals were found in this partial scan.';
       results.replaceChildren(list.childElementCount ? list : el('p', empty));
       updateVotingNotes();
