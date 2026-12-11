@@ -3143,10 +3143,11 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
         fiduciary,
     );
     pilot.seed_mixed_workload();
-    let bounded = std::env::var_os("PREPARED_PROFILE_FULL_PILOT").is_some();
+    let short = std::env::var_os("PREPARED_PROFILE_SHORT_WINDOW").is_some();
+    let bounded = short || std::env::var_os("PREPARED_PROFILE_FULL_PILOT").is_some();
     let initial_balance = pilot.pic.cycle_balance(pilot.reviewer);
     let allowance = 500_000_000_000;
-    let duration_seconds = 7_200;
+    let duration_seconds = if short { 300 } else { 7_200 };
     let deadline = if bounded {
         pilot
             .start_bounded(pilot.controller, duration_seconds, allowance)
@@ -3411,20 +3412,25 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
             assert!(max_cycles_outside_sample[class] < expected);
         }
     }
-    assert!(counts[1] >= 30);
-    if changing_registry {
+    if short {
+        assert!(counts[0] > 0 && counts[1] > 0);
+    } else if changing_registry {
+        assert!(counts[1] >= 30);
         if !bounded {
             assert_eq!(advances, 37);
         }
         assert_eq!(recapture_delays.len(), 4);
         assert!(recapture_delays.values().all(|&delay| delay <= 960));
         assert!(counts[2] >= 32 && counts[4] == 0);
-    } else if std::env::var_os("PREPARED_PROFILE_WITHOUT_REVALIDATION").is_some() {
-        assert!(counts[2] >= 32 && counts[4] == 0);
-    } else if std::env::var_os("PREPARED_PROFILE_WITH_UNAVAILABLE_LOCATION").is_some() {
-        assert!(counts[2] >= 16 && counts[4] >= 16);
     } else {
-        assert!(counts[4] >= 32);
+        assert!(counts[1] >= 30);
+        if std::env::var_os("PREPARED_PROFILE_WITHOUT_REVALIDATION").is_some() {
+            assert!(counts[2] >= 32 && counts[4] == 0);
+        } else if std::env::var_os("PREPARED_PROFILE_WITH_UNAVAILABLE_LOCATION").is_some() {
+            assert!(counts[2] >= 16 && counts[4] >= 16);
+        } else {
+            assert!(counts[4] >= 32);
+        }
     }
     if let Some(deadline) = deadline {
         assert!(pilot.now() >= deadline);
