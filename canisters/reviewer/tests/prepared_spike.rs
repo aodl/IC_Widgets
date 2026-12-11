@@ -2257,6 +2257,26 @@ impl PreparedPilot {
         reward: i32,
         deadline: u64,
     ) {
+        self.proposal_with_action(
+            proposal,
+            Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: function,
+                payload,
+            })),
+            status,
+            reward,
+            deadline,
+        );
+    }
+
+    fn proposal_with_action(
+        &self,
+        proposal: u64,
+        action: Option<Action>,
+        status: i32,
+        reward: i32,
+        deadline: u64,
+    ) {
         let now = self.now() / 1_000_000_000;
         let info = ProposalInfo {
             id: Some(ProposalId { id: proposal }),
@@ -2271,10 +2291,7 @@ impl PreparedPilot {
             proposal: Some(Proposal {
                 title: Some(format!("Disposable pilot proposal #{proposal}")),
                 summary: "Synthetic inputs for scheduled preparation qualification.".into(),
-                action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
-                    nns_function: function,
-                    payload,
-                })),
+                action,
             }),
         };
         call::<()>(
@@ -2999,6 +3016,60 @@ fn prepared_pilot_fences_closed_capture_and_preserves_shared_evidence() {
     println!(
         "A Membership capture made {capture_calls} source calls before confirmed closure withheld its result. The sibling result was byte-identical. First-seen Adopted and Executed cases kept their voting state and withheld a historical baseline."
     );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
+    let pilot = PreparedPilot::start();
+    let deadline = pilot.now() / 1_000_000_000 + 600;
+    let cases = [
+        (
+            1000,
+            Some(Action::InstallCode(candid::Reserved)),
+            "Recognised instruction; no code analysis",
+        ),
+        (
+            1001,
+            Some(Action::Motion {
+                motion_text: "Synthetic fixture".into(),
+            }),
+            "No prepared analysis for this action",
+        ),
+        (1002, None, "Proposal instruction unverified"),
+    ];
+    let expected = cases.each_ref().map(|(id, _, label)| (*id, *label));
+    for (id, action, _) in cases {
+        pilot.proposal_with_action(id, action, 4, 1, deadline);
+    }
+
+    pilot.schedule(true);
+    let verified = (0..20)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(1));
+            let state = pilot.tick_to_settlement();
+            expected
+                .iter()
+                .all(|(id, status)| {
+                    state.rows.iter().any(|row| {
+                        row.id == *id
+                            && row.state == *status
+                            && row
+                                .observed
+                                .as_ref()
+                                .is_some_and(|seen| seen.hydrated == Some(true))
+                    })
+                })
+                .then_some(state)
+        })
+        .expect("all capability outcomes were independently hydrated");
+    for row in &verified.rows {
+        assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
+        let observation = row.observed.as_ref().unwrap();
+        assert_eq!(observation.decision_status, 4);
+        assert_eq!(observation.reward_status, Some(1));
+    }
+    pilot.schedule(false);
 }
 
 #[test]

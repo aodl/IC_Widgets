@@ -210,7 +210,7 @@ impl Storable for State {
                         id,
                         Entry {
                             title: None,
-                            family: family(action.map(|(function, _)| function), false),
+                            family: family(action.map(|(function, _)| function)),
                             last_attempt: 0,
                             failures: None,
                             retry_at: None,
@@ -383,17 +383,33 @@ fn executable(action: Option<PreparedAction>) -> Option<(i32, Hash)> {
     }
 }
 
-fn is_provider(row: &ProposalInfo) -> bool {
-    row.proposal
-        .as_ref()
-        .is_some_and(|proposal| matches!(proposal.action, Some(Action::AddOrRemoveNodeProvider(_))))
+fn proposal_family(row: &ProposalInfo) -> Option<String> {
+    match row.proposal.as_ref()?.action.as_ref()? {
+        Action::AddOrRemoveNodeProvider(_) => Some("Administration".into()),
+        Action::InstallCode(_) => Some("Install code".into()),
+        Action::ExecuteNnsFunction(action) => family(Some(action.nns_function)),
+        _ => None,
+    }
 }
 
 struct ObservedProposal {
     voting: VotingObservation,
     receipt: Hash,
     action: Option<PreparedAction>,
+    family: Option<String>,
+    has_action: bool,
     review_identity: Hash,
+}
+
+impl ObservedProposal {
+    fn unavailable_analysis(&self) -> Option<&'static str> {
+        match self.family.as_deref() {
+            Some("Install code") => Some("Recognised instruction; no code analysis"),
+            None if self.has_action => Some("No prepared analysis for this action"),
+            _ if self.action.is_none() => Some("Proposal instruction unverified"),
+            _ => None,
+        }
+    }
 }
 
 async fn observe(
@@ -446,6 +462,11 @@ async fn observe(
         voting: VotingObservation::new(&row, reply.observed_at),
         receipt: sha256(&raw),
         action,
+        family: proposal_family(&row),
+        has_action: row
+            .proposal
+            .as_ref()
+            .is_some_and(|proposal| proposal.action.is_some()),
         review_identity,
     })
 }
@@ -588,7 +609,7 @@ enum PreparedAnalysis {
     Administration(Box<administration::AdministrationObservation>),
 }
 
-fn family(function: Option<i32>, install_code: bool) -> Option<String> {
+fn family(function: Option<i32>) -> Option<String> {
     match function {
         Some(governance::SPLIT_SUBNET_FUNCTION) => Some("Split".into()),
         Some(MERGE_SUBNETS) => Some("Merge".into()),
@@ -597,7 +618,6 @@ fn family(function: Option<i32>, install_code: bool) -> Option<String> {
         Some(25..=27) => Some("Firewall".into()),
         Some(UPDATE_OPERATOR) => Some("Administration".into()),
         Some(function) if governance::is_membership(function) => Some("Membership".into()),
-        _ if install_code => Some("Install code".into()),
         _ => None,
     }
 }
@@ -653,16 +673,7 @@ async fn discover(generation: u64, mut request: Request) {
                 };
                 state.entries.remove(&retired);
             }
-            let function = row.executable().map(|action| action.nns_function);
-            let install_code = row
-                .proposal
-                .as_ref()
-                .is_some_and(|proposal| matches!(proposal.action, Some(Action::InstallCode(_))));
-            let family = if is_provider(&row) {
-                Some("Administration".into())
-            } else {
-                family(function, install_code)
-            };
+            let family = proposal_family(&row);
             let status = match family.as_deref() {
                 Some("Install code") => "Recognised instruction; no code analysis",
                 Some(_) => "Awaiting preparation",
@@ -904,17 +915,15 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
     }
     let initial = observe(request, sources.governance, id).await?;
     let action = initial.action;
-    match action {
-        Some(PreparedAction::Executable(function, _)) => {
-            entry.family = family(Some(function), false)
-        }
-        Some(PreparedAction::Provider(_)) => entry.family = Some("Administration".into()),
-        None => {}
-    }
+    entry.family.clone_from(&initial.family);
+    let unavailable = initial.unavailable_analysis();
     match apply_observation(entry, &initial) {
         VotingWindow::ConfirmedClosed => entry.snapshot.state = "Voting closed".into(),
         VotingWindow::Unknown => entry.snapshot.state = "Voting window unverified".into(),
         VotingWindow::Ineligible => entry.snapshot.state = "Outside public voting scope".into(),
+        VotingWindow::AcceptingVotes if let Some(status) = unavailable => {
+            entry.snapshot.state = status.into();
+        }
         VotingWindow::AcceptingVotes
             if initial.voting.decision_status != 1 && entry.snapshot.result.is_some() =>
         {
@@ -986,12 +995,7 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                     }
                 }
                 _ => {
-                    entry.snapshot.state = if entry.family.as_deref() == Some("Install code") {
-                        "Recognised instruction; no code analysis"
-                    } else {
-                        "No prepared analysis for this action"
-                    }
-                    .into();
+                    entry.snapshot.state = "No prepared analysis for this action".into();
                     return Ok(());
                 }
             };
