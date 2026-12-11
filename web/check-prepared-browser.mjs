@@ -9,9 +9,11 @@ import { checkPreparedNexus, preparedNexusFixture } from './check-prepared-nexus
 const [gateway, canisterId, key, family, earlierProof] = process.argv.slice(2);
 const rootKey = Array.from(Buffer.from(key, 'hex'));
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const spoken = family === 'nexus' && Boolean(process.env.PREPARED_NEXUS_SPEECH_LOG);
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE,
-  args: ['--no-sandbox', '--disable-background-networking'],
+  headless: !spoken,
+  args: ['--no-sandbox', '--disable-background-networking', ...(spoken ? ['--force-renderer-accessibility'] : [])],
 });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 850 } });

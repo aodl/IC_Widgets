@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { nexusFixtureAsset, nexusFixtureCatalogue } from '../prototypes/proposal-overview/nexus-fixture.mjs';
 
 const title = 'Proposal overview';
@@ -53,6 +54,10 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   await page.getByText('Connected', { exact: true }).waitFor({ state: 'attached' });
   assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-same-origin allow-downloads');
   assert.equal(await frame.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
+  if (process.env.PREPARED_NEXUS_SPEECH_LOG) {
+    await checkPreparedNexusSpeech(page, frame, replica, { focus, open, returnDashboard });
+    return;
+  }
   if (accessibility) {
     await checkOverviewAccessibility(page, frame, replica, queryPaths);
   }
@@ -171,6 +176,53 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     assert.equal(queryPaths.length, previous);
   }
   console.log(`Certified Nexus composition at 390 px: ${overviewMs} ms to the overview, ${detailMs} ms to the cached network result. Focus, saved dashboard and offline ZIP verified.`);
+}
+
+async function checkPreparedNexusSpeech(page, frame, replica, { focus, open, returnDashboard }) {
+  const log = process.env.PREPARED_NEXUS_SPEECH_LOG;
+  // Speech Dispatcher logs actual SSIP requests. Remove its word-boundary
+  // marks without accepting unrelated lines from the screen reader debug log.
+  const announced = async (pattern, action) => {
+    const offset = (await readFile(log)).length;
+    await action();
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const messages = (await readFile(log)).subarray(offset).toString()
+        .split('\n').filter(line => line.includes('DATA:|<speak'))
+        .map(line => line.slice(line.indexOf('<speak')).replace(/<[^>]+>/g, '').trim());
+      const match = messages.find(text => pattern.test(text));
+      if (match) {
+        console.log('Orca speech request: ' + match);
+        return;
+      }
+      if (attempt === 59) assert.fail('Missing speech matching ' + pattern + '. Received ' + JSON.stringify(messages));
+      await delay(100);
+    }
+  };
+
+  await announced(/Focus Proposal overview/i, () => focus.focus());
+  await announced(/Return to dashboard/i, async () => {
+    await page.keyboard.press('Enter');
+    await returnDashboard.waitFor();
+  });
+  const refresh = frame.getByRole('button', { name: 'Refresh proposal list' });
+  await announced(/Refresh proposal list/i, () => page.keyboard.press('Tab'));
+  assert.ok(await refresh.evaluate(el => el.ownerDocument.activeElement === el));
+  await announced(/Open Membership proposal/i, () => open.focus());
+  await announced(/Disposable pilot proposal/i, async () => {
+    await page.keyboard.press('Enter');
+    await frame.getByText('The proposed result has 50 nodes. 1 join and 1 leave.', { exact: true }).waitFor();
+  });
+  await announced(/Back to proposals/i, () => page.keyboard.press('Shift+Tab'));
+  await announced(/Return to dashboard/i, () => page.keyboard.press('Shift+Tab'));
+  await announced(/Focus Proposal overview/i, () => page.keyboard.press('Enter'));
+  assert.ok(await focus.evaluate(el => document.activeElement === el));
+  await frame.getByRole('button', { name: 'Back to proposals' }).press('Enter');
+  replica.unavailable = true;
+  await refresh.focus();
+  await announced(/proposal list could not be verified/i, async () => {
+    await page.keyboard.press('Enter');
+    await frame.getByText('The proposal list could not be verified.', { exact: true }).waitFor();
+  });
 }
 
 async function checkOverviewAccessibility(page, frame, replica, queryPaths) {
