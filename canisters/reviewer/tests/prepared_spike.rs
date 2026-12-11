@@ -2123,6 +2123,20 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
         Some(controller),
     );
     assert_eq!(status(&pic, previous_host).module_hash, Some(digest));
+    let tracker = std::env::var_os("PREPARED_JUPITER_TRACKER_WASM").map(|path| {
+        let wasm = std::fs::read(path).unwrap();
+        let digest = sha256(&wasm);
+        // Frozen reviewed gallery package. Its Tracker assets were compared
+        // with the owner-installed production frontend independently.
+        assert_eq!(
+            digest.map(|byte| format!("{byte:02x}")).concat(),
+            "b6c9ddcb37d00547d03f9c0bab268f0537dbb1404297c7a19ab365410f7fe7d9"
+        );
+        let canister = pic.create_canister_on_subnet(Some(controller), None, app);
+        pic.install_canister(canister, wasm, encode_args(()).unwrap(), Some(controller));
+        assert_eq!(status(&pic, canister).module_hash, Some(digest.to_vec()));
+        canister
+    });
     for (file, canister, _) in &packages {
         let candidate = std::fs::read(release.join(file)).unwrap();
         replace_package(&pic, *canister, candidate);
@@ -2202,21 +2216,22 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
         let gateway = pic.make_live(None);
         let script = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../web/verify-prepared-overview-package.mjs");
-        let result = std::process::Command::new("node")
-            .arg(script)
-            .args([
-                gateway.as_str(),
-                &inspector.to_text(),
-                &host.to_text(),
-                "s34gv-3qaaa-aaaar-qcifa-cai",
-                "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
-                "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
-                mode,
-                &pic.get_time().as_nanos_since_unix_epoch().to_string(),
-                &previous_host.to_text(),
-            ])
-            .status()
-            .unwrap();
+        let mut command = std::process::Command::new("node");
+        command.arg(script).args([
+            gateway.as_str(),
+            &inspector.to_text(),
+            &host.to_text(),
+            "s34gv-3qaaa-aaaar-qcifa-cai",
+            "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+            "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+            mode,
+            &pic.get_time().as_nanos_since_unix_epoch().to_string(),
+            &previous_host.to_text(),
+        ]);
+        if let Some(tracker) = tracker {
+            command.arg(tracker.to_text());
+        }
+        let result = command.status().unwrap();
         pic.stop_live();
         assert!(result.success(), "certified frontend delivery for {mode}");
     };

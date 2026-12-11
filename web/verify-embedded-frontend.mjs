@@ -109,7 +109,27 @@ export async function verifyPreparedOverviewRollback(inspector, host, time) {
   return { inspector: widget.observed, host: dashboard.observed };
 }
 
-async function verifiedGateway(canisters, { host = false, retain = false, time } = {}) {
+export async function verifyPreparedTrackerGateway(canisters, hostOrigin, time, assetGraphPath) {
+  const { verify, observed, responses } = await verifiedGateway(canisters, { tracker: true, retain: true, time });
+  const graph = JSON.parse(await readFile(assetGraphPath, 'utf8')).production;
+  assert.ok(graph['/memo-tracker']);
+  for (const [path, asset] of Object.entries(graph)) {
+    if (path === '/') continue;
+    const body = await verify('GET', path, 200);
+    assert.equal(createHash('sha256').update(body).digest('hex'), asset.sha256, path);
+    assert.equal(body.length, asset.bytes, path);
+  }
+  const policy = responses.get('/memo-tracker').headers['content-security-policy'];
+  assert.equal(policy.split(';').find(row => row.trim().startsWith('frame-ancestors '))?.trim(),
+    'frame-ancestors ' + hostOrigin);
+  assert.equal(observed.length, 9);
+  const metrics = responses.get('/memo-tracker').body.toString().match(/href="(\/metrics\.css\?v=[\w-]+)"/)?.[1];
+  assert.ok(metrics, 'The certified Tracker document must name its versioned metrics stylesheet.');
+  assert.deepEqual(await verify('GET', metrics, 200), responses.get('/metrics.css').body);
+  return { observed, responses };
+}
+
+async function verifiedGateway(canisters, { host = false, tracker = false, retain = false, time } = {}) {
   const principal = Principal.fromText(canisters.frontend).toUint8Array();
   const status = await fetch('http://127.0.0.1:' + canisters.port + '/api/v2/status');
   assert.ok(status.ok);
@@ -132,9 +152,11 @@ async function verifiedGateway(canisters, { host = false, retain = false, time }
     assert.equal(lookup('x-content-type-options'), 'nosniff');
     const testPage = expected === 200 && path.startsWith('/test-cases');
     const csp = lookup('content-security-policy');
-    assert.match(csp, testPage || host ? /connect-src 'self';/ : /connect-src 'self' https:\/\/icp-api\.io;/);
-    assert.equal(lookup('cache-control'), !host && expected === 200 && /^\/(?:app|styles|replay)\.[a-f0-9]{64}\./.test(path)
-      ? 'public, max-age=31536000, immutable' : 'public, no-cache, no-store');
+    if (!tracker) {
+      assert.match(csp, testPage || host ? /connect-src 'self';/ : /connect-src 'self' https:\/\/icp-api\.io;/);
+      assert.equal(lookup('cache-control'), !host && expected === 200 && /^\/(?:app|styles|replay)\.[a-f0-9]{64}\./.test(path)
+        ? 'public, max-age=31536000, immutable' : 'public, no-cache, no-store');
+    }
     if (method === 'HEAD') assert.equal(gateway.body.length, 0);
     observed.push({ method, path, status: expected, certification: proof.verificationVersion, bytes: gateway.body.length });
     if (retain && method === 'GET' && expected === 200) responses.set(path, { body: gateway.body, status: expected, headers: Object.fromEntries(headers) });

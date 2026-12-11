@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { Cbor } from '@icp-sdk/core/agent';
-import { verifyPreparedHostGateway, verifyPreparedOverviewGateway, verifyPreparedOverviewRollback } from './verify-embedded-frontend.mjs';
+import { verifyPreparedHostGateway, verifyPreparedOverviewGateway, verifyPreparedOverviewRollback,
+  verifyPreparedTrackerGateway } from './verify-embedded-frontend.mjs';
 
-const [gateway, frontend, nexus, reviewer, host, widget, mode, replicaTime, previousNexus] = process.argv.slice(2);
+const [gateway, frontend, nexus, reviewer, host, widget, mode, replicaTime, previousNexus, trackerId] = process.argv.slice(2);
 const port = new URL(gateway).port;
 const time = BigInt(replicaTime);
 const canister = frontend => ({ port, origin: 'http://' + frontend + '.localhost:' + port, frontend });
@@ -58,9 +59,73 @@ async function verifyCandidate() {
     assert.ok(intercepted.every(method => ['prepared_catalogue', 'read_state'].includes(method)));
     assert.deepEqual(unexpected, []);
     const migration = await verifySavedDashboardMigration(browser, previous, dashboard, inspector);
-    console.log(JSON.stringify({ inspector: inspector.observed, host: dashboard.observed, intercepted, migration }, null, 2));
+    const fleet = trackerId && await verifyIndependentFleet(browser, dashboard, inspector);
+    console.log(JSON.stringify({ inspector: inspector.observed, host: dashboard.observed, intercepted, migration, fleet }, null, 2));
   } finally {
     await browser.close();
+  }
+}
+
+async function verifyIndependentFleet(browser, candidate, inspector) {
+  const graph = process.env.PREPARED_JUPITER_ASSET_GRAPH;
+  assert.ok(graph, 'Set PREPARED_JUPITER_ASSET_GRAPH to the recorded tracker graph.');
+  const tracker = await verifyPreparedTrackerGateway(canister(trackerId), host, time, graph);
+  const entry = candidate.catalogue.widgets.find(widget => widget.definition === 'jupiter-memo-tracker');
+  const fleet = candidate.catalogue.dashboard.views.find(view => view.id === 'canister-fleet');
+  const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
+  const blocked = new Set();
+  const blockedAssets = new Set();
+  await page.route('**/*', route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === 'GET') {
+      const assets = url.origin === host ? candidate.responses : url.origin === widget ? inspector.responses
+        : url.origin === entry.origin ? tracker.responses : null;
+      const asset = assets?.get(url.pathname + url.search);
+      if (asset) return route.fulfill(asset);
+      if (!url.pathname.startsWith('/api/')) blockedAssets.add(url.href);
+    }
+    blocked.add(request.method() + ' ' + url.origin + url.pathname);
+    return route.abort('blockedbyclient');
+  });
+  try {
+    await page.goto(host);
+    const overview = page.frameLocator('iframe[title="Proposal overview"]');
+    await overview.getByText('The proposal list could not be verified.', { exact: true }).waitFor();
+    const overviewFrame = page.locator('iframe[title="Proposal overview"]');
+    await overviewFrame.evaluate(node => { node.dataset.retained = 'overview'; });
+    const views = page.getByRole('navigation', { name: 'Views' });
+    await views.getByRole('button', { name: fleet.title, exact: true }).click();
+    const subjects = await Promise.all(fleet.widgets.map(async widget => {
+      const frame = page.frameLocator('iframe[title="' + widget.title + '"]');
+      const article = page.getByRole('article').filter({ has: page.getByRole('heading', { name: widget.title, exact: true }) });
+      await article.getByText('Connected', { exact: true }).waitFor({ state: 'attached' });
+      await frame.getByText('Balance history unavailable. Expand to retry.', { exact: true }).waitFor();
+      const subject = await frame.locator('#tracker-principal-input').inputValue();
+      assert.equal(subject, widget.configuration.value.initial);
+      return subject;
+    }));
+    assert.equal(new Set(subjects).size, 7);
+    const selected = fleet.widgets[0];
+    const selectedFrame = page.locator('iframe[title="' + selected.title + '"]');
+    const selectedDocument = selectedFrame.contentFrame();
+    await selectedFrame.evaluate(node => { node.dataset.retained = 'tracker'; });
+    const expand = page.getByRole('button', { name: 'Expand ' + selected.title, exact: true });
+    await expand.press('Enter');
+    await selectedDocument.locator('#tracker-full').waitFor();
+    assert.equal(await selectedDocument.getByRole('textbox', { name: 'Canister principal' }).inputValue(),
+      selected.configuration.value.initial);
+    await page.getByRole('button', { name: 'Return to gallery from ' + selected.title, exact: true }).press('Enter');
+    assert.equal(await selectedFrame.getAttribute('data-retained'), 'tracker');
+    assert.equal(await expand.evaluate(button => button === document.activeElement), true);
+    assert.equal(await page.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
+    await views.getByRole('button', { name: 'Proposal overview', exact: true }).click();
+    await overview.getByRole('heading', { name: 'NNS proposals' }).waitFor();
+    assert.equal(await overviewFrame.getAttribute('data-retained'), 'overview');
+    assert.deepEqual([...blockedAssets], []);
+    return { certifiedTrackerAssets: tracker.observed, subjects, blocked: [...blocked] };
+  } finally {
+    await page.close();
   }
 }
 
