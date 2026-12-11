@@ -40,3 +40,5 @@ select { font: inherit; padding: 0.35rem; }
 summary { cursor: pointer; }
 
 #review { overflow-wrap: anywhere; }
+
+button[aria-disabled='true'] { cursor: wait; }

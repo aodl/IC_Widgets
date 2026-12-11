@@ -428,7 +428,7 @@ async function checkSplit(page, replica) {
   held.release.resolve();
   await held.completed.promise;
   await page.waitForFunction(() => ![...document.querySelectorAll('#results button')]
-    .find(button => button.textContent === 'Open Membership proposal #90')?.disabled);
+    .find(button => button.textContent === 'Open Membership proposal #90')?.hasAttribute('aria-disabled'));
   assert.equal(await pin.isVisible(), true);
   const original = await pin.textContent();
   await page.getByText('Observed parent · 50 nodes.', { exact: true }).waitFor();

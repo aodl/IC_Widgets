@@ -27,6 +27,14 @@ function replaceDetail(...children) {
   detail.replaceChildren(...children);
 }
 
+function revealPendingReview() {
+  overview.hidden = true;
+  detail.hidden = false;
+  detail.tabIndex = -1;
+  detail.setAttribute('aria-label', 'Proposal review');
+  detail.focus({ preventScroll: true });
+}
+
 function el(tag, value) {
   const node = document.createElement(tag);
   if (value !== undefined) node.textContent = value;
@@ -36,7 +44,9 @@ function el(tag, value) {
 function button(label, handler) {
   const node = el('button', label);
   node.type = 'button';
-  node.addEventListener('click', handler);
+  node.addEventListener('click', () => {
+    if (node.getAttribute('aria-disabled') !== 'true') handler();
+  });
   return node;
 }
 
@@ -199,8 +209,7 @@ export async function mountPreparedOverview(connection) {
         button('Download source evidence', () => downloadSources(data, wire)));
       detail.append(el('p', voteLabel(data.snapshot.observed[0])), evidence);
     }
-    overview.hidden = true;
-    detail.hidden = false;
+    revealPendingReview();
     return inspector;
   }
   function showOperation(trigger, data, wire) {
@@ -216,8 +225,7 @@ export async function mountPreparedOverview(connection) {
     };
     const inspector = mountSubnetOperation({ back, backLabel: 'Back to proposals', onSaved: () => library.refresh() });
     replaceDetail(inspector.section, inspector.status);
-    overview.hidden = true;
-    detail.hidden = false;
+    revealPendingReview();
     if (data && wire) {
       const evidence = el('details');
       evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision));
@@ -264,8 +272,7 @@ export async function mountPreparedOverview(connection) {
     evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision),
       button('Download source evidence', () => downloadSources(data, captured?.preparedWire ?? wire)));
     replaceDetail(back, inspector.section, evidence);
-    overview.hidden = true;
-    detail.hidden = false;
+    revealPendingReview();
     await inspector.openPrepared(id, data.boundary, captured, Boolean(savedCase));
     if (active()) {
       const heading = inspector.section.querySelector('h3') ?? inspector.section.querySelector('h2');
@@ -340,8 +347,7 @@ export async function mountPreparedOverview(connection) {
     evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision),
       button('Download source evidence', () => downloadSources(data, wire)));
     replaceDetail(back, inspector.section, evidence);
-    detail.hidden = false;
-    overview.hidden = true;
+    revealPendingReview();
     try {
       await inspector.openPrepared(data.administration, wire);
     } catch (error) {
@@ -447,12 +453,13 @@ export async function mountPreparedOverview(connection) {
   }
   await library.refresh();
   const refresh = button('Refresh proposal list', () => void loadCatalogue());
+  refresh.setAttribute('aria-describedby', status.id);
   status.after(refresh);
   async function loadCatalogue() {
     const ticket = ++selection;
     const previousStatus = status.textContent;
     const loading = 'Checking the prepared proposal list…';
-    refresh.disabled = true;
+    refresh.setAttribute('aria-disabled', 'true');
     status.textContent = loading;
     try {
       const catalogue = await readPreparedCatalogue(await connection.catalogue(), connection.trust);
@@ -464,6 +471,9 @@ export async function mountPreparedOverview(connection) {
       if (service) status.append(service.enabled ? ' ' + service.state + '.' : ' Automatic preparation is paused.');
       const list = el('ul');
       list.className = 'proposals';
+      list.setAttribute('role', 'list');
+      list.setAttribute('aria-label', 'Prepared proposals');
+      const actions = new Map();
       for (const row of catalogue.rows) {
         const family = row.family[0] || 'Proposal';
         const observed = row.observed[0];
@@ -485,10 +495,11 @@ export async function mountPreparedOverview(connection) {
               + (expired && observed?.decision_status === 1 ? ' · Evidence refresh due' : '')));
           }
           const feedback = el('p');
+          feedback.id = 'prepared-result-status-' + row.id;
           feedback.setAttribute('role', 'status');
           const open = button('Open ' + family + ' proposal #' + row.id, async () => {
             const active = ++selection;
-            open.disabled = true;
+            open.setAttribute('aria-disabled', 'true');
             feedback.textContent = 'Checking the prepared evidence…';
             try {
               const reply = await connection.result(row.id, row.result_sha256[0]);
@@ -498,7 +509,6 @@ export async function mountPreparedOverview(connection) {
                 throw new Error('Selected revision differs from the verified result.');
               }
               const wire = new Uint8Array(IDL.encode([preparedRead], [reply]));
-              open.disabled = false;
               if (data.split) await showSplit(open, data, wire).openPrepared(data.split);
               else if (data.operation) {
                 const { inspector, active } = showOperation(open, data, wire);
@@ -514,10 +524,14 @@ export async function mountPreparedOverview(connection) {
             } catch {
               if (active === selection) feedback.textContent = 'This result could not be opened. Refresh the proposal list and try again.';
             } finally {
-              open.disabled = false;
+              open.removeAttribute('aria-disabled');
               if (active !== selection) feedback.textContent = '';
             }
           });
+          const key = String(row.id);
+          open.dataset.proposal = key;
+          open.setAttribute('aria-describedby', feedback.id);
+          actions.set(key, open);
           card.append(open, feedback);
         }
         list.append(card);
@@ -525,11 +539,14 @@ export async function mountPreparedOverview(connection) {
       const empty = !catalogue.scanned_at_ns.length ? 'Discovery has not run yet.'
         : catalogue.complete_discovery ? 'No proposals were found in the selected scope.'
           : 'No proposals were found in this partial scan.';
+      const focused = document.activeElement;
+      const focusedProposal = results.contains(focused) ? focused.dataset.proposal : undefined;
       results.replaceChildren(list.childElementCount ? list : el('p', empty));
+      if (focusedProposal) (actions.get(focusedProposal) ?? refresh).focus({ preventScroll: true });
     } catch {
       if (ticket === selection) status.textContent = 'The proposal list could not be verified.';
     } finally {
-      refresh.disabled = false;
+      refresh.removeAttribute('aria-disabled');
       if (ticket !== selection && status.textContent === loading) status.textContent = previousStatus;
     }
   }

@@ -11,6 +11,7 @@ const dashboardTitle = 'Prepared proposal dashboard';
 const origin = 'http://nexus.localhost:8690';
 const policy = "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; ";
 const measure = process.env.PREPARED_NEXUS_MEASURE === '1';
+const accessibility = process.env.PREPARED_NEXUS_A11Y === '1';
 
 export function preparedNexusFixture(root, widgetOrigin) {
   if (!root) throw new Error('Set PREPARED_NEXUS_ROOT to the Nexus checkout.');
@@ -52,6 +53,9 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   await page.getByText('Connected', { exact: true }).waitFor({ state: 'attached' });
   assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-same-origin allow-downloads');
   assert.equal(await frame.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
+  if (accessibility) {
+    await checkOverviewAccessibility(page, frame, replica, queryPaths);
+  }
   if (measure) {
     await measureTwenty('Warm certified catalogue', async () => {
       const previous = queryPaths.length;
@@ -66,6 +70,15 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   await focus.focus();
   await page.keyboard.press('Enter');
   await returnDashboard.waitFor();
+  if (accessibility) {
+    const dialog = page.getByRole('dialog', { name: title });
+    assert.match(await dialog.ariaSnapshot(), /iframe "Proposal overview"/);
+    assert.equal(await returnDashboard.evaluate(el => el === document.activeElement), true);
+    await page.keyboard.press('Tab');
+    assert.equal(await iframe.evaluate(el => el === document.activeElement), true);
+    assert.equal(await frame.getByRole('button', { name: 'Refresh proposal list' })
+      .evaluate(el => el === el.ownerDocument.activeElement), true);
+  }
   await open.focus();
   const detailStart = performance.now();
   await page.keyboard.press('Enter');
@@ -74,7 +87,16 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   const pin = await registry.textContent();
   const activeQueries = queryPaths.length;
   const activeDocuments = widgetDocuments.length;
-  await returnDashboard.click();
+  if (accessibility) {
+    await page.keyboard.press('Shift+Tab');
+    const backToProposals = frame.getByRole('button', { name: 'Back to proposals' });
+    assert.equal(await backToProposals.evaluate(el => el === el.ownerDocument.activeElement), true);
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await returnDashboard.evaluate(el => el === document.activeElement), true);
+    await page.keyboard.press('Enter');
+  } else {
+    await returnDashboard.click();
+  }
   assert.equal(await focus.evaluate(button => button === document.activeElement), true);
   assert.equal(await registry.textContent(), pin);
   assert.equal(queryPaths.length, activeQueries);
@@ -140,6 +162,108 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     assert.equal(queryPaths.length, previous);
   }
   console.log(`Certified Nexus composition at 390 px: ${overviewMs} ms to the overview, ${detailMs} ms to the cached network result. Focus, saved dashboard and offline ZIP verified.`);
+}
+
+async function checkOverviewAccessibility(page, frame, replica, queryPaths) {
+  const refresh = frame.getByRole('button', { name: 'Refresh proposal list' });
+  const review = frame.getByRole('button', { name: 'Open Membership proposal #90' });
+  function holdQuery() {
+    const held = { started: Promise.withResolvers(), release: Promise.withResolvers(), completed: Promise.withResolvers() };
+    replica.holdNextQuery = held;
+    return held;
+  }
+  function ownsFocus(control) {
+    return control.evaluate(element => element.ownerDocument.activeElement === element);
+  }
+  let held = holdQuery();
+  await refresh.focus();
+  await page.keyboard.press('Enter');
+  await held.started.promise;
+  assert.equal(await ownsFocus(refresh), true, 'Refresh keeps keyboard focus while its query is pending');
+  const pendingCount = queryPaths.length;
+  await page.keyboard.press('Enter');
+  assert.equal(queryPaths.length, pendingCount);
+  assert.match(await frame.locator('#status').ariaSnapshot(), /status:[\s\S]*Checking the prepared proposal list/);
+  held.release.resolve();
+  await held.completed.promise;
+  await frame.locator('#status').filter({ hasText: /Governance scan/ }).waitFor();
+  assert.equal(await ownsFocus(refresh), true);
+
+  held = holdQuery();
+  await refresh.focus();
+  await page.keyboard.press('Enter');
+  await held.started.promise;
+  const firstResult = frame.locator('#results button').first();
+  await page.keyboard.press('Tab');
+  assert.equal(await ownsFocus(firstResult), true);
+  held.release.resolve();
+  await held.completed.promise;
+  await frame.locator('#status').filter({ hasText: /Governance scan/ }).waitFor();
+  assert.equal(await ownsFocus(firstResult), true, 'Refreshing restores focus to the corresponding result');
+
+  held = holdQuery();
+  await review.focus();
+  await page.keyboard.press('Enter');
+  await held.started.promise;
+  assert.equal(await ownsFocus(review), true, 'Opening a result keeps its trigger focused until the result is ready');
+  assert.match(await review.evaluate(el => el.getAttribute('aria-disabled')), /^true$/);
+  const pendingOpen = queryPaths.length;
+  await page.keyboard.press('Enter');
+  assert.equal(queryPaths.length, pendingOpen);
+  assert.match(await frame.getByRole('list', { name: 'Prepared proposals' }).ariaSnapshot(),
+    /status:[\s\S]*Checking the prepared evidence/);
+  held.release.resolve();
+  await held.completed.promise;
+  const heading = frame.locator('#review h1');
+  await heading.waitFor();
+  assert.equal(await ownsFocus(heading), true);
+  const tree = await frame.locator('#review').ariaSnapshot();
+  assert.match(tree, /heading "#90 · Synthetic 50-member replacement"/);
+  assert.match(tree, /group "Resulting committee registered locations"/);
+  assert.match(tree, /Unmapped nodes \(1\)/);
+  const back = frame.getByRole('button', { name: 'Back to proposals' });
+  await back.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await ownsFocus(review), true);
+
+  replica.unavailable = true;
+  await page.keyboard.press('Enter');
+  await frame.getByText('This result could not be opened. Refresh the proposal list and try again.').waitFor();
+  assert.equal(await ownsFocus(review), true);
+  assert.match(await frame.getByRole('list', { name: 'Prepared proposals' }).ariaSnapshot(),
+    /status:[\s\S]*This result could not be opened/);
+  replica.unavailable = false;
+  await refresh.focus();
+  await page.keyboard.press('Enter');
+  await frame.locator('#status').filter({ hasText: /Governance scan/ }).waitFor();
+
+  for (const target of [frame.locator('#status'), refresh, review]) {
+    const ratio = await target.evaluate(element => {
+      const rgb = value => value.match(/\d+(?:\.\d+)?/g).map(Number);
+      const foreground = rgb(getComputedStyle(element).color);
+      let background;
+      for (let node = element; node; node = node.parentElement) {
+        const color = rgb(getComputedStyle(node).backgroundColor);
+        if (color.length === 3 || color[3] === 1) {
+          background = color;
+          break;
+        }
+      }
+      const luminance = color => color.slice(0, 3).map(value => value / 255)
+        .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+      const values = [foreground, background ?? [255, 255, 255]].map(luminance).sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    });
+    assert.ok(ratio >= 4.5, 'Overview text and controls meet 4.5:1 in the default theme');
+  }
+
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: viewport.height });
+  assert.equal(await page.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
+  assert.equal(await frame.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
+  await page.setViewportSize(viewport);
+  console.log('Prepared Nexus accessibility: named frame and proposal list, live status, retained focus through delayed queries, named map, overview text contrast and 320 px reflow.');
 }
 
 async function measureTwenty(label, run) {
