@@ -2243,6 +2243,10 @@ impl PreparedPilot {
 
     fn start_with_fixture(wasm: Vec<u8>) -> Self {
         let release = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+        Self::install(wasm, &release)
+    }
+
+    fn install(wasm: Vec<u8>, release: &Path) -> Self {
         let now = SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
             .unwrap()
@@ -2307,6 +2311,32 @@ impl PreparedPilot {
             reviewer,
             sources,
         }
+    }
+
+    fn upgrade_from_release(&self, release: &Path) {
+        let wasm = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();
+        let digest = sha256(&wasm).to_vec();
+        self.pic
+            .stop_canister(self.reviewer, Some(self.controller))
+            .unwrap();
+        self.pic
+            .upgrade_canister(
+                self.reviewer,
+                wasm,
+                encode_args(()).unwrap(),
+                Some(self.controller),
+            )
+            .unwrap();
+        self.pic
+            .start_canister(self.reviewer, Some(self.controller))
+            .unwrap();
+        assert_eq!(
+            self.pic
+                .canister_status(self.reviewer, Some(self.controller))
+                .unwrap()
+                .module_hash,
+            Some(digest),
+        );
     }
 
     fn now(&self) -> u64 {
@@ -3436,6 +3466,65 @@ fn prepared_pilot_browser_retains_complete_evidence_across_eviction() {
     std::fs::remove_file(path).unwrap();
 }
 
+#[test]
+#[ignore = "requires the previous prepared Reviewer and the exact bounded-pilot candidate"]
+fn prepared_pilot_window_upgrades_the_previous_catalogue_without_rewriting_evidence() {
+    let fixtures = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let predecessor = PathBuf::from(std::env::var_os("PREPARED_PREVIOUS_RELEASE_DIR").unwrap());
+    let pilot = PreparedPilot::install(
+        std::fs::read(fixtures.join("nexus_source_fixture.wasm")).unwrap(),
+        &predecessor,
+    );
+    let deadline = pilot.now() / 1_000_000_000 + 600;
+    pilot.proposal(
+        1000,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        1,
+        deadline,
+    );
+    pilot.schedule(true);
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, before) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    pilot.schedule(false);
+    let previous = pilot.catalogue().service.unwrap();
+    let candidate = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    pilot.upgrade_from_release(&candidate);
+
+    let (_, after) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(after.result_sha256, before.result_sha256);
+    assert_eq!(after.result, before.result);
+    let restored = pilot.catalogue().service.unwrap();
+    assert!(!restored.enabled && restored.pilot.is_none());
+    assert_eq!(restored.reserved_today, previous.reserved_today);
+    assert_eq!(restored.jobs_started, previous.jobs_started);
+    pilot
+        .start_bounded(pilot.controller, 100, PILOT_TEST_RESERVATION)
+        .unwrap();
+    assert_eq!(
+        pilot
+            .catalogue()
+            .service
+            .unwrap()
+            .pilot
+            .unwrap()
+            .accounted_cycles,
+        0
+    );
+    pilot.schedule(false);
+}
+
 const PILOT_TEST_RESERVATION: u128 = 100_000_000_000;
 
 #[test]
@@ -3515,6 +3604,8 @@ fn prepared_pilot_window_keeps_the_fenced_reservation_across_utc_rollover() {
         PILOT_TEST_RESERVATION
     );
     pilot.schedule(false);
+    let release = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    pilot.upgrade_from_release(&release);
     pilot.pic.advance_time(Duration::from_secs(5));
     let resume = call::<Result<(), String>>(
         &pilot.pic,
