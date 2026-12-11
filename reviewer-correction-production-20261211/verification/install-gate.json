@@ -1,0 +1,170 @@
+{
+  "startedAt": "2026-12-11T21:31:14Z",
+  "finishedAt": "2026-12-11T21:31:26Z",
+  "tariff": {
+    "referenceNodes": 13,
+    "storageCyclesPerGiBSecond": 317500,
+    "installInstructions": 300000000000,
+    "executionBaseFee": 5000000,
+    "stateReservationThresholdBytes": 805306368000,
+    "pageBytes": 65536
+  },
+  "targets": {
+    "reviewer": {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "certifiedModule": "abee98d1edbc69c3e0d4ae6956a96d38346c9dc7318464a8561a6e0af04a7054",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-11T21:31:16.453Z",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "public": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "public": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "liquid": 2418607906100,
+      "stableBytes": 184614912,
+      "reserved": 0,
+      "isCandidate": false,
+      "observedIdleCyclesPerDay": 14809519692,
+      "projectedIdleCyclesPerDay": 15556753079,
+      "stableGrowthRemainingBytes": 8388608,
+      "protectedOperatingRollback": 1628022868568,
+      "required": 2412651330107,
+      "installationPrepayment": 784628461539,
+      "margin": 5956575993,
+      "pilotRequired": 3154319264658,
+      "pilotMargin": -735711358558,
+      "freezingReserve": 466702592370,
+      "additionalIdle14": 217794543106,
+      "practical7": 108897271553,
+      "pilotIdle": 1296396090,
+      "foregroundPrepay": 925000000000,
+      "foregroundContingency": 100000000000,
+      "floor": 50000000000,
+      "registry": {
+        "requestedVersion": 67258,
+        "recordMutationVersion": 67201,
+        "observedAt": "2026-12-11T21:31:26.437Z"
+      }
+    },
+    "inspector": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "certifiedModule": "7a249a9422299e1359290ec60493f6439e9493bda477bde81e1a8536da756436",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-11T21:31:20.097Z",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "liquid": 646376881342,
+      "stableBytes": 0,
+      "reserved": 0,
+      "isCandidate": true,
+      "required": 350308958273,
+      "margin": 296067923069
+    },
+    "nexus": {
+      "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "certifiedModule": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-11T21:31:21.333Z",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "liquid": 2197357565562,
+      "stableBytes": 0,
+      "reserved": 0,
+      "isCandidate": true,
+      "required": 906158116551,
+      "margin": 1291199449011
+    }
+  },
+  "allPass": true,
+  "identities": {
+    "reviewer": "abee98d1edbc69c3e0d4ae6956a96d38346c9dc7318464a8561a6e0af04a7054",
+    "inspector": "7a249a9422299e1359290ec60493f6439e9493bda477bde81e1a8536da756436",
+    "standalone": "850eb05360333440f82c3d04a0a5eacb8bb6e4b6e3d0f58cd72bdac3153c28ea",
+    "map": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da",
+    "nexus": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a",
+    "activity": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+    "performance": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c",
+    "jupiter": "7617734c602abfc4027723f2160d1e36d6816f1ae71d5a6f4c541113471306b8"
+  }
+}

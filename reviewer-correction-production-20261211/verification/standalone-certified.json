@@ -1,0 +1,34 @@
+{
+  "alias": "standalone",
+  "phase": "reviewer-correction",
+  "origin": "https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net",
+  "paths": [
+    {
+      "url": "/",
+      "sha256": "4d2e0b029e90961de3012e9cddd5fd5f06aca210e80c0fbf98b7265a2d067397",
+      "version": 2,
+      "frameAncestors": "'none'"
+    },
+    {
+      "url": "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+      "sha256": "67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587",
+      "version": 2
+    },
+    {
+      "url": "/app.6ad3b1de073f28654c96a1a9409de1a1354f44083327623ece049477f32db02b.js",
+      "sha256": "6ad3b1de073f28654c96a1a9409de1a1354f44083327623ece049477f32db02b",
+      "version": 2
+    },
+    {
+      "url": "/firewall",
+      "sha256": "f170fc4870ca860dd5a5c5a7ef91dc435a3b71dac82067194e73b99180137115",
+      "version": 2,
+      "frameAncestors": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "url": "/app.7b426e3336baeeece343ef9725aaff168c78b279f819bd9ebd48b10f6eba5c68.js",
+      "sha256": "7b426e3336baeeece343ef9725aaff168c78b279f819bd9ebd48b10f6eba5c68",
+      "version": 2
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "startedAt": "2026-12-11T21:33:48.857083+00:00",
+  "certifiedPausedAt": "2026-12-11T21:40:33.466Z",
+  "finalCertifiedReadAt": "2026-12-11T21:43:34.017Z",
+  "elapsedToCertifiedPauseSeconds": 404.60891675949097,
+  "firstDiscoveryToCertificateSamplingSeconds": 18.838916778564453,
+  "discoveryObservations": [
+    {
+      "observedAtNs": "1797024837249341982",
+      "elapsedSeconds": 8.392258644104004,
+      "firstCertifiedRead": "2026-12-11T21:34:07.696Z",
+      "complete": false,
+      "rows": [
+        "145690",
+        "145689",
+        "145688",
+        "145687",
+        "145686",
+        "145685",
+        "145684",
+        "145683"
+      ],
+      "prepared": 0
+    },
+    {
+      "observedAtNs": "1797025064705292059",
+      "elapsedSeconds": 235.84820866584778,
+      "firstCertifiedRead": "2026-12-11T21:37:54.278Z",
+      "complete": false,
+      "rows": [
+        "145690",
+        "145689",
+        "145688",
+        "145687",
+        "145686",
+        "145685",
+        "145684",
+        "145683"
+      ],
+      "prepared": 0
+    },
+    {
+      "observedAtNs": "1797025213167364565",
+      "elapsedSeconds": 384.3102812767029,
+      "firstCertifiedRead": "2026-12-11T21:40:25.674Z",
+      "complete": false,
+      "rows": [
+        "145690",
+        "145689",
+        "145688",
+        "145687",
+        "145686",
+        "145685",
+        "145684",
+        "145683"
+      ],
+      "prepared": 0
+    }
+  ],
+  "independentlyObservedEligibleOmittedProposals": [
+    "145679",
+    "145680"
+  ],
+  "preparedResults": 0,
+  "sourceCalls": 66,
+  "sourceReplyBytes": 705740,
+  "sourceDeadlineProposals": [
+    "145683",
+    "145685",
+    "145686",
+    "145688"
+  ],
+  "jobsAdmitted": 36,
+  "pilotAccountedCycles": 261635559870,
+  "accountedCyclesBeforePause": 11635559870,
+  "unsettledReservationRetainedInLedgerCycles": 250000000000,
+  "backgroundObservedJobDebitCycles": 4285559870,
+  "peakBatchPrepaymentCycles": 220228576612,
+  "observedReviewWaitingSamples": [
+    "2026-12-11T21:35:42.765Z",
+    "2026-12-11T21:35:55.599Z",
+    "2026-12-11T21:36:10.637Z",
+    "2026-12-11T21:36:20.011Z",
+    "2026-12-11T21:36:30.513Z",
+    "2026-12-11T21:36:47.220Z",
+    "2026-12-11T21:36:54.598Z"
+  ],
+  "listedVotingObservationAgeSeconds": {
+    "sampleCount": 176,
+    "within30Seconds": 48,
+    "p95": 153.797807761,
+    "max": 224.898221661
+  },
+  "activationGateLiquidCycles": 3161262698128,
+  "settledLiquidCycles": 3150592817114,
+  "actualBalanceDecreaseIncludingForegroundAndIdleCycles": 10669881014,
+  "settledReservedCycles": 0,
+  "stableBytes": 184614912,
+  "protectedOperatingAndRollbackCycles": 1628022868568,
+  "settledHeadroomAboveProtectedCycles": 1522569948546,
+  "settledHeadroomAboveFullPilotGateCycles": -3726447544,
+  "funding": {
+    "totalMintedCycles": 871039537775,
+    "totalSpentIncludingFeesICP": "0.77274061",
+    "endingCodexLocalICP": "2.38600857"
+  }
+}
