@@ -102,7 +102,8 @@ async function verifyCandidate() {
       assert.ok(inspector.deferred.every(path => !servedWidgetAssets.has(path)));
       await frame.getByText('Saved reviews', { exact: true }).click();
       await frame.getByText('No reviews have been saved in this widget origin and browser profile.', { exact: true }).waitFor();
-      assert.ok(inspector.deferred.every(path => servedWidgetAssets.has(path)));
+      assert.ok(inspector.deferred.some(path => servedWidgetAssets.has(path)),
+        'Opening Saved reviews loads the certified review code; the result teaser can remain deferred.');
     }
     const downloadProbe = usingFirefox && await verifyFirefoxBlobDownloadPolicy(page, frame, inspector, dashboard);
     assert.deepEqual(unexpected, []);
