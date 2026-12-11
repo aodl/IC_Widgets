@@ -1,0 +1,292 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.02s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_release_packages_use_canonical_sources_and_approved_framing ... 2026-12-11T10:43:39.779452Z  INFO pocket_ic_server: The PocketIC server is listening on port 40697
+{
+  "inspector": [
+    {
+      "method": "GET",
+      "path": "/embed",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3735
+    },
+    {
+      "method": "GET",
+      "path": "/proposals",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1028
+    },
+    {
+      "method": "GET",
+      "path": "/proposals/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1028
+    },
+    {
+      "method": "GET",
+      "path": "/prepared-overview.html",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1028
+    },
+    {
+      "method": "HEAD",
+      "path": "/proposals",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/styles.e7b1023b58edba7b17503002cc1612dc5ff344cb223bf87d3f744adbe5009d26.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 30232
+    },
+    {
+      "method": "HEAD",
+      "path": "/styles.e7b1023b58edba7b17503002cc1612dc5ff344cb223bf87d3f744adbe5009d26.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.7f5bab033b955fcacc4675278c9b28d41a6fb6b3ddfff8533c26014288111493.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 6432
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.7f5bab033b955fcacc4675278c9b28d41a6fb6b3ddfff8533c26014288111493.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2528
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.2544f6be6ae6c72d9d8b2ff1c1daf484bb4357c8ac06cbb8662e3b4c4fc31a2f.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 202744
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.2544f6be6ae6c72d9d8b2ff1c1daf484bb4357c8ac06cbb8662e3b4c4fc31a2f.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 205
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.aa5af4e720133e20d3da6bcf84ef1865ff3e9d2c200e08f6245e352ae9f243f5.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 420
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.aa5af4e720133e20d3da6bcf84ef1865ff3e9d2c200e08f6245e352ae9f243f5.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.665fae9162fac0bc26e6aa39c02ac5d0fd8b9abe865d48bb6b0496ada4be1fd0.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2019
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.665fae9162fac0bc26e6aa39c02ac5d0fd8b9abe865d48bb6b0496ada4be1fd0.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.a9ac03c53744ba02dbc089481be42d9055a50aa7a6e684a6a05f35fee0e45fc2.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 133170
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.a9ac03c53744ba02dbc089481be42d9055a50aa7a6e684a6a05f35fee0e45fc2.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.44dac4764a838565b180a648504de523071c9783303f0be1c5dd3f5a8d765fe4.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 653940
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.44dac4764a838565b180a648504de523071c9783303f0be1c5dd3f5a8d765fe4.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/fixture.json",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    }
+  ],
+  "host": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2265
+    },
+    {
+      "method": "GET",
+      "path": "/catalogue.json",
+      "status": 200,
+      "certification": 2,
+      "bytes": 27650
+    },
+    {
+      "method": "GET",
+      "path": "/styles.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 7371
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 25189
+    },
+    {
+      "method": "GET",
+      "path": "/bridge.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 5568
+    },
+    {
+      "method": "GET",
+      "path": "/presentation.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 208
+    },
+    {
+      "method": "GET",
+      "path": "/composition.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 8894
+    },
+    {
+      "method": "GET",
+      "path": "/storage.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3314
+    }
+  ],
+  "intercepted": [
+    "prepared_catalogue",
+    "read_state",
+    "prepared_catalogue",
+    "read_state",
+    "prepared_catalogue",
+    "read_state",
+    "read_state",
+    "prepared_catalogue"
+  ],
+  "migration": {
+    "priorViews": 8,
+    "customViews": 2,
+    "preservedRevision": 1,
+    "preservedBytes": 1028,
+    "restoredView": "firewall-review",
+    "fleetFrame": "jupiter-memo-tracker"
+  }
+}
+Legacy Registry and collector checkpoint preserved while disabled. Stable pages before/upgrade/rollback: 257/513/513.
+{
+  "inspector": [
+    {
+      "method": "GET",
+      "path": "/embed",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3735
+    },
+    {
+      "method": "GET",
+      "path": "/proposals",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    }
+  ],
+  "host": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2094
+    },
+    {
+      "method": "GET",
+      "path": "/catalogue.json",
+      "status": 200,
+      "certification": 2,
+      "bytes": 26792
+    }
+  ]
+}
+Restored the exact three predecessors in reverse order. Stopped and restarted Reviewer for every module replacement, and recovered the paused prepared result after re-upgrading Reviewer.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 148.16s
