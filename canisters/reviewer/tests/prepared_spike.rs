@@ -1,7 +1,7 @@
 #![cfg(feature = "prepared-spike")]
 
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     time::{Duration, Instant, SystemTime},
 };
 
@@ -410,7 +410,7 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     assert_eq!(proposed.added, [id(21, 1201)]);
     assert_eq!(proposed.removed, [id(21, 1)]);
 
-    check_browser(&mut pic, reviewer, "membership");
+    check_browser(&mut pic, reviewer, "membership", None);
 
     let before_split = pic.cycle_balance(reviewer);
     let split_start = Instant::now();
@@ -440,7 +440,7 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
         prepared_split.source_calls,
         split_bytes.len()
     );
-    check_browser(&mut pic, reviewer, "split");
+    check_browser(&mut pic, reviewer, "split", None);
     let (shared, both) = catalogue(&pic, reviewer, viewer_a);
     assert!(shared.snapshot_bytes.len() < 2048);
     println!(
@@ -519,7 +519,7 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
             assert!(discovery.is_none());
         }
     }
-    check_browser(&mut pic, reviewer, "operations");
+    check_browser(&mut pic, reviewer, "operations", None);
 
     write(&pic, 4, 1, deadline + 60, seconds);
     tick(&pic, controller).unwrap();
@@ -774,7 +774,12 @@ fn seed_operations(
     }
 }
 
-fn check_browser(pic: &mut PocketIc, reviewer: Principal, family: &str) {
+fn check_browser(
+    pic: &mut PocketIc,
+    reviewer: Principal,
+    family: &str,
+    earlier_proof: Option<&Path>,
+) {
     if std::env::var_os("CHECK_PREPARED_BROWSER").is_none() {
         return;
     }
@@ -790,6 +795,7 @@ fn check_browser(pic: &mut PocketIc, reviewer: Principal, family: &str) {
     let status = std::process::Command::new("node")
         .arg(script)
         .args([gateway.as_str(), &reviewer.to_text(), &root_key, family])
+        .args(earlier_proof)
         .status()
         .unwrap();
     pic.stop_live();
@@ -948,7 +954,7 @@ fn prepared_boundary_uses_the_registered_pool_and_withholds_unverified_projectio
         snapshot.source_calls,
         snapshot.source_bytes
     );
-    check_browser(&mut pic, reviewer, "boundary");
+    check_browser(&mut pic, reviewer, "boundary", None);
 
     // A changed executable loses the earlier active pointer. An unelected
     // version yields a retained baseline and findings, without a projection.
@@ -980,30 +986,25 @@ fn prepared_boundary_uses_the_registered_pool_and_withholds_unverified_projectio
     assert!(incomplete.scenarios[0].steps[0].comparison.is_none());
 }
 
-#[test]
-#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
-fn prepared_firewall_reuses_scoped_ordered_results() {
-    #[derive(serde::Deserialize)]
-    struct Gate {
-        proposals: Vec<(u64, i32, Vec<u8>)>,
-        replica: Vec<u8>,
-        global: Vec<u8>,
-    }
-    #[derive(CandidType, serde::Deserialize)]
-    struct Projection {
-        result_hash: [u8; 32],
-    }
-    #[derive(CandidType, serde::Deserialize)]
-    struct Prepared {
-        projection: Option<Result<Projection, String>>,
-    }
-    #[derive(CandidType, serde::Deserialize)]
-    struct Expected {
-        expected_hash: String,
-    }
+#[derive(serde::Deserialize)]
+struct FirewallGate {
+    proposals: Vec<(u64, i32, Vec<u8>)>,
+    replica: Vec<u8>,
+    refreshed_replica: Vec<u8>,
+    global: Vec<u8>,
+}
 
-    let wasm_path =
-        PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").expect("fixture Wasm directory"));
+#[derive(CandidType, serde::Deserialize)]
+struct FirewallResultHash {
+    result_hash: [u8; 32],
+}
+
+#[derive(CandidType, serde::Deserialize)]
+struct PreparedFirewallResult {
+    projection: Option<Result<FirewallResultHash, String>>,
+}
+
+fn firewall_gate() -> FirewallGate {
     let script =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/firewall-gate-fixture.mjs");
     let output = std::process::Command::new("node")
@@ -1015,7 +1016,20 @@ fn prepared_firewall_reuses_scoped_ordered_results() {
         output.status.success(),
         "Firewall fixture generation failed"
     );
-    let gate: Gate = serde_json::from_slice(&output.stdout).unwrap();
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_firewall_reuses_scoped_ordered_results() {
+    #[derive(CandidType, serde::Deserialize)]
+    struct Expected {
+        expected_hash: String,
+    }
+
+    let wasm_path =
+        PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").expect("fixture Wasm directory"));
+    let gate = firewall_gate();
     let mut pic = PocketIcBuilder::new()
         .with_nns_subnet()
         .with_application_subnet()
@@ -1087,7 +1101,7 @@ fn prepared_firewall_reuses_scoped_ordered_results() {
         let (_, _, response, archive): (
             u16,
             Sources,
-            LiveResponse<Prepared>,
+            LiveResponse<PreparedFirewallResult>,
             Option<Vec<PreparedSourceReply>>,
         ) = candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap();
         let result = response.outcome.unwrap().projection.unwrap().unwrap();
@@ -1110,7 +1124,7 @@ fn prepared_firewall_reuses_scoped_ordered_results() {
             );
         }
     }
-    check_browser(&mut pic, reviewer, "firewall");
+    check_browser(&mut pic, reviewer, "firewall", None);
 }
 
 #[test]
@@ -1218,7 +1232,7 @@ fn prepared_administration_replays_portable_evidence() {
             snapshot.source_bytes
         );
     }
-    check_browser(&mut pic, reviewer, "administration");
+    check_browser(&mut pic, reviewer, "administration", None);
 }
 
 #[test]
@@ -1517,4 +1531,209 @@ fn prepared_schedule_resumes_and_retires_only_after_fresh_closure() {
         "Automatic schedule prepared and reused one revision, resumed across upgrade, and confirmed closure in {} total jobs.",
         closed.service.unwrap().jobs_started
     );
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_registry_refresh_discovers_negative_dependency_and_preserves_the_earlier_revision() {
+    let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let gate = firewall_gate();
+    let proposal = 990_505;
+    let proposals = gate
+        .proposals
+        .into_iter()
+        .filter(|row| row.0 == proposal)
+        .collect::<Vec<_>>();
+    assert_eq!(proposals.len(), 1);
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time((SystemTime::now() - Duration::from_secs(45 * 60)).into())
+        .build();
+    let topology = pic.topology();
+    let controller = id(194, 1);
+    let viewer = id(194, 2);
+    let nns = topology.get_nns().unwrap();
+    let governance = pic.create_canister_on_subnet(Some(controller), None, nns);
+    let registry = pic.create_canister_on_subnet(Some(controller), None, nns);
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    let source_wasm = std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap();
+    for source in [governance, registry] {
+        pic.add_cycles(source, 10_000_000_000_000);
+        pic.install_canister(
+            source,
+            source_wasm.clone(),
+            encode_args(()).unwrap(),
+            Some(controller),
+        );
+    }
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        reviewer,
+        std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance,
+            registry,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 6 * 3600;
+    call::<()>(
+        &pic,
+        governance,
+        controller,
+        "prepare_certified_firewall_gate",
+        encode_args((&proposals, &gate.replica, &gate.global, deadline)).unwrap(),
+    );
+    call::<()>(
+        &pic,
+        registry,
+        controller,
+        "prepare_direct_registry",
+        encode_args(()).unwrap(),
+    );
+    let change_rules = |pic: &PocketIc, rules: Option<Vec<u8>>| {
+        call::<()>(
+            pic,
+            registry,
+            controller,
+            "set_direct_registry_record",
+            encode_args(("firewall_rules_replica_nodes", rules)).unwrap(),
+        )
+    };
+    change_rules(&pic, Some(gate.replica));
+    let tick = |pic: &PocketIc| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+    };
+    let basis = |pic: &PocketIc| {
+        catalogue(pic, reviewer, viewer)
+            .1
+            .rows
+            .into_iter()
+            .find(|row| row.id == proposal)
+            .unwrap()
+            .evidence_basis
+            .unwrap()
+    };
+    let hash = |snapshot: &PreparedSnapshot| {
+        let (_, _, response, _): (
+            u16,
+            Sources,
+            LiveResponse<PreparedFirewallResult>,
+            Option<Vec<PreparedSourceReply>>,
+        ) = candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap();
+        response
+            .outcome
+            .unwrap()
+            .projection
+            .and_then(Result::ok)
+            .map(|row| row.result_hash)
+    };
+
+    call::<Result<(), String>>(
+        &pic,
+        reviewer,
+        controller,
+        "prepared_spike_discover",
+        encode_args(()).unwrap(),
+    )
+    .unwrap();
+    tick(&pic).unwrap();
+    let (older_proof, older) = read(&pic, reviewer, viewer, proposal);
+    let original_hash = hash(&older).unwrap();
+    let original_basis = basis(&pic);
+    let first_pin = original_basis.registry_version.unwrap();
+
+    change_rules(&pic, None);
+    tick(&pic).unwrap();
+    let (_, still_current) = read(&pic, reviewer, viewer, proposal);
+    assert_eq!(still_current.result_sha256, older.result_sha256);
+    assert_eq!(still_current.source_calls - older.source_calls, 1);
+    assert_eq!(basis(&pic).prepared_at_ns, original_basis.prepared_at_ns);
+
+    pic.advance_time(Duration::from_nanos(
+        original_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
+    ));
+    pic.stop_canister(registry, Some(controller)).unwrap();
+    assert!(tick(&pic).is_err());
+    let (_, during_failure) = read(&pic, reviewer, viewer, proposal);
+    assert!(during_failure.state.starts_with("Refresh failed"));
+    assert_eq!(during_failure.result, older.result);
+    assert_eq!(basis(&pic).registry_version, Some(first_pin));
+    assert_eq!(basis(&pic).prepared_at_ns, original_basis.prepared_at_ns);
+    assert!(
+        during_failure.observed.unwrap().received_at_ns
+            > older.observed.as_ref().unwrap().received_at_ns
+    );
+
+    pic.start_canister(registry, Some(controller)).unwrap();
+    tick(&pic).unwrap();
+    let (_, missing) = read(&pic, reviewer, viewer, proposal);
+    let missing_basis = basis(&pic);
+    assert_eq!(missing_basis.registry_version, Some(first_pin + 1));
+    assert!(hash(&missing).is_none());
+    assert_eq!(missing.state, "Prepared · Firewall comparison unavailable");
+    assert!(
+        read_result(
+            &pic,
+            reviewer,
+            viewer,
+            proposal,
+            older.result_sha256.unwrap()
+        )
+        .is_err()
+    );
+
+    change_rules(&pic, Some(gate.refreshed_replica));
+    let schedule = |pic: &PocketIc, enabled| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            controller,
+            "prepared_spike_set_schedule",
+            encode_one(enabled).unwrap(),
+        )
+        .unwrap();
+    };
+    schedule(&pic, true);
+    pic.advance_time(Duration::from_nanos(
+        missing_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
+    ));
+    for _ in 0..60 {
+        pic.advance_time(Duration::from_millis(100));
+        pic.tick();
+        if basis(&pic).registry_version == Some(first_pin + 2) {
+            break;
+        }
+    }
+    schedule(&pic, false);
+    let (_, recovered) = read(&pic, reviewer, viewer, proposal);
+    let recovered_basis = basis(&pic);
+    assert_eq!(recovered_basis.registry_version, Some(first_pin + 2));
+    assert_ne!(hash(&recovered).unwrap(), original_hash);
+    assert_ne!(recovered.result_sha256, missing.result_sha256);
+    assert_eq!(hash(&older), Some(original_hash));
+    println!(
+        "Prepared Firewall refreshed from Registry {first_pin} to {} and {} after an outage, a verified missing record and its restoration.",
+        first_pin + 1,
+        first_pin + 2
+    );
+
+    if std::env::var_os("CHECK_PREPARED_BROWSER").is_some() {
+        let file = std::env::temp_dir().join(format!(
+            "prepared-firewall-earlier-refresh-{}.didbin",
+            std::process::id()
+        ));
+        std::fs::write(&file, encode_one(older_proof).unwrap()).unwrap();
+        pic.set_time((SystemTime::now() - Duration::from_secs(1)).into());
+        check_browser(&mut pic, reviewer, "firewall-refresh", Some(&file));
+    }
 }

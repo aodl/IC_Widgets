@@ -22,6 +22,8 @@ pub(super) use schedule::ScheduledRequest;
 use schedule::{Schedule, ScheduleStatus};
 
 const MAX_AGE: u64 = 30 * SECOND;
+// Scoped captures do not have a complete Registry dependency feed.
+const EVIDENCE_REFRESH_AGE: u64 = 15 * 60 * SECOND;
 const MAX_RESULT_BYTES: usize = 256 * 1024;
 const MAX_ENTRIES: usize = 8;
 
@@ -33,6 +35,14 @@ pub struct PreparedObservation {
     pub received_at_ns: u64,
     pub receipt_sha256: Hash,
     pub hydrated: Option<bool>,
+}
+
+#[derive(Clone, CandidType, Deserialize)]
+pub struct PreparedBasis {
+    pub registry_version: Option<u64>,
+    pub prepared_at_ns: u64,
+    pub refresh_after_ns: u64,
+    pub analysis_version: u16,
 }
 
 #[derive(Clone, Default, CandidType, Deserialize)]
@@ -59,6 +69,7 @@ struct Entry {
     retry_at: Option<u64>,
     action: Option<(i32, Hash)>,
     provider: Option<Hash>,
+    evidence_basis: Option<PreparedBasis>,
     snapshot: PreparedSnapshot,
     snapshot_sha256: Option<Hash>,
 }
@@ -85,11 +96,20 @@ impl Entry {
             .map(|_| sha256(&snapshot_bytes(&self.snapshot)));
     }
 
+    fn capture_due(&self, now: u64) -> bool {
+        self.snapshot.result.is_none()
+            || self.evidence_basis.as_ref().is_none_or(|basis| {
+                now >= basis.refresh_after_ns
+                    || basis.analysis_version != nexus_review_engine::ANALYSIS_VERSION
+            })
+    }
+
     fn clear_result(&mut self) {
         self.snapshot.result = None;
         self.snapshot.result_sha256 = None;
         self.snapshot.result_schema = None;
         self.snapshot.prepared_status = None;
+        self.evidence_basis = None;
     }
 }
 
@@ -156,6 +176,7 @@ impl Storable for State {
                             retry_at: None,
                             action,
                             provider: None,
+                            evidence_basis: None,
                             snapshot_sha256: snapshot
                                 .result
                                 .as_ref()
@@ -204,6 +225,7 @@ pub struct PreparedCatalogueRow {
     pub state: String,
     pub result_sha256: Option<Hash>,
     pub snapshot_sha256: Option<Hash>,
+    pub evidence_basis: Option<PreparedBasis>,
 }
 
 fn snapshot_bytes(snapshot: &PreparedSnapshot) -> Vec<u8> {
@@ -224,6 +246,7 @@ fn catalogue_bytes(state: &State) -> Vec<u8> {
                 state: entry.snapshot.state.clone(),
                 result_sha256: entry.snapshot.result_sha256,
                 snapshot_sha256: entry.snapshot_sha256,
+                evidence_basis: entry.evidence_basis.clone(),
             })
             .collect(),
         complete_discovery: state.complete_discovery,
@@ -494,6 +517,7 @@ async fn discover(generation: u64, mut request: Request) {
                     retry_at: None,
                     action: None,
                     provider: None,
+                    evidence_basis: None,
                     snapshot_sha256: None,
                     snapshot: PreparedSnapshot {
                         proposal: Some(id),
@@ -570,7 +594,8 @@ async fn tick(
 
 async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<(), LiveError> {
     let sources = store::config().sources;
-    if entry.snapshot.result.is_none() {
+    let capture_due = entry.capture_due(time());
+    if capture_due {
         request.prepared_sources = Some(PreparedSourceArchive::default());
     }
     let (initial, receipt, action) = observe(request, sources.governance, id).await?;
@@ -585,7 +610,12 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
         VotingWindow::ConfirmedClosed => entry.snapshot.state = "Voting closed".into(),
         VotingWindow::Unknown => entry.snapshot.state = "Voting window unverified".into(),
         VotingWindow::Ineligible => entry.snapshot.state = "Outside public voting scope".into(),
-        VotingWindow::AcceptingVotes if entry.snapshot.result.is_some() => {
+        VotingWindow::AcceptingVotes
+            if initial.decision_status != 1 && entry.snapshot.result.is_some() =>
+        {
+            entry.snapshot.state = "Prepared before the decision · Historical evidence".into();
+        }
+        VotingWindow::AcceptingVotes if !capture_due && entry.snapshot.result.is_some() => {
             entry.snapshot.state = entry
                 .snapshot
                 .prepared_status
@@ -659,12 +689,43 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 return Ok(());
             }
             let analysis = analysis?;
+            let renewing = entry.snapshot.result.is_some();
+            if renewing {
+                if let Some(failed) = request.receipts.iter().find(|row| row.reject.is_some()) {
+                    return Err(source_error(
+                        failed.id,
+                        "A source call failed during the evidence refresh",
+                    ));
+                }
+                if entry
+                    .evidence_basis
+                    .as_ref()
+                    .and_then(|basis| basis.registry_version)
+                    .is_some_and(|version| request.version.is_none_or(|current| current < version))
+                {
+                    let head = request.receipts.iter().rev().find(|row| {
+                        row.source == sources.registry && row.method == "get_latest_version"
+                    });
+                    return Err(head.map_or(
+                        LiveError::InvalidEvidence(ReviewError::InvalidCapture(id)),
+                        |receipt| {
+                            source_error(
+                                receipt.id,
+                                "The evidence refresh did not establish the same or a newer Registry pin",
+                            )
+                        },
+                    ));
+                }
+            }
             let action = executable(action);
             let archive = request
                 .prepared_sources
                 .as_ref()
                 .expect("preparation captures source replies");
             if archive.overflow {
+                if renewing {
+                    return Err(LiveError::SourceBytes);
+                }
                 entry.snapshot.state = "Source evidence exceeds the spike byte limit".into();
                 return Ok(());
             }
@@ -746,12 +807,22 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
             };
             let bytes = bytes.expect("encode factual result");
             if bytes.len() > MAX_RESULT_BYTES {
+                if renewing {
+                    return Err(LiveError::ResultLimit);
+                }
                 entry.snapshot.state = "Analysis exceeds the spike byte limit".into();
             } else {
                 entry.snapshot.result_sha256 = Some(sha256(&bytes));
                 entry.snapshot.result_schema = Some(schema);
                 entry.snapshot.result = Some(bytes);
                 entry.snapshot.prepared_status = Some(status.into());
+                let prepared_at_ns = time();
+                entry.evidence_basis = Some(PreparedBasis {
+                    registry_version: request.version,
+                    prepared_at_ns,
+                    refresh_after_ns: prepared_at_ns.saturating_add(EVIDENCE_REFRESH_AGE),
+                    analysis_version: version,
+                });
                 entry.snapshot.state = status.into();
             }
         }

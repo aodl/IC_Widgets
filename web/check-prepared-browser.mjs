@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 
-const [gateway, canisterId, key, family] = process.argv.slice(2);
+const [gateway, canisterId, key, family, earlierProof] = process.argv.slice(2);
 const rootKey = Array.from(Buffer.from(key, 'hex'));
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({
@@ -69,6 +69,7 @@ try {
   else if (family === 'operations') await checkOperations(page, replica);
   else if (family === 'boundary') await checkBoundary(page, replica);
   else if (family === 'firewall') await checkFirewall(page, replica);
+  else if (family === 'firewall-refresh') await checkFirewallRefresh(page, replica, earlierProof);
   else if (family === 'administration') await checkAdministration(page, replica);
   else await checkMembership(page, replica, queryPaths);
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
@@ -591,4 +592,50 @@ async function checkAdministration(page, replica) {
   assert.equal(await page.getByRole('button', { name: 'Open administration review #145280' })
     .evaluate(el => el === document.activeElement), true);
   console.log('Browser verified certified Administration evidence, native publication, offline reopening and earlier ZIP recovery.');
+}
+
+
+async function checkFirewallRefresh(page, replica, earlierProof) {
+  const earlier = await readFile(earlierProof);
+  const latest = page.getByRole('button', { name: 'Open Firewall proposal #990505' });
+  await latest.waitFor();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await page.getByLabel('Import portable case or certified snapshot').setInputFiles({
+    name: 'earlier-firewall.didbin', mimeType: 'application/octet-stream', buffer: earlier,
+  });
+  const saved = page.getByRole('button', { name: 'Open certified Firewall evidence #990505' });
+  await saved.click();
+  await page.getByText('Saved certified Firewall evidence', { exact: true }).waitFor();
+  const summary = page.getByRole('textbox', { name: 'Reviewer summary', exact: true });
+  const note = 'Review the rules that were in effect at this Registry pin.';
+  await summary.fill(note);
+  const download = async name => {
+    const item = page.waitForEvent('download');
+    await page.getByRole('button', { name }).click();
+    return (await item).path();
+  };
+  const original = await download('Download evidence ZIP');
+  const unzip = (path, name) => execFileSync('unzip', ['-p', path, name]);
+  const originalPin = JSON.parse(unzip(original, 'manifest.json')).registryVersion;
+  assert.deepEqual(unzip(original, 'certified-snapshot.didbin'), earlier);
+  assert.ok(unzip(original, 'review.md').toString().includes(note));
+
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  assert.match(await latest.locator('..').innerText(), new RegExp('Registry ' + (BigInt(originalPin) + 2n)));
+  await latest.click();
+  await page.getByText(/Expected result hash differs/).first().waitFor();
+  assert.equal(await summary.inputValue(), '');
+  await page.getByText('Certified preparation evidence', { exact: true }).click();
+  const source = await download('Download source evidence');
+  assert.equal(JSON.parse(unzip(source, 'manifest.json')).registry, String(BigInt(originalPin) + 2n));
+
+  replica.unavailable = true;
+  await page.reload();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await saved.click();
+  await page.getByText('Saved certified Firewall evidence', { exact: true }).waitFor();
+  assert.equal(await summary.inputValue(), note);
+  const retrieved = await download(/^Download prepared Firewall ZIP /);
+  assert.deepEqual(await readFile(retrieved), await readFile(original));
+  console.log('Browser opened the newer Registry revision and recovered the earlier saved pin, draft and exact ZIP offline.');
 }

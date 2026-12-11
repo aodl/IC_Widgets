@@ -486,6 +486,14 @@ async function start() {
           el('p', decision + (observed ? ' · Observed ' + date(observed.received_at_ns) : '')),
           el('p', voteLabel(observed)), el('p', row.state));
         if (row.result_sha256[0]) {
+          const [basis] = row.evidence_basis;
+          if (basis) {
+            const [pin] = basis.registry_version;
+            const expired = BigInt(Date.now()) * 1_000_000n >= basis.refresh_after_ns;
+            card.append(el('p', (pin === undefined ? 'Registry pin unavailable' : 'Registry ' + pin)
+              + ' · Evidence prepared ' + date(basis.prepared_at_ns)
+              + (expired && observed?.decision_status === 1 ? ' · Evidence refresh due' : '')));
+          }
           const feedback = el('p');
           feedback.setAttribute('role', 'status');
           const open = button('Open ' + family + ' proposal #' + row.id, async () => {

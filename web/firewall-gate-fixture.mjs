@@ -40,9 +40,11 @@ function encodeBaselineRule(item) {
   return [...bytes(18, text(item.ipv6_prefixes[0])), ...bytes(26, [0x90, 0x3f]),
     32, item.action, ...bytes(42, text(item.comment))];
 }
-const replica = baseline.flatMap(item => {
+const encodeBaseline = rules => rules.flatMap(item => {
   const bytes = encodeBaselineRule(item);
   return [10, bytes.length, ...bytes];
 });
-console.log(process.argv.includes('--json') ? JSON.stringify({ proposals, replica, global: [] })
+const replica = encodeBaseline(baseline);
+const refreshed_replica = encodeBaseline([baseline[0], row(['2001:db8:20::/48'], 2)]);
+console.log(process.argv.includes('--json') ? JSON.stringify({ proposals, replica, refreshed_replica, global: [] })
   : '(vec {' + commands.join(';') + '}, ' + blob(replica) + ', ' + blob([]) + ')');

@@ -20,6 +20,12 @@ const observationType = IDL.Record({
   receipt_sha256: bytes,
   hydrated: IDL.Opt(IDL.Bool),
 });
+const evidenceBasis = IDL.Opt(IDL.Record({
+  registry_version: IDL.Opt(IDL.Nat64),
+  prepared_at_ns: IDL.Nat64,
+  refresh_after_ns: IDL.Nat64,
+  analysis_version: IDL.Nat16,
+}));
 const snapshotType = IDL.Record({
   proposal: IDL.Opt(IDL.Nat64),
   observed: IDL.Opt(observationType),
@@ -35,7 +41,7 @@ const catalogueType = IDL.Record({
   scanned_at_ns: IDL.Opt(IDL.Nat64),
   service: IDL.Opt(IDL.Record({ enabled: IDL.Bool, state: IDL.Text })),
   rows: IDL.Vec(IDL.Record({ id: IDL.Nat64, title: IDL.Opt(IDL.Text), family: IDL.Opt(IDL.Text),
-    state: IDL.Text, observed: IDL.Opt(observationType), result_sha256: IDL.Opt(bytes), snapshot_sha256: IDL.Opt(bytes) })),
+    state: IDL.Text, observed: IDL.Opt(observationType), evidence_basis: evidenceBasis, result_sha256: IDL.Opt(bytes), snapshot_sha256: IDL.Opt(bytes) })),
 });
 const methods = idlFactory({ IDL }).fieldsAsObject();
 const response = methods.review_on_demand.retTypes[0].alternativesAsObject[idlLabelToId('Ok')].fieldsAsObject;

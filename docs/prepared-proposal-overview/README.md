@@ -59,7 +59,7 @@ The working recommendation is to test the Reviewer placement first with strict a
 
 ## Next development slices
 
-1. Measure scheduled discovery and lifecycle refresh under wider traffic. Qualify Registry dependency refresh, foreground contention and the daily allowance before choosing an operating policy.
+1. Measure scheduled discovery and evidence refresh under wider traffic. Qualify foreground contention, freshness and the daily allowance before choosing an operating policy.
 2. Run the certified overview through the generic Nexus composition with existing saved dashboards. Measure warm overview and detail latency, keyboard and screen-reader behavior, and preservation of editor context.
 3. Qualify stable storage reuse, resource limits, pause and rollback. Freeze exact candidates after those checks.
 
@@ -197,3 +197,13 @@ The service persists its intent before issuing calls. Pause or upgrade fences ea
 In PocketIC, the first automatic publication followed four admitted jobs, including an in-flight pause and a yield to a foreground review. Settled work made 16 source calls. Its peak batch prepayment was 84,205,044,000 cycles and the observed balance decrease was 129,977,243 cycles. The ledger held 101,629,977,243 cycles after settlement, including the interrupted job's full reservation. Two independent readers reused the same revision without another source call. These values describe a single fixture run.
 
 The schedule resumed after upgrading Reviewer and preserved a voting-deadline extension without rewriting the accepted result. At expiry, a stopped Governance fixture produced a visible refresh failure and left that result and its last observed deadline available. A fresh closure reply then retired the result while preserving the awaiting-decision row. The pause test fenced a live callback. PocketIC settled the active call before applying the upgrade, so this run exercised timer restart and durable accounting across upgrade without forcing an upgrade-aborted callback.
+
+### Refreshing Registry evidence
+
+Routine lifecycle polls reuse the accepted result. After 15 minutes, a proposal that is still open and accepting votes becomes eligible for a fresh specialist capture. Earlier versions that lack refresh metadata and captures made under a different analysis version are also eligible. The worker pins the Registry version it observes, reruns the same bounded checks and requires a fresh final Governance bracket. This policy covers negative dependencies as well as existing records. It does not rely on a complete Registry change feed or infer that an unchecked record is unchanged.
+
+The catalogue records the evidence pin and preparation time separately from the latest voting observation. It exposes when the evidence refresh is due. A failed source call, an older or unavailable pin, or an over-limit refresh leaves the earlier result for the same instruction available with a failure status. Verified absence can be a new, explicitly incomplete result. A decided proposal continues to serve genuine earlier evidence while it remains votable. Confirmed closure retires only the active result and its catalogue pointer.
+
+The current catalogue offers the newest verified revision. Saved evidence remains attached to its own signed result, Registry pin, draft and prepared ZIP. The refresh interval describes eligibility. Source availability, foreground demand and the schedule's budget can defer the next capture.
+
+The disposable Firewall fixture kept Registry 6 through a source outage. A tick before the evidence deadline used one Governance call and no Registry recapture. The next successful capture established that the scoped record was absent at Registry 7, so the ordered comparison was unavailable. When the record reappeared with a changed rule at Registry 8, the scheduled capture published a different ordered result. This exercises a dependency that could not be tracked solely by observing changes to previously present records. Chromium opened the Registry 8 result with an independent draft and recovered the Registry 6 saved draft and byte-identical ZIP with the replica unavailable.
