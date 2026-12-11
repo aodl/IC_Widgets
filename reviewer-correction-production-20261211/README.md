@@ -1,0 +1,7 @@
+# Reviewer correction and second attended pilot
+
+Production Reviewer was upgraded and restarted with preparation paused. The certified installed gzip SHA-256 is `b653d8e9dd43737128547c9931c4c7a0b5cf49d35ecc848a1d8f369dd11be0a9`. The exact rollback gzip SHA-256 is `abee98d1edbc69c3e0d4ae6956a96d38346c9dc7318464a8561a6e0af04a7054`. [Installation](installation.json) · [Frozen manifest and packages](https://github.com/aodl/IC_Widgets/tree/cc58b05fc49719dece8874ffb67a8b46dd00c999/prepared-reviewer-admission-20261211)
+
+The second attended pilot started at **2026-12-11 21:33:48 UTC**. Its deadline is **2026-12-11 23:33:48 UTC**, with earlier stop possible at a policy limit. The ceiling is 500 billion accounted cycles, the job reservation is 250 billion, and the capacity is eight. The legacy collector is disabled. The first certified observation still showed an empty catalogue. Results will appear as acquisition and preparation settle. [Activation observation](pilot/activation.json) · [Activation reserve gate](pilot/activation-gate.json) · [Open the production overview](https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/)
+
+Reviewer received 65,443,595,250 cycles for installation and 805,595,942,525 cycles for the foreground-safe pilot gate. Both transfers came from codex_local. They cost 0.77274061 ICP including fees. [Installation funding](funding-installation.json) · [Pilot funding](funding-pilot.json)

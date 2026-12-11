@@ -1,0 +1,21 @@
+{
+  "stage": "pilot",
+  "target": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "required": 3154319264658,
+  "liquid": 2355723324086,
+  "shortfall": 798595940572,
+  "buffer": 7000000000,
+  "rate": {
+    "timestamp_seconds": "1797024540",
+    "xdr_permyriad_per_icp": "11275"
+  },
+  "anticipatedCycles": 805595942525,
+  "feeE8s": 10000,
+  "amountICP": "0.71449751",
+  "balanceBeforeICP": "3.10060608",
+  "createdAtNs": 1797024791560206698,
+  "block": 41052037,
+  "actualCycles": 805595942525,
+  "balanceAfterICP": "2.38600857",
+  "spentIncludingFeeICP": "0.71459751"
+}

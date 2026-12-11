@@ -1,0 +1,21 @@
+{
+  "stage": "installation",
+  "target": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "required": 2412651330107,
+  "liquid": 2353207743111,
+  "shortfall": 59443586996,
+  "buffer": 6000000000,
+  "rate": {
+    "timestamp_seconds": "1797024540",
+    "xdr_permyriad_per_icp": "11275"
+  },
+  "anticipatedCycles": 65443595250,
+  "feeE8s": 10000,
+  "amountICP": "0.05804310",
+  "balanceBeforeICP": "3.15874918",
+  "createdAtNs": 1797024657169888266,
+  "block": 41052022,
+  "actualCycles": 65443595250,
+  "balanceAfterICP": "3.10060608",
+  "spentIncludingFeeICP": "0.05814310"
+}
