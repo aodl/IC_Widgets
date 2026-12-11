@@ -3654,17 +3654,18 @@ fn prepared_pilot_window_fences_outstanding_work_at_the_deadline() {
     assert!(stopped.rows.is_empty());
     let service = stopped.service.unwrap();
     assert_eq!(service.jobs_started, admitted.jobs_started);
-    assert_eq!(
-        service.pilot.unwrap().accounted_cycles,
-        window.accounted_cycles
-    );
+    let accounted = service.pilot.unwrap().accounted_cycles;
+    // A callback can settle at the deadline before the timer fences it.
+    // Its measured charge replaces the reservation in that ordering.
+    assert!((1..=window.accounted_cycles).contains(&accounted));
     pilot.pic.advance_time(Duration::from_secs(600));
     let later = pilot.tick_to_settlement().service.unwrap();
     assert_eq!(later.state, "Pilot deadline reached");
     assert_eq!(later.jobs_started, admitted.jobs_started);
     assert_eq!(later.source_calls, service.source_calls);
+    assert_eq!(later.pilot.unwrap().accounted_cycles, accounted);
     println!(
-        "The deadline fenced an outstanding discovery, preserved the reserved cycles and kept the schedule paused."
+        "The deadline prevented an outstanding discovery from publishing and kept the schedule paused."
     );
 }
 
