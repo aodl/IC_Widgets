@@ -71,13 +71,13 @@ The browser logs and generated packages are in `.local/prepared-module-preload/h
 
 ## Production funding gates
 
-Read-only observations from 11 December 2026, 05:54:28–05:54:34 UTC, matched all eight previous certified module identities, controller sets and placements. Management settings matched for the three targets, and each had zero reserved cycles. The sample and comparison are in `.local/prepared-module-preload/readiness-20261211-0554/`.
+Read-only observations from 11 December 2026, 06:29:44–06:29:50 UTC, matched all eight previously certified module identities, controller sets and placements. Management settings matched for the three targets, and each had zero reserved cycles. The two scoped subnet records observed at Registry 67,220 retained their prior record versions. The sample and comparison are in `.local/prepared-module-preload/readiness-20261211-0629/`.
 
 | Target | Liquid cycles | Base installation reserve | Seven-day buffer | Surplus or shortfall with buffer |
 | --- | ---: | ---: | ---: | ---: |
-| Reviewer | 2,329,472,850,358 | 2,303,753,323,534 | 108,897,154,618 | −83,177,627,794 |
-| Inspector | 648,795,888,734 | 642,783,300,196 | 6,804,843,213 | −792,254,675 |
-| Network Nexus | 2,211,438,685,584 | 1,674,106,037,206 | 16,680,540,884 | +520,652,107,494 |
+| Reviewer | 2,329,123,959,214 | 2,303,753,323,534 | 108,897,154,618 | −83,526,518,938 |
+| Inspector | 648,771,263,387 | 642,783,300,196 | 6,804,843,213 | −816,880,022 |
+| Network Nexus | 2,211,376,780,560 | 1,674,106,037,206 | 16,680,540,884 | +520,590,202,470 |
 
 The base reserve covers both full installation prepayments, freezing reserve, fourteen additional idle days, applicable floors and conservative module and stable-memory growth. Both sampled subnets were below the reservation threshold. Refresh balances, tariffs, settings, placement and installed identities before a release decision. [ICP cycle costs](https://docs.internetcomputer.org/references/cycle-costs/), [ICP resource limits](https://docs.internetcomputer.org/references/resource-limits/)
 
