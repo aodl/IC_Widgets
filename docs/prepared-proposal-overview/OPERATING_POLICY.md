@@ -208,6 +208,14 @@ Both full-window rehearsals prepared eight entries in 45 virtual seconds and sto
 
 These totals include warmup. The admission check still requires room for the next full 100-billion-cycle reservation. The production reserve gate and proposed 500-billion-cycle limit are unchanged. The logs are `full-pilot-ordinary.log` and `full-pilot-large-results.log` in `.local/prepared-pilot-candidate/`.
 
+## Overview scroll restoration candidate
+
+In the composed 390-pixel browser, opening a proposal from scroll position 533 and using **Back to proposals** restored focus but moved the overview to position 570. The candidate keeps the opening position with the triggering control and restores both on return. It reuses this transition for prepared and saved reviews. The browser regression also checks that the focused proposal stays at the same viewport position through a delayed catalogue refresh. The 320-pixel reflow, disclosure, offline saved evidence and publication checks remain in the same browser run.
+
+Inspector source is `f2870845beb76ff46d7d0bd8e79631c5e01e257c` (tree `beb61eb8661bac45b6d5d858f6baa1b7aec641c0`). Its gzip SHA-256 is `35b48c0f206d381618a391a818ee74882871803ba99c2fd8eb5019bd5468c71c` (1,292,355 bytes). The raw SHA-256 is `cb9e508258e89f9aee13b809bd85e4708ef23816ac118e65e4702f64c82946be` (3,402,495 bytes). Reviewer, Nexus and rollback bytes match the bounded pilot package. The new Inspector passed certified delivery, exact-origin framing, dashboard migration and reverse rollback in the disposable package rehearsal. The frozen archive and test logs are in `.local/prepared-overview-context/`.
+
+The 102 web tests passed, as did the browser checks for Membership, Merge, Split, configuration, Boundary, Firewall and Administration. The automated Orca check confirmed the proposal heading and the return controls were spoken. The raw Inspector size is identical to the preceding candidate and fits the same module growth allowance. The reserve assessment below uses the 04:57 UTC observations with the recalculated Inspector package identity in `.local/prepared-overview-context/reserves.json`.
+
 ## Proposed authorisation checkpoint
 
 The proposed attended pilot has a maximum duration of two hours and a ceiling of 500 billion accounted cycles. Use the bounded activation method below only after separate authorisation. The full-window replica runs qualify the scheduler under their declared workload. During an authorised pilot, measure the actual proposal mix, queue behaviour and cycle use.
