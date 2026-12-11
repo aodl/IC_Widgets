@@ -2557,6 +2557,108 @@ impl PreparedPilot {
 
 #[test]
 #[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails() {
+    let pilot = PreparedPilot::start();
+    let deadline = pilot.now() / 1_000_000_000 + 3_600;
+    let membership = PreparedPilot::membership_payload();
+    pilot.proposal(1000, 31, membership.clone(), 1, 1, deadline);
+    pilot
+        .start_bounded(pilot.controller, 600, 500_000_000_000)
+        .unwrap();
+    let initially_ready = (0..24).any(|_| {
+        pilot.pic.advance_time(Duration::from_secs(5));
+        pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+    });
+    assert!(initially_ready);
+    let (_, original) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    let previous_scan = pilot.catalogue().scanned_at_ns.unwrap();
+
+    let configure = |reject_at| {
+        call::<()>(
+            &pilot.pic,
+            pilot.sources.governance,
+            pilot.controller,
+            "configure_demo_pagination",
+            encode_args((2u32, reject_at)).unwrap(),
+        );
+    };
+    configure(Some(1003u64));
+    pilot.proposal(1001, 31, membership, 1, 1, deadline);
+    let expired = pilot.now() / 1_000_000_000 - 1;
+    for (proposal, decision, reward) in [(1002, 1, 1), (1003, 1, 2), (1004, 4, 1)] {
+        pilot.proposal_with_action(
+            proposal,
+            Some(Action::Motion {
+                motion_text: "Synthetic pagination marker".into(),
+            }),
+            decision,
+            reward,
+            if reward == 2 { expired } else { deadline },
+        );
+    }
+    let partial = (0..32)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(5));
+            let current = pilot.tick_to_settlement();
+            (current.scanned_at_ns > Some(previous_scan)).then_some(current)
+        })
+        .expect("a new discovery published its partial coverage");
+    assert!(!partial.complete_discovery);
+    assert!(partial.rows.iter().any(|row| row.id == 1004));
+    assert!(partial.rows.iter().any(|row| row.id == 1003));
+    assert!(!partial.rows.iter().any(|row| row.id == 1001));
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000)
+            .1
+            .result,
+        original.result
+    );
+
+    configure(None);
+    let complete = (0..24)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(5));
+            let current = pilot.tick_to_settlement();
+            (current.complete_discovery
+                && current
+                    .rows
+                    .iter()
+                    .any(|row| row.id == 1001 && row.result_sha256.is_some()))
+            .then_some(current)
+        })
+        .expect("the complete two-row pages found and prepared the older proposal");
+    assert_eq!(
+        complete.rows.iter().map(|row| row.id).collect::<Vec<_>>(),
+        [1004, 1003, 1002, 1001, 1000]
+    );
+    let executed = &complete.rows[0].observed.as_ref().unwrap();
+    assert_eq!(executed.decision_status, 4);
+    assert_eq!(executed.reward_status, Some(1));
+    let undecided = complete.rows[1].observed.as_ref().unwrap();
+    assert_eq!(undecided.decision_status, 1);
+    assert_eq!(undecided.reward_status, Some(2));
+    assert_eq!(undecided.deadline_seconds, Some(expired));
+    let (_, prepared) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1001);
+    assert_eq!(prepared.observed.unwrap().hydrated, Some(true));
+    assert_ne!(prepared.result_sha256, original.result_sha256);
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000)
+            .1
+            .result,
+        original.result
+    );
+    pilot.schedule(false);
+    println!(
+        "A failed continuation left accepted bytes intact. Complete two-row pages found an older proposal and individual hydration supplied its omitted payload."
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
 fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
     let pilot = PreparedPilot::start();
     let (membership_payload, firewall_payload, deadline) = pilot.seed_mixed_workload();

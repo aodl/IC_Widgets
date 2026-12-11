@@ -72,6 +72,10 @@ Following a verified individual Governance read, the catalogue reports what anal
 | Accessibility | Composed keyboard, naming, announcement-region, contrast and 320/390-pixel layout checks passed in Chromium. Automated Orca speech now covers Focus, opening a Membership result, returning and refresh failure. Participant feedback remains open. |
 | Bound service cost and recover from failures | The operating envelope records measured workload costs, storage high-water, admission stops, the exact rollback rehearsal and the production reserve sample. A live pilot needs separate authorisation and fresh reserves. |
 
+The frozen Reviewer passed the multi-page Governance fixture. The pending-decision and open-voting scans each received at most two rows per response. A rejected continuation reported incomplete coverage and left the previously accepted Membership bytes intact. Once continuation recovered, Reviewer found an older Membership proposal on a later page and obtained its omitted executable payload through the individual proposal read before publishing a result. The catalogue kept an executed proposal that still accepted votes and an open proposal whose voting had closed. The fixture used synthetic Governance replies. Mainnet coverage remains unmeasured.
+
+Reproduce with the frozen `PREPARED_RELEASE_DIR`, a current disposable `nexus-source-fixture.wasm` in `PREPARED_SPIKE_WASM_DIR` and the ignored `prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails` test. The recorded run is `.local/prepared-pilot-candidate/pagination-continuation.log`.
+
 ## Initial browser measurements
 
 | Chromium viewport | Existing production host to recorded Merge | Recorded prototype overview | Proposal result after activation |
