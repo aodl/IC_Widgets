@@ -1,0 +1,50 @@
+[
+  {
+    "at": "2026-12-11T21:38:15.358Z",
+    "viewport": {
+      "width": 390,
+      "height": 850
+    },
+    "firstProposalTop": 370,
+    "ids": [
+      "145690",
+      "145689",
+      "145688",
+      "145687",
+      "145686",
+      "145685",
+      "145684",
+      "145683"
+    ],
+    "prepared": 0,
+    "coverage": "Governance scan incomplete. Additional proposals may be missing.",
+    "calls": [
+      "prepared_catalogue"
+    ],
+    "errors": []
+  },
+  {
+    "at": "2026-12-11T21:38:19.017Z",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "firstProposalTop": 349,
+    "ids": [
+      "145690",
+      "145689",
+      "145688",
+      "145687",
+      "145686",
+      "145685",
+      "145684",
+      "145683"
+    ],
+    "prepared": 0,
+    "coverage": "Governance scan incomplete. Additional proposals may be missing.",
+    "calls": [
+      "prepared_catalogue"
+    ],
+    "errors": []
+  }
+]

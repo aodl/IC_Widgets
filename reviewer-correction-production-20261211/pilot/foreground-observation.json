@@ -1,0 +1,76 @@
+{
+  "at": "2026-12-11T21:35:34.053Z",
+  "calls": [
+    {
+      "method": "prepared_catalogue",
+      "at": "2026-12-11T21:35:36.216Z",
+      "phase": "overview"
+    },
+    {
+      "method": "subnet_activity_cached",
+      "at": "2026-12-11T21:35:39.116Z",
+      "phase": "discover"
+    },
+    {
+      "method": "observed_proposal_purpose",
+      "at": "2026-12-11T21:36:17.271Z",
+      "phase": "review"
+    },
+    {
+      "method": "begin_membership_review",
+      "at": "2026-12-11T21:36:17.277Z",
+      "phase": "review"
+    },
+    {
+      "method": "execute_membership_review",
+      "at": "2026-12-11T21:36:35.896Z",
+      "phase": "review"
+    },
+    {
+      "method": "subnet_activity_cached",
+      "at": "2026-12-11T21:36:50.606Z",
+      "phase": "review"
+    }
+  ],
+  "blocked": [
+    {
+      "method": "node_performance_on_demand",
+      "phase": "review"
+    },
+    {
+      "method": "node_performance_on_demand",
+      "phase": "return"
+    }
+  ],
+  "discoveryMs": 38638,
+  "activity": "Refresh discovery\nUndecided\nVoting open\nAll subnets\nSelect proposals to capture\n\n2 Membership proposals \u00b7 2 affected subnets\n\n2026-12-11 21:36:13 UTC \u00b7 less than a minute ago\n\nRegistry 67258 \u00b7 Pinned roster resolved \u00b7 Voting pagination complete\n\nCross-proposal search incomplete \u00b7 0 references observed\n#145679 \u00b7 Replace a node in subnet x4jtx\nSubnet x4jtx-5dnbo\u2026\nUndecided \u00b7 3d 13h left \u00b7 2026-12-15 11:05:41 UTC\n#145680 \u00b7 Replace a node in subnet re2t4\nSubnet re2t4-faa75\u2026\nUndecided \u00b7 3d 13h left \u00b7 2026-12-15 11:06:29 UTC",
+  "proposal": "145679",
+  "selection": "#145679 \u00b7 Replace a node in subnet x4jtx\nSubnet x4jtx-5dnbo\u2026\nUndecided \u00b7 3d 13h left \u00b7 2026-12-15 11:05:41 UTC",
+  "reviewMs": 19235,
+  "reviewStatus": "Reading pinned Registry evidence, calculating and checking Governance",
+  "completedStatus": "Membership calculation complete",
+  "acceptedCapture": true,
+  "publication": true,
+  "returned": true,
+  "verifiedPackage": {
+    "archiveSha256": "2eed5a93279cd022c9b8891cbe9311b35c65719d99de3d9dfedd80598611fa60",
+    "archiveBytes": 400179,
+    "registry": "67258",
+    "vote": "Pending",
+    "checks": {
+      "baseline": "Verified comparison at the original pin",
+      "comparison": "Comparison verified",
+      "assignments": "Incomplete",
+      "discovery": "pending"
+    },
+    "files": {
+      "review.md": "bc0644b653fd4057139bf4c49194c98c7b4281f94480474d0c4a01466dd0a871",
+      "map.png": "42750ac54aa2d02c20e25142d6f06858181b0833ecc0f471d770d3a055b46711"
+    }
+  },
+  "reviewExample": {
+    "projection": "Replace one node at wa1 with one at kr1. The subnet stays at seven members.",
+    "coverage": "The target subnet was checked. Incoming assignments across 125 other listed subnets were not checked. The package shows cross-proposal discovery pending.",
+    "governance": "Final selected-proposal Governance verification passed. Vote Pending."
+  }
+}
