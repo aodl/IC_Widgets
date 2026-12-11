@@ -294,6 +294,22 @@ Both warm targets passed in these fixtures. The cold timings include loading the
 
 Run the composed PocketIC browser test with `PREPARED_NEXUS_COLD=1` and `PREPARED_NEXUS_MEASURE=1`. Set `PREPARED_NEXUS_NETWORK=wan` for the simulated WAN and `PREPARED_NEXUS_NETWORK=loopback` for the unshaped run. The observed samples and regression results are in `.local/prepared-current-performance/`.
 
+### Inspector option with deferred review code
+
+The opening catalogue can verify its own proof and render proposal cards before loading the specialised review tools. Opening a result fetches the deferred code and the prepared result concurrently. Opening Saved reviews also loads the tools, with a visible wait state and focus transfer to the saved-library disclosure. The browser makes the same catalogue and result queries as before.
+
+The split fixture used the same simulated WAN, viewport, readiness markers and sample counts as the single-bundle fixture above. Startup script transfer fell from 984,177 to 207,233 bytes. The first click and the dashboard-to-result totals use the same five profiles.
+
+| Task | Single bundle | Deferred review code |
+| --- | ---: | ---: |
+| Cold dashboard, median | 3,566 ms | 2,217 ms |
+| First network detail after the overview, median | 549 ms | 1,928 ms |
+| Dashboard to first result when clicked immediately, median | 4,115 ms | 4,136 ms |
+| Warm verified catalogue, p95 | 292 ms | 292 ms |
+| Locally held result, p95 | 275 ms | 252 ms |
+
+The split option brings the verified list forward and shifts transfer to the first review interaction. These measurements cover the fixture. The one-bundle package remains frozen for comparison. Use `PREPARED_NEXUS_SPLIT=1` with the timing command to reproduce the split fixture. See `.local/prepared-cold-split/split-wan.log`.
+
 ### Keyboard and accessibility verification
 
 The composed Chromium regression runs with `PREPARED_NEXUS_A11Y=1` and the disposable Reviewer. Before the fix, activating Refresh while its query was held caused keyboard focus to leave the button. The catalogue and result controls now remain focusable while showing their pending state and suppressing duplicate activation. A refresh restores focus to the corresponding result card if the user moved there while the query was pending. The focus target falls back to Refresh when the card is gone. The result's status region exposes pending and failed requests, and moving into an asynchronously opened specialist review puts focus inside that review while its details load.

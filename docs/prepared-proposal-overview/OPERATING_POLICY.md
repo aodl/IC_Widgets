@@ -235,6 +235,14 @@ The 390-pixel regression advanced the browser clock past a known deadline and th
 
 Inspector source is `561a0901934cf02ebef0dc07f439748f26476b6d` (tree `8e4d805015b7f9c7a7f14711e615522040da9a1b`). Its gzip SHA-256 is `9d07ca66f1dc1f15ae57b76ab9ce24eb67ba0802adea55ff4a2e783216a4a03b` (1,292,613 bytes). The raw SHA-256 is `923316064e0de5798428d76b32be822e1592232128ed2c04ef30c71483ac01e7` (3,403,263 bytes). Reviewer, Nexus and the rollback packages retain their previous bytes. The exact packages passed certified delivery, dashboard migration, the independent fleet journey and reverse rollback. The 04:57 UTC observation was reused for the reserve calculation in `.local/prepared-voting-freshness/reserves.json`. Inspector fits the same growth allowance and the reserve gates below are unchanged.
 
+## Deferred review-code option
+
+The alternative Inspector publishes the catalogue bootstrap, shared verification code and deferred review tools as same-origin certified modules. Every JavaScript filename contains the SHA-256 of the final module bytes, including its rewritten imports. See the [timing comparison](README.md#inspector-option-with-deferred-review-code) for the cold overview and first-result trade-off.
+
+The source is `8fc1ea10b08c54698fc4f315040567fd3e447d06` (tree `f8e4285ef398694c651bfd2d4de7fc257602606c`). Inspector gzip SHA-256 is `cdab7cfa20d5917d394c7cb4459700b0402200de3acc0b3f863df821674dcf7f` (1,293,940 bytes). The raw SHA-256 is `7ee3795cee4091f571086e35e17c05c31a5c663a01b164a68db63b8d450ecfab` (3,404,799 bytes). The build reproduced both files byte-for-byte. Reviewer, Nexus and the three rollback packages keep their preceding bytes. The reserve model applied to the 04:57 UTC sample yields the same gates. The packages are in `.local/prepared-cold-split/`.
+
+The exact gateway rehearsal verified the module digests and their certified GET and HEAD responses. Chromium fetched the deferred module on opening Saved reviews, and the rehearsal verified framing and exact rollback. The composed accessibility check and Membership, Merge, Split, configuration, Boundary, Firewall and Administration browser checks passed, along with 102 web tests. The single-bundle voting-freshness candidate remains available for comparison.
+
 ## Proposed authorisation checkpoint
 
 The proposed attended pilot has a maximum duration of two hours and a ceiling of 500 billion accounted cycles. Use the bounded activation method below only after separate authorisation. The full-window replica runs qualify the scheduler under their declared workload. During an authorised pilot, measure the actual proposal mix, queue behaviour and cycle use.
