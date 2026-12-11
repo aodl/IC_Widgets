@@ -19,6 +19,8 @@ const detail = document.querySelector('#review');
 const results = document.querySelector('#results');
 const saved = document.querySelector('#saved');
 const status = document.querySelector('#status');
+const votingNotes = new WeakMap();
+let votingTimer;
 let disposeMembership;
 
 function replaceDetail(...children) {
@@ -33,6 +35,7 @@ function overviewReturn(trigger) {
     detail.hidden = true;
     replaceDetail();
     overview.hidden = false;
+    updateVotingNotes();
     const control = trigger?.isConnected ? trigger : fallback?.();
     control?.focus({ preventScroll: true });
     scrollTo(position);
@@ -45,6 +48,7 @@ function revealPendingReview() {
   detail.tabIndex = -1;
   detail.setAttribute('aria-label', 'Proposal review');
   detail.focus({ preventScroll: true });
+  updateVotingNotes();
 }
 
 function el(tag, value) {
@@ -66,20 +70,46 @@ function date(ns) {
   return new Date(Number(ns / 1_000_000n)).toISOString();
 }
 
-function voteLabel(observed) {
-  const now = BigInt(Date.now()) * 1_000_000n;
+function voteLabel(observed, now) {
   if (!observed || now < observed.received_at_ns || now - observed.received_at_ns > 30_000_000_000n) {
-    return 'Voting information needs a fresh Governance observation.';
+    return { text: 'Voting information needs a fresh Governance observation.' };
   }
+  const staleAt = observed.received_at_ns + 30_000_000_001n;
   const [reward] = observed.reward_status;
   const [deadline] = observed.deadline_seconds;
-  if (reward === 1 && deadline !== undefined && now / 1_000_000_000n < deadline) {
-    return 'Accepting votes at the last Governance observation.';
+  const deadlineNs = deadline === undefined ? undefined : deadline * 1_000_000_000n;
+  if (reward === 1 && deadlineNs !== undefined && deadlineNs !== 0n) {
+    return now < deadlineNs ? {
+      text: 'Accepting votes at the last Governance observation.',
+      updateAt: deadlineNs < staleAt ? deadlineNs : staleAt,
+    } : { text: 'The last observed deadline has passed. Voting status is unverified.', updateAt: staleAt };
   }
   if ((reward === 2 || reward === 3) && deadline && deadline <= observed.received_at_ns / 1_000_000_000n) {
-    return 'Voting closed at the last Governance observation.';
+    return { text: 'Voting closed at the last Governance observation.', updateAt: staleAt };
   }
-  return 'Voting window unverified.';
+  return { text: 'Voting window unverified.', updateAt: staleAt };
+}
+
+function votingNote(observed) {
+  const note = el('p');
+  note.dataset.preparedVoting = '';
+  votingNotes.set(note, observed);
+  return note;
+}
+
+function updateVotingNotes() {
+  clearTimeout(votingTimer);
+  const now = BigInt(Date.now()) * 1_000_000n;
+  let next;
+  // Only attached notes in the catalogue and the current review contribute.
+  for (const note of document.querySelectorAll('[data-prepared-voting]')) {
+    const { text, updateAt } = voteLabel(votingNotes.get(note), now);
+    if (note.textContent !== text) note.textContent = text;
+    if (updateAt !== undefined && (next === undefined || updateAt < next)) next = updateAt;
+  }
+  if (next !== undefined) {
+    votingTimer = setTimeout(updateVotingNotes, Number((next - now + 999_999n) / 1_000_000n));
+  }
 }
 
 function downloadSources(data, wire) {
@@ -131,10 +161,10 @@ function show(data, restore, wire, save, publication, maps = preparedMembershipM
   const [proposal] = review.report.manifest.proposals;
   const title = review.proposal_text[0]?.[0]?.title[0] || 'Membership change';
   const heading = el('h1', '#' + proposal.id + ' · ' + title);
-  const note = save ? voteLabel(data.votingObservation) : 'Saved evidence · Historical snapshot';
+  const note = save ? votingNote(data.votingObservation) : el('p', 'Saved evidence · Historical snapshot');
   const back = button('Back to proposals', restore);
   const membership = mountPreparedMembership(data, maps);
-  replaceDetail(back, heading, el('p', note), membership.section);
+  replaceDetail(back, heading, note, membership.section);
   disposeMembership = membership.dispose;
   detail.append(el('p', 'Registry ' + review.report.manifest.registry_version
     + ' · Checked ' + review.listed_subnets + ' of '
@@ -174,6 +204,7 @@ function show(data, restore, wire, save, publication, maps = preparedMembershipM
   heading.tabIndex = -1;
   heading.focus();
   overview.hidden = true;
+  updateVotingNotes();
 }
 
 export async function mountPreparedOverview(connection) {
@@ -213,7 +244,7 @@ export async function mountPreparedOverview(connection) {
       const evidence = el('details');
       evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision),
         button('Download source evidence', () => downloadSources(data, wire)));
-      detail.append(el('p', voteLabel(data.snapshot.observed[0])), evidence);
+      detail.append(votingNote(data.votingObservation), evidence);
     }
     revealPendingReview();
     return inspector;
@@ -304,13 +335,14 @@ export async function mountPreparedOverview(connection) {
     await renderFirewallReview(review, status, data.firewall, row.provenance, row,
       { projection: data.firewallProjection, verifiedPrepared: true, active, onSaved: () => library.refresh() });
     if (!active()) return;
-    replaceDetail(back, savedCase ? el('p', 'Saved certified Firewall evidence') : el('p', voteLabel(data.snapshot.observed[0])),
+    replaceDetail(back, savedCase ? el('p', 'Saved certified Firewall evidence') : votingNote(data.votingObservation),
       review, status, evidence);
     overview.hidden = true;
     detail.hidden = false;
     const heading = review.querySelector('h2');
     heading.tabIndex = -1;
     heading.focus();
+    updateVotingNotes();
   }
   async function showAdministration(restore, data, wire, active, savedCase) {
     const id = data.administration.record.caseSha256;
@@ -480,7 +512,7 @@ export async function mountPreparedOverview(connection) {
         const card = el('li');
         card.append(el('h2', '#' + row.id + ' · ' + (row.title[0] || family)),
           el('p', decision + (observed ? ' · Observed ' + date(observed.received_at_ns) : '')),
-          el('p', voteLabel(observed)), el('p', row.state));
+          votingNote(observed), el('p', row.state));
         if (row.result_sha256[0]) {
           const [basis] = row.evidence_basis;
           if (basis) {
@@ -542,6 +574,7 @@ export async function mountPreparedOverview(connection) {
       const focusedProposal = results.contains(focused) ? focused.dataset.proposal : undefined;
       results.replaceChildren(list.childElementCount ? list : el('p', empty));
       if (focusedProposal) (actions.get(focusedProposal) ?? refresh).focus({ preventScroll: true });
+      updateVotingNotes();
     } catch {
       if (ticket === selection) status.textContent = 'The proposal list could not be verified.';
     } finally {

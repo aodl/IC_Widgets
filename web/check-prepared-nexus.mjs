@@ -50,6 +50,34 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   const focus = page.getByRole('button', { name: 'Focus ' + title });
   const returnDashboard = page.getByRole('button', { name: 'Return to dashboard', exact: true });
   await open.waitFor();
+  if (process.env.PREPARED_NEXUS_FRESHNESS === '1') {
+    const card = frame.getByRole('listitem').filter({ has: frame.getByRole('heading', { name: /^#90 ·/ }) });
+    const accepting = 'Accepting votes at the last Governance observation.';
+    const expired = 'The last observed deadline has passed. Voting status is unverified.';
+    const aging = 'Voting information needs a fresh Governance observation.';
+    await card.getByText(accepting, { exact: true }).waitFor();
+    const observed = Date.parse((await card.getByText(/ · Observed /).textContent()).split(' · Observed ')[1]);
+    await open.click();
+    const detail = frame.locator('#review');
+    await detail.getByText(accepting, { exact: true }).waitFor();
+    await registry.waitFor();
+    const pin = await registry.textContent();
+    const before = queryPaths.length;
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.fastForward(observed + 24_000 - now);
+    assert.equal(await detail.getByText(expired, { exact: true }).count(), 1,
+      'a local deadline prompts fresh verification without claiming voting closure');
+    await page.clock.fastForward(7_000);
+    assert.equal(await detail.getByText(aging, { exact: true }).count(), 1, 'an open review ages its voting label');
+    assert.equal(await detail.getByText(accepting, { exact: true }).count(), 0);
+    assert.equal(await registry.textContent(), pin);
+    await detail.getByRole('button', { name: 'Back to proposals', exact: true }).click();
+    await card.getByText(aging, { exact: true }).waitFor();
+    assert.equal(await open.evaluate(control => control === control.ownerDocument.activeElement), true);
+    assert.equal(queryPaths.length, before);
+    console.log('The elapsed deadline and old observation updated the overview and result without fetching or changing pinned evidence.');
+    return;
+  }
   const overviewMs = Math.round(performance.now() - start);
   await page.getByText('Connected', { exact: true }).waitFor({ state: 'attached' });
   assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-same-origin allow-downloads');

@@ -142,7 +142,8 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
   }
   const [schema] = snapshot.result_schema;
   const identity = { snapshot, reviewer: trust.canister.toText(),
-    revision: Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') };
+    revision: Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join(''),
+    votingObservation: historical ? undefined : (row ? row.observed[0] : snapshot.observed[0]) };
   if (specialistResponses.has(schema)) {
     const [version, sources, response, [wire]] = IDL.decode([
       ...resultTypes.slice(0, 2), specialistResponses.get(schema),
@@ -194,8 +195,7 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
       }
     }
   }
-  return { ...identity, version, sources, review, receipts, sourceReplies, membership, fixture: trust.fixture,
-    votingObservation: historical ? undefined : (row ? row.observed[0] : snapshot.observed[0]) };
+  return { ...identity, version, sources, review, receipts, sourceReplies, membership, fixture: trust.fixture };
 }
 
 export async function connectPrepared({ host, canisterId, rootKey, local = false }) {

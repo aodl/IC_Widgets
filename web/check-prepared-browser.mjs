@@ -105,6 +105,7 @@ try {
   });
   if (wan) console.log('WAN fixture: 150 ms per response plus 5 Mbit/s per-response transfer. Prepared JavaScript: '
     + bundle.outputFiles[0].contents.length + ' bytes.');
+  if (family === 'nexus' && process.env.PREPARED_NEXUS_FRESHNESS === '1') await page.clock.install();
   const start = performance.now();
   await page.goto(nexus?.origin ?? origin);
   if (facilitated) {
@@ -555,7 +556,7 @@ async function checkMembership(page, replica, queryPaths) {
   await page.getByText('Saved reviews', { exact: true }).click();
   const filter = page.getByRole('searchbox', { name: 'Filter by proposal or capture' });
   const reopen = page.getByRole('button', { name: 'Open saved Membership evidence #90' });
-  await filter.fill('#999');
+  await filter.fill('no-such-review');
   await page.getByText('No saved reviews match these filters.').waitFor();
   assert.equal(await reopen.isVisible(), false);
   await filter.fill('#90');

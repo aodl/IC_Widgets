@@ -475,6 +475,18 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     assert_eq!(profile.selected.distances.valid_pairs, 49 * 48 / 2);
     assert_eq!(profile.selected.distances.total_pairs, 50 * 49 / 2);
 
+    if std::env::var("PREPARED_NEXUS_FRESHNESS").as_deref() == Ok("1") {
+        pic.set_time(SystemTime::now().into());
+        let close = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 20;
+        write(&pic, 1, 1, close, 0);
+        tick(&pic, controller).unwrap(); // Prepare the other, older entry first.
+        tick(&pic, controller).unwrap();
+        let (_, ready) = read(&pic, reviewer, viewer_a, 90);
+        assert_eq!(ready.observed.unwrap().deadline_seconds, Some(close));
+        assert_eq!(ready.result_sha256, prepared.result_sha256);
+        check_browser(&mut pic, reviewer, "nexus", None);
+        return;
+    }
     if std::env::var_os("PREPARED_NEXUS_ROOT").is_some() {
         check_browser(&mut pic, reviewer, "nexus", None);
     }
