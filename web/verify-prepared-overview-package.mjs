@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { Cbor } from '@icp-sdk/core/agent';
 import { waitForFixtureSession } from '../prototypes/proposal-overview/nexus-fixture.mjs';
 import { verifyPreparedHostGateway, verifyPreparedOverviewGateway, verifyPreparedOverviewRollback,
@@ -30,9 +31,12 @@ async function verifyCandidate() {
   assert.deepEqual(dashboard.catalogue.widgets.filter(entry => entry.definition !== 'prepared-overview'),
     previous.catalogue.widgets);
 
-  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, headless: !fleetSession,
-    args: ['--no-sandbox', '--disable-background-networking'] });
+  const { chromium, firefox } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+  const usingFirefox = process.env.PREPARED_BROWSER === 'firefox';
+  const browser = usingFirefox
+    ? await firefox.launch({ executablePath: process.env.FIREFOX_EXECUTABLE, headless: !fleetSession })
+    : await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, headless: !fleetSession,
+      args: ['--no-sandbox', '--disable-background-networking'] });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
     const intercepted = [];
@@ -81,14 +85,64 @@ async function verifyCandidate() {
       await frame.getByText('No reviews have been saved in this widget origin and browser profile.', { exact: true }).waitFor();
       assert.ok(inspector.deferred.every(path => servedWidgetAssets.has(path)));
     }
+    const downloadProbe = usingFirefox && await verifyFirefoxBlobDownloadPolicy(page, frame, inspector, dashboard);
     assert.deepEqual(unexpected, []);
     await page.close();
     const migration = await verifySavedDashboardMigration(browser, previous, dashboard, inspector);
     const fleet = trackerId && await verifyIndependentFleet(browser, dashboard, inspector, fleetSession);
-    console.log(JSON.stringify({ inspector: inspector.observed, host: dashboard.observed, intercepted, migration, fleet }, null, 2));
+    console.log(JSON.stringify({ inspector: inspector.observed, host: dashboard.observed, intercepted, migration, fleet,
+      ...(usingFirefox && { downloadProbe }) }, null, 2));
   } finally {
     await browser.close();
   }
+}
+
+async function verifyFirefoxBlobDownloadPolicy(page, frame, inspector, dashboard) {
+  const parentPolicy = dashboard.responses.get('/').headers['content-security-policy'];
+  const childPolicy = inspector.responses.get('/proposals').headers['content-security-policy'];
+  const frameSources = parentPolicy.split('; ').find(directive => directive.startsWith('frame-src ')).split(' ');
+  assert.deepEqual(frameSources, ['frame-src', 'https://*.icp.net']);
+  assert.ok(childPolicy.split('; ').includes('frame-ancestors ' + host));
+  const name = 'prepared-download-probe.txt';
+  const bytes = 'Disposable bytes from the certified Inspector document.';
+  const addControl = (body, { name, bytes }) => {
+    const button = document.createElement('button');
+    button.textContent = 'Save download probe';
+    button.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'text/plain' }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = name;
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    body.prepend(button);
+  };
+  await page.evaluate(() => {
+    window.preparedDownloadViolation = null;
+    document.addEventListener('securitypolicyviolation', event => {
+      if (event.effectiveDirective === 'frame-src' && event.blockedURI.startsWith('blob')) {
+        window.preparedDownloadViolation = { directive: event.effectiveDirective, blockedURI: event.blockedURI };
+      }
+    });
+  });
+  await frame.locator('body').evaluate(addControl, { name, bytes });
+  const downloads = [];
+  page.on('download', download => downloads.push(download.suggestedFilename()));
+  await frame.getByRole('button', { name: 'Save download probe', exact: true }).click();
+  const violation = await (await page.waitForFunction(() => window.preparedDownloadViolation)).jsonValue();
+  assert.deepEqual(downloads, []);
+
+  await page.goto(widget + '/proposals');
+  await page.locator('body').evaluate(addControl, { name, bytes });
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', { name: 'Save download probe', exact: true }).click(),
+  ]);
+  assert.equal(download.suggestedFilename(), name);
+  assert.equal(await readFile(await download.path(), 'utf8'), bytes);
+  assert.deepEqual(downloads, [name]);
+  return { browser: page.context().browser().version(), parentPolicy, childPolicy, violation,
+    directDownloadBytes: Buffer.byteLength(bytes) };
 }
 
 async function verifyIndependentFleet(browser, candidate, inspector, sessionSeconds) {

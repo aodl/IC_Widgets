@@ -170,6 +170,9 @@ async function verifiedGateway(canisters, { host = false, tracker = false, retai
     assert.equal(lookup('x-content-type-options'), 'nosniff');
     const testPage = expected === 200 && path.startsWith('/test-cases');
     const csp = lookup('content-security-policy');
+    if (expected === 200 && ((host && path === '/') || path === '/proposals')) {
+      assert.equal(new Map(proof.response.headers).get('content-security-policy'), csp);
+    }
     if (!tracker) {
       assert.match(csp, testPage || host ? /connect-src 'self';/ : /connect-src 'self' https:\/\/icp-api\.io;/);
       assert.equal(lookup('cache-control'), !host && expected === 200 && /^\/(?:app|styles|replay)\.[a-f0-9]{64}\./.test(path)
