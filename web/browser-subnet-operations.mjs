@@ -133,7 +133,7 @@ try {
     const button = name => frame.getByRole('button', { name, exact: typeof name === 'string' });
     const inspect = button('Inspect proposal ID');
     const input = frame.getByLabel('Live proposal ID');
-    const heading = review.locator('h2');
+    const heading = review.getByRole('heading', { name: /^#\d+ ·/ });
     const summary = review.getByLabel('Reviewer summary', { exact: true });
     const maps = review.locator('.subnet-operation-maps > section');
     const recorded = async id => {
@@ -178,7 +178,7 @@ try {
     async function assertCase(state, id, draft, report) {
       assert.match(await heading.innerText(), new RegExp('#' + id + '.*' + state + '.*Registry 67096'));
       assert.equal(await summary.inputValue(), draft);
-      assert.equal(await maps.count(), 2);
+      assert.equal(await maps.count(), 3);
       assert.equal(await review.locator(':scope > div').innerText(), report);
       assert.equal(await heading.evaluate(el => el.ownerDocument.activeElement === el), true);
     }
@@ -227,12 +227,27 @@ try {
     const manifest = JSON.parse(unzip(firstPath, 'manifest.json'));
     assert.equal(manifest.registry, '67096');
     assert.equal(manifest.caseSha256, digest(unzip(firstPath, 'evidence.json')));
-    for (const role of ['source', 'destination']) {
-      const { name, bytes } = await download('Download ' + role + ' subnet registered roster PNG');
+    assert.match(await review.getByRole('heading', { name: /Projected hosting committee/ }).innerText(), /pae4o/);
+    await review.getByText('Registered input roster maps', { exact: true }).click();
+    assert.deepEqual(Object.keys(manifest.rosters).sort(), ['destination', 'result', 'source']);
+    const rosterRoles = [
+      ['result', fixture.destination, 'Download projected hosting committee PNG'],
+      ['source', fixture.source, 'Download source subnet registered roster PNG'],
+      ['destination', fixture.destination, 'Download destination subnet registered roster PNG'],
+    ];
+    for (const [role, subnet, downloadLabel] of rosterRoles) {
+      const { name, bytes } = await download(downloadLabel);
+      const { members } = fixture.subnets.find(row => row.id === subnet);
+      assert.equal(manifest.rosters[role].subnet, subnet);
+      assert.equal(manifest.rosters[role].members, 13);
+      assert.equal(manifest.rosters[role].rosterSha256, digest(JSON.stringify(members)));
       assert.equal(manifest.rosters[role].image, name);
       assert.equal(manifest.files[name], digest(bytes));
       assert.deepEqual(bytes, unzip(firstPath, name));
     }
+    assert.equal(manifest.rosters.result.basis, 'projected hosting from observed destination roster');
+    assert.equal(manifest.rosters.destination.basis, 'observed registered roster');
+    assert.notEqual(manifest.rosters.result.image, manifest.rosters.destination.image);
     await button('Copy review Markdown').click();
     if (profile === 'inspector') {
       const generated = review.getByLabel('Generated Markdown');
@@ -246,6 +261,7 @@ try {
     const report = await review.locator(':scope > div').innerText();
     assert.match(report, /11 distinct source ranges/);
     assert.match(report, /10 observed source ranges overlap 10 migration entries/);
+    assert.match(report, /Both Registry subnet records and their node rosters remain in place/);
     await heading.evaluate(el => el.focus());
     await release();
     await assertCase('Recorded', '145487', 'Recorded Pending summary ' + profile, report);

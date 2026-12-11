@@ -42,6 +42,19 @@ The source checks ran on IC Widgets `6883a386056b6cb86363b713700c93292c041843` (
 
 The fresh logs and tested source identities are in `.local/prepared-module-preload/source-qualification/`. These are local executions. The hosted workflow and the remaining opt-in fixture suites were outside this verification run.
 
+### Historical result and publication replay
+
+Chromium replayed the retained cases at 1,280 and 390 pixels. The replay ran the current review source with local fixtures. The certified delivery rehearsal above exercised the frozen packages separately.
+
+| Case | Verified result |
+| --- | --- |
+| Merge #145487, Registry 67,096 | The projected hosting map used the same 13 registered members as destination pae4o. The separately labelled qj5wi source map retained its 13 registered members. All three PNGs matched their ZIP entries, and the manifest bound each role to its roster digest, basis and original case. The earlier production ZIP reopened byte-for-byte. Delayed inspection left the retained map roles and draft owned by the saved case. |
+| Split #145276, Registry 66,961 | Both projected 13-member results used the accepted 26-member projected parent while the observed 13-member parent remained distinct. Direct PNGs matched the ZIP and bulk preparation returned the exact individual ZIP. The original case identity and saved revision survived reopening. Focus and Return in Nexus kept the frames mounted, with zero source requests. |
+
+The Merge replay used the recorded 67,096 evidence and its eleven observed ranges and ten overlaps. The later 67,128 observation remains narrower. The supplied 67,210 input-roster images are design references. The replay did not authenticate the underlying 67,210 evidence or establish current Registry state. Full topology distributions remain unavailable in the 67,096 case.
+
+The browser logs and generated packages are in `.local/prepared-module-preload/historical-profile-checks/`. The Merge check used predecessor ZIP SHA-256 `7b6bfa7109d59b7edad11cce097c90df75e7f6346464b22e283f3a3762782f19`. The Split check imported portable evidence SHA-256 `7ad849483f4c6bfdbb4d05bbcf9b5973ad30a6a7f9ec8ce13903d88481a4b5f2`.
+
 ## Production funding gates
 
 Read-only observations from 11 December 2026, 05:54:28–05:54:34 UTC, matched all eight previous certified module identities, controller sets and placements. Management settings matched for the three targets, and each had zero reserved cycles. The sample and comparison are in `.local/prepared-module-preload/readiness-20261211-0554/`.
