@@ -3075,6 +3075,58 @@ fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
 }
 
 #[test]
+#[ignore = "requires exact candidate Reviewer, a disposable replica and Chromium"]
+fn prepared_pilot_browser_retains_complete_evidence_across_eviction() {
+    assert!(std::env::var_os("CHECK_PREPARED_BROWSER").is_some());
+    let mut pilot = PreparedPilot::start();
+    // Keep the last accepted certificate fresh in both wall and replica time.
+    let start = SystemTime::now() - Duration::from_secs(22);
+    pilot.pic.set_time(start.into());
+    let deadline = pilot.now() / 1_000_000_000 + 15;
+    let payload = PreparedPilot::membership_payload();
+    pilot.proposal(1000, 31, payload.clone(), 1, 1, deadline);
+    pilot.schedule(true);
+    for _ in 0..12 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (before, _) = catalogue(&pilot.pic, pilot.reviewer, pilot.viewer);
+    let (accepted, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    let id = snapshot.proposal.unwrap();
+    let revision = snapshot.result_sha256.unwrap();
+
+    pilot.pic.set_time((start + Duration::from_secs(16)).into());
+    pilot.proposal(id, 31, payload, 1, 2, deadline);
+    let closed = (0..10)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(1));
+            let state = pilot.tick_to_settlement();
+            state
+                .rows
+                .into_iter()
+                .find(|row| row.id == id && row.state == "Voting closed")
+        })
+        .expect("fresh closure retired the active result");
+    assert!(closed.result_sha256.is_none() && closed.evidence_basis.is_none());
+    assert!(read_result(&pilot.pic, pilot.reviewer, pilot.viewer, id, revision).is_err());
+    pilot.schedule(false);
+
+    let path =
+        std::env::temp_dir().join(format!("prepared-eviction-{}.didbin", std::process::id()));
+    std::fs::write(&path, encode_args((before, accepted)).unwrap()).unwrap();
+    let reviewer = pilot.reviewer;
+    check_browser(&mut pilot.pic, reviewer, "membership-eviction", Some(&path));
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
 #[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
 fn prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result() {
     let pilot = PreparedPilot::start();

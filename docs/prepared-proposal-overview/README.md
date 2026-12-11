@@ -231,6 +231,10 @@ An exact-package fixture held a Registry location reply during a second Membersh
 
 Reproduce with the ignored `prepared_pilot_fences_closed_capture_and_preserves_shared_evidence` test. Set `PREPARED_SLOW_SOURCE_WASM` to the test-only `nexus-source-fixture` built for `wasm32-unknown-unknown` with `--features slow-governance`. Set `PREPARED_RELEASE_DIR` to the frozen production-profile candidate directory.
 
+The exact Reviewer and Chromium also exercised retention across real active-result eviction. The browser verified a signed pre-closure catalogue, then queried the disposable Reviewer for that revision after confirmed closure. The expired pointer produced visible feedback and left the saved library empty. In the other ordering, the harness delivered the complete signed reply captured before eviction. The browser verified that earlier reply, retained it without another source query and exported the same snapshot bytes after reloading offline. Refresh showed the awaiting-decision row with voting closed and no active result button.
+
+Run the ignored `prepared_pilot_browser_retains_complete_evidence_across_eviction` test with `CHECK_PREPARED_BROWSER=1`, the frozen `PREPARED_RELEASE_DIR`, the standard fixture Wasm and the Chromium test settings. The recorded run is in `.local/prepared-capability-candidate/browser-eviction.log`.
+
 ### Refreshing Registry evidence
 
 Routine lifecycle polls reuse the accepted result. After 15 minutes, a proposal that is still open and accepting votes becomes eligible for a fresh specialist capture. Earlier versions that lack refresh metadata and captures made under a different analysis version are also eligible. The worker pins the Registry version it observes, reruns the same bounded checks and requires a fresh final Governance bracket. This policy covers negative dependencies as well as existing records. It does not rely on a complete Registry change feed or infer that an unchecked record is unchanged.

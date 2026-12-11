@@ -67,7 +67,12 @@ try {
       case '/style.css': return fulfill({ body: css, contentType: 'text/css' });
       case '/widget.css': return fulfill({ body: widgetCss, contentType: 'text/css' });
       case '/prepared.js': return fulfill({ body: bundle.outputFiles[0].text, contentType: 'text/javascript' });
-      case '/fixture.json': return fulfill({ json: { host: origin, canisterId, rootKey } });
+      case '/fixture.json': return fulfill({ json: { host: origin, canisterId, rootKey,
+        evictionReplay: family === 'membership-eviction' && !replica.unavailable } });
+      case '/before-eviction.didbin': {
+        assert.equal(family, 'membership-eviction');
+        return fulfill({ body: await readFile(earlierProof), contentType: 'application/octet-stream' });
+      }
       case '/firewall-native': {
         const page = await readFile(new URL('./firewall.html', import.meta.url), 'utf8');
         return fulfill({ body: page.replace('./app.js', '/firewall-native.js').replace('./styles.css', '/widget.css'), contentType: 'text/html' });
@@ -107,6 +112,7 @@ try {
   else if (family === 'firewall') await checkFirewall(page, replica);
   else if (family === 'firewall-refresh') await checkFirewallRefresh(page, replica, earlierProof);
   else if (family === 'administration') await checkAdministration(page, replica);
+  else if (family === 'membership-eviction') await checkMembershipEviction(page, replica, queryPaths);
   else if (family === 'membership-legacy') {
     await page.getByRole('button', { name: 'Open Membership proposal #90' }).click();
     await page.getByText(/This revision contains the committee counts/).waitFor();
@@ -738,6 +744,52 @@ async function checkAdministration(page, replica) {
   console.log('Browser verified certified Administration evidence, native publication, offline reopening and earlier ZIP recovery.');
 }
 
+
+async function checkMembershipEviction(page, replica, queryPaths) {
+  const open = page.getByRole('button', { name: 'Open Membership proposal #1000' });
+  const saved = page.getByRole('button', { name: 'Open saved Membership evidence #1000' });
+  const library = page.getByText('Saved reviews', { exact: true });
+  const capture = async () => {
+    await page.getByText('Technical evidence', { exact: true }).click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download certified snapshot', exact: true }).click(),
+    ]);
+    return readFile(await download.path());
+  };
+  await open.waitFor();
+  const beforeOpen = queryPaths.length;
+  await open.click();
+  await page.getByText('This result could not be opened. Refresh the proposal list and try again.').waitFor();
+  assert.ok(queryPaths.length > beforeOpen);
+  assert.equal(await open.getAttribute('aria-disabled'), null);
+  await library.click();
+  assert.equal(await saved.count(), 0);
+  await library.click();
+
+  // On the other side of the race the complete reply had already arrived.
+  // The verification and Retain action run after the active result is gone.
+  await open.click();
+  const retain = page.getByRole('button', { name: 'Retain evidence' });
+  await retain.waitFor();
+  const exact = await capture();
+  const calls = queryPaths.length;
+  await retain.click();
+  await page.getByText('Evidence saved in this browser.', { exact: true }).waitFor();
+  assert.equal(queryPaths.length, calls);
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  await page.getByRole('button', { name: 'Refresh proposal list' }).click();
+  await page.getByText('Voting closed', { exact: true }).waitFor();
+  assert.equal(await open.count(), 0);
+
+  replica.unavailable = true;
+  await page.reload();
+  await library.click();
+  await saved.click();
+  await page.getByText('Saved evidence · Historical snapshot', { exact: true }).waitFor();
+  assert.deepEqual(await capture(), exact);
+  console.log('Browser verified a refused open after eviction and byte-identical offline reopening after retention of the last complete certified response.');
+}
 
 async function checkFirewallRefresh(page, replica, earlierProof) {
   const earlier = await readFile(earlierProof);
