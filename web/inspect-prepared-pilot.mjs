@@ -2,6 +2,12 @@ import { IDL } from '@icp-sdk/core/candid';
 import { connectPrepared, readPreparedCatalogue } from './prepared-spike-client.mjs';
 
 const serviceFields = IDL.Record({
+  coverage: IDL.Opt(IDL.Record({
+    proposals_observed: IDL.Nat32, eligible_not_admitted: IDL.Nat32,
+    unsupported: IDL.Nat32, recognised_only: IDL.Nat32, historical_unavailable: IDL.Nat32,
+    unresolved: IDL.Nat32, missing_payload: IDL.Nat32, hydration_failures: IDL.Nat32,
+    source_issues: IDL.Vec(IDL.Text),
+  })),
   service: IDL.Opt(IDL.Record({
     enabled: IDL.Bool,
     state: IDL.Text,
@@ -13,6 +19,10 @@ const serviceFields = IDL.Record({
     observed_cycle_decrease: IDL.Nat,
     peak_batch_prepayment: IDL.Nat,
     last_settled_at: IDL.Opt(IDL.Nat64),
+    acquisition: IDL.Opt(IDL.Record({
+      call_deadlines_by_method: IDL.Vec(IDL.Tuple(IDL.Text, IDL.Nat64)),
+      other_source_rejects: IDL.Nat64, job_deadlines: IDL.Nat64, foreground_yields: IDL.Nat64,
+    })),
     pilot: IDL.Opt(IDL.Record({
       deadline_ns: IDL.Nat64,
       cycle_allowance: IDL.Nat,
@@ -37,7 +47,7 @@ async function main([gateway, canisterId, option, ...extra]) {
   const connection = await connectPrepared({ host: host.origin, canisterId, local });
   const reply = await connection.catalogue();
   const catalogue = await readPreparedCatalogue(reply, connection.trust);
-  const [{ service: [service] }] = IDL.decode([serviceFields], reply.snapshot_bytes);
+  const [{ service: [service], coverage: [coverage] }] = IDL.decode([serviceFields], reply.snapshot_bytes);
   const [pilot] = service?.pilot ?? [];
   const capturedAt = Date.now();
   const now = BigInt(capturedAt) * 1_000_000n;
@@ -54,6 +64,7 @@ async function main([gateway, canisterId, option, ...extra]) {
       complete: catalogue.complete_discovery,
       observedAtNs: scannedAt ?? null,
       ageSeconds: ageSeconds(scannedAt),
+      ...(coverage && { preparationCoverage: coverage }),
     },
     scheduler: service ? {
       enabled: service.enabled,
@@ -66,6 +77,7 @@ async function main([gateway, canisterId, option, ...extra]) {
       observedJobDebitCycles: service.observed_cycle_decrease,
       peakBatchPrepaymentCycles: service.peak_batch_prepayment,
       lastSettledAtNs: service.last_settled_at[0] ?? null,
+      ...(service.acquisition[0] && { acquisition: service.acquisition[0] }),
       pilot: pilot ? {
         deadlineNs: pilot.deadline_ns,
         allowanceCycles: pilot.cycle_allowance,

@@ -167,6 +167,9 @@ fn list(request: ListRequest) -> ListResponse {
 thread_local! {
     static LIST_DEMO_PROPOSALS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static DEMO_PAGINATION: std::cell::Cell<Option<(u32, Option<u64>)>> = const { std::cell::Cell::new(None) };
+    static MIXED_LIST: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) };
+    static MIXED_FAULT: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) };
+    static MIXED_CALLS: std::cell::RefCell<std::collections::BTreeMap<u64,u32>> = const { std::cell::RefCell::new(std::collections::BTreeMap::new()) };
     static DEMO_PROPOSALS: std::cell::RefCell<std::collections::VecDeque<(u64, Vec<u8>)>> =
         const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
     static VOTING_REGISTRY: std::cell::RefCell<Option<VotingRegistry>> = const { std::cell::RefCell::new(None) };
@@ -312,7 +315,13 @@ fn set_demo_proposal(id: u64, reply: Vec<u8>) {
     DEMO_PROPOSALS.with_borrow_mut(|proposals| {
         proposals.retain(|(previous, _)| *previous != id);
         proposals.push_back((id, reply));
-        let limit = if LIST_DEMO_PROPOSALS.get() { 8 } else { 4 };
+        let limit = if MIXED_LIST.get().is_some() {
+            24
+        } else if LIST_DEMO_PROPOSALS.get() {
+            8
+        } else {
+            4
+        };
         if proposals.len() > limit {
             proposals.pop_front();
         }
@@ -330,6 +339,18 @@ fn configure_demo_pagination(page_size: u32, reject_at_or_below: Option<u64>) {
     assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
     assert!((1..=8).contains(&page_size));
     DEMO_PAGINATION.set(Some((page_size, reject_at_or_below)));
+}
+
+#[ic_cdk::update]
+fn configure_mixed_listing(omitted_action: u64, fail_once: Option<u64>) {
+    assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
+    MIXED_LIST.set(Some(omitted_action));
+    MIXED_FAULT.set(fail_once);
+}
+
+#[ic_cdk::query]
+fn mixed_individual_calls() -> Vec<(u64, u32)> {
+    MIXED_CALLS.with_borrow(|counts| counts.iter().map(|(&id, &count)| (id, count)).collect())
 }
 
 fn list_demo_proposals(request: &ListRequest) -> Option<ListResponse> {
@@ -371,6 +392,12 @@ fn list_demo_proposals(request: &ListRequest) -> Option<ListResponse> {
             list.truncate(limit as usize);
             if pagination.is_some() && request.omit_large_fields == Some(true) {
                 for row in &mut list {
+                    if row.id.is_some_and(|id| Some(id.id) == MIXED_LIST.get()) {
+                        if let Some(proposal) = &mut row.proposal {
+                            proposal.action = None;
+                        }
+                        continue;
+                    }
                     if let Some(Action::ExecuteNnsFunction(action)) = row
                         .proposal
                         .as_mut()
@@ -389,9 +416,60 @@ fn list_demo_proposals(request: &ListRequest) -> Option<ListResponse> {
 
 // In the Boundary rehearsal, fault modes advance counters between replicated
 // calls. The default fixture keeps the canonical query signature.
-#[cfg_attr(feature = "boundary-fixture", ic_cdk::update(manual_reply = true))]
-#[cfg_attr(not(feature = "boundary-fixture"), ic_cdk::query(manual_reply = true))]
+#[cfg(all(not(feature = "slow-governance"), not(feature = "boundary-fixture")))]
+#[ic_cdk::query(manual_reply = true)]
 fn get_proposal_info(id: u64) {
+    reply_proposal_info(id);
+}
+
+#[cfg(all(not(feature = "slow-governance"), feature = "boundary-fixture"))]
+#[ic_cdk::update(manual_reply = true)]
+fn get_proposal_info(id: u64) {
+    reply_proposal_info(id);
+}
+
+#[cfg(feature = "slow-governance")]
+thread_local! {
+    static MIXED_DELAY: std::cell::Cell<Option<(Principal, u64, u64)>> = const { std::cell::Cell::new(None) };
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::update]
+fn configure_mixed_delay(target: Principal, id: u64, milliseconds: u64) {
+    assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
+    assert!(milliseconds <= 6_000);
+    MIXED_DELAY.set(Some((target, id, milliseconds)));
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::update(manual_reply = true)]
+async fn get_proposal_info(id: u64) {
+    if let Some((target, _, milliseconds)) =
+        MIXED_DELAY.get().filter(|(_, delayed, _)| *delayed == id)
+    {
+        let until = ic_cdk::api::time() + milliseconds * 1_000_000;
+        for _ in 0..96 {
+            if ic_cdk::api::time() >= until {
+                break;
+            }
+            ic_cdk::call::Call::bounded_wait(target, "delay_round")
+                .await
+                .expect("fixture round");
+        }
+    }
+    reply_proposal_info(id);
+}
+
+fn reply_proposal_info(id: u64) {
+    if MIXED_LIST.get().is_some() {
+        MIXED_CALLS.with_borrow_mut(|counts| *counts.entry(id).or_default() += 1);
+        if MIXED_FAULT.get() == Some(id) {
+            MIXED_FAULT.set(None);
+            ic_cdk::api::msg_reject("Temporary mixed-workload Governance failure");
+            return;
+        }
+    }
+
     if let Some(bytes) = administration::individual(id) {
         msg_reply(bytes);
         return;
