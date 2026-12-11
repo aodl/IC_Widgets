@@ -515,6 +515,7 @@ async function checkOperations(page, replica) {
   assert.notEqual(manifest.rosters.result.subnet, manifest.rosters.source.subnet);
   assert.deepEqual(entry('certified-snapshot.didbin'), evidence('certified-snapshot.didbin'));
   for (const [name, bytes] of direct) assert.deepEqual(entry(name), bytes);
+  if (process.env.PREPARED_VISUAL_DIR) await writeFile(join(process.env.PREPARED_VISUAL_DIR, 'merge-review.md'), markdown);
   assert.match(markdown, /Resolve the routing overlap/);
   assert.match(markdown, /\*\*VOTE\*\*: Pending/);
   assert.match(markdown, /Destination before and result/);
@@ -606,6 +607,7 @@ async function checkSplit(page, replica) {
   assert.notEqual(packageManifest.results.remaining.rosterSha256, packageManifest.results.destination.rosterSha256);
   assert.equal(direct.size, 2);
   const markdown = entry('review.md').toString();
+  if (process.env.PREPARED_VISUAL_DIR) await writeFile(join(process.env.PREPARED_VISUAL_DIR, 'split-review.md'), markdown);
   assert.match(markdown, /Hold for routing and execution checks\./);
   assert.match(markdown, /\*\*VOTE\*\*: Pending/);
   for (const [name, bytes] of direct) assert.deepEqual(entry(name), bytes);
