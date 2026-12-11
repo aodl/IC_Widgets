@@ -39,6 +39,24 @@ async function verifyCandidate() {
       args: ['--no-sandbox', '--disable-background-networking'] });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
+    if (usingFirefox) {
+      await page.addInitScript(hostOrigin => {
+        if (window === parent) return;
+        window.addEventListener('message', event => {
+          const message = event.data;
+          const [port] = event.ports;
+          if (event.origin !== hostOrigin || event.source !== parent || message?.type !== 'channel' || !port) return;
+          port.addEventListener('message', event => {
+            const input = event.data;
+            if (input?.type !== 'configure' || input.fileOffers !== 1) return;
+            window.offerVerifiedProbe = (name, bytes) => port.postMessage({
+              protocol: input.protocol, session: input.session, instance: input.instance,
+              generation: input.generation, type: 'file.offer', name, file: new Blob([bytes]),
+            });
+          });
+        });
+      }, host);
+    }
     const intercepted = [];
     const unexpected = [];
     const servedWidgetAssets = new Map();
@@ -133,6 +151,14 @@ async function verifyFirefoxBlobDownloadPolicy(page, frame, inspector, dashboard
   const violation = await (await page.waitForFunction(() => window.preparedDownloadViolation)).jsonValue();
   assert.deepEqual(downloads, []);
 
+  await frame.locator('body').evaluate((_, { name, bytes }) => window.offerVerifiedProbe(name, bytes), { name, bytes });
+  const save = page.getByRole('button', { name: 'Save file', exact: true });
+  await save.waitFor();
+  assert.deepEqual(downloads, [], 'The verified widget offer did not download by itself.');
+  const [hostDownload] = await Promise.all([page.waitForEvent('download'), save.click()]);
+  assert.equal(hostDownload.suggestedFilename(), name);
+  assert.equal(await readFile(await hostDownload.path(), 'utf8'), bytes);
+
   await page.goto(widget + '/proposals');
   await page.locator('body').evaluate(addControl, { name, bytes });
   const [download] = await Promise.all([
@@ -140,9 +166,9 @@ async function verifyFirefoxBlobDownloadPolicy(page, frame, inspector, dashboard
   ]);
   assert.equal(download.suggestedFilename(), name);
   assert.equal(await readFile(await download.path(), 'utf8'), bytes);
-  assert.deepEqual(downloads, [name]);
+  assert.deepEqual(downloads, [name, name]);
   return { browser: page.context().browser().version(), parentPolicy, childPolicy, violation,
-    directDownloadBytes: Buffer.byteLength(bytes) };
+    hostDownloadBytes: Buffer.byteLength(bytes), directDownloadBytes: Buffer.byteLength(bytes) };
 }
 
 async function verifyIndependentFleet(browser, candidate, inspector, sessionSeconds) {
