@@ -68,6 +68,20 @@ Two independent Chromium profiles dispatched concurrent queries for the same cer
 
 A Chromium fixture held a new Membership result query while the reviewer opened the retained case through Saved reviews and edited its summary. The saved heading received focus on entry. After the certified query settled, the draft kept focus and the historical marker, original Registry pin, map and exact earlier ZIP bytes remained intact. The frozen Reviewer recorded no new source calls or jobs. See `.local/prepared-scope-label/saved-selection-race/browser.log`.
 
+### Prepared service acceptance suite
+
+On IC Widgets `06917965ae141958c9057957ebc65c9cb389e945` and the pinned Nexus revision, all 25 headless-compatible prepared fixture tests and all 102 web tests passed. The source-override cases used a disposable Reviewer build. The pilot, canonical source, upgrade and certified delivery cases used the frozen Reviewer and, where applicable, the frozen Inspector and Nexus. The suite exercised every supported family, pagination and omitted payloads, voting closure during capture, negative dependency refresh, capacity reuse, the pilot deadline and accounting, and reverse rollback. The separate Orca speech rehearsal and optional Tracker asset rehearsal remain recorded above.
+
+In the upgrade tests, draining before module replacement produced no callback errors. The deliberate undrained upgrade reproduced callback and cleanup traps, then recovered the earlier signed result and outstanding reservation. The exact-package rehearsal restored all three predecessors and recovered the paused prepared result on re-upgrade. These tests use PocketIC. Mainnet operation and hosted verification remain open.
+
+The test inputs and logs are in `.local/prepared-scope-label/acceptance-suite/`. With the recorded fixture and release directories and the Chromium settings from the browser rehearsal, run:
+
+```sh
+cargo test --offline --locked -p nexus-reviewer --features prepared-spike \
+  --test prepared_spike -- --ignored --nocapture --test-threads=2 \
+  --skip prepared_pilot_browser_checks_nexus_screen_reader_speech
+```
+
 ### Legacy Reviewer compatibility
 
 The frozen Reviewer interface was extracted again and checked as a subtype of its exact installed predecessor, the maintained Reviewer interface and the prepared-results extension. The five opt-in batch and editor tests passed against the frozen candidate on PocketIC. Fixture coverage included public work limits, stale proposal and caller-scope rejection, ordinary Membership capture, and Split evidence at an exact pin with terminal before-state withheld. Chromium exported the Membership PNG and ZIP, matched the direct PNG to its ZIP entry and reopened the same ZIP with zero additional fixture requests. The two performance comparisons in the batch suite use historical reference packages and fixed test inputs.
