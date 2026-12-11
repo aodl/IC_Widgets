@@ -168,7 +168,7 @@ try {
   else if (family === 'firewall-refresh') await checkFirewallRefresh(page, replica, earlierProof);
   else if (family === 'administration') await checkAdministration(page, replica);
   else if (family === 'lifecycle') await checkLifecycleCatalogue(page);
-  else if (family === 'membership-private') await checkMembershipPrivacy(page, browser, routeFixture, origin);
+  else if (family === 'membership-private') await checkMembershipPrivacy(page, browser, routeFixture, origin, replica);
   else if (family === 'membership-eviction') await checkMembershipEviction(page, replica, queryPaths);
   else if (family === 'membership-legacy') {
     await page.getByRole('button', { name: 'Open Membership proposal #90' }).click();
@@ -934,7 +934,7 @@ async function runFacilitatedSession(page) {
   console.log('Facilitated session ended. Record any participant observations separately.');
 }
 
-async function checkMembershipPrivacy(first, browser, routeFixture, origin) {
+async function checkMembershipPrivacy(first, browser, routeFixture, origin, replica) {
   const button = (page, name) => page.getByRole('button', { name, exact: true });
   const field = (page, name) => page.getByRole('textbox', { name, exact: true });
   async function capture(page) {
@@ -945,12 +945,22 @@ async function checkMembershipPrivacy(first, browser, routeFixture, origin) {
     const [reply] = IDL.decode([preparedRead], wire);
     return reply.snapshot_bytes;
   }
-  async function openSaved(page) {
-    await button(page, 'Back to proposals').click();
+  async function enterSaved(page) {
     const library = page.getByText('Saved reviews', { exact: true });
     if (!await library.evaluate(summary => summary.parentElement.open)) await library.click();
     await button(page, 'Open saved Membership evidence #90').click();
     await page.getByText('Saved evidence · Historical snapshot', { exact: true }).waitFor();
+  }
+  async function openSaved(page) {
+    await button(page, 'Back to proposals').click();
+    await enterSaved(page);
+  }
+  async function retainedZip(page) {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /^Download review ZIP / }).click(),
+    ]);
+    return readFile(await download.path());
   }
   async function retainAndOpen(page) {
     await button(page, 'Retain evidence').click();
@@ -970,9 +980,11 @@ async function checkMembershipPrivacy(first, browser, routeFixture, origin) {
   await field(first, 'Reviewer attribution').fill(attribution);
   await button(first, 'Prepare and retain review ZIP').click();
   await first.getByText(/Review ZIP prepared and retained/).waitFor();
+  const originalZip = await retainedZip(first);
 
   const second = await browser.newPage({ viewport: { width: 390, height: 850 } });
   const ready = Promise.withResolvers();
+  const held = { started: Promise.withResolvers(), release: Promise.withResolvers(), completed: Promise.withResolvers() };
   try {
     await second.route('**/*', routeFixture);
     await second.goto(origin);
@@ -1000,7 +1012,32 @@ async function checkMembershipPrivacy(first, browser, routeFixture, origin) {
     assert.equal(await field(first, 'Reviewer summary').inputValue(), judgment);
     assert.equal(await field(first, 'Vote').inputValue(), vote);
     assert.equal(await field(first, 'Reviewer attribution').inputValue(), attribution);
+
+    const savedPin = first.locator('#review > p').filter({ hasText: /^Registry \d+ · Checked / });
+    const originalPin = await savedPin.textContent();
+    await button(first, 'Back to proposals').click();
+    replica.holdNextQuery = held;
+    await button(first, 'Open Membership proposal #90').click();
+    await held.started.promise;
+    await first.getByText('Checking the prepared evidence…', { exact: true }).waitFor();
+    await enterSaved(first);
+    assert.equal(await first.getByRole('heading', { level: 1, name: /^#90 / })
+      .evaluate(heading => document.activeElement === heading), true);
+    const draft = field(first, 'Reviewer summary');
+    const editedJudgment = 'Updated judgment while the prepared result was waiting.';
+    await draft.fill(editedJudgment);
+    held.release.resolve();
+    await held.completed.promise;
+    await first.locator('#results button[data-proposal="90"]:not([aria-disabled])').waitFor({ state: 'attached' });
+    assert.equal(await draft.evaluate(input => document.activeElement === input), true);
+    assert.equal(await first.getByText('Saved evidence · Historical snapshot', { exact: true }).isVisible(), true);
+    assert.equal(await savedPin.textContent(), originalPin);
+    assert.equal(await draft.inputValue(), editedJudgment);
+    await first.getByRole('group', { name: 'Resulting committee registered locations' }).waitFor();
+    assert.deepEqual(await retainedZip(first), originalZip);
+    console.log('An outstanding prepared response settled after a saved review opened and left the saved pin, map, draft, focus and prior ZIP intact.');
   } finally {
+    held.release.resolve();
     ready.resolve();
     await second.close();
   }
