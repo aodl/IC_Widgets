@@ -220,7 +220,8 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
         Some(controller),
     );
     let seconds = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000;
-    let deadline = seconds + 80;
+    let facilitated = std::env::var_os("PREPARED_NEXUS_SESSION_SECONDS").is_some();
+    let deadline = seconds + if facilitated { 1_200 } else { 80 };
     let write = |pic: &PocketIc,
                  status,
                  reward_status,
@@ -619,6 +620,64 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
             assert!(discovery.is_none());
         }
     }
+    if facilitated {
+        // Keep the accepted Membership evidence while Governance advances
+        // independently to Executed with voting still open.
+        let observed = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000;
+        write(&pic, 4, 1, deadline, observed);
+        let closed = ProposalInfo {
+            id: Some(ProposalId { id: 95 }),
+            status: 1,
+            reward_status: Some(2),
+            deadline_timestamp_seconds: Some(seconds - 1),
+            executed_timestamp_seconds: 0,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: seconds - 60,
+            proposal: Some(Proposal {
+                title: Some("Synthetic motion after its voting deadline".into()),
+                summary: "Disposable lifecycle fixture".into(),
+                action: Some(Action::Motion {
+                    motion_text: "Record a synthetic change.".into(),
+                }),
+            }),
+        };
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "set_demo_proposal",
+            encode_args((95u64, encode_one(Some(closed)).unwrap())).unwrap(),
+        );
+        discover(&pic, controller).unwrap();
+        for _ in 0..5 {
+            pic.advance_time(Duration::from_millis(10));
+            tick(&pic, controller).unwrap();
+        }
+        let schedule = |enabled| {
+            call::<Result<(), String>>(
+                &pic,
+                reviewer,
+                controller,
+                "set_prepared_schedule",
+                encode_one(enabled).unwrap(),
+            )
+            .unwrap();
+        };
+        schedule(true);
+        assert!(std::env::var_os("CHECK_PREPARED_BROWSER").is_some());
+        check_browser(&mut pic, reviewer, "nexus-session", None);
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            controller,
+            "set_prepared_schedule",
+            encode_one(false).unwrap(),
+        )
+        .unwrap();
+        return;
+    }
     check_browser(&mut pic, reviewer, "operations", None);
 
     write(&pic, 4, 1, deadline + 60, seconds);
@@ -961,7 +1020,10 @@ fn check_browser(
     family: &str,
     earlier_proof: Option<&Path>,
 ) {
-    if std::env::var_os("CHECK_PREPARED_BROWSER").is_none() {
+    if std::env::var_os("CHECK_PREPARED_BROWSER").is_none()
+        || (std::env::var_os("PREPARED_NEXUS_SESSION_SECONDS").is_some()
+            && family != "nexus-session")
+    {
         return;
     }
     let gateway = pic.make_live(None);

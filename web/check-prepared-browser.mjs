@@ -10,13 +10,14 @@ const [gateway, canisterId, key, family, earlierProof] = process.argv.slice(2);
 const rootKey = Array.from(Buffer.from(key, 'hex'));
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const spoken = family === 'nexus' && Boolean(process.env.PREPARED_NEXUS_SPEECH_LOG);
+const facilitated = family === 'nexus-session';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE,
-  headless: !spoken,
+  headless: !spoken && !facilitated,
   args: ['--no-sandbox', '--disable-background-networking', ...(spoken ? ['--force-renderer-accessibility'] : [])],
 });
 try {
-  const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
+  const page = await browser.newPage({ viewport: facilitated ? null : { width: 390, height: 850 } });
   const wan = family === 'nexus' && process.env.PREPARED_NEXUS_NETWORK === 'wan';
   const bundle = await build({
     entryPoints: [new URL('./prepared-spike-fixture.mjs', import.meta.url).pathname],
@@ -33,11 +34,12 @@ try {
   const widgetCss = (await Promise.all(['./styles.css', './reviewer-experience.css'].map(path =>
     readFile(new URL(path, import.meta.url), 'utf8')))).join('\n');
   const origin = 'http://127.0.0.1:8686';
-  const nexus = family === 'nexus' ? preparedNexusFixture(process.env.PREPARED_NEXUS_ROOT, origin) : undefined;
+  const nexus = family === 'nexus' || facilitated ? preparedNexusFixture(process.env.PREPARED_NEXUS_ROOT, origin) : undefined;
   const widgetDocuments = [];
   const queryPaths = [];
   const replica = { unavailable: false };
-  await page.route('**/*', async route => {
+  const browserRoutes = facilitated ? page.context() : page;
+  await browserRoutes.route('**/*', async route => {
     const fulfill = async options => {
       if (wan) {
         const body = options.response ? await options.response.body()
@@ -98,14 +100,17 @@ try {
       }
     }
   });
-  await page.addInitScript(() => {
+  if (!facilitated) await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });
   });
   if (wan) console.log('WAN fixture: 150 ms per response plus 5 Mbit/s per-response transfer. Prepared JavaScript: '
     + bundle.outputFiles[0].contents.length + ' bytes.');
   const start = performance.now();
   await page.goto(nexus?.origin ?? origin);
-  if (nexus) {
+  if (facilitated) {
+    await runFacilitatedSession(page);
+    assert.deepEqual(nexus.foreign, []);
+  } else if (nexus) {
     await checkPreparedNexus(page, replica, queryPaths, widgetDocuments, start);
     assert.deepEqual(nexus.foreign, []);
   } else if (family === 'split') await checkSplit(page, replica);
@@ -746,6 +751,38 @@ async function checkAdministration(page, replica) {
   console.log('Browser verified certified Administration evidence, native publication, offline reopening and earlier ZIP recovery.');
 }
 
+
+async function runFacilitatedSession(page) {
+  const duration = Number(process.env.PREPARED_NEXUS_SESSION_SECONDS ?? 600);
+  assert.ok(Number.isInteger(duration) && duration >= 1 && duration <= 900,
+    'Set PREPARED_NEXUS_SESSION_SECONDS to a whole number from 1 to 900.');
+  const frame = page.frameLocator('iframe[title="Proposal overview"]');
+  for (const [family, id] of [['Membership', 90], ['Split', 91], ['Merge', 92]]) {
+    await frame.getByRole('button', { name: 'Open ' + family + ' proposal #' + id }).waitFor();
+  }
+  const card = (id) => frame.getByRole('listitem').filter({
+    has: frame.getByRole('heading', { name: new RegExp('^#' + id + ' · ') }),
+  });
+  await card(90).getByText(/^Executed ·/).waitFor();
+  await card(90).getByText('Accepting votes at the last Governance observation.', { exact: true }).waitFor();
+  await card(91).getByText(/^Awaiting decision ·/).waitFor();
+  await card(95).getByText('Voting closed', { exact: true }).waitFor();
+  assert.equal(await card(95).getByRole('button').count(), 0);
+  console.log('Facilitated session ready in a fresh browser. Close the browser to end the session.');
+  const ended = new AbortController();
+  const close = () => ended.abort();
+  page.once('close', close);
+  process.once('SIGINT', close);
+  try {
+    await delay(duration * 1000, undefined, { signal: ended.signal });
+  } catch (error) {
+    if (error.name !== 'AbortError') throw error;
+  } finally {
+    page.off('close', close);
+    process.off('SIGINT', close);
+  }
+  console.log('Facilitated session ended. Record any participant observations separately.');
+}
 
 async function checkMembershipEviction(page, replica, queryPaths) {
   const open = page.getByRole('button', { name: 'Open Membership proposal #1000' });

@@ -302,14 +302,27 @@ For a spoken-output session, start on the prepared Nexus dashboard with NVDA and
 
 ### Facilitated usability session
 
-Use a fresh profile in the prepared dashboard with an open, a decided but still votable and a closed proposal. Provide the retained Merge #145487 and Split #145276 cases for the evidence tasks. Tell participants that the session uses a disposable or recorded setup, then let them navigate without hints.
+The headed fixture session opens a fresh browser with certified synthetic Membership, Merge and Split results. It includes an executed Membership proposal that still accepts votes, open Split and Merge proposals, and a motion with voting closed that still awaits a decision. Browser routes stay within the loopback fixture. Retained Merge #145487 or Split #145276 can be supplied separately through the saved library if the session needs the historical evidence cases.
+
+Use a desktop display, the headed Chromium executable and the same Playwright, PocketIC and fixture Wasm settings as the composed browser tests. From the IC Widgets checkout, set `PREPARED_NEXUS_ROOT` to the Nexus candidate checkout and run:
+
+```sh
+DFX_IDENTITY=codex_local CHECK_PREPARED_BROWSER=1 PREPARED_NEXUS_SESSION_SECONDS=600 \
+  cargo test --offline --locked -p nexus-reviewer --features prepared-spike \
+  --test prepared_spike prepared_membership_and_split_share_the_certified_catalogue \
+  -- --ignored --nocapture --test-threads=1
+```
+
+The timer starts after the verified catalogue is visible. Close the browser to finish early. The browser profile and scheduled source reads belong to the disposable session. Record any downloaded draft or evidence bytes only with the participant's consent. The launch smoke passed against the certified fixture and appears in `.local/prepared-speech-candidate/participant-session-smoke.log`. It measured launch readiness alone.
+
+Tell participants that the session uses a disposable fixture, then let them navigate without hints.
 
 1. Find a proposal awaiting a decision and a decided proposal that still accepts votes. Choose one result and explain the proposed change and one limitation.
 2. In the Membership, Merge and Split examples, point out which committee structures were observed and which were projected. Find the Registry pin and the evidence supporting one of those conclusions.
 3. Open the detailed evidence and return to the same overview entry. Repeat with the keyboard and ask where focus landed.
 4. Save evidence, write a short summary and prepare a ZIP. Export the dashboard and explain what the dashboard export carries. Reopen the earlier case after a reload and identify its original pin and draft.
 
-Record the elapsed time, assistance, wrong turns, comprehension errors and any lost context. The formative benchmark is four of five new or occasional users identifying a subject, result and material limitation unaided within 60 seconds. No human sessions have been run for this checkpoint.
+Start the first-task timer when the verified overview is visible and the participant has heard the prompt. Record whether they identify the subject, proposed result and one material evidence limitation within 60 seconds unaided. Count a pass only if all three are correct. Record the elapsed time, assistance, wrong turns, comprehension errors and lost context for the remaining tasks. The formative benchmark is four of five new or occasional users. Human sessions remain pending.
 
 ### Packaged candidate
 
