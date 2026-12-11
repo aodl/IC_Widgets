@@ -17,12 +17,18 @@ const BOUNDED_PUBLICATION_ALLOWANCE: u128 = 150_000_000;
 const BOUNDED_PUBLICATION_RESULT_BYTES: usize = 512 * 1024;
 const RETRY: u64 = 15 * SECOND;
 const MAX_RETRY: u64 = 300 * SECOND;
-const RESERVE_PER_JOB: u128 = 100_000_000_000;
+// The production 34-node subnet quoted 220,228,534,766 cycles for a
+// two-call discovery batch. Reserve space for that prepayment, prior debit
+// in the same job and local work. Each batch still uses its actual quote.
+const RESERVE_PER_JOB: u128 = 250_000_000_000;
 const DAILY_ALLOWANCE: u128 = 960_000_000_000;
 const MAX_PILOT_CYCLES: u128 = 500_000_000_000;
 const MAX_PILOT_SECONDS: u64 = 2 * 60 * 60;
 const PILOT_DEADLINE: &str = "Pilot deadline reached";
 const PILOT_ALLOWANCE: &str = "Pilot allowance reached";
+const BATCH_PREPAYMENT_LIMIT: &str =
+    "Source batch prepayment exceeds the background job reservation";
+const JOB_CYCLE_LIMIT: &str = "Background job reservation exhausted";
 const LOCAL_WORK_ALLOWANCE: u128 = 500_000_000;
 const INSTRUCTION_LIMIT: u64 = 200_000_000;
 
@@ -96,7 +102,7 @@ impl Schedule {
             peak_batch_prepayment: self.peak_batch_prepayment,
             last_settled_at: self.last_settled_at,
             pilot: self.pilot.clone(),
-            state: if self.enabled || self.pilot.is_some() {
+            state: if !self.state.is_empty() {
                 self.state.clone()
             } else {
                 "Paused".into()
@@ -143,7 +149,11 @@ fn start_prepared_pilot(duration_seconds: u64, cycle_allowance: u128) -> Result<
         return Err("Pilot duration must be between 1 and 7200 seconds.".into());
     }
     if !(RESERVE_PER_JOB..=MAX_PILOT_CYCLES).contains(&cycle_allowance) {
-        return Err("Pilot allowance must be between 100 and 500 billion cycles.".into());
+        return Err(format!(
+            "Pilot allowance must be between {} and {} billion cycles.",
+            RESERVE_PER_JOB / 1_000_000_000,
+            MAX_PILOT_CYCLES / 1_000_000_000
+        ));
     }
     let now = time();
     change_schedule(
@@ -319,8 +329,11 @@ async fn run(generation: u64) {
         }
     }
     drop(guard);
-    if STATE.with_borrow(|cell| cell.get().generation == generation && enabled(cell.get())) {
-        arm(SECOND);
+    if STATE.with_borrow(|cell| cell.get().generation == generation) {
+        cancel_timer();
+        if STATE.with_borrow(|cell| enabled(cell.get())) {
+            arm(SECOND);
+        }
     }
 }
 
@@ -442,6 +455,14 @@ pub(super) fn settled(state: &mut State, request: &Request, healthy: bool) {
             .saturating_add(accounted);
     }
     policy.last_settled_at = Some(now);
+    if matches!(
+        scheduled.stop,
+        Some(BATCH_PREPAYMENT_LIMIT | JOB_CYCLE_LIMIT)
+    ) {
+        // A retry under the same reservation can hit the same hard limit.
+        // Preserve the certified reason and require deliberate operator action.
+        policy.enabled = false;
+    }
     policy.state = scheduled
         .stop
         .unwrap_or(if healthy {
@@ -555,15 +576,22 @@ impl ScheduledRequest {
         self.check()?;
         self.peak_batch_prepayment = self.peak_batch_prepayment.max(prepayment);
         let debit = balance_before.saturating_sub(canister_cycle_balance());
-        if debit
-            .saturating_add(prepayment)
-            .saturating_add(LOCAL_WORK_ALLOWANCE)
-            > RESERVE_PER_JOB
-        {
-            self.stop = Some("Background job cycle allowance reached");
+        if let Some(reason) = cycle_stop(debit, prepayment) {
+            self.stop = Some(reason);
             return Err(LiveError::CycleBalance);
         }
         Ok(())
+    }
+}
+
+fn cycle_stop(debit: u128, prepayment: u128) -> Option<&'static str> {
+    let batch_budget = prepayment.saturating_add(LOCAL_WORK_ALLOWANCE);
+    if batch_budget > RESERVE_PER_JOB {
+        Some(BATCH_PREPAYMENT_LIMIT)
+    } else if debit.saturating_add(batch_budget) > RESERVE_PER_JOB {
+        Some(JOB_CYCLE_LIMIT)
+    } else {
+        None
     }
 }
 
@@ -621,6 +649,22 @@ mod tests {
         assert_eq!(
             publication_allowance(&state, &request, true),
             LOCAL_WORK_ALLOWANCE
+        );
+    }
+
+    #[test]
+    fn admission_accounts_for_production_prepayment_and_consumed_cycles_separately() {
+        let production_quote = 220_228_534_766;
+        let remaining = RESERVE_PER_JOB - production_quote - LOCAL_WORK_ALLOWANCE;
+        assert_eq!(cycle_stop(0, production_quote), None);
+        assert_eq!(cycle_stop(remaining, production_quote), None);
+        assert_eq!(
+            cycle_stop(remaining + 1, production_quote),
+            Some(JOB_CYCLE_LIMIT)
+        );
+        assert_eq!(
+            cycle_stop(0, RESERVE_PER_JOB - LOCAL_WORK_ALLOWANCE + 1),
+            Some(BATCH_PREPAYMENT_LIMIT)
         );
     }
 
