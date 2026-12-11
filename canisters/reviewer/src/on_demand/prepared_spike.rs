@@ -1,6 +1,5 @@
-//! Disposable-replica feasibility slice. The feature is excluded from release
-//! builds. Controller-driven ticks measure reuse of the native Reviewer path;
-//! the production scheduler and operating policy are outside this experiment.
+//! Disposable-replica prepared catalogue and scheduling experiment.
+//! The feature is excluded from release builds.
 
 use std::{borrow::Cow, cell::RefCell, collections::BTreeMap};
 
@@ -17,6 +16,10 @@ use nexus_ic_sources::governance::{
 use nexus_ic_sources::subnet_operations::{MERGE_SUBNETS, UPDATE_SUBNET};
 
 use super::*;
+
+mod schedule;
+pub(super) use schedule::ScheduledRequest;
+use schedule::{Schedule, ScheduleStatus};
 
 const MAX_AGE: u64 = 30 * SECOND;
 const MAX_RESULT_BYTES: usize = 256 * 1024;
@@ -52,6 +55,8 @@ struct Entry {
     title: Option<String>,
     family: Option<String>,
     last_attempt: u64,
+    failures: Option<u8>,
+    retry_at: Option<u64>,
     action: Option<(i32, Hash)>,
     provider: Option<Hash>,
     snapshot: PreparedSnapshot,
@@ -59,6 +64,10 @@ struct Entry {
 }
 
 impl Entry {
+    fn refreshable(&self) -> bool {
+        !self.decided_and_closed() && self.snapshot.state != "Outside public voting scope"
+    }
+
     fn decided_and_closed(&self) -> bool {
         self.snapshot.state == "Voting closed"
             && self
@@ -97,6 +106,14 @@ struct State {
     entries: BTreeMap<u64, Entry>,
     complete_discovery: bool,
     scanned_at_ns: Option<u64>,
+    schedule: Option<Schedule>,
+}
+
+impl State {
+    fn fence(&mut self) {
+        self.generation = self.generation.checked_add(1).expect("spike generation");
+        self.work = None;
+    }
 }
 
 #[derive(CandidType, Deserialize)]
@@ -135,6 +152,8 @@ impl Storable for State {
                             title: None,
                             family: family(action.map(|(function, _)| function), false),
                             last_attempt: 0,
+                            failures: None,
+                            retry_at: None,
                             action,
                             provider: None,
                             snapshot_sha256: snapshot
@@ -173,6 +192,7 @@ pub struct PreparedCatalogue {
     pub rows: Vec<PreparedCatalogueRow>,
     pub complete_discovery: bool,
     pub scanned_at_ns: Option<u64>,
+    pub service: Option<ScheduleStatus>,
 }
 
 #[derive(CandidType, Deserialize)]
@@ -208,12 +228,13 @@ fn catalogue_bytes(state: &State) -> Vec<u8> {
             .collect(),
         complete_discovery: state.complete_discovery,
         scanned_at_ns: state.scanned_at_ns,
+        service: state.schedule.as_ref().map(Schedule::status),
     })
     .expect("encode prepared catalogue")
 }
 
 pub fn restore_prepared_certificate() {
-    STATE.with_borrow(|cell| certified_data_set(sha256(&catalogue_bytes(cell.get()))));
+    schedule::restore();
 }
 
 #[ic_cdk::query]
@@ -242,13 +263,27 @@ fn prepared_spike_result(id: u64, revision: Hash) -> Result<PreparedRead, String
     })
 }
 
-fn begin(work: Work) -> u64 {
+fn publish(cell: &mut StableCell<State, store::Memory>, state: State) {
+    certified_data_set(sha256(&catalogue_bytes(&state)));
+    cell.set(state);
+}
+
+fn begin(work: Work, automatic: bool) -> u64 {
     STATE.with_borrow_mut(|cell| {
         let mut state = cell.get().clone();
-        state.generation = state.generation.checked_add(1).expect("spike generation");
+        state.fence();
         state.work = Some(work);
         let generation = state.generation;
-        cell.set(state);
+        if automatic {
+            state
+                .schedule
+                .as_mut()
+                .expect("automatic schedule")
+                .reserve(time());
+            publish(cell, state);
+        } else {
+            cell.set(state);
+        }
         generation
     })
 }
@@ -261,8 +296,7 @@ fn settle(generation: u64, apply: impl FnOnce(&mut State)) {
         let mut state = cell.get().clone();
         apply(&mut state);
         state.work = None;
-        certified_data_set(sha256(&catalogue_bytes(&state)));
-        cell.set(state);
+        publish(cell, state);
     });
 }
 
@@ -385,9 +419,14 @@ fn family(function: Option<i32>, install_code: bool) -> Option<String> {
 #[ic_cdk::update]
 async fn prepared_spike_discover() -> Result<(), String> {
     crate::require_controller()?;
+    schedule::manual_available()?;
     let guard = RequestGuard::acquire()?;
-    let generation = begin(Work::Discover);
-    let mut request = Request::new(guard.0);
+    let generation = begin(Work::Discover, false);
+    discover(generation, Request::new(guard.0)).await;
+    Ok(())
+}
+
+async fn discover(generation: u64, mut request: Request) {
     let (pending, voting) =
         activity::discover(&mut request, store::config().sources.governance, true).await;
     let voting = voting.expect("voting scan requested");
@@ -400,6 +439,10 @@ async fn prepared_spike_discover() -> Result<(), String> {
         }
     }
     settle(generation, |state| {
+        schedule::settled(state, &request, complete);
+        if schedule::interrupted(&request) {
+            return;
+        }
         state.complete_discovery = complete;
         state.scanned_at_ns = Some(time());
         for (id, (row, received)) in found.into_iter().rev() {
@@ -447,6 +490,8 @@ async fn prepared_spike_discover() -> Result<(), String> {
                         .map(|title| title.chars().take(180).collect()),
                     family,
                     last_attempt: 0,
+                    failures: None,
+                    retry_at: None,
                     action: None,
                     provider: None,
                     snapshot_sha256: None,
@@ -460,34 +505,53 @@ async fn prepared_spike_discover() -> Result<(), String> {
             );
         }
     });
-    Ok(())
 }
 
 #[ic_cdk::update]
 async fn prepared_spike_tick() -> Result<(), String> {
     crate::require_controller()?;
+    schedule::manual_available()?;
     let guard = RequestGuard::acquire()?;
     let candidate = STATE.with_borrow(|cell| {
         cell.get()
             .entries
             .iter()
-            .filter(|(_, entry)| {
-                !entry.decided_and_closed() && entry.snapshot.state != "Outside public voting scope"
-            })
+            .filter(|(_, entry)| entry.refreshable())
             .min_by_key(|(_, entry)| entry.last_attempt)
             .map(|(&id, entry)| (id, entry.clone()))
     });
-    let Some((id, mut entry)) = candidate else {
+    let Some((id, entry)) = candidate else {
         return Ok(());
     };
-    let generation = begin(Work::Refresh(id));
-    let mut request = Request::new(guard.0);
+    let generation = begin(Work::Refresh(id), false);
+    tick(generation, Request::new(guard.0), id, entry).await
+}
+
+async fn tick(
+    generation: u64,
+    mut request: Request,
+    id: u64,
+    mut entry: Entry,
+) -> Result<(), String> {
     let outcome = refresh(&mut request, &mut entry, id).await;
+    if schedule::interrupted(&request) {
+        settle(generation, |state| {
+            schedule::settled(state, &request, false);
+            schedule::update_retry(
+                state.entries.get_mut(&id).expect("scheduled entry"),
+                &request,
+                false,
+            );
+        });
+        return Ok(());
+    }
     if let Err(error) = &outcome {
         let reason: String = format!("{error:?}").chars().take(220).collect();
         entry.snapshot.state = format!("Refresh failed: {reason}");
     }
-    let usage = request.finish(Ok(())).usage;
+    let healthy = outcome.is_ok() && entry.snapshot.state != "Voting window unverified";
+    schedule::update_retry(&mut entry, &request, healthy);
+    let usage = request.usage();
     entry.last_attempt = time();
     entry.snapshot.source_calls = entry.snapshot.source_calls.saturating_add(usage.calls);
     entry.snapshot.source_bytes = entry
@@ -496,6 +560,7 @@ async fn prepared_spike_tick() -> Result<(), String> {
         .saturating_add(usage.source_bytes);
     entry.snapshot.latest_tick_instructions = usage.instructions;
     settle(generation, |state| {
+        schedule::settled(state, &request, healthy);
         entry.snapshot.complete_discovery = state.complete_discovery;
         entry.commit_snapshot();
         state.entries.insert(id, entry);

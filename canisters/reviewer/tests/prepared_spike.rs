@@ -1220,3 +1220,301 @@ fn prepared_administration_replays_portable_evidence() {
     }
     check_browser(&mut pic, reviewer, "administration");
 }
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_schedule_resumes_and_retires_only_after_fresh_closure() {
+    let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let now = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let start = SystemTime::UNIX_EPOCH + Duration::from_secs(now / 86_400 * 86_400 + 60);
+    let pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time(start.into())
+        .build();
+    let topology = pic.topology();
+    let controller = id(193, 1);
+    let viewer = id(193, 2);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    pic.add_cycles(fixture, 10_000_000_000_000);
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        fixture,
+        std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    let reviewer_wasm = std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap();
+    pic.install_canister(
+        reviewer,
+        reviewer_wasm.clone(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    for method in ["prepare_direct_registry", "enable_demo_listing"] {
+        call::<()>(&pic, fixture, controller, method, encode_args(()).unwrap());
+    }
+    let seconds = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000;
+    let proposal: u64 = 90;
+    let initial_deadline = seconds + 40;
+    let write = |deadline, reward_status| {
+        let row = ProposalInfo {
+            id: Some(ProposalId { id: proposal }),
+            status: 1,
+            reward_status: Some(reward_status),
+            deadline_timestamp_seconds: Some(deadline),
+            executed_timestamp_seconds: 0,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: seconds,
+            proposal: Some(Proposal {
+                title: Some("Synthetic scheduled membership review".into()),
+                summary: "Disposable scheduling fixture".into(),
+                action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                    nns_function: 31,
+                    payload: encode_one(Change {
+                        subnet_id: id(22, 0),
+                        node_ids_add: vec![id(21, 1201)],
+                        node_ids_remove: vec![id(21, 1)],
+                    })
+                    .unwrap(),
+                })),
+            }),
+        };
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "set_demo_proposal",
+            encode_args((proposal, encode_one(Some(row)).unwrap())).unwrap(),
+        );
+    };
+    let toggle = |caller, enabled| {
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            caller,
+            "prepared_spike_set_schedule",
+            encode_one(enabled).unwrap(),
+        )
+    };
+    let read_catalogue = || catalogue(&pic, reviewer, viewer).1;
+    let drive = |ready: &dyn Fn(&PreparedCatalogue) -> bool| {
+        for _ in 0..60 {
+            pic.advance_time(Duration::from_millis(100));
+            pic.tick();
+            let catalogue = read_catalogue();
+            if ready(&catalogue) {
+                return catalogue;
+            }
+        }
+        let catalogue = read_catalogue();
+        let logs: Vec<_> = pic
+            .fetch_canister_logs(reviewer, controller)
+            .unwrap()
+            .into_iter()
+            .map(|record| String::from_utf8_lossy(&record.content).into_owned())
+            .collect();
+        panic!(
+            "automatic work did not settle, service {:?}, rows {:?}, canister logs {logs:?}",
+            catalogue.service.map(|s| (
+                s.state,
+                s.jobs_started,
+                s.source_calls,
+                s.reserved_today,
+                s.peak_batch_prepayment
+            )),
+            catalogue
+                .rows
+                .iter()
+                .map(|row| (&row.id, &row.state))
+                .collect::<Vec<_>>()
+        );
+    };
+
+    write(initial_deadline, 1);
+    assert!(read_catalogue().service.is_none());
+    assert!(toggle(viewer, true).is_err());
+    toggle(controller, true).unwrap();
+    assert!(
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            controller,
+            "prepared_spike_discover",
+            encode_args(()).unwrap()
+        )
+        .is_err()
+    );
+
+    let discovering = drive(&|value| {
+        value.service.as_ref().is_some_and(|service| {
+            service.jobs_started == 1 && service.state == "Checking proposal sources"
+        })
+    });
+    toggle(controller, false).unwrap();
+    for _ in 0..8 {
+        pic.tick();
+    }
+    let fenced = read_catalogue();
+    assert!(
+        fenced.rows.is_empty(),
+        "discovery settled after losing its generation"
+    );
+    let fenced_stats = fenced.service.unwrap();
+    assert_eq!(fenced_stats.jobs_started, 1);
+    assert_eq!(
+        fenced_stats.reserved_today,
+        discovering.service.unwrap().reserved_today
+    );
+    toggle(controller, true).unwrap();
+
+    drive(&|value| {
+        value.service.as_ref().is_some_and(|service| {
+            service.jobs_started == 3 && service.state == "Checking proposal sources"
+        })
+    });
+    let review = || {
+        call::<Result<LiveResponse<LiveReview>, String>>(
+            &pic,
+            reviewer,
+            viewer,
+            "review_on_demand",
+            encode_one(vec![proposal]).unwrap(),
+        )
+    };
+    assert!(matches!(review(), Err(reason) if reason == "another on-demand request is running"));
+    let yielded = drive(&|value| {
+        value
+            .service
+            .as_ref()
+            .is_some_and(|service| service.state == "Yielded to interactive review")
+    });
+    assert!(yielded.rows.iter().all(|row| row.result_sha256.is_none()));
+    assert!(review().unwrap().outcome.is_ok());
+    pic.advance_time(Duration::from_secs(16));
+    let prepared = drive(&|value| value.rows.iter().any(|row| row.result_sha256.is_some()));
+    let stats = prepared.service.unwrap();
+    assert_eq!(
+        stats.jobs_started, 4,
+        "discovery and preparation, with one paused attempt and one foreground yield"
+    );
+    assert!(stats.source_calls > 2);
+    assert!(stats.reserved_today <= stats.daily_allowance);
+    assert!(stats.observed_cycle_decrease < stats.reserved_today);
+    assert!(stats.peak_batch_prepayment > 0);
+    println!(
+        "Before first publication, {} jobs, {} source calls, {} peak batch prepayment, {} observed cycle decrease, {} accounted cycles.",
+        stats.jobs_started,
+        stats.source_calls,
+        stats.peak_batch_prepayment,
+        stats.observed_cycle_decrease,
+        stats.reserved_today
+    );
+    let first = read(&pic, reviewer, viewer, proposal).1;
+    assert_eq!(
+        read(&pic, reviewer, controller, proposal).1.result_sha256,
+        first.result_sha256
+    );
+    assert_eq!(
+        read_catalogue().service.unwrap().source_calls,
+        stats.source_calls
+    );
+
+    toggle(controller, false).unwrap();
+    pic.advance_time(Duration::from_secs(41));
+    for _ in 0..4 {
+        pic.tick();
+    }
+    let paused = read_catalogue().service.unwrap();
+    assert!(!paused.enabled);
+    assert_eq!(paused.jobs_started, 4);
+    assert_eq!(
+        read(&pic, reviewer, viewer, proposal).1.result,
+        first.result
+    );
+
+    let extended = initial_deadline + 40;
+    write(extended, 1);
+    toggle(controller, true).unwrap();
+    drive(&|value| {
+        value.service.as_ref().is_some_and(|service| {
+            service.jobs_started == 5 && service.state == "Checking proposal sources"
+        })
+    });
+    pic.upgrade_canister(
+        reviewer,
+        reviewer_wasm,
+        encode_args(()).unwrap(),
+        Some(controller),
+    )
+    .unwrap();
+    let reopened = drive(&|value| {
+        value.rows.iter().any(|row| {
+            row.observed
+                .as_ref()
+                .is_some_and(|observed| observed.deadline_seconds == Some(extended))
+        })
+    });
+    let reopened_stats = reopened.service.unwrap();
+    assert!(reopened_stats.jobs_started >= 5);
+    assert!(
+        reopened_stats.reserved_today >= paused.reserved_today,
+        "upgrade must keep earlier settled work and interrupted reservations"
+    );
+    assert_eq!(
+        read(&pic, reviewer, viewer, proposal).1.result,
+        first.result
+    );
+
+    pic.stop_canister(fixture, Some(controller)).unwrap();
+    pic.advance_time(Duration::from_secs(41));
+    assert_eq!(
+        read(&pic, reviewer, viewer, proposal).1.result,
+        first.result
+    );
+    let failed = drive(&|value| {
+        value
+            .rows
+            .iter()
+            .any(|row| row.state.starts_with("Refresh failed"))
+    });
+    let during_outage = failed.rows.iter().find(|row| row.id == proposal).unwrap();
+    assert_eq!(during_outage.result_sha256, first.result_sha256);
+    assert_eq!(
+        during_outage.observed.as_ref().unwrap().deadline_seconds,
+        Some(extended)
+    );
+    pic.start_canister(fixture, Some(controller)).unwrap();
+    write(extended, 2);
+    pic.advance_time(Duration::from_secs(16));
+    let closed = drive(&|value| value.rows.iter().any(|row| row.state == "Voting closed"));
+    let retired = closed.rows.iter().find(|row| row.id == proposal).unwrap();
+    assert_eq!(retired.observed.as_ref().unwrap().decision_status, 1);
+    assert!(retired.result_sha256.is_none());
+    assert!(
+        read_result(
+            &pic,
+            reviewer,
+            viewer,
+            proposal,
+            first.result_sha256.unwrap()
+        )
+        .is_err()
+    );
+    println!(
+        "Automatic schedule prepared and reused one revision, resumed across upgrade, and confirmed closure in {} total jobs.",
+        closed.service.unwrap().jobs_started
+    );
+}

@@ -472,6 +472,8 @@ async function start() {
       status.textContent = catalogue.complete_discovery ? 'Governance scan complete in the selected public scope.'
         : 'Governance scan incomplete. Additional proposals may be missing.';
       if (catalogue.scanned_at_ns[0]) status.append(' Last scan ' + date(catalogue.scanned_at_ns[0]) + '.');
+      const [service] = catalogue.service;
+      if (service) status.append(service.enabled ? ' ' + service.state + '.' : ' Automatic preparation is paused.');
       const list = el('ul');
       list.className = 'proposals';
       for (const row of catalogue.rows) {

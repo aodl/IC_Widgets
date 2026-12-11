@@ -1,0 +1,405 @@
+//! Disposable automatic admission policy for the prepared catalogue.
+
+use std::{cell::Cell, time::Duration};
+
+use super::*;
+
+const DAY: u64 = 86_400 * SECOND;
+const DISCOVERY_INTERVAL: u64 = 120 * SECOND;
+const LIFECYCLE_INTERVAL: u64 = 90 * SECOND;
+const RETRY: u64 = 15 * SECOND;
+const MAX_RETRY: u64 = 300 * SECOND;
+const RESERVE_PER_JOB: u128 = 100_000_000_000;
+const DAILY_ALLOWANCE: u128 = 960_000_000_000;
+const LOCAL_WORK_ALLOWANCE: u128 = 500_000_000;
+const INSTRUCTION_LIMIT: u64 = 200_000_000;
+
+thread_local! {
+    static TIMER: Cell<Option<ic_cdk_timers::TimerId>> = const { Cell::new(None) };
+}
+
+#[derive(Clone, Default, CandidType, Deserialize)]
+pub(super) struct Schedule {
+    enabled: bool,
+    next_scan: u64,
+    scan_failures: u8,
+    day: u64,
+    reserved_today: u128,
+    jobs_started: u64,
+    calls: u64,
+    reply_bytes: u64,
+    last_settled_at: Option<u64>,
+    observed_cycle_decrease: u128,
+    peak_batch_prepayment: u128,
+    state: String,
+}
+
+#[derive(CandidType, Deserialize)]
+pub struct ScheduleStatus {
+    pub enabled: bool,
+    pub jobs_started: u64,
+    pub source_calls: u64,
+    pub source_reply_bytes: u64,
+    pub reserved_today: u128,
+    pub daily_allowance: u128,
+    pub observed_cycle_decrease: u128,
+    pub peak_batch_prepayment: u128,
+    pub last_settled_at: Option<u64>,
+    pub state: String,
+}
+
+impl Schedule {
+    pub(super) fn status(&self) -> ScheduleStatus {
+        ScheduleStatus {
+            enabled: self.enabled,
+            jobs_started: self.jobs_started,
+            source_calls: self.calls,
+            source_reply_bytes: self.reply_bytes,
+            reserved_today: self.reserved_today,
+            daily_allowance: DAILY_ALLOWANCE,
+            observed_cycle_decrease: self.observed_cycle_decrease,
+            peak_batch_prepayment: self.peak_batch_prepayment,
+            last_settled_at: self.last_settled_at,
+            state: self.state.clone(),
+        }
+    }
+
+    fn can_reserve(&self, now: u64) -> bool {
+        self.day != now / DAY
+            || self.reserved_today.saturating_add(RESERVE_PER_JOB) <= DAILY_ALLOWANCE
+    }
+
+    pub(super) fn reserve(&mut self, now: u64) {
+        if self.day != now / DAY {
+            self.day = now / DAY;
+            self.reserved_today = 0;
+        }
+        self.reserved_today += RESERVE_PER_JOB;
+        self.jobs_started = self.jobs_started.saturating_add(1);
+        self.state = "Checking proposal sources".into();
+    }
+}
+
+pub(super) fn enabled(state: &State) -> bool {
+    state.schedule.as_ref().is_some_and(|policy| policy.enabled)
+}
+
+pub(super) fn manual_available() -> Result<(), String> {
+    if STATE.with_borrow(|cell| enabled(cell.get())) {
+        Err("Pause the prepared schedule before requesting a manual tick.".into())
+    } else {
+        Ok(())
+    }
+}
+
+#[ic_cdk::update]
+fn prepared_spike_set_schedule(enabled: bool) -> Result<(), String> {
+    crate::require_controller()?;
+    let changed = STATE.with_borrow_mut(|cell| {
+        let mut state = cell.get().clone();
+        if state.schedule.as_ref().is_some_and(|policy| policy.enabled) == enabled {
+            return false;
+        }
+        let policy = state.schedule.get_or_insert_with(Schedule::default);
+        policy.enabled = enabled;
+        policy.state = if enabled { "Scheduled" } else { "Paused" }.into();
+        if enabled {
+            policy.next_scan = time();
+        }
+        state.fence();
+        publish(cell, state);
+        true
+    });
+    if changed {
+        cancel_timer();
+        if enabled {
+            arm(SECOND);
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn restore() {
+    STATE.with_borrow_mut(|cell| {
+        if cell.get().work.is_some() {
+            let mut state = cell.get().clone();
+            state.fence();
+            if let Some(policy) = &mut state.schedule
+                && policy.enabled
+            {
+                policy.state = "Resuming after upgrade".into();
+            }
+            publish(cell, state);
+        } else {
+            certified_data_set(sha256(&catalogue_bytes(cell.get())));
+        }
+    });
+    if STATE.with_borrow(|cell| enabled(cell.get())) {
+        arm(SECOND);
+    }
+}
+
+fn cancel_timer() {
+    if let Some(id) = TIMER.take() {
+        ic_cdk_timers::clear_timer(id);
+    }
+}
+
+fn arm(delay: u64) {
+    let generation = STATE.with_borrow(|cell| cell.get().generation);
+    cancel_timer();
+    TIMER.set(Some(ic_cdk_timers::set_timer(
+        Duration::from_nanos(delay.max(SECOND)),
+        run(generation),
+    )));
+}
+
+async fn run(generation: u64) {
+    let now = time();
+    let next = STATE.with_borrow(|cell| {
+        let state = cell.get();
+        let policy = state.schedule.as_ref().filter(|policy| policy.enabled)?;
+        if state.generation != generation {
+            return None;
+        }
+        if !policy.can_reserve(now) {
+            return Some((None, (now / DAY + 1) * DAY, "Daily work allowance reached"));
+        }
+        let (at, work) = next_work(state, policy, now);
+        Some(((at <= now).then_some(work), at, "Scheduled"))
+    });
+    let Some((work, at, waiting)) = next else {
+        return;
+    };
+    TIMER.take();
+    let Some(work) = work else {
+        if waiting != "Scheduled" {
+            show_wait(generation, waiting);
+        }
+        arm(at.saturating_sub(now));
+        return;
+    };
+    let guard = match RequestGuard::background(RESERVE_PER_JOB) {
+        Ok(guard) => guard,
+        Err(waiting) => {
+            show_wait(generation, waiting);
+            arm(RETRY);
+            return;
+        }
+    };
+    let generation = begin(work.clone(), true);
+    arm(DEADLINE + SECOND);
+    let mut request = Request::new(guard.0);
+    request.scheduled = Some(ScheduledRequest::new(generation));
+    match work {
+        Work::Discover => discover(generation, request).await,
+        Work::Refresh(id) => {
+            let entry = STATE.with_borrow(|cell| cell.get().entries[&id].clone());
+            let _ = tick(generation, request, id, entry).await;
+        }
+    }
+    drop(guard);
+    if STATE.with_borrow(|cell| cell.get().generation == generation && enabled(cell.get())) {
+        arm(SECOND);
+    }
+}
+
+fn show_wait(generation: u64, waiting: &str) {
+    STATE.with_borrow_mut(|cell| {
+        let current = cell.get();
+        if current.generation != generation
+            || current
+                .schedule
+                .as_ref()
+                .is_none_or(|policy| policy.state == waiting)
+        {
+            return;
+        }
+        let mut state = current.clone();
+        state.schedule.as_mut().expect("schedule exists").state = waiting.into();
+        publish(cell, state);
+    });
+}
+
+fn next_work(state: &State, policy: &Schedule, now: u64) -> (u64, Work) {
+    let refreshes = state
+        .entries
+        .iter()
+        .filter(|(_, entry)| entry.refreshable())
+        .map(|(&id, entry)| {
+            let deadline = entry
+                .snapshot
+                .observed
+                .as_ref()
+                .and_then(|row| row.deadline_seconds)
+                .map(|seconds| seconds.saturating_mul(SECOND));
+            let interval = entry.last_attempt.saturating_add(LIFECYCLE_INTERVAL);
+            let check = if entry.last_attempt == 0 {
+                0
+            } else if let Some(deadline) =
+                deadline.filter(|&deadline| deadline > entry.last_attempt)
+            {
+                interval.min(deadline)
+            } else {
+                interval
+            };
+            let at = entry.retry_at.unwrap_or(check);
+            let expiry_due =
+                deadline.is_some_and(|end| end <= now && end > entry.last_attempt && at <= now);
+            (if expiry_due { 0 } else { at }, Work::Refresh(id))
+        });
+    std::iter::once((policy.next_scan, Work::Discover))
+        .chain(refreshes)
+        .min_by_key(|(at, _)| *at)
+        .expect("discovery is scheduled")
+}
+
+fn retry_delay(failures: u8) -> u64 {
+    (RETRY << failures.saturating_sub(1).min(5)).min(MAX_RETRY)
+}
+
+pub(super) fn settled(state: &mut State, request: &Request, healthy: bool) {
+    let Some(scheduled) = &request.scheduled else {
+        return;
+    };
+    let Some(policy) = &mut state.schedule else {
+        return;
+    };
+    let now = time();
+    let usage = request.usage();
+    policy.calls = policy.calls.saturating_add(u64::from(usage.calls));
+    policy.reply_bytes = policy.reply_bytes.saturating_add(usage.source_bytes);
+    let debit = usage.balance_before.saturating_sub(usage.balance_after);
+    policy.observed_cycle_decrease = policy.observed_cycle_decrease.saturating_add(debit);
+    policy.peak_batch_prepayment = policy
+        .peak_batch_prepayment
+        .max(scheduled.peak_batch_prepayment);
+    // Retain a margin for accounting and publication after the usage sample.
+    // An interrupted job that cannot settle keeps its full reservation.
+    policy.reserved_today = policy
+        .reserved_today
+        .saturating_sub(RESERVE_PER_JOB)
+        .saturating_add(debit.saturating_add(LOCAL_WORK_ALLOWANCE));
+    policy.last_settled_at = Some(now);
+    policy.state = scheduled
+        .stop
+        .unwrap_or(if healthy {
+            "Scheduled"
+        } else {
+            "Retry scheduled"
+        })
+        .into();
+    if matches!(state.work, Some(Work::Discover)) {
+        policy.scan_failures = if healthy {
+            0
+        } else {
+            policy.scan_failures.saturating_add(1)
+        };
+        policy.next_scan = now.saturating_add(if healthy {
+            DISCOVERY_INTERVAL
+        } else {
+            retry_delay(policy.scan_failures)
+        });
+    }
+}
+
+pub(super) fn update_retry(entry: &mut Entry, request: &Request, healthy: bool) {
+    if request.scheduled.is_none() {
+        return;
+    }
+    let failures = if healthy {
+        0
+    } else {
+        entry.failures.unwrap_or(0).saturating_add(1)
+    };
+    entry.failures = Some(failures);
+    entry.retry_at = (failures > 0).then(|| time().saturating_add(retry_delay(failures)));
+}
+
+pub(super) fn interrupted(request: &Request) -> bool {
+    request
+        .scheduled
+        .as_ref()
+        .is_some_and(|scheduled| scheduled.stop.is_some())
+}
+
+pub(in crate::on_demand) struct ScheduledRequest {
+    generation: u64,
+    peak_batch_prepayment: u128,
+    stop: Option<&'static str>,
+}
+
+impl ScheduledRequest {
+    fn new(generation: u64) -> Self {
+        Self {
+            generation,
+            peak_batch_prepayment: 0,
+            stop: None,
+        }
+    }
+
+    pub(in crate::on_demand) fn check(&mut self) -> Result<(), LiveError> {
+        if self.stop.is_none() {
+            self.stop = if FOREGROUND_WAIT_UNTIL.get() > time() {
+                Some("Yielded to interactive review")
+            } else if !STATE.with_borrow(|cell| cell.get().generation == self.generation) {
+                Some("Schedule changed")
+            } else if call_context_instruction_counter() >= INSTRUCTION_LIMIT {
+                Some("Background instruction allowance reached")
+            } else {
+                None
+            };
+        }
+        match self.stop {
+            Some(_) => Err(LiveError::PublicBudget),
+            None => Ok(()),
+        }
+    }
+
+    pub(in crate::on_demand) fn admit(
+        &mut self,
+        balance_before: u128,
+        prepayment: u128,
+    ) -> Result<(), LiveError> {
+        self.check()?;
+        self.peak_batch_prepayment = self.peak_batch_prepayment.max(prepayment);
+        let debit = balance_before.saturating_sub(canister_cycle_balance());
+        if debit
+            .saturating_add(prepayment)
+            .saturating_add(LOCAL_WORK_ALLOWANCE)
+            > RESERVE_PER_JOB
+        {
+            self.stop = Some("Background job cycle allowance reached");
+            return Err(LiveError::CycleBalance);
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reservations_are_charged_once_and_reset_at_the_next_utc_day() {
+        let mut schedule = Schedule {
+            day: 4,
+            reserved_today: DAILY_ALLOWANCE - RESERVE_PER_JOB,
+            ..Schedule::default()
+        };
+        assert!(schedule.can_reserve(4 * DAY));
+        schedule.reserve(4 * DAY);
+        assert!(!schedule.can_reserve(5 * DAY - 1));
+        assert!(schedule.can_reserve(5 * DAY));
+        schedule.reserve(5 * DAY);
+        assert_eq!(schedule.reserved_today, RESERVE_PER_JOB);
+        assert_eq!(schedule.jobs_started, 2);
+    }
+
+    #[test]
+    fn discovery_retries_back_off_with_a_cap() {
+        assert_eq!(retry_delay(1), 15 * SECOND);
+        assert_eq!(retry_delay(2), 30 * SECOND);
+        assert_eq!(retry_delay(u8::MAX), MAX_RETRY);
+    }
+}

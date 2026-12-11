@@ -33,6 +33,7 @@ const snapshotType = IDL.Record({
 const catalogueType = IDL.Record({
   complete_discovery: IDL.Bool,
   scanned_at_ns: IDL.Opt(IDL.Nat64),
+  service: IDL.Opt(IDL.Record({ enabled: IDL.Bool, state: IDL.Text })),
   rows: IDL.Vec(IDL.Record({ id: IDL.Nat64, title: IDL.Opt(IDL.Text), family: IDL.Opt(IDL.Text),
     state: IDL.Text, observed: IDL.Opt(observationType), result_sha256: IDL.Opt(bytes), snapshot_sha256: IDL.Opt(bytes) })),
 });

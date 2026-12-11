@@ -231,10 +231,21 @@ impl Allowance {
 
 struct RequestGuard(u64);
 
+#[cfg(feature = "prepared-spike")]
+thread_local! {
+    static BACKGROUND_UNTIL: Cell<u64> = const { Cell::new(0) };
+    static FOREGROUND_WAIT_UNTIL: Cell<u64> = const { Cell::new(0) };
+}
+
 impl RequestGuard {
     fn acquire() -> Result<Self, String> {
         let now = time();
         if BUSY_UNTIL.get() > now {
+            #[cfg(feature = "prepared-spike")]
+            if BACKGROUND_UNTIL.get() > now {
+                // Leave time for the existing foreground busy check and one retry.
+                FOREGROUND_WAIT_UNTIL.set(now.saturating_add(10 * SECOND));
+            }
             return Err("another on-demand request is running".into());
         }
         if canister_liquid_cycle_balance() < FLOOR {
@@ -247,12 +258,33 @@ impl RequestGuard {
         }
         let expiry = now.saturating_add(DEADLINE);
         BUSY_UNTIL.set(expiry);
+        #[cfg(feature = "prepared-spike")]
+        FOREGROUND_WAIT_UNTIL.set(0);
+        Ok(Self(expiry))
+    }
+
+    #[cfg(feature = "prepared-spike")]
+    fn background(cycle_reservation: u128) -> Result<Self, &'static str> {
+        let now = time();
+        if BUSY_UNTIL.get() > now || FOREGROUND_WAIT_UNTIL.get() > now {
+            return Err("Waiting for interactive review");
+        }
+        if canister_liquid_cycle_balance() < FLOOR.saturating_add(cycle_reservation) {
+            return Err("Waiting for liquid cycle reserve");
+        }
+        let expiry = now.saturating_add(DEADLINE);
+        BUSY_UNTIL.set(expiry);
+        BACKGROUND_UNTIL.set(expiry);
         Ok(Self(expiry))
     }
 }
 
 impl Drop for RequestGuard {
     fn drop(&mut self) {
+        #[cfg(feature = "prepared-spike")]
+        if BACKGROUND_UNTIL.get() == self.0 {
+            BACKGROUND_UNTIL.set(0);
+        }
         if BUSY_UNTIL.get() == self.0 {
             BUSY_UNTIL.set(0);
         }
@@ -643,6 +675,8 @@ struct Request {
     receipts: Vec<LiveReceipt>,
     #[cfg(feature = "prepared-spike")]
     prepared_sources: Option<PreparedSourceArchive>,
+    #[cfg(feature = "prepared-spike")]
+    scheduled: Option<prepared_spike::ScheduledRequest>,
 }
 
 impl Request {
@@ -659,6 +693,8 @@ impl Request {
             receipts: vec![],
             #[cfg(feature = "prepared-spike")]
             prepared_sources: None,
+            #[cfg(feature = "prepared-spike")]
+            scheduled: None,
         }
     }
 
@@ -752,7 +788,14 @@ impl Request {
             return Err(LiveError::CallLimit);
         }
         let mut replies = Vec::with_capacity(requests.len());
-        for batch in requests.chunks(PARALLEL) {
+        let (parallel, timeout) = (PARALLEL, 10);
+        #[cfg(feature = "prepared-spike")]
+        let (parallel, timeout) = if self.scheduled.is_some() {
+            (2, 3)
+        } else {
+            (parallel, timeout)
+        };
+        for batch in requests.chunks(parallel) {
             let seconds = self.deadline.saturating_sub(time()) / SECOND;
             if seconds == 0 {
                 return Err(LiveError::Deadline);
@@ -761,11 +804,15 @@ impl Request {
                 .iter()
                 .map(|(_, args)| {
                     Call::bounded_wait(source, method)
-                        .change_timeout(seconds.min(10) as u32)
+                        .change_timeout(seconds.min(timeout) as u32)
                         .with_raw_args(args)
                 })
                 .collect();
             let reservation = calls.iter().map(Call::get_cost).sum::<u128>();
+            #[cfg(feature = "prepared-spike")]
+            if let Some(scheduled) = &mut self.scheduled {
+                scheduled.admit(self.balance_before, reservation)?;
+            }
             if canister_liquid_cycle_balance() < reservation.saturating_add(FLOOR) {
                 return Err(LiveError::CycleBalance);
             }
@@ -827,6 +874,10 @@ impl Request {
                     hash,
                     body,
                 });
+            }
+            #[cfg(feature = "prepared-spike")]
+            if let Some(scheduled) = &mut self.scheduled {
+                scheduled.check()?;
             }
             if self.bytes + self.cache.reused_reply_bytes > SOURCE_BYTES {
                 return Err(LiveError::SourceBytes);

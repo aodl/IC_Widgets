@@ -59,7 +59,7 @@ The working recommendation is to test the Reviewer placement first with strict a
 
 ## Next development slices
 
-1. Replace controller-driven ticks in the disposable replica with bounded scheduled discovery and refresh. Measure foreground contention, source failures, closure and upgrade recovery before choosing an operating policy.
+1. Measure scheduled discovery and lifecycle refresh under wider traffic. Qualify Registry dependency refresh, foreground contention and the daily allowance before choosing an operating policy.
 2. Run the certified overview through the generic Nexus composition with existing saved dashboards. Measure warm overview and detail latency, keyboard and screen-reader behavior, and preservation of editor context.
 3. Qualify stable storage reuse, resource limits, pause and rollback. Freeze exact candidates after those checks.
 
@@ -183,3 +183,17 @@ The portable case carries the specialist's exact source replies and can be repla
 | #145285 synthetic removal | 21,982 | 8 | 10,732 |
 
 PocketIC replayed all three portable cases against their stored replies at Registry 67,059. The local fixture supplies a synthetic voting window for each case, including the retained registration. Chromium at 390 pixels checked the legacy allowance wording, returned keyboard focus, compared copied Markdown with the package and recovered the earlier ZIP byte-for-byte with the replica unavailable.
+
+### Disposable automatic schedule
+
+The prepared feature boots with scheduling disabled. The controller can enable or pause it through `prepared_spike_set_schedule`. It arms a single timer and shares the existing Reviewer request slot. An interactive request that reaches an active background job gets the existing busy response. Background work stops dispatching source batches after it detects that request and leaves the slot available for the existing foreground retry. Replicated calls already issued can settle. Scheduled batches have at most two calls and use a three-second timeout.
+
+The timer seeks discovery every two minutes and ordinarily refreshes each admitted proposal's voting state after 90 seconds or at its observed deadline, whichever comes first. A failed or incomplete scan retries after 15 seconds and backs off to five minutes. The existing eight-entry catalogue and 256 KiB per-result ceilings apply. The UI identifies an old voting observation independently of the certificate and displays schedule pauses, reserve waits and deferred work.
+
+Each admitted job holds a durable 100 billion cycle reservation against a 960 billion cycle UTC-day allowance. Liquid balance must cover the existing floor plus that reservation. Before issuing a batch, the service checks the observed cycle decrease, full batch prepayment and a 500 million cycle local-work allowance against the reservation. Ordinary settlement charges the observed decrease and the local-work allowance. An attempt whose callback is fenced by a pause or upgrade retains its full reservation. The scheduler checks a 200 million instruction ceiling at source boundaries. Its ledger reports the peak batch prepayment and observed balance decreases separately. These are disposable-replica parameters. The allowance for final execution and ongoing storage still needs qualification, as does freshness under sustained load.
+
+The service persists its intent before issuing calls. Pause or upgrade fences earlier callbacks and keeps previously certified revisions available. After an interrupted attempt the scheduler can repeat uncommitted source work, within the same admission limits. A fresh authoritative closure observation retires the disposable result while keeping an open proposal visible as awaiting a decision. Long-running Registry dependency refresh and a production cycle and storage policy still require qualification.
+
+In PocketIC, the first automatic publication followed four admitted jobs, including an in-flight pause and a yield to a foreground review. Settled work made 16 source calls. Its peak batch prepayment was 84,205,044,000 cycles and the observed balance decrease was 129,977,243 cycles. The ledger held 101,629,977,243 cycles after settlement, including the interrupted job's full reservation. Two independent readers reused the same revision without another source call. These values describe a single fixture run.
+
+The schedule resumed after upgrading Reviewer and preserved a voting-deadline extension without rewriting the accepted result. At expiry, a stopped Governance fixture produced a visible refresh failure and left that result and its last observed deadline available. A fresh closure reply then retired the result while preserving the awaiting-decision row. The pause test fenced a live callback. PocketIC settled the active call before applying the upgrade, so this run exercised timer restart and durable accounting across upgrade without forcing an upgrade-aborted callback.
