@@ -1,0 +1,46 @@
+{
+  "scope": [
+    "Reviewer"
+  ],
+  "confirmedInstalledPredecessorOnProduction": true,
+  "productionCanister": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "candidate": {
+    "source": {
+      "commit": "21748333c51e27a2e704a2e2d9dea40493cccc8b",
+      "tree": "f7443593fc6e217900b71ba0f5e843e8bfd9f0e6"
+    },
+    "raw": {
+      "path": "candidate/reviewer.wasm",
+      "bytes": 7822869,
+      "sha256": "a16e16605071ea8de739849fc7b60bcfdecc5adf12bc318ec564f085ef81d538"
+    },
+    "gzip": {
+      "path": "candidate/reviewer.wasm.gz",
+      "bytes": 1420629,
+      "sha256": "b653d8e9dd43737128547c9931c4c7a0b5cf49d35ecc848a1d8f369dd11be0a9"
+    }
+  },
+  "predecessorAndRollback": {
+    "source": {
+      "commit": "1174e313ba8627b6414d08f224d0df2975337cf0",
+      "tree": "196f5bf01d3ecbbdf9842de32a1cb6aed0810574"
+    },
+    "raw": {
+      "path": "predecessor/reviewer.wasm",
+      "bytes": 7822619,
+      "sha256": "9f916eb68f2297dc9f7841abd228d927889014a76b063a2465a9088418b8ad9e"
+    },
+    "gzip": {
+      "path": "predecessor/reviewer.wasm.gz",
+      "bytes": 1420549,
+      "sha256": "abee98d1edbc69c3e0d4ae6956a96d38346c9dc7318464a8561a6e0af04a7054"
+    }
+  },
+  "runtimeBuild": {
+    "target": "wasm32-unknown-unknown",
+    "rust": "1.96.0",
+    "cargo": "cargo build --offline --locked --release --target wasm32-unknown-unknown -p nexus-reviewer --features prepared-results",
+    "incremental": false,
+    "compression": "gzip 1.10, gzip -n -c"
+  }
+}
