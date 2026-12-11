@@ -75,7 +75,7 @@ function show(data, restore, wire, save, publication, maps = preparedMembershipM
   onDetailDisposed(membership.dispose);
   const further = el('details');
   further.append(el('summary', 'Investigate beyond this evidence'),
-    el('p', 'The prepared result is limited to the records checked at this pin. In Nexus, open Workspace and choose the Membership review view. Enter proposal #' + proposal.id + ' to request a separate inspection. Compare its Registry pin before carrying findings across.'));
+    el('p', 'The prepared result is limited to the records checked at this pin. In Nexus, open Workspace, choose Activity review and use the Membership inspector. Enter proposal #' + proposal.id + ' to request a separate inspection. Compare its Registry pin before carrying findings across.'));
   detail.append(further);
   const evidence = el('details');
   evidence.append(el('summary', 'Technical evidence'), el('p', 'Analysis version ' + version + ' · Revision ' + revision),

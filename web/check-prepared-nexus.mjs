@@ -143,6 +143,12 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     await comparison.click();
     await frame.getByText('Groups at fault-budget threshold', { exact: true }).first().waitFor();
     await snapshot('membership-comparison');
+    if (visuals) {
+      const group = frame.getByText('Continent distribution', { exact: true });
+      await group.click();
+      await frame.locator('.topology-dimension').first().scrollIntoViewIfNeeded();
+      await snapshot('membership-distribution');
+    }
     await frame.getByText('Technical evidence', { exact: true }).click();
     await frame.getByRole('button', { name: 'Download source evidence', exact: true }).waitFor();
     await snapshot('membership-evidence');
@@ -270,7 +276,10 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   }
   const beforeZip = await downloadReviewZip();
   assert.equal(execFileSync('unzip', ['-p', beforeZip, 'review.md']).toString(), copied);
-  if (visuals) await writeFile(join(visuals, 'membership-review.md'), copied);
+  if (visuals) {
+    await writeFile(join(visuals, 'membership-review.md'), copied);
+    await snapshot('membership-publication');
+  }
 
   await page.getByRole('button', { name: 'Other workspace', exact: true }).click();
   await page.getByRole('button', { name: title, exact: true }).click();

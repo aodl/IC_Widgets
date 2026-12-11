@@ -363,7 +363,7 @@ The headed fixture session opens a fresh browser with certified synthetic Member
 Use a desktop display, the headed Chromium executable and the same Playwright, PocketIC and fixture Wasm settings as the composed browser tests. Set a short writable `TMPDIR` for Chromium's profile socket. Set `PREPARED_NEXUS_ROOT` to the Nexus candidate checkout and run the session command from IC Widgets.
 
 ```sh
-DFX_IDENTITY=codex_local CHECK_PREPARED_BROWSER=1 PREPARED_NEXUS_SESSION_SECONDS=600 \
+DFX_IDENTITY=codex_local CHECK_PREPARED_BROWSER=1 PREPARED_READING=1 PREPARED_NEXUS_SESSION_SECONDS=600 \
   cargo test --offline --locked -p nexus-reviewer --features prepared-spike \
   --test prepared_spike prepared_membership_and_split_share_the_certified_catalogue \
   -- --ignored --nocapture --test-threads=1

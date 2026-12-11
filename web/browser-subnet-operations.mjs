@@ -286,6 +286,7 @@ try {
     assert.equal(calls.filter(([method]) => method === 'begin_membership_review').length, 0);
     await attribution.selectOption('omit');
     await footer.selectOption('omit');
+    await summary.fill('');
     await button('Prepare and retain ZIP').click();
     await prepared.waitFor();
     const revision = await packageBytes();
@@ -296,6 +297,8 @@ try {
     assert.deepEqual(await packageBytes(/Download earlier ZIP/), firstPackage);
     await openSaved('145487');
     assert.deepEqual(await packageBytes(), revision);
+    await heading.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: output + '/' + profile + '-recorded-merge.png' });
 
     await returnLive();
     await holdInspection('145487');
