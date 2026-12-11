@@ -76,12 +76,40 @@ The updated budget-pressure test charged all nine fenced reservations, held the 
 
 The exact combination passed the disposable-replica certified delivery and framing checks. Restoring the three recorded predecessors in reverse order succeeded, and re-upgrading Reviewer recovered its paused result. The 19 Reviewer unit tests, 102 web tests and Clippy also passed.
 
+## Sustained eight-entry comparison
+
+The sustained profile kept four Membership and four Firewall proposals open for 75 virtual minutes after warmup. The workload leaves the same Registry head in place and has no injected outage or foreground calls. It samples the certified catalogue every five virtual seconds and records the entire Reviewer balance drop for each settled phase, including idle charges in that interval. The mixed trial above still covers traffic, overload, closure, and deadline extension.
+
+| Phase | Settlements | Source calls | Accounted cycles | Peak interval debit |
+| --- | ---: | ---: | ---: | ---: |
+| Voting page | 153 | 153 | 17.047 billion | 32.2 million |
+| Discovery | 37 | 148 | 19.824 billion | 55.6 million |
+| Evidence recapture | 34 | 289 | 19.176 billion | 115.7 million |
+| Individual check or failed job | 108 | 108 | 54.959 billion | 31.1 million |
+
+The shared-page baseline spent 111.005 billion accounted cycles in the sustained window and kept 6,740 of 7,200 voting observations within 30 seconds. Stable memory remained at 16,842,752 bytes. All 108 jobs in the individual-or-failed class made exactly one source call in aggregate. The scheduler was falling back to individual work after short delays. The updated schedule gives a delayed page 40 seconds before falling back, with exact work still due at the observed deadline, after a conflicting row or when evidence recapture is due. The visible freshness limit remains 30 seconds. If a page fails and backs off, the scheduler wakes for individual work when the grace expires and the normal individual interval is due.
+
+The updated schedule was built from Reviewer source `eb6d73ff343ae87f4dbc8a7d895f5acf54be5e4e` (tree `d0b98e522b4efa61f09f1589aea53b416f512ace`). The gzip SHA-256 is `1448b543343bea558a2eb8d5e2fea3c11adb869b5ab7baae94c102b942f186fc` (1,404,719 bytes). The raw SHA-256 is `c930e6a41869e6c3e179e5b72e38f1674d596945b5c62d7d010f01bfde83b35c` (7,724,051 bytes). Inspector, Nexus and the approved predecessor bytes are unchanged between the two runs.
+
+| Phase with the updated schedule | Settlements | Source calls | Accounted cycles | Peak interval debit |
+| --- | ---: | ---: | ---: | ---: |
+| Voting page | 177 | 177 | 19.721 billion | 32.3 million |
+| Discovery | 37 | 148 | 19.824 billion | 55.7 million |
+| Evidence recapture | 37 | 317 | 20.888 billion | 115.7 million |
+| Individual check or failed job | 0 | 0 | 0 | — |
+
+The updated schedule used 60.432 billion accounted cycles and made 642 source calls, compared with 111.005 billion cycles and 698 calls on the shared-page baseline. It kept 7,198 of 7,200 observations within 30 seconds. The 860-billion-cycle room before the next full reservation covers about 17.8 hours at this rate. That is a projection from a 75-minute fixture run. Stable memory stayed at 16,842,752 bytes. Discovery, voting and evidence recapture each now account for about a third of the sustained cost. A useful next measurement is whether the service can preserve a current exact revision after checking an unchanged Registry head, and how often that condition holds. A newer head still requires the family’s scoped evidence checks.
+
+The updated mixed 20-minute trial used 23.785 billion accounted cycles and kept all 472 healthy-window observations within 30 seconds, with p95 at 20 seconds. Closure reached active eviction in 20 seconds in that trial, compared with 10 seconds on the preceding shared-page run. The deadline-extension check kept the original prepared revision and deadline. All five foreground reviews completed, and all 16 cache queries performed no additional source work. The pressure test again stopped admission before the daily limit after nine fenced jobs, preserved the accepted result and resumed after UTC rollover.
+
+The exact updated package combination passed certified delivery and framing on the disposable gateway. Reverse rollback restored each recorded predecessor, and re-upgrading Reviewer recovered the paused prepared result. The 20 Reviewer unit tests, three workload tests and Clippy passed. The frontend packages remain byte-identical to the previously tested combination.
+
 ## Proposed authorization checkpoint
 
-An initial attended pilot can be limited to two hours or 500 billion accounted cycles, whichever comes first, with the candidate's stricter hard limits still active. Six times the updated 20-minute workload is about 200 billion accounted cycles. That estimate guides the stop threshold and provides no production cost assurance. The pilot is for checking observed status, true queue behaviour and the source costs of the real proposal mix.
+An initial attended pilot can be limited to two hours or 500 billion accounted cycles, whichever comes first, with the candidate's stricter hard limits still active. Six times the latest mixed 20-minute workload is about 143 billion accounted cycles. That estimate guides the stop threshold and provides no production cost assurance. The pilot is for checking observed status, true queue behaviour and the source costs of the real proposal mix.
 
 Confirm the exact installed predecessors and current placement, tariffs, liquid and reserved balances before any installation decision. Apply the established full candidate and rollback prepayments, freezing reserve, idle windows, applicable floors and module growth allowances to these exact package sizes. Keep the service admission floor separate from those installation reserves. The packet still needs fresh production observations and a review of the pilot allowance.
 
 The proposed deployment order is Reviewer with scheduling paused, Inspector, then Nexus. Check certified delivery and the default view before authorizing scheduler activation separately. During an attended pilot, compare catalogue scan age and voting observation age with the workload figures, monitor the accounted balance and check that a foreground review is admitted after its bounded retry. Pause at the time or accounting limit, or sooner on a failed reserve gate, repeated foreground failure, a material certification or ownership error, or persistent stale coverage. A production rollback would pause admission first and restore Nexus, Inspector and Reviewer in reverse order using the exact predecessor gzip packages. The disposable rehearsal already verified the predecessor hashes and recovery of the paused prepared result after Reviewer was upgraded again.
 
-The local ledgers and logs are in `.local/prepared-overview-candidate/` and `.local/prepared-batched-candidate/`. Run the ignored `prepared_pilot` tests with the existing PocketIC binary, `PREPARED_RELEASE_DIR` and `PREPARED_SPIKE_WASM_DIR` set to the frozen candidate and source fixture directories. Human comprehension, assistive-technology and production-network readiness remain separate evidence.
+The local ledgers and logs are in `.local/prepared-overview-candidate/`, `.local/prepared-batched-candidate/` and `.local/prepared-grace-candidate/`. Run the ignored `prepared_pilot` tests with the existing PocketIC binary, `PREPARED_RELEASE_DIR` and `PREPARED_SPIKE_WASM_DIR` set to the frozen candidate and source fixture directories. Human comprehension, assistive-technology and production-network readiness remain separate evidence.

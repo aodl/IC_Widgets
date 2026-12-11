@@ -1,6 +1,6 @@
 # Prepared proposal overview
 
-This checkpoint is based on the 10 December 2026 goal pack. Production remains on the existing releases. The reviewer build with the `prepared-spike` feature is for a disposable replica.
+This checkpoint is based on the 10 December 2026 goal pack. Production remains on the existing releases. The opt-in `prepared-results` Reviewer candidate starts paused. Use `prepared-spike` for disposable replica fixtures. The [operating policy](OPERATING_POLICY.md) records the current package identities, sustained workload and release gates. The earlier experiments below use the source revisions and workloads named in their respective sections.
 
 ## Source and deployed baseline
 
