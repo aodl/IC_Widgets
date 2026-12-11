@@ -256,6 +256,25 @@ With `PREPARED_NEXUS_NETWORK=wan`, the test adds 150 ms to each response and add
 
 The warm samples were within the fixture targets of two seconds for the catalogue and one second for the locally held result. Shared-link throughput, the target devices and production delivery remain open. The cold sample includes loading the host and widget assets and verifying the first catalogue.
 
+### Keyboard and accessibility verification
+
+The composed Chromium regression runs with `PREPARED_NEXUS_A11Y=1` and the disposable Reviewer. Before the fix, activating Refresh while its query was held caused keyboard focus to leave the button. The catalogue and result controls now remain focusable while showing their pending state and suppressing duplicate activation. A refresh restores focus to the corresponding result card if the user moved there while the query was pending. The focus target falls back to Refresh when the card is gone. The result's status region exposes pending and failed requests, and moving into an asynchronously opened specialist review puts focus inside that review while its details load.
+
+The narrow test opened the topology comparison from the keyboard at a 320-pixel host viewport. The Map view selector previously made the 276-pixel content frame scroll three pixels horizontally. The selector now fits the available track. The ordinary Inspector route and the Nexus package stay on their prior assets.
+
+Chromium exposed the frame and dialog names, the named proposal list, the pending and failure status regions and the named map. Tab entered the iframe from Nexus Focus. Shift+Tab reached Return to dashboard from the review. Returning restored focus to the host control. The keyboard checks covered delayed and failed requests, duplicate suppression and return to the proposal action. The sampled overview text and controls met the 4.5:1 contrast threshold in the default theme. The overview and the expanded result fit the narrow viewport. These checks use keyboard events and accessibility-tree assertions. A spoken-output session with assistive technology remains open.
+
+The Inspector gzip SHA-256 is `cdd6602c8c3e04ca9166b11cfd28a72e2c59383fd290ba682266e12abf4dd2cf` (1,292,283 bytes). Its raw SHA-256 is `ea53991063faf2b392989b3d8c39fc897677174505ca89284723ea9a843da520` (3,402,495 bytes). The source is `7524bfbe9ab3906563fac3c2ff5ca513f5ba08b3` (tree `13366e48c6dfeab4031f4f3762125e5d6d6c5e76`). See `.local/prepared-accessibility-candidate/` for the manifest and regression logs.
+
+The 102 web tests and six disposable-review regressions passed. The final Inspector package passed certified delivery and Nexus framing. Restoring the three recorded predecessors in reverse order succeeded, and re-upgrading Reviewer recovered its paused prepared result.
+
+For a spoken-output session, start on the prepared Nexus dashboard with NVDA and Firefox or VoiceOver and Safari. Record the OS, browser and assistive-technology versions with the session.
+
+1. Read the dashboard and identify the Proposal overview frame. Activate Focus, Tab into the frame, and listen for the proposal list and its status.
+2. Refresh with a delayed fixture reply. Tab to a proposal before it completes, then verify that focus stays with that proposal after the list redraws. Repeat with the replica unavailable and listen for the failure.
+3. Open and examine the Membership result. Use the named map, its unmapped-node list and the topology comparison to explain one limit. Open Split and locate both separately named results.
+4. Return from the review to its proposal action. Return from Nexus Focus to the dashboard. Reopen the saved review offline and verify that its historical status, Registry pin, draft and package are still available.
+
 ### Facilitated usability session
 
 Use a fresh profile in the prepared dashboard with an open, a decided but still votable and a closed proposal. Provide the retained Merge #145487 and Split #145276 cases for the evidence tasks. Tell participants that the session uses a disposable or recorded setup, then let them navigate without hints.
