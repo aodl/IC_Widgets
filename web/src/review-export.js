@@ -50,17 +50,17 @@ export async function mapPng(canvas) {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-export function reportMap(snapshot) {
+export function reportMap(snapshot, { evidenceRevision } = {}) {
   const view = { width: 1600, height: 790 };
   const projection = mapProjection(view, fitLocations(snapshot.geography.locations, view));
   const scene = mapScene(snapshot.geography, projection.project, view);
   const lines = [
-    'Proposal review · ' + snapshot.scope.ids.map(id => '#' + id).join(' + '),
+    (evidenceRevision ? 'Resulting committee' : 'Proposal review') + ' · ' + snapshot.scope.ids.map(id => '#' + id).join(' + '),
     reportScope(snapshot),
     'Registry ' + number(snapshot.version) + ' · ' + (snapshot.scope.pool ? 'API Boundary pool' : 'Subnet ' + snapshot.scope.subnet),
     snapshot.replay && replayLabel(snapshot.replay),
-    snapshot.membership + ' · ' + mapCoverage(snapshot.geography),
-    'Calculation input SHA-256 ' + snapshot.scope.inputHash,
+    evidenceRevision ? mapCoverage(snapshot.geography, true) : snapshot.membership + ' · ' + mapCoverage(snapshot.geography),
+    evidenceRevision ? 'Evidence revision ' + evidenceRevision : 'Calculation input SHA-256 ' + snapshot.scope.inputHash,
     snapshot.countries?.note,
   ].filter(Boolean);
   const header = 24 * lines.length + 52;
@@ -77,7 +77,8 @@ export function reportMap(snapshot) {
     ctx.font = index === 0 ? 'bold 22px system-ui' : '15px system-ui';
     ctx.fillText(line, 18, 27 + 24 * index, image.width - 36);
   });
-  Object.values(roles).forEach(({ label, color }, index) => {
+  const legend = evidenceRevision ? [{ ...roles.Retained, label: 'Member' }] : Object.values(roles);
+  legend.forEach(({ label, color }, index) => {
     const x = 24 + index * 118;
     ctx.beginPath();
     ctx.arc(x, header - 20, 6, 0, Math.PI * 2);
@@ -86,7 +87,7 @@ export function reportMap(snapshot) {
     ctx.fillStyle = '#132637';
     ctx.fillText(label, x + 12, header - 15);
   });
-  ctx.fillText('Dotted halo: co-located nodes · Cartographic boundaries · Natural Earth', 392, header - 15);
+  ctx.fillText('Dotted halo: co-located nodes · Cartographic boundaries · Natural Earth', evidenceRevision ? 142 : 392, header - 15);
   ctx.save();
   ctx.translate(0, header);
   ctx.beginPath();

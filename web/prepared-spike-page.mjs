@@ -1,5 +1,5 @@
 import { IDL } from '@icp-sdk/core/candid';
-import { mountPreparedMembership } from './src/prepared-membership-profile.js';
+import { mountPreparedMembership, preparedMembershipMaps } from './src/prepared-membership-profile.js';
 import { preparedRead, readPreparedCatalogue, readPreparedReply, routingDiscoveryReceipt } from './prepared-spike-client.mjs';
 import { reviewZip } from './src/review-export.js';
 import { saveFile } from './src/view.js';
@@ -103,7 +103,7 @@ function downloadSources(data, wire) {
     reviewZip(files), 'application/zip');
 }
 
-function show(data, trigger, wire, save, publication) {
+function show(data, trigger, wire, save, publication, maps = preparedMembershipMaps(data)) {
   const { review, sources, version, receipts, revision } = data;
   const [proposal] = review.report.manifest.proposals;
   const title = review.proposal_text[0]?.[0]?.title[0] || 'Membership change';
@@ -115,7 +115,7 @@ function show(data, trigger, wire, save, publication) {
     overview.hidden = false;
     trigger.focus();
   });
-  const membership = mountPreparedMembership(data);
+  const membership = mountPreparedMembership(data, maps);
   replaceDetail(back, heading, el('p', note), membership.section);
   disposeMembership = membership.dispose;
   detail.append(el('p', 'Registry ' + review.report.manifest.registry_version
@@ -422,8 +422,9 @@ export async function mountPreparedOverview(connection) {
             || String(data.review.report.manifest.registry_version) !== row.registry) {
           throw new Error('Saved evidence does not match this library entry.');
         }
-        const publication = await openPreparedPublication(data, row.wire);
-        if (active()) show(data, trigger, row.wire, undefined, publication);
+        const maps = preparedMembershipMaps(data);
+        const publication = await openPreparedPublication(data, row.wire, maps);
+        if (active()) show(data, trigger, row.wire, undefined, publication, maps);
       } catch {
         if (active()) throw new Error('Saved evidence could not be verified.');
       }

@@ -43,6 +43,7 @@ function render(data, draft, style) {
     'Registry ' + pin + ' · Checked ' + review.listed_subnets
       + (listed === undefined ? ' listed subnets. The total is unavailable.' : ' of ' + listed + ' listed subnets.'),
     ...locationLimits,
+    ...Array.from(data.maps ?? [], ([subnet, map]) => '![Resulting committee for subnet ' + subnet + '](' + map.name + ')'),
     ...findings,
     'Projected membership describes the requested change under the checked evidence. Execution and synchronization require separate evidence.',
     'Evidence revision `' + revision + '`. The attached certified snapshot includes '
@@ -56,7 +57,7 @@ export function preparedPublication(data, draft = {}, template) {
   return publicationReview(render, data, draft, options.template);
 }
 
-export async function openPreparedPublication(data, wire) {
+export async function openPreparedPublication(data, wire, maps) {
   const identity = data.reviewer + '/' + data.revision;
   const draftKey = 'prepared-membership-draft/' + identity;
   const prefix = 'prepared-membership-package/' + identity + '/';
@@ -81,7 +82,7 @@ export async function openPreparedPublication(data, wire) {
     generated.clear();
     try {
       choices.show(publicationOptions(draft, template));
-      rendered = preparedPublication(data, draft, template);
+      rendered = preparedPublication({ ...data, maps }, draft, template);
       renderPublicationPreview(preview, rendered);
     } catch (error) {
       rendered = undefined;
@@ -119,12 +120,26 @@ export async function openPreparedPublication(data, wire) {
     prepare.disabled = true;
     status.textContent = 'Preparing review ZIP…';
     try {
+      const results = {};
+      for (const [subnet, map] of maps) {
+        const bytes = await map.png();
+        if (!current()) return;
+        files.push([map.name, bytes]);
+        results[subnet] = {
+          basis: 'projected',
+          image: map.name,
+          members: map.members.length,
+          located: map.geography.mapped,
+          rosterSha256: await sha256(encode.encode(JSON.stringify(map.members.map(member => member.id).sort()))),
+        };
+      }
       const manifest = {
         schema: 'ic-widgets-prepared-membership-package/1',
         proposal: String(data.snapshot.proposal[0]),
         registry: String(data.review.report.manifest.registry_version),
         reviewer: data.reviewer,
         evidenceRevision: data.revision,
+        ...(maps.size > 0 && { results }),
         files: Object.fromEntries(await Promise.all(files.map(async ([name, bytes]) => [name, await sha256(bytes)]))),
       };
       const manifestBytes = encode.encode(JSON.stringify(manifest, null, 2) + '\n');
@@ -132,7 +147,7 @@ export async function openPreparedPublication(data, wire) {
       if (!current()) return;
       const zip = reviewZip([...files, ['manifest.json', manifestBytes]]);
       await insertCaseRow({ key: prefix + revision, zip, revision, bytes: zip.size, preparedAt: Date.now(),
-        caseKey: 'prepared-membership/' + identity, proposal: manifest.proposal, registry: manifest.registry });
+        caseKey: 'prepared-membership/' + identity, proposal: manifest.proposal, registry: manifest.registry }, current);
       const stored = await readCases();
       if (section.isConnected) showPackages(stored);
       if (current()) status.textContent = 'Review ZIP prepared and retained · ' + revision.slice(0, 12);

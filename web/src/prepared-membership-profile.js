@@ -1,7 +1,9 @@
 import { nodeMap } from './map-interaction.js';
 import { comparisonCaption, compositionDimensions, compositionRows, distanceSummary,
   memberEvidence, shortIds, thresholdNote } from './detail-model.js';
-import { branch, deltaNode, el, principal, table } from './view.js';
+import { branch, deltaNode, el, principal, saveFile, table } from './view.js';
+import { mapLocations } from './review-map.js';
+import { mapPng, reportMap } from './review-export.js';
 
 function choose(label, entries) {
   const input = el('select', entries.map(([value, text]) => Object.assign(el('option', text), { value })));
@@ -30,14 +32,42 @@ function topologyComparison(before, after) {
     }));
 }
 
-export function mountPreparedMembership({ review, membership }) {
-  const subnets = new Map(review.report.scenarios[0]?.subnets.map(([id, view]) => [principal(id), view]));
-  const profiles = new Map(membership?.comparisons.map(([id, profile]) => [principal(id), profile]));
+export function preparedMembershipMaps({ review, membership, revision }) {
+  const { registry_version: version, proposals: [proposal] } = review.report.manifest;
   const evidence = {
     Nodes: new Map(membership?.nodes.map(([id, record]) => [principal(id), [id, record]])),
     Operators: new Map(membership?.operators.map(([id, record]) => [principal(id), [id, record]])),
     DataCenters: new Map(membership?.data_centers.map(([id, record]) => [id, [id, record]])),
   };
+  const maps = new Map();
+  for (const [id, { selected }] of membership?.comparisons ?? []) {
+    const subnet = principal(id);
+    const changes = Object.entries({ Removed: selected.removed, Added: selected.added, Retained: selected.retained })
+      .flatMap(([role, nodes]) => nodes.map(node => memberEvidence(evidence, principal(node), role, { work: 'settled' })));
+    const labels = shortIds(changes.map(member => member.id));
+    changes.forEach(member => { member.label = labels.get(member.id); });
+    const members = changes.filter(member => member.role !== 'Removed').map(member => ({ ...member, role: 'Retained' }));
+    const geography = mapLocations(members);
+    const name = 'proposal-' + proposal.id + '-result-' + subnet + '-registry-' + version + '.png';
+    let image;
+    maps.set(subnet, { changes, members, name, geography, png() {
+      image ??= Promise.resolve().then(() => mapPng(reportMap({
+        scope: { ids: [proposal.id], subnet },
+        version,
+        geography,
+      }, { evidenceRevision: revision }))).catch(error => {
+        image = undefined;
+        throw error;
+      });
+      return image;
+    } });
+  }
+  return maps;
+}
+
+export function mountPreparedMembership({ review, membership }, maps) {
+  const subnets = new Map(review.report.scenarios[0]?.subnets.map(([id, view]) => [principal(id), view]));
+  const profiles = new Map(membership?.comparisons.map(([id, profile]) => [principal(id), profile]));
   const ids = [...subnets.keys()];
   const labels = shortIds(ids);
   const subnet = choose('Affected subnet', ids.map(id => [id, labels.get(id)]));
@@ -74,10 +104,23 @@ export function mountPreparedMembership({ review, membership }) {
       ['result', 'Resulting committee'], ['changes', 'Before and after changes'],
     ]);
     const surface = el('div');
-    const membersWithRoles = Object.entries({ Removed: result.removed, Added: result.added, Retained: result.retained })
-      .flatMap(([role, nodes]) => nodes.map(id => memberEvidence(evidence, principal(id), role, { work: 'settled' })));
-    const nodeLabels = shortIds(membersWithRoles.map(member => member.id));
-    membersWithRoles.forEach(member => { member.label = nodeLabels.get(member.id); });
+    const resultMap = maps.get(subnetId);
+    const status = el('p');
+    status.setAttribute('role', 'status');
+    const download = el('button', 'Download resulting committee PNG');
+    download.type = 'button';
+    download.addEventListener('click', async () => {
+      download.disabled = true;
+      status.textContent = '';
+      try {
+        const bytes = await resultMap.png();
+        if (download.isConnected) saveFile(resultMap.name, bytes, 'image/png');
+      } catch (error) {
+        if (download.isConnected) status.textContent = error.message;
+      } finally {
+        download.disabled = false;
+      }
+    });
     function renderMap() {
       map?.dispose();
       const resultOnly = selection.input.value === 'result';
@@ -86,12 +129,12 @@ export function mountPreparedMembership({ review, membership }) {
       map.section.querySelector('h3').textContent = title;
       map.section.querySelector('.map-frame').setAttribute('aria-label', title + ' registered locations');
       surface.replaceChildren(map.section);
-      const members = resultOnly ? membersWithRoles.filter(member => member.role !== 'Removed')
-        .map(member => ({ ...member, role: 'Retained' })) : membersWithRoles;
-      map.update({ key: subnetId + '/' + selection.input.value, members });
+      download.hidden = !resultOnly;
+      map.update({ key: subnetId + '/' + selection.input.value, members: resultOnly ? resultMap.members : resultMap.changes });
     }
     selection.input.addEventListener('change', renderMap);
-    body.replaceChildren(heading, summary, record, selection.label, surface, topologyComparison(profile.baseline, profile.selected));
+    body.replaceChildren(heading, summary, record, selection.label, surface, download, status,
+      topologyComparison(profile.baseline, profile.selected));
     renderMap();
   }
 

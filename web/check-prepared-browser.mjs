@@ -113,6 +113,16 @@ try {
     assert.equal(await page.locator('#review canvas').count(), 0);
     await page.getByRole('button', { name: 'Retain evidence' }).click();
     await page.getByText('Evidence saved in this browser.').waitFor();
+    await page.getByRole('button', { name: 'Back to proposals' }).click();
+    await page.getByText('Saved reviews', { exact: true }).click();
+    await page.getByRole('button', { name: 'Open saved Membership evidence #90' }).click();
+    await page.getByRole('button', { name: 'Prepare and retain review ZIP' }).click();
+    const earlier = page.waitForEvent('download');
+    await page.getByRole('button', { name: /^Download review ZIP / }).click();
+    const path = await (await earlier).path();
+    const manifest = JSON.parse(execFileSync('unzip', ['-p', path, 'manifest.json']));
+    assert.equal(manifest.results, undefined);
+    assert.deepEqual(Object.keys(manifest.files), ['review.md', 'certified-snapshot.didbin']);
   } else if (family === 'membership-multi') {
     await page.getByRole('button', { name: 'Open Membership proposal #94' }).click();
     const selector = page.getByLabel('Affected subnet');
@@ -120,10 +130,60 @@ try {
     assert.equal(await selector.locator('option').count(), 2);
     await page.getByText('The proposed result has 49 nodes. 0 join and 1 leave.', { exact: true }).waitFor();
     const first = await page.locator('#review h3').first().getAttribute('title');
+    const firstMap = await downloadMembershipMap(page);
     await selector.selectOption({ index: 1 });
     assert.notEqual(await page.locator('#review h3').first().getAttribute('title'), first);
     await page.getByRole('group', { name: 'Resulting committee registered locations' }).waitFor();
     assert.equal(await page.locator('#review canvas').count(), 1);
+    const secondMap = await downloadMembershipMap(page);
+    assert.notEqual(firstMap.name, secondMap.name);
+    assert.notDeepEqual(firstMap.bytes, secondMap.bytes);
+    await page.getByRole('button', { name: 'Retain evidence' }).click();
+    await page.getByText('Evidence saved in this browser.').waitFor();
+    await page.getByRole('button', { name: 'Back to proposals' }).click();
+    replica.unavailable = true;
+    await page.reload();
+    await page.getByText('Saved reviews', { exact: true }).click();
+    const reopen = page.getByRole('button', { name: 'Open saved Membership evidence #94' });
+    const prepareZip = page.getByRole('button', { name: 'Prepare and retain review ZIP' });
+    await reopen.click();
+    const judgment = page.getByRole('textbox', { name: 'Reviewer summary' });
+    await judgment.fill('Abandoned package preparation.');
+    // Let the previous editor's asynchronous PNG finish after a different editor owns the view.
+    await page.evaluate(() => {
+      const original = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
+        window.releaseMembershipPng = () => new Promise(resolve => {
+          HTMLCanvasElement.prototype.toBlob = original;
+          original.call(this, blob => { callback(blob); resolve(); }, ...args);
+        });
+      };
+    });
+    await prepareZip.click();
+    await page.waitForFunction(() => typeof window.releaseMembershipPng === 'function');
+    await page.getByRole('button', { name: 'Back to proposals' }).click();
+    await reopen.click();
+    await prepareZip.waitFor();
+    await page.evaluate(() => window.releaseMembershipPng());
+    assert.equal(await page.getByRole('button', { name: /^Download review ZIP / }).count(), 0);
+    await judgment.fill('Current package preparation.');
+    await prepareZip.click();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: /^Download review ZIP / }).click();
+    const path = await (await download).path();
+    const entry = name => execFileSync('unzip', ['-p', path, name]);
+    const manifest = JSON.parse(entry('manifest.json'));
+    assert.equal(Object.keys(manifest.results).length, 2);
+    assert.ok(entry('review.md').toString().includes('Current package preparation.'));
+    for (const map of [firstMap, secondMap]) {
+      const [, row] = Object.entries(manifest.results).find(([subnet]) => map.name.includes(subnet));
+      assert.equal(row.image, map.name);
+      assert.equal(row.basis, 'projected');
+      assert.equal(row.members, 49);
+      assert.equal(manifest.files[row.image], createHash('sha256').update(map.bytes).digest('hex'));
+      assert.deepEqual(entry(row.image), map.bytes);
+      assert.ok(entry('review.md').toString().includes('](' + row.image + ')'));
+    }
   } else await checkMembership(page, replica, queryPaths);
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
 } finally {
@@ -428,6 +488,15 @@ async function checkSplit(page, replica) {
   console.log('Browser verified prepared Split, two observed-basis result maps, certified source download, offline reopening, PNG/ZIP and copy parity.');
 }
 
+async function downloadMembershipMap(page) {
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download resulting committee PNG' }).click();
+  const file = await download;
+  const bytes = await readFile(await file.path());
+  assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  return { name: file.suggestedFilename(), bytes };
+}
+
 async function checkMembership(page, replica, queryPaths) {
   const open = page.getByRole('button', { name: 'Open Membership proposal #90' });
   await open.focus();
@@ -438,8 +507,10 @@ async function checkMembership(page, replica, queryPaths) {
   await page.getByText('Unmapped nodes (1)', { exact: true }).waitFor();
   await page.getByLabel('Map view').selectOption('changes');
   await page.getByRole('group', { name: 'Before and after changes registered locations' }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Download resulting committee PNG' }).count(), 0);
   await page.getByLabel('Map view').selectOption('result');
   await map.waitFor();
+  const direct = await downloadMembershipMap(page);
   await page.getByText('Registered topology comparison', { exact: true }).click();
   await page.getByRole('columnheader', { name: 'Nodes with missing grouping' }).waitFor();
   await page.getByText('Technical evidence', { exact: true }).click();
@@ -512,6 +583,16 @@ async function checkMembership(page, replica, queryPaths) {
     assert.deepEqual(entry('certified-snapshot.didbin'), readEntry('certified-snapshot.didbin'));
     assert.match(entry('review.md').toString(), /\*\*VOTE\*\*: Pending/);
     assert.equal(metadata.registry, manifest.registry);
+    const [[subnet, result]] = Object.entries(metadata.results);
+    assert.ok(direct.name.includes(subnet));
+    assert.equal(result.image, direct.name);
+    assert.equal(result.basis, 'projected');
+    assert.equal(result.members, 50);
+    assert.equal(result.located, 49);
+    assert.match(result.rosterSha256, /^[a-f0-9]{64}$/);
+    assert.equal(metadata.files[result.image], digest(direct.bytes));
+    assert.deepEqual(entry(result.image), direct.bytes);
+    assert.ok(entry('review.md').toString().includes('](' + result.image + ')'));
     prepared.set(name, { zip: await readFile(path), markdown: entry('review.md').toString() });
   }
   assert.ok([...prepared.values()].some(item => item.markdown.includes('Recommend adoption')));
