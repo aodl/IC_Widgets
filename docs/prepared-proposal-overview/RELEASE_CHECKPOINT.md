@@ -18,6 +18,22 @@ The local candidate pairs a generic Nexus overview with the Inspector proposal v
 
 The local archive `.local/prepared-module-preload/prepared-proposal-overview-wasm.tar.gz` has SHA-256 `0ae26e5b5305ca68964bc25b3459308e1a264969263193bbf741f2bcbe4dafc5`. Its manifest and checksum ledger give the raw and compressed sizes and digests. Each of the six gzip members decompresses to its paired raw member. The source trees, individual files and archive contents were checked against the manifest. The preload iteration rebuilt Inspector only.
 
+### Independent source reproduction
+
+All three candidate modules were rebuilt from separate exports of the pinned source trees. The comparison matched all three raw Wasms and all three gzip packages byte-for-byte. The extracted Reviewer Candid also matched. The frozen archive remained intact.
+
+Run the locked Wasm release build with Rust 1.96.0 and `CARGO_INCREMENTAL=0`. Reviewer uses `-p nexus-reviewer --features prepared-results`. Nexus uses `DFX_NETWORK=ic` and `NEXUS_HOST_CATALOGUE` pointing to `docs/examples/nns-review.json` in its source export. Inspector uses the locked web dependencies and `-p nexus-frontend` with these build variables.
+
+```sh
+DFX_NETWORK=ic
+IC_WIDGET_EMBED_VIEW=inspector
+IC_WIDGET_PREPARED_OVERVIEW=1
+CANISTER_ID_REVIEWER=s34gv-3qaaa-aaaar-qcifa-cai
+IC_WIDGET_HOST_ORIGIN=https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net
+```
+
+The reproduction used `cargo build --locked --offline --release --target wasm32-unknown-unknown` and `gzip -n -c` with gzip 1.10's default compression level. Toolchain details, the Inspector lockfile digest and the Nexus catalogue digest are recorded under `.local/prepared-module-preload/reviewer-reproduction/` and `.local/prepared-module-preload/frontend-reproduction/`.
+
 ## Evidence at this checkpoint
 
 | Check | Result |
