@@ -228,7 +228,14 @@ async function checkOverviewAccessibility(page, frame, replica, queryPaths) {
   await page.keyboard.press('Enter');
   await frame.getByRole('columnheader', { name: 'Nodes with missing grouping' }).waitFor();
   assert.equal(await page.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
-  assert.equal(await frame.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
+  const reflow = await frame.locator('html').evaluate(html => ({
+    width: html.clientWidth, total: html.scrollWidth,
+    outside: [...html.querySelectorAll('#review *')].filter(el => el.getBoundingClientRect().right > html.clientWidth
+      && !el.parentElement.closest('.table-wrap, .map-frame')).slice(0, 15).map(el => ({
+      element: el.tagName + '.' + el.className, text: el.textContent.slice(0, 100), width: Math.round(el.getBoundingClientRect().width),
+    })),
+  }));
+  assert.equal(reflow.total, reflow.width, JSON.stringify(reflow));
   await page.setViewportSize(viewport);
   const back = frame.getByRole('button', { name: 'Back to proposals' });
   await back.focus();

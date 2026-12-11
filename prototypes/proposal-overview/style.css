@@ -40,5 +40,6 @@ select { font: inherit; padding: 0.35rem; }
 summary { cursor: pointer; }
 
 #review { overflow-wrap: anywhere; }
+#review label:has(> select) { grid-template-columns: minmax(0, 1fr); }
 
 button[aria-disabled='true'] { cursor: wait; }
