@@ -870,8 +870,8 @@ async function checkAdministration(page, replica) {
 
 
 async function checkLifecycleCatalogue(page) {
-  await page.getByText('Discovery covers public proposals awaiting a decision or accepting votes. '
-    + 'Proposals marked ineligible for voting rewards are excluded.', { exact: true }).waitFor();
+  await page.getByText('Public proposals awaiting a decision or accepting votes. '
+    + 'Proposals ineligible for voting rewards are excluded.', { exact: true }).waitFor();
   const catalogue = page.getByRole('list', { name: 'Prepared proposals' });
   const card = id => catalogue.getByRole('listitem').filter({
     has: page.getByRole('heading', { name: new RegExp('^#' + id + ' · ') }),
@@ -894,7 +894,7 @@ async function checkLifecycleCatalogue(page) {
 
 async function checkSessionCatalogue(page) {
   const frame = page.frameLocator('iframe[title="Proposal overview"]');
-  await frame.getByText(/^Discovery covers public proposals/).waitFor();
+  await frame.getByText(/^Public proposals awaiting a decision/).waitFor();
   for (const [family, id] of [['Membership', 90], ['Split', 91], ['Merge', 92]]) {
     await frame.getByRole('button', { name: 'Open ' + family + ' proposal #' + id }).waitFor();
   }

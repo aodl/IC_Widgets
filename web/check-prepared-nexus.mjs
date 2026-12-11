@@ -48,7 +48,7 @@ export async function checkPreparedNexusZoom(page, setZoom) {
   assert.equal(await setZoom(2), 2);
   await page.waitForFunction(width => innerWidth <= width / 2 + 1, initialWidth);
   const scope = await frame.locator('#overview').ariaSnapshot();
-  assert.match(scope, /heading "NNS proposals"[\s\S]*Discovery covers public proposals[\s\S]*Governance scan/);
+  assert.match(scope, /heading "NNS proposals"[\s\S]*Public proposals awaiting a decision[\s\S]*Governance scan/);
   await noHorizontalOverflow(page.locator('html'));
   await noHorizontalOverflow(frame.locator('html'));
   await focus.focus();
@@ -89,7 +89,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     const expired = 'The last observed deadline has passed. Voting status is unverified.';
     const aging = 'Voting information needs a fresh Governance observation.';
     await card.getByText(accepting, { exact: true }).waitFor();
-    const observed = Date.parse((await card.getByText(/ · Observed /).textContent()).split(' · Observed ')[1]);
+    const observed = Date.parse(await card.getByText(/ · Observed /).locator('time').getAttribute('datetime'));
     await open.click();
     const detail = frame.locator('#review');
     await detail.getByText(accepting, { exact: true }).waitFor();
@@ -201,6 +201,8 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   const copied = await generated.inputValue();
   assert.match(copied, /\*\*VOTE\*\*: Pending/);
   assert.ok(copied.includes(note));
+  assert.match(copied, /would stay at 50 members\. 1 node would join and 1 node would leave\./);
+  assert.match(copied, /the check covered 1 of 24 listed subnets/);
   console.log('The embedded manual-copy fallback selected the full current review, including its summary and Pending vote.');
   await frame.getByRole('button', { name: 'Prepare and retain review ZIP' }).click();
   await frame.getByText(/Review ZIP prepared and retained/).waitFor();

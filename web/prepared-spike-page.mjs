@@ -2,6 +2,17 @@ import { readPreparedCatalogue } from './prepared-spike-catalogue.mjs';
 import { results, saved, status, button, date, el, votingNote, updateVotingNotes, overviewReturn,
   resultFocus, restoreResultPosition } from './prepared-spike-view.mjs';
 
+const catalogueDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
+});
+
+function catalogueTime(nanos) {
+  const instant = date(nanos);
+  return Object.assign(el('time', catalogueDate.format(new Date(instant)) + ' UTC'), {
+    dateTime: instant, title: instant,
+  });
+}
+
 export async function mountPreparedOverview(connection) {
   const selection = { current: 0 };
   const notice = el('p', 'Opening Saved reviews…');
@@ -29,12 +40,12 @@ export async function mountPreparedOverview(connection) {
 
   const refresh = button('Refresh proposal list', () => void loadCatalogue());
   refresh.setAttribute('aria-describedby', status.id);
-  status.before(el('p', 'Discovery covers public proposals awaiting a decision or accepting votes. '
-    + 'Proposals marked ineligible for voting rewards are excluded.'));
+  status.before(el('p', 'Public proposals awaiting a decision or accepting votes. '
+    + 'Proposals ineligible for voting rewards are excluded.'));
   status.after(refresh);
   async function loadCatalogue() {
     const ticket = ++selection.current;
-    const previousStatus = status.textContent;
+    const previousStatus = [...status.childNodes];
     const loading = 'Checking the prepared proposal list…';
     refresh.setAttribute('aria-disabled', 'true');
     status.textContent = loading;
@@ -44,9 +55,9 @@ export async function mountPreparedOverview(connection) {
       const focus = resultFocus();
       status.textContent = catalogue.complete_discovery ? 'Governance scan complete for this scope.'
         : 'Governance scan incomplete. Additional proposals may be missing.';
-      if (catalogue.scanned_at_ns[0]) status.append(' Last scan ' + date(catalogue.scanned_at_ns[0]) + '.');
+      if (catalogue.scanned_at_ns[0]) status.append(' Last scan ', catalogueTime(catalogue.scanned_at_ns[0]), '.');
       const [service] = catalogue.service;
-      if (service) status.append(service.enabled ? ' ' + service.state + '.' : ' Automatic preparation is paused.');
+      if (service) status.append(service.enabled ? ' ' + service.state + '.' : ' Preparation is paused.');
       const list = el('ul');
       list.className = 'proposals';
       list.setAttribute('role', 'list');
@@ -58,19 +69,21 @@ export async function mountPreparedOverview(connection) {
         const decision = ['Awaiting decision', 'Rejected', 'Adopted', 'Executed', 'Failed'][observed?.decision_status - 1]
           || 'Decision status unverified';
         const card = el('li');
+        const decisionStatus = el('p', decision);
+        if (observed) decisionStatus.append(' · Observed ', catalogueTime(observed.received_at_ns));
         card.append(el('h2', '#' + row.id + ' · ' + (row.title[0] || family)),
-          el('p', decision + (observed ? ' · Observed ' + date(observed.received_at_ns) : '')),
-          votingNote(observed), el('p', row.state));
+          decisionStatus, votingNote(observed), el('p', row.state));
         if (row.result_sha256[0]) {
           const [basis] = row.evidence_basis;
           if (basis) {
             const [pin] = basis.registry_version;
             const [revalidation] = basis.revalidation;
             const expired = BigInt(Date.now()) * 1_000_000n >= basis.refresh_after_ns;
-            card.append(el('p', (pin === undefined ? 'Registry pin unavailable' : 'Registry ' + pin)
-              + ' · Evidence prepared ' + date(basis.prepared_at_ns)
-              + (revalidation ? ' · Registry pin confirmed ' + date(revalidation.checked_at_ns) : '')
-              + (expired && observed?.decision_status === 1 ? ' · Evidence refresh due' : '')));
+            const evidence = el('p', pin === undefined ? 'Registry pin unavailable' : 'Registry ' + pin);
+            evidence.append(' · Evidence prepared ', catalogueTime(basis.prepared_at_ns));
+            if (revalidation) evidence.append(' · Pin confirmed ', catalogueTime(revalidation.checked_at_ns));
+            if (expired && observed?.decision_status === 1) evidence.append(' · Evidence refresh due');
+            card.append(evidence);
           }
           const feedback = el('p');
           feedback.id = 'prepared-result-status-' + row.id;
@@ -115,7 +128,7 @@ export async function mountPreparedOverview(connection) {
       if (ticket === selection.current) status.textContent = 'The proposal list could not be verified.';
     } finally {
       refresh.removeAttribute('aria-disabled');
-      if (ticket !== selection.current && status.textContent === loading) status.textContent = previousStatus;
+      if (ticket !== selection.current && status.textContent === loading) status.replaceChildren(...previousStatus);
     }
   }
   await loadCatalogue();

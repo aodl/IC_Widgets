@@ -18,6 +18,19 @@ function render(data, draft, style) {
     return [subnet.toText(), state.baseline.member_count, projected?.member_count ?? 'Unavailable',
       projected?.added.length ?? 'Unavailable', projected?.removed.length ?? 'Unavailable'];
   });
+  const [single] = comparisons;
+  let outcome;
+  if (comparisons.length === 1 && typeof single[2] === 'number') {
+    const [subnet, before, after, added, removed] = single;
+    const count = after === before ? 'would stay at ' + after : 'would go from ' + before + ' to ' + after;
+    const change = [added && added + (added === 1 ? ' node would join' : ' nodes would join'),
+      removed && removed + (removed === 1 ? ' node would leave' : ' nodes would leave')].filter(Boolean);
+    outcome = 'Subnet `' + subnet + '` ' + count + (after === 1 ? ' member.' : ' members.')
+      + (change.length ? ' ' + change.join(' and ') + '.' : '');
+  } else if (comparisons.length) {
+    outcome = markdownTable({ headers: ['Subnet', 'Observed members', 'Projected members', 'Added', 'Removed'],
+      rows: comparisons });
+  }
   const locationLimits = (data.membership?.comparisons ?? []).flatMap(([subnet, profile]) => {
     const { valid_pairs: known, total_pairs: total } = profile.selected.distances;
     return known < total ? ['Registered coordinates cover ' + known + ' of ' + total
@@ -36,16 +49,13 @@ function render(data, draft, style) {
     ...style.links.map(({ label, url }) => '[' + escape(label) + '](' + url + ')'),
     ...reviewDecision(draft),
     data.fixture && 'This comparison uses a disposable development fixture.',
-    comparisons.length && markdownTable({
-      headers: ['Subnet', 'Observed members', 'Projected members', 'Added', 'Removed'],
-      rows: comparisons,
-    }),
-    'Registry ' + pin + ' · Checked ' + review.listed_subnets
+    outcome,
+    'At Registry version ' + pin + ', the check covered ' + review.listed_subnets
       + (listed === undefined ? ' listed subnets. The total is unavailable.' : ' of ' + listed + ' listed subnets.'),
+    ...findings,
+    'The projection leaves open whether the change has executed or the incoming nodes have synchronized.',
     ...locationLimits,
     ...Array.from(data.maps ?? [], ([subnet, map]) => '![Resulting committee for subnet ' + subnet + '](' + map.name + ')'),
-    ...findings,
-    'Projected membership describes the requested change under the checked evidence. Execution and synchronization require separate evidence.',
     'Evidence revision `' + revision + '`. The attached certified snapshot includes '
       + (sourceReplies ? 'the retained wire requests and replies.' : 'source receipts. Raw replies are unavailable for this revision.'),
     style.footer,
