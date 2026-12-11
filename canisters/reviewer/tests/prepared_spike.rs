@@ -31,6 +31,25 @@ struct Change {
 }
 
 #[derive(CandidType)]
+struct Remove {
+    node_ids: Vec<Principal>,
+}
+
+#[derive(CandidType, serde::Deserialize)]
+struct CapturedMembershipProfiles {
+    comparisons: std::collections::BTreeMap<Principal, nexus_review_engine::MembershipComparison>,
+}
+
+type MembershipResult = (
+    u16,
+    Sources,
+    LiveReview,
+    Vec<LiveReceipt>,
+    Option<Vec<PreparedSourceReply>>,
+    CapturedMembershipProfiles,
+);
+
+#[derive(CandidType)]
 struct Configure {
     subnet_id: Principal,
     cooling_down: Option<bool>,
@@ -148,6 +167,37 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     for method in ["prepare_direct_registry", "enable_demo_listing"] {
         call::<()>(&pic, fixture, controller, method, encode_args(()).unwrap());
     }
+    let center = pb::dc::v1::DataCenterRecord {
+        id: "example".into(),
+        region: "EU,GB,London".into(),
+        owner: "Fixture owner".into(),
+        gps: Some(pb::dc::v1::Gps {
+            latitude: 51.5,
+            longitude: -0.1,
+        }),
+    };
+    let no_operator = pb::node::v1::NodeRecord {
+        node_operator_id: id(23, 42).as_slice().to_vec(),
+        ..Default::default()
+    };
+    for (key, bytes) in [
+        (
+            "data_center_record_example".to_owned(),
+            center.encode_to_vec(),
+        ),
+        (
+            format!("node_record_{}", id(21, 2)),
+            no_operator.encode_to_vec(),
+        ),
+    ] {
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "set_direct_registry_record",
+            encode_args((key, Some(bytes))).unwrap(),
+        );
+    }
     let sources = Sources {
         governance: fixture,
         registry: fixture,
@@ -259,6 +309,9 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
         assert_eq!(before.result_sha256, migrated.result_sha256);
         assert_eq!(before.source_calls, migrated.source_calls);
         println!("Migrated the preceding single-slot Wasm with unchanged result bytes.");
+        if std::env::var_os("CHECK_PREPARED_BROWSER").is_some() {
+            check_browser(&mut pic, predecessor, "membership-legacy", None);
+        }
     }
     let range_end = |index| Principal::from_slice(&[0, 0, 0, 0, 0, 0, 0, index, 1, 1]);
     let proposal = ProposalInfo {
@@ -359,7 +412,7 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     assert_eq!(prepared.state, "Prepared");
     assert!(prepared.complete_discovery);
     assert_eq!(prepared.proposal, Some(90));
-    assert_eq!(prepared.result_schema, Some(1));
+    assert_eq!(prepared.result_schema, Some(7));
     let result = prepared.result.as_ref().unwrap();
     assert_eq!(prepared.result_sha256, Some(sha256(result)));
     let (analysis, provenance, review, receipts, archive): (
@@ -409,6 +462,13 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     assert_eq!(proposed.member_count, 50);
     assert_eq!(proposed.added, [id(21, 1201)]);
     assert_eq!(proposed.removed, [id(21, 1)]);
+
+    let (_, _, _, _, _, profiles): MembershipResult = candid::decode_args(result).unwrap();
+    let profile = &profiles.comparisons[&id(22, 0)];
+    assert_eq!(profile.selected.members, proposed.members);
+    assert_eq!(profile.baseline.members, comparison.baseline.members);
+    assert_eq!(profile.selected.distances.valid_pairs, 49 * 48 / 2);
+    assert_eq!(profile.selected.distances.total_pairs, 50 * 49 / 2);
 
     if std::env::var_os("PREPARED_NEXUS_ROOT").is_some() {
         check_browser(&mut pic, reviewer, "nexus", None);
@@ -570,6 +630,50 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     );
     let (_, still_split) = read(&pic, reviewer, viewer_b, 91);
     assert_eq!(still_split.result_sha256, prepared_split.result_sha256);
+
+    let removal = ProposalInfo {
+        id: Some(ProposalId { id: 94 }),
+        status: 1,
+        reward_status: Some(1),
+        deadline_timestamp_seconds: Some(deadline + 600),
+        executed_timestamp_seconds: 0,
+        failed_timestamp_seconds: None,
+        decided_timestamp_seconds: None,
+        topic: 3,
+        proposal_timestamp_seconds: seconds,
+        proposal: Some(Proposal {
+            title: Some("Synthetic removal from two subnets".into()),
+            summary: String::new(),
+            action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: 13,
+                payload: encode_one(Remove {
+                    node_ids: vec![id(21, 1), id(21, 51)],
+                })
+                .unwrap(),
+            })),
+        }),
+    };
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_demo_proposal",
+        encode_args((94u64, encode_one(Some(removal)).unwrap())).unwrap(),
+    );
+    discover(&pic, controller).unwrap();
+    tick(&pic, controller).unwrap();
+    let (_, multiple) = read(&pic, reviewer, viewer_a, 94);
+    let (_, _, _, _, _, profiles): MembershipResult =
+        candid::decode_args(multiple.result.as_ref().unwrap()).unwrap();
+    assert_eq!(profiles.comparisons.len(), 2);
+    for (subnet, removed) in [(id(22, 0), id(21, 1)), (id(22, 1), id(21, 51))] {
+        let profile = &profiles.comparisons[&subnet];
+        assert_eq!(profile.baseline.member_count, 50);
+        assert_eq!(profile.selected.member_count, 49);
+        assert_eq!(profile.selected.removed, [removed]);
+        assert!(!profile.selected.members.contains(&removed));
+    }
+    check_browser(&mut pic, reviewer, "membership-multi", None);
 
     // Fill the bounded source fixture until its listing drops both original cases.
     for id in 200..209 {
@@ -2163,6 +2267,14 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
     let warm_stable = pilot.stable_bytes();
     let warm_jobs = warm.service.as_ref().unwrap().jobs_started;
     let warm_calls = warm.service.as_ref().unwrap().source_calls;
+    for id in [1000, 1002, 1004, 1006] {
+        let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, id);
+        assert_eq!(
+            snapshot.result_schema,
+            Some(7),
+            "scheduled Membership profile #{id}"
+        );
+    }
     let exact = warm
         .rows
         .iter()

@@ -1,5 +1,5 @@
 import { IDL } from '@icp-sdk/core/candid';
-import { committee } from '../prototypes/proposal-overview/committee.js';
+import { mountPreparedMembership } from './src/prepared-membership-profile.js';
 import { preparedRead, readPreparedCatalogue, readPreparedReply, routingDiscoveryReceipt } from './prepared-spike-client.mjs';
 import { reviewZip } from './src/review-export.js';
 import { saveFile } from './src/view.js';
@@ -19,6 +19,13 @@ const detail = document.querySelector('#review');
 const results = document.querySelector('#results');
 const saved = document.querySelector('#saved');
 const status = document.querySelector('#status');
+let disposeMembership;
+
+function replaceDetail(...children) {
+  disposeMembership?.();
+  disposeMembership = undefined;
+  detail.replaceChildren(...children);
+}
 
 function el(tag, value) {
   const node = document.createElement(tag);
@@ -97,36 +104,20 @@ function downloadSources(data, wire) {
 }
 
 function show(data, trigger, wire, save, publication) {
-  const { snapshot, review, sources, version, receipts, revision } = data;
+  const { review, sources, version, receipts, revision } = data;
   const [proposal] = review.report.manifest.proposals;
   const title = review.proposal_text[0]?.[0]?.title[0] || 'Membership change';
   const heading = el('h1', '#' + proposal.id + ' · ' + title);
-  const note = save ? voteLabel(snapshot.observed[0]) : 'Saved evidence · Historical snapshot';
+  const note = save ? voteLabel(data.votingObservation) : 'Saved evidence · Historical snapshot';
   const back = button('Back to proposals', () => {
     detail.hidden = true;
-    detail.replaceChildren();
+    replaceDetail();
     overview.hidden = false;
     trigger.focus();
   });
-  detail.replaceChildren(back, heading, el('p', note), el('h2', 'Proposed committee changes'));
-  for (const [subnet, comparison] of review.report.scenarios[0]?.subnets ?? []) {
-    const projected = comparison.after_steps[0]?.[0];
-    const committees = el('ul');
-    committees.className = 'committees';
-    committees.setAttribute('role', 'list');
-    committees.append(committee({
-      label: 'Observed committee', count: comparison.baseline.member_count,
-      changed: projected?.removed.length ?? 0, changeLabel: 'leaving',
-    }));
-    if (projected) committees.append(committee({
-      label: 'Projected committee', count: projected.member_count,
-      changed: projected.added.length, changeLabel: 'joining',
-    }));
-    detail.append(el('h3', subnet.toText()), committees,
-      el('p', projected
-        ? projected.added.length + ' added · ' + projected.removed.length + ' removed. Outlined dots mark those members.'
-        : 'Projected committee unavailable.'));
-  }
+  const membership = mountPreparedMembership(data);
+  replaceDetail(back, heading, el('p', note), membership.section);
+  disposeMembership = membership.dispose;
   detail.append(el('p', 'Registry ' + review.report.manifest.registry_version
     + ' · Checked ' + review.listed_subnets + ' of '
     + (review.total_listed_subnets[0] ?? 'an unknown number of') + ' listed subnets.'));
@@ -196,12 +187,12 @@ export async function mountPreparedOverview(connection) {
     const back = () => {
       inspector.stop();
       detail.hidden = true;
-      detail.replaceChildren();
+      replaceDetail();
       overview.hidden = false;
       trigger?.focus();
     };
     const inspector = mountSplitInspector(undefined, { onSaved: () => library.refresh() });
-    detail.replaceChildren(button('Back to proposals', back), inspector.section);
+    replaceDetail(button('Back to proposals', back), inspector.section);
     if (data) {
       const evidence = el('details');
       evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision),
@@ -219,12 +210,12 @@ export async function mountPreparedOverview(connection) {
       selection++;
       inspector.clear();
       detail.hidden = true;
-      detail.replaceChildren();
+      replaceDetail();
       overview.hidden = false;
       trigger.focus();
     };
     const inspector = mountSubnetOperation({ back, backLabel: 'Back to proposals', onSaved: () => library.refresh() });
-    detail.replaceChildren(inspector.section, inspector.status);
+    replaceDetail(inspector.section, inspector.status);
     overview.hidden = true;
     detail.hidden = false;
     if (data && wire) {
@@ -265,14 +256,14 @@ export async function mountPreparedOverview(connection) {
       selection++;
       inspector.dispose();
       detail.hidden = true;
-      detail.replaceChildren();
+      replaceDetail();
       overview.hidden = false;
       (trigger.isConnected ? trigger : saved.querySelector('[data-boundary-case="' + savedCase?.id + '"]'))?.focus();
     });
     const evidence = el('details');
     evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision),
       button('Download source evidence', () => downloadSources(data, captured?.preparedWire ?? wire)));
-    detail.replaceChildren(back, inspector.section, evidence);
+    replaceDetail(back, inspector.section, evidence);
     overview.hidden = true;
     detail.hidden = false;
     await inspector.openPrepared(id, data.boundary, captured, Boolean(savedCase));
@@ -299,7 +290,7 @@ export async function mountPreparedOverview(connection) {
     const back = button('Back to proposals', () => {
       selection++;
       detail.hidden = true;
-      detail.replaceChildren();
+      replaceDetail();
       overview.hidden = false;
       (trigger.isConnected ? trigger : saved.querySelector('[data-firewall-case="' + savedCase?.id + '"]'))?.focus();
     });
@@ -309,7 +300,7 @@ export async function mountPreparedOverview(connection) {
     await renderFirewallReview(review, status, data.firewall, row.provenance, row,
       { projection: data.firewallProjection, verifiedPrepared: true, active, onSaved: () => library.refresh() });
     if (!active()) return;
-    detail.replaceChildren(back, savedCase ? el('p', 'Saved certified Firewall evidence') : el('p', voteLabel(data.snapshot.observed[0])),
+    replaceDetail(back, savedCase ? el('p', 'Saved certified Firewall evidence') : el('p', voteLabel(data.snapshot.observed[0])),
       review, status, evidence);
     overview.hidden = true;
     detail.hidden = false;
@@ -337,7 +328,7 @@ export async function mountPreparedOverview(connection) {
     const close = () => {
       inspector.stop();
       detail.hidden = true;
-      detail.replaceChildren();
+      replaceDetail();
       overview.hidden = false;
       (trigger.isConnected ? trigger : saved.querySelector('[data-administration-case="' + id + '"]'))?.focus();
     };
@@ -348,7 +339,7 @@ export async function mountPreparedOverview(connection) {
     const evidence = el('details');
     evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision),
       button('Download source evidence', () => downloadSources(data, wire)));
-    detail.replaceChildren(back, inspector.section, evidence);
+    replaceDetail(back, inspector.section, evidence);
     detail.hidden = false;
     overview.hidden = true;
     try {

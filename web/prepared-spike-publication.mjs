@@ -18,6 +18,11 @@ function render(data, draft, style) {
     return [subnet.toText(), state.baseline.member_count, projected?.member_count ?? 'Unavailable',
       projected?.added.length ?? 'Unavailable', projected?.removed.length ?? 'Unavailable'];
   });
+  const locationLimits = (data.membership?.comparisons ?? []).flatMap(([subnet, profile]) => {
+    const { valid_pairs: known, total_pairs: total } = profile.selected.distances;
+    return known < total ? ['Registered coordinates cover ' + known + ' of ' + total
+      + ' node pairs in the projected committee for `' + subnet.toText() + '`.'] : [];
+  });
   const listed = review.total_listed_subnets[0];
   const checks = scenario ? reviewCheckSummary(review.review_checks?.[0], branch(scenario.id)).instructions : [];
   const findings = checks.flatMap(({ publication }) => [
@@ -30,13 +35,14 @@ function render(data, draft, style) {
     style.attribution && escape(style.attribution),
     ...style.links.map(({ label, url }) => '[' + escape(label) + '](' + url + ')'),
     ...reviewDecision(draft),
-    'This comparison uses a disposable development fixture.',
+    data.fixture && 'This comparison uses a disposable development fixture.',
     comparisons.length && markdownTable({
       headers: ['Subnet', 'Observed members', 'Projected members', 'Added', 'Removed'],
       rows: comparisons,
     }),
     'Registry ' + pin + ' · Checked ' + review.listed_subnets
       + (listed === undefined ? ' listed subnets. The total is unavailable.' : ' of ' + listed + ' listed subnets.'),
+    ...locationLimits,
     ...findings,
     'Projected membership describes the requested change under the checked evidence. Execution and synchronization require separate evidence.',
     'Evidence revision `' + revision + '`. The attached certified snapshot includes '

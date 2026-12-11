@@ -69,7 +69,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   await open.focus();
   const detailStart = performance.now();
   await page.keyboard.press('Enter');
-  await frame.getByText('50 members · 1 joining', { exact: true }).waitFor();
+  await frame.getByText('The proposed result has 50 nodes. 1 join and 1 leave.', { exact: true }).waitFor();
   const detailMs = Math.round(performance.now() - detailStart);
   const pin = await registry.textContent();
   const activeQueries = queryPaths.length;

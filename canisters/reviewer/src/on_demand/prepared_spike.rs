@@ -14,6 +14,9 @@ use nexus_ic_sources::governance::{
     voting::{VotingObservation, VotingWindow},
 };
 use nexus_ic_sources::subnet_operations::{MERGE_SUBNETS, UPDATE_SUBNET};
+use nexus_review_engine::{
+    DataCenter, MembershipComparison, Node, Operator, Record, TopologyEvidence, compare_membership,
+};
 
 use super::*;
 
@@ -450,8 +453,103 @@ fn metadata(observation: VotingObservation, receipt_sha256: Option<Hash>) -> Pre
     }
 }
 
+#[derive(CandidType, Deserialize)]
+struct MembershipProfiles {
+    comparisons: BTreeMap<Principal, MembershipComparison>,
+    nodes: BTreeMap<Principal, Record<Node>>,
+    operators: BTreeMap<Principal, Record<Operator>>,
+    data_centers: BTreeMap<String, Record<DataCenter>>,
+}
+
+async fn membership_profiles(
+    request: &mut Request,
+    source: Principal,
+    review: &LiveReview,
+) -> Option<MembershipProfiles> {
+    let pin = review.report.manifest.registry_version;
+    let scenario = review.report.scenarios.first()?;
+    let rules = review.subnet_rules.as_ref()?;
+    let mut members = BTreeSet::new();
+    let mut selected = Vec::new();
+    for (subnet, view) in &scenario.subnets {
+        let Some(result) = view.after_steps.first().and_then(Option::as_ref) else {
+            continue;
+        };
+        let Some(rule) = rules.iter().find(|row| row.subnet == *subnet) else {
+            continue;
+        };
+        let scope: BTreeSet<_> = view
+            .baseline
+            .members
+            .iter()
+            .chain(&result.members)
+            .copied()
+            .collect();
+        if members.union(&scope).take(NODE_LIMIT + 1).count() > NODE_LIMIT {
+            continue;
+        }
+        members.extend(scope);
+        selected.push((*subnet, &view.baseline.members, &result.members, rule.kind));
+    }
+    if selected.is_empty() {
+        return None;
+    }
+    let mut base_archive = request.prepared_sources.take()?;
+    if base_archive.overflow {
+        request.prepared_sources = Some(base_archive);
+        return None;
+    }
+    let first_receipt = request.receipts.len();
+    request.prepared_sources = Some(PreparedSourceArchive {
+        bytes: base_archive.bytes,
+        ..PreparedSourceArchive::default()
+    });
+    let mut graph = detail::RegistryGraph::default();
+    let resolved = graph
+        .resolve(
+            &mut registry::Resolver {
+                request,
+                source,
+                version: pin,
+                chunks: BTreeMap::new(),
+                pinned: true,
+            },
+            members,
+            None,
+        )
+        .await;
+    let mut profiles_archive = request.prepared_sources.take().expect("membership archive");
+    if profiles_archive.overflow || resolved.is_err() {
+        // The roster remains reviewable if the optional graph exceeds the
+        // prepared evidence budget. Resource counters still include those calls.
+        request.receipts.truncate(first_receipt);
+        request.prepared_sources = Some(base_archive);
+        return None;
+    }
+    base_archive.bytes = profiles_archive.bytes;
+    base_archive.replies.append(&mut profiles_archive.replies);
+    request.prepared_sources = Some(base_archive);
+    let evidence = TopologyEvidence {
+        nodes: &graph.nodes,
+        operators: &graph.operators,
+        data_centers: &graph.data_centers,
+    };
+    let comparisons = selected
+        .into_iter()
+        .map(|(subnet, before, after, kind)| {
+            (subnet, compare_membership(&evidence, before, after, kind))
+        })
+        .collect();
+    Some(MembershipProfiles {
+        comparisons,
+        nodes: graph.nodes,
+        operators: graph.operators,
+        data_centers: graph.data_centers,
+    })
+}
+
 enum PreparedAnalysis {
-    Membership(Box<LiveReview>),
+    Membership(Box<(LiveReview, Option<MembershipProfiles>)>),
     Split(Box<SplitObservation>),
     SubnetOperation(Box<ProposalInspection>),
     Boundary(Box<BoundaryReview>),
@@ -756,9 +854,14 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                     .await
                     .map(|review| PreparedAnalysis::Firewall(Box::new(review))),
                 (_, Some((function, _))) if governance::is_membership(function) => {
-                    review(request, sources, &[id])
-                        .await
-                        .map(|(review, _)| PreparedAnalysis::Membership(Box::new(review)))
+                    match review(request, sources, &[id]).await {
+                        Ok((review, _)) => {
+                            let profiles =
+                                membership_profiles(request, sources.registry, &review).await;
+                            Ok(PreparedAnalysis::Membership(Box::new((review, profiles))))
+                        }
+                        Err(error) => Err(error),
+                    }
                 }
                 _ => {
                     entry.snapshot.state = if entry.family.as_deref() == Some("Install code") {
@@ -830,16 +933,33 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
             let version = nexus_review_engine::ANALYSIS_VERSION;
             let mut status = "Prepared";
             let (schema, bytes) = match analysis {
-                PreparedAnalysis::Membership(review) => (
-                    1,
-                    candid::encode_args((
-                        version,
-                        sources,
-                        review,
-                        &request.receipts,
-                        source_replies,
-                    )),
-                ),
+                PreparedAnalysis::Membership(review) => {
+                    let (review, profiles) = *review;
+                    let with_profiles = profiles.map(|profiles| {
+                        candid::encode_args((
+                            version,
+                            sources,
+                            &review,
+                            &request.receipts,
+                            source_replies,
+                            profiles,
+                        ))
+                    });
+                    match with_profiles {
+                        Some(Ok(bytes)) if bytes.len() <= MAX_RESULT_BYTES => (7, Ok(bytes)),
+                        Some(Err(error)) => (7, Err(error)),
+                        _ => (
+                            1,
+                            candid::encode_args((
+                                version,
+                                sources,
+                                &review,
+                                &request.receipts,
+                                source_replies,
+                            )),
+                        ),
+                    }
+                }
                 PreparedAnalysis::Split(split) => (
                     2,
                     encode_specialist(request, sources, split, &archive.replies),

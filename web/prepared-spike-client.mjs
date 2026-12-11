@@ -62,6 +62,14 @@ const firewallResponse = IDL.Record({
 const administrationResponse = methods.observe_administration.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
 const specialistResponses = new Map([[2, splitResponse], [3, operationResponse], [4, boundaryResponse],
   [5, firewallResponse], [6, administrationResponse]]);
+const splitFields = splitResponse.fieldsAsObject[idlLabelToId('outcome')].alternativesAsObject[idlLabelToId('Ok')].fieldsAsObject;
+const comparisonResponse = methods.compare_membership_details.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
+const membershipProfiles = IDL.Record({
+  comparisons: IDL.Vec(IDL.Tuple(IDL.Principal, comparisonResponse.fieldsAsObject[idlLabelToId('comparison')])),
+  nodes: splitFields[idlLabelToId('nodes')],
+  operators: splitFields[idlLabelToId('operators')],
+  data_centers: splitFields[idlLabelToId('data_centers')],
+});
 const sourceReplyType = IDL.Record({
   observation: IDL.Nat64, argument: bytes, reply: IDL.Opt(bytes),
 });
@@ -120,11 +128,9 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
     trust, { historical });
   if (!catalogue) await verifyPreparedSnapshot({ ...trust, bytes: data, certificate, historical });
   const [snapshot] = IDL.decode([snapshotType], data);
-  if (catalogue) {
-    const row = catalogue.rows.find(row => row.id === snapshot.proposal[0]);
-    if (!await matchesDigest(data, row?.snapshot_sha256[0])) {
-      throw new Error('The prepared snapshot does not match the certified catalogue entry.');
-    }
+  const row = catalogue?.rows.find(row => row.id === snapshot.proposal[0]);
+  if (catalogue && !await matchesDigest(data, row?.snapshot_sha256[0])) {
+    throw new Error('The prepared snapshot does not match the certified catalogue entry.');
   }
   const [result] = snapshot.result;
   if (!result) return { snapshot };
@@ -163,26 +169,39 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
     }
     return { ...identity, ...family, version, sources, receipts: response.receipts, sourceReplies };
   }
-  if (schema !== undefined && schema !== 1) throw new Error('Prepared result schema is unsupported.');
-  const [version, sources, review, receipts, archive] = IDL.decode(
-    schema === 1 ? [...resultTypes, IDL.Opt(IDL.Vec(sourceReplyType))] : resultTypes, result,
-  );
+  if (schema !== undefined && schema !== 1 && schema !== 7) throw new Error('Prepared result schema is unsupported.');
+  const types = schema === undefined ? [...resultTypes] : [...resultTypes, IDL.Opt(IDL.Vec(sourceReplyType))];
+  if (schema === 7) types.push(membershipProfiles);
+  const [version, sources, review, receipts, archive, membership] = IDL.decode(types, result);
   const [wire] = archive ?? [];
-  if (schema === 1 && !wire) throw new Error('The certified source archive is missing.');
+  if (schema !== undefined && !wire) throw new Error('The certified source archive is missing.');
   const manifest = review.report.manifest;
   if (manifest.proposals.length !== 1 || manifest.proposals[0].id !== snapshot.proposal[0]
       || version !== manifest.analysis_version || review.review_context.length) {
     throw new Error('The prepared review is inconsistent with the catalogue entry.');
   }
   const sourceReplies = wire && await verifySourceReplies(wire, receipts);
-  return { ...identity, version, sources, review, receipts, sourceReplies };
+  if (membership) {
+    const subnets = new Map(review.report.scenarios[0]?.subnets.map(([id, view]) => [id.toText(), view]));
+    const sameRoster = (before, after) => before?.length === after.length
+      && before.every((id, i) => id.toText() === after[i].toText());
+    for (const [subnet, comparison] of membership.comparisons) {
+      const view = subnets.get(subnet.toText());
+      if (!sameRoster(view?.baseline.members, comparison.baseline.members)
+          || !sameRoster(view?.after_steps[0]?.[0]?.members, comparison.selected.members)) {
+        throw new Error('The certified membership profile differs from the prepared roster.');
+      }
+    }
+  }
+  return { ...identity, version, sources, review, receipts, sourceReplies, membership, fixture: trust.fixture,
+    votingObservation: historical ? undefined : (row ? row.observed[0] : snapshot.observed[0]) };
 }
 
 export async function connectPrepared({ host, canisterId, rootKey, local = false }) {
   const canister = Principal.fromText(canisterId);
   const agent = await HttpAgent.create({ host, rootKey, shouldFetchRootKey: local });
   if (!agent.rootKey) throw new Error('The certificate trust root is unavailable.');
-  const trust = { canister, rootKey: agent.rootKey };
+  const trust = { canister, rootKey: agent.rootKey, fixture: local || Boolean(rootKey) };
   const actor = Actor.createActor(() => IDL.Service({
     prepared_catalogue: IDL.Func([], [preparedRead], ['query']),
     prepared_result: IDL.Func([IDL.Nat64, bytes], [IDL.Variant({ Ok: preparedRead, Err: IDL.Text })], ['query']),

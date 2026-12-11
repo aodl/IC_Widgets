@@ -107,7 +107,24 @@ try {
   else if (family === 'firewall') await checkFirewall(page, replica);
   else if (family === 'firewall-refresh') await checkFirewallRefresh(page, replica, earlierProof);
   else if (family === 'administration') await checkAdministration(page, replica);
-  else await checkMembership(page, replica, queryPaths);
+  else if (family === 'membership-legacy') {
+    await page.getByRole('button', { name: 'Open Membership proposal #90' }).click();
+    await page.getByText(/This revision contains the committee counts/).waitFor();
+    assert.equal(await page.locator('#review canvas').count(), 0);
+    await page.getByRole('button', { name: 'Retain evidence' }).click();
+    await page.getByText('Evidence saved in this browser.').waitFor();
+  } else if (family === 'membership-multi') {
+    await page.getByRole('button', { name: 'Open Membership proposal #94' }).click();
+    const selector = page.getByLabel('Affected subnet');
+    await selector.waitFor();
+    assert.equal(await selector.locator('option').count(), 2);
+    await page.getByText('The proposed result has 49 nodes. 0 join and 1 leave.', { exact: true }).waitFor();
+    const first = await page.locator('#review h3').first().getAttribute('title');
+    await selector.selectOption({ index: 1 });
+    assert.notEqual(await page.locator('#review h3').first().getAttribute('title'), first);
+    await page.getByRole('group', { name: 'Resulting committee registered locations' }).waitFor();
+    assert.equal(await page.locator('#review canvas').count(), 1);
+  } else await checkMembership(page, replica, queryPaths);
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
 } finally {
   await browser.close();
@@ -415,8 +432,16 @@ async function checkMembership(page, replica, queryPaths) {
   const open = page.getByRole('button', { name: 'Open Membership proposal #90' });
   await open.focus();
   await page.keyboard.press('Enter');
-  await page.getByText('50 members · 1 leaving', { exact: true }).waitFor({ timeout: 8000 });
-  await page.getByText('50 members · 1 joining', { exact: true }).waitFor();
+  await page.getByText('The proposed result has 50 nodes. 1 join and 1 leave.', { exact: true }).waitFor({ timeout: 8000 });
+  const map = page.getByRole('group', { name: 'Resulting committee registered locations' });
+  await map.waitFor();
+  await page.getByText('Unmapped nodes (1)', { exact: true }).waitFor();
+  await page.getByLabel('Map view').selectOption('changes');
+  await page.getByRole('group', { name: 'Before and after changes registered locations' }).waitFor();
+  await page.getByLabel('Map view').selectOption('result');
+  await map.waitFor();
+  await page.getByText('Registered topology comparison', { exact: true }).click();
+  await page.getByRole('columnheader', { name: 'Nodes with missing grouping' }).waitFor();
   await page.getByText('Technical evidence', { exact: true }).click();
   async function downloadEvidence() {
     const download = page.waitForEvent('download');
@@ -452,6 +477,8 @@ async function checkMembership(page, replica, queryPaths) {
   await filter.fill('#90');
   await reopen.click();
   await page.getByText('Saved evidence · Historical snapshot').waitFor();
+  await map.waitFor();
+  await page.getByText('Unmapped nodes (1)', { exact: true }).waitFor();
   await page.getByText('Technical evidence', { exact: true }).click();
   await page.getByText(revision, { exact: true }).waitFor();
   await page.getByText(pinned, { exact: true }).first().waitFor();
