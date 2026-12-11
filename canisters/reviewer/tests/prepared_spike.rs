@@ -4697,7 +4697,7 @@ fn prepared_mixed_admission_captures_older_supported_work_at_production_prices()
     let fixture = PathBuf::from(std::env::var_os("PREPARED_SLOW_SOURCE_WASM").unwrap());
     let predecessor = PathBuf::from(std::env::var_os("PREPARED_PREVIOUS_RELEASE_DIR").unwrap());
     let candidate = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
-    let mut pilot =
+    let pilot =
         PreparedPilot::install_on_subnet(std::fs::read(fixture).unwrap(), &predecessor, true);
     pilot.pic.set_time(SystemTime::now().into());
     let governance = pilot.sources.governance;
