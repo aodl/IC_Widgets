@@ -157,6 +157,7 @@ try {
   else if (family === 'firewall') await checkFirewall(page, replica);
   else if (family === 'firewall-refresh') await checkFirewallRefresh(page, replica, earlierProof);
   else if (family === 'administration') await checkAdministration(page, replica);
+  else if (family === 'lifecycle') await checkLifecycleCatalogue(page);
   else if (family === 'membership-eviction') await checkMembershipEviction(page, replica, queryPaths);
   else if (family === 'membership-legacy') {
     await page.getByRole('button', { name: 'Open Membership proposal #90' }).click();
@@ -820,6 +821,26 @@ async function checkAdministration(page, replica) {
   console.log('Browser verified certified Administration evidence, native publication, offline reopening and earlier ZIP recovery.');
 }
 
+
+async function checkLifecycleCatalogue(page) {
+  const catalogue = page.getByRole('list', { name: 'Prepared proposals' });
+  const card = id => catalogue.getByRole('listitem').filter({
+    has: page.getByRole('heading', { name: new RegExp('^#' + id + ' · ') }),
+  });
+  for (const [id, decision] of [[1000, 'Executed'], [1001, 'Rejected'], [1002, 'Failed'], [1003, 'Adopted']]) {
+    const proposal = card(id);
+    await proposal.getByText(new RegExp('^' + decision + ' ·')).waitFor();
+    await proposal.getByText('Accepting votes at the last Governance observation.', { exact: true }).waitFor();
+  }
+  for (const id of [1004, 1005]) {
+    const proposal = card(id);
+    await proposal.getByText(/^Awaiting decision ·/).waitFor();
+    await proposal.getByText('Voting window unverified.', { exact: true }).waitFor();
+    assert.equal(await proposal.getByText(/^Voting closed/).count(), 0);
+  }
+  assert.equal(await catalogue.getByRole('button').count(), 0);
+  console.log('Chromium verified separate decision and voting labels, with unknown voting windows when reward status or deadline was missing.');
+}
 
 async function checkSessionCatalogue(page) {
   const frame = page.frameLocator('iframe[title="Proposal overview"]');

@@ -2475,8 +2475,8 @@ impl PreparedPilot {
                 payload,
             })),
             status,
-            reward,
-            deadline,
+            Some(reward),
+            Some(deadline),
         );
     }
 
@@ -2485,15 +2485,15 @@ impl PreparedPilot {
         proposal: u64,
         action: Option<Action>,
         status: i32,
-        reward: i32,
-        deadline: u64,
+        reward: Option<i32>,
+        deadline: Option<u64>,
     ) {
         let now = self.now() / 1_000_000_000;
         let info = ProposalInfo {
             id: Some(ProposalId { id: proposal }),
             status,
-            reward_status: Some(reward),
-            deadline_timestamp_seconds: Some(deadline),
+            reward_status: reward,
+            deadline_timestamp_seconds: deadline,
             executed_timestamp_seconds: if status == 4 { now - 1 } else { 0 },
             failed_timestamp_seconds: None,
             decided_timestamp_seconds: None,
@@ -2814,8 +2814,8 @@ fn prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails() {
                 motion_text: "Synthetic pagination marker".into(),
             }),
             decision,
-            reward,
-            if reward == 2 { expired } else { deadline },
+            Some(reward),
+            Some(if reward == 2 { expired } else { deadline }),
         );
     }
     let partial = (0..32)
@@ -3761,12 +3761,16 @@ fn check_prepared_upgrade(drain: bool) {
 #[test]
 #[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
 fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
-    let pilot = PreparedPilot::start();
+    let mut pilot = PreparedPilot::start();
+    pilot
+        .pic
+        .set_time((SystemTime::now() - Duration::from_secs(8)).into());
     let deadline = pilot.now() / 1_000_000_000 + 600;
     let cases = [
         (
             1000,
             Some(Action::InstallCode(candid::Reserved)),
+            4,
             "Recognised instruction; no code analysis",
         ),
         (
@@ -3774,13 +3778,32 @@ fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
             Some(Action::Motion {
                 motion_text: "Synthetic fixture".into(),
             }),
+            2,
             "No prepared analysis for this action",
         ),
-        (1002, None, "Proposal instruction unverified"),
+        (1002, None, 5, "Proposal instruction unverified"),
+        (
+            1003,
+            Some(Action::Motion {
+                motion_text: "Synthetic fixture".into(),
+            }),
+            3,
+            "No prepared analysis for this action",
+        ),
     ];
-    let expected = cases.each_ref().map(|(id, _, label)| (*id, *label));
-    for (id, action, _) in cases {
-        pilot.proposal_with_action(id, action, 4, 1, deadline);
+    let expected = cases
+        .each_ref()
+        .map(|(id, _, status, label)| (*id, *status, *label));
+    for (id, action, status, _) in cases {
+        pilot.proposal_with_action(id, action, status, Some(1), Some(deadline));
+    }
+    let missing_fields = [(1004, None, Some(deadline)), (1005, Some(1), None)];
+    for (id, reward, ends) in missing_fields {
+        let action = Action::ExecuteNnsFunction(ExecuteNnsFunction {
+            nns_function: 31,
+            payload: PreparedPilot::membership_payload(),
+        });
+        pilot.proposal_with_action(id, Some(action), 1, reward, ends);
     }
 
     pilot.schedule(true);
@@ -3788,7 +3811,7 @@ fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
         .find_map(|_| {
             pilot.pic.advance_time(Duration::from_secs(1));
             let state = pilot.tick_to_settlement();
-            (state.rows.len() == expected.len()
+            (state.rows.len() == expected.len() + missing_fields.len()
                 && state.rows.iter().all(|row| {
                     row.observed
                         .as_ref()
@@ -3796,22 +3819,27 @@ fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
                 }))
             .then_some(state)
         })
-        .expect("all three proposals were independently hydrated");
-    let actual: Vec<_> = verified
-        .rows
-        .iter()
-        .rev()
-        .map(|row| (row.id, row.state.as_str()))
-        .collect();
-    assert_eq!(actual, expected);
+        .expect("all lifecycle cases were independently hydrated");
     for row in &verified.rows {
         assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
+    }
+    for (id, decision, label) in expected {
+        let row = verified.rows.iter().find(|row| row.id == id).unwrap();
+        assert_eq!(row.state, label);
         let observation = row.observed.as_ref().unwrap();
-        assert_eq!(observation.decision_status, 4);
+        assert_eq!(observation.decision_status, decision);
         assert_eq!(observation.reward_status, Some(1));
     }
-    println!("Executed proposals still accepting votes: {actual:?}");
+    for (id, reward, ends) in missing_fields {
+        let row = verified.rows.iter().find(|row| row.id == id).unwrap();
+        assert_eq!(row.state, "Voting window unverified");
+        let observation = row.observed.as_ref().unwrap();
+        assert_eq!(observation.decision_status, 1);
+        assert_eq!(observation.reward_status, reward);
+        assert_eq!(observation.deadline_seconds, ends);
+    }
     pilot.schedule(false);
+    check_browser(&mut pilot.pic, pilot.reviewer, "lifecycle", None);
 }
 
 #[test]
