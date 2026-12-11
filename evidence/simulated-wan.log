@@ -1,0 +1,25 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_membership_and_split_share_the_certified_catalogue ... 2026-12-11T09:35:15.260536Z  INFO pocket_ic_server: The PocketIC server is listening on port 36795
+Interactive baseline: 154 ms, 9 source calls, 3751 reply bytes, 20368078 instructions, 86694459 cycles
+Interactive baseline: 110 ms, 3 source calls, 1136 reply bytes, 21252541 instructions, 53921136 cycles
+WAN fixture: 150 ms per response plus 5 Mbit/s per-response transfer. Total fixture scripts: 988030 bytes.
+COLD_PREPARED_NEXUS [{"overviewMs":2761,"firstDetailMs":2036,"startupScriptBytes":209235},{"overviewMs":3849,"firstDetailMs":3579,"startupScriptBytes":209235},{"overviewMs":3288,"firstDetailMs":2728,"startupScriptBytes":209235},{"overviewMs":2768,"firstDetailMs":2083,"startupScriptBytes":209235},{"overviewMs":2427,"firstDetailMs":2075,"startupScriptBytes":209235}]
+Warm certified catalogue at 390 px (n=20): p50 375 ms, p95 472 ms, range 315–482 ms.
+The embedded manual-copy fallback selected the full current review, including its summary and Pending vote.
+Locally held certified review at 390 px (n=20): p50 424 ms, p95 982 ms, range 333–1914 ms.
+Certified Nexus composition at 390 px. 2195 ms to the overview, 2531 ms to the cached network result. Focus, saved dashboard and offline ZIP verified.
+Browser verified a live prepared query, retained and reopened the same pinned evidence with identical source ZIP during an outage, migrated the earlier save, and restored keyboard focus.
+Split preparation and two queries: 347 ms, 91349989 cycles, 7 additional source calls, 57197 result bytes
+Browser verified prepared Split, two observed-basis result maps, certified source download, offline reopening, PNG/ZIP and copy parity.
+Two-entry catalogue: 750 certified bytes before certificate overhead
+Prepared Merge: 24327 result bytes; 426427-byte routing discovery page bound by its receipt
+Browser verified prepared Merge and configuration, destination-only result, original routing scope, three PNGs, copy parity and byte-identical ZIP reopening offline.
+Cold preparation: 505 ms, 408811361 cycles, 63 source calls, 7894 bytes, 46384104 instructions
+Prepared result 51977 bytes. Shared query 52257 bytes, viewers 31/39 ms. Stable allocation 16_842_752/25_231_360 bytes before/after.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 165.50s
+
