@@ -72,7 +72,16 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   await returnDashboard.waitFor();
   if (accessibility) {
     const dialog = page.getByRole('dialog', { name: title });
-    assert.match(await dialog.ariaSnapshot(), /iframe "Proposal overview"/);
+    assert.match(await dialog.ariaSnapshot(), /dialog "Proposal overview"[\s\S]*iframe/);
+    const ax = await page.context().newCDPSession(page);
+    try {
+      const { root } = await ax.send('DOM.getDocument');
+      const { nodeId } = await ax.send('DOM.querySelector', { nodeId: root.nodeId, selector: 'iframe[title="Proposal overview"]' });
+      const { nodes } = await ax.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+      assert.ok(nodes.some(node => !node.ignored && node.name?.value === title), 'Chromium exposes the frame title');
+    } finally {
+      await ax.detach();
+    }
     assert.equal(await returnDashboard.evaluate(el => el === document.activeElement), true);
     await page.keyboard.press('Tab');
     assert.equal(await iframe.evaluate(el => el === document.activeElement), true);
