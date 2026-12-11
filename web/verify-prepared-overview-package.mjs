@@ -69,6 +69,8 @@ async function verifyCandidate() {
     const iframe = page.locator('iframe[title="Proposal overview"]');
     assert.equal(await iframe.getAttribute('src'), widget + '/proposals');
     assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-same-origin allow-downloads');
+    await frame.getByText('Discovery covers public proposals awaiting a decision or accepting votes. '
+      + 'Proposals marked ineligible for voting rewards are excluded.', { exact: true }).waitFor();
     await frame.getByText('The proposal list could not be verified.', { exact: true }).waitFor();
     assert.ok(intercepted.includes('prepared_catalogue'));
     assert.ok(intercepted.every(method => ['prepared_catalogue', 'read_state'].includes(method)));

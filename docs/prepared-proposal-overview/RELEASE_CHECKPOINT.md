@@ -7,16 +7,16 @@ The local candidate pairs a generic Nexus overview with the Inspector proposal v
 | Module | Source revision | Tree |
 | --- | --- | --- |
 | Reviewer | `1174e313ba8627b6414d08f224d0df2975337cf0` | `196f5bf01d3ecbbdf9842de32a1cb6aed0810574` |
-| Inspector | `c76867079bc4d1c1814e852480741f00c0a8ad6f` | `cd4be29f4441032cbfc9d1048bd82a02d9e6d9d5` |
+| Inspector | `c0ba9b3f4744d16d6bf4f40421daa8fd3d238b85` | `4214175544a52197ce93bbb2dd86664c97184720` |
 | Network Nexus | `a16ef338247c65fb1a767b12ae155289a1ade30e` | `eca73d74acdd8c7ed38f6dc192727b4c31ebb028` |
 
 | Module | Candidate gzip SHA-256 and bytes | Exact predecessor gzip SHA-256 and bytes |
 | --- | --- | --- |
 | Reviewer | `abee98d1edbc69c3e0d4ae6956a96d38346c9dc7318464a8561a6e0af04a7054` · 1,420,549 | `d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88` · 1,331,230 |
-| Inspector | `53f963b86d4e7ab2b30da9d0eced22e14a885be06269555e570c81526fd04913` · 1,293,939 | `69a3bc90e8081d6145c50e2742694c7648e07df4cd79353dd4406f84058cdb99` · 873,553 |
+| Inspector | `b83cc6861a8162250b56eeabf9836dcb409d383832b04736b391c9d9d949e201` · 1,293,593 | `69a3bc90e8081d6145c50e2742694c7648e07df4cd79353dd4406f84058cdb99` · 873,553 |
 | Network Nexus | `ecabeda3cf3bcefc29492657cd50c0b9bedaa844521ccb8a02b0dbd5981df459` · 453,483 | `16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129` · 453,378 |
 
-The local archive `.local/prepared-module-preload/prepared-proposal-overview-wasm.tar.gz` has SHA-256 `0ae26e5b5305ca68964bc25b3459308e1a264969263193bbf741f2bcbe4dafc5`. Its manifest and checksum ledger give the raw and compressed sizes and digests. Each of the six gzip members decompresses to its paired raw member. The source trees, individual files and archive contents were checked against the manifest. The preload iteration rebuilt Inspector only.
+The local archive `.local/prepared-scope-label/prepared-proposal-overview-wasm.tar.gz` has SHA-256 `9a0da22f9e9cbce0889db889610b2868238bf320fe18e213ab6bda54aed4fd1b`. Its manifest and checksum ledger give the raw and compressed sizes and digests. Each gzip member decompresses to its paired raw member. The scope clarification rebuilt Inspector only. The earlier preload archive in `.local/prepared-module-preload/` retains Inspector gzip digest `53f963b86d4e7ab2b30da9d0eced22e14a885be06269555e570c81526fd04913` and its earlier evidence.
 
 ### Independent source reproduction
 
@@ -32,14 +32,14 @@ CANISTER_ID_REVIEWER=s34gv-3qaaa-aaaar-qcifa-cai
 IC_WIDGET_HOST_ORIGIN=https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net
 ```
 
-The reproduction used `cargo build --locked --offline --release --target wasm32-unknown-unknown` and `gzip -n -c` with gzip 1.10's default compression level. Toolchain details, the Inspector lockfile digest and the Nexus catalogue digest are recorded under `.local/prepared-module-preload/reviewer-reproduction/` and `.local/prepared-module-preload/frontend-reproduction/`.
+The reproduction used `cargo build --locked --offline --release --target wasm32-unknown-unknown` and `gzip -n -c` with gzip 1.10's default compression level. Toolchain details, the Inspector lockfile digest and the Nexus catalogue digest are recorded under `.local/prepared-module-preload/reviewer-reproduction/` and `.local/prepared-module-preload/frontend-reproduction/`. The scope clarification's Inspector reproduction is in `.local/prepared-scope-label/inspector-reproduction.log`.
 
 ## Evidence at this checkpoint
 
 | Check | Result |
 | --- | --- |
 | Overview to result, evidence, save, offline reopen and return | Composed Chromium exercised selection and focus, original evidence pins, draft retention, earlier ZIP bytes and offline reopen. Membership, Merge and Split keep their distinct map roles. |
-| Cold and warm browser performance | In the 390 × 850 simulated WAN fixture, median cold overview was 2,063 ms across five fresh contexts. First detail after the overview was 1,928 ms median. Opening it immediately after navigation was 3,990 ms median end to end. Warm overview was 288 ms p95 and local result reopening was 284 ms p95 across 20 samples each. |
+| Cold and warm browser performance | The scope clarification's 390 × 850 simulated WAN fixture measured a 2,143 ms median cold overview, a 2,144 ms median first detail and 4,562 ms median from navigation through an immediate detail opening across five fresh contexts. Warm overview was 310 ms p95 and local result reopening was 286 ms p95 across 20 samples each. |
 | Shared work and lifecycle | Independent callers read the same signed revision. Sixteen repeat result queries in the mixed workload caused zero extra source calls. Workload fixtures exercised voting closure, delayed callbacks, failed pagination, retained evidence and restart. |
 | Delivery and rollback | The frozen packages passed certified asset delivery and framing on a disposable gateway. Reverse rollback restored all three exact predecessor identities. Re-upgrading Reviewer recovered a paused prepared result with its original bytes. |
 | Accessibility and human comprehension | Keyboard, reflow and automated Orca speech checks are recorded. The [facilitated session](SESSION.md) is ready. The proposed four-of-five comprehension target within 60 seconds awaits human participants. |
@@ -49,7 +49,7 @@ The workloads, browser conditions and evidence locations are in the [journey rec
 
 ### Local source verification
 
-The source checks ran on IC Widgets `6883a386056b6cb86363b713700c93292c041843` (tree `eaa39f87b75f28b54cd86d820852adddb696eefa`) and the frozen Nexus revision above. Only documentation differs between the tested IC Widgets checkout and the frozen Inspector source.
+The source checks ran on IC Widgets `6883a386056b6cb86363b713700c93292c041843` (tree `eaa39f87b75f28b54cd86d820852adddb696eefa`) and the frozen Nexus revision above. Only documentation differs between that IC Widgets checkout and the preceding preload Inspector source. The scope clarification has separate browser and frozen-package checks below.
 
 - IC Widgets passed 102 web tests and 74 Rust tests. Formatting, native and Wasm Clippy with warnings denied, and the checked-in Reviewer JavaScript bindings also passed. The standard workspace invocation left 49 fixture-dependent tests ignored, including the 24 opt-in prepared service tests.
 - Network Nexus passed 21 JavaScript tests and all three descriptor certificate tests. The Rust workspace command passed and reported zero tests.
@@ -61,6 +61,8 @@ The fresh logs and tested source identities are in `.local/prepared-module-prelo
 The disposable eviction test also replayed the same signed catalogue and result after advancing the Chromium clock by two minutes. Both were refused as current without source work. The previously accepted case still reopened offline as a historical snapshot and exported the original certified bytes. The command-line verifier independently rejected an expired current read and authenticated the historical read with the original root, while rejecting modified bytes, a wrong canister and a wrong root. Logs are in `.local/prepared-module-preload/certificate-age/`.
 
 The frozen Reviewer and Chromium also exercised six independently hydrated lifecycle cases. Executed, Rejected, Failed and Adopted stayed distinct from the observed voting window. Two open Membership proposals with missing reward status or deadline remained visible with unverified voting windows. The catalogue offered no result for those cases or for the recognised-only, unsupported and unverified instructions in the same fixture. See `.local/prepared-module-preload/lifecycle-qualification/catalogue-browser.log`.
+
+The current Inspector explains the public discovery scope above the status and calls out the exclusion of reward-ineligible proposals. The browser fixture retained both open proposals with incomplete voting information and excluded the explicitly reward-ineligible proposal. The exact certified Inspector displayed that scope in the composed Nexus view and passed reverse rollback. All 102 web tests passed. The release logs, including the simulated WAN run, are in `.local/prepared-scope-label/`.
 
 Two independent Chromium profiles opened the same certified Membership snapshot. After the first profile saved a reviewer summary, local vote value, custom attribution and ZIP, the second profile verified identical snapshot bytes and opened its own retained case with a blank summary, Pending vote, default attribution and no prepared ZIPs. Both profiles left the public result, source-call count and admitted-job count unchanged. See `.local/prepared-module-preload/profile-privacy/browser.log`.
 
@@ -74,7 +76,7 @@ The maintained M0, M1 and M2 compatibility suites passed all ten opt-in tests on
 
 An older rollback test requires an identical collector report across the upgrade. Running it with the prepared package exposed a single changed field, total allocated stable pages. The exact installed-predecessor rehearsal now checks that field against management memory usage and compares every other collector and Registry field unchanged. The collector stayed disabled throughout. Stable allocation was 257 pages before the upgrade and 513 after both the upgrade and rollback. The 256-page increase equals the 16 MiB growth provision in the reserve model. The exact package rehearsal also passed certified delivery, framing, dashboard reopening and reverse rollback.
 
-Logs and frozen input hashes are under `.local/prepared-module-preload/legacy-compatibility/`. The earlier portable handoff contains the same runtime archives and predates these supplementary tests.
+Logs and frozen input hashes are under `.local/prepared-module-preload/legacy-compatibility/`. The earlier portable handoff contains the preload Inspector and predates these supplementary tests. The Reviewer and Nexus packages and all rollback packages carry forward.
 
 ### Historical result and publication replay
 
@@ -92,6 +94,8 @@ The browser logs and generated packages are in `.local/prepared-module-preload/h
 ## Production funding gates
 
 Read-only observations from 11 December 2026, 06:29:44–06:29:50 UTC, matched all eight previously certified module identities, controller sets and placements. Management settings matched for the three targets, and each had zero reserved cycles. The two scoped subnet records observed at Registry 67,220 retained their prior record versions. The sample and comparison are in `.local/prepared-module-preload/readiness-20261211-0629/`.
+
+Recalculating this sample for the scope clarification retains the same growth allowances, prepayments and reserve gates. See `.local/prepared-scope-label/reserves.json`.
 
 | Target | Liquid cycles | Base installation reserve | Seven-day buffer | Surplus or shortfall with buffer |
 | --- | ---: | ---: | ---: | ---: |
