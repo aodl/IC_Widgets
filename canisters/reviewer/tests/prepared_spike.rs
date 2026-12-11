@@ -2322,16 +2322,24 @@ impl PreparedPilot {
     }
 
     fn install(wasm: Vec<u8>, release: &Path) -> Self {
+        Self::install_on_subnet(wasm, release, false)
+    }
+
+    fn install_on_subnet(wasm: Vec<u8>, release: &Path, fiduciary: bool) -> Self {
         let now = SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
             .unwrap()
             .as_secs();
         let start = SystemTime::UNIX_EPOCH + Duration::from_secs(now / 86_400 * 86_400 + 60);
-        let pic = PocketIcBuilder::new()
+        let builder = PocketIcBuilder::new()
             .with_nns_subnet()
-            .with_application_subnet()
-            .with_initial_time(start.into())
-            .build();
+            .with_initial_time(start.into());
+        let pic = if fiduciary {
+            builder.with_fiduciary_subnet()
+        } else {
+            builder.with_application_subnet()
+        }
+        .build();
         let controller = id(196, 1);
         let viewer = id(196, 2);
         let sources = Sources::canonical();
@@ -2360,11 +2368,12 @@ impl PreparedPilot {
             encode_args(()).unwrap(),
         );
 
-        let reviewer = pic.create_canister_on_subnet(
-            Some(controller),
-            None,
-            pic.topology().get_app_subnets()[0],
-        );
+        let subnet = if fiduciary {
+            pic.topology().get_fiduciary().unwrap()
+        } else {
+            pic.topology().get_app_subnets()[0]
+        };
+        let reviewer = pic.create_canister_on_subnet(Some(controller), None, subnet);
         let candidate = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();
         let identity = sha256(&candidate).to_vec();
         pic.install_canister(
@@ -3125,7 +3134,14 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
 #[test]
 #[ignore = "requires an exact candidate and a disposable canonical NNS replica"]
 fn prepared_pilot_profiles_sustained_eight_entry_work() {
-    let pilot = PreparedPilot::start();
+    let fiduciary = std::env::var_os("PREPARED_PROFILE_FIDUCIARY").is_some();
+    let fixtures = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let candidate = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    let pilot = PreparedPilot::install_on_subnet(
+        std::fs::read(fixtures.join("nexus_source_fixture.wasm")).unwrap(),
+        &candidate,
+        fiduciary,
+    );
     pilot.seed_mixed_workload();
     let bounded = std::env::var_os("PREPARED_PROFILE_FULL_PILOT").is_some();
     let initial_balance = pilot.pic.cycle_balance(pilot.reviewer);
@@ -4026,7 +4042,175 @@ fn prepared_pilot_window_upgrades_the_previous_catalogue_without_rewriting_evide
     pilot.schedule(false);
 }
 
-const PILOT_TEST_RESERVATION: u128 = 100_000_000_000;
+const PILOT_TEST_RESERVATION: u128 = 250_000_000_000;
+
+#[test]
+#[ignore = "requires exact predecessor and candidate packages and a disposable fiduciary subnet"]
+fn prepared_pilot_acquires_at_production_subnet_prices_and_rolls_back() {
+    const PRODUCTION_DISCOVERY_QUOTE: u128 = 220_228_534_766;
+    const PILOT_ALLOWANCE: u128 = 500_000_000_000;
+    const PROPOSAL: u64 = 1000;
+    let fixtures = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let predecessor = PathBuf::from(std::env::var_os("PREPARED_PREVIOUS_RELEASE_DIR").unwrap());
+    let candidate = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    let mut pilot = PreparedPilot::install_on_subnet(
+        std::fs::read(fixtures.join("nexus_source_fixture.wasm")).unwrap(),
+        &predecessor,
+        true,
+    );
+    pilot.pic.set_time(SystemTime::now().into());
+    let collector = |pilot: &PreparedPilot| {
+        let mut status = call::<Result<nexus_reviewer::CollectionStatus, String>>(
+            &pilot.pic,
+            pilot.reviewer,
+            pilot.controller,
+            "collection_status",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        assert!(!status.enabled && status.in_flight.is_none());
+        status.allocated_pages = 0;
+        encode_one(status).unwrap()
+    };
+    let previous_collector = collector(&pilot);
+    pilot.proposal(
+        PROPOSAL,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        1,
+        pilot.now() / 1_000_000_000 + 600,
+    );
+    pilot
+        .start_bounded(pilot.controller, 300, PILOT_ALLOWANCE)
+        .unwrap();
+    pilot.pic.advance_time(Duration::from_secs(1));
+    let denied = pilot.tick_to_settlement().service.unwrap();
+    assert_eq!(denied.state, "Background job cycle allowance reached");
+    assert_eq!(denied.source_calls, 0);
+    assert_eq!(denied.peak_batch_prepayment, PRODUCTION_DISCOVERY_QUOTE);
+    pilot.schedule(false);
+
+    pilot.upgrade_from_release(&candidate);
+    assert_eq!(collector(&pilot), previous_collector);
+    let restored = pilot.catalogue().service.unwrap();
+    assert!(!restored.enabled);
+    assert_eq!(restored.reserved_today, denied.reserved_today);
+    assert_eq!(restored.jobs_started, denied.jobs_started);
+
+    let activated_at = pilot.now();
+    pilot
+        .start_bounded(pilot.controller, 300, PILOT_ALLOWANCE)
+        .unwrap();
+    pilot.pic.advance_time(Duration::from_secs(1));
+    let discovery = pilot.tick_to_settlement();
+    assert!(discovery.complete_discovery);
+    assert_eq!(discovery.rows.len(), 1);
+    assert!(discovery.rows[0].result_sha256.is_none());
+    let discovered = discovery.service.unwrap();
+    assert_eq!(discovered.source_calls, 2);
+    assert_eq!(discovered.peak_batch_prepayment, PRODUCTION_DISCOVERY_QUOTE);
+    let discovery_accounted = discovered.pilot.unwrap().accounted_cycles;
+    assert!(discovery_accounted < PILOT_TEST_RESERVATION);
+    let warmed = (0..15)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(1));
+            let catalogue = pilot.tick_to_settlement();
+            catalogue.rows[0]
+                .result_sha256
+                .is_some()
+                .then_some(catalogue)
+        })
+        .expect("prepared Membership at the quoted production tariff");
+    let accepted = warmed.rows[0].result_sha256.unwrap();
+    let status = warmed.service.unwrap();
+    assert!(status.source_calls > discovered.source_calls);
+    let accounted = status.pilot.as_ref().unwrap().accounted_cycles;
+    assert!(accounted < PILOT_ALLOWANCE - PILOT_TEST_RESERVATION);
+    let ready_after_ns = pilot.now() - activated_at;
+    let (proof, result) = read(&pilot.pic, pilot.reviewer, pilot.viewer, PROPOSAL);
+    assert!(result.result.is_some());
+    for caller in [pilot.viewer, id(196, 3), id(196, 4)] {
+        let independent =
+            read_result(&pilot.pic, pilot.reviewer, caller, PROPOSAL, accepted).unwrap();
+        assert_eq!(independent.snapshot_bytes, proof.snapshot_bytes);
+        assert!(independent.certificate.is_some());
+    }
+    assert_eq!(
+        pilot.catalogue().service.unwrap().source_calls,
+        status.source_calls
+    );
+
+    let interactive = call::<Result<LiveResponse<LiveReview>, String>>(
+        &pilot.pic,
+        pilot.reviewer,
+        pilot.viewer,
+        "review_on_demand",
+        encode_one(vec![PROPOSAL]).unwrap(),
+    )
+    .unwrap();
+    assert!(interactive.outcome.unwrap().report.scenarios[0].completed);
+    let foreground_prepaid = interactive.usage.peak_batch_reservation;
+    let foreground_debit = interactive.usage.balance_before - interactive.usage.balance_after;
+    assert!(foreground_prepaid >= PRODUCTION_DISCOVERY_QUOTE);
+    assert!(foreground_debit < foreground_prepaid);
+    pilot.schedule(false);
+    assert_eq!(collector(&pilot), previous_collector);
+    let paused = pilot.catalogue().service.unwrap();
+    let gateway = pilot.pic.make_live(None);
+    let verification = std::process::Command::new("node")
+        .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web"))
+        .args(["--input-type=module", "-e", r#"
+            import assert from 'node:assert/strict';
+            import { connectPrepared, readPreparedCatalogue, readPreparedReply } from './prepared-spike-client.mjs';
+            const [host, canisterId, proposal] = process.argv.slice(1);
+            const connection = await connectPrepared({ host, canisterId, local: true });
+            const { rows } = await readPreparedCatalogue(await connection.catalogue(), connection.trust);
+            const { id, result_sha256: [revision] } = rows.find(row => row.id === BigInt(proposal));
+            const review = await readPreparedReply(await connection.result(id, revision), connection.trust);
+            assert.equal(review.snapshot.proposal[0], id);
+            assert.ok(review.review.report.scenarios[0].completed && review.membership);
+        "#, gateway.as_str(), &pilot.reviewer.to_text(), &PROPOSAL.to_string()])
+        .output()
+        .unwrap();
+    pilot.pic.stop_live();
+    assert!(
+        verification.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verification.stderr)
+    );
+    assert_eq!(
+        pilot.catalogue().service.unwrap().source_calls,
+        paused.source_calls
+    );
+    pilot.upgrade_from_release(&predecessor);
+    assert_eq!(collector(&pilot), previous_collector);
+    let rolled_back = pilot.catalogue().service.unwrap();
+    assert!(!rolled_back.enabled);
+    assert_eq!(rolled_back.reserved_today, paused.reserved_today);
+    assert_eq!(
+        rolled_back.pilot.unwrap().accounted_cycles,
+        paused.pilot.unwrap().accounted_cycles
+    );
+    let (rolled_back_proof, _) = read(&pilot.pic, pilot.reviewer, pilot.viewer, PROPOSAL);
+    assert_eq!(rolled_back_proof.snapshot_bytes, proof.snapshot_bytes);
+
+    println!(
+        "FIDUCIARY_ADMISSION {}",
+        serde_json::json!({
+            "replicaDiscoveryQuoteCycles": PRODUCTION_DISCOVERY_QUOTE,
+            "firstResultAfterNanoseconds": ready_after_ns,
+            "callsThroughFirstResult": status.source_calls,
+            "replyBytesThroughFirstResult": status.source_reply_bytes,
+            "discoveryAccountedCycles": discovery_accounted,
+            "firstResultAccountedCycles": accounted,
+            "firstResultObservedDecreaseCycles": status.observed_cycle_decrease - denied.observed_cycle_decrease,
+            "sourceFreeIndependentReads": 3,
+            "foregroundPeakBatchReservationCycles": foreground_prepaid,
+            "foregroundSettledDebitCycles": foreground_debit,
+        })
+    );
+}
 
 #[test]
 #[ignore = "requires the exact Reviewer package and disposable canonical NNS sources"]
@@ -4449,7 +4633,11 @@ fn prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result() {
 
     // Pause between admission and settlement. The durable reservation covers
     // an attempt whose callback can no longer settle the accounting.
-    for _ in 0..9 {
+    let admitted_before_pause = pilot.catalogue().service.unwrap();
+    let interrupted = (admitted_before_pause.daily_allowance
+        - admitted_before_pause.reserved_today)
+        / PILOT_TEST_RESERVATION;
+    for _ in 0..interrupted {
         let jobs = pilot.catalogue().service.unwrap().jobs_started;
         pilot.schedule(true);
         pilot
@@ -4510,7 +4698,7 @@ fn prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result() {
             "settledCallsBeforePause": exhausted.source_calls,
             "accountedCyclesBeforePause": exhausted.reserved_today,
             "allowance": exhausted.daily_allowance,
-            "interruptedReservations": 9,
+            "interruptedReservations": interrupted,
             "afterRolloverAccountedCycles": resumed.reserved_today,
             "afterRolloverJobs": resumed.jobs_started
         })
