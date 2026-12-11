@@ -27,6 +27,18 @@ function replaceDetail(...children) {
   detail.replaceChildren(...children);
 }
 
+function overviewReturn(trigger) {
+  const position = { left: scrollX, top: scrollY, behavior: 'instant' };
+  return fallback => {
+    detail.hidden = true;
+    replaceDetail();
+    overview.hidden = false;
+    const control = trigger?.isConnected ? trigger : fallback?.();
+    control?.focus({ preventScroll: true });
+    scrollTo(position);
+  };
+}
+
 function revealPendingReview() {
   overview.hidden = true;
   detail.hidden = false;
@@ -114,18 +126,13 @@ function downloadSources(data, wire) {
     reviewZip(files), 'application/zip');
 }
 
-function show(data, trigger, wire, save, publication, maps = preparedMembershipMaps(data)) {
+function show(data, restore, wire, save, publication, maps = preparedMembershipMaps(data)) {
   const { review, sources, version, receipts, revision } = data;
   const [proposal] = review.report.manifest.proposals;
   const title = review.proposal_text[0]?.[0]?.title[0] || 'Membership change';
   const heading = el('h1', '#' + proposal.id + ' · ' + title);
   const note = save ? voteLabel(data.votingObservation) : 'Saved evidence · Historical snapshot';
-  const back = button('Back to proposals', () => {
-    detail.hidden = true;
-    replaceDetail();
-    overview.hidden = false;
-    trigger.focus();
-  });
+  const back = button('Back to proposals', restore);
   const membership = mountPreparedMembership(data, maps);
   replaceDetail(back, heading, el('p', note), membership.section);
   disposeMembership = membership.dispose;
@@ -195,13 +202,10 @@ export async function mountPreparedOverview(connection) {
     if (!data.review && !data.operation && !data.boundary && !data.firewall && !data.administration) throw new Error('This certified result type cannot be imported here.');
     return data;
   }
-  function showSplit(trigger, data, wire) {
+  function showSplit(restore, data, wire) {
     const back = () => {
       inspector.stop();
-      detail.hidden = true;
-      replaceDetail();
-      overview.hidden = false;
-      trigger?.focus();
+      restore();
     };
     const inspector = mountSplitInspector(undefined, { onSaved: () => library.refresh() });
     replaceDetail(button('Back to proposals', back), inspector.section);
@@ -214,16 +218,13 @@ export async function mountPreparedOverview(connection) {
     revealPendingReview();
     return inspector;
   }
-  function showOperation(trigger, data, wire) {
+  function showOperation(restore, data, wire) {
     const owner = selection;
     const active = () => owner === selection && !detail.hidden;
     const back = () => {
       selection++;
       inspector.clear();
-      detail.hidden = true;
-      replaceDetail();
-      overview.hidden = false;
-      trigger.focus();
+      restore();
     };
     const inspector = mountSubnetOperation({ back, backLabel: 'Back to proposals', onSaved: () => library.refresh() });
     replaceDetail(inspector.section, inspector.status);
@@ -243,7 +244,7 @@ export async function mountPreparedOverview(connection) {
     return { ...captured, preparedWire: wire };
   }
 
-  async function showBoundary(trigger, data, wire, active, savedCase) {
+  async function showBoundary(restore, data, wire, active, savedCase) {
     const id = String(data.snapshot.proposal[0]);
     const outcome = data.boundary.outcome.Ok;
     const step = outcome.scenarios[0]?.steps[0];
@@ -265,10 +266,7 @@ export async function mountPreparedOverview(connection) {
     const back = button('Back to proposals', () => {
       selection++;
       inspector.dispose();
-      detail.hidden = true;
-      replaceDetail();
-      overview.hidden = false;
-      (trigger.isConnected ? trigger : saved.querySelector('[data-boundary-case="' + savedCase?.id + '"]'))?.focus();
+      restore(() => saved.querySelector('[data-boundary-case="' + savedCase?.id + '"]'));
     });
     const evidence = el('details');
     evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision),
@@ -283,7 +281,7 @@ export async function mountPreparedOverview(connection) {
     }
   }
 
-  async function showFirewall(trigger, data, wire, active, savedCase) {
+  async function showFirewall(restore, data, wire, active, savedCase) {
     let row = await firewallCaseRecord(data.firewall, 'Certified prepared Firewall evidence', wire);
     if (savedCase && row.id !== savedCase.id) throw new Error('The saved Firewall case differs from its certified result.');
     const existing = savedCase ?? (await readCases()).find(item => item.key === row.key);
@@ -298,10 +296,7 @@ export async function mountPreparedOverview(connection) {
     status.setAttribute('role', 'status');
     const back = button('Back to proposals', () => {
       selection++;
-      detail.hidden = true;
-      replaceDetail();
-      overview.hidden = false;
-      (trigger.isConnected ? trigger : saved.querySelector('[data-firewall-case="' + savedCase?.id + '"]'))?.focus();
+      restore(() => saved.querySelector('[data-firewall-case="' + savedCase?.id + '"]'));
     });
     const evidence = el('details');
     evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision),
@@ -317,7 +312,7 @@ export async function mountPreparedOverview(connection) {
     heading.tabIndex = -1;
     heading.focus();
   }
-  async function showAdministration(trigger, data, wire, active, savedCase) {
+  async function showAdministration(restore, data, wire, active, savedCase) {
     const id = data.administration.record.caseSha256;
     if (savedCase && savedCase.key !== administrationKeys(id).case) {
       throw new Error('The saved Administration case differs from its certified result.');
@@ -336,10 +331,7 @@ export async function mountPreparedOverview(connection) {
     const inspector = mountAdministration(undefined, { preparedOnly: true, savedCasesChanged: () => library.refresh() });
     const close = () => {
       inspector.stop();
-      detail.hidden = true;
-      replaceDetail();
-      overview.hidden = false;
-      (trigger.isConnected ? trigger : saved.querySelector('[data-administration-case="' + id + '"]'))?.focus();
+      restore(() => saved.querySelector('[data-administration-case="' + id + '"]'));
     };
     const back = button('Back to proposals', () => {
       selection++;
@@ -361,34 +353,37 @@ export async function mountPreparedOverview(connection) {
     throw new Error('Use a Review widget for interactive capture.');
   }, async () => {}, () => 'subnet', false, false, {
     openPreparedAdministration: async (row, trigger, isCurrent) => {
+      const restore = overviewReturn(trigger);
       const ticket = ++selection;
       const active = () => ticket === selection && isCurrent();
       const data = await verifyStored(row.preparedWire);
       if (!data.administration) throw new Error('The saved certificate is for a different review family.');
-      if (active()) await showAdministration(trigger, data, row.preparedWire, active, row);
+      if (active()) await showAdministration(restore, data, row.preparedWire, active, row);
     },
     openPreparedFirewall: async (row, trigger, isCurrent) => {
+      const restore = overviewReturn(trigger);
       const ticket = ++selection;
       const active = () => ticket === selection && isCurrent();
       const data = await verifyStored(row.preparedWire);
       if (!data.firewall) throw new Error('The saved certificate is for a different review family.');
-      if (active()) await showFirewall(trigger, data, row.preparedWire, active, row);
+      if (active()) await showFirewall(restore, data, row.preparedWire, active, row);
     },
     openPreparedBoundary: async (row, trigger, isCurrent) => {
+      const restore = overviewReturn(trigger);
       const ticket = ++selection;
       const active = () => ticket === selection && isCurrent();
       const data = await verifyStored(row.preparedWire);
       if (!data.boundary) throw new Error('The saved certificate is for a different review family.');
-      if (active()) await showBoundary(trigger, data, row.preparedWire, active, row);
+      if (active()) await showBoundary(restore, data, row.preparedWire, active, row);
     },
     openSplit: (row, event) => {
       event.preventDefault();
       selection++;
-      void showSplit(event.currentTarget).open(row);
+      void showSplit(overviewReturn(event.currentTarget)).open(row);
     },
     openSubnetOperation: (row, event) => {
       event.preventDefault();
-      const trigger = event.currentTarget;
+      const restore = overviewReturn(event.currentTarget);
       const ticket = ++selection;
       void (async () => {
         try {
@@ -404,7 +399,7 @@ export async function mountPreparedOverview(connection) {
             }
           }
           if (ticket !== selection) return;
-          const { inspector, active } = showOperation(trigger, data, row.preparedWire);
+          const { inspector, active } = showOperation(restore, data, row.preparedWire);
           await inspector.open(row, active, data?.operation);
         } catch {
           if (ticket === selection) status.textContent = 'Saved subnet operation evidence could not be verified.';
@@ -421,6 +416,7 @@ export async function mountPreparedOverview(connection) {
       return data.operation ? insertCaseRow(await subnetOperationRecord(data.operation, { preparedWire: wire })) : retain(data, wire);
     },
     openPrepared: async (row, trigger, isCurrent) => {
+      const restore = overviewReturn(trigger);
       const ticket = ++selection;
       const active = () => ticket === selection && isCurrent();
       try {
@@ -432,7 +428,7 @@ export async function mountPreparedOverview(connection) {
         }
         const maps = preparedMembershipMaps(data);
         const publication = await openPreparedPublication(data, row.wire, maps);
-        if (active()) show(data, trigger, row.wire, undefined, publication, maps);
+        if (active()) show(data, restore, row.wire, undefined, publication, maps);
       } catch {
         if (active()) throw new Error('Saved evidence could not be verified.');
       }
@@ -500,6 +496,7 @@ export async function mountPreparedOverview(connection) {
           feedback.id = 'prepared-result-status-' + row.id;
           feedback.setAttribute('role', 'status');
           const open = button('Open ' + family + ' proposal #' + row.id, async () => {
+            const restore = overviewReturn(open);
             const active = ++selection;
             open.setAttribute('aria-disabled', 'true');
             feedback.textContent = 'Checking the prepared evidence…';
@@ -511,14 +508,14 @@ export async function mountPreparedOverview(connection) {
                 throw new Error('Selected revision differs from the verified result.');
               }
               const wire = new Uint8Array(IDL.encode([preparedRead], [reply]));
-              if (data.split) await showSplit(open, data, wire).openPrepared(data.split);
+              if (data.split) await showSplit(restore, data, wire).openPrepared(data.split);
               else if (data.operation) {
-                const { inspector, active } = showOperation(open, data, wire);
+                const { inspector, active } = showOperation(restore, data, wire);
                 await inspector.showPrepared(data.operation, active, wire);
-              } else if (data.boundary) await showBoundary(open, data, wire, () => active === selection);
-              else if (data.firewall) await showFirewall(open, data, wire, () => active === selection);
-              else if (data.administration) await showAdministration(open, data, wire, () => active === selection);
-              else show(data, open, wire, async () => {
+              } else if (data.boundary) await showBoundary(restore, data, wire, () => active === selection);
+              else if (data.firewall) await showFirewall(restore, data, wire, () => active === selection);
+              else if (data.administration) await showAdministration(restore, data, wire, () => active === selection);
+              else show(data, restore, wire, async () => {
                 await retain(data, wire);
                 await library.refresh();
               });

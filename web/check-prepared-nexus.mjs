@@ -257,13 +257,24 @@ async function checkOverviewAccessibility(page, frame, replica, queryPaths) {
   const firstResult = frame.locator('#results button').first();
   await page.keyboard.press('Tab');
   assert.equal(await ownsFocus(firstResult), true);
+  const refreshPosition = await firstResult.evaluate(control => control.getBoundingClientRect().top);
   held.release.resolve();
   await held.completed.promise;
   await frame.locator('#status').filter({ hasText: /Governance scan/ }).waitFor();
   assert.equal(await ownsFocus(firstResult), true, 'Refreshing restores focus to the corresponding result');
+  const refreshedPosition = await firstResult.evaluate(control => control.getBoundingClientRect().top);
 
   held = holdQuery();
   await review.focus();
+  const overviewScroll = await review.evaluate(control => {
+    const document = control.ownerDocument;
+    const view = document.defaultView;
+    const upper = Math.min(control.getBoundingClientRect().top + view.scrollY,
+      document.scrollingElement.scrollHeight - view.innerHeight);
+    view.scrollTo({ top: upper - 37, behavior: 'instant' });
+    return view.scrollY;
+  });
+  assert.ok(overviewScroll > 0, 'the selected proposal starts below the overview top');
   await page.keyboard.press('Enter');
   await held.started.promise;
   assert.equal(await ownsFocus(review), true, 'Opening a result keeps its trigger focused until the result is ready');
@@ -302,6 +313,11 @@ async function checkOverviewAccessibility(page, frame, replica, queryPaths) {
   await back.focus();
   await page.keyboard.press('Enter');
   assert.equal(await ownsFocus(review), true);
+  const returnedScroll = await review.evaluate(control => control.ownerDocument.defaultView.scrollY);
+  assert.ok(Math.abs(returnedScroll - overviewScroll) <= 1,
+    `the overview returned to scroll position ${returnedScroll}, expected ${overviewScroll}`);
+  assert.ok(Math.abs(refreshedPosition - refreshPosition) <= 1,
+    `the refreshed proposal moved from ${refreshPosition} to ${refreshedPosition} in the viewport`);
 
   replica.unavailable = true;
   await page.keyboard.press('Enter');
