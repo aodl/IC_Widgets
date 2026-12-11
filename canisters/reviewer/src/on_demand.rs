@@ -648,7 +648,7 @@ struct Reply {
 }
 
 #[cfg(feature = "prepared-results")]
-#[derive(CandidType, Deserialize)]
+#[derive(Clone, CandidType, Deserialize)]
 pub struct PreparedSourceReply {
     pub observation: u64,
     pub argument: Vec<u8>,
@@ -661,6 +661,31 @@ struct PreparedSourceArchive {
     bytes: usize,
     overflow: bool,
     replies: Vec<PreparedSourceReply>,
+}
+
+#[cfg(feature = "prepared-results")]
+impl PreparedSourceArchive {
+    fn record(&mut self, reply: PreparedSourceReply) {
+        const WIRE_BYTES: usize = 192 * 1024;
+        if self.overflow {
+            return;
+        }
+        self.bytes += reply.argument.len() + reply.reply.as_ref().map_or(0, Vec::len);
+        if self.bytes > WIRE_BYTES {
+            self.replies.clear();
+            self.overflow = true;
+        } else {
+            self.replies.push(reply);
+        }
+    }
+
+    fn lookup(&self, observation: u64) -> Option<&PreparedSourceReply> {
+        let index = self
+            .replies
+            .binary_search_by_key(&observation, |row| row.observation)
+            .ok()?;
+        self.replies.get(index)
+    }
 }
 
 struct Request {
@@ -855,18 +880,11 @@ impl Request {
                     && !archive.overflow
                     && !(method == "get_changes_since" && item == "Recent routing shard keys")
                 {
-                    const WIRE_BYTES: usize = 192 * 1024;
-                    archive.bytes += args.len() + body.as_ref().map_or(0, Vec::len);
-                    if archive.bytes > WIRE_BYTES {
-                        archive.replies.clear();
-                        archive.overflow = true;
-                    } else {
-                        archive.replies.push(PreparedSourceReply {
-                            observation: id,
-                            argument: args.clone(),
-                            reply: body.as_ref().ok().cloned(),
-                        });
-                    }
+                    archive.record(PreparedSourceReply {
+                        observation: id,
+                        argument: args.clone(),
+                        reply: body.as_ref().ok().cloned(),
+                    });
                 }
                 replies.push(Reply {
                     id,

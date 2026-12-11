@@ -96,6 +96,7 @@ function downloadSources(data, wire) {
       argumentSha256: new Uint8Array(receipt.argument_hash).toHex(),
       replySha256: receipt.reply_hash[0] && new Uint8Array(receipt.reply_hash[0]).toHex(),
       rejection: receipt.reject[0],
+      ...(receipt.reused?.[0] && { reusedAtSamePin: true }),
     });
   }
   for (const receipt of data.operation ? receipts.filter(routingDiscoveryReceipt) : []) {
@@ -137,7 +138,8 @@ function show(data, trigger, wire, save, publication, maps = preparedMembershipM
     el('p', 'Proposal observed ' + date(proposal.observed_at_nanos)));
   const entries = el('ul');
   for (const receipt of receipts) {
-    entries.append(el('li', receipt.method + ' · ' + date(receipt.observed_at) + ' · ' + receipt.reply_bytes + ' bytes'));
+    entries.append(el('li', receipt.method + ' · ' + date(receipt.observed_at) + ' · ' + receipt.reply_bytes + ' bytes'
+      + (receipt.reused?.[0] ? ' · Reused at the same Registry pin' : '')));
   }
   evidence.append(entries);
   detail.append(evidence);

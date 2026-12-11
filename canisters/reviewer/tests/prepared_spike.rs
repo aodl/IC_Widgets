@@ -38,6 +38,10 @@ struct Remove {
 #[derive(CandidType, serde::Deserialize)]
 struct CapturedMembershipProfiles {
     comparisons: std::collections::BTreeMap<Principal, nexus_review_engine::MembershipComparison>,
+    data_centers: std::collections::BTreeMap<
+        String,
+        nexus_review_engine::Record<nexus_review_engine::DataCenter>,
+    >,
 }
 
 type MembershipResult = (
@@ -485,7 +489,7 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     assert_eq!(first_split.snapshot_bytes, second_split.snapshot_bytes);
     let split_bytes = prepared_split.result.as_ref().unwrap();
     assert_eq!(prepared_split.result_sha256, Some(sha256(split_bytes)));
-    let (analysis, provenance, response, archive): (
+    let (analysis, provenance, response, split_archive): (
         u16,
         Sources,
         LiveResponse<SplitObservation>,
@@ -495,7 +499,40 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     assert_eq!(provenance.registry, fixture);
     assert!(response.registry_version.is_some());
     assert!(response.outcome.is_ok());
-    assert!(!archive.unwrap().is_empty());
+    let split_archive = split_archive.unwrap();
+    let mut shared_records = 0;
+    for reused in response
+        .receipts
+        .iter()
+        .filter(|row| row.reused == Some(true))
+    {
+        let Some(original) = receipts.iter().find(|row| {
+            row.source == reused.source
+                && row.method == reused.method
+                && row.item == reused.item
+                && row.observed_at == reused.observed_at
+                && row.argument_hash == reused.argument_hash
+        }) else {
+            continue;
+        };
+        assert_eq!(reused.reply_hash, original.reply_hash);
+        let old = archive
+            .iter()
+            .find(|row| row.observation == original.id)
+            .unwrap();
+        let current = split_archive
+            .iter()
+            .find(|row| row.observation == reused.id)
+            .unwrap();
+        assert_eq!(old.argument, current.argument);
+        assert_eq!(old.reply, current.reply);
+        shared_records += 1;
+    }
+    assert!(
+        shared_records >= 50,
+        "same-pin Membership and Split share original wire observations"
+    );
+
     println!(
         "Split preparation and two queries: {} ms, {} cycles, {} additional source calls, {} result bytes",
         split_start.elapsed().as_millis(),
@@ -2594,7 +2631,53 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
     let mut max_total_cycles = [0u128; 5];
     let mut age_samples = 0;
     let mut fresh_samples = 0;
-    for _ in 0..900 {
+    let changing_registry = std::env::var_os("PREPARED_PROFILE_WITH_REGISTRY_CHURN").is_some();
+    let mut advances = 0u64;
+    let mut scoped_change = None;
+    let mut recapture_delays = std::collections::BTreeMap::new();
+    for step in 0..900 {
+        if changing_registry && step != 0 && step % 24 == 0 {
+            advances += 1;
+            let mutate = |key: &str, bytes: Vec<u8>| {
+                call::<()>(
+                    &pilot.pic,
+                    pilot.sources.registry,
+                    pilot.controller,
+                    "set_direct_registry_record",
+                    encode_args((key, Some(bytes))).unwrap(),
+                );
+            };
+            if step == 360 {
+                let center = pb::dc::v1::DataCenterRecord {
+                    id: "example".into(),
+                    region: "EU,GB,London".into(),
+                    owner: "Fixture owner".into(),
+                    gps: Some(pb::dc::v1::Gps {
+                        latitude: 55.0,
+                        longitude: -3.0,
+                    }),
+                };
+                mutate("data_center_record_example", center.encode_to_vec());
+                let reply = pilot
+                    .pic
+                    .query_call(
+                        pilot.sources.registry,
+                        pilot.viewer,
+                        "get_latest_version",
+                        vec![],
+                    )
+                    .unwrap();
+                scoped_change = Some((
+                    pilot.now(),
+                    nexus_ic_sources::registry::head(&reply).unwrap(),
+                ));
+            } else {
+                mutate(
+                    "prepared_pilot_unrelated_record",
+                    advances.to_le_bytes().to_vec(),
+                );
+            }
+        }
         pilot.pic.advance_time(Duration::from_secs(5));
         let current = pilot.tick_to_settlement();
         let current_balance = pilot.pic.cycle_balance(pilot.reviewer);
@@ -2602,6 +2685,28 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
         assert_eq!(current.rows.len(), 8);
         assert!(current.rows.iter().all(|row| row.result_sha256.is_some()));
         for row in &current.rows {
+            if let Some((changed_at, changed_pin)) = scoped_change
+                && row.id % 2 == 0
+                && !recapture_delays.contains_key(&row.id)
+                && row
+                    .evidence_basis
+                    .as_ref()
+                    .and_then(|basis| basis.registry_version)
+                    .is_some_and(|pin| pin >= changed_pin)
+            {
+                let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, row.id);
+                let (_, _, _, _, _, profile): MembershipResult =
+                    candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap();
+                let point = profile.data_centers["example"]
+                    .value()
+                    .unwrap()
+                    .coordinates
+                    .as_ref()
+                    .unwrap();
+                assert_eq!(point.latitude_e7, 550_000_000);
+                assert_eq!(point.longitude_e7, -30_000_000);
+                recapture_delays.insert(row.id, (now - changed_at) / 1_000_000_000);
+            }
             age_samples += 1;
             if row.observed.as_ref().is_some_and(|seen| {
                 now.checked_sub(seen.received_at_ns)
@@ -2691,12 +2796,19 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
             "virtualSeconds": (pilot.now() - start) / 1_000_000_000,
             "ageSamples": age_samples,
             "within30Seconds": fresh_samples,
+            "registryHeadAdvances": advances,
+            "locationRefreshDelaySeconds": recapture_delays,
             "jobClasses": jobs,
             "stableBytes": pilot.stable_bytes(),
         })
     );
     assert!(counts[1] >= 30);
-    if std::env::var_os("PREPARED_PROFILE_WITHOUT_REVALIDATION").is_some() {
+    if changing_registry {
+        assert_eq!(advances, 37);
+        assert_eq!(recapture_delays.len(), 4);
+        assert!(recapture_delays.values().all(|&delay| delay <= 960));
+        assert!(counts[2] >= 32 && counts[4] == 0);
+    } else if std::env::var_os("PREPARED_PROFILE_WITHOUT_REVALIDATION").is_some() {
         assert!(counts[2] >= 32 && counts[4] == 0);
     } else if std::env::var_os("PREPARED_PROFILE_WITH_UNAVAILABLE_LOCATION").is_some() {
         assert!(counts[2] >= 16 && counts[4] >= 16);

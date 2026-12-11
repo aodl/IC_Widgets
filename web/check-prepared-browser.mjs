@@ -445,7 +445,7 @@ async function checkSplit(page, replica) {
   const manifest = JSON.parse(readEntry('manifest.json'));
   assert.ok(original.endsWith(manifest.registry));
   assert.match(readEntry('certified-snapshot.didbin').subarray(0, 4).toString(), /^DIDL$/);
-  assert.ok(manifest.observations.some(row => row.method === 'get_value'));
+  assert.ok(manifest.observations.some(row => row.method === 'get_value' && row.reusedAtSamePin));
   await page.getByRole('button', { name: 'Retain split case' }).click();
   await page.getByText('Split case saved in this browser.').waitFor();
   await page.getByRole('textbox', { name: 'Reviewer summary' }).fill('Hold for routing and execution checks.');
