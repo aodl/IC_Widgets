@@ -9,6 +9,8 @@ import { mountSplitInspector } from './src/split-inspector.js';
 import { mountSubnetOperation, subnetOperationRecord } from './src/subnet-operation-review.js';
 import { mountBoundaryInspector } from './src/boundary-inspector.js';
 import { captureBoundaryResponse } from './src/review-capture.js';
+import { mountAdministration } from './src/administration-inspector.js';
+import { administrationKeys, preparedAdministrationRecord } from './src/administration-review.js';
 import { firewallCaseRecord, renderFirewallReview } from './src/firewall-review.js';
 import { openPreparedPublication } from './prepared-spike-publication.mjs';
 
@@ -56,9 +58,9 @@ function downloadSources(data, wire) {
   const files = [['certified-snapshot.didbin', wire]];
   const manifest = {
     schema: 'ic-widgets-prepared-source-evidence/1', reviewer, revision, analysisVersion: version,
-    registry: data.split?.data.pin ?? data.operation?.pin
+    registry: data.split?.data.pin ?? data.operation?.pin ?? data.administration?.pin
       ?? (data.boundary ? String(data.boundary.registry_version[0] ?? '') : data.firewall ? data.firewall.registry
-        : String(review.report.manifest.registry_version)),
+        : review && String(review.report.manifest.registry_version)),
     governance: sources.governance.toText(), registryCanister: sources.registry.toText(),
     observations: [],
   };
@@ -89,7 +91,7 @@ function downloadSources(data, wire) {
   }
   files.push(['manifest.json', new TextEncoder().encode(JSON.stringify(manifest, null, 2))]);
   const family = data.split ? 'split' : data.operation ? 'subnet-operation' : data.boundary ? 'boundary'
-    : data.firewall ? 'firewall' : 'membership';
+    : data.firewall ? 'firewall' : data.administration ? 'administration' : 'membership';
   saveFile(family + '-' + data.snapshot.proposal[0] + '-source-evidence.zip',
     reviewZip(files), 'application/zip');
 }
@@ -191,7 +193,7 @@ async function start() {
     if (!(wire instanceof Uint8Array) || wire.length > 340_000) throw new Error('Saved evidence unavailable.');
     const [reply] = IDL.decode([preparedRead], wire);
     const data = await readPreparedReply(reply, connection.trust, { historical: true });
-    if (!data.review && !data.operation && !data.boundary && !data.firewall) throw new Error('This certified result type cannot be imported here.');
+    if (!data.review && !data.operation && !data.boundary && !data.firewall && !data.administration) throw new Error('This certified result type cannot be imported here.');
     return data;
   }
   function showSplit(trigger, data, wire) {
@@ -319,9 +321,57 @@ async function start() {
     heading.tabIndex = -1;
     heading.focus();
   }
+  async function showAdministration(trigger, data, wire, active, savedCase) {
+    const id = data.administration.record.caseSha256;
+    if (savedCase && savedCase.key !== administrationKeys(id).case) {
+      throw new Error('The saved Administration case differs from its certified result.');
+    }
+    if (!savedCase) {
+      const existing = (await readCases()).find(row => row.key === administrationKeys(id).case);
+      if (existing?.preparedWire) {
+        const verified = await verifyStored(existing.preparedWire);
+        if (!verified.administration || verified.revision !== data.revision) {
+          throw new Error('The saved Administration revision differs from this result.');
+        }
+        wire = existing.preparedWire;
+      }
+    }
+    if (!active()) return;
+    const inspector = mountAdministration(undefined, { preparedOnly: true, savedCasesChanged: () => library.refresh() });
+    const close = () => {
+      inspector.stop();
+      detail.hidden = true;
+      detail.replaceChildren();
+      overview.hidden = false;
+      (trigger.isConnected ? trigger : saved.querySelector('[data-administration-case="' + id + '"]'))?.focus();
+    };
+    const back = button('Back to proposals', () => {
+      selection++;
+      close();
+    });
+    const evidence = el('details');
+    evidence.append(el('summary', 'Certified preparation evidence'), el('p', 'Revision ' + data.revision),
+      button('Download source evidence', () => downloadSources(data, wire)));
+    detail.replaceChildren(back, inspector.section, evidence);
+    detail.hidden = false;
+    overview.hidden = true;
+    try {
+      await inspector.openPrepared(data.administration, wire);
+    } catch (error) {
+      if (active()) close();
+      throw error;
+    }
+  }
   const library = mountReviewLibrary(async () => {
     throw new Error('Use a Review widget for interactive capture.');
   }, async () => {}, () => 'subnet', false, false, {
+    openPreparedAdministration: async (row, trigger, isCurrent) => {
+      const ticket = ++selection;
+      const active = () => ticket === selection && isCurrent();
+      const data = await verifyStored(row.preparedWire);
+      if (!data.administration) throw new Error('The saved certificate is for a different review family.');
+      if (active()) await showAdministration(trigger, data, row.preparedWire, active, row);
+    },
     openPreparedFirewall: async (row, trigger, isCurrent) => {
       const ticket = ++selection;
       const active = () => ticket === selection && isCurrent();
@@ -370,6 +420,7 @@ async function start() {
       if (file.size > 340_000) throw new Error('The certified snapshot exceeds the size limit.');
       const wire = new Uint8Array(await file.arrayBuffer());
       const data = await verifyStored(wire);
+      if (data.administration) return insertCaseRow(preparedAdministrationRecord(data.administration, wire));
       if (data.firewall) return insertCaseRow(await firewallCaseRecord(data.firewall, 'Certified prepared Firewall evidence', wire));
       if (data.boundary) return insertCaseRow(caseRecord(await boundaryRecord(data, wire), true));
       return data.operation ? insertCaseRow(await subnetOperationRecord(data.operation, { preparedWire: wire })) : retain(data, wire);
@@ -454,6 +505,7 @@ async function start() {
                 await inspector.showPrepared(data.operation, active, wire);
               } else if (data.boundary) await showBoundary(open, data, wire, () => active === selection);
               else if (data.firewall) await showFirewall(open, data, wire, () => active === selection);
+              else if (data.administration) await showAdministration(open, data, wire, () => active === selection);
               else show(data, open, wire, async () => {
                 await retain(data, wire);
                 await library.refresh();

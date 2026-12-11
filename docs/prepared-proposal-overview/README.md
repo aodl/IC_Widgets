@@ -54,15 +54,14 @@ The working recommendation is to test the Reviewer placement first with strict a
 | Subnet configuration | Pinned configuration flags and exact supplied fields | Certified configuration comparison |
 | API Boundary | Registered role pool, eligibility and ordered scenarios | Certified single add or remove instruction with the native pool comparison and publication |
 | Firewall | Pinned ordered rules and scoped comparison | Certified ordered result and hashes with the existing Firewall explanation and publication controls |
-| Administration | Existing bounded specialist workflow | Await explicit overview and prepared-result coverage |
+| Administration | Pinned provider and operator comparison with optional reviewer-selected records | Certified native provider registration or removal and operator update, scoped to proposal-specified records |
 | InstallCode, including the excluded merging-canister code proposal | Recognition alone gives no substantive code analysis | Recognised without a result |
 
 ## Next development slices
 
-1. Connect the overview to a verified prepared result in a generic Nexus composition. Keep lifecycle acquisition off the browser rendering path.
-2. Implement user-controlled retention of the exact accepted revision, evidence drill-down and focus-preserving return. Exercise stale, partial and unavailable states.
-3. Measure foreground/background contention and closure/restart failure modes before choosing the scheduled workload and storage budget.
-4. Extend the measured slice to the currently supported families and finish result-focused Membership, Merge and Split views. Use the pack's acceptance matrix and keep human feedback distinct from automation.
+1. Replace controller-driven ticks in the disposable replica with bounded scheduled discovery and refresh. Measure foreground contention, source failures, closure and upgrade recovery before choosing an operating policy.
+2. Run the certified overview through the generic Nexus composition with existing saved dashboards. Measure warm overview and detail latency, keyboard and screen-reader behavior, and preservation of editor context.
+3. Qualify stable storage reuse, resource limits, pause and rollback. Freeze exact candidates after those checks.
 
 ## Initial browser measurements
 
@@ -169,3 +168,18 @@ The Rust projection reproduces the retained #145100 result at the original Regis
 The prepared case keeps its signed response alongside the existing Firewall evidence. Its authoring controls offer a reviewer summary, optional attribution and footer, and an independent Pending vote. Prepared ZIPs bind the evidence, Markdown and certified response. Removing a local case leaves its packages available for download or reconnection by re-importing the signed response.
 
 Chromium at 390 pixels verified the observed hash mismatch and scoped conflict, exact copy and ZIP agreement, offline draft and ZIP reopening, and byte-identical ZIP recovery after local evidence deletion. Re-importing the signed response reconnected the draft and package. The standalone Firewall view also reopened the recorded #145100 case at its original pin.
+
+
+### Prepared Administration
+
+The catalogue classifies native provider registration and removal from the typed Governance action. Operator updates use the executable function and payload digest. Preparation uses the existing Administration acquisition path and the original Registry pin. It reads the records named by the proposal. Predecessor selection, associated node assignments and related proposals remain expert review inputs. Their absence is visible in the result.
+
+The portable case carries the specialist's exact source replies and can be replayed by its existing validator. The surrounding lifecycle reads use the same bounded request. The catalogue separately certifies the final lifecycle observation. A prepared ZIP binds the portable case, the exact certified snapshot and the generated Markdown. Saving preserves the original pin and keeps the reviewer's draft and package revisions in the local library.
+
+| Fixture | Prepared result bytes | Source calls | Source reply bytes |
+| --- | ---: | ---: | ---: |
+| #145280 registration from retained evidence | 29,902 | 8 | 16,100 |
+| #145284 synthetic operator update | 23,689 | 10 | 11,401 |
+| #145285 synthetic removal | 21,982 | 8 | 10,732 |
+
+PocketIC replayed all three portable cases against their stored replies at Registry 67,059. The local fixture supplies a synthetic voting window for each case, including the retained registration. Chromium at 390 pixels checked the legacy allowance wording, returned keyboard focus, compared copied Markdown with the package and recovered the earlier ZIP byte-for-byte with the replica unavailable.

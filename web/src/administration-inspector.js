@@ -1,13 +1,13 @@
 import { pendingVote, summaryPrompt } from './review-drafts.js';
 import { Principal } from '@icp-sdk/core/principal';
 import { administrationImportedContext, administrationKeys, administrationMarkdown, administrationNodes, administrationPortableRecord, administrationPublicationOptions, administrationSourceNotes, administrationSummary, date, lifecycleText, openAdministration,
-  prepareAdministration, relatedReasons, relatedSummary, retainAdministration,
+  prepareAdministration, preparedAdministrationRecord, relatedReasons, relatedSummary, retainAdministration,
   retainAdministrationRelationships, restoreAdministration, verifyAdministrationImport } from './administration-review.js';
 import { dashboardLink } from './dashboard.js';
 import { onDemandRequest } from './on-demand-request.js';
 import { publicationChoices, publicationSettingsChanged } from './publication-preparation.js';
 import { markdownCopyField, renderPublicationPreview } from './review-export.js';
-import { readCases, writeCaseRows, writeCaseRowsIf } from './review-case-store.js';
+import { insertCaseRow, readCases, writeCaseRows, writeCaseRowsIf } from './review-case-store.js';
 import { sha256 } from './review-case.js';
 import { action, el, option, saveFile, styled, table } from './view.js';
 
@@ -26,7 +26,7 @@ function principalList(value, limit, label) {
   });
 }
 
-export function mountAdministration(call, { local, exit, returnToConnected, savedCasesChanged }) {
+export function mountAdministration(call, { local, exit, returnToConnected, savedCasesChanged, preparedOnly = false }) {
   const proposal = Object.assign(el('input'), { inputMode: 'numeric', maxLength: 21 });
   const predecessor = Object.assign(el('input'), { maxLength: 64 });
   const operators = Object.assign(el('textarea'), { rows: 2, maxLength: 600 });
@@ -50,7 +50,7 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
   status.setAttribute('role', 'status');
   const content = el('div');
   const section = styled('section', 'detail-section split-review administration-review',
-    el('h2', 'Provider and operator review'), action('Back to reviewing views', exit), retained,
+    el('h2', 'Provider and operator review'), !preparedOnly && action('Back to reviewing views', exit), retained,
     fields, inputs, returnLive, status, content);
   let generation = 0;
   let stopped = false;
@@ -84,12 +84,13 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     updatePublication = undefined;
     capturing = false;
     inspect.disabled = false;
-    fields.hidden = inputs.hidden = historical;
-    returnLive.hidden = !historical;
+    fields.hidden = inputs.hidden = historical || preparedOnly;
+    returnLive.hidden = !historical || preparedOnly;
+    retained.hidden = preparedOnly;
     if (!historical) saved.value = '';
     status.textContent = historical ? '' : 'Enter a proposal to review provider registration, removal or an operator update.';
     content.replaceChildren();
-    if (historical) retained.before(returnLive, status, content);
+    if (historical && !preparedOnly) retained.before(returnLive, status, content);
     else section.append(retained, fields, inputs, returnLive, status, content);
     return generation;
   }
@@ -165,18 +166,20 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     }
   }
 
-  async function show(data, token, historical) {
+  async function show(data, token, historical, preparedCase) {
     const active = () => current(token);
     const rows = await refresh();
     if (!active()) return;
     const lookup = key => rows.find(row => row.key === key);
     const savedRow = lookup(savedKey(data));
-    const { draft } = await restoreAdministration(savedRow, rows, data);
+    const { draft } = await restoreAdministration(savedRow ?? preparedCase, rows, data);
+    if (preparedCase) data.preparedWire = preparedCase.preparedWire;
+    let retainedCase = Boolean(savedRow);
     let template = lookup('publication')?.value?.template;
     if (!active()) return;
     if (historical) { retained.open = true; saved.value = savedKey(data); }
     const summary = administrationSummary(data);
-    status.textContent = (historical ? 'Saved review' : 'Source observation retained') + ' · #' + data.id
+    status.textContent = (preparedCase ? (retainedCase ? 'Saved certified evidence' : 'Certified prepared evidence') : historical ? 'Saved review' : 'Source observation retained') + ' · #' + data.id
       + (data.pin ? ' · Registry ' + data.pin : '') + (data.row.accepted ? ' · Accepted before-state' : ' · Incomplete or invalid before-state');
     const proposer = styled('div', 'markdown-preview');
     renderPublicationPreview(proposer, data.row.initial.summary);
@@ -265,18 +268,38 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
       operationStatus.textContent = 'Relationship observation retained.';
     }));
     content.append(el('h4', 'Related proposals'));
-    if (data.pin && data.row.accepted) content.append(check);
+    if (call && data.pin && data.row.accepted) content.append(check);
     content.append(relatedSection);
 
     const generated = markdownCopyField();
     const preview = styled('article', 'markdown-preview');
     const previewError = styled('p', 'status');
     previewError.setAttribute('role', 'status');
+    async function retainPrepared() {
+      if (!preparedCase || retainedCase) return;
+      await insertCaseRow(preparedCase, active);
+      if (!active()) return;
+      retainedCase = true;
+      retain.hidden = true;
+      savedCasesChanged?.();
+    }
+    const retain = action('Retain certified case', () => operate(retain, async () => {
+      await retainPrepared();
+      if (active()) {
+        updateDraft();
+        operationStatus.textContent = 'Certified case retained.';
+      }
+    }));
+    retain.hidden = !preparedCase || retainedCase;
     const prepare = action('Prepare and retain ZIP', () => operate(prepare, async () => {
       const revision = reviewRevision;
       const row = await prepareAdministration(data, { ...draft }, template);
       if (!active() || revision !== reviewRevision) return;
       const existing = packageRows(await readCases());
+      if (!active() || revision !== reviewRevision) return;
+      await retainPrepared();
+      if (!active() || revision !== reviewRevision) return;
+      if (preparedCase) await writeCaseRowsIf(() => active() && revision === reviewRevision, draftRecord());
       if (!active() || revision !== reviewRevision) return;
       if (!existing.some(item => item.key === row.key)) await writeCaseRowsIf(() => active() && revision === reviewRevision, row);
       if (!active()) return;
@@ -284,11 +307,15 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
       renderPackages(packageRows(await readCases()));
       if (active()) operationStatus.textContent = 'Package prepared and retained · ' + row.revision.slice(0, 12);
     }));
-    function updateDraft() {
-      drawPreview();
+    function draftRecord() {
       const value = { ...draft };
       const bytes = encoder.encode(JSON.stringify(value)).length;
-      void writeCaseRows({ key: draftKey(data), value, bytes }).catch(error => {
+      return { key: draftKey(data), value, bytes };
+    }
+    function updateDraft() {
+      drawPreview();
+      if (!retainedCase) return;
+      void writeCaseRows(draftRecord()).catch(error => {
         if (active()) operationStatus.textContent = error.message;
       });
     }
@@ -338,7 +365,7 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     });
     content.append(el('h4', 'Review draft'), draftInput('vote', 'Vote'), draftInput('summary', 'Reviewer summary'),
       ...publication.fields, el('h4', 'Publication preview'), previewError, preview,
-      styled('div', 'controls', prepare, copy, exportCase), generated.label, packages, operationStatus);
+      styled('div', 'controls', retain, prepare, copy, exportCase), generated.label, packages, operationStatus);
     updatePublication = value => { template = value; drawPreview(); };
     drawPreview();
     if (historical) heading.focus();
@@ -395,9 +422,13 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     });
   }
   reset();
-  void run(refresh);
+  if (!preparedOnly) void run(refresh);
   return { section, isSaved: () => savedActive, importRecord,
     inspect(id) { proposal.value = id; return run(capture); },
     open(row) { const token = reset(true); return run(() => openSaved(row, token)); },
+    openPrepared(data, wire) {
+      const token = reset(true);
+      return show(data, token, true, preparedAdministrationRecord(data, wire));
+    },
     stop() { stopped = true; generation++; document.removeEventListener(publicationSettingsChanged, publicationChanged); } };
 }

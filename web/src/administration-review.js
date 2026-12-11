@@ -100,6 +100,11 @@ export const administrationKeys = id => ({
   relationships: 'administration-relationships/' + id, packages: 'administration-package/' + id + '/',
 });
 
+export function preparedAdministrationRecord(data, wire) {
+  return { key: administrationKeys(data.record.caseSha256).case, record: data.record, proposal: data.id, registry: data.pin,
+    preparedWire: wire, savedAt: Date.now(), bytes: encoder.encode(data.record.body).length + wire.length };
+}
+
 export async function restoreAdministration(row, rows, opened) {
   const data = opened ?? await openAdministration(row.record);
   if (row.imported && row.validation !== data.record.caseSha256) {
@@ -108,6 +113,7 @@ export async function restoreAdministration(row, rows, opened) {
   const keys = administrationKeys(data.record.caseSha256);
   const relationship = rows.find(item => item.key === keys.relationships);
   const trust = item => !row.imported || item?.observedLocally === true;
+  data.preparedWire = row.preparedWire;
   data.imported = row.imported;
   data.importContext = row.importContext;
   data.recordedSource = row.importContext?.recordedSource;
@@ -473,6 +479,7 @@ export function administrationMarkdown(data, draft, template) {
 export async function prepareAdministration(data, draft, template) {
   const technical = JSON.stringify(administrationPortableRecord(data), null, 2) + '\n';
   const files = [['review.md', encoder.encode(administrationMarkdown(data, draft, template))], ['case.json', encoder.encode(technical)]];
+  if (data.preparedWire) files.push(['certified-snapshot.didbin', data.preparedWire]);
   const manifest = { schema: 'ic-widgets-administration-package/1', proposal: data.id, caseSha256: data.record.caseSha256,
     actionIdentity: data.actionIdentity, registry: data.pin, accepted: data.row.accepted, interpretation: data.row.interpretation,
     files: Object.fromEntries(await Promise.all(files.map(async ([name, bytes]) => [name, await sha256(bytes)]))) };

@@ -53,11 +53,35 @@ const OPERATOR: &str = "yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-24
 const PREDECESSOR: &str = "7ryes-jnj73-bsyu4-lo6h7-lbxk5-x4ien-lylws-5qwzl-hxd5f-xjh3w-mqe";
 const PROVIDER: &str = "hyv6d-zudsu-67zna-edlv2-xe4cf-aeuwi-6jbk3-56zdc-zuudi-5cy3t-7qe";
 
-thread_local! { static MODE: Cell<u8> = const { Cell::new(0) }; }
+thread_local! {
+    static MODE: Cell<u8> = const { Cell::new(0) };
+    static PREPARED_DEADLINE: Cell<Option<u64>> = const { Cell::new(None) };
+}
 
 #[ic_cdk::update(hidden = true)]
 fn set_administration_fixture(mode: u8) {
     MODE.set(mode);
+    PREPARED_DEADLINE.set(None);
+}
+
+#[ic_cdk::update(hidden = true)]
+fn prepare_administration_catalogue(deadline: u64) {
+    MODE.set(1);
+    PREPARED_DEADLINE.set(Some(deadline));
+}
+
+fn prepared_proposal(id: u64, deadline: u64) -> Option<ProposalInfo> {
+    let mut row = match id {
+        145280 => authentic(),
+        145284 | 145285 => synthetic(id),
+        _ => return None,
+    };
+    // The bytes are historical or synthetic; only the disposable voting
+    // window is refreshed to exercise preparation before closure.
+    row.status = 1;
+    row.reward_status = Some(1);
+    row.deadline_timestamp_seconds = Some(deadline);
+    Some(row)
 }
 
 #[ic_cdk::query(manual_reply = true, hidden = true)]
@@ -173,6 +197,9 @@ fn synthetic(id: u64) -> ProposalInfo {
 }
 
 pub fn individual(id: u64) -> Option<Vec<u8>> {
+    if let Some(deadline) = PREPARED_DEADLINE.get() {
+        return prepared_proposal(id, deadline).map(|row| encode_one(Some(row)).unwrap());
+    }
     if MODE.get() == 0 {
         return None;
     }
@@ -205,6 +232,16 @@ pub fn list(request: &ListRequest) -> Option<ListResponse> {
         return None;
     }
     let before = request.before_proposal.map_or(u64::MAX, |id| id.id);
+    if let Some(deadline) = PREPARED_DEADLINE.get() {
+        return Some(ListResponse {
+            proposal_info: [145285, 145284, 145280]
+                .into_iter()
+                .filter(|&id| id < before)
+                .take(request.limit as usize)
+                .filter_map(|id| prepared_proposal(id, deadline))
+                .collect(),
+        });
+    }
     Some(ListResponse {
         proposal_info: (145280..=145286)
             .rev()

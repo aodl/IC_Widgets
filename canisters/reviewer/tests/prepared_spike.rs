@@ -15,8 +15,9 @@ use nexus_ic_sources::{
     subnet_operations::{MERGE_SUBNETS, MergeSubnets, UPDATE_SUBNET},
 };
 use nexus_reviewer::{
-    LiveReceipt, LiveResponse, LiveReview, PreparedCatalogue, PreparedRead, PreparedSnapshot,
-    PreparedSourceReply, ProposalInspection, Sources, SplitObservation,
+    AdministrationObservation, LiveReceipt, LiveResponse, LiveReview, PreparedCatalogue,
+    PreparedRead, PreparedSnapshot, PreparedSourceReply, ProposalInspection, Sources,
+    SplitObservation,
 };
 use pocket_ic::{PocketIc, PocketIcBuilder};
 use prost::Message;
@@ -1110,4 +1111,112 @@ fn prepared_firewall_reuses_scoped_ordered_results() {
         }
     }
     check_browser(&mut pic, reviewer, "firewall");
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_administration_replays_portable_evidence() {
+    let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time((SystemTime::now() - Duration::from_secs(1)).into())
+        .build();
+    let topology = pic.topology();
+    let controller = id(191, 1);
+    let viewer = id(191, 2);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    pic.add_cycles(fixture, 10_000_000_000_000);
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        fixture,
+        std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 300;
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "prepare_administration_catalogue",
+        encode_one(deadline).unwrap(),
+    );
+    call::<Result<(), String>>(
+        &pic,
+        reviewer,
+        controller,
+        "prepared_spike_discover",
+        encode_args(()).unwrap(),
+    )
+    .unwrap();
+    let (_, catalogue) = catalogue(&pic, reviewer, viewer);
+    assert!(catalogue.complete_discovery);
+    assert_eq!(catalogue.rows.len(), 3);
+    assert!(
+        catalogue
+            .rows
+            .iter()
+            .all(|row| row.family.as_deref() == Some("Administration"))
+    );
+    for proposal in [145280, 145284, 145285] {
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        let (_, snapshot) = read(&pic, reviewer, viewer, proposal);
+        assert_eq!(snapshot.result_schema, Some(6));
+        let bytes = snapshot.result.as_ref().unwrap();
+        let (_, _, response, archive): (
+            _,
+            Sources,
+            LiveResponse<AdministrationObservation>,
+            Option<Vec<PreparedSourceReply>>,
+        ) = candid::decode_args::<(u16, Sources, _, _)>(bytes).unwrap();
+        assert_eq!(response.registry_version, Some(67059));
+        let archive = archive.unwrap();
+        assert_eq!(archive.len(), response.receipts.len());
+        for (index, (row, receipt)) in archive.iter().zip(&response.receipts).enumerate() {
+            assert_eq!(row.observation, index as u64 + 1);
+            assert_eq!(row.observation, receipt.id);
+            assert_eq!(sha256(&row.argument), receipt.argument_hash);
+            assert_eq!(row.reply.as_deref().map(sha256), receipt.reply_hash);
+        }
+        let portable = encode_one(Ok::<_, String>(response)).unwrap();
+        let validated: Result<[u8; 32], String> = decode_one(
+            &pic.query_call(
+                reviewer,
+                viewer,
+                "validate_administration_observation",
+                encode_one(&portable).unwrap(),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(validated, Ok(sha256(&portable)));
+        println!(
+            "Prepared Administration #{proposal}: {} result bytes, {} source calls and {} reply bytes",
+            bytes.len(),
+            snapshot.source_calls,
+            snapshot.source_bytes
+        );
+    }
+    check_browser(&mut pic, reviewer, "administration");
 }

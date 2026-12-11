@@ -4,6 +4,7 @@ import { Principal } from '@icp-sdk/core/principal';
 import { idlFactory } from './src/reviewer.did.js';
 import { saveableSplitCase } from './src/split-case.js';
 import { liveSubnetOperation } from './src/subnet-operation-review.js';
+import { retainAdministration } from './src/administration-review.js';
 import { firewallInput } from './src/firewall-evidence.js';
 import { verifyPreparedSnapshot } from './prepared-spike-proof.mjs';
 
@@ -51,7 +52,9 @@ const firewallResponse = IDL.Record({
         IDL.Variant({ Retained: IDL.Nat32, Inserted: IDL.Nat32, Updated: IDL.Tuple(IDL.Nat32, IDL.Nat32) })) }) })),
   }) }),
 });
-const specialistResponses = new Map([[2, splitResponse], [3, operationResponse], [4, boundaryResponse], [5, firewallResponse]]);
+const administrationResponse = methods.observe_administration.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
+const specialistResponses = new Map([[2, splitResponse], [3, operationResponse], [4, boundaryResponse],
+  [5, firewallResponse], [6, administrationResponse]]);
 const sourceReplyType = IDL.Record({
   observation: IDL.Nat64, argument: bytes, reply: IDL.Opt(bytes),
 });
@@ -135,13 +138,18 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
     const sourceReplies = await verifySourceReplies(wire, response.receipts, schema === 3);
     const family = schema === 2 ? { split: await saveableSplitCase({ Ok: response }, true) }
       : schema === 3 ? { operation: liveSubnetOperation(response) } : schema === 4 ? { boundary: response }
+        : schema === 6 ? { administration: await retainAdministration({ Ok: response }, true) }
         : { firewall: firewallInput({ ...response, outcome: { Ok: response.outcome.Ok.capture } }),
           firewallProjection: response.outcome.Ok.projection[0] };
+    const selection = family.administration?.row.selection;
+    if (selection && (selection.predecessor.length || selection.operators.length || selection.nodes.length)) {
+      throw new Error('The prepared Administration result includes reviewer-selected records.');
+    }
     const proposals = family.boundary?.outcome.Ok?.proposals;
     if (family.firewall && !family.firewallProjection && !family.firewall.limitation) {
       throw new Error('The certified Firewall result is missing its projection or limitation.');
     }
-    const proposal = family.split?.data.id ?? family.operation?.id ?? family.firewall?.id
+    const proposal = family.split?.data.id ?? family.operation?.id ?? family.firewall?.id ?? family.administration?.id
       ?? (proposals?.length === 1 ? String(proposals[0].evidence.id) : undefined);
     if (proposal !== String(snapshot.proposal[0])) {
       throw new Error('The prepared analysis is inconsistent with the catalogue entry.');

@@ -34,7 +34,7 @@ const caseLabel = row => {
 };
 export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false,
   { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit, openSubnetOperation,
-    openPrepared, openPreparedBoundary, openPreparedFirewall, importPrepared } = {}) {
+    openPrepared, openPreparedBoundary, openPreparedFirewall, openPreparedAdministration, importPrepared } = {}) {
   const form = el('input');
   form.placeholder = '145052, 145053';
   form.maxLength = 750;
@@ -367,12 +367,18 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       if (!match('Administration', row.proposal, row.registry, id)) continue;
       const keys = administrationKeys(id);
       const revisions = rows.filter(item => item.key.startsWith(keys.packages)).sort((a, b) => b.preparedAt - a.preparedAt);
+      const open = row.preparedWire && openPreparedAdministration ? action('Open administration review #' + row.proposal, event => {
+        const trigger = event.currentTarget;
+        const ticket = ++openTicket;
+        void attempt(() => openPreparedAdministration(row, trigger, () => ticket === openTicket));
+      }) : openAdministration ? action('Open administration review #' + row.proposal, () => {
+        saved.open = false;
+        openAdministration(row);
+      }) : null;
+      if (open) open.dataset.administrationCase = id;
       items.push(el('li', el('label', caseSelection(id), ' Provider and operator review #' + row.proposal
         + (row.registry ? ' · Registry ' + row.registry : ' · Proposal observation') + ' · ' + id.slice(0, 8)),
-        styled('div', 'actions', openAdministration ? action('Open administration review #' + row.proposal, () => {
-          saved.open = false;
-          openAdministration(row);
-        }) : null,
+        styled('div', 'actions', open,
         el('details', el('summary', 'Case actions'),
           action('Export administration case JSON', () => void attempt(async () => {
             const { data } = await restoreAdministration(row, await readCases());

@@ -7,6 +7,9 @@ use std::{borrow::Cow, cell::RefCell, collections::BTreeMap};
 use candid::{CandidType, decode_one};
 use ic_cdk::api::{certified_data_set, data_certificate};
 use ic_stable_structures::{StableCell, Storable, storable::Bound};
+use nexus_ic_sources::administration::{
+    self as administration_source, AdministrationIdentity, UPDATE_OPERATOR,
+};
 use nexus_ic_sources::governance::{
     Action,
     voting::{VotingObservation, VotingWindow},
@@ -50,6 +53,7 @@ struct Entry {
     family: Option<String>,
     last_attempt: u64,
     action: Option<(i32, Hash)>,
+    provider: Option<Hash>,
     snapshot: PreparedSnapshot,
     snapshot_sha256: Option<Hash>,
 }
@@ -132,6 +136,7 @@ impl Storable for State {
                             family: family(action.map(|(function, _)| function), false),
                             last_attempt: 0,
                             action,
+                            provider: None,
                             snapshot_sha256: snapshot
                                 .result
                                 .as_ref()
@@ -261,11 +266,30 @@ fn settle(generation: u64, apply: impl FnOnce(&mut State)) {
     });
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PreparedAction {
+    Executable(i32, Hash),
+    Provider(Hash),
+}
+
+fn executable(action: Option<PreparedAction>) -> Option<(i32, Hash)> {
+    match action {
+        Some(PreparedAction::Executable(function, hash)) => Some((function, hash)),
+        _ => None,
+    }
+}
+
+fn is_provider(row: &ProposalInfo) -> bool {
+    row.proposal
+        .as_ref()
+        .is_some_and(|proposal| matches!(proposal.action, Some(Action::AddOrRemoveNodeProvider(_))))
+}
+
 async fn observe(
     request: &mut Request,
     governance: Principal,
     id: u64,
-) -> Result<(VotingObservation, Hash, Option<(i32, Hash)>), LiveError> {
+) -> Result<(VotingObservation, Hash, Option<PreparedAction>), LiveError> {
     let reply = request
         .one(
             governance,
@@ -287,7 +311,13 @@ async fn observe(
         VotingObservation::new(&row, reply.observed_at),
         sha256(&raw),
         row.executable()
-            .map(|action| (action.nns_function, sha256(&action.payload))),
+            .map(|action| PreparedAction::Executable(action.nns_function, sha256(&action.payload)))
+            .or_else(|| match administration_source::instruction(&row) {
+                Ok(Some((AdministrationIdentity::AddOrRemoveNodeProvider(hash), _))) => {
+                    Some(PreparedAction::Provider(hash))
+                }
+                _ => None,
+            }),
     ))
 }
 
@@ -295,11 +325,17 @@ fn apply_observation(
     entry: &mut Entry,
     observation: VotingObservation,
     receipt_sha256: Hash,
-    action: Option<(i32, Hash)>,
+    action: Option<PreparedAction>,
 ) -> VotingWindow {
     entry.snapshot.observed = Some(metadata(observation, Some(receipt_sha256)));
     let window = observation.voting_window(time(), MAX_AGE);
+    let provider = match action {
+        Some(PreparedAction::Provider(hash)) => Some(hash),
+        _ => None,
+    };
+    let action = executable(action);
     if entry.action != action
+        || entry.provider != provider
         || matches!(
             window,
             VotingWindow::ConfirmedClosed | VotingWindow::Ineligible
@@ -308,6 +344,7 @@ fn apply_observation(
         entry.clear_result();
     }
     entry.action = action;
+    entry.provider = provider;
     window
 }
 
@@ -328,6 +365,7 @@ enum PreparedAnalysis {
     SubnetOperation(Box<ProposalInspection>),
     Boundary(Box<BoundaryReview>),
     Firewall(Box<firewall::PreparedFirewall>),
+    Administration(Box<administration::AdministrationObservation>),
 }
 
 fn family(function: Option<i32>, install_code: bool) -> Option<String> {
@@ -337,6 +375,7 @@ fn family(function: Option<i32>, install_code: bool) -> Option<String> {
         Some(UPDATE_SUBNET) => Some("Subnet configuration".into()),
         Some(43 | 44) => Some("Boundary".into()),
         Some(25..=27) => Some("Firewall".into()),
+        Some(UPDATE_OPERATOR) => Some("Administration".into()),
         Some(function) if governance::is_membership(function) => Some("Membership".into()),
         _ if install_code => Some("Install code".into()),
         _ => None,
@@ -389,7 +428,11 @@ async fn prepared_spike_discover() -> Result<(), String> {
                 .proposal
                 .as_ref()
                 .is_some_and(|proposal| matches!(proposal.action, Some(Action::InstallCode(_))));
-            let family = family(function, install_code);
+            let family = if is_provider(&row) {
+                Some("Administration".into())
+            } else {
+                family(function, install_code)
+            };
             let status = match family.as_deref() {
                 Some("Install code") => "Recognised instruction; no code analysis",
                 Some(_) => "Awaiting preparation",
@@ -405,6 +448,7 @@ async fn prepared_spike_discover() -> Result<(), String> {
                     family,
                     last_attempt: 0,
                     action: None,
+                    provider: None,
                     snapshot_sha256: None,
                     snapshot: PreparedSnapshot {
                         proposal: Some(id),
@@ -465,8 +509,12 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
         request.prepared_sources = Some(PreparedSourceArchive::default());
     }
     let (initial, receipt, action) = observe(request, sources.governance, id).await?;
-    if let Some((function, _)) = action {
-        entry.family = family(Some(function), false);
+    match action {
+        Some(PreparedAction::Executable(function, _)) => {
+            entry.family = family(Some(function), false)
+        }
+        Some(PreparedAction::Provider(_)) => entry.family = Some("Administration".into()),
+        None => {}
     }
     match apply_observation(entry, initial, receipt, action) {
         VotingWindow::ConfirmedClosed => entry.snapshot.state = "Voting closed".into(),
@@ -482,22 +530,40 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
         VotingWindow::AcceptingVotes
             if initial.decision_status == 1 && request.needs_wire_replies() =>
         {
-            let analysis = match action.map(|(function, _)| function) {
-                Some(governance::SPLIT_SUBNET_FUNCTION) => split::observe(request, sources, &[id])
+            let first = request.receipts.len();
+            let administration_identity = match action {
+                Some(PreparedAction::Provider(hash)) => {
+                    Some(AdministrationIdentity::AddOrRemoveNodeProvider(hash))
+                }
+                Some(PreparedAction::Executable(UPDATE_OPERATOR, payload_hash)) => {
+                    Some(AdministrationIdentity::ExecuteNnsFunction {
+                        function: UPDATE_OPERATOR,
+                        payload_hash,
+                    })
+                }
+                _ => None,
+            };
+            let analysis = match (administration_identity, executable(action)) {
+                (Some(identity), _) => administration::prepare(request, sources, id, identity)
                     .await
-                    .map(|split| PreparedAnalysis::Split(Box::new(split))),
-                Some(MERGE_SUBNETS | UPDATE_SUBNET) => {
+                    .map(|review| PreparedAnalysis::Administration(Box::new(review))),
+                (_, Some((governance::SPLIT_SUBNET_FUNCTION, _))) => {
+                    split::observe(request, sources, &[id])
+                        .await
+                        .map(|split| PreparedAnalysis::Split(Box::new(split)))
+                }
+                (_, Some((MERGE_SUBNETS | UPDATE_SUBNET, _))) => {
                     subnet_operations::inspect(request, sources, id)
                         .await
                         .map(|operation| PreparedAnalysis::SubnetOperation(Box::new(operation)))
                 }
-                Some(43 | 44) => boundary::review(request, sources, &[id])
+                (_, Some((43 | 44, _))) => boundary::review(request, sources, &[id])
                     .await
                     .map(|review| PreparedAnalysis::Boundary(Box::new(review))),
-                Some(25..=27) => firewall::prepare(request, sources, id)
+                (_, Some((25..=27, _))) => firewall::prepare(request, sources, id)
                     .await
                     .map(|review| PreparedAnalysis::Firewall(Box::new(review))),
-                Some(function) if governance::is_membership(function) => {
+                (_, Some((function, _))) if governance::is_membership(function) => {
                     review(request, sources, &[id])
                         .await
                         .map(|(review, _)| PreparedAnalysis::Membership(Box::new(review)))
@@ -512,6 +578,7 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                     return Ok(());
                 }
             };
+            let end = request.receipts.len();
             let (current, receipt, current_action) =
                 observe(request, sources.governance, id).await?;
             let window = apply_observation(entry, current, receipt, current_action);
@@ -527,6 +594,7 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 return Ok(());
             }
             let analysis = analysis?;
+            let action = executable(action);
             let archive = request
                 .prepared_sources
                 .as_ref()
@@ -599,6 +667,17 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                         encode_specialist(request, sources, review, &archive.replies),
                     )
                 }
+                PreparedAnalysis::Administration(review) => {
+                    status = if review.accepted() {
+                        "Prepared · proposal-specified records"
+                    } else {
+                        "Prepared · Administration evidence incomplete"
+                    };
+                    (
+                        6,
+                        encode_administration(request, sources, review, first..end),
+                    )
+                }
             };
             let bytes = bytes.expect("encode factual result");
             if bytes.len() > MAX_RESULT_BYTES {
@@ -637,5 +716,52 @@ fn encode_specialist<T: CandidType>(
             usage: request.usage(),
         },
         Some(archive),
+    ))
+}
+
+fn encode_administration(
+    request: &Request,
+    sources: Sources,
+    review: Box<administration::AdministrationObservation>,
+    capture: std::ops::Range<usize>,
+) -> candid::Result<Vec<u8>> {
+    // Portable validation replays the specialist's capture sequence.
+    // The outer lifecycle reads still count against the shared budget.
+    let offset = capture.start as u64;
+    let end = capture.end as u64;
+    let receipts: Vec<_> = request.receipts[capture]
+        .iter()
+        .cloned()
+        .map(|mut row| {
+            row.id -= offset;
+            row
+        })
+        .collect();
+    let replies: Vec<_> = request
+        .prepared_sources
+        .as_ref()
+        .expect("preparation captures source replies")
+        .replies
+        .iter()
+        .filter(|row| row.observation > offset && row.observation <= end)
+        .map(|row| PreparedSourceReply {
+            observation: row.observation - offset,
+            argument: row.argument.clone(),
+            reply: row.reply.clone(),
+        })
+        .collect();
+    let mut usage = request.usage();
+    usage.calls = receipts.len() as u32;
+    usage.source_bytes = receipts.iter().map(|row| row.reply_bytes).sum();
+    candid::encode_args((
+        nexus_review_engine::ANALYSIS_VERSION,
+        sources,
+        LiveResponse {
+            registry_version: request.version,
+            outcome: Ok(review),
+            receipts,
+            usage,
+        },
+        Some(replies),
     ))
 }

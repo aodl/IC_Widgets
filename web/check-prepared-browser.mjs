@@ -69,6 +69,7 @@ try {
   else if (family === 'operations') await checkOperations(page, replica);
   else if (family === 'boundary') await checkBoundary(page, replica);
   else if (family === 'firewall') await checkFirewall(page, replica);
+  else if (family === 'administration') await checkAdministration(page, replica);
   else await checkMembership(page, replica, queryPaths);
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
 } finally {
@@ -529,4 +530,65 @@ async function checkMembership(page, replica, queryPaths) {
   assert.equal(await page.getByText('Saved evidence · Historical snapshot').isVisible(), false);
   assert.deepEqual(queryPaths.filter(path => path.endsWith('/call')), []);
   console.log('Browser verified a live prepared query, retained and reopened the same pinned evidence with identical source ZIP during an outage, migrated the earlier save, and restored keyboard focus.');
+}
+
+
+async function checkAdministration(page, replica) {
+  const operator = page.getByRole('button', { name: 'Open Administration proposal #145284' });
+  await operator.click();
+  await page.getByText(/Certified prepared evidence · #145284 · Registry 67059/).waitFor();
+  assert.match(await page.locator('#review').innerText(), /Legacy node allowance/i);
+  assert.doesNotMatch(await page.locator('#review').innerText(), /number of additional node registrations/i);
+  assert.equal(await page.getByRole('button', { name: 'Check selected nodes and related proposals' }).count(), 0);
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  assert.equal(await operator.evaluate(el => el === document.activeElement), true);
+
+  await page.getByRole('button', { name: 'Open Administration proposal #145280' }).click();
+  await page.getByText(/Certified prepared evidence · #145280 · Registry 67059/).waitFor();
+  await page.getByText('Certified preparation evidence', { exact: true }).click();
+  const download = async name => {
+    const file = page.waitForEvent('download');
+    await page.getByRole('button', { name }).click();
+    return (await file).path();
+  };
+  const sources = await download('Download source evidence');
+  const proof = execFileSync('unzip', ['-p', sources, 'certified-snapshot.didbin']);
+  const provenance = JSON.parse(execFileSync('unzip', ['-p', sources, 'manifest.json']));
+  assert.equal(provenance.registry, '67059');
+  assert.ok(provenance.observations.some(row => row.method === 'list_node_providers' && row.response));
+  await page.getByRole('button', { name: 'Retain certified case' }).click();
+  await page.getByText('Certified case retained.', { exact: true }).waitFor();
+  const summary = page.getByRole('textbox', { name: 'Reviewer summary', exact: true });
+  const judgement = 'Keep the change pending until the applicable dependencies are established.';
+  await summary.fill(judgement);
+  await page.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
+  const first = page.getByRole('button', { name: /^Download prepared ZIP / });
+  const firstLabel = await first.textContent();
+  const original = await download(firstLabel);
+  const markdown = execFileSync('unzip', ['-p', original, 'review.md']).toString();
+  assert.ok(markdown.includes(judgement));
+  assert.match(markdown, /\*\*VOTE\*\*: Pending/);
+  assert.deepEqual(execFileSync('unzip', ['-p', original, 'certified-snapshot.didbin']), proof);
+  const manifest = JSON.parse(execFileSync('unzip', ['-p', original, 'manifest.json']));
+  assert.equal(manifest.registry, provenance.registry);
+  for (const [name, digest] of Object.entries(manifest.files)) {
+    assert.equal(createHash('sha256').update(execFileSync('unzip', ['-p', original, name])).digest('hex'), digest);
+  }
+  await page.getByRole('button', { name: 'Copy review Markdown' }).click();
+  assert.equal(await page.getByRole('textbox', { name: 'Generated Markdown' }).inputValue(), markdown);
+  await summary.fill(judgement + ' Keep this revision separate.');
+  await page.getByRole('button', { name: 'Prepare and retain ZIP' }).click();
+  await page.locator('#review button').filter({ hasText: 'Download prepared ZIP' }).nth(1).waitFor();
+
+  replica.unavailable = true;
+  await page.reload();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await page.getByRole('button', { name: 'Open administration review #145280' }).click();
+  await page.getByText(/Saved certified evidence · #145280 · Registry 67059/).waitFor();
+  assert.equal(await summary.inputValue(), judgement + ' Keep this revision separate.');
+  assert.deepEqual(await readFile(await download(firstLabel)), await readFile(original));
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  assert.equal(await page.getByRole('button', { name: 'Open administration review #145280' })
+    .evaluate(el => el === document.activeElement), true);
+  console.log('Browser verified certified Administration evidence, native publication, offline reopening and earlier ZIP recovery.');
 }
