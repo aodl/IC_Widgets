@@ -1,0 +1,3 @@
+test prepared_pilot_profiles_sustained_eight_entry_work
+HTTP failure: reqwest::Error { kind: Request, url: "http://127.0.0.1:45275/instances/0/read/get_cycles", source: hyper_util::client::legacy::Error(SendRequest, hyper::Error(Io, Os { code: 104, kind: ConnectionReset, message: "Connection reset by peer" })) }
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 26 filtered out; finished in 626.65s

@@ -1,0 +1,56 @@
+{
+  "ageSamples": 408,
+  "finalResultBytes": 232247,
+  "initialResultBytes": 232247,
+  "jobClasses": {
+    "discovery": {
+      "accountedCycles": 492474090,
+      "maxCycleDebitIncludingIdle": 150643801,
+      "maxCyclesOutsideUsageSample": 54405321,
+      "settlementMarginCounts": {
+        "150000000": 2
+      },
+      "settlements": 2,
+      "sourceCalls": 8
+    },
+    "evidenceRecapture": {
+      "accountedCycles": 0,
+      "maxCycleDebitIncludingIdle": 0,
+      "maxCyclesOutsideUsageSample": 0,
+      "settlementMarginCounts": {},
+      "settlements": 0,
+      "sourceCalls": 0
+    },
+    "individualOrFailed": {
+      "accountedCycles": 0,
+      "maxCycleDebitIncludingIdle": 0,
+      "maxCyclesOutsideUsageSample": 0,
+      "settlementMarginCounts": {},
+      "settlements": 0,
+      "sourceCalls": 0
+    },
+    "pinRevalidation": {
+      "accountedCycles": 0,
+      "maxCycleDebitIncludingIdle": 0,
+      "maxCyclesOutsideUsageSample": 0,
+      "settlementMarginCounts": {},
+      "settlements": 0,
+      "sourceCalls": 0
+    },
+    "votingPage": {
+      "accountedCycles": 1324576044,
+      "maxCycleDebitIncludingIdle": 93597060,
+      "maxCyclesOutsideUsageSample": 61018868,
+      "settlementMarginCounts": {
+        "100000000": 10
+      },
+      "settlements": 10,
+      "sourceCalls": 10
+    }
+  },
+  "locationRefreshDelaySeconds": {},
+  "registryHeadAdvances": 0,
+  "stableBytes": 16842752,
+  "virtualSeconds": 254,
+  "within30Seconds": 408
+}

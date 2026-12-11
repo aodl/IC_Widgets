@@ -1,6 +1,6 @@
 {
   "snapshot": "fresh-production-gate.json",
-  "installedLiquidCycles": 2355254745388,
+  "installedLiquidCycles": 2354629731029,
   "installedReservedCycles": 0,
   "signingNodes": 34,
   "currentStableAllocationBytes": 184614912,
@@ -15,7 +15,7 @@
   "candidateInstallPrepaymentCycles": 784628461539,
   "exactRollbackPrepaymentCycles": 784628461539,
   "candidateBufferedInstallGateCycles": 2412651330107,
-  "candidateInstallShortfallCycles": 57396584719,
+  "candidateInstallShortfallCycles": 58021599078,
   "protectedPostInstallRollbackAndOperatingCycles": 1628022868568,
   "pilotAccountedAllowanceCycles": 500000000000,
   "pilotTwoHourIdleCycles": 1296396090,
@@ -23,6 +23,6 @@
   "foregroundWorstCaseCrossSubnetBatchBoundCycles": 924793011680,
   "foregroundTemporaryPrepaymentPlanningReserveCycles": 925000000000,
   "pilotFullPostInstallLiquidGateCycles": 3154319264658,
-  "pilotFundingIfInstallationDebitsZeroCycles": 799064519270,
-  "pilotFundingAfterFullCandidatePrepaymentIfStillDebitedCycles": 1583692980809
+  "pilotFundingIfInstallationDebitsZeroCycles": 799689533629,
+  "pilotFundingAfterFullCandidatePrepaymentIfStillDebitedCycles": 1584317995168
 }

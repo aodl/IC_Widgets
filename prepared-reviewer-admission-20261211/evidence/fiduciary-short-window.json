@@ -1,0 +1,15 @@
+{
+  "accountedCycles": 5112471590,
+  "discoveryAgeMaxSeconds": 115,
+  "discoveryAgeP95Seconds": 110,
+  "jobsStarted": 21,
+  "resultBytes": 232247,
+  "retainedResults": 8,
+  "sourceCalls": 123,
+  "sourceReplyBytes": 77283,
+  "sourceWorkAfterDeadline": 0,
+  "stableBytes": 16842752,
+  "totalBalanceDecrease": 4532773786,
+  "warmupSeconds": 45,
+  "windowSeconds": 300
+}

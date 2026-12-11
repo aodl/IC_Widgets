@@ -1,6 +1,6 @@
 {
-  "startedAt": "2026-12-11T18:09:13Z",
-  "finishedAt": "2026-12-11T18:16:11Z",
+  "startedAt": "2026-12-11T19:08:31Z",
+  "finishedAt": "2026-12-11T19:09:00Z",
   "tariff": {
     "referenceNodes": 13,
     "storageCyclesPerGiBSecond": 317500,
@@ -19,17 +19,17 @@
         "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
         "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
       ],
-      "certifiedAt": "2026-12-11T18:10:39.374Z",
+      "certifiedAt": "2026-12-11T19:08:45.959Z",
       "isCandidate": true,
       "stableBytes": 184614912,
       "stableGrowthBytes": 8388608,
       "stableGrowthRemainingBytes": 8388608,
       "moduleGrowthRemainingBytes": 164550,
-      "subnetStateBytes": 80870630033,
+      "subnetStateBytes": 80825799377,
       "registry": {
-        "requestedVersion": 67256,
+        "requestedVersion": 67258,
         "recordMutationVersion": 67201,
-        "observedAt": "2026-12-11T18:16:09.999Z"
+        "observedAt": "2026-12-11T19:09:00.505Z"
       },
       "settings": {
         "compute_allocation": "0",
@@ -56,7 +56,7 @@
         "wasm_memory_limit": "3_221_225_472",
         "wasm_memory_threshold": "0"
       },
-      "liquid": 2355254745388,
+      "liquid": 2354629731029,
       "reserved": 0,
       "observedIdleCyclesPerDay": 14809519692,
       "projectedIdleCyclesPerDay": 15556736374,
@@ -66,7 +66,7 @@
       "floor": 50000000000,
       "fullPrepayment": 784628461539,
       "required": 1628022016613,
-      "margin": 727232728775
+      "margin": 726607714416
     },
     "inspector": {
       "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
@@ -77,17 +77,17 @@
         "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
         "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
       ],
-      "certifiedAt": "2026-12-11T18:10:32.594Z",
+      "certifiedAt": "2026-12-11T19:08:41.495Z",
       "isCandidate": true,
       "stableBytes": 0,
       "stableGrowthBytes": 0,
       "stableGrowthRemainingBytes": 0,
       "moduleGrowthRemainingBytes": 63125,
-      "subnetStateBytes": 44486599972,
+      "subnetStateBytes": 44455666209,
       "registry": {
-        "requestedVersion": 67256,
+        "requestedVersion": 67258,
         "recordMutationVersion": 67168,
-        "observedAt": "2026-12-11T18:16:10.292Z"
+        "observedAt": "2026-12-11T19:09:00.775Z"
       },
       "settings": {
         "compute_allocation": "0",
@@ -114,7 +114,7 @@
         "wasm_memory_limit": "3_221_225_472",
         "wasm_memory_threshold": "0"
       },
-      "liquid": 646512636025,
+      "liquid": 646472802038,
       "reserved": 0,
       "observedIdleCyclesPerDay": 984739402,
       "projectedIdleCyclesPerDay": 986352123,
@@ -124,7 +124,7 @@
       "floor": 0,
       "fullPrepayment": 300005000000,
       "required": 350308958273,
-      "margin": 296203677752
+      "margin": 296163843765
     },
     "nexus": {
       "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
@@ -135,17 +135,17 @@
         "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
         "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
       ],
-      "certifiedAt": "2026-12-11T18:10:39.374Z",
+      "certifiedAt": "2026-12-11T19:08:51.744Z",
       "isCandidate": true,
       "stableBytes": 0,
       "stableGrowthBytes": 0,
       "stableGrowthRemainingBytes": 0,
       "moduleGrowthRemainingBytes": 61440,
-      "subnetStateBytes": 80870630033,
+      "subnetStateBytes": 80825799377,
       "registry": {
-        "requestedVersion": 67256,
+        "requestedVersion": 67258,
         "recordMutationVersion": 67201,
-        "observedAt": "2026-12-11T18:16:09.999Z"
+        "observedAt": "2026-12-11T19:09:00.505Z"
       },
       "settings": {
         "compute_allocation": "0",
@@ -172,7 +172,7 @@
         "wasm_memory_limit": "3_221_225_472",
         "wasm_memory_threshold": "0"
       },
-      "liquid": 2197685700114,
+      "liquid": 2197589123554,
       "reserved": 0,
       "observedIdleCyclesPerDay": 2378626258,
       "projectedIdleCyclesPerDay": 2382934412,
@@ -182,7 +182,7 @@
       "floor": 0,
       "fullPrepayment": 784628461539,
       "required": 906158116551,
-      "margin": 1291527583563
+      "margin": 1291431007003
     }
   },
   "allPass": true

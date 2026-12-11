@@ -1,0 +1,9 @@
+{
+  "accountedCyclesBeforePause": 750730608540,
+  "afterRolloverAccountedCycles": 673374031,
+  "afterRolloverJobs": 6,
+  "allowance": 960000000000,
+  "interruptedReservations": 3,
+  "jobsBeforePause": 5,
+  "settledCallsBeforePause": 72
+}

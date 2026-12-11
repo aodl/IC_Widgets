@@ -1,0 +1,21 @@
+test prepared_pilot_window_fences_outstanding_work_at_the_deadline
+The scheduler reached its deadline with a discovery outstanding, then remained paused with no additional source calls.
+test prepared_pilot_window_keeps_the_fenced_reservation_across_utc_rollover ... Pausing an admitted job retained its full pilot reservation across midnight and a legacy resume could not reset it.
+test prepared_pilot_window_stops_when_remaining_allowance_cannot_fund_another_job ... The pilot stopped after one settled discovery because its remaining allowance could not cover another full job reservation.
+test prepared_pilot_window_upgrades_the_previous_catalogue_without_rewriting_evidence ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 297.82s
+test prepared_pilot_waits_for_liquid_cycles_without_hiding_accepted_evidence
+At 129981033865 fixture cycles the certified catalogue retained its last scan and result through two waits. Automatic work resumed after restoring the fixture balance to 2629938842378 cycles.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 98.49s
+test prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result
+PILOT_ALLOWANCE {"accountedCyclesBeforePause":750730608540,"afterRolloverAccountedCycles":673374031,"afterRolloverJobs":6,"allowance":960000000000,"interruptedReservations":3,"jobsBeforePause":5,"settledCallsBeforePause":72}
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 106.42s
+test prepared_pilot_reviewer_upgrade_after_drain_has_no_callback_panics
+Reviewer stopped and drained before upgrade: retained the outstanding reservation and the earlier signed result. One new capture admitted. Reviewer callback errors: [].
+test prepared_pilot_reviewer_upgrade_recovers_unexpected_interruption
+Reviewer upgraded while a callback was outstanding: retained the outstanding reservation and the earlier signed result. One new capture admitted. Reviewer callback errors: ["[TRAP]: unreachable\nCanister Backtrace:\nic_cdk::call::callback\n", "[TRAP]: unreachable\nCanister Backtrace:\nic_cdk::call::cleanup\n", "[TRAP]: unreachable\nCanister Backtrace:\nic_cdk::call::callback\n", "[TRAP]: unreachable\nCanister Backtrace:\nic_cdk::call::cleanup\n", "[ic-cdk-timers] timer failed (code 5): IC0502: Error from Canister 7tjcv-pp777-77776-qaaaa-cai: Canister trapped: unreachable\n\ncall_on_cleanup also failed:\n\nCanister trapped: unreachable"].
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 308.06s
+test prepared_pilot_fences_closed_capture_and_preserves_shared_evidence
+A Membership capture made 68 source calls before Governance changed. The catalogue reported "Voting closed", decision 1, reward 2, and withheld the result. The sibling result was byte-identical. First-seen Adopted, Executed and Failed cases kept their voting state and withheld a historical baseline.
+test prepared_pilot_fences_execution_during_capture_while_voting_continues ... A Membership capture made 68 source calls before Governance changed. The catalogue reported "Analysis stopped because the proposal changed", decision 4, reward 1, and withheld the result. The sibling result was byte-identical. First-seen Adopted, Executed and Failed cases kept their voting state and withheld a historical baseline.
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 285.09s
