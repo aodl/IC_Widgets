@@ -2016,6 +2016,34 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
             }
         }
     };
+    let replace_package = |pic: &PocketIc, canister, bytes: Vec<u8>| {
+        let previous_settings = status(pic, canister).settings;
+        let digest = sha256(&bytes).to_vec();
+        if canister == reviewer {
+            // A successful stop drains callbacks from both scheduled and
+            // interactive reviews before the Reviewer module is replaced.
+            pic.stop_canister(reviewer, Some(controller)).unwrap();
+            assert!(
+                pic.query_call(
+                    reviewer,
+                    viewer,
+                    "prepared_catalogue",
+                    encode_args(()).unwrap()
+                )
+                .is_err()
+            );
+        }
+        upgrade(pic, canister, bytes);
+        let installed = status(pic, canister);
+        assert_eq!(installed.module_hash, Some(digest));
+        assert_eq!(
+            encode_one(installed.settings).unwrap(),
+            encode_one(previous_settings).unwrap(),
+        );
+        if canister == reviewer {
+            pic.start_canister(reviewer, Some(controller)).unwrap();
+        }
+    };
     let rollback = release.join("rollback");
     for (file, canister, init) in &packages {
         let predecessor = std::fs::read(rollback.join(file)).unwrap();
@@ -2025,15 +2053,7 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
     }
     for (file, canister, _) in &packages {
         let candidate = std::fs::read(release.join(file)).unwrap();
-        let digest = sha256(&candidate).to_vec();
-        let previous_settings = status(&pic, *canister).settings;
-        upgrade(&pic, *canister, candidate);
-        let installed = status(&pic, *canister);
-        assert_eq!(installed.module_hash, Some(digest));
-        assert_eq!(
-            encode_one(installed.settings).unwrap(),
-            encode_one(previous_settings).unwrap()
-        );
+        replace_package(&pic, *canister, candidate);
     }
     let (_, initial) = catalogue(&pic, reviewer, viewer);
     assert!(initial.rows.is_empty() && initial.scanned_at_ns.is_none());
@@ -2131,19 +2151,17 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
 
     for (file, canister, _) in packages.iter().rev() {
         let predecessor = std::fs::read(rollback.join(file)).unwrap();
-        let digest = sha256(&predecessor).to_vec();
-        upgrade(&pic, *canister, predecessor);
-        assert_eq!(status(&pic, *canister).module_hash, Some(digest));
+        replace_package(&pic, *canister, predecessor);
     }
     check_delivery(&mut pic, "rollback");
 
     let reviewer_candidate = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();
-    upgrade(&pic, reviewer, reviewer_candidate);
+    replace_package(&pic, reviewer, reviewer_candidate);
     let (_, resumed) = read(&pic, reviewer, viewer, proposal);
     assert_eq!(resumed.result, snapshot.result);
     assert!(!catalogue(&pic, reviewer, viewer).1.service.unwrap().enabled);
     println!(
-        "Restored the exact three predecessors in reverse order and recovered the paused prepared result after re-upgrading Reviewer."
+        "Restored the exact three predecessors in reverse order. Stopped and restarted Reviewer for every module replacement, and recovered the paused prepared result after re-upgrading Reviewer."
     );
 }
 
