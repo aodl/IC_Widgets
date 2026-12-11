@@ -171,6 +171,12 @@ The exact Reviewer used 36.621 billion accounted cycles for ordinary Registry ch
 
 The Reviewer package still fits within the existing 655,360-byte module growth allowance. The earlier read-only balance sample yields the same reserve calculations for these bytes. Refresh that sample before any installation decision.
 
+## Screen-reader focus candidate
+
+The speech rehearsal changes Inspector and Nexus. Reviewer and all three rollback packages are byte-identical to the capability correction. Inspector source is `1f7ae2e6e684635b96e11153aa75b5dfb5865a2c` (tree `65e2c992eef854a0a70473804194fa1e672743c2`). Its gzip SHA-256 is `791c264c6dd92ece0af7546e2e97f72289a5259b271403e5eb1f42a962866265` (1,292,301 bytes). Nexus source is `a16ef338247c65fb1a767b12ae155289a1ade30e` (tree `eca73d74acdd8c7ed38f6dc192727b4c31ebb028`). Its gzip SHA-256 is `ecabeda3cf3bcefc29492657cd50c0b9bedaa844521ccb8a02b0dbd5981df459` (453,483 bytes).
+
+The source-based composed browser rehearsal captured speech from Orca and synthesized audio while reading a certified Membership result from the exact Reviewer. The revised exact frontend packages separately passed the certified delivery, framing and reverse rollback gate. The checksum ledger, audio, browser and package logs are in `.local/prepared-speech-candidate/`. The new package sizes fit within the existing growth allowances. Reapplying the reserve model to the 03:33 UTC read-only sample gives the same results below.
+
 ## Reviewer upgrade with outstanding calls
 
 A same-binary upgrade of the frozen package while a delayed Registry call was outstanding retained the admitted 100-billion-cycle reservation and the earlier signed result. The interrupted capture had no published result. A single new admission prepared it after restart. Reviewer logs recorded callback and cleanup traps and two allocator panics during the undrained transition. This run verifies bounded recovery from an interruption with known runtime errors.
