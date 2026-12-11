@@ -69,7 +69,7 @@ Following a verified individual Governance read, the catalogue reports what anal
 | Share the prepared result | Independent callers received the same signed revision. Sixteen repeat queries in the mixed workload caused zero new source calls. |
 | Keep discovery, voting and closure legible | The sustained warm tests use a two-minute discovery cadence and measure voting observation age separately. Mixed, expired and unavailable fixtures exercise extension, partial discovery, preserved evidence and eventual eviction. |
 | Preserve expert work | Browser fixtures recovered the original pin, draft and prior ZIP bytes offline. They checked independent map roles and PNG/ZIP parity for the resulting-subnet views. |
-| Accessibility | Composed keyboard, naming, announcement-region, contrast and 320/390-pixel layout checks passed in Chromium. Spoken-output checks and participant feedback remain open. |
+| Accessibility | Composed keyboard, naming, announcement-region, contrast and 320/390-pixel layout checks passed in Chromium. Automated Orca speech now covers Focus, opening a Membership result, returning and refresh failure. Participant feedback remains open. |
 | Bound service cost and recover from failures | The operating envelope records measured workload costs, storage high-water, admission stops, the exact rollback rehearsal and the production reserve sample. A live pilot needs separate authorisation and fresh reserves. |
 
 ## Initial browser measurements
@@ -279,11 +279,19 @@ The composed Chromium regression runs with `PREPARED_NEXUS_A11Y=1` and the dispo
 
 The narrow test opened the topology comparison from the keyboard at a 320-pixel host viewport. The Map view selector previously made the 276-pixel content frame scroll three pixels horizontally. The selector now fits the available track. The ordinary Inspector route and the Nexus package stay on their prior assets.
 
-Chromium exposed the frame and dialog names, the named proposal list, the pending and failure status regions and the named map. Tab entered the iframe from Nexus Focus. Shift+Tab reached Return to dashboard from the review. Returning restored focus to the host control. The keyboard checks covered delayed and failed requests, duplicate suppression and return to the proposal action. The sampled overview text and controls met the 4.5:1 contrast threshold in the default theme. The overview and the expanded result fit the narrow viewport. These checks use keyboard events and accessibility-tree assertions. A spoken-output session with assistive technology remains open.
+Chromium exposed the frame and dialog names, the named proposal list, the pending and failure status regions and the named map. Tab entered the iframe from Nexus Focus. Shift+Tab reached Return to dashboard from the review. Returning restored focus to the host control. The keyboard checks covered delayed and failed requests, duplicate suppression and return to the proposal action. The sampled overview text and controls met the 4.5:1 contrast threshold in the default theme. The overview and the expanded result fit the narrow viewport. These checks use keyboard events and accessibility-tree assertions. The separate Orca rehearsal below exercises speech generation.
 
 The Inspector gzip SHA-256 is `cdd6602c8c3e04ca9166b11cfd28a72e2c59383fd290ba682266e12abf4dd2cf` (1,292,283 bytes). Its raw SHA-256 is `ea53991063faf2b392989b3d8c39fc897677174505ca89284723ea9a843da520` (3,402,495 bytes). The source is `7524bfbe9ab3906563fac3c2ff5ca513f5ba08b3` (tree `13366e48c6dfeab4031f4f3762125e5d6d6c5e76`). See `.local/prepared-accessibility-candidate/` for the manifest and regression logs.
 
 The 102 web tests and six disposable-review regressions passed. The final Inspector package passed certified delivery and Nexus framing. Restoring the three recorded predecessors in reverse order succeeded, and re-upgrading Reviewer recovered its paused prepared result.
+
+### Screen-reader rehearsal
+
+An isolated Ubuntu 22.04 desktop ran Orca 42.0, Speech Dispatcher 0.11.1, eSpeak NG and headed Chromium 153. The browser used the composed source fixture against the frozen Reviewer on PocketIC. Orca could read the hidden overview's heading instead of the newly opened proposal title. Moving focus to the review heading before hiding the overview restored the title announcement. Nexus now uses distinct Focus and Return controls so returning also produces a focus event on the dashboard.
+
+The rehearsal captured speech requests for the dashboard Focus control, Return to dashboard, the embedded Refresh and Open controls, the Membership title and heading level, Back to proposals, the restored dashboard Focus control, and a failed refresh. The local audio capture contains synthesized speech from the automated session. Human comprehension, additional screen-reader and browser combinations, and production behaviour remain separate checks.
+
+Run the ignored `prepared_pilot_browser_checks_nexus_screen_reader_speech` test within a running Orca desktop session. Set `PREPARED_NEXUS_SPEECH_LOG` to the Speech Dispatcher level-five log for that session, set `CHROMIUM_EXECUTABLE` to a headed Chromium binary, and use the existing browser and PocketIC fixture settings. The log records the test-only speech transcript. [Orca debugging guide](https://gnome.pages.gitlab.gnome.org/orca/help/features_debugging.html)
 
 For a spoken-output session, start on the prepared Nexus dashboard with NVDA and Firefox or VoiceOver and Safari. Record the OS, browser and assistive-technology versions with the session.
 
