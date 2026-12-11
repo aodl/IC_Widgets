@@ -3533,6 +3533,108 @@ fn prepared_pilot_window_upgrades_the_previous_catalogue_without_rewriting_evide
 const PILOT_TEST_RESERVATION: u128 = 100_000_000_000;
 
 #[test]
+#[ignore = "requires Node, the exact Reviewer package and a disposable HTTP gateway"]
+fn prepared_pilot_operator_reads_certified_accounting_without_source_work() {
+    let mut pilot = PreparedPilot::start();
+    pilot.pic.set_time(SystemTime::now().into());
+    let deadline = pilot.now() / 1_000_000_000 + 600;
+    pilot.proposal(
+        1000,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        1,
+        deadline,
+    );
+    let allowance = 2 * PILOT_TEST_RESERVATION;
+    pilot
+        .start_bounded(pilot.controller, 300, allowance)
+        .unwrap();
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_millis(200));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, result) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert!(result.result_sha256.is_some());
+    pilot.schedule(false);
+    let before = pilot.catalogue();
+    let expected = before.service.unwrap();
+    let window = expected.pilot.as_ref().unwrap();
+    assert!(expected.source_calls > 0 && !expected.enabled);
+
+    let gateway = pilot.pic.make_live(None);
+    let script =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/inspect-prepared-pilot.mjs");
+    let output = std::process::Command::new("node")
+        .arg(script)
+        .args([gateway.as_str(), &pilot.reviewer.to_text(), "--local"])
+        .output()
+        .unwrap();
+    pilot.pic.stop_live();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["trust"], "disposable replica");
+    assert_eq!(report["discovery"]["complete"], before.complete_discovery);
+    assert_eq!(
+        report["discovery"]["observedAtNs"],
+        before.scanned_at_ns.unwrap().to_string()
+    );
+    let scheduler = &report["scheduler"];
+    assert_eq!(scheduler["enabled"], false);
+    assert_eq!(scheduler["state"], expected.state);
+    assert_eq!(scheduler["jobsStarted"], expected.jobs_started.to_string());
+    assert_eq!(scheduler["sourceCalls"], expected.source_calls.to_string());
+    assert_eq!(
+        scheduler["dailyAccountedCycles"],
+        expected.reserved_today.to_string()
+    );
+    assert_eq!(scheduler["pilot"]["allowanceCycles"], allowance.to_string());
+    assert_eq!(
+        scheduler["pilot"]["accountedCycles"],
+        window.accounted_cycles.to_string()
+    );
+    assert_eq!(
+        scheduler["pilot"]["deadlineNs"],
+        window.deadline_ns.to_string()
+    );
+    let row = report["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["proposal"] == "1000")
+        .unwrap();
+    let observation = before.rows.iter().find(|row| row.id == 1000).unwrap();
+    assert_eq!(row["analysis"], observation.state);
+    assert_eq!(
+        row["votingObservationAtNs"],
+        observation
+            .observed
+            .as_ref()
+            .unwrap()
+            .received_at_ns
+            .to_string()
+    );
+    let after = pilot.catalogue().service.unwrap();
+    assert_eq!(after.source_calls, expected.source_calls);
+    assert_eq!(after.jobs_started, expected.jobs_started);
+    assert_eq!(after.reserved_today, expected.reserved_today);
+    println!(
+        "The operator read verified the paused pilot and entry observations without starting source work."
+    );
+}
+
+#[test]
 #[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
 fn prepared_pilot_window_stops_when_remaining_allowance_cannot_fund_another_job() {
     let pilot = PreparedPilot::start();

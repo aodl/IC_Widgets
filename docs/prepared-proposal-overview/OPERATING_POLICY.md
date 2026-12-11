@@ -217,7 +217,17 @@ Before authorising activation, record a baseline certified catalogue and the set
 
 The certified catalogue exposes the pilot deadline, allowance and accounted commitments alongside the daily ledger. A controller pause retains the pilot's commitments and deadline. Re-enabling the same pilot respects both. Starting a new pilot is a separate controller action on a paused schedule. The allowance bounds background job admissions. Compare settled liquid balance against the full production reserve separately because idle burn and foreground activity share Reviewer.
 
-During the window record the catalogue scan time, partial-coverage flag, sampled voting observation ages, scheduler state, jobs started, last settlement time, source-call count and the daily allowance figures. Record `service.pilot.accounted_cycles` for the complete pilot and `reserved_today` for the UTC day. Both include active and fenced reservations. Signs of a stale view come from observation timestamps and coverage, independent of whether the certificate is current. Pause with the controller-only `set_prepared_schedule(false)` and verify the certified catalogue reports `enabled = false`. Replicated requests already sent can settle. Before a module replacement, confirm the management status is Stopped.
+Take a certified snapshot before activation, during operator checks, and after the scheduler stops. From the IC Widgets checkout with the locked web dependencies installed, run:
+
+```sh
+node web/inspect-prepared-pilot.mjs "$PREPARED_GATEWAY_ORIGIN" "$PREPARED_REVIEWER_CANISTER"
+```
+
+The command queries the public catalogue once and verifies the result against the IC trust root and the specified canister. Add `--local` only for a loopback disposable gateway. The report carries the discovery timestamp and coverage, each voting observation age, scheduler state, jobs, last settlement, source totals and both cycle ledgers. Large integers are decimal strings. Missing or future source timestamps have no reported age. Compare observation ages and coverage separately from certificate validity. The report does not measure liquid or reserved cycles. Obtain those from management status and apply the reserve model before activation and during operator checks.
+
+The ignored `prepared_pilot_operator_reads_certified_accounting_without_source_work` test ran this command through the disposable gateway against the frozen Reviewer. It matched the catalogue and scheduler fields and verified that reading it left source-call and admission counts unchanged. Its log is `.local/prepared-pilot-candidate/operator-read.log`.
+
+Pause with the controller-only `set_prepared_schedule(false)` and verify the certified catalogue reports `enabled = false`. Replicated requests already sent can settle. Before a module replacement, confirm the management status is Stopped.
 
 Check certified delivery and the default view before authorising scheduler activation separately. During an attended pilot, compare catalogue scan age and voting observation age with the workload figures, monitor the accounted balance and check that a foreground review is admitted after its bounded retry. Pause at the time or accounting limit, or sooner on a failed reserve gate, repeated foreground failure, a material certification or ownership error, or persistent stale coverage. A production rollback would pause admission first and restore Nexus, Inspector and Reviewer in reverse order using the exact predecessor gzip packages and the same Reviewer drain procedure. The disposable rehearsal already verified the predecessor hashes and recovery of the paused prepared result after Reviewer was upgraded again.
 
