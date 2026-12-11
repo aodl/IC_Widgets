@@ -3048,27 +3048,29 @@ fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
         .find_map(|_| {
             pilot.pic.advance_time(Duration::from_secs(1));
             let state = pilot.tick_to_settlement();
-            expected
-                .iter()
-                .all(|(id, status)| {
-                    state.rows.iter().any(|row| {
-                        row.id == *id
-                            && row.state == *status
-                            && row
-                                .observed
-                                .as_ref()
-                                .is_some_and(|seen| seen.hydrated == Some(true))
-                    })
-                })
-                .then_some(state)
+            (state.rows.len() == expected.len()
+                && state.rows.iter().all(|row| {
+                    row.observed
+                        .as_ref()
+                        .is_some_and(|seen| seen.hydrated == Some(true))
+                }))
+            .then_some(state)
         })
-        .expect("all capability outcomes were independently hydrated");
+        .expect("all three proposals were independently hydrated");
+    let actual: Vec<_> = verified
+        .rows
+        .iter()
+        .rev()
+        .map(|row| (row.id, row.state.as_str()))
+        .collect();
+    assert_eq!(actual, expected);
     for row in &verified.rows {
         assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
         let observation = row.observed.as_ref().unwrap();
         assert_eq!(observation.decision_status, 4);
         assert_eq!(observation.reward_status, Some(1));
     }
+    println!("Executed proposals still accepting votes: {actual:?}");
     pilot.schedule(false);
 }
 
