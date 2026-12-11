@@ -12,6 +12,13 @@ mod detail;
 mod firewall;
 pub use firewall::FirewallCapture;
 mod policy;
+#[cfg(feature = "prepared-results")]
+mod prepared_spike;
+#[cfg(feature = "prepared-results")]
+pub use prepared_spike::{
+    PreparedCatalogue, PreparedObservation, PreparedRead, PreparedSnapshot,
+    restore_prepared_certificate,
+};
 mod registry;
 mod split;
 pub use split::SplitObservation;
@@ -224,10 +231,21 @@ impl Allowance {
 
 struct RequestGuard(u64);
 
+#[cfg(feature = "prepared-results")]
+thread_local! {
+    static BACKGROUND_UNTIL: Cell<u64> = const { Cell::new(0) };
+    static FOREGROUND_WAIT_UNTIL: Cell<u64> = const { Cell::new(0) };
+}
+
 impl RequestGuard {
     fn acquire() -> Result<Self, String> {
         let now = time();
         if BUSY_UNTIL.get() > now {
+            #[cfg(feature = "prepared-results")]
+            if BACKGROUND_UNTIL.get() > now {
+                // Leave time for the existing foreground busy check and one retry.
+                FOREGROUND_WAIT_UNTIL.set(now.saturating_add(10 * SECOND));
+            }
             return Err("another on-demand request is running".into());
         }
         if canister_liquid_cycle_balance() < FLOOR {
@@ -240,12 +258,33 @@ impl RequestGuard {
         }
         let expiry = now.saturating_add(DEADLINE);
         BUSY_UNTIL.set(expiry);
+        #[cfg(feature = "prepared-results")]
+        FOREGROUND_WAIT_UNTIL.set(0);
+        Ok(Self(expiry))
+    }
+
+    #[cfg(feature = "prepared-results")]
+    fn background(cycle_reservation: u128) -> Result<Self, &'static str> {
+        let now = time();
+        if BUSY_UNTIL.get() > now || FOREGROUND_WAIT_UNTIL.get() > now {
+            return Err("Waiting for interactive review");
+        }
+        if canister_liquid_cycle_balance() < FLOOR.saturating_add(cycle_reservation) {
+            return Err("Waiting for liquid cycle reserve");
+        }
+        let expiry = now.saturating_add(DEADLINE);
+        BUSY_UNTIL.set(expiry);
+        BACKGROUND_UNTIL.set(expiry);
         Ok(Self(expiry))
     }
 }
 
 impl Drop for RequestGuard {
     fn drop(&mut self) {
+        #[cfg(feature = "prepared-results")]
+        if BACKGROUND_UNTIL.get() == self.0 {
+            BACKGROUND_UNTIL.set(0);
+        }
         if BUSY_UNTIL.get() == self.0 {
             BUSY_UNTIL.set(0);
         }
@@ -608,6 +647,47 @@ struct Reply {
     body: Result<Vec<u8>, String>,
 }
 
+#[cfg(feature = "prepared-results")]
+#[derive(Clone, CandidType, Deserialize)]
+pub struct PreparedSourceReply {
+    pub observation: u64,
+    pub argument: Vec<u8>,
+    pub reply: Option<Vec<u8>>,
+}
+
+#[cfg(feature = "prepared-results")]
+#[derive(Default)]
+struct PreparedSourceArchive {
+    bytes: usize,
+    overflow: bool,
+    replies: Vec<PreparedSourceReply>,
+}
+
+#[cfg(feature = "prepared-results")]
+impl PreparedSourceArchive {
+    fn record(&mut self, reply: PreparedSourceReply) {
+        const WIRE_BYTES: usize = 192 * 1024;
+        if self.overflow {
+            return;
+        }
+        self.bytes += reply.argument.len() + reply.reply.as_ref().map_or(0, Vec::len);
+        if self.bytes > WIRE_BYTES {
+            self.replies.clear();
+            self.overflow = true;
+        } else {
+            self.replies.push(reply);
+        }
+    }
+
+    fn lookup(&self, observation: u64) -> Option<&PreparedSourceReply> {
+        let index = self
+            .replies
+            .binary_search_by_key(&observation, |row| row.observation)
+            .ok()?;
+        self.replies.get(index)
+    }
+}
+
 struct Request {
     started_at: u64,
     deadline: u64,
@@ -618,6 +698,10 @@ struct Request {
     physical_calls: u32,
     cache: CacheUsage,
     receipts: Vec<LiveReceipt>,
+    #[cfg(feature = "prepared-results")]
+    prepared_sources: Option<PreparedSourceArchive>,
+    #[cfg(feature = "prepared-results")]
+    scheduled: Option<prepared_spike::ScheduledRequest>,
 }
 
 impl Request {
@@ -632,7 +716,19 @@ impl Request {
             physical_calls: 0,
             cache: CacheUsage::default(),
             receipts: vec![],
+            #[cfg(feature = "prepared-results")]
+            prepared_sources: None,
+            #[cfg(feature = "prepared-results")]
+            scheduled: None,
         }
+    }
+
+    fn needs_wire_replies(&self) -> bool {
+        #[cfg(feature = "prepared-results")]
+        if self.prepared_sources.is_some() {
+            return true;
+        }
+        false
     }
 
     fn reuse_receipts(&mut self, receipts: &[LiveReceipt]) -> Result<Vec<u64>, LiveError> {
@@ -674,18 +770,22 @@ impl Request {
         LiveResponse {
             registry_version: self.version,
             outcome,
-            usage: LiveUsage {
-                started_at: self.started_at,
-                finished_at: time(),
-                calls: self.physical_calls,
-                source_bytes: self.bytes,
-                instructions: call_context_instruction_counter(),
-                balance_before: self.balance_before,
-                balance_after: canister_cycle_balance(),
-                peak_batch_reservation: self.peak_batch_reservation,
-                cache: Some(self.cache),
-            },
+            usage: self.usage(),
             receipts: self.receipts,
+        }
+    }
+
+    fn usage(&self) -> LiveUsage {
+        LiveUsage {
+            started_at: self.started_at,
+            finished_at: time(),
+            calls: self.physical_calls,
+            source_bytes: self.bytes,
+            instructions: call_context_instruction_counter(),
+            balance_before: self.balance_before,
+            balance_after: canister_cycle_balance(),
+            peak_batch_reservation: self.peak_batch_reservation,
+            cache: Some(self.cache.clone()),
         }
     }
 
@@ -713,7 +813,14 @@ impl Request {
             return Err(LiveError::CallLimit);
         }
         let mut replies = Vec::with_capacity(requests.len());
-        for batch in requests.chunks(PARALLEL) {
+        let (parallel, timeout) = (PARALLEL, 10);
+        #[cfg(feature = "prepared-results")]
+        let (parallel, timeout) = if self.scheduled.is_some() {
+            (2, 3)
+        } else {
+            (parallel, timeout)
+        };
+        for batch in requests.chunks(parallel) {
             let seconds = self.deadline.saturating_sub(time()) / SECOND;
             if seconds == 0 {
                 return Err(LiveError::Deadline);
@@ -722,11 +829,15 @@ impl Request {
                 .iter()
                 .map(|(_, args)| {
                     Call::bounded_wait(source, method)
-                        .change_timeout(seconds.min(10) as u32)
+                        .change_timeout(seconds.min(timeout) as u32)
                         .with_raw_args(args)
                 })
                 .collect();
             let reservation = calls.iter().map(Call::get_cost).sum::<u128>();
+            #[cfg(feature = "prepared-results")]
+            if let Some(scheduled) = &mut self.scheduled {
+                scheduled.admit(self.balance_before, reservation)?;
+            }
             if canister_liquid_cycle_balance() < reservation.saturating_add(FLOOR) {
                 return Err(LiveError::CycleBalance);
             }
@@ -764,12 +875,27 @@ impl Request {
                     reject: body.as_ref().err().cloned(),
                     reused: None,
                 });
+                #[cfg(feature = "prepared-results")]
+                if let Some(archive) = &mut self.prepared_sources
+                    && !archive.overflow
+                    && !(method == "get_changes_since" && item == "Recent routing shard keys")
+                {
+                    archive.record(PreparedSourceReply {
+                        observation: id,
+                        argument: args.clone(),
+                        reply: body.as_ref().ok().cloned(),
+                    });
+                }
                 replies.push(Reply {
                     id,
                     observed_at,
                     hash,
                     body,
                 });
+            }
+            #[cfg(feature = "prepared-results")]
+            if let Some(scheduled) = &mut self.scheduled {
+                scheduled.check()?;
             }
             if self.bytes + self.cache.reused_reply_bytes > SOURCE_BYTES {
                 return Err(LiveError::SourceBytes);

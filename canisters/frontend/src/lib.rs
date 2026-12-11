@@ -18,6 +18,7 @@ static CERTIFICATE_VERSIONS: [u8; 1] = *b"2";
 static ASSETS: Dir<'_> = include_dir!("$NEXUS_EMBEDDED_ASSETS");
 const MISSING: &str = "404.html";
 const FIREWALL: &str = "firewall.html";
+const PREPARED: &str = "prepared-overview.html";
 const TESTS: &str = "test-cases.html";
 const TEST_ROUTES: &str = "test-case-routes.txt";
 const CSP: &str = "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors";
@@ -82,7 +83,7 @@ fn asset_headers(name: &str) -> Vec<HeaderField> {
 
 fn content_type(name: &str) -> &'static str {
     match name {
-        "index.html" | FIREWALL | TESTS | MISSING => "text/html; charset=utf-8",
+        "index.html" | FIREWALL | PREPARED | TESTS | MISSING => "text/html; charset=utf-8",
         _ if name.starts_with("replay.") && name.ends_with(".json") => "application/json",
         _ if name.starts_with("app.") && name.ends_with(".js") => "text/javascript; charset=utf-8",
         _ if name.starts_with("styles.") && name.ends_with(".css") => "text/css; charset=utf-8",
@@ -97,6 +98,7 @@ fn aliases(name: &str) -> Vec<String> {
         }
         "index.html" => vec!["/".into()],
         FIREWALL => vec!["/firewall".into(), "/firewall/".into()],
+        PREPARED => vec!["/proposals".into(), "/proposals/".into()],
         TESTS => ASSETS
             .get_file(TEST_ROUTES)
             .expect("test case routes")

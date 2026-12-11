@@ -21,6 +21,10 @@ function effectiveFindings({ assignment, discovery }) {
 }
 
 const caseKey = id => 'case/' + id;
+async function capturedCase(row) {
+  const captured = await verifyCase(row);
+  return row.preparedWire ? { ...captured, preparedWire: row.preparedWire } : captured;
+}
 const caseSubject = row => row.ids.map(id => '#' + id).join(' → ')
   + (row.ids.length > 1 ? ' · after #' + row.ids[(row.scope?.step ?? 1) - 1] : '');
 const caseLabel = row => {
@@ -29,12 +33,13 @@ const caseLabel = row => {
   return caseSubject(row) + ' · Registry ' + row.registry + counts;
 };
 export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false,
-  { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit, openSubnetOperation } = {}) {
+  { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit, openSubnetOperation,
+    openPrepared, openPreparedBoundary, openPreparedFirewall, openPreparedAdministration, importPrepared } = {}) {
   const form = el('input');
   form.placeholder = '145052, 145053';
   form.maxLength = 750;
   const domain = el('select', el('option', 'Subnet Membership'), el('option', 'API Boundary Membership'));
-  const upload = Object.assign(el('input'), { type: 'file', accept: '.json,application/json' });
+  const upload = Object.assign(el('input'), { type: 'file', accept: importPrepared ? '.json,application/json,.didbin' : '.json,application/json' });
   const message = styled('p', 'status');
   message.setAttribute('role', 'status');
   const cases = el('ul');
@@ -46,7 +51,8 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   const publicationPreferences = templatePanel();
   const selection = new Map();
   const filter = Object.assign(el('input'), { type: 'search', placeholder: 'Proposal ID, Registry pin or digest' });
-  const family = el('select', ['All families', 'Membership', 'Boundary', 'Split', 'Administration', 'Subnet operations'].map(text => el('option', text)));
+  const family = el('select', ['All families', 'Membership', 'Boundary', 'Split', 'Administration', 'Subnet operations',
+    ...(openPreparedFirewall ? ['Firewall'] : [])].map(text => el('option', text)));
   const batch = Object.assign(el('input'), { type: 'checkbox' });
   const selected = id => selection.get(id) === true;
   function match(kind, ...keys) {
@@ -197,7 +203,8 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     void attempt(refresh);
   });
   const saved = styled('details', 'card saved-reviews', el('summary', 'Saved reviews'),
-    el('label', 'Import portable case JSON', upload), el('p', 'Use the case JSON from the review editor or saved review.'),
+    el('label', importPrepared ? 'Import portable case or certified snapshot' : 'Import portable case JSON', upload),
+    el('p', importPrepared ? 'Use a saved case JSON or certified snapshot from a trusted Reviewer.' : 'Use the case JSON from the review editor or saved review.'),
     el('label', 'Filter by proposal or capture', filter), el('label', 'Review family', family),
     el('label', batch, 'Select cases for bulk actions'), batchActions, emptyCases, cases, publicationPreferences.panel);
   filter.addEventListener('input', () => void attempt(refresh));
@@ -218,6 +225,13 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
     const file = upload.files[0];
     upload.value = '';
     if (!file) return;
+    if (importPrepared && file.name.toLowerCase().endsWith('.didbin')) {
+      const added = await importPrepared(file);
+      await refresh();
+      message.textContent = added ? 'Certified snapshot imported as historical evidence.'
+        : 'This revision is already in Saved reviews.';
+      return;
+    }
     if (file.size > maxCaseBytes * 2 + 1024) throw new Error('Review case file is too large.');
     const text = await file.text();
     const record = JSON.parse(text);
@@ -303,11 +317,18 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       if (ticket !== refreshTicket) return;
       const prepared = packages.has(row.id);
       const versions = rows.filter(item => item.key.startsWith('package-version/' + row.id + '/'));
+      const certified = row.scope?.pool && row.preparedWire && openPreparedBoundary;
+      const openCase = certified ? action('Open certified Boundary evidence #' + row.ids[0], event => {
+        const trigger = event.currentTarget;
+        const ticket = ++openTicket;
+        void attempt(() => openPreparedBoundary(row, trigger, () => ticket === openTicket));
+      }) : action('Open historical review', () => void attempt(() => row.evidence ? openDiagnosis(row) : open(row)));
+      if (certified) openCase.dataset.boundaryCase = row.id;
       items.push(el('li', el('label', caseSelection(row.id), (row.scope?.pool ? ' ' + caseLabel(row)
         : ' #' + row.ids.join(' + #') + ' · Original Registry ' + row.registry) + ' · ' + row.id.slice(0, 8) + ' · ' + stages.comparison),
         el('p', 'Assignment: ' + stages.assignments + ' · Discovery: ' + stages.discovery + ' · Package: ' + (prepared ? 'saved' : 'not prepared')),
         styled('div', 'actions',
-          action('Open historical review', () => void attempt(() => row.evidence ? openDiagnosis(row) : open(row))),
+          openCase,
           action('Export case', () => saveFile('review-case-' + row.id + '.json', row.evidence ?? JSON.stringify({ id: row.id, body: row.body }), 'application/json')),
           prepared ? action('Download prepared package', () => saveFile('review-' + row.ids.join('-') + '.zip', packages.get(row.id).zip, 'application/zip')) : null,
           action('Delete local case', () => void attempt(async () => {
@@ -336,9 +357,9 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       const id = row.key.slice('split/'.length);
       if (!match('Split', row.proposal, row.registry, id)) continue;
       items.push(el('li', el('label', caseSelection(id), ' Split #' + row.proposal + ' · Registry ' + row.registry + ' · ' + row.basis + ' · ' + id.slice(0, 8)),
-        openSplit ? action('Open Split review #' + row.proposal, () => {
-          saved.open = false;
-          openSplit(row);
+        openSplit ? action('Open Split review #' + row.proposal, event => {
+          openSplit(row, event);
+          if (!event.defaultPrevented) saved.open = false;
         }) : el('p', 'Open this case from Saved split reviews.')));
     }
     for (const row of rows.filter(row => row.key.startsWith('administration/'))) {
@@ -346,12 +367,18 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       if (!match('Administration', row.proposal, row.registry, id)) continue;
       const keys = administrationKeys(id);
       const revisions = rows.filter(item => item.key.startsWith(keys.packages)).sort((a, b) => b.preparedAt - a.preparedAt);
+      const open = row.preparedWire && openPreparedAdministration ? action('Open administration review #' + row.proposal, event => {
+        const trigger = event.currentTarget;
+        const ticket = ++openTicket;
+        void attempt(() => openPreparedAdministration(row, trigger, () => ticket === openTicket));
+      }) : openAdministration ? action('Open administration review #' + row.proposal, () => {
+        saved.open = false;
+        openAdministration(row);
+      }) : null;
+      if (open) open.dataset.administrationCase = id;
       items.push(el('li', el('label', caseSelection(id), ' Provider and operator review #' + row.proposal
         + (row.registry ? ' · Registry ' + row.registry : ' · Proposal observation') + ' · ' + id.slice(0, 8)),
-        styled('div', 'actions', openAdministration ? action('Open administration review #' + row.proposal, () => {
-          saved.open = false;
-          openAdministration(row);
-        }) : null,
+        styled('div', 'actions', open,
         el('details', el('summary', 'Case actions'),
           action('Export administration case JSON', () => void attempt(async () => {
             const { data } = await restoreAdministration(row, await readCases());
@@ -381,14 +408,78 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       for (const row of rows.filter(row => row.key.startsWith('subnet-operation/'))) {
         if (!match('Subnet operations', row.proposal, row.registry, row.id)) continue;
         items.push(el('li', 'Subnet operation #' + row.proposal + (row.registry ? ' · Registry ' + row.registry : ' · Instruction only')
-          + ' · ' + row.id.slice(0, 8), action('Open subnet operation #' + row.proposal, () => {
-          saved.open = false;
-          openSubnetOperation(row);
+          + ' · ' + row.id.slice(0, 8), action('Open subnet operation #' + row.proposal, event => {
+          openSubnetOperation(row, event);
+          if (!event.defaultPrevented) saved.open = false;
         })));
       }
     }
+    if (openPrepared) {
+      for (const row of rows.filter(row => row.key.startsWith('prepared-membership/'))) {
+        if (!match('Membership', row.proposal, row.registry, row.revision)) continue;
+        const open = action('Open saved Membership evidence #' + row.proposal, () => void attempt(async () => {
+          const ticket = ++openTicket;
+          await openPrepared(row, open, () => ticket === openTicket);
+        }));
+        items.push(el('li', 'Prepared Membership #' + row.proposal + ' · Original Registry '
+          + row.registry + ' · ' + row.revision.slice(0, 8), styled('div', 'actions', open,
+            action('Delete local prepared evidence', () => void attempt(async () => {
+              if (!globalThis.confirm('Delete this local prepared evidence? Prepared review ZIPs stay available.')) return;
+              openTicket++;
+              await deleteCaseRow(row.key);
+              await refresh();
+            })))));
+      }
+    }
+    const preparedPackages = openPrepared ? rows.filter(row => row.key.startsWith('prepared-membership-package/')
+      && !byKey.has(row.caseKey)) : [];
+    for (const row of preparedPackages) {
+      if (!match('Membership', row.proposal, row.registry, row.revision)) continue;
+      const short = row.revision.slice(0, 12);
+      items.push(el('li', 'Prepared Membership package without a saved case · #' + row.proposal
+        + ' · Registry ' + row.registry, styled('div', 'actions',
+        action('Download review ZIP ' + short, () => saveFile('prepared-membership-' + row.proposal + '-' + short + '.zip',
+          row.zip, 'application/zip')),
+        action('Delete review ZIP ' + short, () => void attempt(async () => {
+          if (!globalThis.confirm('Delete this local review ZIP?')) return;
+          await deleteCaseRow(row.key);
+          await refresh();
+        })))));
+    }
+    const firewallCases = openPreparedFirewall ? rows.filter(row => row.key.startsWith('firewall/') && row.preparedWire) : [];
+    for (const row of firewallCases) {
+      if (!match('Firewall', row.proposal, row.registry, row.id)) continue;
+      const open = action('Open certified Firewall evidence #' + row.proposal, event => {
+        const trigger = event.currentTarget;
+        const ticket = ++openTicket;
+        void attempt(() => openPreparedFirewall(row, trigger, () => ticket === openTicket));
+      });
+      open.dataset.firewallCase = row.id;
+      items.push(el('li', 'Firewall #' + row.proposal + ' · Registry ' + (row.registry ?? 'pin unavailable'),
+        styled('div', 'actions', open, action('Delete local Firewall evidence', () => void attempt(async () => {
+          if (!globalThis.confirm('Delete this local Firewall case? Prepared ZIPs stay available.')) return;
+          openTicket++;
+          await deleteCaseRow(row.key);
+          await refresh();
+        })))));
+    }
+    const firewallPackages = openPreparedFirewall ? rows.filter(row => row.key.startsWith('firewall-package/') && !byKey.has(row.caseKey)) : [];
+    for (const row of firewallPackages) {
+      if (!match('Firewall', row.proposal, row.registry, row.revision)) continue;
+      const short = row.revision.slice(0, 12);
+      items.push(el('li', 'Prepared Firewall package without a saved case · #' + row.proposal,
+        styled('div', 'actions', action('Download prepared Firewall ZIP ' + short, () =>
+          saveFile('firewall-review-' + row.proposal + '-' + short + '.zip', row.zip, 'application/zip')),
+        action('Delete Firewall ZIP ' + short, () => void attempt(async () => {
+          if (!globalThis.confirm('Delete this local Firewall ZIP?')) return;
+          await deleteCaseRow(row.key);
+          await refresh();
+        })))));
+    }
     const hasCases = rows.some(row => /^(case|split|administration|subnet-operation)\//.test(row.key)
-      || (row.key.startsWith('administration-package/') && row.manifest));
+      || (row.key.startsWith('administration-package/') && row.manifest)
+      || (openPrepared && row.key.startsWith('prepared-membership/')))
+      || preparedPackages.length > 0 || firewallCases.length > 0 || firewallPackages.length > 0;
     emptyCases.hidden = items.length > 0;
     emptyCases.textContent = hasCases ? 'No saved reviews match these filters.'
       : 'No reviews have been saved in this widget origin and browser profile.';
@@ -480,7 +571,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
 
   async function open(row) {
     const ticket = ++openTicket;
-    const captured = await verifyCase(row);
+    const captured = await capturedCase(row);
     const stored = await readCases();
     const evidence = await effectiveCase(row, new Map(stored.map(item => [item.key, item])), captured);
     const { snapshot } = evidence;
@@ -559,7 +650,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         if (ticket !== renderTicket || !section.isConnected) break;
         try {
           const draft = byKey.get('draft/' + row.id)?.draft ?? {};
-          const captured = row.evidence ? undefined : await verifyCase(row);
+          const captured = row.evidence ? undefined : await capturedCase(row);
           const evidence = await effectiveCase(row, byKey, captured);
           const { snapshot, assignment, discovery } = evidence;
           const markdown = captured ? membershipPublication(snapshot, draft, template)

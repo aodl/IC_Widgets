@@ -25,6 +25,21 @@ test('signed recorded #145100 raw sources reproduce the reported 6-to-7 append a
   ]);
 });
 
+test('the certified ordering produces the same scoped explanation and refuses unavailable rule references', async () => {
+  const { comparison } = await inspectFirewall(original);
+  const projection = { order: [...Array.from({ length: 6 }, (_, Retained) => ({ Retained })), { Inserted: 0 }],
+    baseline_hash: Buffer.from(comparison.baselineHash, 'hex'), result_hash: Buffer.from(comparison.resultHash, 'hex') };
+  const prepared = await inspectFirewall(original, { Ok: projection });
+  assert.equal(prepared.comparison.resultHash, comparison.resultHash);
+  assert.deepEqual(prepared.comparison.permissions, comparison.permissions);
+  const rejected = await inspectFirewall(original, { Ok: { ...projection, order: [{ Retained: 6 }] } });
+  assert.match(rejected.limitation, /outside the baseline/);
+  assert.equal(rejected.comparison, undefined);
+  const unavailable = await inspectFirewall(original, { Err: 'Unsupported Firewall projection.' });
+  assert.equal(unavailable.limitation, 'Unsupported Firewall projection.');
+  assert.equal(unavailable.comparison, undefined);
+});
+
 test('a missing final observation, inconsistent pin and altered receipt cannot produce a verified comparison', async () => {
   for (const modified of [{ final: undefined }, { registry: '1' }, { receipts: [] }]) {
     const report = await inspectFirewall({ ...original, ...modified });

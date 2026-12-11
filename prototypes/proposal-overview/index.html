@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NNS proposals · Recorded prototype</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./overview.js"></script>
+</head>
+<body>
+  <header>
+    <p>Network Nexus · Recorded prototype</p>
+    <nav aria-label="Navigation prototypes">
+      <a href="./">By proposal</a>
+      <a href="?order=subject">By subnet or resource</a>
+    </nav>
+  </header>
+  <main>
+    <section id="overview" aria-labelledby="overview-title">
+      <h1 id="overview-title">NNS proposals</h1>
+      <p>Review the proposed result and see where evidence is incomplete. Voting and decision states are synthetic examples for this walkthrough.</p>
+      <label>Show <select id="scope">
+        <option value="all">All examples</option>
+        <option value="open">Awaiting a decision</option>
+        <option value="voting">Accepting votes</option>
+      </select></label>
+      <div id="proposals"></div>
+    </section>
+    <article id="detail" hidden></article>
+  </main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Render the shared split review model for live and recorded evidence.
 import { mapLocations, mapProjection, fitLocations, mapScene, drawMap } from './review-map.js';
-import { collapsed, markdownTable, escape, publicationCoverage, reviewDecision } from './review-markdown.js';
+import { collapsed, markdownTable, escape, membershipDistributionDetails, publicationCoverage, reviewDecision } from './review-markdown.js';
 import { dashboardUrl } from './dashboard.js';
 import { metrics as labels } from './detail-model.js';
 import { mapPng, reviewZip } from './review-export.js';
@@ -67,11 +67,12 @@ function comparison(data, child, sameCoefficients) {
     const delta = (a, b) => transition(a ?? 'Unavailable', b ?? 'Unavailable');
     const measure = (kind, row) => {
       const v = row[kind];
-      return v ? (v.coefficient ?? 'Unavailable') + ' / ' + v.threshold : 'Unavailable';
+      return v ? ((row.unknown ? undefined : v.coefficient) ?? 'Unavailable') + ' / ' + v.threshold : 'Unavailable';
     };
     const change = kind => delta(measure(kind, before), measure(kind, after));
-    return [labels[before.dimension]?.label ?? before.dimension, delta(before.distinct, after.distinct),
-      delta(before.largest, after.largest), delta(before.unknown, after.unknown),
+    const known = (row, key) => row[key] === undefined ? undefined : (row.unknown ? '≥' : '') + row[key];
+    return [labels[before.dimension]?.label ?? before.dimension, delta(known(before, 'distinct'), known(after, 'distinct')),
+      delta(known(before, 'largest'), known(after, 'largest')), delta(before.unknown, after.unknown),
       change('descriptive'), ...(sameCoefficients ? [] : [change('consensus')])];
   });
   const distance = key => counts.map(row => row.distances[key] == null ? 'Unavailable' : (row.distances[key] / 1000).toFixed(0) + ' km');
@@ -164,7 +165,7 @@ export function splitReplayMarkdown(data, { vote, summary, attribution = '' } = 
         '## ' + label + (key === 'remaining' ? ' · ' + link('subnet', data.source) : ' · ID assigned on execution'),
         'Nodes: ' + transition(results.parent.count, child.metrics.count) + '.',
         '![' + label + ', ' + data.basis + ' basis](' + splitMapName(data,key) + ')',
-        comparison(data, child, sameCoefficients),
+        child.topology ? membershipDistributionDetails(child.topology) : comparison(data, child, sameCoefficients),
         collapsed(label + ' roster (' + child.members.length + ' nodes)', markdownTable({
           headers: ['Node', 'Data center'],
           rows: child.members.map(node => [{ text: node.id, href: dashboardUrl('node', node.id) }, node.dc ?? 'Unavailable']),

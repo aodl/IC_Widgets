@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { Principal } from '@icp-sdk/core/principal';
 import { build } from 'esbuild';
 import { certifiedWidgetOrigin, widgetBuild } from './widget-build.mjs';
@@ -13,6 +13,10 @@ if (mode && (mode !== '--embed' || !embedOutput || extra.length)) {
 const embedded = mode === '--embed';
 const widget = widgetBuild();
 const firewallHost = process.env.IC_WIDGET_FIREWALL_HOST_ORIGIN;
+const preparedOverview = process.env.IC_WIDGET_PREPARED_OVERVIEW === '1';
+if (preparedOverview && (!embedded || widget?.view !== 'inspector')) {
+  throw new Error('The prepared overview is an optional route of the certified Inspector build.');
+}
 if (firewallHost && (!embedded || widget)) throw new Error('The certified Firewall Review route requires the standalone frontend build.');
 if (widget && !embedded) throw new Error('Widget frame profiles require an embedded frontend build.');
 if (embedded && (process.env.NEXUS_REPLAY_MANIFEST || process.env.NEXUS_REPLAY_OUTPUT)) {
@@ -30,9 +34,10 @@ const output = replayPath ? process.env.NEXUS_REPLAY_OUTPUT ?? 'dist' : 'dist';
 
 const widgetEntry = { map: ['src/node-map-widget.js', 'node-map.html'], activity: ['src/activity-widget.js', 'activity.html'], firewall: ['src/firewall-widget.js', 'firewall.html'] };
 const [entry, html] = widgetEntry[widget?.view] ?? ['src/app.js', 'index.html'];
-const buildEntry = (entry, profile, cases) => build({
+const buildEntry = (entry, profile, cases, split = false) => build({
   entryPoints: [entry],
-  outfile: join(output, 'app.js'),
+  ...(split ? { outdir: output, splitting: true, format: 'esm', metafile: true }
+    : { outfile: join(output, 'app.js') }),
   bundle: true,
   minify: true,
   write: !embedded,
@@ -74,9 +79,28 @@ if (embedded) {
     const doc = (await readFile('firewall.html', 'utf8')).replace('./app.js', '/' + firewallScript).replace('./styles.css', '/' + style);
     firewallAssets = { 'firewall.html': doc, [firewallScript]: scriptBytes };
   }
+  let preparedAssets;
+  if (preparedOverview) {
+    const entry = 'src/prepared-overview-widget.js';
+    const prepared = await buildEntry(entry, widget, [], true);
+    const assets = fingerprintModules(prepared, filename);
+    const [entryPath, entryInfo] = Object.entries(prepared.metafile.outputs)
+      .find(([, info]) => info.entryPoint === entry) ?? [];
+    if (!entryPath) throw new Error('Prepared overview entry was not built.');
+    const preparedScript = assets.get(basename(entryPath)).name;
+    const preloads = entryInfo.imports.filter(dependency => dependency.kind === 'import-statement')
+      .map(dependency => `<link rel="modulepreload" href="/${assets.get(basename(dependency.path)).name}">`).join('\n');
+    const css = Buffer.concat([stylesheet, Buffer.from('\n'), await readFile('../prototypes/proposal-overview/style.css')]);
+    const preparedStyle = filename('styles', 'css', css);
+    const doc = (await readFile('prepared-overview.html', 'utf8'))
+      .replace('./app.js', '/' + preparedScript).replace('./styles.css', '/' + preparedStyle)
+      .replace('</head>', preloads + '\n</head>');
+    preparedAssets = { 'prepared-overview.html': doc, [preparedStyle]: css,
+      ...Object.fromEntries([...assets.values()].map(asset => [asset.name, asset.bytes])) };
+  }
   await mkdir(embedOutput);
   await Promise.all(Object.entries({ [script]: javascript, [style]: stylesheet, 'index.html': index, '404.html': notFound,
-    ...firewallAssets, ...(!widget && { 'test-cases.html': testPage, 'test-case-routes.txt': routes, ...catalogue.assets }) })
+    ...firewallAssets, ...preparedAssets, ...(!widget && { 'test-cases.html': testPage, 'test-case-routes.txt': routes, ...catalogue.assets }) })
     .map(([name, bytes]) => writeFile(join(embedOutput, name), bytes, { flag: 'wx' })));
 } else {
   await mkdir(output, { recursive: true });
@@ -84,4 +108,33 @@ if (embedded) {
     ...['index.html', '.ic-assets.json5'].map(file => cp(file, join(output, file))),
     writeFile(join(output, 'styles.css'), (await readFile('styles.css', 'utf8')) + '\n' + await readFile('reviewer-experience.css', 'utf8') + '\n' + await readFile('review-library.css', 'utf8')),
   ]);
+}
+
+function fingerprintModules(buildResult, filename) {
+  const files = new Map(buildResult.outputFiles.map(file => [basename(file.path), file.text]));
+  const imports = new Map(Object.entries(buildResult.metafile.outputs)
+    .map(([path, info]) => [basename(path), info.imports]));
+  const assets = new Map();
+  const visiting = new Set();
+  // Resolve imports before hashing the final bytes of each immutable module.
+  function fingerprint(path) {
+    if (assets.has(path)) return assets.get(path);
+    if (!files.has(path) || visiting.has(path)) throw new Error('Invalid prepared module graph at ' + path);
+    visiting.add(path);
+    let text = files.get(path);
+    for (const dependency of imports.get(path)) {
+      if (dependency.external) throw new Error('External prepared module ' + dependency.path);
+      const original = basename(dependency.path);
+      const reference = JSON.stringify('./' + original);
+      if (!text.includes(reference)) throw new Error('Missing prepared module reference ' + reference);
+      text = text.replaceAll(reference, JSON.stringify('./' + fingerprint(original).name));
+    }
+    const bytes = Buffer.from(text);
+    const asset = { name: filename('app', 'js', bytes), bytes };
+    visiting.delete(path);
+    assets.set(path, asset);
+    return asset;
+  }
+  for (const path of files.keys()) fingerprint(path);
+  return assets;
 }

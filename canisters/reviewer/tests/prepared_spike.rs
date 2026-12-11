@@ -1,0 +1,4519 @@
+#![cfg(feature = "prepared-spike")]
+
+use std::{
+    path::{Path, PathBuf},
+    time::{Duration, Instant, SystemTime},
+};
+
+use candid::{CandidType, Principal, decode_one, encode_args, encode_one};
+use nexus_domain::{CanisterRange, SplitSubnet, sha256};
+use nexus_ic_sources::governance::{
+    Action, ExecuteNnsFunction, Proposal, ProposalId, ProposalInfo,
+};
+use nexus_ic_sources::{
+    registry::wire::{registry as pb, types::v1 as ids},
+    subnet_operations::{MERGE_SUBNETS, MergeSubnets, UPDATE_SUBNET},
+};
+use nexus_reviewer::{
+    AdministrationObservation, LiveReceipt, LiveResponse, LiveReview, PreparedCatalogue,
+    PreparedRead, PreparedSnapshot, PreparedSourceReply, ProposalInspection, Sources,
+    SplitObservation,
+};
+use pocket_ic::{CanisterSettings, PocketIc, PocketIcBuilder};
+use prost::Message;
+use serde::de::DeserializeOwned;
+
+#[derive(CandidType)]
+struct Change {
+    subnet_id: Principal,
+    node_ids_add: Vec<Principal>,
+    node_ids_remove: Vec<Principal>,
+}
+
+#[derive(CandidType)]
+struct Remove {
+    node_ids: Vec<Principal>,
+}
+
+#[derive(CandidType, serde::Deserialize)]
+struct CapturedMembershipProfiles {
+    comparisons: std::collections::BTreeMap<Principal, nexus_review_engine::MembershipComparison>,
+    data_centers: std::collections::BTreeMap<
+        String,
+        nexus_review_engine::Record<nexus_review_engine::DataCenter>,
+    >,
+}
+
+type MembershipResult = (
+    u16,
+    Sources,
+    LiveReview,
+    Vec<LiveReceipt>,
+    Option<Vec<PreparedSourceReply>>,
+    CapturedMembershipProfiles,
+);
+
+#[derive(CandidType)]
+struct Configure {
+    subnet_id: Principal,
+    cooling_down: Option<bool>,
+}
+
+fn id(kind: u8, index: u16) -> Principal {
+    let mut bytes = [kind; 29];
+    bytes[..2].copy_from_slice(&index.to_be_bytes());
+    bytes[28] = 2;
+    Principal::from_slice(&bytes)
+}
+
+fn call<T: CandidType + DeserializeOwned>(
+    pic: &PocketIc,
+    canister: Principal,
+    caller: Principal,
+    method: &str,
+    bytes: Vec<u8>,
+) -> T {
+    decode_one(&pic.update_call(canister, caller, method, bytes).unwrap()).unwrap()
+}
+
+fn catalogue(
+    pic: &PocketIc,
+    reviewer: Principal,
+    caller: Principal,
+) -> (PreparedRead, PreparedCatalogue) {
+    let reply: PreparedRead = decode_one(
+        &pic.query_call(
+            reviewer,
+            caller,
+            "prepared_catalogue",
+            encode_args(()).unwrap(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert!(
+        reply
+            .certificate
+            .as_ref()
+            .is_some_and(|certificate| !certificate.is_empty())
+    );
+    let catalogue = decode_one(&reply.snapshot_bytes).unwrap();
+    (reply, catalogue)
+}
+
+fn read_result(
+    pic: &PocketIc,
+    reviewer: Principal,
+    caller: Principal,
+    id: u64,
+    revision: [u8; 32],
+) -> Result<PreparedRead, String> {
+    decode_one(
+        &pic.query_call(
+            reviewer,
+            caller,
+            "prepared_result",
+            encode_args((id, revision)).unwrap(),
+        )
+        .unwrap(),
+    )
+    .unwrap()
+}
+
+fn read(
+    pic: &PocketIc,
+    reviewer: Principal,
+    caller: Principal,
+    id: u64,
+) -> (PreparedRead, PreparedSnapshot) {
+    let (proof, catalogue) = catalogue(pic, reviewer, caller);
+    let row = catalogue.rows.iter().find(|row| row.id == id).unwrap();
+    let reply = read_result(pic, reviewer, caller, id, row.result_sha256.unwrap()).unwrap();
+    assert_eq!(reply.catalogue_bytes.as_ref(), Some(&proof.snapshot_bytes));
+    assert_eq!(row.snapshot_sha256, Some(sha256(&reply.snapshot_bytes)));
+    let snapshot = decode_one(&reply.snapshot_bytes).unwrap();
+    (reply, snapshot)
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_membership_and_split_share_the_certified_catalogue() {
+    let wasm_path =
+        PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").expect("fixture Wasm directory"));
+    let wasm = |name: &str| std::fs::read(wasm_path.join(name)).unwrap();
+    let now = (SystemTime::now() - Duration::from_secs(1)).into();
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time(now)
+        .build();
+    let topology = pic.topology();
+    let controller = id(190, 1);
+    let viewer_a = id(190, 2);
+    let viewer_b = id(190, 3);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    const FUNDING: u128 = 10_000_000_000_000;
+    pic.add_cycles(fixture, FUNDING);
+    pic.add_cycles(reviewer, FUNDING);
+    let interactive =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    pic.add_cycles(interactive, FUNDING);
+    let reviewer_wasm = wasm("nexus_reviewer.wasm");
+    pic.install_canister(
+        fixture,
+        wasm("nexus_source_fixture.wasm"),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    for method in ["prepare_direct_registry", "enable_demo_listing"] {
+        call::<()>(&pic, fixture, controller, method, encode_args(()).unwrap());
+    }
+    let center = pb::dc::v1::DataCenterRecord {
+        id: "example".into(),
+        region: "EU,GB,London".into(),
+        owner: "Fixture owner".into(),
+        gps: Some(pb::dc::v1::Gps {
+            latitude: 51.5,
+            longitude: -0.1,
+        }),
+    };
+    let no_operator = pb::node::v1::NodeRecord {
+        node_operator_id: id(23, 42).as_slice().to_vec(),
+        ..Default::default()
+    };
+    for (key, bytes) in [
+        (
+            "data_center_record_example".to_owned(),
+            center.encode_to_vec(),
+        ),
+        (
+            format!("node_record_{}", id(21, 2)),
+            no_operator.encode_to_vec(),
+        ),
+    ] {
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "set_direct_registry_record",
+            encode_args((key, Some(bytes))).unwrap(),
+        );
+    }
+    let sources = Sources {
+        governance: fixture,
+        registry: fixture,
+    };
+    pic.install_canister(
+        reviewer,
+        reviewer_wasm.clone(),
+        encode_one(Some(sources)).unwrap(),
+        Some(controller),
+    );
+
+    pic.install_canister(
+        interactive,
+        reviewer_wasm.clone(),
+        encode_one(Some(sources)).unwrap(),
+        Some(controller),
+    );
+    let seconds = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000;
+    let facilitated = std::env::var_os("PREPARED_NEXUS_SESSION_SECONDS").is_some();
+    let deadline = seconds + if facilitated { 1_200 } else { 80 };
+    let write = |pic: &PocketIc,
+                 status,
+                 reward_status,
+                 deadline_timestamp_seconds,
+                 executed_timestamp_seconds| {
+        let proposal = ProposalInfo {
+            id: Some(ProposalId { id: 90 }),
+            status,
+            reward_status: Some(reward_status),
+            deadline_timestamp_seconds: Some(deadline_timestamp_seconds),
+            executed_timestamp_seconds,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: seconds,
+            proposal: Some(Proposal {
+                title: Some("Synthetic 50-member replacement".into()),
+                summary: "Disposable recorded-service fixture".into(),
+                action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                    nns_function: 31,
+                    payload: encode_one(Change {
+                        subnet_id: id(22, 0),
+                        node_ids_add: vec![id(21, 1201)],
+                        node_ids_remove: vec![id(21, 1)],
+                    })
+                    .unwrap(),
+                })),
+            }),
+        };
+        call::<()>(
+            pic,
+            fixture,
+            controller,
+            "set_demo_proposal",
+            encode_args((90u64, encode_one(Some(proposal)).unwrap())).unwrap(),
+        );
+    };
+    let tick = |pic: &PocketIc, caller| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            caller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+    };
+
+    write(&pic, 1, 1, deadline, 0);
+    if let Some(path) = std::env::var_os("PREVIOUS_PREPARED_SPIKE_WASM") {
+        let predecessor =
+            pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+        pic.add_cycles(predecessor, FUNDING);
+        pic.install_canister(
+            predecessor,
+            std::fs::read(path).unwrap(),
+            encode_one(Some(sources)).unwrap(),
+            Some(controller),
+        );
+        call::<Result<(), String>>(
+            &pic,
+            predecessor,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        let old: PreparedRead = decode_one(
+            &pic.query_call(
+                predecessor,
+                viewer_a,
+                "prepared_spike_read",
+                encode_args(()).unwrap(),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let before: PreparedSnapshot = decode_one(&old.snapshot_bytes).unwrap();
+        assert_eq!(before.proposal, Some(90));
+        assert!(before.result.is_some());
+        assert!(old.catalogue_bytes.is_none());
+        pic.upgrade_canister(
+            predecessor,
+            reviewer_wasm.clone(),
+            encode_args(()).unwrap(),
+            Some(controller),
+        )
+        .unwrap();
+        let (_, migrated) = read(&pic, predecessor, viewer_b, 90);
+        assert_eq!(before.result, migrated.result);
+        assert_eq!(before.result_sha256, migrated.result_sha256);
+        assert_eq!(before.source_calls, migrated.source_calls);
+        println!("Migrated the preceding single-slot Wasm with unchanged result bytes.");
+        if std::env::var_os("CHECK_PREPARED_BROWSER").is_some() {
+            check_browser(&mut pic, predecessor, "membership-legacy", None);
+        }
+    }
+    let range_end = |index| Principal::from_slice(&[0, 0, 0, 0, 0, 0, 0, index, 1, 1]);
+    let proposal = ProposalInfo {
+        id: Some(ProposalId { id: 91 }),
+        status: 1,
+        reward_status: Some(1),
+        deadline_timestamp_seconds: Some(deadline + 600),
+        executed_timestamp_seconds: 0,
+        failed_timestamp_seconds: None,
+        decided_timestamp_seconds: None,
+        topic: 3,
+        proposal_timestamp_seconds: seconds,
+        proposal: Some(Proposal {
+            title: Some("Synthetic Split".into()),
+            summary: "Disposable recorded-service fixture".into(),
+            action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: 56,
+                payload: encode_one(SplitSubnet {
+                    source_subnet_id: id(22, 0),
+                    destination_node_ids: (25..50).map(|index| id(21, index)).collect(),
+                    destination_canister_ranges: vec![CanisterRange {
+                        start: range_end(1),
+                        end: range_end(9),
+                    }],
+                    initial_dkg_subnet_id: None,
+                })
+                .unwrap(),
+            })),
+        }),
+    };
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_demo_proposal",
+        encode_args((91u64, encode_one(Some(proposal)).unwrap())).unwrap(),
+    );
+    let discover = |pic: &PocketIc, caller| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            caller,
+            "prepared_spike_discover",
+            encode_args(()).unwrap(),
+        )
+    };
+    assert!(tick(&pic, viewer_a).unwrap_err().contains("controller"));
+    assert!(discover(&pic, viewer_a).unwrap_err().contains("controller"));
+    discover(&pic, controller).unwrap();
+    let (_, pending) = catalogue(&pic, reviewer, viewer_a);
+    assert!(pending.complete_discovery);
+    assert_eq!(
+        pending.rows.iter().map(|row| row.id).collect::<Vec<_>>(),
+        [91, 90]
+    );
+    assert!(pending.rows.iter().all(|row| row.result_sha256.is_none()));
+
+    for viewer in [viewer_a, viewer_b] {
+        let before = pic.cycle_balance(interactive);
+        let start = Instant::now();
+        let response = call::<Result<LiveResponse<LiveReview>, String>>(
+            &pic,
+            interactive,
+            viewer,
+            "review_on_demand",
+            encode_one([90u64]).unwrap(),
+        )
+        .unwrap();
+        assert!(response.outcome.is_ok());
+        println!(
+            "Interactive baseline: {} ms, {} source calls, {} reply bytes, {} instructions, {} cycles",
+            start.elapsed().as_millis(),
+            response.usage.calls,
+            response.usage.source_bytes,
+            response.usage.instructions,
+            before - pic.cycle_balance(interactive),
+        );
+    }
+    let initial_balance = pic.cycle_balance(reviewer);
+    let initial_stable = pic
+        .canister_status(reviewer, Some(controller))
+        .unwrap()
+        .memory_metrics
+        .stable_memory_size;
+    let start = Instant::now();
+    tick(&pic, controller).unwrap();
+    let prepare_ms = start.elapsed().as_millis();
+    let cold_cost = initial_balance - pic.cycle_balance(reviewer);
+
+    let start = Instant::now();
+    let (first_read, prepared) = read(&pic, reviewer, viewer_a, 90);
+    let first_ms = start.elapsed().as_millis();
+    let start = Instant::now();
+    let (second_read, repeated) = read(&pic, reviewer, viewer_b, 90);
+    let second_ms = start.elapsed().as_millis();
+    assert_eq!(first_read.snapshot_bytes, second_read.snapshot_bytes);
+    assert_eq!(prepared.source_calls, repeated.source_calls);
+    assert_eq!(prepared.state, "Prepared");
+    assert!(prepared.complete_discovery);
+    assert_eq!(prepared.proposal, Some(90));
+    assert_eq!(prepared.result_schema, Some(7));
+    let result = prepared.result.as_ref().unwrap();
+    assert_eq!(prepared.result_sha256, Some(sha256(result)));
+    let (analysis, provenance, review, receipts, archive): (
+        u16,
+        Sources,
+        LiveReview,
+        Vec<LiveReceipt>,
+        Option<Vec<PreparedSourceReply>>,
+    ) = candid::decode_args(result).unwrap();
+    let archive = archive.unwrap();
+    let relevant: Vec<_> = receipts
+        .iter()
+        .filter(|receipt| receipt.method != "list_proposals")
+        .collect();
+    assert_eq!(archive.len(), relevant.len());
+    assert!(
+        relevant
+            .iter()
+            .any(|receipt| receipt.method == "get_latest_version")
+    );
+    assert!(relevant.iter().any(|receipt| receipt.method == "get_value"));
+    assert!(
+        relevant
+            .iter()
+            .filter(|receipt| receipt.method == "get_proposal_info")
+            .count()
+            >= 2
+    );
+    for (wire, receipt) in archive.iter().zip(relevant) {
+        assert_eq!(wire.observation, receipt.id);
+        assert_eq!(sha256(&wire.argument), receipt.argument_hash);
+        assert_eq!(
+            wire.reply.as_ref().map(|bytes| sha256(bytes)),
+            receipt.reply_hash
+        );
+        assert_eq!(
+            wire.reply.as_ref().map_or(0, |bytes| bytes.len() as u64),
+            receipt.reply_bytes
+        );
+    }
+    assert_eq!(analysis, nexus_review_engine::ANALYSIS_VERSION);
+    assert_eq!(provenance.governance, fixture);
+    assert!(review.review_context.is_none());
+    let comparison = &review.report.scenarios[0].subnets[&id(22, 0)];
+    let proposed = comparison.after_steps[0].as_ref().unwrap();
+    assert_eq!(comparison.baseline.member_count, 50);
+    assert_eq!(proposed.member_count, 50);
+    assert_eq!(proposed.added, [id(21, 1201)]);
+    assert_eq!(proposed.removed, [id(21, 1)]);
+
+    let (_, _, _, _, _, profiles): MembershipResult = candid::decode_args(result).unwrap();
+    let profile = &profiles.comparisons[&id(22, 0)];
+    assert_eq!(profile.selected.members, proposed.members);
+    assert_eq!(profile.baseline.members, comparison.baseline.members);
+    assert_eq!(profile.selected.distances.valid_pairs, 49 * 48 / 2);
+    assert_eq!(profile.selected.distances.total_pairs, 50 * 49 / 2);
+
+    if std::env::var("PREPARED_NEXUS_FRESHNESS").as_deref() == Ok("1") {
+        pic.set_time(SystemTime::now().into());
+        let close = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 20;
+        write(&pic, 1, 1, close, 0);
+        tick(&pic, controller).unwrap(); // Prepare the other, older entry first.
+        tick(&pic, controller).unwrap();
+        let (_, ready) = read(&pic, reviewer, viewer_a, 90);
+        assert_eq!(ready.observed.unwrap().deadline_seconds, Some(close));
+        assert_eq!(ready.result_sha256, prepared.result_sha256);
+        check_browser(&mut pic, reviewer, "nexus", None);
+        return;
+    }
+    if std::env::var_os("PREPARED_NEXUS_ROOT").is_some() {
+        check_browser(&mut pic, reviewer, "nexus", None);
+    }
+    check_browser(&mut pic, reviewer, "membership", None);
+
+    let before_split = pic.cycle_balance(reviewer);
+    let split_start = Instant::now();
+    tick(&pic, controller).unwrap();
+    let (first_split, prepared_split) = read(&pic, reviewer, viewer_a, 91);
+    let (second_split, _) = read(&pic, reviewer, viewer_b, 91);
+    assert_eq!(prepared_split.proposal, Some(91));
+    assert_eq!(prepared_split.result_schema, Some(2));
+    assert_eq!(first_split.snapshot_bytes, second_split.snapshot_bytes);
+    let split_bytes = prepared_split.result.as_ref().unwrap();
+    assert_eq!(prepared_split.result_sha256, Some(sha256(split_bytes)));
+    let (analysis, provenance, response, split_archive): (
+        u16,
+        Sources,
+        LiveResponse<SplitObservation>,
+        Option<Vec<PreparedSourceReply>>,
+    ) = candid::decode_args(split_bytes).unwrap();
+    assert_eq!(analysis, nexus_review_engine::ANALYSIS_VERSION);
+    assert_eq!(provenance.registry, fixture);
+    assert!(response.registry_version.is_some());
+    assert!(response.outcome.is_ok());
+    let split_archive = split_archive.unwrap();
+    let mut shared_records = 0;
+    for reused in response
+        .receipts
+        .iter()
+        .filter(|row| row.reused == Some(true))
+    {
+        let Some(original) = receipts.iter().find(|row| {
+            row.source == reused.source
+                && row.method == reused.method
+                && row.item == reused.item
+                && row.observed_at == reused.observed_at
+                && row.argument_hash == reused.argument_hash
+        }) else {
+            continue;
+        };
+        assert_eq!(reused.reply_hash, original.reply_hash);
+        let old = archive
+            .iter()
+            .find(|row| row.observation == original.id)
+            .unwrap();
+        let current = split_archive
+            .iter()
+            .find(|row| row.observation == reused.id)
+            .unwrap();
+        assert_eq!(old.argument, current.argument);
+        assert_eq!(old.reply, current.reply);
+        shared_records += 1;
+    }
+    assert!(
+        shared_records >= 50,
+        "same-pin Membership and Split share original wire observations"
+    );
+
+    println!(
+        "Split preparation and two queries: {} ms, {} cycles, {} additional source calls, {} result bytes",
+        split_start.elapsed().as_millis(),
+        before_split - pic.cycle_balance(reviewer),
+        prepared_split.source_calls,
+        split_bytes.len()
+    );
+    check_browser(&mut pic, reviewer, "split", None);
+    let (shared, both) = catalogue(&pic, reviewer, viewer_a);
+    assert!(shared.snapshot_bytes.len() < 2048);
+    println!(
+        "Two-entry catalogue: {} certified bytes before certificate overhead",
+        shared.snapshot_bytes.len()
+    );
+    assert_eq!(both.rows.len(), 2);
+    assert_eq!(
+        both.rows
+            .iter()
+            .filter(|row| row.result_sha256.is_some())
+            .count(),
+        2
+    );
+    assert!(
+        read_result(
+            &pic,
+            reviewer,
+            viewer_a,
+            91,
+            prepared.result_sha256.unwrap()
+        )
+        .is_err()
+    );
+
+    seed_operations(&pic, fixture, controller, seconds, deadline + 600);
+    discover(&pic, controller).unwrap();
+    for proposal in [92, 93] {
+        tick(&pic, controller).unwrap();
+        let (_, operation) = read(&pic, reviewer, viewer_a, proposal);
+        assert_eq!(operation.result_schema, Some(3));
+        let (version, provenance, response, archive): (
+            u16,
+            Sources,
+            LiveResponse<ProposalInspection>,
+            Option<Vec<PreparedSourceReply>>,
+        ) = candid::decode_args(operation.result.as_ref().unwrap()).unwrap();
+        assert_eq!(version, nexus_review_engine::ANALYSIS_VERSION);
+        assert_eq!(provenance.registry, fixture);
+        assert!(response.registry_version.is_some());
+        assert!(response.outcome.is_ok());
+        let replies = archive.unwrap();
+        let discovery = response
+            .receipts
+            .iter()
+            .find(|receipt| receipt.method == "get_changes_since");
+        if proposal == 92 {
+            assert_eq!(operation.state, "Prepared · bounded routing coverage");
+            let discovery = discovery.unwrap();
+            assert!(discovery.reply_bytes > 192 * 1024);
+            assert!(discovery.reply_hash.is_some());
+            assert!(
+                !replies
+                    .iter()
+                    .any(|reply| reply.observation == discovery.id)
+            );
+            let shard = response
+                .receipts
+                .iter()
+                .find(|receipt| receipt.item.starts_with("canister_ranges_"))
+                .unwrap();
+            let reply = replies
+                .iter()
+                .find(|reply| reply.observation == shard.id)
+                .unwrap();
+            assert_eq!(
+                sha256(reply.reply.as_ref().unwrap()),
+                shard.reply_hash.unwrap()
+            );
+            println!(
+                "Prepared Merge: {} result bytes; {}-byte routing discovery page bound by its receipt",
+                operation.result.unwrap().len(),
+                discovery.reply_bytes
+            );
+        } else {
+            assert!(discovery.is_none());
+        }
+    }
+    if facilitated {
+        // Keep the accepted Membership evidence while Governance advances
+        // independently to Executed with voting still open.
+        let observed = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000;
+        write(&pic, 4, 1, deadline, observed);
+        let closed = ProposalInfo {
+            id: Some(ProposalId { id: 95 }),
+            status: 1,
+            reward_status: Some(2),
+            deadline_timestamp_seconds: Some(seconds - 1),
+            executed_timestamp_seconds: 0,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: seconds - 60,
+            proposal: Some(Proposal {
+                title: Some("Synthetic motion after its voting deadline".into()),
+                summary: "Disposable lifecycle fixture".into(),
+                action: Some(Action::Motion {
+                    motion_text: "Record a synthetic change.".into(),
+                }),
+            }),
+        };
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "set_demo_proposal",
+            encode_args((95u64, encode_one(Some(closed)).unwrap())).unwrap(),
+        );
+        discover(&pic, controller).unwrap();
+        for _ in 0..5 {
+            pic.advance_time(Duration::from_millis(10));
+            tick(&pic, controller).unwrap();
+        }
+        let schedule = |enabled| {
+            call::<Result<(), String>>(
+                &pic,
+                reviewer,
+                controller,
+                "set_prepared_schedule",
+                encode_one(enabled).unwrap(),
+            )
+            .unwrap();
+        };
+        schedule(true);
+        assert!(std::env::var_os("CHECK_PREPARED_BROWSER").is_some());
+        check_browser(&mut pic, reviewer, "nexus-session", None);
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            controller,
+            "set_prepared_schedule",
+            encode_one(false).unwrap(),
+        )
+        .unwrap();
+        return;
+    }
+    check_browser(&mut pic, reviewer, "operations", None);
+
+    write(&pic, 4, 1, deadline + 60, seconds);
+    tick(&pic, controller).unwrap();
+    let (_, after_execution) = read(&pic, reviewer, viewer_a, 90);
+    assert_eq!(after_execution.source_calls - prepared.source_calls, 1);
+    assert_eq!(after_execution.result_sha256, prepared.result_sha256);
+    assert_eq!(
+        after_execution.observed.unwrap().deadline_seconds,
+        Some(deadline + 60)
+    );
+    pic.upgrade_canister(
+        reviewer,
+        reviewer_wasm,
+        encode_args(()).unwrap(),
+        Some(controller),
+    )
+    .unwrap();
+    let (_, reopened) = read(&pic, reviewer, viewer_b, 90);
+    assert_eq!(reopened.result_sha256, prepared.result_sha256);
+    assert_eq!(reopened.source_calls, after_execution.source_calls);
+
+    pic.advance_time(Duration::from_secs(141));
+    let (_, before_fresh_reply) = read(&pic, reviewer, viewer_b, 90);
+    assert_eq!(before_fresh_reply.result_sha256, prepared.result_sha256);
+    // The other entry remains independently eligible for its scheduled lifecycle refresh.
+    write(&pic, 1, 2, deadline + 60, 0);
+    for _ in 0..4 {
+        tick(&pic, controller).unwrap();
+    }
+    let (_, closed) = catalogue(&pic, reviewer, viewer_a);
+    let retired = closed.rows.iter().find(|row| row.id == 90).unwrap();
+    assert_eq!(retired.state, "Voting closed");
+    assert_eq!(retired.observed.as_ref().unwrap().decision_status, 1);
+    assert!(retired.result_sha256.is_none());
+    assert!(retired.snapshot_sha256.is_none());
+    assert!(
+        read_result(
+            &pic,
+            reviewer,
+            viewer_a,
+            90,
+            prepared.result_sha256.unwrap()
+        )
+        .is_err()
+    );
+    let (_, still_split) = read(&pic, reviewer, viewer_b, 91);
+    assert_eq!(still_split.result_sha256, prepared_split.result_sha256);
+
+    let mut removal = ProposalInfo {
+        id: Some(ProposalId { id: 94 }),
+        status: 1,
+        reward_status: Some(1),
+        deadline_timestamp_seconds: Some(deadline + 600),
+        executed_timestamp_seconds: 0,
+        failed_timestamp_seconds: None,
+        decided_timestamp_seconds: None,
+        topic: 3,
+        proposal_timestamp_seconds: seconds,
+        proposal: Some(Proposal {
+            title: Some("Synthetic removal from two subnets".into()),
+            summary: String::new(),
+            action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: 13,
+                payload: encode_one(Remove {
+                    node_ids: vec![id(21, 1), id(21, 51)],
+                })
+                .unwrap(),
+            })),
+        }),
+    };
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_demo_proposal",
+        encode_args((94u64, encode_one(Some(&removal)).unwrap())).unwrap(),
+    );
+    discover(&pic, controller).unwrap();
+    tick(&pic, controller).unwrap();
+    let (_, multiple) = read(&pic, reviewer, viewer_a, 94);
+    let (_, _, _, _, _, profiles): MembershipResult =
+        candid::decode_args(multiple.result.as_ref().unwrap()).unwrap();
+    assert_eq!(profiles.comparisons.len(), 2);
+    for (subnet, removed) in [(id(22, 0), id(21, 1)), (id(22, 1), id(21, 51))] {
+        let profile = &profiles.comparisons[&subnet];
+        assert_eq!(profile.baseline.member_count, 50);
+        assert_eq!(profile.selected.member_count, 49);
+        assert_eq!(profile.selected.removed, [removed]);
+        assert!(!profile.selected.members.contains(&removed));
+    }
+    check_browser(&mut pic, reviewer, "membership-multi", None);
+
+    let oversized = pb::node::v1::NodeRecord {
+        node_operator_id: id(23, 1).as_slice().to_vec(),
+        hostos_version_id: Some("x".repeat(200 * 1024)),
+        ..Default::default()
+    };
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_direct_registry_record",
+        encode_args((
+            format!("node_record_{}", id(21, 3)),
+            Some(oversized.encode_to_vec()),
+        ))
+        .unwrap(),
+    );
+    removal.id = Some(ProposalId { id: 95 });
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_demo_proposal",
+        encode_args((95u64, encode_one(Some(removal)).unwrap())).unwrap(),
+    );
+    discover(&pic, controller).unwrap();
+    tick(&pic, controller).unwrap();
+    let (_, roster_only) = read(&pic, reviewer, viewer_a, 95);
+    assert_eq!(roster_only.result_schema, Some(1));
+    let (_, _, review, _, _): (
+        u16,
+        Sources,
+        LiveReview,
+        Vec<LiveReceipt>,
+        Option<Vec<PreparedSourceReply>>,
+    ) = candid::decode_args(roster_only.result.as_ref().unwrap()).unwrap();
+    assert_eq!(review.report.scenarios[0].subnets.len(), 2);
+
+    // Fill the bounded source fixture until its listing drops both original cases.
+    for id in 200..209 {
+        let motion = ProposalInfo {
+            id: Some(ProposalId { id }),
+            status: if id == 208 { 4 } else { 1 },
+            reward_status: Some(1),
+            deadline_timestamp_seconds: (id != 208).then_some(deadline + 600),
+            executed_timestamp_seconds: 0,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: seconds,
+            proposal: Some(Proposal {
+                title: Some("Public motion fixture".into()),
+                summary: String::new(),
+                action: Some(Action::Motion {
+                    motion_text: String::new(),
+                }),
+            }),
+        };
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "set_demo_proposal",
+            encode_args((id, encode_one(Some(motion)).unwrap())).unwrap(),
+        );
+    }
+    let omitted: Option<ProposalInfo> = decode_one(
+        &pic.query_call(
+            fixture,
+            viewer_a,
+            "get_proposal_info",
+            encode_one(91u64).unwrap(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert!(omitted.is_none());
+    discover(&pic, controller).unwrap();
+    let (_, limited) = catalogue(&pic, reviewer, viewer_a);
+    assert!(!limited.complete_discovery);
+    assert_eq!(limited.rows.len(), 8);
+    let unknown_deadline = limited.rows.iter().find(|row| row.id == 208).unwrap();
+    let observed = unknown_deadline.observed.as_ref().unwrap();
+    assert_eq!(observed.decision_status, 4);
+    assert!(observed.deadline_seconds.is_none());
+
+    assert!(
+        limited
+            .rows
+            .iter()
+            .any(|row| row.id == 90 && row.state == "Voting closed")
+    );
+    let (_, omitted_but_retained) = read(&pic, reviewer, viewer_b, 91);
+    assert_eq!(
+        omitted_but_retained.result_sha256,
+        prepared_split.result_sha256
+    );
+
+    let final_stable = pic
+        .canister_status(reviewer, Some(controller))
+        .unwrap()
+        .memory_metrics
+        .stable_memory_size;
+    println!(
+        "Cold preparation: {prepare_ms} ms, {cold_cost} cycles, {} source calls, {} bytes, {} instructions",
+        prepared.source_calls, prepared.source_bytes, prepared.latest_tick_instructions
+    );
+    println!(
+        "Prepared result {} bytes. Shared query {} bytes, viewers {first_ms}/{second_ms} ms. Stable allocation {initial_stable}/{final_stable} bytes before/after.",
+        result.len(),
+        first_read.snapshot_bytes.len()
+    );
+    let output = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.local/proposal-overview");
+    std::fs::create_dir_all(&output).unwrap();
+    std::fs::write(
+        output.join("prepared-read.didbin"),
+        encode_one(first_read).unwrap(),
+    )
+    .unwrap();
+    std::fs::write(output.join("prepared-root.der"), pic.root_key().unwrap()).unwrap();
+    std::fs::write(output.join("prepared-canister.txt"), reviewer.to_text()).unwrap();
+}
+
+fn seed_operations(
+    pic: &PocketIc,
+    fixture: Principal,
+    controller: Principal,
+    created: u64,
+    deadline: u64,
+) {
+    let source = id(22, 2);
+    let destination = id(22, 3);
+    let write = |key: String, bytes: Vec<u8>| {
+        call::<()>(
+            pic,
+            fixture,
+            controller,
+            "set_direct_registry_record",
+            encode_args((key, Some(bytes))).unwrap(),
+        );
+    };
+    for (subnet, start) in [(source, 100), (destination, 150)] {
+        let record = pb::subnet::v1::SubnetRecord {
+            membership: (start..start + 13)
+                .map(|index| id(21, index).as_slice().to_vec())
+                .collect(),
+            subnet_type: 1,
+            ..Default::default()
+        };
+        write(format!("subnet_record_{subnet}"), record.encode_to_vec());
+    }
+    use pb::routing_table::v1 as routing;
+    let canister = |index| ids::CanisterId {
+        principal_id: Some(ids::PrincipalId {
+            raw: vec![0, 0, 0, 0, 0, 0, 0, index, 1, 1],
+        }),
+    };
+    let range = |start, end| routing::CanisterIdRange {
+        start_canister_id: Some(canister(start)),
+        end_canister_id: Some(canister(end)),
+    };
+    let subnet = |id: Principal| ids::SubnetId {
+        principal_id: Some(ids::PrincipalId {
+            raw: id.as_slice().to_vec(),
+        }),
+    };
+    write(
+        "canister_ranges_00000000000000000101".into(),
+        routing::RoutingTable {
+            entries: vec![
+                routing::routing_table::Entry {
+                    range: Some(range(0, 9)),
+                    subnet_id: Some(subnet(source)),
+                },
+                routing::routing_table::Entry {
+                    range: Some(range(10, 19)),
+                    subnet_id: Some(subnet(destination)),
+                },
+            ],
+        }
+        .encode_to_vec(),
+    );
+    write(
+        "canister_migrations".into(),
+        routing::CanisterMigrations {
+            entries: vec![routing::canister_migrations::Entry {
+                range: Some(range(2, 4)),
+                subnet_ids: vec![subnet(source), subnet(destination)],
+            }],
+        }
+        .encode_to_vec(),
+    );
+    write("unrelated_fixture_record".into(), vec![5; 212 * 1024]);
+    for (id, title, function, payload) in [
+        (
+            92,
+            "Synthetic routing merge",
+            MERGE_SUBNETS,
+            encode_one(MergeSubnets {
+                source_subnet: source,
+                destination_subnet: destination,
+            })
+            .unwrap(),
+        ),
+        (
+            93,
+            "Synthetic subnet configuration",
+            UPDATE_SUBNET,
+            encode_one(Configure {
+                subnet_id: source,
+                cooling_down: Some(true),
+            })
+            .unwrap(),
+        ),
+    ] {
+        let proposal = ProposalInfo {
+            id: Some(ProposalId { id }),
+            status: 1,
+            reward_status: Some(1),
+            deadline_timestamp_seconds: Some(deadline),
+            executed_timestamp_seconds: 0,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: created,
+            proposal: Some(Proposal {
+                title: Some(title.into()),
+                summary: "Disposable subnet-operation fixture".into(),
+                action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                    nns_function: function,
+                    payload,
+                })),
+            }),
+        };
+        call::<()>(
+            pic,
+            fixture,
+            controller,
+            "set_demo_proposal",
+            encode_args((id, encode_one(Some(proposal)).unwrap())).unwrap(),
+        );
+    }
+}
+
+fn check_browser(
+    pic: &mut PocketIc,
+    reviewer: Principal,
+    family: &str,
+    earlier_proof: Option<&Path>,
+) {
+    if std::env::var_os("CHECK_PREPARED_BROWSER").is_none()
+        || (std::env::var_os("PREPARED_NEXUS_SESSION_SECONDS").is_some()
+            && family != "nexus-session")
+    {
+        return;
+    }
+    let gateway = pic.make_live(None);
+    let script =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/check-prepared-browser.mjs");
+    let root_key: String = pic
+        .root_key()
+        .unwrap()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    let status = std::process::Command::new("node")
+        .arg(script)
+        .args([gateway.as_str(), &reviewer.to_text(), &root_key, family])
+        .args(earlier_proof)
+        .status()
+        .unwrap();
+    pic.stop_live();
+    assert!(
+        status.success(),
+        "prepared-result browser check for {family}"
+    );
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_boundary_uses_the_registered_pool_and_withholds_unverified_projection() {
+    use nexus_review_engine::{MembershipComparison, ProposalEvidence};
+
+    #[derive(CandidType, serde::Deserialize)]
+    struct Pool {
+        roster: Vec<Principal>,
+        registry_version: u64,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct BoundaryReview {
+        pool: Option<Pool>,
+        scenarios: Vec<Scenario>,
+        final_verification: Option<Result<Vec<ProposalEvidence>, nexus_reviewer::LiveError>>,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Scenario {
+        steps: Vec<Step>,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Step {
+        comparison: Option<MembershipComparison>,
+    }
+
+    let wasm_path =
+        PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").expect("fixture Wasm directory"));
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time((SystemTime::now() - Duration::from_secs(1)).into())
+        .build();
+    let controller = id(190, 1);
+    let viewer_a = id(190, 2);
+    let viewer_b = id(190, 3);
+    let topology = pic.topology();
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    pic.add_cycles(fixture, 10_000_000_000_000);
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        fixture,
+        std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 300;
+    let load = |pic: &PocketIc, mode| {
+        call::<()>(
+            pic,
+            fixture,
+            controller,
+            "load_prepared_boundary_fixture",
+            encode_args((mode, deadline)).unwrap(),
+        )
+    };
+    let tick = |pic: &PocketIc| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+        .unwrap()
+    };
+    let decode = |snapshot: &PreparedSnapshot| -> (
+        u16,
+        Sources,
+        LiveResponse<BoundaryReview>,
+        Option<Vec<PreparedSourceReply>>,
+    ) { candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap() };
+    const PROPOSAL: u64 = 990_430;
+    load(&pic, 0u8);
+    call::<Result<(), String>>(
+        &pic,
+        reviewer,
+        controller,
+        "prepared_spike_discover",
+        encode_args(()).unwrap(),
+    )
+    .unwrap();
+    let (_, initial) = catalogue(&pic, reviewer, viewer_a);
+    assert!(initial.complete_discovery);
+    assert_eq!(
+        initial
+            .rows
+            .iter()
+            .find(|row| row.id == PROPOSAL)
+            .unwrap()
+            .family
+            .as_deref(),
+        Some("Boundary")
+    );
+    tick(&pic);
+    let (first, snapshot) = read(&pic, reviewer, viewer_a, PROPOSAL);
+    let (second, _) = read(&pic, reviewer, viewer_b, PROPOSAL);
+    assert_eq!(first.snapshot_bytes, second.snapshot_bytes);
+    assert_eq!(snapshot.result_schema, Some(4));
+    let (version, sources, response, archive) = decode(&snapshot);
+    assert_eq!(version, nexus_review_engine::ANALYSIS_VERSION);
+    assert_eq!(sources.registry, fixture);
+    assert_eq!(response.registry_version, Some(70_000));
+    let boundary = response.outcome.unwrap();
+    let pool = boundary.pool.unwrap();
+    assert_eq!(pool.registry_version, 70_000);
+    assert_eq!(pool.roster.len(), 2);
+    assert_eq!(
+        boundary.final_verification.unwrap().unwrap()[0].id,
+        PROPOSAL
+    );
+    assert_eq!(
+        boundary.scenarios[0].steps[0]
+            .comparison
+            .as_ref()
+            .unwrap()
+            .selected
+            .member_count,
+        3
+    );
+    let roster = response
+        .receipts
+        .iter()
+        .find(|row| row.method == "get_api_boundary_node_ids")
+        .unwrap();
+    let raw = archive
+        .unwrap()
+        .into_iter()
+        .find(|item| item.observation == roster.id)
+        .unwrap();
+    assert_eq!(Some(sha256(&raw.reply.unwrap())), roster.reply_hash);
+    println!(
+        "Prepared Boundary: {} result bytes, {} source calls and {} reply bytes",
+        snapshot.result.as_ref().unwrap().len(),
+        snapshot.source_calls,
+        snapshot.source_bytes
+    );
+    check_browser(&mut pic, reviewer, "boundary", None);
+
+    // A changed executable loses the earlier active pointer. An unelected
+    // version yields a retained baseline and findings, without a projection.
+    load(&pic, 6u8);
+    for _ in 0..initial.rows.len() {
+        tick(&pic);
+    }
+    assert!(
+        read_result(
+            &pic,
+            reviewer,
+            viewer_b,
+            PROPOSAL,
+            snapshot.result_sha256.unwrap()
+        )
+        .is_err()
+    );
+    for _ in 0..initial.rows.len() {
+        tick(&pic);
+    }
+    let (_, limited) = read(&pic, reviewer, viewer_a, PROPOSAL);
+    assert!(
+        limited
+            .state
+            .contains("eligibility or verification incomplete")
+    );
+    let incomplete = decode(&limited).2.outcome.unwrap();
+    assert_eq!(incomplete.pool.unwrap().roster.len(), 2);
+    assert!(incomplete.scenarios[0].steps[0].comparison.is_none());
+}
+
+#[derive(serde::Deserialize)]
+struct FirewallGate {
+    proposals: Vec<(u64, i32, Vec<u8>)>,
+    replica: Vec<u8>,
+    refreshed_replica: Vec<u8>,
+    global: Vec<u8>,
+}
+
+#[derive(CandidType, serde::Deserialize)]
+struct FirewallResultHash {
+    result_hash: [u8; 32],
+}
+
+#[derive(CandidType, serde::Deserialize)]
+struct PreparedFirewallResult {
+    projection: Option<Result<FirewallResultHash, String>>,
+}
+
+fn firewall_gate() -> FirewallGate {
+    let script =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/firewall-gate-fixture.mjs");
+    let output = std::process::Command::new("node")
+        .arg(script)
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "Firewall fixture generation failed"
+    );
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_firewall_reuses_scoped_ordered_results() {
+    #[derive(CandidType, serde::Deserialize)]
+    struct Expected {
+        expected_hash: String,
+    }
+
+    let wasm_path =
+        PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").expect("fixture Wasm directory"));
+    let gate = firewall_gate();
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time((SystemTime::now() - Duration::from_secs(1)).into())
+        .build();
+    let topology = pic.topology();
+    let controller = id(190, 1);
+    let viewer_a = id(190, 2);
+    let viewer_b = id(190, 3);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    pic.add_cycles(fixture, 10_000_000_000_000);
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        fixture,
+        std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 300;
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "prepare_certified_firewall_gate",
+        encode_args((&gate.proposals, gate.replica, gate.global, deadline)).unwrap(),
+    );
+    call::<Result<(), String>>(
+        &pic,
+        reviewer,
+        controller,
+        "prepared_spike_discover",
+        encode_args(()).unwrap(),
+    )
+    .unwrap();
+    let (_, catalogue) = catalogue(&pic, reviewer, viewer_a);
+    assert!(catalogue.complete_discovery);
+    assert!(
+        catalogue
+            .rows
+            .iter()
+            .all(|row| row.family.as_deref() == Some("Firewall"))
+    );
+    for (proposal, _, payload) in gate.proposals.iter().rev() {
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        let (first, snapshot) = read(&pic, reviewer, viewer_a, *proposal);
+        let (second, _) = read(&pic, reviewer, viewer_b, *proposal);
+        assert_eq!(first.snapshot_bytes, second.snapshot_bytes);
+        assert_eq!(snapshot.result_schema, Some(5));
+        let (_, _, response, archive): (
+            u16,
+            Sources,
+            LiveResponse<PreparedFirewallResult>,
+            Option<Vec<PreparedSourceReply>>,
+        ) = candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap();
+        let result = response.outcome.unwrap().projection.unwrap().unwrap();
+        let expected: Expected = decode_one(payload).unwrap();
+        let actual: String = result
+            .result_hash
+            .iter()
+            .map(|byte| format!("{byte:02X}"))
+            .collect();
+        // This update was authored for a preceding same-scope proposal. Its
+        // expected result differs against the current original Registry pin.
+        assert_eq!(actual == expected.expected_hash, *proposal != 990_504);
+        assert_eq!(archive.unwrap().len(), response.receipts.len());
+        if *proposal == 990_505 {
+            println!(
+                "Prepared Firewall: {} result bytes, {} source calls and {} reply bytes",
+                snapshot.result.unwrap().len(),
+                snapshot.source_calls,
+                snapshot.source_bytes
+            );
+        }
+    }
+    check_browser(&mut pic, reviewer, "firewall", None);
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_administration_replays_portable_evidence() {
+    let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time((SystemTime::now() - Duration::from_secs(1)).into())
+        .build();
+    let topology = pic.topology();
+    let controller = id(191, 1);
+    let viewer = id(191, 2);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    pic.add_cycles(fixture, 10_000_000_000_000);
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        fixture,
+        std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 300;
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "prepare_administration_catalogue",
+        encode_one(deadline).unwrap(),
+    );
+    call::<Result<(), String>>(
+        &pic,
+        reviewer,
+        controller,
+        "prepared_spike_discover",
+        encode_args(()).unwrap(),
+    )
+    .unwrap();
+    let (_, catalogue) = catalogue(&pic, reviewer, viewer);
+    assert!(catalogue.complete_discovery);
+    assert_eq!(catalogue.rows.len(), 3);
+    assert!(
+        catalogue
+            .rows
+            .iter()
+            .all(|row| row.family.as_deref() == Some("Administration"))
+    );
+    for proposal in [145280, 145284, 145285] {
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        let (_, snapshot) = read(&pic, reviewer, viewer, proposal);
+        assert_eq!(snapshot.result_schema, Some(6));
+        let bytes = snapshot.result.as_ref().unwrap();
+        let (_, _, response, archive): (
+            _,
+            Sources,
+            LiveResponse<AdministrationObservation>,
+            Option<Vec<PreparedSourceReply>>,
+        ) = candid::decode_args::<(u16, Sources, _, _)>(bytes).unwrap();
+        assert_eq!(response.registry_version, Some(67059));
+        let archive = archive.unwrap();
+        assert_eq!(archive.len(), response.receipts.len());
+        for (index, (row, receipt)) in archive.iter().zip(&response.receipts).enumerate() {
+            assert_eq!(row.observation, index as u64 + 1);
+            assert_eq!(row.observation, receipt.id);
+            assert_eq!(sha256(&row.argument), receipt.argument_hash);
+            assert_eq!(row.reply.as_deref().map(sha256), receipt.reply_hash);
+        }
+        let portable = encode_one(Ok::<_, String>(response)).unwrap();
+        let validated: Result<[u8; 32], String> = decode_one(
+            &pic.query_call(
+                reviewer,
+                viewer,
+                "validate_administration_observation",
+                encode_one(&portable).unwrap(),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(validated, Ok(sha256(&portable)));
+        println!(
+            "Prepared Administration #{proposal}: {} result bytes, {} source calls and {} reply bytes",
+            bytes.len(),
+            snapshot.source_calls,
+            snapshot.source_bytes
+        );
+    }
+    check_browser(&mut pic, reviewer, "administration", None);
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_schedule_resumes_and_retires_only_after_fresh_closure() {
+    let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let now = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let start = SystemTime::UNIX_EPOCH + Duration::from_secs(now / 86_400 * 86_400 + 60);
+    let pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time(start.into())
+        .build();
+    let topology = pic.topology();
+    let controller = id(193, 1);
+    let viewer = id(193, 2);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    pic.add_cycles(fixture, 10_000_000_000_000);
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        fixture,
+        std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    let reviewer_wasm = std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap();
+    pic.install_canister(
+        reviewer,
+        reviewer_wasm.clone(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    for method in ["prepare_direct_registry", "enable_demo_listing"] {
+        call::<()>(&pic, fixture, controller, method, encode_args(()).unwrap());
+    }
+    let seconds = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000;
+    let proposal: u64 = 90;
+    let initial_deadline = seconds + 40;
+    let write = |deadline, reward_status| {
+        let row = ProposalInfo {
+            id: Some(ProposalId { id: proposal }),
+            status: 1,
+            reward_status: Some(reward_status),
+            deadline_timestamp_seconds: Some(deadline),
+            executed_timestamp_seconds: 0,
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: seconds,
+            proposal: Some(Proposal {
+                title: Some("Synthetic scheduled membership review".into()),
+                summary: "Disposable scheduling fixture".into(),
+                action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                    nns_function: 31,
+                    payload: encode_one(Change {
+                        subnet_id: id(22, 0),
+                        node_ids_add: vec![id(21, 1201)],
+                        node_ids_remove: vec![id(21, 1)],
+                    })
+                    .unwrap(),
+                })),
+            }),
+        };
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "set_demo_proposal",
+            encode_args((proposal, encode_one(Some(row)).unwrap())).unwrap(),
+        );
+    };
+    let toggle = |caller, enabled| {
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            caller,
+            "set_prepared_schedule",
+            encode_one(enabled).unwrap(),
+        )
+    };
+    let read_catalogue = || catalogue(&pic, reviewer, viewer).1;
+    let drive = |ready: &dyn Fn(&PreparedCatalogue) -> bool| {
+        for _ in 0..60 {
+            pic.advance_time(Duration::from_millis(100));
+            pic.tick();
+            let catalogue = read_catalogue();
+            if ready(&catalogue) {
+                return catalogue;
+            }
+        }
+        let catalogue = read_catalogue();
+        let logs: Vec<_> = pic
+            .fetch_canister_logs(reviewer, controller)
+            .unwrap()
+            .into_iter()
+            .map(|record| String::from_utf8_lossy(&record.content).into_owned())
+            .collect();
+        panic!(
+            "automatic work did not settle, service {:?}, rows {:?}, canister logs {logs:?}",
+            catalogue.service.map(|s| (
+                s.state,
+                s.jobs_started,
+                s.source_calls,
+                s.reserved_today,
+                s.peak_batch_prepayment
+            )),
+            catalogue
+                .rows
+                .iter()
+                .map(|row| (&row.id, &row.state))
+                .collect::<Vec<_>>()
+        );
+    };
+
+    write(initial_deadline, 1);
+    let initial = read_catalogue().service.unwrap();
+    assert!(!initial.enabled);
+    assert_eq!(initial.jobs_started, 0);
+    assert!(toggle(viewer, true).is_err());
+    toggle(controller, true).unwrap();
+    assert!(
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            controller,
+            "prepared_spike_discover",
+            encode_args(()).unwrap()
+        )
+        .is_err()
+    );
+
+    let discovering = drive(&|value| {
+        value.service.as_ref().is_some_and(|service| {
+            service.jobs_started == 1 && service.state == "Checking proposal sources"
+        })
+    });
+    toggle(controller, false).unwrap();
+    for _ in 0..8 {
+        pic.tick();
+    }
+    let fenced = read_catalogue();
+    assert!(
+        fenced.rows.is_empty(),
+        "discovery settled after losing its generation"
+    );
+    let fenced_stats = fenced.service.unwrap();
+    assert_eq!(fenced_stats.jobs_started, 1);
+    assert_eq!(
+        fenced_stats.reserved_today,
+        discovering.service.unwrap().reserved_today
+    );
+    toggle(controller, true).unwrap();
+
+    drive(&|value| {
+        value.service.as_ref().is_some_and(|service| {
+            service.jobs_started == 3 && service.state == "Checking proposal sources"
+        })
+    });
+    let review = || {
+        call::<Result<LiveResponse<LiveReview>, String>>(
+            &pic,
+            reviewer,
+            viewer,
+            "review_on_demand",
+            encode_one(vec![proposal]).unwrap(),
+        )
+    };
+    assert!(matches!(review(), Err(reason) if reason == "another on-demand request is running"));
+    let yielded = drive(&|value| {
+        value
+            .service
+            .as_ref()
+            .is_some_and(|service| service.state == "Yielded to interactive review")
+    });
+    assert!(yielded.rows.iter().all(|row| row.result_sha256.is_none()));
+    assert!(review().unwrap().outcome.is_ok());
+    pic.advance_time(Duration::from_secs(16));
+    let prepared = drive(&|value| value.rows.iter().any(|row| row.result_sha256.is_some()));
+    let stats = prepared.service.unwrap();
+    assert_eq!(
+        stats.jobs_started, 4,
+        "discovery and preparation, with one paused attempt and one foreground yield"
+    );
+    assert!(stats.source_calls > 2);
+    assert!(stats.reserved_today <= stats.daily_allowance);
+    assert!(stats.observed_cycle_decrease < stats.reserved_today);
+    assert!(stats.peak_batch_prepayment > 0);
+    println!(
+        "Before first publication, {} jobs, {} source calls, {} peak batch prepayment, {} observed cycle decrease, {} accounted cycles.",
+        stats.jobs_started,
+        stats.source_calls,
+        stats.peak_batch_prepayment,
+        stats.observed_cycle_decrease,
+        stats.reserved_today
+    );
+    let first = read(&pic, reviewer, viewer, proposal).1;
+    assert_eq!(
+        read(&pic, reviewer, controller, proposal).1.result_sha256,
+        first.result_sha256
+    );
+    assert_eq!(
+        read_catalogue().service.unwrap().source_calls,
+        stats.source_calls
+    );
+
+    toggle(controller, false).unwrap();
+    pic.advance_time(Duration::from_secs(41));
+    for _ in 0..4 {
+        pic.tick();
+    }
+    let paused = read_catalogue().service.unwrap();
+    assert!(!paused.enabled);
+    assert_eq!(paused.jobs_started, 4);
+    assert_eq!(
+        read(&pic, reviewer, viewer, proposal).1.result,
+        first.result
+    );
+
+    let extended = initial_deadline + 40;
+    write(extended, 1);
+    toggle(controller, true).unwrap();
+    drive(&|value| {
+        value.service.as_ref().is_some_and(|service| {
+            service.jobs_started == 5 && service.state == "Checking proposal sources"
+        })
+    });
+    pic.upgrade_canister(
+        reviewer,
+        reviewer_wasm,
+        encode_args(()).unwrap(),
+        Some(controller),
+    )
+    .unwrap();
+    let reopened = drive(&|value| {
+        value.rows.iter().any(|row| {
+            row.observed
+                .as_ref()
+                .is_some_and(|observed| observed.deadline_seconds == Some(extended))
+        })
+    });
+    let reopened_stats = reopened.service.unwrap();
+    assert!(reopened_stats.jobs_started >= 5);
+    assert!(
+        reopened_stats.reserved_today >= paused.reserved_today,
+        "upgrade must keep earlier settled work and interrupted reservations"
+    );
+    assert_eq!(
+        read(&pic, reviewer, viewer, proposal).1.result,
+        first.result
+    );
+
+    pic.stop_canister(fixture, Some(controller)).unwrap();
+    pic.advance_time(Duration::from_secs(41));
+    assert_eq!(
+        read(&pic, reviewer, viewer, proposal).1.result,
+        first.result
+    );
+    let failed = drive(&|value| {
+        value
+            .rows
+            .iter()
+            .any(|row| row.state.starts_with("Refresh failed"))
+    });
+    let during_outage = failed.rows.iter().find(|row| row.id == proposal).unwrap();
+    assert_eq!(during_outage.result_sha256, first.result_sha256);
+    assert_eq!(
+        during_outage.observed.as_ref().unwrap().deadline_seconds,
+        Some(extended)
+    );
+    pic.start_canister(fixture, Some(controller)).unwrap();
+    write(extended, 2);
+    pic.advance_time(Duration::from_secs(16));
+    let closed = drive(&|value| value.rows.iter().any(|row| row.state == "Voting closed"));
+    let retired = closed.rows.iter().find(|row| row.id == proposal).unwrap();
+    assert_eq!(retired.observed.as_ref().unwrap().decision_status, 1);
+    assert!(retired.result_sha256.is_none());
+    assert!(
+        read_result(
+            &pic,
+            reviewer,
+            viewer,
+            proposal,
+            first.result_sha256.unwrap()
+        )
+        .is_err()
+    );
+    println!(
+        "Automatic schedule prepared and reused one revision, resumed across upgrade, and confirmed closure in {} total jobs.",
+        closed.service.unwrap().jobs_started
+    );
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_registry_refresh_discovers_negative_dependency_and_preserves_the_earlier_revision() {
+    let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let gate = firewall_gate();
+    let proposal = 990_505;
+    let proposals = gate
+        .proposals
+        .into_iter()
+        .filter(|row| row.0 == proposal)
+        .collect::<Vec<_>>();
+    assert_eq!(proposals.len(), 1);
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time((SystemTime::now() - Duration::from_secs(60 * 60)).into())
+        .build();
+    let topology = pic.topology();
+    let controller = id(194, 1);
+    let viewer = id(194, 2);
+    let nns = topology.get_nns().unwrap();
+    let governance = pic.create_canister_on_subnet(Some(controller), None, nns);
+    let registry = pic.create_canister_on_subnet(Some(controller), None, nns);
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    let source_wasm = std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap();
+    for source in [governance, registry] {
+        pic.add_cycles(source, 10_000_000_000_000);
+        pic.install_canister(
+            source,
+            source_wasm.clone(),
+            encode_args(()).unwrap(),
+            Some(controller),
+        );
+    }
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        reviewer,
+        std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance,
+            registry,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 6 * 3600;
+    call::<()>(
+        &pic,
+        governance,
+        controller,
+        "prepare_certified_firewall_gate",
+        encode_args((&proposals, &gate.replica, &gate.global, deadline)).unwrap(),
+    );
+    call::<()>(
+        &pic,
+        registry,
+        controller,
+        "prepare_direct_registry",
+        encode_args(()).unwrap(),
+    );
+    let change_rules = |pic: &PocketIc, rules: Option<Vec<u8>>| {
+        call::<()>(
+            pic,
+            registry,
+            controller,
+            "set_direct_registry_record",
+            encode_args(("firewall_rules_replica_nodes", rules)).unwrap(),
+        )
+    };
+    change_rules(&pic, Some(gate.replica));
+    let tick = |pic: &PocketIc| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+    };
+    let basis = |pic: &PocketIc| {
+        catalogue(pic, reviewer, viewer)
+            .1
+            .rows
+            .into_iter()
+            .find(|row| row.id == proposal)
+            .unwrap()
+            .evidence_basis
+            .unwrap()
+    };
+    let hash = |snapshot: &PreparedSnapshot| {
+        let (_, _, response, _): (
+            u16,
+            Sources,
+            LiveResponse<PreparedFirewallResult>,
+            Option<Vec<PreparedSourceReply>>,
+        ) = candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap();
+        response
+            .outcome
+            .unwrap()
+            .projection
+            .and_then(Result::ok)
+            .map(|row| row.result_hash)
+    };
+
+    call::<Result<(), String>>(
+        &pic,
+        reviewer,
+        controller,
+        "prepared_spike_discover",
+        encode_args(()).unwrap(),
+    )
+    .unwrap();
+    tick(&pic).unwrap();
+    let (older_proof, older) = read(&pic, reviewer, viewer, proposal);
+    let original_hash = hash(&older).unwrap();
+    let original_basis = basis(&pic);
+    let first_pin = original_basis.registry_version.unwrap();
+
+    pic.advance_time(Duration::from_nanos(
+        original_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
+    ));
+    tick(&pic).unwrap();
+    let (_, revalidated) = read(&pic, reviewer, viewer, proposal);
+    let verified_basis = basis(&pic);
+    let proof = verified_basis.revalidation.as_ref().unwrap();
+    let registry_reply = pic
+        .query_call(registry, viewer, "get_latest_version", vec![])
+        .unwrap();
+    assert_eq!(proof.registry_reply_sha256, sha256(&registry_reply));
+    assert_eq!(verified_basis.prepared_at_ns, original_basis.prepared_at_ns);
+    assert!(proof.checked_at_ns <= revalidated.observed.as_ref().unwrap().received_at_ns);
+    assert!(proof.checked_at_ns > original_basis.prepared_at_ns);
+    assert!(verified_basis.refresh_after_ns > original_basis.refresh_after_ns);
+    assert_eq!(revalidated.source_calls - older.source_calls, 3);
+    assert_eq!(revalidated.result, older.result);
+    assert_eq!(revalidated.result_sha256, older.result_sha256);
+
+    change_rules(&pic, None);
+    tick(&pic).unwrap();
+    let (_, still_current) = read(&pic, reviewer, viewer, proposal);
+    assert_eq!(still_current.result_sha256, older.result_sha256);
+    assert_eq!(still_current.source_calls - revalidated.source_calls, 1);
+    assert_eq!(basis(&pic).prepared_at_ns, original_basis.prepared_at_ns);
+
+    pic.advance_time(Duration::from_nanos(
+        verified_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
+    ));
+    pic.stop_canister(registry, Some(controller)).unwrap();
+    assert!(tick(&pic).is_err());
+    let (_, during_failure) = read(&pic, reviewer, viewer, proposal);
+    assert!(during_failure.state.starts_with("Refresh failed"));
+    assert_eq!(during_failure.result, older.result);
+    assert_eq!(basis(&pic).registry_version, Some(first_pin));
+    assert_eq!(basis(&pic).prepared_at_ns, original_basis.prepared_at_ns);
+    assert!(
+        during_failure.observed.unwrap().received_at_ns
+            > older.observed.as_ref().unwrap().received_at_ns
+    );
+
+    pic.start_canister(registry, Some(controller)).unwrap();
+    tick(&pic).unwrap();
+    let (_, missing) = read(&pic, reviewer, viewer, proposal);
+    let missing_basis = basis(&pic);
+    assert_eq!(missing_basis.registry_version, Some(first_pin + 1));
+    assert!(hash(&missing).is_none());
+    assert_eq!(missing.state, "Prepared · Firewall comparison unavailable");
+    assert!(
+        read_result(
+            &pic,
+            reviewer,
+            viewer,
+            proposal,
+            older.result_sha256.unwrap()
+        )
+        .is_err()
+    );
+
+    change_rules(&pic, Some(gate.refreshed_replica));
+    let schedule = |pic: &PocketIc, enabled| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            controller,
+            "set_prepared_schedule",
+            encode_one(enabled).unwrap(),
+        )
+        .unwrap();
+    };
+    schedule(&pic, true);
+    pic.advance_time(Duration::from_nanos(
+        missing_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
+    ));
+    for _ in 0..60 {
+        pic.advance_time(Duration::from_millis(100));
+        pic.tick();
+        if basis(&pic).registry_version == Some(first_pin + 2) {
+            break;
+        }
+    }
+    schedule(&pic, false);
+    let (_, recovered) = read(&pic, reviewer, viewer, proposal);
+    let recovered_basis = basis(&pic);
+    assert_eq!(recovered_basis.registry_version, Some(first_pin + 2));
+    assert_ne!(hash(&recovered).unwrap(), original_hash);
+    assert_ne!(recovered.result_sha256, missing.result_sha256);
+    assert_eq!(hash(&older), Some(original_hash));
+    println!(
+        "Prepared Firewall refreshed from Registry {first_pin} to {} and {} after an outage, a verified missing record and its restoration.",
+        first_pin + 1,
+        first_pin + 2
+    );
+
+    pic.advance_time(Duration::from_nanos(
+        recovered_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
+    ));
+    tick(&pic).unwrap();
+    assert_eq!(
+        read(&pic, reviewer, viewer, proposal).1.result,
+        recovered.result
+    );
+    assert!(basis(&pic).revalidation.is_some());
+
+    if std::env::var_os("CHECK_PREPARED_BROWSER").is_some() {
+        let file = std::env::temp_dir().join(format!(
+            "prepared-firewall-earlier-refresh-{}.didbin",
+            std::process::id()
+        ));
+        std::fs::write(&file, encode_one(older_proof).unwrap()).unwrap();
+        pic.set_time((SystemTime::now() - Duration::from_secs(1)).into());
+        check_browser(&mut pic, reviewer, "firewall-refresh", Some(&file));
+    }
+}
+
+#[test]
+#[ignore = "requires the canonical prepared Reviewer and exact Inspector and Nexus Wasms"]
+fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
+    let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let release = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time((SystemTime::now() - Duration::from_secs(1)).into())
+        .build();
+    let controller = id(195, 1);
+    let viewer = id(195, 2);
+    let app = pic.topology().get_app_subnets()[0];
+    let reviewer = pic.create_canister_on_subnet(Some(controller), None, app);
+    let inspector = pic.create_canister_on_subnet(Some(controller), None, app);
+    let host = pic.create_canister_on_subnet(Some(controller), None, app);
+    let previous_host = pic.create_canister_on_subnet(Some(controller), None, app);
+    let sources = Sources::canonical();
+    // The canonical NNS IDs exist only inside this disposable replica.
+    let fixture = std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap();
+    for source in [sources.governance, sources.registry] {
+        assert_eq!(
+            pic.create_canister_with_id(Some(controller), None, source)
+                .unwrap(),
+            source
+        );
+        pic.install_canister(
+            source,
+            fixture.clone(),
+            encode_args(()).unwrap(),
+            Some(controller),
+        );
+    }
+    let packages = [
+        (
+            "reviewer.wasm.gz",
+            reviewer,
+            encode_one(None::<Sources>).unwrap(),
+        ),
+        ("inspector.wasm.gz", inspector, encode_args(()).unwrap()),
+        ("host.wasm.gz", host, encode_args(()).unwrap()),
+    ];
+    let status =
+        |pic: &PocketIc, canister| pic.canister_status(canister, Some(controller)).unwrap();
+    let upgrade = |pic: &PocketIc, canister, bytes: Vec<u8>| {
+        let before = status(pic, canister).module_hash;
+        for attempt in 0..=6 {
+            match pic.upgrade_canister(
+                canister,
+                bytes.clone(),
+                encode_args(()).unwrap(),
+                Some(controller),
+            ) {
+                Ok(()) => return,
+                Err(error)
+                    if error.error_code == pocket_ic::ErrorCode::CanisterInstallCodeRateLimited
+                        && attempt < 6 =>
+                {
+                    assert_eq!(status(pic, canister).module_hash, before);
+                    for _ in 0..20 {
+                        pic.tick();
+                    }
+                }
+                Err(error) => panic!("upgrade {canister}: {error:?}"),
+            }
+        }
+    };
+    let replace_package = |pic: &PocketIc, canister, bytes: Vec<u8>| {
+        let previous_settings = status(pic, canister).settings;
+        let digest = sha256(&bytes).to_vec();
+        if canister == reviewer {
+            // A successful stop drains callbacks from both scheduled and
+            // interactive reviews before the Reviewer module is replaced.
+            pic.stop_canister(reviewer, Some(controller)).unwrap();
+            assert!(
+                pic.query_call(
+                    reviewer,
+                    viewer,
+                    "prepared_catalogue",
+                    encode_args(()).unwrap()
+                )
+                .is_err()
+            );
+        }
+        upgrade(pic, canister, bytes);
+        let installed = status(pic, canister);
+        assert_eq!(installed.module_hash, Some(digest));
+        assert_eq!(
+            encode_one(installed.settings).unwrap(),
+            encode_one(previous_settings).unwrap(),
+        );
+        if canister == reviewer {
+            pic.start_canister(reviewer, Some(controller)).unwrap();
+        }
+    };
+    let rollback = release.join("rollback");
+    for (file, canister, init) in &packages {
+        let predecessor = std::fs::read(rollback.join(file)).unwrap();
+        let digest = sha256(&predecessor).to_vec();
+        pic.install_canister(*canister, predecessor, init.clone(), Some(controller));
+        assert_eq!(status(&pic, *canister).module_hash, Some(digest));
+    }
+    let legacy_status = |pic: &PocketIc| {
+        let registry = call::<Result<nexus_reviewer::RegistryStatus, String>>(
+            pic,
+            reviewer,
+            controller,
+            "registry_status",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        let mut collector = call::<Result<nexus_reviewer::CollectionStatus, String>>(
+            pic,
+            reviewer,
+            controller,
+            "collection_status",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        assert!(!collector.enabled && collector.in_flight.is_none());
+        let pages = collector.allocated_pages;
+        assert_eq!(
+            status(pic, reviewer).memory_metrics.stable_memory_size,
+            candid::Nat::from(pages * 65_536)
+        );
+        // This public field reports total stable memory, including the prepared service.
+        collector.allocated_pages = 0;
+        (encode_args((registry, collector)).unwrap(), pages)
+    };
+    let (legacy_checkpoint, predecessor_pages) = legacy_status(&pic);
+    let predecessor = std::fs::read(rollback.join("host.wasm.gz")).unwrap();
+    let digest = sha256(&predecessor).to_vec();
+    pic.install_canister(
+        previous_host,
+        predecessor,
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    assert_eq!(status(&pic, previous_host).module_hash, Some(digest));
+    let tracker = std::env::var_os("PREPARED_JUPITER_TRACKER_WASM").map(|path| {
+        let wasm = std::fs::read(path).unwrap();
+        let digest = sha256(&wasm);
+        // Frozen reviewed gallery package. Its Tracker assets were compared
+        // with the owner-installed production frontend independently.
+        assert_eq!(
+            digest.map(|byte| format!("{byte:02x}")).concat(),
+            "b6c9ddcb37d00547d03f9c0bab268f0537dbb1404297c7a19ab365410f7fe7d9"
+        );
+        let canister = pic.create_canister_on_subnet(Some(controller), None, app);
+        pic.install_canister(canister, wasm, encode_args(()).unwrap(), Some(controller));
+        assert_eq!(status(&pic, canister).module_hash, Some(digest.to_vec()));
+        canister
+    });
+    for (file, canister, _) in &packages {
+        let candidate = std::fs::read(release.join(file)).unwrap();
+        replace_package(&pic, *canister, candidate);
+    }
+    let (upgraded_legacy, upgraded_pages) = legacy_status(&pic);
+    assert_eq!(upgraded_legacy, legacy_checkpoint);
+    assert!((predecessor_pages..=predecessor_pages + 256).contains(&upgraded_pages));
+    let (_, initial) = catalogue(&pic, reviewer, viewer);
+    assert!(initial.rows.is_empty() && initial.scanned_at_ns.is_none());
+    let initial_schedule = initial.service.unwrap();
+    assert!(!initial_schedule.enabled);
+    assert_eq!(initial_schedule.jobs_started, 0);
+    assert_eq!(initial_schedule.source_calls, 0);
+    for method in ["prepared_spike_discover", "prepared_spike_tick"] {
+        assert!(
+            pic.update_call(reviewer, controller, method, encode_args(()).unwrap())
+                .is_err()
+        );
+    }
+    let schedule = |pic: &PocketIc, caller, enabled| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            caller,
+            "set_prepared_schedule",
+            encode_one(enabled).unwrap(),
+        )
+    };
+    assert!(schedule(&pic, viewer, true).is_err());
+
+    let gate = firewall_gate();
+    let proposal = 990_505;
+    let proposals = gate
+        .proposals
+        .into_iter()
+        .filter(|row| row.0 == proposal)
+        .collect::<Vec<_>>();
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 300;
+    for source in [sources.governance, sources.registry] {
+        call::<()>(
+            &pic,
+            source,
+            controller,
+            "prepare_certified_firewall_gate",
+            encode_args((&proposals, &gate.replica, &gate.global, deadline)).unwrap(),
+        );
+    }
+    schedule(&pic, controller, true).unwrap();
+    let mut prepared = false;
+    for _ in 0..60 {
+        pic.advance_time(Duration::from_millis(100));
+        pic.tick();
+        if catalogue(&pic, reviewer, viewer)
+            .1
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            prepared = true;
+            break;
+        }
+    }
+    assert!(
+        prepared,
+        "canonical source fixture did not produce a result"
+    );
+    let (_, snapshot) = read(&pic, reviewer, viewer, proposal);
+    let (_, observed, response, _): (
+        u16,
+        Sources,
+        LiveResponse<PreparedFirewallResult>,
+        Option<Vec<PreparedSourceReply>>,
+    ) = candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap();
+    assert_eq!(observed.registry, sources.registry);
+    assert_eq!(observed.governance, sources.governance);
+    assert!(response.outcome.unwrap().projection.unwrap().is_ok());
+    schedule(&pic, controller, false).unwrap();
+
+    let check_delivery = |pic: &mut PocketIc, mode| {
+        let gateway = pic.make_live(None);
+        let script = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../web/verify-prepared-overview-package.mjs");
+        let mut command = std::process::Command::new("node");
+        command.arg(script).args([
+            gateway.as_str(),
+            &inspector.to_text(),
+            &host.to_text(),
+            "s34gv-3qaaa-aaaar-qcifa-cai",
+            "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+            "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+            mode,
+            &pic.get_time().as_nanos_since_unix_epoch().to_string(),
+            &previous_host.to_text(),
+        ]);
+        if let Some(tracker) = tracker {
+            command.arg(tracker.to_text());
+        }
+        let result = command.status().unwrap();
+        pic.stop_live();
+        assert!(result.success(), "certified frontend delivery for {mode}");
+    };
+    check_delivery(&mut pic, "candidate");
+
+    for (file, canister, _) in packages.iter().rev() {
+        let predecessor = std::fs::read(rollback.join(file)).unwrap();
+        replace_package(&pic, *canister, predecessor);
+    }
+    let (restored_legacy, rollback_pages) = legacy_status(&pic);
+    assert_eq!(restored_legacy, legacy_checkpoint);
+    assert!((upgraded_pages..=predecessor_pages + 256).contains(&rollback_pages));
+    println!(
+        "Legacy Registry and collector checkpoint preserved while disabled. Stable pages before/upgrade/rollback: {predecessor_pages}/{upgraded_pages}/{rollback_pages}."
+    );
+    check_delivery(&mut pic, "rollback");
+
+    let reviewer_candidate = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();
+    replace_package(&pic, reviewer, reviewer_candidate);
+    let (_, resumed) = read(&pic, reviewer, viewer, proposal);
+    assert_eq!(resumed.result, snapshot.result);
+    assert!(!catalogue(&pic, reviewer, viewer).1.service.unwrap().enabled);
+    println!(
+        "Restored the exact three predecessors in reverse order. Stopped and restarted Reviewer for every module replacement, and recovered the paused prepared result after re-upgrading Reviewer."
+    );
+}
+
+struct PreparedPilot {
+    pic: PocketIc,
+    controller: Principal,
+    viewer: Principal,
+    reviewer: Principal,
+    sources: Sources,
+}
+
+impl PreparedPilot {
+    fn start() -> Self {
+        let fixture = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+        Self::start_with_fixture(std::fs::read(fixture.join("nexus_source_fixture.wasm")).unwrap())
+    }
+
+    fn start_with_fixture(wasm: Vec<u8>) -> Self {
+        let release = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+        Self::install(wasm, &release)
+    }
+
+    fn install(wasm: Vec<u8>, release: &Path) -> Self {
+        let now = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        let start = SystemTime::UNIX_EPOCH + Duration::from_secs(now / 86_400 * 86_400 + 60);
+        let pic = PocketIcBuilder::new()
+            .with_nns_subnet()
+            .with_application_subnet()
+            .with_initial_time(start.into())
+            .build();
+        let controller = id(196, 1);
+        let viewer = id(196, 2);
+        let sources = Sources::canonical();
+        for canister in [sources.governance, sources.registry] {
+            pic.create_canister_with_id(Some(controller), None, canister)
+                .unwrap();
+            pic.install_canister(
+                canister,
+                wasm.clone(),
+                encode_args(()).unwrap(),
+                Some(controller),
+            );
+        }
+        call::<()>(
+            &pic,
+            sources.governance,
+            controller,
+            "enable_demo_listing",
+            encode_args(()).unwrap(),
+        );
+        call::<()>(
+            &pic,
+            sources.registry,
+            controller,
+            "prepare_direct_registry",
+            encode_args(()).unwrap(),
+        );
+
+        let reviewer = pic.create_canister_on_subnet(
+            Some(controller),
+            None,
+            pic.topology().get_app_subnets()[0],
+        );
+        let candidate = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();
+        let identity = sha256(&candidate).to_vec();
+        pic.install_canister(
+            reviewer,
+            candidate,
+            encode_one(None::<Sources>).unwrap(),
+            Some(controller),
+        );
+        assert_eq!(
+            pic.canister_status(reviewer, Some(controller))
+                .unwrap()
+                .module_hash,
+            Some(identity)
+        );
+        Self {
+            pic,
+            controller,
+            viewer,
+            reviewer,
+            sources,
+        }
+    }
+
+    fn upgrade_from_release(&self, release: &Path) {
+        let wasm = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();
+        let digest = sha256(&wasm).to_vec();
+        self.pic
+            .stop_canister(self.reviewer, Some(self.controller))
+            .unwrap();
+        self.pic
+            .upgrade_canister(
+                self.reviewer,
+                wasm,
+                encode_args(()).unwrap(),
+                Some(self.controller),
+            )
+            .unwrap();
+        self.pic
+            .start_canister(self.reviewer, Some(self.controller))
+            .unwrap();
+        assert_eq!(
+            self.pic
+                .canister_status(self.reviewer, Some(self.controller))
+                .unwrap()
+                .module_hash,
+            Some(digest),
+        );
+    }
+
+    fn now(&self) -> u64 {
+        self.pic.get_time().as_nanos_since_unix_epoch()
+    }
+
+    fn catalogue(&self) -> PreparedCatalogue {
+        catalogue(&self.pic, self.reviewer, self.viewer).1
+    }
+
+    fn schedule(&self, enabled: bool) {
+        call::<Result<(), String>>(
+            &self.pic,
+            self.reviewer,
+            self.controller,
+            "set_prepared_schedule",
+            encode_one(enabled).unwrap(),
+        )
+        .unwrap();
+    }
+
+    fn start_bounded(
+        &self,
+        caller: Principal,
+        seconds: u64,
+        allowance: u128,
+    ) -> Result<(), String> {
+        call(
+            &self.pic,
+            self.reviewer,
+            caller,
+            "start_prepared_pilot",
+            encode_args((seconds, allowance)).unwrap(),
+        )
+    }
+
+    fn bounded_stop(&self, reason: &str) -> PreparedCatalogue {
+        (0..25)
+            .find_map(|_| {
+                self.pic.advance_time(Duration::from_secs(1));
+                let catalogue = self.tick_to_settlement();
+                let service = catalogue.service.as_ref().unwrap();
+                (!service.enabled && service.state == reason).then_some(catalogue)
+            })
+            .expect("bounded pilot stopped")
+    }
+
+    fn proposal(
+        &self,
+        proposal: u64,
+        function: i32,
+        payload: Vec<u8>,
+        status: i32,
+        reward: i32,
+        deadline: u64,
+    ) {
+        self.proposal_with_action(
+            proposal,
+            Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: function,
+                payload,
+            })),
+            status,
+            Some(reward),
+            Some(deadline),
+        );
+    }
+
+    fn proposal_with_action(
+        &self,
+        proposal: u64,
+        action: Option<Action>,
+        status: i32,
+        reward: Option<i32>,
+        deadline: Option<u64>,
+    ) {
+        let now = self.now() / 1_000_000_000;
+        let info = ProposalInfo {
+            id: Some(ProposalId { id: proposal }),
+            status,
+            reward_status: reward,
+            deadline_timestamp_seconds: deadline,
+            executed_timestamp_seconds: if status == 4 { now - 1 } else { 0 },
+            failed_timestamp_seconds: None,
+            decided_timestamp_seconds: None,
+            topic: 3,
+            proposal_timestamp_seconds: now / 86_400 * 86_400,
+            proposal: Some(Proposal {
+                title: Some(format!("Disposable pilot proposal #{proposal}")),
+                summary: "Synthetic inputs for scheduled preparation qualification.".into(),
+                action,
+            }),
+        };
+        call::<()>(
+            &self.pic,
+            self.sources.governance,
+            self.controller,
+            "set_demo_proposal",
+            encode_args((proposal, encode_one(Some(info)).unwrap())).unwrap(),
+        );
+    }
+
+    fn tick_to_settlement(&self) -> PreparedCatalogue {
+        // Dispatch a due timer without advancing the clock across its source awaits.
+        for _ in 0..4 {
+            self.pic.tick();
+        }
+        for _ in 0..120 {
+            let catalogue = self.catalogue();
+            if catalogue.service.as_ref().unwrap().state != "Checking proposal sources" {
+                return catalogue;
+            }
+            for _ in 0..4 {
+                self.pic.tick();
+            }
+        }
+        panic!("scheduled job failed to settle within the simulated round bound");
+    }
+
+    fn stable_bytes(&self) -> u64 {
+        self.pic
+            .canister_status(self.reviewer, Some(self.controller))
+            .unwrap()
+            .memory_metrics
+            .stable_memory_size
+            .0
+            .try_into()
+            .unwrap()
+    }
+
+    fn seed_mixed_workload(&self) -> (Vec<u8>, Vec<u8>, u64) {
+        let gate = firewall_gate();
+        let firewall_payload = gate
+            .proposals
+            .into_iter()
+            .find(|row| row.0 == 990_505)
+            .unwrap()
+            .2;
+        call::<()>(
+            &self.pic,
+            self.sources.registry,
+            self.controller,
+            "set_direct_registry_record",
+            encode_args(("firewall_rules_replica_nodes", Some(gate.replica))).unwrap(),
+        );
+        if std::env::var_os("PREPARED_PROFILE_WITH_UNAVAILABLE_LOCATION").is_none() {
+            let center = pb::dc::v1::DataCenterRecord {
+                id: "example".into(),
+                region: "EU,GB,London".into(),
+                owner: "Fixture owner".into(),
+                gps: Some(pb::dc::v1::Gps {
+                    latitude: 51.5,
+                    longitude: -0.1,
+                }),
+            };
+            call::<()>(
+                &self.pic,
+                self.sources.registry,
+                self.controller,
+                "set_direct_registry_record",
+                encode_args(("data_center_record_example", Some(center.encode_to_vec()))).unwrap(),
+            );
+        }
+        if let Some(size) = std::env::var("PREPARED_PROFILE_PADDED_RECORD_BYTES")
+            .ok()
+            .map(|size| size.parse::<usize>().expect("record padding in bytes"))
+        {
+            let node = pb::node::v1::NodeRecord {
+                node_operator_id: id(23, 1).as_slice().to_vec(),
+                hostos_version_id: Some("x".repeat(size)),
+                ..Default::default()
+            };
+            call::<()>(
+                &self.pic,
+                self.sources.registry,
+                self.controller,
+                "set_direct_registry_record",
+                encode_args((
+                    format!("node_record_{}", id(21, 3)),
+                    Some(node.encode_to_vec()),
+                ))
+                .unwrap(),
+            );
+        }
+        let membership_payload = PreparedPilot::membership_payload();
+        let deadline = self.now() / 1_000_000_000 + 2 * 86_400;
+        for proposal in 1000..1008 {
+            let (function, payload) = if proposal % 2 == 0 {
+                (31, &membership_payload)
+            } else {
+                (25, &firewall_payload)
+            };
+            self.proposal(proposal, function, payload.clone(), 1, 1, deadline);
+        }
+        (membership_payload, firewall_payload, deadline)
+    }
+
+    fn membership_payload() -> Vec<u8> {
+        encode_one(Change {
+            subnet_id: id(22, 0),
+            node_ids_add: vec![id(21, 1201)],
+            node_ids_remove: vec![id(21, 1)],
+        })
+        .unwrap()
+    }
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_reuses_capacity_after_successive_voting_closures() {
+    let pilot = PreparedPilot::start();
+    let (membership, firewall, deadline) = pilot.seed_mixed_workload();
+    let initial_stable = pilot.stable_bytes();
+    pilot
+        .start_bounded(pilot.controller, 1_800, 500_000_000_000)
+        .unwrap();
+    let settle_until = |check: &dyn Fn(&PreparedCatalogue) -> bool| {
+        (0..36)
+            .find_map(|_| {
+                pilot.pic.advance_time(Duration::from_secs(5));
+                let catalogue = pilot.tick_to_settlement();
+                assert!(catalogue.rows.len() <= 8);
+                check(&catalogue).then_some(catalogue)
+            })
+            .expect("the catalogue reached the requested state")
+    };
+    let full = settle_until(&|catalogue| {
+        catalogue.rows.len() == 8 && catalogue.rows.iter().all(|row| row.result_sha256.is_some())
+    });
+    let prepared = |catalogue: &PreparedCatalogue| {
+        catalogue
+            .rows
+            .iter()
+            .filter(|row| row.result_sha256.is_some())
+            .map(|row| {
+                let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, row.id);
+                (
+                    row.id,
+                    snapshot.result_sha256.unwrap(),
+                    snapshot.result.unwrap(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let mut active = prepared(&full);
+    let warm_stable = pilot.stable_bytes();
+    let mut cohorts = Vec::new();
+    let proposal = |id, decision, reward, deadline| {
+        let (function, payload) = if id % 2 == 0 {
+            (31, &membership)
+        } else {
+            (25, &firewall)
+        };
+        pilot.proposal(id, function, payload.clone(), decision, reward, deadline);
+    };
+    for start in [1004, 1008, 1012] {
+        let expiring = start..start + 4;
+        let fresh = start + 4..start + 8;
+        let now = pilot.now() / 1_000_000_000;
+        for id in expiring.clone() {
+            proposal(id, 2, 2, now - 1);
+        }
+        let pinned = active.iter().find(|(id, _, _)| *id == 1000).unwrap();
+        let readers_ready = std::sync::Barrier::new(5);
+        let closed = std::thread::scope(|scope| {
+            let readers = [3, 4, 5, 6].map(|viewer| {
+                let pilot = &pilot;
+                let readers_ready = &readers_ready;
+                scope.spawn(move || {
+                    readers_ready.wait();
+                    let reply = read_result(
+                        &pilot.pic,
+                        pilot.reviewer,
+                        id(196, viewer),
+                        pinned.0,
+                        pinned.1,
+                    )
+                    .unwrap();
+                    assert!(reply.certificate.is_some());
+                    let result: PreparedSnapshot = decode_one(&reply.snapshot_bytes).unwrap();
+                    assert_eq!(result.result_sha256, Some(pinned.1));
+                    assert_eq!(result.result.as_ref(), Some(&pinned.2));
+                })
+            });
+            readers_ready.wait();
+            let closed = settle_until(&|catalogue| {
+                expiring.clone().all(|id| {
+                    catalogue.rows.iter().any(|row| {
+                        row.id == id && row.state == "Voting closed" && row.result_sha256.is_none()
+                    })
+                })
+            });
+            for reader in readers {
+                reader.join().unwrap();
+            }
+            closed
+        });
+        let siblings = prepared(&closed);
+        let expected = active
+            .iter()
+            .filter(|(id, _, _)| !expiring.contains(id))
+            .cloned()
+            .collect::<Vec<_>>();
+        assert_eq!(siblings, expected);
+        for (proposal, digest, _) in active.iter().filter(|(id, _, _)| expiring.contains(id)) {
+            assert!(
+                read_result(&pilot.pic, pilot.reviewer, pilot.viewer, *proposal, *digest).is_err()
+            );
+        }
+
+        // Keep the original siblings in the source fixture's own bounded store.
+        for id in 1000..1004 {
+            proposal(id, 1, 1, deadline);
+        }
+        for id in fresh.clone() {
+            proposal(id, 1, 1, deadline);
+        }
+        let replenished = settle_until(&|catalogue| {
+            catalogue.rows.len() == 8
+                && catalogue.rows.iter().all(|row| row.result_sha256.is_some())
+                && fresh
+                    .clone()
+                    .all(|id| catalogue.rows.iter().any(|row| row.id == id))
+        });
+        active = prepared(&replenished);
+        assert_eq!(
+            active
+                .iter()
+                .filter(|(id, _, _)| *id < 1004)
+                .cloned()
+                .collect::<Vec<_>>(),
+            expected
+        );
+        assert!(
+            replenished
+                .rows
+                .iter()
+                .all(|row| !expiring.contains(&row.id))
+        );
+        assert_eq!(pilot.stable_bytes(), warm_stable);
+        cohorts.push(serde_json::json!({
+            "retired": expiring.collect::<Vec<_>>(),
+            "replacement": fresh.collect::<Vec<_>>(),
+            "retainedLogicalBytes": siblings.iter().map(|(_, _, bytes)| bytes.len()).sum::<usize>(),
+            "refilledLogicalBytes": active.iter().map(|(_, _, bytes)| bytes.len()).sum::<usize>(),
+        }));
+    }
+    pilot.schedule(false);
+    println!(
+        "PREPARED_CAPACITY {}",
+        serde_json::json!({
+            "initialAllocatedStableBytes": initial_stable,
+            "allocatedStableBytesAfterWarmup": warm_stable,
+            "allocatedStableBytesAfterReplacements": pilot.stable_bytes(),
+            "replacementCohorts": cohorts,
+            "preservedOriginalResults": 4,
+            "concurrentSiblingReads": 12,
+        })
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails() {
+    let pilot = PreparedPilot::start();
+    let deadline = pilot.now() / 1_000_000_000 + 3_600;
+    let membership = PreparedPilot::membership_payload();
+    pilot.proposal(1000, 31, membership.clone(), 1, 1, deadline);
+    pilot
+        .start_bounded(pilot.controller, 600, 500_000_000_000)
+        .unwrap();
+    let initially_ready = (0..24).any(|_| {
+        pilot.pic.advance_time(Duration::from_secs(5));
+        pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+    });
+    assert!(initially_ready);
+    let (_, original) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    let previous_scan = pilot.catalogue().scanned_at_ns.unwrap();
+
+    let configure = |reject_at| {
+        call::<()>(
+            &pilot.pic,
+            pilot.sources.governance,
+            pilot.controller,
+            "configure_demo_pagination",
+            encode_args((2u32, reject_at)).unwrap(),
+        );
+    };
+    configure(Some(1003u64));
+    pilot.proposal(1001, 31, membership, 1, 1, deadline);
+    let expired = pilot.now() / 1_000_000_000 - 1;
+    for (proposal, decision, reward) in [(1002, 1, 1), (1003, 1, 2), (1004, 4, 1)] {
+        pilot.proposal_with_action(
+            proposal,
+            Some(Action::Motion {
+                motion_text: "Synthetic pagination marker".into(),
+            }),
+            decision,
+            Some(reward),
+            Some(if reward == 2 { expired } else { deadline }),
+        );
+    }
+    let partial = (0..32)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(5));
+            let current = pilot.tick_to_settlement();
+            (current.scanned_at_ns > Some(previous_scan)).then_some(current)
+        })
+        .expect("a new discovery published its partial coverage");
+    assert!(!partial.complete_discovery);
+    assert!(partial.rows.iter().any(|row| row.id == 1004));
+    assert!(partial.rows.iter().any(|row| row.id == 1003));
+    assert!(!partial.rows.iter().any(|row| row.id == 1001));
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000)
+            .1
+            .result,
+        original.result
+    );
+
+    configure(None);
+    let complete = (0..24)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(5));
+            let current = pilot.tick_to_settlement();
+            (current.complete_discovery
+                && current
+                    .rows
+                    .iter()
+                    .any(|row| row.id == 1001 && row.result_sha256.is_some()))
+            .then_some(current)
+        })
+        .expect("the complete two-row pages found and prepared the older proposal");
+    assert_eq!(
+        complete.rows.iter().map(|row| row.id).collect::<Vec<_>>(),
+        [1004, 1003, 1002, 1001, 1000]
+    );
+    let executed = &complete.rows[0].observed.as_ref().unwrap();
+    assert_eq!(executed.decision_status, 4);
+    assert_eq!(executed.reward_status, Some(1));
+    let undecided = complete.rows[1].observed.as_ref().unwrap();
+    assert_eq!(undecided.decision_status, 1);
+    assert_eq!(undecided.reward_status, Some(2));
+    assert_eq!(undecided.deadline_seconds, Some(expired));
+    let (_, prepared) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1001);
+    assert_eq!(prepared.observed.unwrap().hydrated, Some(true));
+    assert_ne!(prepared.result_sha256, original.result_sha256);
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000)
+            .1
+            .result,
+        original.result
+    );
+    pilot.schedule(false);
+    println!(
+        "A failed continuation left accepted bytes intact. Complete two-row pages found an older proposal and individual hydration supplied its omitted payload."
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
+    let pilot = PreparedPilot::start();
+    let (membership_payload, firewall_payload, deadline) = pilot.seed_mixed_workload();
+    let initial_stable = pilot.stable_bytes();
+    let initial_balance = pilot.pic.cycle_balance(pilot.reviewer);
+    pilot
+        .start_bounded(pilot.controller, 7_200, 500_000_000_000)
+        .unwrap();
+    let start = pilot.now();
+    let warm = (0..24)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(5));
+            let catalogue = pilot.tick_to_settlement();
+            (catalogue.rows.len() == 8
+                && catalogue.rows.iter().all(|row| row.result_sha256.is_some()))
+            .then_some(catalogue)
+        })
+        .expect("all eight entries should prepare within two virtual minutes");
+    let warmed_ns = pilot.now();
+    let warm_stable = pilot.stable_bytes();
+    let warm_jobs = warm.service.as_ref().unwrap().jobs_started;
+    let warm_calls = warm.service.as_ref().unwrap().source_calls;
+    for id in [1000, 1002, 1004, 1006] {
+        let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, id);
+        assert_eq!(
+            snapshot.result_schema,
+            Some(7),
+            "scheduled Membership profile #{id}"
+        );
+    }
+    let exact = warm
+        .rows
+        .iter()
+        .find(|row| row.id == 1004)
+        .unwrap()
+        .result_sha256
+        .unwrap();
+
+    let (_, original_title) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1002);
+    let before_reads = pilot.catalogue().service.unwrap().source_calls;
+    // Independent callers fetch the same accepted result through the public query.
+    for _ in 0..8 {
+        std::thread::scope(|scope| {
+            let a = scope.spawn(|| {
+                read_result(&pilot.pic, pilot.reviewer, pilot.viewer, 1004, exact).unwrap()
+            });
+            let b = scope.spawn(|| {
+                read_result(&pilot.pic, pilot.reviewer, id(196, 3), 1004, exact).unwrap()
+            });
+            assert_eq!(
+                a.join().unwrap().snapshot_bytes,
+                b.join().unwrap().snapshot_bytes
+            );
+        });
+    }
+    assert_eq!(
+        pilot.catalogue().service.unwrap().source_calls,
+        before_reads
+    );
+    let (_, missing_baseline) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    let mut healthy_ages = Vec::new();
+    let mut foreground_ms = Vec::new();
+    let mut overload_seen = false;
+    let mut closure_at = None;
+    let mut closure_delay_secs = None;
+    let mut replacement_seen = false;
+    let extended_deadline = deadline + 3_600;
+    let mut listed_extension_seen = false;
+    for step in 1..=240 {
+        pilot.pic.advance_time(Duration::from_secs(5));
+        let catalogue = pilot.tick_to_settlement();
+        let now = pilot.now();
+        assert!(catalogue.rows.len() <= 8);
+        let costs = catalogue.service.as_ref().unwrap();
+        assert!(costs.reserved_today <= costs.daily_allowance);
+        let window = costs.pilot.as_ref().expect("bounded workload");
+        assert_eq!(window.accounted_cycles, costs.reserved_today);
+        assert!(window.accounted_cycles <= window.cycle_allowance);
+
+        if step < 60 {
+            healthy_ages.extend(catalogue.rows.iter().filter_map(|row| {
+                row.observed
+                    .as_ref()
+                    .map(|seen| now.saturating_sub(seen.received_at_ns) / 1_000_000_000)
+            }));
+        }
+        if step == 10 {
+            pilot.proposal(
+                1004,
+                31,
+                membership_payload.clone(),
+                1,
+                1,
+                extended_deadline,
+            );
+        }
+        if !listed_extension_seen && step > 10 && step < 60 {
+            let row = catalogue.rows.iter().find(|row| row.id == 1004).unwrap();
+            if let Some(observed) = row.observed.as_ref()
+                && observed.deadline_seconds == Some(extended_deadline)
+                && observed.hydrated == Some(false)
+            {
+                assert_ne!(observed.receipt_sha256, [0; 32]);
+                assert_eq!(row.result_sha256, Some(exact));
+                let (_, prepared) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1004);
+                assert_eq!(prepared.observed.unwrap().deadline_seconds, Some(deadline));
+                listed_extension_seen = true;
+            }
+        }
+        if step == 60 {
+            // The bounded demo source replaces its oldest row. Its absence cannot prove closure.
+            pilot.proposal(1008, 31, membership_payload.clone(), 1, 1, deadline);
+        }
+        if step == 80 {
+            let bytes = pilot
+                .pic
+                .query_call(
+                    pilot.sources.governance,
+                    pilot.viewer,
+                    "get_proposal_info",
+                    encode_one(1002u64).unwrap(),
+                )
+                .unwrap();
+            let mut proposal = decode_one::<Option<ProposalInfo>>(&bytes).unwrap().unwrap();
+            proposal.proposal.as_mut().unwrap().title = Some("Corrected review title".into());
+            call::<()>(
+                &pilot.pic,
+                pilot.sources.governance,
+                pilot.controller,
+                "set_demo_proposal",
+                encode_args((1002u64, encode_one(Some(proposal)).unwrap())).unwrap(),
+            );
+        }
+        if step == 120 {
+            let closed = now / 1_000_000_000;
+            pilot.proposal(1001, 25, firewall_payload.clone(), 2, 2, closed);
+            closure_at = Some(now);
+        }
+        if step > 60 && step < 120 && !catalogue.complete_discovery {
+            overload_seen = true;
+        }
+        if let Some(closed) = closure_at
+            && catalogue
+                .rows
+                .iter()
+                .all(|row| row.id != 1001 || row.result_sha256.is_none())
+        {
+            closure_delay_secs.get_or_insert(now.saturating_sub(closed) / 1_000_000_000);
+        }
+        replacement_seen |= catalogue
+            .rows
+            .iter()
+            .any(|row| row.id == 1008 && row.result_sha256.is_some());
+        if step % 48 == 0 {
+            let entered = Instant::now();
+            let response = call::<Result<LiveResponse<LiveReview>, String>>(
+                &pilot.pic,
+                pilot.reviewer,
+                pilot.viewer,
+                "review_on_demand",
+                encode_one(vec![1002u64]).unwrap(),
+            );
+            let review = response
+                .expect("foreground review is admitted between scheduled jobs")
+                .outcome
+                .unwrap();
+            assert!(review.report.scenarios[0].completed);
+            foreground_ms.push(entered.elapsed().as_millis());
+        }
+    }
+    let final_catalogue = pilot.catalogue();
+    let counts = final_catalogue.service.as_ref().unwrap();
+    assert!(!healthy_ages.is_empty());
+    assert!(overload_seen && replacement_seen);
+    assert!(listed_extension_seen);
+    assert!(closure_delay_secs.is_some_and(|seconds| seconds <= 120));
+    let (_, missing_after) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(missing_after.result_sha256, missing_baseline.result_sha256);
+    assert!(missing_after.state.starts_with("Refresh failed"));
+    let (_, renewed) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1004);
+    assert_eq!(renewed.result_sha256, Some(exact));
+    let renewed_basis = final_catalogue
+        .rows
+        .iter()
+        .find(|row| row.id == 1004)
+        .unwrap()
+        .evidence_basis
+        .as_ref()
+        .unwrap();
+    assert!(renewed_basis.revalidation.is_some());
+    let (_, corrected_title) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1002);
+    assert_ne!(corrected_title.result_sha256, original_title.result_sha256);
+    let (_, _, review, _, _, _): MembershipResult =
+        candid::decode_args(corrected_title.result.as_ref().unwrap()).unwrap();
+    assert_eq!(
+        review.proposal_text.unwrap()[0].title.as_deref(),
+        Some("Corrected review title")
+    );
+    assert_eq!(foreground_ms.len(), 5);
+    let logical_bytes: usize = final_catalogue
+        .rows
+        .iter()
+        .filter(|row| row.result_sha256.is_some())
+        .map(|row| {
+            read(&pilot.pic, pilot.reviewer, pilot.viewer, row.id)
+                .1
+                .result
+                .unwrap()
+                .len()
+        })
+        .sum();
+    assert!(logical_bytes <= 8 * 256 * 1024);
+    let count_fresh = healthy_ages.iter().filter(|&&age| age <= 30).count();
+    healthy_ages.sort_unstable();
+    let p95_age = healthy_ages[(healthy_ages.len() * 95).div_ceil(100) - 1];
+    println!(
+        "PILOT_LOAD {}",
+        serde_json::json!({
+            "virtualSeconds": (pilot.now() - warmed_ns) / 1_000_000_000,
+            "warmupSeconds": (warmed_ns - start) / 1_000_000_000,
+            "initialStableBytes": initial_stable,
+            "warmStableBytes": warm_stable,
+            "finalStableBytes": pilot.stable_bytes(),
+            "finalLogicalResultBytes": logical_bytes,
+            "warmupJobs": warm_jobs,
+            "warmupSourceCalls": warm_calls,
+            "jobs": counts.jobs_started,
+            "sourceCalls": counts.source_calls,
+            "sourceReplyBytes": counts.source_reply_bytes,
+            "peakBatchPrepayment": counts.peak_batch_prepayment,
+            "observedSettledCycleDecrease": counts.observed_cycle_decrease,
+            "accountedCycleAllowance": counts.reserved_today,
+            "totalBalanceDecrease": initial_balance - pilot.pic.cycle_balance(pilot.reviewer),
+            "freshnessSamples": healthy_ages.len(),
+            "within30Seconds": count_fresh,
+            "p95VotingObservationAgeSeconds": p95_age,
+            "closureDelaySeconds": closure_delay_secs,
+            "deadlineExtensionPreservedAcceptedResult": listed_extension_seen,
+            "foregroundReviewMilliseconds": foreground_ms,
+            "cacheQueriesWithNoSourceWork": 16,
+        })
+    );
+    pilot.schedule(false);
+}
+
+#[test]
+#[ignore = "requires an exact candidate and a disposable canonical NNS replica"]
+fn prepared_pilot_profiles_sustained_eight_entry_work() {
+    let pilot = PreparedPilot::start();
+    pilot.seed_mixed_workload();
+    let bounded = std::env::var_os("PREPARED_PROFILE_FULL_PILOT").is_some();
+    let initial_balance = pilot.pic.cycle_balance(pilot.reviewer);
+    let allowance = 500_000_000_000;
+    let duration_seconds = 7_200;
+    let deadline = if bounded {
+        pilot
+            .start_bounded(pilot.controller, duration_seconds, allowance)
+            .unwrap();
+        Some(
+            pilot
+                .catalogue()
+                .service
+                .unwrap()
+                .pilot
+                .unwrap()
+                .deadline_ns,
+        )
+    } else {
+        pilot.schedule(true);
+        None
+    };
+    let mut previous = (0..24)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(5));
+            let catalogue = pilot.tick_to_settlement();
+            (catalogue.rows.len() == 8
+                && catalogue.rows.iter().all(|row| row.result_sha256.is_some()))
+            .then_some(catalogue)
+        })
+        .expect("all eight rows prepared within two virtual minutes");
+    let start = pilot.now();
+    let mut previous_balance = pilot.pic.cycle_balance(pilot.reviewer);
+    let mut counts = [0u64; 5];
+    let mut source_calls = [0u64; 5];
+    let mut charged = [0u128; 5];
+    let mut max_total_cycles = [0u128; 5];
+    let mut max_cycles_outside_sample = [0u128; 5];
+    let mut margins = [
+        std::collections::BTreeMap::<u128, u64>::new(),
+        std::collections::BTreeMap::new(),
+        std::collections::BTreeMap::new(),
+        std::collections::BTreeMap::new(),
+        std::collections::BTreeMap::new(),
+    ];
+    let result_bytes = |catalogue: &PreparedCatalogue| -> usize {
+        catalogue
+            .rows
+            .iter()
+            .map(|row| {
+                let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, row.id);
+                snapshot.result.unwrap().len()
+            })
+            .sum()
+    };
+    let initial_result_bytes = result_bytes(&previous);
+    let warm_stable_bytes = pilot.stable_bytes();
+    let mut age_samples = 0;
+    let mut fresh_samples = 0;
+    let mut discovery_ages = Vec::new();
+    let changing_registry = std::env::var_os("PREPARED_PROFILE_WITH_REGISTRY_CHURN").is_some();
+    let mut advances = 0u64;
+    let mut scoped_change = None;
+    let mut recapture_delays = std::collections::BTreeMap::new();
+    let step_ns = 5_000_000_000;
+    let steps = if bounded { duration_seconds / 5 } else { 900 };
+    for step in 0..steps {
+        let advance = deadline.map_or(step_ns, |until| {
+            until.saturating_sub(pilot.now()).min(step_ns)
+        });
+        if advance == 0 {
+            break;
+        }
+        if changing_registry && step != 0 && step % 24 == 0 {
+            advances += 1;
+            let mutate = |key: &str, bytes: Vec<u8>| {
+                call::<()>(
+                    &pilot.pic,
+                    pilot.sources.registry,
+                    pilot.controller,
+                    "set_direct_registry_record",
+                    encode_args((key, Some(bytes))).unwrap(),
+                );
+            };
+            if step == 360 {
+                let center = pb::dc::v1::DataCenterRecord {
+                    id: "example".into(),
+                    region: "EU,GB,London".into(),
+                    owner: "Fixture owner".into(),
+                    gps: Some(pb::dc::v1::Gps {
+                        latitude: 55.0,
+                        longitude: -3.0,
+                    }),
+                };
+                mutate("data_center_record_example", center.encode_to_vec());
+                let reply = pilot
+                    .pic
+                    .query_call(
+                        pilot.sources.registry,
+                        pilot.viewer,
+                        "get_latest_version",
+                        vec![],
+                    )
+                    .unwrap();
+                scoped_change = Some((
+                    pilot.now(),
+                    nexus_ic_sources::registry::head(&reply).unwrap(),
+                ));
+            } else {
+                mutate(
+                    "prepared_pilot_unrelated_record",
+                    advances.to_le_bytes().to_vec(),
+                );
+            }
+        }
+        pilot.pic.advance_time(Duration::from_nanos(advance));
+        let current = pilot.tick_to_settlement();
+        let current_balance = pilot.pic.cycle_balance(pilot.reviewer);
+        let now = pilot.now();
+        assert_eq!(current.rows.len(), 8);
+        assert!(current.rows.iter().all(|row| row.result_sha256.is_some()));
+        for row in &current.rows {
+            if let Some((changed_at, changed_pin)) = scoped_change
+                && row.id % 2 == 0
+                && !recapture_delays.contains_key(&row.id)
+                && row
+                    .evidence_basis
+                    .as_ref()
+                    .and_then(|basis| basis.registry_version)
+                    .is_some_and(|pin| pin >= changed_pin)
+            {
+                let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, row.id);
+                let (_, _, _, _, _, profile): MembershipResult =
+                    candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap();
+                let point = profile.data_centers["example"]
+                    .value()
+                    .unwrap()
+                    .coordinates
+                    .as_ref()
+                    .unwrap();
+                assert_eq!(point.latitude_e7, 550_000_000);
+                assert_eq!(point.longitude_e7, -30_000_000);
+                recapture_delays.insert(row.id, (now - changed_at) / 1_000_000_000);
+            }
+            age_samples += 1;
+            if row.observed.as_ref().is_some_and(|seen| {
+                now.checked_sub(seen.received_at_ns)
+                    .is_some_and(|age| age <= 30_000_000_000)
+            }) {
+                fresh_samples += 1;
+            }
+        }
+        let before = previous.service.as_ref().unwrap();
+        let after = current.service.as_ref().unwrap();
+        assert!(after.reserved_today <= after.daily_allowance);
+        if let Some(deadline) = deadline {
+            let window = after.pilot.as_ref().unwrap();
+            assert_eq!(window.accounted_cycles, after.reserved_today);
+            assert!(window.accounted_cycles <= allowance);
+            if now < deadline {
+                assert!(after.enabled, "pilot paused early: {}", after.state);
+            }
+            if let Some(scan) = current.scanned_at_ns {
+                discovery_ages.push((now - scan) / 1_000_000_000);
+            }
+        }
+        let new_jobs = after.jobs_started - before.jobs_started;
+        if new_jobs != 0 {
+            assert_eq!(new_jobs, 1);
+            let cost = after.reserved_today - before.reserved_today;
+            let debit = after.observed_cycle_decrease - before.observed_cycle_decrease;
+            let margin = cost - debit;
+            let class = if current.rows.iter().zip(&previous.rows).any(|(a, b)| {
+                let before = b
+                    .evidence_basis
+                    .as_ref()
+                    .and_then(|basis| basis.revalidation.as_ref());
+                let current = a
+                    .evidence_basis
+                    .as_ref()
+                    .and_then(|basis| basis.revalidation.as_ref());
+                current.is_some_and(|proof| {
+                    Some(proof.checked_at_ns) != before.map(|proof| proof.checked_at_ns)
+                })
+            }) {
+                assert_eq!(margin, 100_000_000);
+                assert_eq!(after.source_calls - before.source_calls, 3);
+                assert!(
+                    current
+                        .rows
+                        .iter()
+                        .zip(&previous.rows)
+                        .all(|(a, b)| a.result_sha256 == b.result_sha256)
+                );
+                4 // A fresh Registry head retained the existing capture.
+            } else if margin == 100_000_000 {
+                0 // One voting page.
+            } else if current.scanned_at_ns != previous.scanned_at_ns {
+                1 // Discovery published its scan receipt.
+            } else if current.rows.iter().zip(&previous.rows).any(|(a, b)| {
+                a.evidence_basis.as_ref().map(|basis| basis.prepared_at_ns)
+                    != b.evidence_basis.as_ref().map(|basis| basis.prepared_at_ns)
+            }) {
+                2 // The exact check led to a new evidence capture.
+            } else {
+                3 // Individual checks and any unsuccessful full jobs.
+            };
+            counts[class] += 1;
+            source_calls[class] += after.source_calls - before.source_calls;
+            charged[class] += cost;
+            let interval_debit = previous_balance.saturating_sub(current_balance);
+            max_total_cycles[class] = max_total_cycles[class].max(interval_debit);
+            // This includes idle and pre-sample debits in the interval. It
+            // bounds the net decrease outside the usage measurement.
+            max_cycles_outside_sample[class] =
+                max_cycles_outside_sample[class].max(interval_debit.saturating_sub(debit));
+            *margins[class].entry(margin).or_default() += 1;
+        }
+        previous_balance = current_balance;
+        previous = current;
+    }
+    let names = [
+        "votingPage",
+        "discovery",
+        "evidenceRecapture",
+        "individualOrFailed",
+        "pinRevalidation",
+    ];
+    let jobs: std::collections::BTreeMap<_, _> = names
+        .into_iter()
+        .enumerate()
+        .map(|(class, name)| {
+            (
+                name,
+                serde_json::json!({
+                    "settlements": counts[class],
+                    "sourceCalls": source_calls[class],
+                    "accountedCycles": charged[class],
+                    "maxCycleDebitIncludingIdle": max_total_cycles[class],
+                    "maxCyclesOutsideUsageSample": max_cycles_outside_sample[class],
+                    "settlementMarginCounts": margins[class],
+                }),
+            )
+        })
+        .collect();
+    println!(
+        "PILOT_SUSTAINED {}",
+        serde_json::json!({
+            "virtualSeconds": (pilot.now() - start) / 1_000_000_000,
+            "ageSamples": age_samples,
+            "within30Seconds": fresh_samples,
+            "registryHeadAdvances": advances,
+            "locationRefreshDelaySeconds": recapture_delays,
+            "initialResultBytes": initial_result_bytes,
+            "finalResultBytes": result_bytes(&previous),
+            "jobClasses": jobs,
+            "stableBytes": pilot.stable_bytes(),
+        })
+    );
+    if let Ok(expected) = std::env::var("PREPARED_PROFILE_EXPECTED_PUBLICATION_MARGIN") {
+        let expected = expected
+            .parse::<u128>()
+            .expect("publication margin in cycles");
+        for class in [1, 2] {
+            assert!(counts[class] != 0);
+            assert_eq!(margins[class], [(expected, counts[class])].into());
+            assert!(max_cycles_outside_sample[class] < expected);
+        }
+    }
+    assert!(counts[1] >= 30);
+    if changing_registry {
+        if !bounded {
+            assert_eq!(advances, 37);
+        }
+        assert_eq!(recapture_delays.len(), 4);
+        assert!(recapture_delays.values().all(|&delay| delay <= 960));
+        assert!(counts[2] >= 32 && counts[4] == 0);
+    } else if std::env::var_os("PREPARED_PROFILE_WITHOUT_REVALIDATION").is_some() {
+        assert!(counts[2] >= 32 && counts[4] == 0);
+    } else if std::env::var_os("PREPARED_PROFILE_WITH_UNAVAILABLE_LOCATION").is_some() {
+        assert!(counts[2] >= 16 && counts[4] >= 16);
+    } else {
+        assert!(counts[4] >= 32);
+    }
+    if let Some(deadline) = deadline {
+        assert!(pilot.now() >= deadline);
+        let status = previous.service.as_ref().unwrap();
+        assert!(!status.enabled);
+        assert_eq!(status.state, "Pilot deadline reached");
+        assert!(fresh_samples * 100 >= age_samples * 95);
+        assert_eq!(pilot.stable_bytes(), warm_stable_bytes);
+        let final_result_bytes = result_bytes(&previous);
+        let debit = initial_balance - pilot.pic.cycle_balance(pilot.reviewer);
+        let accepted = previous
+            .rows
+            .iter()
+            .map(|row| {
+                let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, row.id);
+                (row.id, snapshot.result.unwrap())
+            })
+            .collect::<Vec<_>>();
+        pilot.pic.advance_time(Duration::from_secs(180));
+        let paused = pilot.tick_to_settlement().service.unwrap();
+        assert_eq!(paused.state, "Pilot deadline reached");
+        assert_eq!(paused.source_calls, status.source_calls);
+        assert_eq!(paused.jobs_started, status.jobs_started);
+        for (proposal, result) in accepted {
+            let (_, snapshot) = read(&pilot.pic, pilot.reviewer, id(196, 3), proposal);
+            assert_eq!(snapshot.result.unwrap(), result);
+        }
+        assert_eq!(
+            pilot.catalogue().service.unwrap().source_calls,
+            status.source_calls
+        );
+        discovery_ages.sort_unstable();
+        println!(
+            "FULL_PILOT {}",
+            serde_json::json!({
+                "windowSeconds": duration_seconds,
+                "warmupSeconds": (start - (deadline - duration_seconds * 1_000_000_000)) / 1_000_000_000,
+                "discoveryAgeP95Seconds": discovery_ages[(discovery_ages.len() * 95).div_ceil(100) - 1],
+                "discoveryAgeMaxSeconds": discovery_ages.last(),
+                "accountedCycles": status.pilot.as_ref().unwrap().accounted_cycles,
+                "totalBalanceDecrease": debit,
+                "sourceCalls": status.source_calls,
+                "sourceReplyBytes": status.source_reply_bytes,
+                "jobsStarted": status.jobs_started,
+                "retainedResults": previous.rows.len(),
+                "resultBytes": final_result_bytes,
+                "stableBytes": warm_stable_bytes,
+                "sourceWorkAfterDeadline": paused.source_calls - status.source_calls,
+            })
+        );
+    } else {
+        pilot.schedule(false);
+    }
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_fences_closed_capture_and_preserves_shared_evidence() {
+    check_prepared_capture_transition(1, 2, "Voting closed");
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_fences_execution_during_capture_while_voting_continues() {
+    check_prepared_capture_transition(4, 1, "Analysis stopped because the proposal changed");
+}
+
+fn prepared_membership_before_second_capture(
+    proposals: &[(u64, i32)],
+) -> (PreparedPilot, u64, Vec<u8>, PreparedSnapshot) {
+    let slow_fixture = std::env::var_os("PREPARED_SLOW_SOURCE_WASM").expect("slow source fixture");
+    let pilot = PreparedPilot::start_with_fixture(std::fs::read(slow_fixture).unwrap());
+    let now = pilot.now() / 1_000_000_000;
+    let deadline = now + 600;
+    let payload = PreparedPilot::membership_payload();
+    for (proposal, status) in proposals {
+        pilot.proposal(*proposal, 31, payload.clone(), *status, 1, deadline);
+    }
+    pilot.schedule(true);
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.id == 1000 && row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, sibling) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    (pilot, deadline, payload, sibling)
+}
+
+fn hold_next_membership_capture(pilot: &PreparedPilot) {
+    // A new pin prevents the first result's wire cache from satisfying the
+    // second capture. The fixture holds the location reply across rounds.
+    call::<()>(
+        &pilot.pic,
+        pilot.sources.registry,
+        pilot.controller,
+        "set_direct_registry_record",
+        encode_args(("prepared_closure_fixture", Some(vec![1u8]))).unwrap(),
+    );
+    call::<()>(
+        &pilot.pic,
+        pilot.sources.registry,
+        pilot.controller,
+        "set_delay_target",
+        encode_one(pilot.sources.governance).unwrap(),
+    );
+    pilot.pic.advance_time(Duration::from_secs(1));
+    let entered_registry = (0..80).any(|_| {
+        pilot.pic.tick();
+        let reply = pilot
+            .pic
+            .query_call(
+                pilot.sources.registry,
+                pilot.viewer,
+                "delayed_registry_reads",
+                encode_args(()).unwrap(),
+            )
+            .unwrap();
+        decode_one::<u32>(&reply).unwrap() > 0
+    });
+    assert!(
+        entered_registry,
+        "the second capture requested a delayed Registry record"
+    );
+}
+
+fn check_prepared_capture_transition(decision: i32, reward: i32, expected_state: &str) {
+    let (pilot, deadline, payload, sibling) = prepared_membership_before_second_capture(&[
+        (1000, 1),
+        (1001, 1),
+        (1002, 3),
+        (1003, 4),
+        (1004, 5),
+    ]);
+    let revision = sibling.result_sha256.unwrap();
+    let before = pilot.catalogue().service.unwrap();
+
+    hold_next_membership_capture(&pilot);
+    let running = pilot.catalogue().service.unwrap();
+    assert_eq!(running.jobs_started, before.jobs_started + 1);
+    assert_eq!(running.state, "Checking proposal sources");
+
+    let effective_deadline = if reward == 1 {
+        deadline
+    } else {
+        pilot.now() / 1_000_000_000
+    };
+    pilot.proposal(1001, 31, payload, decision, reward, effective_deadline);
+    let settled = (0..300)
+        .find_map(|_| {
+            pilot.pic.tick();
+            let state = pilot.catalogue();
+            let row = state.rows.iter().find(|row| row.id == 1001).unwrap();
+            assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
+            (state.service.as_ref().unwrap().state != "Checking proposal sources").then_some(state)
+        })
+        .expect("the capture settled after the Governance transition");
+    let after = settled.service.unwrap();
+    assert_eq!(after.jobs_started, before.jobs_started + 1);
+    let capture_calls = after.source_calls - before.source_calls;
+    assert!(
+        capture_calls > 3,
+        "the job must enter Registry analysis before observing the transition"
+    );
+    let row = settled.rows.iter().find(|row| row.id == 1001).unwrap();
+    assert_eq!(row.state, expected_state);
+    assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
+    let observation = row.observed.as_ref().unwrap();
+    assert_eq!(observation.decision_status, decision);
+    assert_eq!(observation.reward_status, Some(reward));
+    assert_eq!(observation.deadline_seconds, Some(effective_deadline));
+    assert_eq!(observation.hydrated, Some(true));
+
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        let catalogue = pilot.tick_to_settlement();
+        if [1002, 1003, 1004].iter().all(|id| {
+            catalogue
+                .rows
+                .iter()
+                .any(|row| row.id == *id && row.state == "Historical before-state unavailable")
+        }) {
+            break;
+        }
+    }
+    let current = pilot.catalogue();
+    for id in [1002, 1003, 1004] {
+        let row = current.rows.iter().find(|row| row.id == id).unwrap();
+        assert_eq!(row.state, "Historical before-state unavailable");
+        assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
+        assert_eq!(row.observed.as_ref().unwrap().reward_status, Some(1));
+    }
+    if reward == 1 {
+        // The next individual lifecycle read must not recapture a baseline
+        // from Registry after execution, even with the voting window open.
+        pilot.pic.advance_time(Duration::from_secs(95));
+        let rechecked = (0..15)
+            .find_map(|_| {
+                pilot.pic.advance_time(Duration::from_secs(1));
+                let state = pilot.tick_to_settlement();
+                state.rows.into_iter().find(|row| {
+                    row.id == 1001 && row.state == "Historical before-state unavailable"
+                })
+            })
+            .expect("executed proposal was rechecked while still accepting votes");
+        assert_eq!(rechecked.observed.unwrap().reward_status, Some(1));
+        assert!(rechecked.result_sha256.is_none() && rechecked.evidence_basis.is_none());
+    }
+    let (_, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(retained.result_sha256, Some(revision));
+    assert_eq!(retained.result, sibling.result);
+    pilot.schedule(false);
+    println!(
+        "A Membership capture made {capture_calls} source calls before Governance changed. The catalogue reported {expected_state:?}, decision {decision}, reward {reward}, and withheld the result. The sibling result was byte-identical. First-seen Adopted, Executed and Failed cases kept their voting state and withheld a historical baseline."
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_reviewer_upgrade_recovers_unexpected_interruption() {
+    check_prepared_upgrade(false);
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_reviewer_upgrade_after_drain_has_no_callback_panics() {
+    check_prepared_upgrade(true);
+}
+
+fn check_prepared_upgrade(drain: bool) {
+    let (pilot, .., sibling) = prepared_membership_before_second_capture(&[(1000, 1), (1001, 1)]);
+    hold_next_membership_capture(&pilot);
+    let admitted = pilot.catalogue().service.unwrap();
+    assert_eq!(admitted.state, "Checking proposal sources");
+    let logs_before = pilot
+        .pic
+        .fetch_canister_logs(pilot.reviewer, pilot.controller)
+        .unwrap();
+    if drain {
+        pilot.schedule(false);
+        pilot
+            .pic
+            .stop_canister(pilot.reviewer, Some(pilot.controller))
+            .unwrap();
+        // A successful stop has drained open call contexts and blocks new ingress.
+        assert!(
+            pilot
+                .pic
+                .query_call(
+                    pilot.reviewer,
+                    pilot.viewer,
+                    "prepared_catalogue",
+                    encode_args(()).unwrap()
+                )
+                .is_err()
+        );
+    }
+    let release = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    let wasm = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();
+    let digest = sha256(&wasm).to_vec();
+    pilot
+        .pic
+        .upgrade_canister(
+            pilot.reviewer,
+            wasm,
+            encode_args(()).unwrap(),
+            Some(pilot.controller),
+        )
+        .unwrap();
+    assert_eq!(
+        pilot
+            .pic
+            .canister_status(pilot.reviewer, Some(pilot.controller))
+            .unwrap()
+            .module_hash,
+        Some(digest)
+    );
+    if drain {
+        pilot
+            .pic
+            .start_canister(pilot.reviewer, Some(pilot.controller))
+            .unwrap();
+    }
+    let restarted = pilot.catalogue();
+    let restored = restarted.service.unwrap();
+    let expected_state = if drain {
+        "Paused"
+    } else {
+        "Resuming after upgrade"
+    };
+    assert_eq!(restored.state, expected_state);
+    assert_eq!(restored.enabled, !drain);
+    assert_eq!(restored.jobs_started, admitted.jobs_started);
+    assert_eq!(restored.reserved_today, admitted.reserved_today);
+    assert_eq!(restored.source_calls, admitted.source_calls);
+    let pending = restarted.rows.iter().find(|row| row.id == 1001).unwrap();
+    assert!(pending.result_sha256.is_none() && pending.evidence_basis.is_none());
+    let (_, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(retained.result_sha256, sibling.result_sha256);
+    assert_eq!(retained.result, sibling.result);
+
+    if drain {
+        pilot.schedule(true);
+    }
+    let recovered = (0..25)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(1));
+            let catalogue = pilot.tick_to_settlement();
+            catalogue
+                .rows
+                .iter()
+                .any(|row| row.id == 1001 && row.result_sha256.is_some())
+                .then_some(catalogue)
+        })
+        .expect("resumed capture produced a verified active result");
+    let resumed = recovered.service.unwrap();
+    assert_eq!(resumed.jobs_started, admitted.jobs_started + 1);
+    assert!(resumed.reserved_today >= admitted.reserved_today);
+    let (_, recovered) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1001);
+    assert_eq!(recovered.proposal, Some(1001));
+    pilot.schedule(false);
+    let new_logs = pilot
+        .pic
+        .fetch_canister_logs(pilot.reviewer, pilot.controller)
+        .unwrap();
+    let failures: Vec<_> = new_logs
+        .iter()
+        .skip(logs_before.len())
+        .map(|entry| String::from_utf8_lossy(&entry.content))
+        .filter(|entry| entry.contains("Panicked") || entry.to_lowercase().contains("trap"))
+        .collect();
+    if drain {
+        assert!(failures.is_empty(), "{failures:?}");
+    }
+    println!(
+        "Reviewer {}: retained the outstanding reservation and the earlier signed result. One new capture admitted. Reviewer callback errors: {failures:?}.",
+        if drain {
+            "stopped and drained before upgrade"
+        } else {
+            "upgraded while a callback was outstanding"
+        }
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
+    let mut pilot = PreparedPilot::start();
+    pilot
+        .pic
+        .set_time((SystemTime::now() - Duration::from_secs(8)).into());
+    let deadline = pilot.now() / 1_000_000_000 + 600;
+    let cases = [
+        (
+            1000,
+            Some(Action::InstallCode(candid::Reserved)),
+            4,
+            "Recognised instruction; no code analysis",
+        ),
+        (
+            1001,
+            Some(Action::Motion {
+                motion_text: "Synthetic fixture".into(),
+            }),
+            2,
+            "No prepared analysis for this action",
+        ),
+        (1002, None, 5, "Proposal instruction unverified"),
+        (
+            1003,
+            Some(Action::Motion {
+                motion_text: "Synthetic fixture".into(),
+            }),
+            3,
+            "No prepared analysis for this action",
+        ),
+    ];
+    let expected = cases
+        .each_ref()
+        .map(|(id, _, status, label)| (*id, *status, *label));
+    for (id, action, status, _) in cases {
+        pilot.proposal_with_action(id, action, status, Some(1), Some(deadline));
+    }
+    let missing_fields = [(1004, None, Some(deadline)), (1005, Some(1), None)];
+    for (id, reward, ends) in missing_fields {
+        let action = Action::ExecuteNnsFunction(ExecuteNnsFunction {
+            nns_function: 31,
+            payload: PreparedPilot::membership_payload(),
+        });
+        pilot.proposal_with_action(id, Some(action), 1, reward, ends);
+    }
+    pilot.proposal(
+        1006,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        4,
+        deadline,
+    );
+
+    pilot.schedule(true);
+    let verified = (0..20)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(1));
+            let state = pilot.tick_to_settlement();
+            (state.rows.len() == expected.len() + missing_fields.len()
+                && state.rows.iter().all(|row| {
+                    row.observed
+                        .as_ref()
+                        .is_some_and(|seen| seen.hydrated == Some(true))
+                }))
+            .then_some(state)
+        })
+        .expect("all lifecycle cases were independently hydrated");
+    assert!(!verified.rows.iter().any(|row| row.id == 1006));
+    for row in &verified.rows {
+        assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
+    }
+    for (id, decision, label) in expected {
+        let row = verified.rows.iter().find(|row| row.id == id).unwrap();
+        assert_eq!(row.state, label);
+        let observation = row.observed.as_ref().unwrap();
+        assert_eq!(observation.decision_status, decision);
+        assert_eq!(observation.reward_status, Some(1));
+    }
+    for (id, reward, ends) in missing_fields {
+        let row = verified.rows.iter().find(|row| row.id == id).unwrap();
+        assert_eq!(row.state, "Voting window unverified");
+        let observation = row.observed.as_ref().unwrap();
+        assert_eq!(observation.decision_status, 1);
+        assert_eq!(observation.reward_status, reward);
+        assert_eq!(observation.deadline_seconds, ends);
+    }
+    pilot.schedule(false);
+    check_browser(&mut pilot.pic, pilot.reviewer, "lifecycle", None);
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer, headed Chromium and an isolated Orca session"]
+fn prepared_pilot_browser_checks_nexus_screen_reader_speech() {
+    assert!(std::env::var_os("CHECK_PREPARED_BROWSER").is_some());
+    assert!(std::env::var_os("PREPARED_NEXUS_SPEECH_LOG").is_some());
+    let mut pilot = PreparedPilot::start();
+    pilot
+        .pic
+        .set_time((SystemTime::now() - Duration::from_secs(8)).into());
+    let deadline = pilot.now() / 1_000_000_000 + 600;
+    pilot.proposal(90, 31, PreparedPilot::membership_payload(), 1, 1, deadline);
+    pilot.schedule(true);
+    for _ in 0..12 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 90);
+    assert_eq!(snapshot.result_schema, Some(7));
+    pilot.schedule(false);
+    let reviewer = pilot.reviewer;
+    check_browser(&mut pilot.pic, reviewer, "nexus", None);
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer, a disposable replica and Chromium"]
+fn prepared_pilot_browser_profiles_share_evidence_and_keep_publication_private() {
+    assert!(std::env::var_os("CHECK_PREPARED_BROWSER").is_some());
+    let mut pilot = PreparedPilot::start();
+    pilot
+        .pic
+        .set_time((SystemTime::now() - Duration::from_secs(8)).into());
+    let deadline = pilot.now() / 1_000_000_000 + 600;
+    pilot.proposal(90, 31, PreparedPilot::membership_payload(), 1, 1, deadline);
+    pilot.schedule(true);
+    for _ in 0..12 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, accepted) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 90);
+    pilot.schedule(false);
+    let before = pilot.catalogue().service.unwrap();
+    check_browser(&mut pilot.pic, pilot.reviewer, "membership-private", None);
+    let after = pilot.catalogue().service.unwrap();
+    assert_eq!(after.source_calls, before.source_calls);
+    assert_eq!(after.jobs_started, before.jobs_started);
+    let (_, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 90);
+    assert_eq!(retained.result_sha256, accepted.result_sha256);
+    assert_eq!(retained.result, accepted.result);
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer, a disposable replica and Chromium"]
+fn prepared_pilot_browser_retains_complete_evidence_across_eviction() {
+    assert!(std::env::var_os("CHECK_PREPARED_BROWSER").is_some());
+    let mut pilot = PreparedPilot::start();
+    // Keep the last accepted certificate fresh in both wall and replica time.
+    let start = SystemTime::now() - Duration::from_secs(22);
+    pilot.pic.set_time(start.into());
+    let deadline = pilot.now() / 1_000_000_000 + 15;
+    let payload = PreparedPilot::membership_payload();
+    pilot.proposal(1000, 31, payload.clone(), 1, 1, deadline);
+    pilot.schedule(true);
+    for _ in 0..12 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (before, _) = catalogue(&pilot.pic, pilot.reviewer, pilot.viewer);
+    let (accepted, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    let id = snapshot.proposal.unwrap();
+    let revision = snapshot.result_sha256.unwrap();
+
+    pilot.pic.set_time((start + Duration::from_secs(16)).into());
+    pilot.proposal(id, 31, payload, 1, 2, deadline);
+    let closed = (0..10)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(1));
+            let state = pilot.tick_to_settlement();
+            state
+                .rows
+                .into_iter()
+                .find(|row| row.id == id && row.state == "Voting closed")
+        })
+        .expect("fresh closure retired the active result");
+    assert!(closed.result_sha256.is_none() && closed.evidence_basis.is_none());
+    assert!(read_result(&pilot.pic, pilot.reviewer, pilot.viewer, id, revision).is_err());
+    pilot.schedule(false);
+
+    let path =
+        std::env::temp_dir().join(format!("prepared-eviction-{}.didbin", std::process::id()));
+    std::fs::write(&path, encode_args((before, accepted)).unwrap()).unwrap();
+    let reviewer = pilot.reviewer;
+    check_browser(&mut pilot.pic, reviewer, "membership-eviction", Some(&path));
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+#[ignore = "requires the previous prepared Reviewer and the exact bounded-pilot candidate"]
+fn prepared_pilot_window_upgrades_the_previous_catalogue_without_rewriting_evidence() {
+    let fixtures = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let predecessor = PathBuf::from(std::env::var_os("PREPARED_PREVIOUS_RELEASE_DIR").unwrap());
+    let pilot = PreparedPilot::install(
+        std::fs::read(fixtures.join("nexus_source_fixture.wasm")).unwrap(),
+        &predecessor,
+    );
+    let deadline = pilot.now() / 1_000_000_000 + 600;
+    pilot.proposal(
+        1000,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        1,
+        deadline,
+    );
+    pilot.schedule(true);
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, before) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    pilot.schedule(false);
+    let previous = pilot.catalogue().service.unwrap();
+    let candidate = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    pilot.upgrade_from_release(&candidate);
+
+    let (_, after) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(after.result_sha256, before.result_sha256);
+    assert_eq!(after.result, before.result);
+    let restored = pilot.catalogue().service.unwrap();
+    assert!(!restored.enabled && restored.pilot.is_none());
+    assert_eq!(restored.reserved_today, previous.reserved_today);
+    assert_eq!(restored.jobs_started, previous.jobs_started);
+    pilot
+        .start_bounded(pilot.controller, 100, PILOT_TEST_RESERVATION)
+        .unwrap();
+    assert_eq!(
+        pilot
+            .catalogue()
+            .service
+            .unwrap()
+            .pilot
+            .unwrap()
+            .accounted_cycles,
+        0
+    );
+    pilot.schedule(false);
+}
+
+const PILOT_TEST_RESERVATION: u128 = 100_000_000_000;
+
+#[test]
+#[ignore = "requires the exact Reviewer package and disposable canonical NNS sources"]
+fn prepared_pilot_waits_for_liquid_cycles_without_hiding_accepted_evidence() {
+    let pilot = PreparedPilot::start();
+    let deadline = pilot.now() / 1_000_000_000 + 180 * 86_400;
+    pilot.proposal(
+        1000,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        1,
+        deadline,
+    );
+    pilot
+        .start_bounded(pilot.controller, 300, 2 * PILOT_TEST_RESERVATION)
+        .unwrap();
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, accepted) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    pilot.schedule(false);
+
+    // Burn fixture cycles through ordinary replica accounting while admission is paused.
+    let settings = |allocation| CanisterSettings {
+        compute_allocation: Some(candid::Nat::from(allocation)),
+        freezing_threshold: Some(candid::Nat::from(0u64)),
+        ..Default::default()
+    };
+    pilot
+        .pic
+        .update_canister_settings(pilot.reviewer, Some(pilot.controller), settings(1u64))
+        .unwrap();
+    let status = pilot
+        .pic
+        .canister_status(pilot.reviewer, Some(pilot.controller))
+        .unwrap();
+    let balance = pilot.pic.cycle_balance(pilot.reviewer);
+    let idle_per_day: u128 = status.idle_cycles_burned_per_day.0.try_into().unwrap();
+    let target = 130_000_000_000;
+    let elapsed = ((balance - target) * 86_400 / idle_per_day)
+        .try_into()
+        .unwrap();
+    pilot.pic.advance_time(Duration::from_secs(elapsed));
+    pilot.pic.tick();
+    pilot
+        .pic
+        .update_canister_settings(pilot.reviewer, Some(pilot.controller), settings(0u64))
+        .unwrap();
+    let low_balance = pilot.pic.cycle_balance(pilot.reviewer);
+    assert!(
+        (50_000_000_000..150_000_000_000).contains(&low_balance),
+        "balance was {low_balance}"
+    );
+    assert!(pilot.now() / 1_000_000_000 < deadline);
+
+    pilot
+        .start_bounded(pilot.controller, 300, 2 * PILOT_TEST_RESERVATION)
+        .unwrap();
+    let before = pilot.catalogue();
+    let expected = before.service.unwrap();
+    for _ in 0..2 {
+        pilot.pic.advance_time(Duration::from_secs(16));
+        let catalogue = pilot.tick_to_settlement();
+        assert_eq!(catalogue.scanned_at_ns, before.scanned_at_ns);
+        let service = catalogue.service.unwrap();
+        assert!(service.enabled);
+        assert_eq!(service.state, "Waiting for liquid cycle reserve");
+        assert_eq!(service.jobs_started, expected.jobs_started);
+        assert_eq!(service.source_calls, expected.source_calls);
+        assert_eq!(service.pilot.unwrap().accounted_cycles, 0);
+        let (_, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+        assert_eq!(retained.result_sha256, accepted.result_sha256);
+        assert_eq!(retained.result, accepted.result);
+    }
+
+    // Restore ample execution headroom before observing the automatic retry.
+    let restored_balance = pilot
+        .pic
+        .add_cycles(pilot.reviewer, 10 * PILOT_TEST_RESERVATION);
+    let recovered = (0..35)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(1));
+            let service = pilot.tick_to_settlement().service.unwrap();
+            (service.jobs_started > expected.jobs_started).then_some(service)
+        })
+        .unwrap_or_else(|| {
+            panic!(
+                "The scheduler did not resume after balance reached {restored_balance}: {}",
+                pilot.catalogue().service.unwrap().state
+            )
+        });
+    assert!(recovered.source_calls > expected.source_calls);
+    println!(
+        "At {low_balance} fixture cycles the certified catalogue retained its last scan and result through two waits. Automatic work resumed after restoring the fixture balance to {restored_balance} cycles."
+    );
+}
+
+#[test]
+#[ignore = "requires Node, the exact Reviewer package and a disposable HTTP gateway"]
+fn prepared_pilot_operator_reads_certified_accounting_without_source_work() {
+    let mut pilot = PreparedPilot::start();
+    pilot.pic.set_time(SystemTime::now().into());
+    let deadline = pilot.now() / 1_000_000_000 + 600;
+    pilot.proposal(
+        1000,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        1,
+        deadline,
+    );
+    let allowance = 2 * PILOT_TEST_RESERVATION;
+    pilot
+        .start_bounded(pilot.controller, 300, allowance)
+        .unwrap();
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_millis(200));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, result) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert!(result.result_sha256.is_some());
+    pilot.schedule(false);
+    let before = pilot.catalogue();
+    let expected = before.service.unwrap();
+    let window = expected.pilot.as_ref().unwrap();
+    assert!(expected.source_calls > 0 && !expected.enabled);
+
+    let gateway = pilot.pic.make_live(None);
+    let script =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/inspect-prepared-pilot.mjs");
+    let output = std::process::Command::new("node")
+        .arg(script)
+        .args([gateway.as_str(), &pilot.reviewer.to_text(), "--local"])
+        .output()
+        .unwrap();
+    pilot.pic.stop_live();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["trust"], "disposable replica");
+    assert_eq!(report["discovery"]["complete"], before.complete_discovery);
+    assert_eq!(
+        report["discovery"]["observedAtNs"],
+        before.scanned_at_ns.unwrap().to_string()
+    );
+    let scheduler = &report["scheduler"];
+    assert_eq!(scheduler["enabled"], false);
+    assert_eq!(scheduler["state"], expected.state);
+    assert_eq!(scheduler["jobsStarted"], expected.jobs_started.to_string());
+    assert_eq!(scheduler["sourceCalls"], expected.source_calls.to_string());
+    assert_eq!(
+        scheduler["dailyAccountedCycles"],
+        expected.reserved_today.to_string()
+    );
+    assert_eq!(scheduler["pilot"]["allowanceCycles"], allowance.to_string());
+    assert_eq!(
+        scheduler["pilot"]["accountedCycles"],
+        window.accounted_cycles.to_string()
+    );
+    assert_eq!(
+        scheduler["pilot"]["deadlineNs"],
+        window.deadline_ns.to_string()
+    );
+    let row = report["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["proposal"] == "1000")
+        .unwrap();
+    let observation = before.rows.iter().find(|row| row.id == 1000).unwrap();
+    assert_eq!(row["analysis"], observation.state);
+    assert_eq!(
+        row["votingObservationAtNs"],
+        observation
+            .observed
+            .as_ref()
+            .unwrap()
+            .received_at_ns
+            .to_string()
+    );
+    let after = pilot.catalogue().service.unwrap();
+    assert_eq!(after.source_calls, expected.source_calls);
+    assert_eq!(after.jobs_started, expected.jobs_started);
+    assert_eq!(after.reserved_today, expected.reserved_today);
+
+    pilot.pic.advance_time(Duration::from_secs(120));
+    let still_paused = pilot.tick_to_settlement().service.unwrap();
+    assert!(!still_paused.enabled);
+    assert_eq!(still_paused.jobs_started, expected.jobs_started);
+    assert_eq!(still_paused.source_calls, expected.source_calls);
+    assert_eq!(
+        still_paused.pilot.unwrap().accounted_cycles,
+        window.accounted_cycles
+    );
+    let (_, while_paused) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(while_paused.result, result.result);
+
+    pilot.schedule(true);
+    let resumed = pilot.catalogue().service.unwrap();
+    assert!(resumed.enabled);
+    let resumed_window = resumed.pilot.unwrap();
+    assert_eq!(resumed_window.deadline_ns, window.deadline_ns);
+    assert_eq!(resumed_window.cycle_allowance, window.cycle_allowance);
+    assert_eq!(resumed_window.accounted_cycles, window.accounted_cycles);
+    pilot.pic.advance_time(Duration::from_secs(2));
+    let settled = pilot.tick_to_settlement().service.unwrap();
+    assert!(settled.jobs_started > expected.jobs_started);
+    assert!(settled.source_calls > expected.source_calls);
+    let settled_window = settled.pilot.unwrap();
+    assert!(settled_window.accounted_cycles > window.accounted_cycles);
+    assert_eq!(settled_window.deadline_ns, window.deadline_ns);
+
+    pilot.schedule(false);
+    pilot
+        .pic
+        .advance_time(Duration::from_nanos(window.deadline_ns - pilot.now() + 1));
+    let expired = call::<Result<(), String>>(
+        &pilot.pic,
+        pilot.reviewer,
+        pilot.controller,
+        "set_prepared_schedule",
+        encode_one(true).unwrap(),
+    );
+    assert_eq!(expired.unwrap_err(), "Pilot deadline reached");
+    let final_state = pilot.tick_to_settlement().service.unwrap();
+    assert!(!final_state.enabled);
+    assert_eq!(final_state.jobs_started, settled.jobs_started);
+    assert_eq!(final_state.source_calls, settled.source_calls);
+    let (_, after_expiry) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(after_expiry.result, result.result);
+    println!(
+        "The certified operator read started no work. Pause preserved the result and ledger, resume kept the original deadline and charged new work, and resume after expiry was refused."
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_window_stops_when_remaining_allowance_cannot_fund_another_job() {
+    let pilot = PreparedPilot::start();
+    let allowance = PILOT_TEST_RESERVATION;
+    assert!(pilot.start_bounded(pilot.viewer, 90, allowance).is_err());
+    assert!(pilot.start_bounded(pilot.controller, 0, allowance).is_err());
+    assert!(
+        pilot
+            .start_bounded(pilot.controller, 7201, allowance)
+            .is_err()
+    );
+    assert!(
+        pilot
+            .start_bounded(pilot.controller, 90, allowance - 1)
+            .is_err()
+    );
+    assert!(
+        pilot
+            .start_bounded(pilot.controller, 90, 500_000_000_001)
+            .is_err()
+    );
+    pilot
+        .start_bounded(pilot.controller, 90, allowance)
+        .unwrap();
+    assert!(
+        pilot
+            .start_bounded(pilot.controller, 120, allowance)
+            .is_err()
+    );
+
+    let stopped = pilot
+        .bounded_stop("Pilot allowance reached")
+        .service
+        .unwrap();
+    assert_eq!(stopped.jobs_started, 1);
+    let window = stopped.pilot.unwrap();
+    assert_eq!(window.cycle_allowance, allowance);
+    assert_eq!(window.accounted_cycles, stopped.reserved_today);
+    assert!(window.accounted_cycles > 0 && window.accounted_cycles <= allowance);
+    pilot.pic.advance_time(Duration::from_secs(86_400));
+    let still_stopped = pilot.tick_to_settlement().service.unwrap();
+    assert_eq!(still_stopped.jobs_started, stopped.jobs_started);
+    assert_eq!(
+        still_stopped.pilot.unwrap().accounted_cycles,
+        window.accounted_cycles
+    );
+    println!(
+        "The pilot stopped after one settled discovery because its remaining allowance could not cover another full job reservation."
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_window_keeps_the_fenced_reservation_across_utc_rollover() {
+    let pilot = PreparedPilot::start();
+    let sample = pilot.now() / 1_000_000_000;
+    let midnight = (sample / 86_400 + 1) * 86_400;
+    pilot
+        .pic
+        .advance_time(Duration::from_secs(midnight - sample - 4));
+    pilot
+        .start_bounded(pilot.controller, 20, PILOT_TEST_RESERVATION)
+        .unwrap();
+    pilot.pic.advance_time(Duration::from_secs(2));
+    let admitted = (0..25)
+        .find_map(|_| {
+            pilot.pic.tick();
+            let service = pilot.catalogue().service.unwrap();
+            (service.state == "Checking proposal sources").then_some(service)
+        })
+        .expect("pilot admitted a job before midnight");
+    assert_eq!(
+        admitted.pilot.unwrap().accounted_cycles,
+        PILOT_TEST_RESERVATION
+    );
+    pilot.schedule(false);
+    let release = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    pilot.upgrade_from_release(&release);
+    pilot.pic.advance_time(Duration::from_secs(5));
+    let resume = call::<Result<(), String>>(
+        &pilot.pic,
+        pilot.reviewer,
+        pilot.controller,
+        "set_prepared_schedule",
+        encode_one(true).unwrap(),
+    );
+    assert_eq!(resume.unwrap_err(), "Pilot allowance reached");
+    let paused = pilot.tick_to_settlement().service.unwrap();
+    assert!(!paused.enabled);
+    assert_eq!(paused.jobs_started, admitted.jobs_started);
+    assert_eq!(
+        paused.pilot.unwrap().accounted_cycles,
+        PILOT_TEST_RESERVATION
+    );
+    println!(
+        "Pausing an admitted job retained its full pilot reservation across midnight and a legacy resume could not reset it."
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_window_fences_outstanding_work_at_the_deadline() {
+    let pilot = PreparedPilot::start();
+    pilot
+        .start_bounded(pilot.controller, 5, 500_000_000_000)
+        .unwrap();
+    pilot.pic.advance_time(Duration::from_secs(1));
+    let admitted = (0..30)
+        .find_map(|_| {
+            pilot.pic.tick();
+            let status = pilot.catalogue().service.unwrap();
+            (status.state == "Checking proposal sources").then_some(status)
+        })
+        .expect("discovery was outstanding before the pilot deadline");
+    let window = admitted.pilot.unwrap();
+    assert_eq!(window.accounted_cycles, PILOT_TEST_RESERVATION);
+    pilot.pic.advance_time(Duration::from_secs(5));
+    let stopped = pilot.bounded_stop("Pilot deadline reached");
+    assert!(stopped.rows.is_empty());
+    let service = stopped.service.unwrap();
+    assert_eq!(service.jobs_started, admitted.jobs_started);
+    let accounted = service.pilot.unwrap().accounted_cycles;
+    // A callback can settle at the deadline before the timer fences it.
+    // Its measured charge replaces the reservation in that ordering.
+    assert!((1..=window.accounted_cycles).contains(&accounted));
+    pilot.pic.advance_time(Duration::from_secs(600));
+    let later = pilot.tick_to_settlement().service.unwrap();
+    assert_eq!(later.state, "Pilot deadline reached");
+    assert_eq!(later.jobs_started, admitted.jobs_started);
+    assert_eq!(later.source_calls, service.source_calls);
+    assert_eq!(later.pilot.unwrap().accounted_cycles, accounted);
+    println!(
+        "The scheduler reached its deadline with a discovery outstanding, then remained paused with no additional source calls."
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result() {
+    let pilot = PreparedPilot::start();
+    let deadline = pilot.now() / 1_000_000_000 + 2 * 86_400;
+    pilot.proposal(
+        1000,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        1,
+        deadline,
+    );
+    pilot.schedule(true);
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, prepared) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    let revision = prepared.result_sha256.unwrap();
+    pilot.schedule(false);
+
+    // Pause between admission and settlement. The durable reservation covers
+    // an attempt whose callback can no longer settle the accounting.
+    for _ in 0..9 {
+        let jobs = pilot.catalogue().service.unwrap().jobs_started;
+        pilot.schedule(true);
+        pilot
+            .pic
+            .advance_time(Duration::from_secs(1) + Duration::from_millis(10));
+        for _ in 0..25 {
+            pilot.pic.tick();
+            if pilot.catalogue().service.unwrap().state == "Checking proposal sources" {
+                break;
+            }
+        }
+        let running = pilot.catalogue().service.unwrap();
+        assert_eq!(running.jobs_started, jobs + 1);
+        assert_eq!(running.state, "Checking proposal sources");
+        pilot.schedule(false);
+        pilot.tick_to_settlement();
+        assert_eq!(
+            pilot.catalogue().service.unwrap().reserved_today,
+            running.reserved_today
+        );
+    }
+
+    pilot.schedule(true);
+    pilot.pic.advance_time(Duration::from_secs(2));
+    let exhausted = pilot.tick_to_settlement().service.unwrap();
+    assert_eq!(exhausted.state, "Daily work allowance reached");
+    assert!(exhausted.reserved_today < exhausted.daily_allowance);
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000)
+            .1
+            .result_sha256,
+        Some(revision)
+    );
+
+    pilot.pic.advance_time(Duration::from_secs(60 * 60));
+    let still_exhausted = pilot.tick_to_settlement().service.unwrap();
+    assert_eq!(still_exhausted.jobs_started, exhausted.jobs_started);
+    assert_eq!(still_exhausted.source_calls, exhausted.source_calls);
+
+    let now = pilot.now() / 1_000_000_000;
+    pilot
+        .pic
+        .advance_time(Duration::from_secs((now / 86_400 + 1) * 86_400 - now + 1));
+    let resumed = pilot.tick_to_settlement().service.unwrap();
+    assert!(resumed.jobs_started > exhausted.jobs_started);
+    assert!(resumed.reserved_today < exhausted.reserved_today);
+    assert!(resumed.source_calls > exhausted.source_calls);
+    assert!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000)
+            .1
+            .result
+            .is_some()
+    );
+    println!(
+        "PILOT_ALLOWANCE {}",
+        serde_json::json!({
+            "jobsBeforePause": exhausted.jobs_started,
+            "settledCallsBeforePause": exhausted.source_calls,
+            "accountedCyclesBeforePause": exhausted.reserved_today,
+            "allowance": exhausted.daily_allowance,
+            "interruptedReservations": 9,
+            "afterRolloverAccountedCycles": resumed.reserved_today,
+            "afterRolloverJobs": resumed.jobs_started
+        })
+    );
+    pilot.schedule(false);
+}

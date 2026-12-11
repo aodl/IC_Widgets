@@ -1,7 +1,7 @@
 // Wire shapes and ordered mutations from dfinity/ic e6b6bfd26f49173d007dea16d0b9b2f91c4009be.
 import { IDL } from '@icp-sdk/core/candid';
 import { sha256 } from './review-case.js';
-import { branch, option } from './view.js';
+import { branch, hex, option } from './view.js';
 
 export const firewallAnalysis = 'ic-widgets-firewall-analysis/1';
 export const firewallFunctions = new Map([[25, 'Add'], [26, 'Remove'], [27, 'Update']]);
@@ -263,6 +263,32 @@ export function describePermissions(before, after, reverse = false) {
 export async function analyzeFirewall(instruction, record) {
   const after = simulateFirewall(record.entries, instruction);
   const [baselineHash, resultHash] = await Promise.all([firewallHash(record.entries), firewallHash(after.map(row => row.rule))]);
+  return describeComparison(instruction, record, after, baselineHash, resultHash);
+}
+
+export function describePreparedFirewall(instruction, record, projection) {
+  const { order, baseline_hash, result_hash } = projection;
+  if (order.length > 320 || baseline_hash.length !== 32 || result_hash.length !== 32) {
+    throw new Error('The certified Firewall projection exceeds its bounds.');
+  }
+  const after = order.map(position => {
+    if ('Retained' in position) {
+      const beforeIndex = position.Retained;
+      const rule = record.entries[beforeIndex];
+      if (!rule) throw new Error('The certified result refers to a rule outside the baseline.');
+      return { rule, beforeIndex };
+    }
+    const [beforeIndex, instructionIndex] = position.Updated ?? [undefined, position.Inserted];
+    const rule = instruction.rules[instructionIndex];
+    if (!rule || (beforeIndex !== undefined && !record.entries[beforeIndex])) {
+      throw new Error('The certified result refers to an unavailable Firewall rule.');
+    }
+    return { rule, beforeIndex, instructionIndex };
+  });
+  return describeComparison(instruction, record, after, hex(baseline_hash).toUpperCase(), hex(result_hash).toUpperCase());
+}
+
+function describeComparison(instruction, record, after, baselineHash, resultHash) {
   const remaining = new Map(after.filter(row => row.beforeIndex !== undefined).map(row => [row.beforeIndex, row]));
   const removed = record.entries.flatMap((rule, beforeIndex) => {
     const retained = remaining.get(beforeIndex);

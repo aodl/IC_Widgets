@@ -122,6 +122,13 @@ fn delay_round() {}
 #[cfg(feature = "slow-governance")]
 thread_local! {
     static DELAY_TARGET: std::cell::Cell<Option<Principal>> = const { std::cell::Cell::new(None) };
+    static DELAYED_REGISTRY_READS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::query]
+fn delayed_registry_reads() -> u32 {
+    DELAYED_REGISTRY_READS.get()
 }
 
 #[cfg(feature = "slow-governance")]
@@ -159,6 +166,7 @@ fn list(request: ListRequest) -> ListResponse {
 
 thread_local! {
     static LIST_DEMO_PROPOSALS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static DEMO_PAGINATION: std::cell::Cell<Option<(u32, Option<u64>)>> = const { std::cell::Cell::new(None) };
     static DEMO_PROPOSALS: std::cell::RefCell<std::collections::VecDeque<(u64, Vec<u8>)>> =
         const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
     static VOTING_REGISTRY: std::cell::RefCell<Option<VotingRegistry>> = const { std::cell::RefCell::new(None) };
@@ -317,8 +325,26 @@ fn enable_demo_listing() {
     LIST_DEMO_PROPOSALS.set(true);
 }
 
+#[ic_cdk::update]
+fn configure_demo_pagination(page_size: u32, reject_at_or_below: Option<u64>) {
+    assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
+    assert!((1..=8).contains(&page_size));
+    DEMO_PAGINATION.set(Some((page_size, reject_at_or_below)));
+}
+
 fn list_demo_proposals(request: &ListRequest) -> Option<ListResponse> {
     LIST_DEMO_PROPOSALS.get().then(|| {
+        let pagination = DEMO_PAGINATION.get();
+        if pagination
+            .and_then(|(_, rejected)| rejected)
+            .is_some_and(|rejected| {
+                request
+                    .before_proposal
+                    .is_some_and(|before| before.id <= rejected)
+            })
+        {
+            ic_cdk::trap("Synthetic continuation page unavailable");
+        }
         DEMO_PROPOSALS.with_borrow(|rows| {
             let mut list = rows
                 .iter()
@@ -332,9 +358,28 @@ fn list_demo_proposals(request: &ListRequest) -> Option<ListResponse> {
                     request.include_status.is_empty()
                         || request.include_status.contains(&proposal.status)
                 })
+                .filter(|proposal| {
+                    pagination.is_none()
+                        || request.include_reward_status.is_empty()
+                        || proposal
+                            .reward_status
+                            .is_some_and(|status| request.include_reward_status.contains(&status))
+                })
                 .collect::<Vec<_>>();
             list.sort_by_key(|row| std::cmp::Reverse(row.id.unwrap().id));
-            list.truncate(request.limit as usize);
+            let limit = pagination.map_or(request.limit, |(size, _)| request.limit.min(size));
+            list.truncate(limit as usize);
+            if pagination.is_some() && request.omit_large_fields == Some(true) {
+                for row in &mut list {
+                    if let Some(Action::ExecuteNnsFunction(action)) = row
+                        .proposal
+                        .as_mut()
+                        .and_then(|proposal| proposal.action.as_mut())
+                    {
+                        action.payload.clear();
+                    }
+                }
+            }
             ListResponse {
                 proposal_info: list,
             }
@@ -450,6 +495,10 @@ extern "C" fn changes() {
     let after = RegistryGetChangesSinceRequest::decode(msg_arg_data().as_slice())
         .unwrap()
         .version;
+    if let Some(reply) = registry_fixture::direct_routing_changes(after) {
+        msg_reply(reply.encode_to_vec());
+        return;
+    }
     if registry_fixture::MODE.get() != 0 {
         msg_reply(registry_fixture::changes(after).encode_to_vec());
         return;
@@ -516,6 +565,7 @@ async fn value(request: RegistryGetValueRequest) {
     if request.key.starts_with(b"data_center_record_")
         && let Some(target) = DELAY_TARGET.get()
     {
+        DELAYED_REGISTRY_READS.set(DELAYED_REGISTRY_READS.get() + 1);
         for _ in 0..64 {
             ic_cdk::call::Call::bounded_wait(target, "delay_round")
                 .await

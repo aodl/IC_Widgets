@@ -1,0 +1,1254 @@
+//! Certified prepared catalogue and bounded scheduling.
+//! Source fixtures and unmetered controller ticks are confined to fixture builds.
+
+use std::{borrow::Cow, cell::RefCell, collections::BTreeMap};
+
+use candid::{CandidType, decode_one};
+use ic_cdk::api::{certified_data_set, data_certificate};
+use ic_stable_structures::{StableCell, Storable, storable::Bound};
+use nexus_ic_sources::administration::{
+    self as administration_source, AdministrationIdentity, UPDATE_OPERATOR,
+};
+use nexus_ic_sources::governance::{
+    Action,
+    voting::{VotingObservation, VotingWindow},
+};
+use nexus_ic_sources::subnet_operations::{MERGE_SUBNETS, UPDATE_SUBNET};
+use nexus_review_engine::{
+    DataCenter, MembershipComparison, Node, Operator, Record, RecordReference, TopologyEvidence,
+    compare_membership,
+};
+
+use super::*;
+
+mod schedule;
+pub(super) use schedule::ScheduledRequest;
+use schedule::{Schedule, ScheduleStatus};
+
+const MAX_AGE: u64 = 30 * SECOND;
+// Scoped captures do not have a complete Registry dependency feed.
+const EVIDENCE_REFRESH_AGE: u64 = 15 * 60 * SECOND;
+const MAX_RESULT_BYTES: usize = 256 * 1024;
+const MAX_ENTRIES: usize = 8;
+const MAX_VOTING_PAGE_BYTES: usize = 256 * 1024;
+
+#[derive(Clone, CandidType, Deserialize)]
+pub struct PreparedObservation {
+    pub decision_status: i32,
+    pub reward_status: Option<i32>,
+    pub deadline_seconds: Option<u64>,
+    pub received_at_ns: u64,
+    pub receipt_sha256: Hash,
+    pub hydrated: Option<bool>,
+}
+
+#[derive(Clone, CandidType, Deserialize)]
+pub struct PreparedBasis {
+    pub registry_version: Option<u64>,
+    pub prepared_at_ns: u64,
+    pub refresh_after_ns: u64,
+    pub analysis_version: u16,
+    pub revalidation: Option<PreparedRevalidation>,
+}
+
+#[derive(Clone, CandidType, Deserialize)]
+pub struct PreparedRevalidation {
+    pub checked_at_ns: u64,
+    pub registry_reply_sha256: Hash,
+}
+
+#[derive(Clone, Default, CandidType, Deserialize)]
+pub struct PreparedSnapshot {
+    pub proposal: Option<u64>,
+    pub observed: Option<PreparedObservation>,
+    pub complete_discovery: bool,
+    pub result: Option<Vec<u8>>,
+    pub result_sha256: Option<Hash>,
+    pub result_schema: Option<u16>,
+    pub prepared_status: Option<String>,
+    pub state: String,
+    pub source_calls: u32,
+    pub source_bytes: u64,
+    pub latest_tick_instructions: u64,
+}
+
+#[derive(Clone, CandidType, Deserialize)]
+enum ListedVoting {
+    Accepting(PreparedObservation),
+    Recheck,
+}
+
+#[derive(Clone, CandidType, Deserialize)]
+struct Entry {
+    title: Option<String>,
+    family: Option<String>,
+    last_attempt: u64,
+    failures: Option<u8>,
+    retry_at: Option<u64>,
+    action: Option<(i32, Hash)>,
+    provider: Option<Hash>,
+    evidence_basis: Option<PreparedBasis>,
+    snapshot: PreparedSnapshot,
+    snapshot_sha256: Option<Hash>,
+    listed_voting: Option<ListedVoting>,
+    recheck_identity: Option<Hash>,
+}
+
+impl Entry {
+    fn refreshable(&self) -> bool {
+        !self.decided_and_closed() && self.snapshot.state != "Outside public voting scope"
+    }
+
+    fn decided_and_closed(&self) -> bool {
+        self.snapshot.state == "Voting closed"
+            && self
+                .snapshot
+                .observed
+                .as_ref()
+                .is_some_and(|row| matches!(row.decision_status, 2..=5))
+    }
+
+    fn commit_snapshot(&mut self) {
+        self.snapshot_sha256 = self
+            .snapshot
+            .result
+            .as_ref()
+            .map(|_| sha256(&snapshot_bytes(&self.snapshot)));
+    }
+
+    fn listed_accepting(&self) -> Option<&PreparedObservation> {
+        match &self.listed_voting {
+            Some(ListedVoting::Accepting(row)) => Some(row),
+            _ => None,
+        }
+    }
+
+    fn catalogue_observation(&self) -> Option<PreparedObservation> {
+        if let Some(listed) = self.listed_accepting() {
+            return Some(listed.clone());
+        }
+        let mut verified = self.snapshot.observed.clone()?;
+        if matches!(self.listed_voting, Some(ListedVoting::Recheck)) {
+            verified.reward_status = None;
+        }
+        Some(verified)
+    }
+
+    fn capture_due(&self, now: u64) -> bool {
+        self.snapshot.result.is_none()
+            || self.evidence_basis.as_ref().is_none_or(|basis| {
+                now >= basis.refresh_after_ns
+                    || basis.analysis_version != nexus_review_engine::ANALYSIS_VERSION
+            })
+    }
+
+    fn clear_result(&mut self) {
+        self.snapshot.result = None;
+        self.snapshot.result_sha256 = None;
+        self.snapshot.result_schema = None;
+        self.snapshot.prepared_status = None;
+        self.evidence_basis = None;
+        self.recheck_identity = None;
+    }
+}
+
+#[derive(Clone, CandidType, Deserialize)]
+enum Work {
+    Discover,
+    Voting,
+    Refresh(u64),
+}
+
+#[derive(Clone, Default, CandidType, Deserialize)]
+struct State {
+    generation: u64,
+    work: Option<Work>,
+    entries: BTreeMap<u64, Entry>,
+    complete_discovery: bool,
+    scanned_at_ns: Option<u64>,
+    schedule: Option<Schedule>,
+}
+
+impl State {
+    fn fence(&mut self) {
+        self.generation = self.generation.checked_add(1).expect("spike generation");
+        self.work = None;
+    }
+}
+
+#[derive(CandidType, Deserialize)]
+struct LegacyState {
+    generation: u64,
+    action: Option<(i32, Hash)>,
+    snapshot: PreparedSnapshot,
+}
+
+impl Storable for State {
+    const BOUND: Bound = Bound::Unbounded;
+
+    fn to_bytes(&self) -> Cow<'_, [u8]> {
+        Cow::Owned(encode_one(self).expect("encode prepared spike"))
+    }
+
+    fn into_bytes(self) -> Vec<u8> {
+        encode_one(self).expect("encode prepared spike")
+    }
+
+    fn from_bytes(bytes: Cow<'_, [u8]>) -> Self {
+        decode_one(&bytes).unwrap_or_else(|_| {
+            let LegacyState {
+                generation,
+                action,
+                snapshot,
+            } = decode_one(&bytes).expect("decode previous prepared spike");
+            let complete_discovery = snapshot.complete_discovery;
+            let entries = snapshot
+                .proposal
+                .into_iter()
+                .map(|id| {
+                    (
+                        id,
+                        Entry {
+                            title: None,
+                            family: family(action.map(|(function, _)| function)),
+                            last_attempt: 0,
+                            failures: None,
+                            retry_at: None,
+                            action,
+                            provider: None,
+                            evidence_basis: None,
+                            listed_voting: None,
+                            recheck_identity: None,
+                            snapshot_sha256: snapshot
+                                .result
+                                .as_ref()
+                                .map(|_| sha256(&snapshot_bytes(&snapshot))),
+                            snapshot: snapshot.clone(),
+                        },
+                    )
+                })
+                .collect();
+            Self {
+                generation,
+                entries,
+                complete_discovery,
+                ..Self::default()
+            }
+        })
+    }
+}
+
+thread_local! {
+    static STATE: RefCell<StableCell<State, store::Memory>> =
+        RefCell::new(StableCell::init(store::memory(25), State::default()));
+}
+
+#[derive(CandidType, Deserialize)]
+pub struct PreparedRead {
+    pub snapshot_bytes: Vec<u8>,
+    pub certificate: Option<Vec<u8>>,
+    pub catalogue_bytes: Option<Vec<u8>>,
+}
+
+#[derive(CandidType, Deserialize)]
+pub struct PreparedCatalogue {
+    pub rows: Vec<PreparedCatalogueRow>,
+    pub complete_discovery: bool,
+    pub scanned_at_ns: Option<u64>,
+    pub service: Option<ScheduleStatus>,
+}
+
+#[derive(CandidType, Deserialize)]
+pub struct PreparedCatalogueRow {
+    pub id: u64,
+    pub title: Option<String>,
+    pub family: Option<String>,
+    pub observed: Option<PreparedObservation>,
+    pub state: String,
+    pub result_sha256: Option<Hash>,
+    pub snapshot_sha256: Option<Hash>,
+    pub evidence_basis: Option<PreparedBasis>,
+}
+
+fn snapshot_bytes(snapshot: &PreparedSnapshot) -> Vec<u8> {
+    encode_one(snapshot).expect("encode prepared snapshot")
+}
+
+fn catalogue_bytes(state: &State) -> Vec<u8> {
+    encode_one(PreparedCatalogue {
+        rows: state
+            .entries
+            .iter()
+            .rev()
+            .map(|(&id, entry)| PreparedCatalogueRow {
+                id,
+                title: entry.title.clone(),
+                family: entry.family.clone(),
+                observed: entry.catalogue_observation(),
+                state: entry.snapshot.state.clone(),
+                result_sha256: entry.snapshot.result_sha256,
+                snapshot_sha256: entry.snapshot_sha256,
+                evidence_basis: entry.evidence_basis.clone(),
+            })
+            .collect(),
+        complete_discovery: state.complete_discovery,
+        scanned_at_ns: state.scanned_at_ns,
+        service: Some(
+            state
+                .schedule
+                .as_ref()
+                .map_or_else(|| Schedule::default().status(), Schedule::status),
+        ),
+    })
+    .expect("encode prepared catalogue")
+}
+
+pub fn restore_prepared_certificate() {
+    schedule::restore();
+}
+
+#[ic_cdk::query]
+fn prepared_catalogue() -> PreparedRead {
+    STATE.with_borrow(|cell| PreparedRead {
+        snapshot_bytes: catalogue_bytes(cell.get()),
+        certificate: data_certificate(),
+        catalogue_bytes: None,
+    })
+}
+
+#[ic_cdk::query]
+fn prepared_result(id: u64, revision: Hash) -> Result<PreparedRead, String> {
+    STATE.with_borrow(|cell| {
+        let state = cell.get();
+        let entry = state
+            .entries
+            .get(&id)
+            .filter(|entry| entry.snapshot.result_sha256 == Some(revision))
+            .ok_or("This revision is no longer active. Refresh the proposal list.")?;
+        Ok(PreparedRead {
+            snapshot_bytes: snapshot_bytes(&entry.snapshot),
+            certificate: data_certificate(),
+            catalogue_bytes: Some(catalogue_bytes(state)),
+        })
+    })
+}
+
+fn publish(cell: &mut StableCell<State, store::Memory>, state: State) {
+    certified_data_set(sha256(&catalogue_bytes(&state)));
+    cell.set(state);
+}
+
+fn begin(work: Work, automatic: bool) -> u64 {
+    STATE.with_borrow_mut(|cell| {
+        let mut state = cell.get().clone();
+        state.fence();
+        state.work = Some(work);
+        let generation = state.generation;
+        if automatic {
+            state
+                .schedule
+                .as_mut()
+                .expect("automatic schedule")
+                .reserve(time());
+            publish(cell, state);
+        } else {
+            cell.set(state);
+        }
+        generation
+    })
+}
+
+fn settle(generation: u64, apply: impl FnOnce(&mut State)) {
+    STATE.with_borrow_mut(|cell| {
+        if cell.get().generation != generation {
+            return;
+        }
+        let mut state = cell.get().clone();
+        apply(&mut state);
+        state.work = None;
+        publish(cell, state);
+    });
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PreparedAction {
+    Executable(i32, Hash),
+    Provider(Hash),
+}
+
+fn executable(action: Option<PreparedAction>) -> Option<(i32, Hash)> {
+    match action {
+        Some(PreparedAction::Executable(function, hash)) => Some((function, hash)),
+        _ => None,
+    }
+}
+
+fn proposal_family(row: &ProposalInfo) -> Option<String> {
+    match row.proposal.as_ref()?.action.as_ref()? {
+        Action::AddOrRemoveNodeProvider(_) => Some("Administration".into()),
+        Action::InstallCode(_) => Some("Install code".into()),
+        Action::ExecuteNnsFunction(action) => family(Some(action.nns_function)),
+        _ => None,
+    }
+}
+
+struct ObservedProposal {
+    voting: VotingObservation,
+    receipt: Hash,
+    action: Option<PreparedAction>,
+    family: Option<String>,
+    has_action: bool,
+    review_identity: Hash,
+}
+
+impl ObservedProposal {
+    fn unavailable_analysis(&self) -> Option<&'static str> {
+        match self.family.as_deref() {
+            Some("Install code") => Some("Recognised instruction; no code analysis"),
+            None if self.has_action => Some("No prepared analysis for this action"),
+            _ if self.action.is_none() => Some("Proposal instruction unverified"),
+            _ => None,
+        }
+    }
+}
+
+async fn observe(
+    request: &mut Request,
+    governance: Principal,
+    id: u64,
+) -> Result<ObservedProposal, LiveError> {
+    let reply = request
+        .one(
+            governance,
+            "get_proposal_info",
+            id.to_string(),
+            encode_one(id).unwrap(),
+        )
+        .await?;
+    let raw = reply
+        .body
+        .map_err(|reason| source_error(reply.id, reason))?;
+    let row = decode_candid::<Option<ProposalInfo>>(&raw)
+        .map_err(|reason| source_error(reply.id, reason))?
+        .ok_or(LiveError::InvalidEvidence(ReviewError::MissingProposal(id)))?;
+    if row.id.map(|proposal| proposal.id) != Some(id) {
+        return Err(LiveError::InvalidEvidence(ReviewError::InvalidCapture(id)));
+    }
+    // Keep voting rewards, tallies and deadline updates out of the evidence
+    // identity. Executable identity is checked independently.
+    let review_identity = sha256(
+        &encode_one((
+            row.proposal
+                .as_ref()
+                .map(|proposal| (&proposal.title, &proposal.summary)),
+            row.topic,
+            row.proposal_timestamp_seconds,
+            row.decided_timestamp_seconds,
+            row.executed_timestamp_seconds,
+            row.failed_timestamp_seconds,
+        ))
+        .expect("Governance review identity"),
+    );
+    let action = row
+        .executable()
+        .map(|action| PreparedAction::Executable(action.nns_function, sha256(&action.payload)))
+        .or_else(|| match administration_source::instruction(&row) {
+            Ok(Some((AdministrationIdentity::AddOrRemoveNodeProvider(hash), _))) => {
+                Some(PreparedAction::Provider(hash))
+            }
+            _ => None,
+        });
+    Ok(ObservedProposal {
+        voting: VotingObservation::new(&row, reply.observed_at),
+        receipt: sha256(&raw),
+        action,
+        family: proposal_family(&row),
+        has_action: row
+            .proposal
+            .as_ref()
+            .is_some_and(|proposal| proposal.action.is_some()),
+        review_identity,
+    })
+}
+
+fn apply_observation(entry: &mut Entry, observation: &ObservedProposal) -> VotingWindow {
+    entry.listed_voting = None;
+    entry.snapshot.observed = Some(metadata(observation.voting, Some(observation.receipt)));
+    let window = observation.voting.voting_window(time(), MAX_AGE);
+    let provider = match observation.action {
+        Some(PreparedAction::Provider(hash)) => Some(hash),
+        _ => None,
+    };
+    let action = executable(observation.action);
+    if entry.action != action
+        || entry.provider != provider
+        || matches!(
+            window,
+            VotingWindow::ConfirmedClosed | VotingWindow::Ineligible
+        )
+    {
+        entry.clear_result();
+    }
+    entry.action = action;
+    entry.provider = provider;
+    window
+}
+
+fn metadata(observation: VotingObservation, receipt_sha256: Option<Hash>) -> PreparedObservation {
+    PreparedObservation {
+        decision_status: observation.decision_status,
+        reward_status: observation.reward_status,
+        deadline_seconds: observation.effective_deadline_seconds,
+        received_at_ns: observation.received_at_ns,
+        receipt_sha256: receipt_sha256.unwrap_or_default(),
+        hydrated: Some(receipt_sha256.is_some()),
+    }
+}
+
+#[derive(CandidType, Deserialize)]
+struct MembershipProfiles {
+    comparisons: BTreeMap<Principal, MembershipComparison>,
+    nodes: BTreeMap<Principal, Record<Node>>,
+    operators: BTreeMap<Principal, Record<Operator>>,
+    data_centers: BTreeMap<String, Record<DataCenter>>,
+}
+
+async fn membership_profiles(
+    request: &mut Request,
+    source: Principal,
+    review: &LiveReview,
+) -> Option<MembershipProfiles> {
+    let pin = review.report.manifest.registry_version;
+    let scenario = review.report.scenarios.first()?;
+    let rules = review.subnet_rules.as_ref()?;
+    let mut members = BTreeSet::new();
+    let mut selected = Vec::new();
+    for (subnet, view) in &scenario.subnets {
+        let Some(result) = view.after_steps.first().and_then(Option::as_ref) else {
+            continue;
+        };
+        let Some(rule) = rules.iter().find(|row| row.subnet == *subnet) else {
+            continue;
+        };
+        let scope: BTreeSet<_> = view
+            .baseline
+            .members
+            .iter()
+            .chain(&result.members)
+            .copied()
+            .collect();
+        if members.union(&scope).take(NODE_LIMIT + 1).count() > NODE_LIMIT {
+            continue;
+        }
+        members.extend(scope);
+        selected.push((*subnet, &view.baseline.members, &result.members, rule.kind));
+    }
+    if selected.is_empty() {
+        return None;
+    }
+    let mut base_archive = request.prepared_sources.take()?;
+    if base_archive.overflow {
+        request.prepared_sources = Some(base_archive);
+        return None;
+    }
+    let first_receipt = request.receipts.len();
+    request.prepared_sources = Some(PreparedSourceArchive {
+        bytes: base_archive.bytes,
+        ..PreparedSourceArchive::default()
+    });
+    let mut graph = detail::RegistryGraph::default();
+    let resolved = graph
+        .resolve(
+            &mut registry::Resolver {
+                request,
+                source,
+                version: pin,
+                chunks: BTreeMap::new(),
+                pinned: true,
+            },
+            members,
+            None,
+        )
+        .await;
+    let mut profiles_archive = request.prepared_sources.take().expect("membership archive");
+    if profiles_archive.overflow || resolved.is_err() {
+        // The roster remains reviewable if the optional graph exceeds the
+        // prepared evidence budget. Resource counters still include those calls.
+        request.receipts.truncate(first_receipt);
+        request.prepared_sources = Some(base_archive);
+        return None;
+    }
+    base_archive.bytes = profiles_archive.bytes;
+    base_archive.replies.append(&mut profiles_archive.replies);
+    request.prepared_sources = Some(base_archive);
+    let evidence = TopologyEvidence {
+        nodes: &graph.nodes,
+        operators: &graph.operators,
+        data_centers: &graph.data_centers,
+    };
+    let comparisons = selected
+        .into_iter()
+        .map(|(subnet, before, after, kind)| {
+            (subnet, compare_membership(&evidence, before, after, kind))
+        })
+        .collect();
+    Some(MembershipProfiles {
+        comparisons,
+        nodes: graph.nodes,
+        operators: graph.operators,
+        data_centers: graph.data_centers,
+    })
+}
+
+enum PreparedAnalysis {
+    Membership(Box<(LiveReview, Option<MembershipProfiles>)>),
+    Split(Box<SplitObservation>),
+    SubnetOperation(Box<ProposalInspection>),
+    Boundary(Box<BoundaryReview>),
+    Firewall(Box<firewall::PreparedFirewall>),
+    Administration(Box<administration::AdministrationObservation>),
+}
+
+fn family(function: Option<i32>) -> Option<String> {
+    match function {
+        Some(governance::SPLIT_SUBNET_FUNCTION) => Some("Split".into()),
+        Some(MERGE_SUBNETS) => Some("Merge".into()),
+        Some(UPDATE_SUBNET) => Some("Subnet configuration".into()),
+        Some(43 | 44) => Some("Boundary".into()),
+        Some(25..=27) => Some("Firewall".into()),
+        Some(UPDATE_OPERATOR) => Some("Administration".into()),
+        Some(function) if governance::is_membership(function) => Some("Membership".into()),
+        _ => None,
+    }
+}
+
+#[cfg(feature = "local-fixtures")]
+#[ic_cdk::update]
+async fn prepared_spike_discover() -> Result<(), String> {
+    crate::require_controller()?;
+    schedule::manual_available()?;
+    let guard = RequestGuard::acquire()?;
+    let generation = begin(Work::Discover, false);
+    discover(generation, Request::new(guard.0)).await;
+    Ok(())
+}
+
+async fn discover(generation: u64, mut request: Request) {
+    let (pending, voting) =
+        activity::discover(&mut request, store::config().sources.governance, true).await;
+    let voting = voting.expect("voting scan requested");
+    let complete = pending.complete && voting.complete;
+    let voting_ids: BTreeSet<_> = voting.rows.keys().copied().collect();
+    let mut found = pending.rows;
+    for (id, row) in voting.rows {
+        if found.get(&id).is_none_or(|(_, at)| *at <= row.1) {
+            found.insert(id, row);
+        }
+    }
+    settle(generation, |state| {
+        if schedule::interrupted(&request) {
+            schedule::settled(state, &request, false);
+            return;
+        }
+        state.complete_discovery = complete;
+        state.scanned_at_ns = Some(time());
+        for (id, (row, received)) in found.into_iter().rev() {
+            let observation = VotingObservation::new(&row, received);
+            let window = observation.voting_window(time(), MAX_AGE);
+            let in_scope = observation.awaiting_decision()
+                || window == VotingWindow::AcceptingVotes
+                || (window == VotingWindow::Unknown && voting_ids.contains(&id));
+            if state.entries.contains_key(&id) || window == VotingWindow::Ineligible || !in_scope {
+                continue;
+            }
+            if state.entries.len() == MAX_ENTRIES {
+                let retired = state
+                    .entries
+                    .iter()
+                    .find(|(_, entry)| entry.decided_and_closed())
+                    .map(|(&id, _)| id);
+                let Some(retired) = retired else {
+                    state.complete_discovery = false;
+                    break;
+                };
+                state.entries.remove(&retired);
+            }
+            let family = proposal_family(&row);
+            let status = match family.as_deref() {
+                Some("Install code") => "Recognised instruction; no code analysis",
+                Some(_) => "Awaiting preparation",
+                None => "Family or executable not yet verified",
+            };
+            state.entries.insert(
+                id,
+                Entry {
+                    title: row
+                        .proposal
+                        .and_then(|proposal| proposal.title)
+                        .map(|title| title.chars().take(180).collect()),
+                    family,
+                    last_attempt: 0,
+                    failures: None,
+                    retry_at: None,
+                    action: None,
+                    provider: None,
+                    evidence_basis: None,
+                    listed_voting: None,
+                    recheck_identity: None,
+                    snapshot_sha256: None,
+                    snapshot: PreparedSnapshot {
+                        proposal: Some(id),
+                        observed: Some(metadata(observation, None)),
+                        state: status.into(),
+                        ..PreparedSnapshot::default()
+                    },
+                },
+            );
+        }
+        schedule::settled(state, &request, complete);
+    });
+}
+
+async fn observe_voting_page(generation: u64, mut request: Request) {
+    let governance = store::config().sources.governance;
+    let (label, args) = activity::Scan::new(true).page();
+    let page = match request.one(governance, "list_proposals", label, args).await {
+        Ok(reply) => reply.body.ok().and_then(|raw| {
+            if raw.len() > MAX_VOTING_PAGE_BYTES {
+                return None;
+            }
+            let rows = governance::decode_page(&raw, None, governance::INITIAL_LIST_LIMIT).ok()?;
+            let hash = sha256(&raw);
+            Some((rows, reply.observed_at, hash))
+        }),
+        Err(_) => None,
+    };
+    settle(generation, |state| {
+        schedule::settled(state, &request, page.is_some());
+        if schedule::interrupted(&request) {
+            return;
+        }
+        if let Some((rows, received, hash)) = page {
+            let now = time();
+            for row in rows {
+                let id = row.id.expect("validated pagination").id;
+                if let Some(entry) = state.entries.get_mut(&id) {
+                    apply_listed_voting(entry, VotingObservation::new(&row, received), hash, now);
+                }
+            }
+        }
+    });
+}
+
+fn apply_listed_voting(entry: &mut Entry, observation: VotingObservation, hash: Hash, now: u64) {
+    let Some(verified) = entry.snapshot.observed.as_ref() else {
+        return;
+    };
+    if entry.snapshot.result.is_none()
+        || observation.received_at_ns <= verified.received_at_ns
+        || now
+            .checked_sub(observation.received_at_ns)
+            .is_none_or(|age| age > MAX_AGE)
+    {
+        return;
+    }
+    // A page can corroborate voting and refresh its deadline. It cannot
+    // authorise retirement, establish executable identity, or change the
+    // decision recorded against the accepted result.
+    entry.listed_voting = Some(
+        if verified.reward_status == Some(1)
+            && observation.decision_status == verified.decision_status
+            && observation.voting_window(now, MAX_AGE) == VotingWindow::AcceptingVotes
+        {
+            let mut listed = metadata(observation, Some(hash));
+            listed.hydrated = Some(false);
+            ListedVoting::Accepting(listed)
+        } else {
+            ListedVoting::Recheck
+        },
+    );
+}
+
+#[cfg(feature = "local-fixtures")]
+#[ic_cdk::update]
+async fn prepared_spike_tick() -> Result<(), String> {
+    crate::require_controller()?;
+    schedule::manual_available()?;
+    let guard = RequestGuard::acquire()?;
+    let candidate = STATE.with_borrow(|cell| {
+        cell.get()
+            .entries
+            .iter()
+            .filter(|(_, entry)| entry.refreshable())
+            .min_by_key(|(_, entry)| entry.last_attempt)
+            .map(|(&id, entry)| (id, entry.clone()))
+    });
+    let Some((id, entry)) = candidate else {
+        return Ok(());
+    };
+    let generation = begin(Work::Refresh(id), false);
+    tick(generation, Request::new(guard.0), id, entry).await
+}
+
+async fn tick(
+    generation: u64,
+    mut request: Request,
+    id: u64,
+    mut entry: Entry,
+) -> Result<(), String> {
+    let outcome = refresh(&mut request, &mut entry, id).await;
+    if schedule::interrupted(&request) {
+        settle(generation, |state| {
+            schedule::settled(state, &request, false);
+            schedule::update_retry(
+                state.entries.get_mut(&id).expect("scheduled entry"),
+                &request,
+                false,
+            );
+        });
+        return Ok(());
+    }
+    if let Err(error) = &outcome {
+        let reason: String = format!("{error:?}").chars().take(220).collect();
+        entry.snapshot.state = format!("Refresh failed: {reason}");
+    }
+    let healthy = outcome.is_ok() && entry.snapshot.state != "Voting window unverified";
+    schedule::update_retry(&mut entry, &request, healthy);
+    let usage = request.usage();
+    entry.last_attempt = time();
+    entry.snapshot.source_calls = entry.snapshot.source_calls.saturating_add(usage.calls);
+    entry.snapshot.source_bytes = entry
+        .snapshot
+        .source_bytes
+        .saturating_add(usage.source_bytes);
+    entry.snapshot.latest_tick_instructions = usage.instructions;
+    settle(generation, |state| {
+        entry.snapshot.complete_discovery = state.complete_discovery;
+        entry.commit_snapshot();
+        state.entries.insert(id, entry);
+        schedule::settled(state, &request, healthy);
+    });
+    outcome.map_err(|error| format!("{error:?}"))
+}
+
+fn membership_recheckable(review: &LiveReview, profiles: &MembershipProfiles) -> bool {
+    review.report.scenarios.first().is_some_and(|scenario| {
+        scenario.completed && scenario.subnets.len() == profiles.comparisons.len()
+    }) && !review
+        .report
+        .manifest
+        .registry
+        .values()
+        .any(|row| matches!(row, RecordReference::Unavailable { .. }))
+        && !profiles
+            .nodes
+            .values()
+            .any(|row| matches!(row, Record::Unavailable { .. }))
+        && !profiles
+            .operators
+            .values()
+            .any(|row| matches!(row, Record::Unavailable { .. }))
+        && !profiles
+            .data_centers
+            .values()
+            .any(|row| matches!(row, Record::Unavailable { .. }))
+}
+
+async fn revalidate(
+    request: &mut Request,
+    entry: &mut Entry,
+    sources: Sources,
+    id: u64,
+    initial: &ObservedProposal,
+    original_pin: u64,
+) -> Result<bool, LiveError> {
+    let pin = registry::pinned_head(request, sources.registry).await?;
+    let receipt = request.receipts.last().expect("Registry head receipt");
+    if pin < original_pin {
+        return Err(source_error(
+            receipt.id,
+            "The Registry head is below the retained evidence pin",
+        ));
+    }
+    if pin > original_pin {
+        return Ok(false);
+    }
+    let registry_reply_sha256 = receipt.reply_hash.expect("decoded Registry head digest");
+    let checked_at_ns = receipt.observed_at;
+    let current = observe(request, sources.governance, id).await?;
+    let window = apply_observation(entry, &current);
+    if window == VotingWindow::ConfirmedClosed {
+        entry.snapshot.state = "Voting closed".into();
+    } else if window != VotingWindow::AcceptingVotes
+        || current.action != initial.action
+        || current.voting.decision_status != 1
+        || current.review_identity != initial.review_identity
+    {
+        entry.snapshot.state = "Analysis stopped because the proposal changed".into();
+    } else {
+        let basis = entry
+            .evidence_basis
+            .as_mut()
+            .expect("retained evidence basis");
+        basis.refresh_after_ns = checked_at_ns.saturating_add(EVIDENCE_REFRESH_AGE);
+        basis.revalidation = Some(PreparedRevalidation {
+            checked_at_ns,
+            registry_reply_sha256,
+        });
+        entry.snapshot.state = entry
+            .snapshot
+            .prepared_status
+            .clone()
+            .expect("retained prepared status");
+        if let Some(scheduled) = &mut request.scheduled {
+            scheduled.retain_verified_pin();
+        }
+    }
+    Ok(true)
+}
+
+async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<(), LiveError> {
+    let sources = store::config().sources;
+    let capture_due = entry.capture_due(time());
+    if capture_due {
+        request.prepared_sources = Some(PreparedSourceArchive::default());
+    }
+    let initial = observe(request, sources.governance, id).await?;
+    let action = initial.action;
+    entry.family.clone_from(&initial.family);
+    let unavailable = initial.unavailable_analysis();
+    match apply_observation(entry, &initial) {
+        VotingWindow::ConfirmedClosed => entry.snapshot.state = "Voting closed".into(),
+        VotingWindow::Unknown => entry.snapshot.state = "Voting window unverified".into(),
+        VotingWindow::Ineligible => entry.snapshot.state = "Outside public voting scope".into(),
+        VotingWindow::AcceptingVotes if let Some(status) = unavailable => {
+            entry.snapshot.state = status.into();
+        }
+        VotingWindow::AcceptingVotes
+            if initial.voting.decision_status != 1 && entry.snapshot.result.is_some() =>
+        {
+            entry.snapshot.state = "Prepared before the decision · Historical evidence".into();
+        }
+        VotingWindow::AcceptingVotes if !capture_due && entry.snapshot.result.is_some() => {
+            entry.snapshot.state = entry
+                .snapshot
+                .prepared_status
+                .clone()
+                .unwrap_or_else(|| "Prepared".into());
+        }
+        VotingWindow::AcceptingVotes
+            if initial.voting.decision_status == 1 && request.needs_wire_replies() =>
+        {
+            if let Some(pin) = entry
+                .evidence_basis
+                .as_ref()
+                .filter(|basis| {
+                    basis.analysis_version == nexus_review_engine::ANALYSIS_VERSION
+                        && entry.recheck_identity == Some(initial.review_identity)
+                })
+                .and_then(|basis| basis.registry_version)
+                && revalidate(request, entry, sources, id, &initial, pin).await?
+            {
+                return Ok(());
+            }
+            let first = request.receipts.len();
+            let administration_identity = match action {
+                Some(PreparedAction::Provider(hash)) => {
+                    Some(AdministrationIdentity::AddOrRemoveNodeProvider(hash))
+                }
+                Some(PreparedAction::Executable(UPDATE_OPERATOR, payload_hash)) => {
+                    Some(AdministrationIdentity::ExecuteNnsFunction {
+                        function: UPDATE_OPERATOR,
+                        payload_hash,
+                    })
+                }
+                _ => None,
+            };
+            let analysis = match (administration_identity, executable(action)) {
+                (Some(identity), _) => administration::prepare(request, sources, id, identity)
+                    .await
+                    .map(|review| PreparedAnalysis::Administration(Box::new(review))),
+                (_, Some((governance::SPLIT_SUBNET_FUNCTION, _))) => {
+                    split::observe(request, sources, &[id])
+                        .await
+                        .map(|split| PreparedAnalysis::Split(Box::new(split)))
+                }
+                (_, Some((MERGE_SUBNETS | UPDATE_SUBNET, _))) => {
+                    subnet_operations::inspect(request, sources, id)
+                        .await
+                        .map(|operation| PreparedAnalysis::SubnetOperation(Box::new(operation)))
+                }
+                (_, Some((43 | 44, _))) => boundary::review(request, sources, &[id])
+                    .await
+                    .map(|review| PreparedAnalysis::Boundary(Box::new(review))),
+                (_, Some((25..=27, _))) => firewall::prepare(request, sources, id)
+                    .await
+                    .map(|review| PreparedAnalysis::Firewall(Box::new(review))),
+                (_, Some((function, _))) if governance::is_membership(function) => {
+                    match review(request, sources, &[id]).await {
+                        Ok((review, _)) => {
+                            let profiles =
+                                membership_profiles(request, sources.registry, &review).await;
+                            Ok(PreparedAnalysis::Membership(Box::new((review, profiles))))
+                        }
+                        Err(error) => Err(error),
+                    }
+                }
+                _ => {
+                    entry.snapshot.state = "No prepared analysis for this action".into();
+                    return Ok(());
+                }
+            };
+            let end = request.receipts.len();
+            let current = observe(request, sources.governance, id).await?;
+            let window = apply_observation(entry, &current);
+            if window == VotingWindow::ConfirmedClosed {
+                entry.snapshot.state = "Voting closed".into();
+                return Ok(());
+            }
+            if window != VotingWindow::AcceptingVotes
+                || current.action != action
+                || current.voting.decision_status != initial.voting.decision_status
+                || current.review_identity != initial.review_identity
+            {
+                entry.snapshot.state = "Analysis stopped because the proposal changed".into();
+                return Ok(());
+            }
+            let analysis = analysis?;
+            let renewing = entry.snapshot.result.is_some();
+            if renewing {
+                if let Some(failed) = request.receipts.iter().find(|row| row.reject.is_some()) {
+                    return Err(source_error(
+                        failed.id,
+                        "A source call failed during the evidence refresh",
+                    ));
+                }
+                if entry
+                    .evidence_basis
+                    .as_ref()
+                    .and_then(|basis| basis.registry_version)
+                    .is_some_and(|version| request.version.is_none_or(|current| current < version))
+                {
+                    let head = request.receipts.iter().rev().find(|row| {
+                        row.source == sources.registry && row.method == "get_latest_version"
+                    });
+                    return Err(head.map_or(
+                        LiveError::InvalidEvidence(ReviewError::InvalidCapture(id)),
+                        |receipt| {
+                            source_error(
+                                receipt.id,
+                                "The evidence refresh did not establish the same or a newer Registry pin",
+                            )
+                        },
+                    ));
+                }
+            }
+            let action = executable(action);
+            let archive = request
+                .prepared_sources
+                .as_ref()
+                .expect("preparation captures source replies");
+            if archive.overflow {
+                if renewing {
+                    return Err(LiveError::SourceBytes);
+                }
+                entry.snapshot.state = "Source evidence exceeds the spike byte limit".into();
+                return Ok(());
+            }
+            let source_replies = Some(&archive.replies);
+            let version = nexus_review_engine::ANALYSIS_VERSION;
+            let mut status = "Prepared";
+            let mut may_recheck = false;
+            let (schema, bytes) = match analysis {
+                PreparedAnalysis::Membership(review) => {
+                    let (review, profiles) = *review;
+                    let with_profiles = profiles.map(|profiles| {
+                        may_recheck = membership_recheckable(&review, &profiles);
+                        candid::encode_args((
+                            version,
+                            sources,
+                            &review,
+                            &request.receipts,
+                            source_replies,
+                            profiles,
+                        ))
+                    });
+                    match with_profiles {
+                        Some(Ok(bytes)) if bytes.len() <= MAX_RESULT_BYTES => (7, Ok(bytes)),
+                        Some(Err(error)) => (7, Err(error)),
+                        _ => (
+                            1,
+                            candid::encode_args((
+                                version,
+                                sources,
+                                &review,
+                                &request.receipts,
+                                source_replies,
+                            )),
+                        ),
+                    }
+                }
+                PreparedAnalysis::Split(split) => (
+                    2,
+                    encode_specialist(request, sources, split, &archive.replies),
+                ),
+                PreparedAnalysis::SubnetOperation(operation) => {
+                    if !operation.matches_preparation(action) {
+                        entry.snapshot.state =
+                            "Analysis stopped because the operation changed".into();
+                        return Ok(());
+                    }
+                    status = if !operation.has_pinned_context() {
+                        "Prepared instruction · Registry context incomplete"
+                    } else if action.is_some_and(|(function, _)| function == MERGE_SUBNETS) {
+                        "Prepared · bounded routing coverage"
+                    } else {
+                        "Prepared"
+                    };
+                    (
+                        3,
+                        encode_specialist(request, sources, operation, &archive.replies),
+                    )
+                }
+                PreparedAnalysis::Boundary(review) => {
+                    if !review.matches_preparation(id, action) {
+                        entry.snapshot.state =
+                            "Analysis stopped because the Boundary proposal changed".into();
+                        return Ok(());
+                    }
+                    if !review.publication_ready() {
+                        status = "Prepared · Boundary eligibility or verification incomplete";
+                    }
+                    (
+                        4,
+                        encode_specialist(request, sources, review, &archive.replies),
+                    )
+                }
+                PreparedAnalysis::Firewall(review) => {
+                    may_recheck = review.projected();
+                    if !review.matches_preparation(action) {
+                        entry.snapshot.state =
+                            "Analysis stopped because the Firewall proposal changed".into();
+                        return Ok(());
+                    }
+                    if !review.projected() {
+                        status = "Prepared · Firewall comparison unavailable";
+                    }
+                    (
+                        5,
+                        encode_specialist(request, sources, review, &archive.replies),
+                    )
+                }
+                PreparedAnalysis::Administration(review) => {
+                    status = if review.accepted() {
+                        "Prepared · proposal-specified records"
+                    } else {
+                        "Prepared · Administration evidence incomplete"
+                    };
+                    (
+                        6,
+                        encode_administration(request, sources, review, first..end),
+                    )
+                }
+            };
+            let bytes = bytes.expect("encode factual result");
+            if bytes.len() > MAX_RESULT_BYTES {
+                if renewing {
+                    return Err(LiveError::ResultLimit);
+                }
+                entry.snapshot.state = "Analysis exceeds the spike byte limit".into();
+            } else {
+                entry.snapshot.result_sha256 = Some(sha256(&bytes));
+                entry.snapshot.result_schema = Some(schema);
+                entry.snapshot.result = Some(bytes);
+                entry.snapshot.prepared_status = Some(status.into());
+                let prepared_at_ns = time();
+                entry.evidence_basis = Some(PreparedBasis {
+                    registry_version: request.version,
+                    prepared_at_ns,
+                    refresh_after_ns: prepared_at_ns.saturating_add(EVIDENCE_REFRESH_AGE),
+                    analysis_version: version,
+                    revalidation: None,
+                });
+                entry.recheck_identity = (may_recheck
+                    && matches!(schema, 5 | 7)
+                    && request.receipts.iter().all(|row| row.reject.is_none()))
+                .then_some(current.review_identity);
+                entry.snapshot.state = status.into();
+            }
+        }
+        VotingWindow::AcceptingVotes if initial.voting.decision_status == 1 => {
+            entry.snapshot.state = "Action changed; waiting to prepare the new revision".into();
+        }
+        VotingWindow::AcceptingVotes => {
+            entry.snapshot.state = "Historical before-state unavailable".into();
+        }
+    }
+    Ok(())
+}
+
+fn encode_specialist<T: CandidType>(
+    request: &Request,
+    sources: Sources,
+    result: T,
+    archive: &[PreparedSourceReply],
+) -> candid::Result<Vec<u8>> {
+    candid::encode_args((
+        nexus_review_engine::ANALYSIS_VERSION,
+        sources,
+        LiveResponse {
+            registry_version: request.version,
+            outcome: Ok(result),
+            receipts: request.receipts.clone(),
+            usage: request.usage(),
+        },
+        Some(archive),
+    ))
+}
+
+fn encode_administration(
+    request: &Request,
+    sources: Sources,
+    review: Box<administration::AdministrationObservation>,
+    capture: std::ops::Range<usize>,
+) -> candid::Result<Vec<u8>> {
+    // Portable validation replays the specialist's capture sequence.
+    // The outer lifecycle reads still count against the shared budget.
+    let offset = capture.start as u64;
+    let end = capture.end as u64;
+    let receipts: Vec<_> = request.receipts[capture]
+        .iter()
+        .cloned()
+        .map(|mut row| {
+            row.id -= offset;
+            row
+        })
+        .collect();
+    let replies: Vec<_> = request
+        .prepared_sources
+        .as_ref()
+        .expect("preparation captures source replies")
+        .replies
+        .iter()
+        .filter(|row| row.observation > offset && row.observation <= end)
+        .map(|row| PreparedSourceReply {
+            observation: row.observation - offset,
+            argument: row.argument.clone(),
+            reply: row.reply.clone(),
+        })
+        .collect();
+    let mut usage = request.usage();
+    usage.calls = receipts.len() as u32;
+    usage.source_bytes = receipts.iter().map(|row| row.reply_bytes).sum();
+    candid::encode_args((
+        nexus_review_engine::ANALYSIS_VERSION,
+        sources,
+        LiveResponse {
+            registry_version: request.version,
+            outcome: Ok(review),
+            receipts,
+            usage,
+        },
+        Some(replies),
+    ))
+}

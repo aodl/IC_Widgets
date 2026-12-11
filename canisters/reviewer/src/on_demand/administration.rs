@@ -142,7 +142,7 @@ async fn observe_administration(
     let guard = RequestGuard::acquire()?;
     let mut request = Request::new(guard.0);
     let result = observe(
-        &mut AdministrationReads::Live(&mut request),
+        &mut AdministrationReads::Live(&mut request, 0),
         capture::sources(),
         selection,
     )
@@ -150,10 +150,44 @@ async fn observe_administration(
     Ok(request.finish(result))
 }
 
+#[cfg(feature = "prepared-results")]
+pub(super) async fn prepare(
+    request: &mut Request,
+    sources: Sources,
+    proposal: u64,
+    identity: AdministrationIdentity,
+) -> Result<AdministrationObservation, LiveError> {
+    let preceding = request.receipts.len() as u64;
+    let row = observe(
+        &mut AdministrationReads::Live(request, preceding),
+        sources,
+        AdministrationSelection {
+            proposal,
+            predecessor: None,
+            operators: vec![],
+            nodes: vec![],
+        },
+    )
+    .await?;
+    if row.initial.status != 1 || row.initial.identity != identity {
+        return Err(LiveError::InvalidEvidence(
+            super::ReviewError::InvalidCapture(proposal),
+        ));
+    }
+    Ok(row)
+}
+
+#[cfg(feature = "prepared-results")]
+impl AdministrationObservation {
+    pub(super) fn accepted(&self) -> bool {
+        self.accepted
+    }
+}
+
 // Only this capture can replay its own bounded source calls. The ordinary
 // observation and portable validation use the same projection and adjudication.
 enum AdministrationReads<'a> {
-    Live(&'a mut Request),
+    Live(&'a mut Request, u64),
     Portable {
         receipts: &'a [LiveReceipt],
         offset: usize,
@@ -166,7 +200,7 @@ enum AdministrationReads<'a> {
 impl AdministrationReads<'_> {
     fn set_pin(&mut self, version: u64) {
         match self {
-            Self::Live(request) => request.version = Some(version),
+            Self::Live(request, _) => request.version = Some(version),
             Self::Portable { pin, .. } => *pin = Some(version),
         }
     }
@@ -198,10 +232,14 @@ impl AdministrationReads<'_> {
             ..
         } = self
         else {
-            let Self::Live(request) = self else {
+            let Self::Live(request, preceding) = self else {
                 unreachable!()
             };
-            return request.read(source, method, calls).await;
+            let mut replies = request.read(source, method, calls).await?;
+            for reply in &mut replies {
+                reply.id -= *preceding;
+            }
+            return Ok(replies);
         };
         let mut replies = Vec::with_capacity(calls.len());
         for (item, arguments) in calls {
@@ -904,7 +942,7 @@ async fn relationships(
     }
     request.version = Some(binding.registry);
     let current = proposal(
-        &mut AdministrationReads::Live(request),
+        &mut AdministrationReads::Live(request, 0),
         sources.governance,
         binding.selection.proposal,
     )
@@ -1109,7 +1147,7 @@ async fn relationships(
         ));
     }
     let lifecycle = proposal(
-        &mut AdministrationReads::Live(request),
+        &mut AdministrationReads::Live(request, 0),
         sources.governance,
         binding.selection.proposal,
     )

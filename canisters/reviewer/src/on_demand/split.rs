@@ -124,7 +124,7 @@ fn migration_paths(row: &SplitRegistryValue) -> Option<Vec<Principal>> {
     Some(subnets)
 }
 
-async fn observe(
+pub(super) async fn observe(
     request: &mut Request,
     sources: Sources,
     ids: &[u64],

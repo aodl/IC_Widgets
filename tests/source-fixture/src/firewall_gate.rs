@@ -1,5 +1,5 @@
 //! Synthetic Governance pages and pinned rule records for the Firewall browser gate.
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use nexus_ic_sources::governance::{
     Action, ExecuteNnsFunction, ListRequest, ListResponse, Proposal, ProposalId, ProposalInfo,
@@ -10,6 +10,7 @@ use super::registry_fixture::{MODE, prepare_direct_registry, set_direct_registry
 type Fixture = (u64, i32, Vec<u8>);
 thread_local! {
     static PROPOSALS: RefCell<Vec<Fixture>> = const { RefCell::new(Vec::new()) };
+    static VOTING_DEADLINE: Cell<Option<u64>> = const { Cell::new(None) };
 }
 
 #[ic_cdk::update]
@@ -26,10 +27,22 @@ fn prepare_firewall_gate(proposals: Vec<(u64, i32, Vec<u8>)>, replica: Vec<u8>, 
     proposals.sort_by_key(|row| std::cmp::Reverse(row.0));
     assert!(proposals.windows(2).all(|rows| rows[0].0 > rows[1].0));
     PROPOSALS.replace(proposals);
+    VOTING_DEADLINE.set(None);
     MODE.set(1);
     prepare_direct_registry();
     set_direct_registry_record("firewall_rules_replica_nodes".into(), Some(replica));
     set_direct_registry_record("firewall_rules_global".into(), Some(global));
+}
+
+#[ic_cdk::update]
+fn prepare_certified_firewall_gate(
+    proposals: Vec<(u64, i32, Vec<u8>)>,
+    replica: Vec<u8>,
+    global: Vec<u8>,
+    deadline: u64,
+) {
+    prepare_firewall_gate(proposals, replica, global);
+    VOTING_DEADLINE.set(Some(deadline));
 }
 
 fn projection((id, function, payload): &Fixture, full: bool) -> ProposalInfo {
@@ -37,7 +50,7 @@ fn projection((id, function, payload): &Fixture, full: bool) -> ProposalInfo {
         id: Some(ProposalId { id: *id }),
         status: 1,
         reward_status: Some(1),
-        deadline_timestamp_seconds: None,
+        deadline_timestamp_seconds: VOTING_DEADLINE.get(),
         topic: 8,
         proposal_timestamp_seconds: 100,
         executed_timestamp_seconds: 0,

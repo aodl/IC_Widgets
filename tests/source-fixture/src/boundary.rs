@@ -24,6 +24,7 @@ thread_local! {
     static MODE: Cell<Option<u8>> = const { Cell::new(None) };
     static HEAD_READS: Cell<u64> = const { Cell::new(0) };
     static INDIVIDUAL_READS: Cell<u64> = const { Cell::new(0) };
+    static VOTING_DEADLINE: Cell<Option<u64>> = const { Cell::new(None) };
 }
 const PIN: u64 = 70_000;
 const IDS: [u64; 4] = [990_430, 990_440, 990_470, 990_431];
@@ -35,7 +36,14 @@ fn load_boundary_fixture(mode: u8) {
     MODE.set(Some(mode));
     HEAD_READS.set(0);
     INDIVIDUAL_READS.set(0);
+    VOTING_DEADLINE.set(None);
     super::replay::clear();
+}
+
+#[ic_cdk::update]
+fn load_prepared_boundary_fixture(mode: u8, deadline: u64) {
+    load_boundary_fixture(mode);
+    VOTING_DEADLINE.set(Some(deadline));
 }
 
 #[derive(CandidType, Deserialize)]
@@ -133,7 +141,7 @@ fn proposal(proposal_id: u64, status: i32) -> Option<ProposalInfo> {
     let mut row = super::proposal(proposal_id, true);
     row.topic = 26;
     row.reward_status = Some(1);
-    row.deadline_timestamp_seconds = Some(1_800_000_000 + proposal_id);
+    row.deadline_timestamp_seconds = VOTING_DEADLINE.get().or(Some(1_800_000_000 + proposal_id));
     row.status = status;
     let body = row.proposal.as_mut().unwrap();
     body.title = Some(title.into());

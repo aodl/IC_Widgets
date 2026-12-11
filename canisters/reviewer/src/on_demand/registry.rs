@@ -153,18 +153,43 @@ type CacheKey = (Principal, &'static str, &'static str, u64, RecordKey);
 struct CachedValue {
     value: Option<(Vec<u8>, RecordStamp)>,
     receipts: Vec<LiveReceipt>,
+    #[cfg(feature = "prepared-results")]
+    wire: Option<Vec<super::PreparedSourceReply>>,
 }
 
 impl CachedValue {
+    fn has_wire(&self) -> bool {
+        #[cfg(feature = "prepared-results")]
+        if self.wire.is_some() {
+            return true;
+        }
+        false
+    }
+
     fn weight(&self) -> usize {
+        #[cfg(feature = "prepared-results")]
+        let wire_bytes = self.wire.as_ref().map_or(0, |replies| {
+            replies
+                .iter()
+                .map(|row| {
+                    std::mem::size_of_val(row)
+                        + row.argument.len()
+                        + row.reply.as_ref().map_or(0, Vec::len)
+                })
+                .sum()
+        });
+        #[cfg(not(feature = "prepared-results"))]
+        let wire_bytes = 0;
         // Charge receipt allocation and index/key overhead as well as value bytes.
-        384 + self.value.as_ref().map_or(0, |(bytes, stamp)| {
-            bytes.len() + 8 * stamp.chunk_observations.len()
-        }) + self
-            .receipts
-            .iter()
-            .map(|r| 256 + r.item.len() + r.method.len())
-            .sum::<usize>()
+        384 + wire_bytes
+            + self.value.as_ref().map_or(0, |(bytes, stamp)| {
+                bytes.len() + 8 * stamp.chunk_observations.len()
+            })
+            + self
+                .receipts
+                .iter()
+                .map(|r| 256 + r.item.len() + r.method.len())
+                .sum::<usize>()
     }
 
     fn materialize(
@@ -172,6 +197,19 @@ impl CachedValue {
         request: &mut Request,
     ) -> Result<Option<(Vec<u8>, RecordStamp)>, LiveError> {
         let ids = request.reuse_receipts(&self.receipts)?;
+        #[cfg(feature = "prepared-results")]
+        if let Some(archive) = &mut request.prepared_sources {
+            let replies = self
+                .wire
+                .as_ref()
+                .expect("prepared cache lookup requires wire evidence");
+            for (id, reply) in ids.iter().zip(replies) {
+                archive.record(super::PreparedSourceReply {
+                    observation: *id,
+                    ..reply.clone()
+                });
+            }
+        }
         Ok(self.value.as_ref().map(|(bytes, stamp)| {
             (
                 bytes.clone(),
@@ -194,8 +232,11 @@ struct RecordCache {
 }
 
 impl RecordCache {
-    fn get(&mut self, key: &CacheKey) -> Option<CachedValue> {
+    fn get(&mut self, key: &CacheKey, needs_wire: bool) -> Option<CachedValue> {
         let (age, value) = self.rows.get_mut(key)?;
+        if needs_wire && !value.has_wire() {
+            return None;
+        }
         self.order.remove(&(*age, key.clone()));
         self.clock += 1;
         *age = self.clock;
@@ -205,8 +246,17 @@ impl RecordCache {
 
     fn insert(&mut self, key: CacheKey, value: CachedValue) -> u32 {
         let weight = value.weight();
-        if weight > ENTRY_BYTES || self.rows.contains_key(&key) {
+        if weight > ENTRY_BYTES {
             return 0;
+        }
+        if let Some((age, previous)) = self.rows.get(&key) {
+            if previous.has_wire() || !value.has_wire() {
+                return 0;
+            }
+            let age = *age;
+            self.bytes -= previous.weight();
+            self.order.remove(&(age, key.clone()));
+            self.rows.remove(&key);
         }
         let mut evictions = 0;
         while self.rows.len() >= RECORDS || self.bytes + weight > BYTES {
@@ -262,7 +312,11 @@ impl Resolver<'_> {
             );
             let cached = self
                 .pinned
-                .then(|| RECORD_CACHE.with_borrow_mut(|cache| cache.get(&cache_key)))
+                .then(|| {
+                    RECORD_CACHE.with_borrow_mut(|cache| {
+                        cache.get(&cache_key, self.request.needs_wire_replies())
+                    })
+                })
                 .flatten();
             if let Some(cached) = cached {
                 self.request.cache.record_hits += 1;
@@ -384,7 +438,7 @@ impl Resolver<'_> {
             if self.pinned
                 && let Some(value) = cache_value
             {
-                let receipts = std::iter::once(id)
+                let receipts: Vec<_> = std::iter::once(id)
                     .chain(
                         value
                             .iter()
@@ -392,9 +446,21 @@ impl Resolver<'_> {
                     )
                     .map(|id| self.request.receipts[id as usize - 1].clone())
                     .collect();
+                #[cfg(feature = "prepared-results")]
+                let wire = self.request.prepared_sources.as_ref().and_then(|archive| {
+                    receipts
+                        .iter()
+                        .map(|row| archive.lookup(row.id).cloned())
+                        .collect()
+                });
+                let cached = CachedValue {
+                    value,
+                    receipts,
+                    #[cfg(feature = "prepared-results")]
+                    wire,
+                };
                 RECORD_CACHE.with_borrow_mut(|cache| {
-                    self.request.cache.evictions +=
-                        cache.insert(cache_key, CachedValue { value, receipts });
+                    self.request.cache.evictions += cache.insert(cache_key, cached);
                 });
             }
             records[index] = Some(record);
@@ -528,6 +594,8 @@ mod cache_tests {
         CachedValue {
             value: None,
             receipts: vec![],
+            #[cfg(feature = "prepared-results")]
+            wire: None,
         }
     }
 
@@ -537,14 +605,37 @@ mod cache_tests {
         for id in 0..RECORDS as u32 {
             assert_eq!(cache.insert(key(5, id), missing()), 0);
         }
-        assert!(cache.get(&key(5, 0)).is_some());
-        assert!(cache.get(&key(6, 0)).is_none());
+        assert!(cache.get(&key(5, 0), false).is_some());
+        assert!(cache.get(&key(6, 0), false).is_none());
         let mut different_source = key(5, 0);
         different_source.0 = Principal::management_canister();
-        assert!(cache.get(&different_source).is_none());
+        assert!(cache.get(&different_source, false).is_none());
         assert_eq!(cache.insert(key(5, RECORDS as u32), missing()), 1);
-        assert!(cache.get(&key(5, 1)).is_none());
-        assert!(cache.get(&key(5, 0)).is_some());
+        assert!(cache.get(&key(5, 1), false).is_none());
+        assert!(cache.get(&key(5, 0), false).is_some());
+    }
+
+    #[cfg(feature = "prepared-results")]
+    #[test]
+    fn archive_reads_require_wire_and_charge_its_bytes_to_the_existing_cache() {
+        let mut cache = RecordCache::default();
+        let k = key(5, 0);
+        cache.insert(k.clone(), missing());
+        let receipt_only_bytes = cache.bytes;
+        assert!(cache.get(&k, false).is_some());
+        assert!(cache.get(&k, true).is_none());
+        let mut captured = missing();
+        captured.wire = Some(vec![super::super::PreparedSourceReply {
+            observation: 1,
+            argument: vec![0; 16],
+            reply: Some(vec![0; 64]),
+        }]);
+        cache.insert(k.clone(), captured);
+        assert!(cache.bytes >= receipt_only_bytes + 80);
+        assert_eq!(cache.rows.len(), 1);
+        assert_eq!(cache.order.len(), 1);
+        assert!(cache.get(&k, true).is_some());
+        assert!(cache.get(&key(6, 0), true).is_none());
     }
 
     #[test]
@@ -562,9 +653,11 @@ mod cache_tests {
                 },
             )),
             receipts: vec![],
+            #[cfg(feature = "prepared-results")]
+            wire: None,
         };
         cache.insert(key(5, 0), entry(ENTRY_BYTES));
-        assert!(cache.get(&key(5, 0)).is_none());
+        assert!(cache.get(&key(5, 0), false).is_none());
         let mut evicted = 0;
         for id in 0..128 {
             evicted += cache.insert(key(5, id), entry(ENTRY_BYTES - 384));

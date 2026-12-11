@@ -49,14 +49,111 @@ function gatewayResponse({ port, origin }, method, path) {
   });
 }
 
-export async function verifyEmbeddedGateway(project, alias, option) {
-  const catalogue = typeof option === "object" ? option : undefined;
-  const canisters = await localCanisters(project, alias, typeof option === "string" ? option : undefined);
+export async function verifyPreparedOverviewGateway(canisters, host, time) {
+  const { verify, observed, responses } = await verifiedGateway(canisters, { retain: true, time });
+  const embed = await verify('GET', '/embed', 200);
+  assert.match(embed.toString(), /<title>/);
+  const page = await verify('GET', '/proposals', 200);
+  assert.match(page.toString(), /<h1>NNS proposals<\/h1>/);
+  assert.deepEqual(await verify('GET', '/proposals/', 200), page);
+  assert.deepEqual(await verify('GET', '/prepared-overview.html', 200), page);
+  await verify('HEAD', '/proposals', 200);
+  const response = await gatewayResponse(canisters, 'GET', '/proposals');
+  const csp = response.headers.find(([name]) => name === 'content-security-policy')?.[1];
+  assert.ok(csp.endsWith('frame-ancestors ' + host));
+  const paths = [...page.toString().matchAll(/(?:src|href)="(\/(?:app\.[a-f0-9]{64}\.js|styles\.[a-f0-9]{64}\.css))"/g)]
+    .map(match => match[1]);
+  const preloaded = [...page.toString().matchAll(/rel="modulepreload" href="(\/app\.[a-f0-9]{64}\.js)"/g)]
+    .map(match => match[1]);
+  assert.deepEqual(paths.filter(path => !preloaded.includes(path)).map(path => path.split('.').at(-1)).sort(), ['css', 'js']);
+  const checked = new Set();
+  const deferred = new Set();
+  const imports = new Set();
+  for (const path of paths) {
+    if (checked.has(path)) continue;
+    checked.add(path);
+    const bytes = await verify('GET', path, 200);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), path.split('.')[1]);
+    await verify('HEAD', path, 200);
+    if (path.endsWith('.js')) {
+      const source = bytes.toString();
+      for (const [, name] of source.matchAll(/["']\.\/(app\.[a-f0-9]{64}\.js)["']/g)) {
+        paths.push('/' + name);
+        imports.add('/' + name);
+      }
+      for (const [, name] of source.matchAll(/import\(["']\.\/(app\.[a-f0-9]{64}\.js)["']\)/g)) {
+        deferred.add('/' + name);
+      }
+    }
+  }
+  assert.ok(preloaded.every(path => imports.has(path) && !deferred.has(path)));
+  await verify('GET', '/fixture.json', 404);
+  return { observed, responses, deferred: [...deferred], preloaded };
+}
+
+export async function verifyPreparedHostGateway(canisters, widgetOrigin, time, { previous = false } = {}) {
+  const { verify, observed, responses } = await verifiedGateway(canisters, { host: true, retain: true, time });
+  for (const path of ['/', '/catalogue.json', '/styles.css', '/app.js', '/bridge.js',
+    '/presentation.js', '/composition.js', '/storage.js']) {
+    await verify('GET', path, 200);
+  }
+  const catalogue = JSON.parse(responses.get('/catalogue.json').body.toString());
+  if (previous) {
+    assert.ok(catalogue.dashboard.views.every(view => view.id !== 'proposal-overview'));
+    assert.ok(catalogue.widgets.every(entry => entry.definition !== 'prepared-overview'));
+    return { catalogue, observed, responses };
+  }
+  const first = catalogue.dashboard.views[0];
+  assert.equal(first.id, 'proposal-overview');
+  assert.deepEqual(first.bindings, []);
+  assert.equal(first.widgets.length, 1);
+  const entry = catalogue.widgets.find(widget => widget.definition === first.widgets[0].definition);
+  assert.equal(entry.origin, widgetOrigin);
+  assert.equal(entry.path, '/proposals');
+  assert.equal(entry.downloads, true);
+  return { catalogue, observed, responses };
+}
+
+export async function verifyPreparedOverviewRollback(inspector, host, time) {
+  const widget = await verifiedGateway(inspector, { time });
+  await widget.verify('GET', '/embed', 200);
+  await widget.verify('GET', '/proposals', 404);
+  const dashboard = await verifiedGateway(host, { host: true, time });
+  await dashboard.verify('GET', '/', 200);
+  const catalogue = JSON.parse((await dashboard.verify('GET', '/catalogue.json', 200)).toString());
+  assert.ok(catalogue.dashboard.views.length);
+  assert.ok(catalogue.dashboard.views.every(view => view.id !== 'proposal-overview'));
+  assert.ok(catalogue.widgets.every(entry => entry.definition !== 'prepared-overview'));
+  return { inspector: widget.observed, host: dashboard.observed };
+}
+
+export async function verifyPreparedTrackerGateway(canisters, hostOrigin, time, assetGraphPath) {
+  const { verify, observed, responses } = await verifiedGateway(canisters, { tracker: true, retain: true, time });
+  const graph = JSON.parse(await readFile(assetGraphPath, 'utf8')).production;
+  assert.ok(graph['/memo-tracker']);
+  for (const [path, asset] of Object.entries(graph)) {
+    if (path === '/') continue;
+    const body = await verify('GET', path, 200);
+    assert.equal(createHash('sha256').update(body).digest('hex'), asset.sha256, path);
+    assert.equal(body.length, asset.bytes, path);
+  }
+  const policy = responses.get('/memo-tracker').headers['content-security-policy'];
+  assert.equal(policy.split(';').find(row => row.trim().startsWith('frame-ancestors '))?.trim(),
+    'frame-ancestors ' + hostOrigin);
+  assert.equal(observed.length, 9);
+  const metrics = responses.get('/memo-tracker').body.toString().match(/href="(\/metrics\.css\?v=[\w-]+)"/)?.[1];
+  assert.ok(metrics, 'The certified Tracker document must name its versioned metrics stylesheet.');
+  assert.deepEqual(await verify('GET', metrics, 200), responses.get('/metrics.css').body);
+  return { observed, responses };
+}
+
+async function verifiedGateway(canisters, { host = false, tracker = false, retain = false, time } = {}) {
   const principal = Principal.fromText(canisters.frontend).toUint8Array();
   const status = await fetch('http://127.0.0.1:' + canisters.port + '/api/v2/status');
   assert.ok(status.ok);
   const root = Cbor.decode(new Uint8Array(await status.arrayBuffer())).root_key;
   const observed = [];
+  const responses = new Map();
   async function verify(method, path, expected) {
     const gateway = await gatewayResponse(canisters, method, path);
     assert.equal(gateway.code, expected, method + ' ' + path + ': ' + gateway.body.toString().slice(0, 180));
@@ -65,7 +162,7 @@ export async function verifyEmbeddedGateway(project, alias, option) {
     const proof = verifyRequestResponsePair(
       { method, url: path, headers: [], body: [], certificate_version: [2] },
       { status_code: gateway.code, headers, body: gateway.body },
-      principal, BigInt(Date.now()) * 1_000_000n, 300_000_000_000n, root, 2,
+      principal, time ?? BigInt(Date.now()) * 1_000_000n, 300_000_000_000n, root, 2,
     );
     assert.equal(proof.verificationVersion, 2);
     assert.equal(proof.response.statusCode, expected);
@@ -73,13 +170,27 @@ export async function verifyEmbeddedGateway(project, alias, option) {
     assert.equal(lookup('x-content-type-options'), 'nosniff');
     const testPage = expected === 200 && path.startsWith('/test-cases');
     const csp = lookup('content-security-policy');
-    assert.match(csp, testPage ? /connect-src 'self';/ : /connect-src 'self' https:\/\/icp-api\.io;/);
-    assert.equal(lookup('cache-control'), expected === 200 && /^\/(?:app|styles|replay)\.[a-f0-9]{64}\./.test(path)
-      ? 'public, max-age=31536000, immutable' : 'public, no-cache, no-store');
+    if (expected === 200 && ((host && path === '/') || path === '/proposals')) {
+      assert.equal(new Map(proof.response.headers).get('content-security-policy'), csp);
+    }
+    if (!tracker) {
+      assert.match(csp, testPage || host ? /connect-src 'self';/ : /connect-src 'self' https:\/\/icp-api\.io;/);
+      assert.equal(lookup('cache-control'), !host && expected === 200 && /^\/(?:app|styles|replay)\.[a-f0-9]{64}\./.test(path)
+        ? 'public, max-age=31536000, immutable' : 'public, no-cache, no-store');
+    }
     if (method === 'HEAD') assert.equal(gateway.body.length, 0);
     observed.push({ method, path, status: expected, certification: proof.verificationVersion, bytes: gateway.body.length });
+    if (retain && method === 'GET' && expected === 200) responses.set(path, { body: gateway.body, status: expected, headers: Object.fromEntries(headers) });
     return gateway.body;
   }
+
+  return { verify, observed, responses };
+}
+
+export async function verifyEmbeddedGateway(project, alias, option) {
+  const catalogue = typeof option === 'object' ? option : undefined;
+  const canisters = await localCanisters(project, alias, typeof option === 'string' ? option : undefined);
+  const { verify, observed } = await verifiedGateway(canisters);
 
   const html = await verify('GET', '/', 200);
   assert.deepEqual(await verify('GET', '/index.html', 200), html);

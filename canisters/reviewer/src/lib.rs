@@ -38,6 +38,10 @@ pub use on_demand::{
     LiveUsage, ObservedPurpose, PolicySnapshot, ProposalInspection, RegistryRole,
     RequestedReference, SplitObservation, VerifiedMembershipExecution,
 };
+#[cfg(feature = "prepared-results")]
+pub use on_demand::{
+    PreparedCatalogue, PreparedObservation, PreparedRead, PreparedSnapshot, PreparedSourceReply,
+};
 pub use registry_sync::{
     Assignment, KeyPage, ProviderPage, RecordAt, RecordEvidence, RegistryBlock, RegistryLimit,
     RegistryLimits, RegistryRecovery, RegistryStatus,
@@ -57,10 +61,14 @@ fn init(local_sources: Option<Sources>) {
         config.sources = sources;
         store::put_config(config);
     }
+    #[cfg(feature = "prepared-results")]
+    on_demand::restore_prepared_certificate();
 }
 
 #[ic_cdk::post_upgrade]
 fn post_upgrade() {
+    #[cfg(feature = "prepared-results")]
+    on_demand::restore_prepared_certificate();
     diagnostics::restore();
     ingestion::restore();
 }
