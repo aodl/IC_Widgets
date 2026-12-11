@@ -191,13 +191,26 @@ Reviewer source `1174e313ba8627b6414d08f224d0df2975337cf0` (tree `196f5bf01d3ecb
 
 Four disposable exact-Wasm tests passed. They covered the deadline with an outstanding request, a fenced reservation across UTC rollover and upgrade, a remaining allowance below the next full reservation, and upgrade from the prior prepared catalogue with its original evidence intact. The gated release rehearsal verified certified delivery, Nexus framing, exact reverse rollback and recovery of the paused prepared result. A separate Chromium run verified reopening saved evidence offline after active-result retirement.
 
+The same frozen Reviewer also passed the delayed Membership capture tests. Confirmed voting closure retired the pending result. An execution during capture withheld the obsolete analysis while the catalogue continued to show voting open. Both preserved the sibling result byte-for-byte. The run is `.local/prepared-pilot-candidate/full-window-lifecycle-regressions.log`.
+
 The 20-minute bounded mixed workload held eight entries alongside five foreground reviews. It used 226 source calls and accounted for 14,112,500,346 cycles. All 472 sampled voting observations were within 30 seconds. Closure took 20 seconds and 16 repeated reads triggered no source work. The 75-minute ordinary Registry-churn fixture kept 7,198 of 7,200 observations within 30 seconds across 37 Registry head advances. It refreshed all four location projections and retained a 16,842,752-byte stable allocation. These are disposable workloads.
 
 Run the ignored `prepared_pilot_window` tests against the frozen directory and existing fixtures. Set `PREPARED_PREVIOUS_RELEASE_DIR` to the prior exact prepared release to exercise the catalogue migration. The mixed-workload and Registry-churn reproductions are `prepared_pilot_sustains_eight_entries_and_foreground_work` and `prepared_pilot_profiles_sustained_eight_entry_work`.
 
+For a full-window rehearsal, set `PREPARED_PROFILE_FULL_PILOT=1` and `PREPARED_PROFILE_WITH_REGISTRY_CHURN=1` when running `prepared_pilot_profiles_sustained_eight_entry_work`. The clock starts before preparation. The profile checks that the pilot reaches its own deadline, then advances the replica by three minutes and reopens every accepted result as a second caller. Run the ordinary profile with `PREPARED_PROFILE_EXPECTED_PUBLICATION_MARGIN=150000000`. For the larger-result profile, also set `PREPARED_PROFILE_PADDED_RECORD_BYTES=102400` and use `PREPARED_PROFILE_EXPECTED_PUBLICATION_MARGIN=500000000`.
+
+Both full-window rehearsals prepared eight entries in 45 virtual seconds and stopped at the pilot deadline. Each observed 59 Registry head advances. After warmup, discovery observation age had a p95 of 110 seconds and a maximum of 120 seconds. In each run, 11,442 of 11,448 voting observations were within 30 seconds. Stable allocation stayed at 16,842,752 bytes after warmup. A second caller reopened all eight accepted results byte-for-byte after the stop with no new source work.
+
+| Two-hour fixture | Final active result bytes | Source calls | Accounted cycles | Replica balance decrease |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary | 233,459 | 1,556 | 59,429,606,461 | 27,605,039,893 |
+| Larger results with conservative settlement | 643,012 | 1,577 | 105,342,206,177 | 34,129,933,095 |
+
+These totals include warmup. The admission check still requires room for the next full 100-billion-cycle reservation. The production reserve gate and proposed 500-billion-cycle limit are unchanged. The logs are `full-pilot-ordinary.log` and `full-pilot-large-results.log` in `.local/prepared-pilot-candidate/`.
+
 ## Proposed authorisation checkpoint
 
-The proposed attended pilot has a maximum duration of two hours and a ceiling of 500 billion accounted cycles. Use the bounded activation method below only after separate authorisation. Six times the latest mixed 20-minute workload is about 84.6 billion accounted cycles. During an authorised pilot, measure the actual proposal mix, queue behaviour and cycle use.
+The proposed attended pilot has a maximum duration of two hours and a ceiling of 500 billion accounted cycles. Use the bounded activation method below only after separate authorisation. The full-window replica runs qualify the scheduler under their declared workload. During an authorised pilot, measure the actual proposal mix, queue behaviour and cycle use.
 
 ### Read-only production reserve sample
 

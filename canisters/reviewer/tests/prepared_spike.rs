@@ -2807,7 +2807,27 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
 fn prepared_pilot_profiles_sustained_eight_entry_work() {
     let pilot = PreparedPilot::start();
     pilot.seed_mixed_workload();
-    pilot.schedule(true);
+    let bounded = std::env::var_os("PREPARED_PROFILE_FULL_PILOT").is_some();
+    let initial_balance = pilot.pic.cycle_balance(pilot.reviewer);
+    let allowance = 500_000_000_000;
+    let duration_seconds = 7_200;
+    let deadline = if bounded {
+        pilot
+            .start_bounded(pilot.controller, duration_seconds, allowance)
+            .unwrap();
+        Some(
+            pilot
+                .catalogue()
+                .service
+                .unwrap()
+                .pilot
+                .unwrap()
+                .deadline_ns,
+        )
+    } else {
+        pilot.schedule(true);
+        None
+    };
     let mut previous = (0..24)
         .find_map(|_| {
             pilot.pic.advance_time(Duration::from_secs(5));
@@ -2842,13 +2862,23 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
             .sum()
     };
     let initial_result_bytes = result_bytes(&previous);
+    let warm_stable_bytes = pilot.stable_bytes();
     let mut age_samples = 0;
     let mut fresh_samples = 0;
+    let mut discovery_ages = Vec::new();
     let changing_registry = std::env::var_os("PREPARED_PROFILE_WITH_REGISTRY_CHURN").is_some();
     let mut advances = 0u64;
     let mut scoped_change = None;
     let mut recapture_delays = std::collections::BTreeMap::new();
-    for step in 0..900 {
+    let step_ns = 5_000_000_000;
+    let steps = if bounded { duration_seconds / 5 } else { 900 };
+    for step in 0..steps {
+        let advance = deadline.map_or(step_ns, |until| {
+            until.saturating_sub(pilot.now()).min(step_ns)
+        });
+        if advance == 0 {
+            break;
+        }
         if changing_registry && step != 0 && step % 24 == 0 {
             advances += 1;
             let mutate = |key: &str, bytes: Vec<u8>| {
@@ -2891,7 +2921,7 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
                 );
             }
         }
-        pilot.pic.advance_time(Duration::from_secs(5));
+        pilot.pic.advance_time(Duration::from_nanos(advance));
         let current = pilot.tick_to_settlement();
         let current_balance = pilot.pic.cycle_balance(pilot.reviewer);
         let now = pilot.now();
@@ -2931,6 +2961,17 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
         let before = previous.service.as_ref().unwrap();
         let after = current.service.as_ref().unwrap();
         assert!(after.reserved_today <= after.daily_allowance);
+        if let Some(deadline) = deadline {
+            let window = after.pilot.as_ref().unwrap();
+            assert_eq!(window.accounted_cycles, after.reserved_today);
+            assert!(window.accounted_cycles <= allowance);
+            if now < deadline {
+                assert!(after.enabled, "pilot paused early: {}", after.state);
+            }
+            if let Some(scan) = current.scanned_at_ns {
+                discovery_ages.push((now - scan) / 1_000_000_000);
+            }
+        }
         let new_jobs = after.jobs_started - before.jobs_started;
         if new_jobs != 0 {
             assert_eq!(new_jobs, 1);
@@ -3036,7 +3077,9 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
     }
     assert!(counts[1] >= 30);
     if changing_registry {
-        assert_eq!(advances, 37);
+        if !bounded {
+            assert_eq!(advances, 37);
+        }
         assert_eq!(recapture_delays.len(), 4);
         assert!(recapture_delays.values().all(|&delay| delay <= 960));
         assert!(counts[2] >= 32 && counts[4] == 0);
@@ -3047,7 +3090,58 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
     } else {
         assert!(counts[4] >= 32);
     }
-    pilot.schedule(false);
+    if let Some(deadline) = deadline {
+        assert!(pilot.now() >= deadline);
+        let status = previous.service.as_ref().unwrap();
+        assert!(!status.enabled);
+        assert_eq!(status.state, "Pilot deadline reached");
+        assert!(fresh_samples * 100 >= age_samples * 95);
+        assert_eq!(pilot.stable_bytes(), warm_stable_bytes);
+        let final_result_bytes = result_bytes(&previous);
+        let debit = initial_balance - pilot.pic.cycle_balance(pilot.reviewer);
+        let accepted = previous
+            .rows
+            .iter()
+            .map(|row| {
+                let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, row.id);
+                (row.id, snapshot.result.unwrap())
+            })
+            .collect::<Vec<_>>();
+        pilot.pic.advance_time(Duration::from_secs(180));
+        let paused = pilot.tick_to_settlement().service.unwrap();
+        assert_eq!(paused.state, "Pilot deadline reached");
+        assert_eq!(paused.source_calls, status.source_calls);
+        assert_eq!(paused.jobs_started, status.jobs_started);
+        for (proposal, result) in accepted {
+            let (_, snapshot) = read(&pilot.pic, pilot.reviewer, id(196, 3), proposal);
+            assert_eq!(snapshot.result.unwrap(), result);
+        }
+        assert_eq!(
+            pilot.catalogue().service.unwrap().source_calls,
+            status.source_calls
+        );
+        discovery_ages.sort_unstable();
+        println!(
+            "FULL_PILOT {}",
+            serde_json::json!({
+                "windowSeconds": duration_seconds,
+                "warmupSeconds": (start - (deadline - duration_seconds * 1_000_000_000)) / 1_000_000_000,
+                "discoveryAgeP95Seconds": discovery_ages[(discovery_ages.len() * 95).div_ceil(100) - 1],
+                "discoveryAgeMaxSeconds": discovery_ages.last(),
+                "accountedCycles": status.pilot.as_ref().unwrap().accounted_cycles,
+                "totalBalanceDecrease": debit,
+                "sourceCalls": status.source_calls,
+                "sourceReplyBytes": status.source_reply_bytes,
+                "jobsStarted": status.jobs_started,
+                "retainedResults": previous.rows.len(),
+                "resultBytes": final_result_bytes,
+                "stableBytes": warm_stable_bytes,
+                "sourceWorkAfterDeadline": paused.source_calls - status.source_calls,
+            })
+        );
+    } else {
+        pilot.schedule(false);
+    }
 }
 
 #[test]
