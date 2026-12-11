@@ -7,7 +7,7 @@ import { basename, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { build } from 'esbuild';
 import { IDL } from '@icp-sdk/core/candid';
-import { checkPreparedNexus, checkPreparedNexusZoom, preparedNexusFixture } from './check-prepared-nexus.mjs';
+import { checkPreparedNexus, checkPreparedNexusZoom, preparedNexusFixture, showCoverage } from './check-prepared-nexus.mjs';
 import { waitForFixtureSession } from '../prototypes/proposal-overview/nexus-fixture.mjs';
 import { preparedRead } from './prepared-spike-catalogue.mjs';
 
@@ -56,6 +56,11 @@ try {
     define: { LOCAL_REPLICA: 'true', REVIEWER_ID: JSON.stringify(canisterId), EMBED_WIDGET: '{}', FIXTURE_REPLAY: 'null' },
   });
   let html = await readFile(new URL('../prototypes/proposal-overview/prepared.html', import.meta.url), 'utf8');
+  if (process.env.PREPARED_READING === '1') {
+    html = (await readFile(new URL('./prepared-overview.html', import.meta.url), 'utf8'))
+      .replace('./styles.css', '/widget.css').replace('</head>', '<link rel="stylesheet" href="/style.css"></head>')
+      .replace('./app.js', '/prepared.js');
+  }
   if (preload) {
     const entry = Object.entries(bundle.metafile.outputs).find(([path]) => basename(path) === 'prepared.js')?.[1];
     assert.ok(entry);
@@ -107,7 +112,7 @@ try {
       case '/': return fulfill({ body: html, contentType: 'text/html' });
       case '/style.css': return fulfill({ body: css, contentType: 'text/css' });
       case '/widget.css': return fulfill({ body: widgetCss, contentType: 'text/css' });
-      case '/fixture.json': return fulfill({ json: { host: origin, canisterId, rootKey, widgetHost: nexus?.origin,
+      case '/fixture.json': return fulfill({ json: { host: origin, canisterId, rootKey, widgetHost: nexus?.origin, preview: process.env.PREPARED_READING === '1',
         evictionReplay: family === 'membership-eviction' && !replica.unavailable } });
       case '/before-eviction.didbin': {
         assert.equal(family, 'membership-eviction');
@@ -872,6 +877,7 @@ async function checkAdministration(page, replica) {
 
 
 async function checkLifecycleCatalogue(page) {
+  await showCoverage(page);
   await page.getByText('Public proposals awaiting a decision or accepting votes. '
     + 'Proposals ineligible for voting rewards are excluded.', { exact: true }).waitFor();
   const catalogue = page.getByRole('list', { name: 'Prepared proposals' });
@@ -896,6 +902,7 @@ async function checkLifecycleCatalogue(page) {
 
 async function checkSessionCatalogue(page) {
   const frame = page.frameLocator('iframe[title="Proposal overview"]');
+  await showCoverage(frame);
   await frame.getByText(/^Public proposals awaiting a decision/).waitFor();
   for (const [family, id] of [['Membership', 90], ['Split', 91], ['Merge', 92]]) {
     await frame.getByRole('button', { name: 'Open ' + family + ' proposal #' + id }).waitFor();
@@ -1092,6 +1099,7 @@ async function checkMembershipEviction(page, replica, queryPaths) {
   assert.equal(queryPaths.length, calls);
   await page.clock.setFixedTime(new Date());
 
+  await showCoverage(page);
   await page.getByRole('button', { name: 'Refresh proposal list' }).click();
   await page.getByText('Voting closed', { exact: true }).waitFor();
   assert.equal(await open.count(), 0);

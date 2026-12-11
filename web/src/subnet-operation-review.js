@@ -7,7 +7,7 @@ import { insertCaseRow, readCases, writeCaseRowsIf } from './review-case-store.j
 import { mapPng, markdownCopyField, renderPublicationPreview, reviewZip } from './review-export.js';
 import { publicationChoices, publicationOptions, publicationReview, publicationSettingsChanged } from './publication-preparation.js';
 import { drawMap, fitLocations, mapCoverage, mapLocations, mapProjection, mapScene } from './review-map.js';
-import { escape, markdownTable, reviewDecision } from './review-markdown.js';
+import { collapsed, escape, markdownTable, reviewDecision } from './review-markdown.js';
 import { shortIds } from './detail-model.js';
 import { nodeMap } from './map-interaction.js';
 import { dashboardLink, dashboardUrl } from './dashboard.js';
@@ -197,12 +197,16 @@ export function subnetOperationMarkdown(data, draft, style = {}, rosters = []) {
     data.pin && 'Registry ' + data.pin + (data.bracket ? ' · lifecycle bracket retained.' : ' · before-state unverified.'),
     data.finalTime && 'Final Governance observation ' + data.finalTime + '.',
     profile && '## Proposed hosting committee\n\n' + escape(profile.summary),
+    profile?.source && 'Before the instruction, the source’s ' + profile.source.members.length
+      + '-member committee hosts its routed workload. After the instruction, that workload would share the '
+      + profile.destination.members.length + '-member destination committee. Range counts do not measure actual load.',
     data.source && '**Source** · `' + data.source + '`' + (data.destination ? '\n\n**Destination** · `' + data.destination + '`' : ''),
     ...findings(data).map(escape),
     ...rosters.filter(({ role }) => role === 'result').map(({ role, label }) => '![' + label + '](' + rosterMapName(data, role) + ')'),
     profile && (profile.rows.length ? [markdownTable({ headers: topologyHeaders, rows: profile.rows }), escape(topologyNote),
       ...profile.distributions.filter(item => item.rows.length).map(item =>
-        '**' + escape(item.label) + ' by registered group**\n\n' + markdownTable({ headers: ['Committee', 'Group', 'Members'], rows: item.rows }))]
+        collapsed(escape(item.label) + ' by registered group',
+          markdownTable({ headers: ['Committee', 'Group', 'Members'], rows: item.rows })))]
       .join('\n\n') : escape(missingTopology)),
     comparison,
     data.otherFields.length && markdownTable({ headers: ['Additional supplied field', 'Requested value'], rows: data.otherFields }),

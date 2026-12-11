@@ -73,6 +73,10 @@ function show(data, restore, wire, save, publication, maps = preparedMembershipM
   detail.append(el('p', 'Registry ' + review.report.manifest.registry_version
     + ' · Checked ' + review.listed_subnets + ' of '
     + (review.total_listed_subnets[0] ?? 'an unknown number of') + ' listed subnets.'));
+  const further = el('details');
+  further.append(el('summary', 'Investigate beyond this evidence'),
+    el('p', 'The prepared result is limited to the records checked at this pin. In Nexus, open Workspace and choose the Membership review view. Enter proposal #' + proposal.id + ' to request a separate inspection. Compare its Registry pin before carrying findings across.'));
+  detail.append(further);
   const evidence = el('details');
   evidence.append(el('summary', 'Technical evidence'), el('p', 'Analysis version ' + version + ' · Revision ' + revision),
     el('p', 'Governance ' + sources.governance.toText()), el('p', 'Registry ' + sources.registry.toText()),

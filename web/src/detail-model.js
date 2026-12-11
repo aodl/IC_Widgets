@@ -104,7 +104,7 @@ export function memberEvidence(evidence, id, role, { work }) {
   };
 }
 
-function groups(distribution) {
+export function registeredGroups(distribution) {
   return distribution.groups.map(([group, count]) => ({
     label: group.Principal ? principal(group.Principal) : group.RegisteredLabel, count,
   })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
@@ -117,8 +117,8 @@ export function compositionRows(before, after) {
     const old = before.get(key);
     const next = after.get(key);
     if (!old || !next) return [];
-    const prior = new Map(groups(old).map(item => [item.label, item.count]));
-    const proposed = new Map(groups(next).map(item => [item.label, item.count]));
+    const prior = new Map(registeredGroups(old).map(item => [item.label, item.count]));
+    const proposed = new Map(registeredGroups(next).map(item => [item.label, item.count]));
     return [...new Set([...prior.keys(), ...proposed.keys()])].sort((a, b) => a.localeCompare(b)).map(group => ({
       key, group, ...definition, prior: prior.get(group) ?? 0, proposed: proposed.get(group) ?? 0,
       delta: metricDelta(prior.get(group) ?? 0, proposed.get(group) ?? 0,
@@ -133,7 +133,7 @@ export function compositionDimensions(before, after) {
     const next = after.get(key);
     if (!old || !next) return { key, ...definition };
     const partial = { beforePartial: !!old.unknown, afterPartial: !!next.unknown };
-    const ties = row => groups(row).filter(group => group.count === option(row.largest ?? []));
+    const ties = row => registeredGroups(row).filter(group => group.count === option(row.largest ?? []));
     const threshold = row => option(row.greater_than_one_third ?? [])?.nodes_required;
     return { key, ...definition,
       distinct: metricDelta(old.groups.length, next.groups.length, partial),
@@ -145,6 +145,33 @@ export function compositionDimensions(before, after) {
       ties: [ties(old), ties(next)],
     };
   });
+}
+
+export function membershipTopology(baseline, selected) {
+  const distributions = state => new Map(state?.distributions.map(([key, row]) => [branch(key), row]));
+  const before = distributions(baseline);
+  const after = distributions(selected);
+  const composition = compositionRows(before, after);
+  const dimensions = compositionDimensions(before, after);
+  const largestShare = (row, size) => {
+    const largest = option(row?.largest ?? []);
+    return largest === undefined || !size ? 'Unavailable'
+      : (row.unknown ? '≥' : '') + Math.round(largest * 100 / size) + '%';
+  };
+  for (const item of dimensions) {
+    item.largestShares = [largestShare(before.get(item.key), baseline?.member_count),
+      largestShare(after.get(item.key), selected?.member_count)];
+    const rows = [before.get(item.key), after.get(item.key)];
+    const limits = rows.map(row => option(row?.fault_budget_plus_one ?? []));
+    item.faultBudgetThresholds = limits.map(limit => limit?.nodes_required);
+    item.faultBudgetCoefficient = metricDelta(...limits.map((limit, index) =>
+      rows[index]?.unknown ? undefined : option(limit?.groups_to_reach ?? [])));
+  }
+  return {
+    composition, dimensions,
+    countries: countryComparison(composition, dimensions.find(item => item.key === 'RegisteredCountry')),
+    distances: distanceSummary(baseline?.distances, selected?.distances),
+  };
 }
 
 export function distanceSummary(before, after) {
@@ -258,10 +285,7 @@ export function reviewModel(live, context, evidence, section, replay) {
   const membership = count + ' ' + (selected.member_count === 1 ? 'member' : 'members') + ' · ' + roleSummary(members);
   const before = new Map(comparison?.baseline.distributions.map(([key, row]) => [branch(key), row]));
   const after = new Map(comparison?.selected.distributions.map(([key, row]) => [branch(key), row]));
-  const composition = compositionRows(before, after);
-  const dimensions = compositionDimensions(before, after);
-  const countries = countryComparison(composition, dimensions.find(item => item.key === 'RegisteredCountry'));
-  const distances = distanceSummary(comparison?.baseline.distances, comparison?.selected.distances);
+  const { composition, dimensions, countries, distances } = membershipTopology(comparison?.baseline, comparison?.selected);
   const coverage = assignmentCoverage(live, context);
   const evidenceNotes = [];
   const fields = { Nodes: 'node registration', Operators: 'operator and provider', DataCenters: 'data-center location and owner' };

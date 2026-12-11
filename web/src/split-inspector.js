@@ -3,6 +3,7 @@ import { reviewCheckSummary } from './review-checks.js';
 import { result } from './client.js';
 import { splitMapProfile } from './composed-scope.js';
 import { metrics } from './detail-model.js';
+import { topologyComparison } from './topology-comparison.js';
 import { nodeMap } from './map-interaction.js';
 import { onDemandBusy, onDemandRequest } from './on-demand-request.js';
 import { dashboardLink } from './dashboard.js';
@@ -239,7 +240,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
     if (data.comparison) {
       const { parent, remaining, destination } = data.comparison;
       const states = [parent, remaining.metrics, destination.metrics];
-      const dimensionRow = (label, key, project) => [label, ...states.map(state => project(state.dimensions.find(row => row.dimension === key)))];
+      const dimensionRow = (label, key, project) => [label, ...states.map(state => project(state.dimensions.find(row => row.dimension === key), state))];
       const measure = item => item?.coefficient === undefined ? 'Unavailable'
         : item.coefficient + ' / ' + item.threshold;
       const distance = value => value == null ? 'Unavailable' : (value / 1000).toFixed(0) + ' km';
@@ -252,13 +253,17 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
           ...dimensions.flatMap(key => {
             const group = metrics[key].label;
             return [
-              dimensionRow(group + ' · distinct groups', key, row => row.distinct),
-              dimensionRow(group + ' · largest group', key, row => row.largest ?? 'Unavailable'),
-              dimensionRow(group + ' · descriptive coefficient / maximum', key, row => measure(row.descriptive)),
-              dimensionRow(group + ' · consensus coefficient / maximum', key, row => measure(row.consensus)),
+              dimensionRow(group + ' · distinct groups', key, row => (row.unknown ? '≥' : '') + row.distinct),
+              dimensionRow(group + ' · largest group', key, row => row.largest === undefined ? 'Unavailable' : (row.unknown ? '≥' : '') + row.largest),
+              dimensionRow(group + ' · largest share', key, (row, state) => row.largest === undefined || !state.count
+                ? 'Unavailable' : (row.unknown ? '≥' : '') + Math.round(row.largest * 100 / state.count) + '%'),
+              dimensionRow(group + ' · unknown members', key, row => row.unknown),
+              dimensionRow(group + ' · descriptive coefficient / maximum', key, row => row.unknown ? 'Unavailable' : measure(row.descriptive)),
+              dimensionRow(group + ' · consensus coefficient / maximum', key, row => row.unknown ? 'Unavailable' : measure(row.consensus)),
             ];
           }),
           ['Registered coordinate coverage', ...states.map(state => state.distances.known + ' / ' + state.count)],
+          ['Registered distance pairs', ...states.map(state => state.distances.pairs + ' / ' + state.distances.possiblePairs)],
           ['Minimum distance', ...states.map(state => distance(state.distances.minimumMetres))],
           ['Mean distance', ...states.map(state => distance(state.distances.meanMetres))],
           ['Maximum distance', ...states.map(state => distance(state.distances.maximumMetres))],
@@ -273,6 +278,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
         const members = el('details', el('summary', 'Result roster'), el('ul', child.members.map(node => el('li',
           dashboardLink('node', node.id), node.dc ? ' · ' + node.dc : ''))));
         content.append(el('section', el('h3', title + ' · ' + child.metrics.count + ' nodes · ' + data.basis + ' basis'), interactive?.section, members,
+          child.topology && topologyComparison(child.topology, title + ' compared with the accepted parent'),
           action('Download ' + title.toLowerCase() + ' PNG', () => operate(async () => {
             const bytes = await mapBytes(key);
             if (active()) saveFile(splitMapName(data, key), bytes, 'image/png');

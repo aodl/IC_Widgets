@@ -1,35 +1,14 @@
 import { nodeMap } from './map-interaction.js';
-import { comparisonCaption, compositionDimensions, compositionRows, distanceSummary,
-  memberEvidence, shortIds, thresholdNote } from './detail-model.js';
-import { branch, deltaNode, el, principal, saveFile, table } from './view.js';
+import { membershipTopology, memberEvidence, shortIds } from './detail-model.js';
+import { el, principal, saveFile } from './view.js';
+import { topologyComparison } from './topology-comparison.js';
+import { nodeTables } from './node-table.js';
 import { mapLocations } from './review-map.js';
 import { mapPng, reportMap } from './review-export.js';
 
 function choose(label, entries) {
   const input = el('select', entries.map(([value, text]) => Object.assign(el('option', text), { value })));
   return { input, label: el('label', label, input) };
-}
-
-function topologyComparison(before, after) {
-  const distributions = state => new Map(state.distributions.map(([key, row]) => [branch(key), row]));
-  const prior = distributions(before);
-  const projected = distributions(after);
-  const dimensions = compositionDimensions(prior, projected);
-  const rows = compositionRows(prior, projected);
-  const distances = distanceSummary(before.distances, after.distances);
-  return el('details', el('summary', 'Registered topology comparison'),
-    el('p', comparisonCaption + ' A count marked ≥ is a recorded minimum.'),
-    table(['Group type', 'Distinct groups', 'Largest group', 'Nodes with missing grouping', 'Groups over one third'],
-      dimensions.map(item => [item.label, deltaNode(item.distinct), deltaNode(item.largest),
-        deltaNode(item.unknown), deltaNode(item.coefficient)])),
-    el('p', thresholdNote),
-    distances && el('div', el('p', distances.coverage),
-      table(['Registered distance', 'Before and result'], distances.columns.map(row => [row.label, deltaNode(row.delta)]))),
-    ...dimensions.flatMap(item => {
-      const groups = rows.filter(row => row.key === item.key);
-      return groups.length ? [el('details', el('summary', item.label + ' distribution'),
-        table(['Recorded group', 'Nodes'], groups.map(row => [row.group, deltaNode(row.delta)])))] : [];
-    }));
 }
 
 export function preparedMembershipMaps({ review, membership, revision }) {
@@ -40,7 +19,7 @@ export function preparedMembershipMaps({ review, membership, revision }) {
     DataCenters: new Map(membership?.data_centers.map(([id, record]) => [id, [id, record]])),
   };
   const maps = new Map();
-  for (const [id, { selected }] of membership?.comparisons ?? []) {
+  for (const [id, { baseline, selected }] of membership?.comparisons ?? []) {
     const subnet = principal(id);
     const changes = Object.entries({ Removed: selected.removed, Added: selected.added, Retained: selected.retained })
       .flatMap(([role, nodes]) => nodes.map(node => memberEvidence(evidence, principal(node), role, { work: 'settled' })));
@@ -50,7 +29,7 @@ export function preparedMembershipMaps({ review, membership, revision }) {
     const geography = mapLocations(members);
     const name = 'proposal-' + proposal.id + '-result-' + subnet + '-registry-' + version + '.png';
     let image;
-    maps.set(subnet, { changes, members, name, geography, png() {
+    maps.set(subnet, { changes, members, name, geography, topology: membershipTopology(baseline, selected), png() {
       image ??= Promise.resolve().then(() => mapPng(reportMap({
         scope: { ids: [proposal.id], subnet },
         version,
@@ -134,7 +113,8 @@ export function mountPreparedMembership({ review, membership }, maps) {
     }
     selection.input.addEventListener('change', renderMap);
     body.replaceChildren(heading, summary, record, selection.label, surface, download, status,
-      topologyComparison(profile.baseline, profile.selected));
+      topologyComparison(resultMap.topology),
+      el('details', el('summary', 'Node changes and full roster'), nodeTables(resultMap.changes)));
     renderMap();
   }
 

@@ -53,3 +53,16 @@ button[aria-disabled='true'] { cursor: wait; }
   .proposals > li { padding: .75rem; }
   .proposals > li p { margin-block: .5rem; }
 }
+
+.catalogue-summary:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem; margin: .65rem 0; }
+.catalogue-summary > div { padding: .5rem .6rem; background: #e5f1ef; border-radius: .35rem; }
+.catalogue-summary dt { font-size: .8rem; font-weight: 650; }
+.catalogue-summary dd { margin: .15rem 0; font-size: 1.35rem; font-weight: 750; color: #0d574e; }
+.catalogue-summary span { display: block; font-size: .75rem; font-weight: 400; color: #48636e; }
+.catalogue-tools { padding: 0 .65rem; }
+.catalogue-tools[open] { padding-bottom: .65rem; }
+
+.prepared-preview { border-inline-start: .2rem solid #417b71; padding-inline-start: .6rem; }
+.prepared-preview ul { list-style: none; padding: 0; margin: .45rem 0; font-weight: 700; }
+.prepared-preview p { font-size: .89rem; }

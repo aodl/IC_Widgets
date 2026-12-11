@@ -4,7 +4,7 @@ import { insertCaseRow, readCases, writeCaseRows } from './src/review-case-store
 import { pendingVote } from './src/review-drafts.js';
 import { publicationMargin, reviewCheckSummary } from './src/review-checks.js';
 import { markdownCopyField, renderPublicationPreview, reviewZip } from './src/review-export.js';
-import { escape, markdownTable, reviewDecision } from './src/review-markdown.js';
+import { escape, markdownTable, membershipNodeSections, membershipDistributionDetails, reviewDecision } from './src/review-markdown.js';
 import { action, branch, el, saveFile, styled } from './src/view.js';
 
 const encode = new TextEncoder();
@@ -55,7 +55,14 @@ function render(data, draft, style) {
     ...findings,
     'The projection leaves open whether the change has executed or the incoming nodes have synchronized.',
     ...locationLimits,
-    ...Array.from(data.maps ?? [], ([subnet, map]) => '![Resulting committee for subnet ' + subnet + '](' + map.name + ')'),
+    ...Array.from(data.maps ?? [], ([subnet, map]) => [
+      '## Resulting committee for subnet `' + subnet + '`',
+      '![Resulting committee for subnet ' + subnet + '](' + map.name + ')',
+      map.geography.mapped + ' of ' + map.geography.total + ' projected members have usable registered coordinates.',
+      ...membershipNodeSections(map.changes),
+      membershipDistributionDetails(map.topology),
+    ]).flat(),
+    !data.maps?.size && 'Node registrations and registered topology are unavailable in this prepared revision.',
     'Evidence revision `' + revision + '`. The attached certified snapshot includes '
       + (sourceReplies ? 'the retained wire requests and replies.' : 'source receipts. Raw replies are unavailable for this revision.'),
     style.footer,

@@ -13,6 +13,12 @@ const origin = 'http://nexus.localhost:8690';
 const policy = "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; ";
 const measure = process.env.PREPARED_NEXUS_MEASURE === '1';
 const accessibility = process.env.PREPARED_NEXUS_A11Y === '1';
+const readingMode = process.env.PREPARED_READING === '1';
+export async function showCoverage(scope) {
+  const toggle = scope.locator('.catalogue-tools > summary');
+  if (!await toggle.evaluate(node => node.parentElement.open)) await toggle.click();
+}
+
 
 export function preparedNexusFixture(root, widgetOrigin) {
   if (!root) throw new Error('Set PREPARED_NEXUS_ROOT to the Nexus checkout.');
@@ -23,9 +29,9 @@ export function preparedNexusFixture(root, widgetOrigin) {
     origin, foreign, widgetPolicy,
     async serve(fulfill, path) {
       if (path === '/catalogue.json') {
-        return fulfill({ headers, json: nexusFixtureCatalogue({
-          definition, title, origin: widgetOrigin, id, dashboardTitle, downloads: true,
-        }) });
+        const json = nexusFixtureCatalogue({ definition, title, origin: widgetOrigin, id, dashboardTitle, downloads: true });
+        if (readingMode) json.readingView = 'overview';
+        return fulfill({ headers, json });
       }
       const file = await nexusFixtureAsset(root, path);
       return file ? fulfill({ ...file, headers }) : fulfill({ status: 404 });
@@ -47,8 +53,9 @@ export async function checkPreparedNexusZoom(page, setZoom) {
   const initialWidth = await page.evaluate(() => innerWidth);
   assert.equal(await setZoom(2), 2);
   await page.waitForFunction(width => innerWidth <= width / 2 + 1, initialWidth);
+  await showCoverage(frame);
   const scope = await frame.locator('#overview').ariaSnapshot();
-  assert.match(scope, /heading "NNS proposals"[\s\S]*Public proposals awaiting a decision[\s\S]*Governance scan/);
+  assert.match(scope, /heading "NNS proposals"[\s\S]*Governance scan[\s\S]*Public proposals awaiting a decision/);
   await noHorizontalOverflow(page.locator('html'));
   await noHorizontalOverflow(frame.locator('html'));
   await focus.focus();
@@ -115,8 +122,40 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   await page.getByText('Connected', { exact: true }).waitFor({ state: 'attached' });
   assert.equal(await page.locator('nav[aria-label="Jump to widget"] button').count(), 0);
   assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-same-origin allow-downloads');
-  await snapshot('overview');
+  if (readingMode) {
+    const workspace = page.getByRole('button', { name: 'Workspace', exact: true });
+    await workspace.waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Edit dashboard' }).isVisible(), false);
+    const first = frame.locator('#results h2').first();
+    const firstY = Math.round((await first.boundingBox()).y);
+    assert.ok(firstY < 390, 'The first proposal starts in the upper portion of the viewport');
+    await frame.locator('.prepared-preview:not([hidden])').first().waitFor();
+    assert.equal(await frame.locator('.prepared-preview:not([hidden])').count(), 1);
+    assert.equal(await frame.locator('#prepared-count').textContent(), '1');
+    const openY = Math.round((await open.boundingBox()).y);
+    assert.ok(openY < 550, 'The first prepared result is directly actionable in the opening viewport');
+    await snapshot('overview');
+    const requests = queryPaths.length;
+    await open.click();
+    await resultSummary.waitFor();
+    assert.equal(queryPaths.length, requests, 'Opening the previewed revision reuses its certified reply');
+    const comparison = frame.getByText('Registered topology comparison', { exact: true });
+    await comparison.click();
+    await frame.getByRole('columnheader', { name: 'Groups at fault-budget threshold' }).waitFor();
+    await snapshot('membership-comparison');
+    await frame.getByText('Technical evidence', { exact: true }).click();
+    await frame.getByRole('button', { name: 'Download source evidence', exact: true }).waitFor();
+    await snapshot('membership-evidence');
+    await frame.getByRole('button', { name: 'Back to proposals', exact: true }).click();
+    assert.equal(await open.evaluate(control => control === control.ownerDocument.activeElement), true);
+    await workspace.click();
+    await page.getByRole('button', { name: 'Edit dashboard' }).waitFor();
+    console.log('Reading mode showed the first prepared proposal at ' + firstY + ' px and its open action at ' + openY + ' px. Workspace restored the existing controls.');
+  } else {
+    await snapshot('overview');
+  }
   assert.equal(await frame.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
+  if (process.env.PREPARED_NEXUS_SPEECH_LOG || accessibility || measure) await showCoverage(frame);
   if (process.env.PREPARED_NEXUS_SPEECH_LOG) {
     await checkPreparedNexusSpeech(page, frame, replica, { focus, open, returnDashboard });
     return;
@@ -153,7 +192,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     assert.equal(await returnDashboard.evaluate(el => el === document.activeElement), true);
     await page.keyboard.press('Tab');
     assert.equal(await iframe.evaluate(el => el === document.activeElement), true);
-    assert.equal(await frame.getByRole('button', { name: 'Refresh proposal list' })
+    assert.equal(await frame.locator('.catalogue-tools > summary')
       .evaluate(el => el === el.ownerDocument.activeElement), true);
   }
   await open.focus();
@@ -204,6 +243,8 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   assert.ok(copied.includes(note));
   assert.match(copied, /would stay at 50 members\. 1 node would join and 1 node would leave\./);
   assert.match(copied, /the check covered 1 of 24 listed subnets/);
+  assert.match(copied, /## Node changes[\s\S]*Registered decentralisation and geographic comparison/);
+  assert.match(copied, /Country distribution/);
   console.log('The embedded manual-copy fallback selected the full current review, including its summary and Pending vote.');
   await frame.getByRole('button', { name: 'Prepare and retain review ZIP' }).click();
   await frame.getByText(/Review ZIP prepared and retained/).waitFor();
@@ -300,6 +341,7 @@ async function checkPreparedNexusSpeech(page, frame, replica, { focus, open, ret
     await returnDashboard.waitFor();
   });
   const refresh = frame.getByRole('button', { name: 'Refresh proposal list' });
+  await announced(/Coverage and refresh/i, () => page.keyboard.press('Tab'));
   await announced(/Refresh proposal list/i, () => page.keyboard.press('Tab'));
   assert.ok(await refresh.evaluate(el => el.ownerDocument.activeElement === el));
   await announced(/Open Membership proposal/i, () => open.focus());

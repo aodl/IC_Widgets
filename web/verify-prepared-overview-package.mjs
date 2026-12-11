@@ -91,6 +91,7 @@ async function verifyCandidate() {
     const iframe = page.locator('iframe[title="Proposal overview"]');
     assert.equal(await iframe.getAttribute('src'), widget + '/proposals');
     assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-same-origin allow-downloads');
+    await frame.locator('.catalogue-tools > summary').click();
     await frame.getByText('Public proposals awaiting a decision or accepting votes. '
       + 'Proposals ineligible for voting rewards are excluded.', { exact: true }).waitFor();
     await frame.getByText('The proposal list could not be verified.', { exact: true }).waitFor();
@@ -272,7 +273,9 @@ async function verifySavedDashboardMigration(browser, previous, candidate, inspe
   });
   try {
     await page.goto(host);
-    await page.getByRole('button', { name: 'Edit dashboard' }).click();
+    const workspace = page.getByRole('button', { name: 'Workspace', exact: true });
+  if (await workspace.isVisible()) await workspace.click();
+  await page.getByRole('button', { name: 'Edit dashboard' }).click();
     await page.getByLabel('Import dashboard').setInputFiles({
       name: 'custom-dashboard.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(dashboard)),
     });

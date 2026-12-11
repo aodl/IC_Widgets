@@ -68,12 +68,12 @@ function voteLabel(observed, now) {
   const deadlineNs = deadline === undefined ? undefined : deadline * 1_000_000_000n;
   if (reward === 1 && deadlineNs !== undefined && deadlineNs !== 0n) {
     return now < deadlineNs ? {
-      text: 'Accepting votes at the last Governance observation.',
+      phase: 'accepting', text: 'Accepting votes at the last Governance observation.',
       updateAt: deadlineNs < staleAt ? deadlineNs : staleAt,
     } : { text: 'The last observed deadline has passed. Voting status is unverified.', updateAt: staleAt };
   }
   if ((reward === 2 || reward === 3) && deadline && deadline <= observed.received_at_ns / 1_000_000_000n) {
-    return { text: 'Voting closed at the last Governance observation.', updateAt: staleAt };
+    return { phase: 'closed', text: 'Voting closed at the last Governance observation.', updateAt: staleAt };
   }
   return { text: 'Voting window unverified.', updateAt: staleAt };
 }
@@ -102,12 +102,22 @@ export function updateVotingNotes() {
   const focus = resultFocus();
   const now = BigInt(Date.now()) * 1_000_000n;
   let next;
+  let accepting = 0;
+  let unverified = 0;
   // Only attached notes in the catalogue and the current review contribute.
   for (const note of document.querySelectorAll('[data-prepared-voting]')) {
-    const { text, updateAt } = voteLabel(votingNotes.get(note), now);
+    const { text, updateAt, phase } = voteLabel(votingNotes.get(note), now);
+    if (results.contains(note)) {
+      if (phase === 'accepting') accepting++;
+      else if (phase !== 'closed') unverified++;
+    }
     if (note.textContent !== text) note.textContent = text;
     if (updateAt !== undefined && (next === undefined || updateAt < next)) next = updateAt;
   }
+  const votingCount = document.getElementById('accepting-count');
+  if (votingCount) votingCount.textContent = String(accepting);
+  const unknownCount = document.getElementById('unverified-count');
+  if (unknownCount) unknownCount.textContent = unverified ? unverified + ' unverified' : '';
   if (next !== undefined) {
     votingTimer = setTimeout(updateVotingNotes, Number((next - now + 999_999n) / 1_000_000n));
   }

@@ -1,7 +1,7 @@
 import { pendingVote } from './review-drafts.js';
 import { boundaryNote, countryMarkdown, countryToken } from './country-presentation.js';
 import { dashboardUrl } from './dashboard.js';
-import { calculationNote, comparisonCaption, criteriaNote, distanceHelp, distanceTitle, distributionTables, geographyNote,
+import { calculationNote, comparisonCaption, criteriaNote, distanceHelp, distanceTitle, distributionTables, geographyNote, thresholdNote,
   governanceText, metricDelta, nodeFields, nodeHeaders, replayLabel, replayRegistryText, roles } from './detail-model.js';
 import { evidenceReceipt, publicationMargin, receiptHeaders } from './review-checks.js';
 import { receiptStage } from './review-session.js';
@@ -215,12 +215,51 @@ export function publicationInteractions(checks, historical = false) {
   }), ...[publicationCoverage(checks, historical)].filter(Boolean).map(escape)];
 }
 
+export function membershipNodeSections(members, extra = {}) {
+  const { headers = nodeHeaders, fields } = extra;
+  const changes = members.filter(node => node.role !== 'Retained');
+  const retained = members.filter(node => node.role === 'Retained');
+  return [
+    '## Node changes',
+    changes.length ? markdownTable({ headers, rows: nodeRows(changes, true, fields) })
+      : 'No membership changes in the selected comparison.',
+    retained.length && collapsed('Other Nodes (' + retained.length + ')',
+      markdownTable({ headers, rows: nodeRows(retained, false, fields) })),
+  ].filter(Boolean);
+}
+
+export function membershipDistributionDetails({ composition, dimensions, distances }) {
+  return [
+    '<details>\n<summary>Registered decentralisation and geographic comparison</summary>\n\n',
+    comparisonCaption,
+    markdownTable({
+      headers: ['Group', 'Distinct', 'Largest group', 'Largest share (before / projected)', 'Unknown nodes', 'Groups over one third', 'One-third node thresholds', 'Groups at fault-budget threshold', 'Fault-budget node thresholds'],
+      rows: dimensions.map(item => [item.label, item.distinct?.text ?? 'Unavailable',
+        item.largest?.text ?? 'Unavailable', item.largestShares.join(' / '), item.unknown?.text ?? 'Unavailable',
+        item.coefficient?.text ?? 'Unavailable', (item.thresholds ?? []).map(v => v ?? 'Unavailable').join(' / ') || 'Unavailable',
+        item.faultBudgetCoefficient.text, item.faultBudgetThresholds.map(v => v ?? 'Unavailable').join(' / ')]),
+    }),
+    thresholdNote,
+    dimensions.some(item => item.partial) && '≥ marks a recorded minimum. Group shares use the full roster for each state.',
+    ...dimensions.flatMap(item => {
+      const rows = composition.filter(row => row.key === item.key);
+      return rows.length ? [collapsed(item.label + ' distribution', markdownTable({
+        headers: [item.label, 'Before → projected'], rows: rows.map(row => [row.group, { delta: row.delta }]),
+      }))] : [];
+    }),
+    distances && [distanceHelp, distances.coverage, markdownTable({
+      headers: distances.columns.map(column => column.label),
+      rows: [distances.columns.map(column => ({ delta: column.delta }))],
+    })].join('\n\n'),
+    '</details>',
+  ].filter(Boolean).join('\n\n');
+}
+
 export function reviewMarkdown(model, { vote, summary, attribution = '' } = {}, style = {}, boundary) {
   const { scope, members, dimensions, distances, geography, reviewChecks } = model;
   const [before, after] = [model.beforeCount, model.selectedCount];
   const maximum = value => value === undefined ? undefined : Math.floor(value / 3) + 1;
   const changes = members.filter(node => node.role !== 'Retained');
-  const retained = members.filter(node => node.role === 'Retained');
   const additions = changes.filter(node => node.role === 'Added').length;
   const removals = changes.length - additions;
   const count = n => n + (boundary ? ' Boundary role' : ' node') + (n === 1 ? '' : 's');
@@ -280,9 +319,7 @@ export function reviewMarkdown(model, { vote, summary, attribution = '' } = {}, 
     '## Map', '![Map of registered node locations for the selected comparison](map.png)',
     'Add (green) · Remove (red) · Unchanged (blue).',
     geography.mapped < geography.total && (geography.total - geography.mapped) + ' nodes have no usable registered location.',
-    '## Node changes',
-    changes.length ? markdownTable({ headers, rows: nodeRows(changes, true, boundary?.fields) }) : 'No membership changes in the selected comparison.',
-    retained.length && collapsed('Other Nodes (' + retained.length + ')', markdownTable({ headers, rows: nodeRows(retained, false, boundary?.fields) })),
+    ...membershipNodeSections(members, { headers, fields: boundary?.fields }),
     dimensions.length && '## Decentralisation',
     ...(dimensions.length ? distributionTables.flatMap(({ key, title }) => {
       const row = markdownTable({ headers: dimensions.map(item => item.label), rows: [dimensions.map(item => ({ delta: item[key] ?? {} }))] });
