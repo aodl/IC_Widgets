@@ -82,6 +82,14 @@ cargo test --offline --locked -p nexus-reviewer --features prepared-spike \
   --skip prepared_pilot_browser_checks_nexus_screen_reader_speech
 ```
 
+### Firefox compatibility
+
+Firefox 151 at 390 pixels opened the certified Membership result in Nexus, preserved focus and retained the review. It prepared the ZIP, but saving it from the embedded widget failed. A separate disposable probe reproduced the failure without the application. Firefox logged a `frame-src` violation for the widget’s `blob:` URL and wrote no file. With the same iframe sandbox and no parent CSP in the probe, Firefox saved the file. The qualified Nexus package uses the same exact-origin `frame-src` policy that triggered the block in the fixture. No framing or sandbox settings changed.
+
+The direct Firefox widget fixture passed Membership, multi-subnet Membership, Split, Merge and configuration checks, including the family-specific map and ZIP comparisons. Firefox also passed the separate-profile and delayed-response test against the frozen Reviewer. The original saved Registry pin, map, edited summary, focus and ZIP bytes stayed intact. The Chromium control passed as well. The Firefox automation does not include assistive technology.
+
+A local prototype transferred bounded example bytes from the expected widget window and origin. An explicit save action in the host downloaded those bytes with the original framing policy. That prototype is outside the frozen candidate. Adding a generic host save capability would require a separate boundary decision and qualification. The paired browser runs and probes are in `.local/prepared-scope-label/firefox/`. Set `PREPARED_BROWSER=firefox` for the prepared browser fixture and, if needed, `FIREFOX_EXECUTABLE`.
+
 ### Legacy Reviewer compatibility
 
 The frozen Reviewer interface was extracted again and checked as a subtype of its exact installed predecessor, the maintained Reviewer interface and the prepared-results extension. The five opt-in batch and editor tests passed against the frozen candidate on PocketIC. Fixture coverage included public work limits, stale proposal and caller-scope rejection, ordinary Membership capture, and Split evidence at an exact pin with terminal before-state withheld. Chromium exported the Membership PNG and ZIP, matched the direct PNG to its ZIP entry and reopened the same ZIP with zero additional fixture requests. The two performance comparisons in the batch suite use historical reference packages and fixed test inputs.

@@ -13,18 +13,25 @@ import { preparedRead } from './prepared-spike-catalogue.mjs';
 
 const [gateway, canisterId, key, family, earlierProof] = process.argv.slice(2);
 const rootKey = Array.from(Buffer.from(key, 'hex'));
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const { chromium, firefox } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const engine = process.env.PREPARED_BROWSER ?? 'chromium';
+assert.ok(['chromium', 'firefox'].includes(engine), 'Set PREPARED_BROWSER to chromium or firefox.');
 const spoken = family === 'nexus' && Boolean(process.env.PREPARED_NEXUS_SPEECH_LOG);
 const zoom = family === 'nexus' && process.env.PREPARED_NEXUS_ZOOM === '1';
 const facilitated = family === 'nexus-session';
 const facilitatorSmoke = facilitated && process.env.PREPARED_NEXUS_SESSION_SMOKE === '1';
+const usingFirefox = engine === 'firefox';
+assert.ok(!usingFirefox || (!zoom && !spoken && process.env.PREPARED_NEXUS_A11Y !== '1'),
+  'Browser zoom, Orca speech and the CDP accessibility fixture require Chromium.');
 const browserOptions = {
-  executablePath: process.env.CHROMIUM_EXECUTABLE,
   headless: !spoken && !facilitated,
-  args: ['--no-sandbox', '--disable-background-networking', ...(spoken ? ['--force-renderer-accessibility'] : [])],
+  ...(usingFirefox ? { executablePath: process.env.FIREFOX_EXECUTABLE } : {
+    executablePath: process.env.CHROMIUM_EXECUTABLE,
+    args: ['--no-sandbox', '--disable-background-networking', ...(spoken ? ['--force-renderer-accessibility'] : [])],
+  }),
 };
 const zoomBrowser = zoom ? await startZoomBrowser(chromium, browserOptions) : undefined;
-const browser = zoomBrowser?.context ?? await chromium.launch(browserOptions);
+const browser = zoomBrowser?.context ?? await (usingFirefox ? firefox : chromium).launch(browserOptions);
 try {
   const page = zoomBrowser ? browser.pages()[0]
     : await browser.newPage({ viewport: facilitated && !facilitatorSmoke ? null : { width: 390, height: 850 } });
