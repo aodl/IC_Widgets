@@ -52,7 +52,8 @@ The working recommendation is to test the Reviewer placement first with strict a
 | Merge | Pinned routing observations and contextual registered rosters | Certified destination hosting result with bounded routing coverage, comparisons and publication |
 | Split | Parent, preparation basis and two result maps | Certified observed-parent result in the disposable replica, plus the recorded preparation example |
 | Subnet configuration | Pinned configuration flags and exact supplied fields | Certified configuration comparison |
-| API Boundary, Firewall, Administration | Existing bounded specialist workflows | Await explicit overview and prepared-result coverage |
+| API Boundary | Registered role pool, eligibility and ordered scenarios | Certified single add or remove instruction with the native pool comparison and publication |
+| Firewall, Administration | Existing bounded specialist workflows | Await explicit overview and prepared-result coverage |
 | InstallCode, including the excluded merging-canister code proposal | Recognition alone gives no substantive code analysis | Recognised without a result |
 
 ## Next development slices
@@ -149,3 +150,11 @@ The synthetic fixture retained a 24,543-byte prepared Merge result. Its 426,330-
 The review ZIP includes the projected result PNG, both contextual roster PNGs, Markdown, the case evidence and the certified response when available. The manifest distinguishes the map roles and binds each ordered roster and image digest. The projected result is the inline publication map. Both contextual maps link from the Markdown. Saved evidence and prior packages retain their original identities and bytes.
 
 Chromium at 390 pixels verified the 13-node result, one checked source range and one migration overlap in the synthetic case. It matched all three direct PNGs to ZIP entries, matched copied Markdown to the package and reopened the case, draft and exact ZIP during a replica outage. Re-importing the certificate-bearing artifact kept the existing saved revision. The same run checked a prepared subnet configuration without a routing discovery call.
+
+### Prepared API Boundary
+
+The certified result uses Reviewer's existing pinned pool calculation and final Governance bracket for one add or remove instruction. The native inspector shows the accepted role comparison and its original Registry pin. Cross-proposal coverage appears as unverified in the prepared view. The synthetic case adds one registered role to a two-role pool. Its encoded result occupied 13,775 bytes and used 22 source calls with 2,661 reply bytes.
+
+The saved case uses the existing portable Boundary evidence and carries the certified response alongside it. A prepared package includes that exact response and its digest. The same saved draft and package controls remain available in Saved reviews. If eligibility or final verification fails, the prepared result keeps the registered pool and specific findings, and publication of an eligible comparison stays unavailable. The signed source archive is still downloadable.
+
+PocketIC checked that changing the executable retires the original active revision and an unelected version yields the registered baseline. Chromium at 390 pixels matched the direct map and copied Markdown to the review ZIP, verified the embedded certified response, and reopened the draft and byte-identical ZIP offline. A repeat import left the original saved case in place.

@@ -7,7 +7,7 @@ import { boundaryPublication } from './boundary-report.js';
 import { publicationReview } from './publication-preparation.js';
 import { resolveReviewEvidence, technicalReviewEvidence } from './review-evidence.js';
 import { packageManifest, sha256 } from './review-case.js';
-import { caseRecord, readCases, writeCaseRows } from './review-case-store.js';
+import { caseRecord, insertCaseRow, readCases, writeCaseRows, writeCaseRowsIf } from './review-case-store.js';
 import { action, el, number, saveFile, styled } from './view.js';
 
 const publicationPreview = new MarkdownIt({ html: true });
@@ -166,6 +166,10 @@ export async function prepareReviewPackage(record, markdown, mapLink, renderedMa
   const identity = packageManifest(record, await sha256(markdownBytes), await sha256(mapBytes));
   const files = [['review.md', markdownBytes], ['map.png', mapBytes]];
   identity.publicationRevision = publicationRevision(snapshot.scope);
+  if (record.preparedWire) {
+    identity.files['certified-snapshot.didbin'] = await sha256(record.preparedWire);
+    files.push(['certified-snapshot.didbin', record.preparedWire]);
+  }
   if (snapshot.scope.pool) {
     if (technical) {
       const bytes = encoder.encode(technical);
@@ -198,14 +202,14 @@ export async function prepareReviewPackage(record, markdown, mapLink, renderedMa
     bytes: zip.size + map.size + markdownBytes.length + manifest.length + encoder.encode(forum).length + (technical ? encoder.encode(technical).length : 0) + (assignment ? encoder.encode(assignment).length : 0) + (discovery ? encoder.encode(discovery).length : 0) };
 }
 
-export async function savePreparedPackage(row, captured) {
+export async function savePreparedPackage(row, captured, isCurrent = () => true) {
   const previous = (await readCases()).find(item => item.key === row.key);
   const related = captured ? [caseRecord(captured)] : [];
   if (previous && previous.manifest !== row.manifest) {
     const digest = await sha256(new TextEncoder().encode(previous.manifest));
     related.push({ ...previous, key: 'package-version/' + previous.id + '/' + digest });
   }
-  await writeCaseRows(...related, row);
+  await writeCaseRowsIf(isCurrent, ...related, row);
 }
 
 export function markdownEditor(report, draft, isCurrent, draftChanged,
@@ -305,7 +309,9 @@ export function markdownEditor(report, draft, isCurrent, draftChanged,
           const record = await ensureCapture();
           if (!isCurrent()) return;
           if (record && !captured) {
-            await writeCaseRows(caseRecord(record));
+            if (record.preparedWire) await insertCaseRow(caseRecord(record), isCurrent);
+            else await writeCaseRows(caseRecord(record));
+            if (!isCurrent()) return;
             await packageSaved?.();
           }
           const map = await exactMap();
@@ -315,7 +321,8 @@ export function markdownEditor(report, draft, isCurrent, draftChanged,
             const row = await prepareReviewPackage(record, markdown, template?.mapPlaceholder, map, evidence,
               snapshot.scope.pool ? technicalReport() : undefined);
             if (!isCurrent()) return;
-            await savePreparedPackage(row);
+            await savePreparedPackage(row, undefined, isCurrent);
+            if (!isCurrent()) return;
             await packageSaved?.();
             status.textContent = 'Package saved locally. Reopen saved reviews to download it again.';
             if (!isCurrent()) return;

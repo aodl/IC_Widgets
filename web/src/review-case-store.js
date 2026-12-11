@@ -70,7 +70,9 @@ function storeCaseRows(isCurrent, rows, preserveExisting) {
 }
 
 export const caseRecord = (captured, imported = false) => ({
-  key: 'case/' + captured.id, id: captured.id, body: captured.body, bytes: captured.bytes, imported,
+  key: 'case/' + captured.id, id: captured.id, body: captured.body,
+  bytes: captured.bytes + (captured.preparedWire?.length ?? 0), imported,
+  ...(captured.preparedWire && { preparedWire: captured.preparedWire }),
   ids: captured.data.report.scope.ids, registry: captured.data.report.scope.registry, scope: captured.data.report.scope,
   ...(captured.data.report.scope.pool && { beforeCount: captured.data.report.beforeCount,
     selectedCount: captured.data.report.selectedCount }),

@@ -21,6 +21,10 @@ function effectiveFindings({ assignment, discovery }) {
 }
 
 const caseKey = id => 'case/' + id;
+async function capturedCase(row) {
+  const captured = await verifyCase(row);
+  return row.preparedWire ? { ...captured, preparedWire: row.preparedWire } : captured;
+}
 const caseSubject = row => row.ids.map(id => '#' + id).join(' → ')
   + (row.ids.length > 1 ? ' · after #' + row.ids[(row.scope?.step ?? 1) - 1] : '');
 const caseLabel = row => {
@@ -29,7 +33,8 @@ const caseLabel = row => {
   return caseSubject(row) + ' · Registry ' + row.registry + counts;
 };
 export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false,
-  { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit, openSubnetOperation, openPrepared, importPrepared } = {}) {
+  { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit, openSubnetOperation,
+    openPrepared, openPreparedBoundary, importPrepared } = {}) {
   const form = el('input');
   form.placeholder = '145052, 145053';
   form.maxLength = 750;
@@ -311,11 +316,18 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
       if (ticket !== refreshTicket) return;
       const prepared = packages.has(row.id);
       const versions = rows.filter(item => item.key.startsWith('package-version/' + row.id + '/'));
+      const certified = row.scope?.pool && row.preparedWire && openPreparedBoundary;
+      const openCase = certified ? action('Open certified Boundary evidence #' + row.ids[0], event => {
+        const trigger = event.currentTarget;
+        const ticket = ++openTicket;
+        void attempt(() => openPreparedBoundary(row, trigger, () => ticket === openTicket));
+      }) : action('Open historical review', () => void attempt(() => row.evidence ? openDiagnosis(row) : open(row)));
+      if (certified) openCase.dataset.boundaryCase = row.id;
       items.push(el('li', el('label', caseSelection(row.id), (row.scope?.pool ? ' ' + caseLabel(row)
         : ' #' + row.ids.join(' + #') + ' · Original Registry ' + row.registry) + ' · ' + row.id.slice(0, 8) + ' · ' + stages.comparison),
         el('p', 'Assignment: ' + stages.assignments + ' · Discovery: ' + stages.discovery + ' · Package: ' + (prepared ? 'saved' : 'not prepared')),
         styled('div', 'actions',
-          action('Open historical review', () => void attempt(() => row.evidence ? openDiagnosis(row) : open(row))),
+          openCase,
           action('Export case', () => saveFile('review-case-' + row.id + '.json', row.evidence ?? JSON.stringify({ id: row.id, body: row.body }), 'application/json')),
           prepared ? action('Download prepared package', () => saveFile('review-' + row.ids.join('-') + '.zip', packages.get(row.id).zip, 'application/zip')) : null,
           action('Delete local case', () => void attempt(async () => {
@@ -521,7 +533,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
 
   async function open(row) {
     const ticket = ++openTicket;
-    const captured = await verifyCase(row);
+    const captured = await capturedCase(row);
     const stored = await readCases();
     const evidence = await effectiveCase(row, new Map(stored.map(item => [item.key, item])), captured);
     const { snapshot } = evidence;
@@ -600,7 +612,7 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
         if (ticket !== renderTicket || !section.isConnected) break;
         try {
           const draft = byKey.get('draft/' + row.id)?.draft ?? {};
-          const captured = row.evidence ? undefined : await verifyCase(row);
+          const captured = row.evidence ? undefined : await capturedCase(row);
           const evidence = await effectiveCase(row, byKey, captured);
           const { snapshot, assignment, discovery } = evidence;
           const markdown = captured ? membershipPublication(snapshot, draft, template)

@@ -38,6 +38,7 @@ const methods = idlFactory({ IDL }).fieldsAsObject();
 const response = methods.review_on_demand.retTypes[0].alternativesAsObject[idlLabelToId('Ok')].fieldsAsObject;
 const splitResponse = methods.observe_subnet_split.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
 const operationResponse = methods.inspect_proposal_operation.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
+const boundaryResponse = methods.api_boundary_review.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
 const sourceReplyType = IDL.Record({
   observation: IDL.Nat64, argument: bytes, reply: IDL.Opt(bytes),
 });
@@ -112,15 +113,19 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
   const [schema] = snapshot.result_schema;
   const identity = { snapshot, reviewer: trust.canister.toText(),
     revision: Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') };
-  if (schema === 2 || schema === 3) {
+  if (schema === 2 || schema === 3 || schema === 4) {
     const [version, sources, response, [wire]] = IDL.decode([
-      ...resultTypes.slice(0, 2), schema === 2 ? splitResponse : operationResponse, IDL.Opt(IDL.Vec(sourceReplyType)),
+      ...resultTypes.slice(0, 2), schema === 2 ? splitResponse : schema === 3 ? operationResponse : boundaryResponse,
+      IDL.Opt(IDL.Vec(sourceReplyType)),
     ], result);
     if (!wire) throw new Error('The certified source archive is missing.');
     const sourceReplies = await verifySourceReplies(wire, response.receipts, schema === 3);
     const family = schema === 2 ? { split: await saveableSplitCase({ Ok: response }, true) }
-      : { operation: liveSubnetOperation(response) };
-    if ((family.split?.data.id ?? family.operation?.id) !== String(snapshot.proposal[0])) {
+      : schema === 3 ? { operation: liveSubnetOperation(response) } : { boundary: response };
+    const proposals = family.boundary?.outcome.Ok?.proposals;
+    const proposal = family.split?.data.id ?? family.operation?.id
+      ?? (proposals?.length === 1 ? String(proposals[0].evidence.id) : undefined);
+    if (proposal !== String(snapshot.proposal[0])) {
       throw new Error('The prepared analysis is inconsistent with the catalogue entry.');
     }
     return { ...identity, ...family, version, sources, receipts: response.receipts, sourceReplies };

@@ -153,6 +153,24 @@ pub struct BoundaryReview {
     final_verification: Option<Result<Vec<ProposalEvidence>, LiveError>>,
 }
 
+#[cfg(feature = "prepared-spike")]
+impl BoundaryReview {
+    pub(super) fn matches_preparation(&self, id: u64, action: Option<(i32, Hash)>) -> bool {
+        matches!(self.proposals.as_slice(), [proposal]
+            if proposal.evidence.id == id && proposal.evidence.lifecycle_status == 1
+            && Some((proposal.evidence.function, proposal.evidence.payload_hash)) == action)
+    }
+
+    pub(super) fn publication_ready(&self) -> bool {
+        self.final_verification.as_ref().is_some_and(Result::is_ok)
+            && self
+                .scenarios
+                .first()
+                .and_then(|scenario| scenario.steps.first())
+                .is_some_and(|step| step.issues.is_empty() && step.comparison.is_some())
+    }
+}
+
 const CHECKPOINT_RETENTION: u64 = 14 * 24 * 60 * 60 * SECOND;
 const CHECKPOINT_CAPACITY: u64 = 64;
 const CHECKPOINT_BYTES: usize = 192 * 1024;
@@ -585,7 +603,7 @@ pub(super) async fn assignments(
     })
 }
 
-async fn review(
+pub(super) async fn review(
     request: &mut Request,
     sources: Sources,
     ids: &[u64],

@@ -57,10 +57,70 @@ try {
   await page.goto(origin);
   if (family === 'split') await checkSplit(page, replica);
   else if (family === 'operations') await checkOperations(page, replica);
+  else if (family === 'boundary') await checkBoundary(page, replica);
   else await checkMembership(page, replica, queryPaths);
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
 } finally {
   await browser.close();
+}
+
+async function checkBoundary(page, replica) {
+  const open = page.getByRole('button', { name: 'Open Boundary proposal #990430' });
+  await open.click();
+  const projection = page.getByRole('heading', { name: 'After proposal #990430' });
+  await projection.waitFor();
+  await page.getByText('Registry 70000 · Selected proposals verified after calculation.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Capture accepted evidence' }).click();
+  await page.getByText('Accepted evidence saved in Saved reviews.', { exact: true }).waitFor();
+  await page.getByText('Certified preparation evidence', { exact: true }).click();
+  const source = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download source evidence' }).click();
+  const sourcePath = await (await source).path();
+  const sourceEntry = name => execFileSync('unzip', ['-p', sourcePath, name]);
+  const provenance = JSON.parse(sourceEntry('manifest.json'));
+  assert.equal(provenance.registry, '70000');
+  assert.ok(provenance.observations.some(row => row.method === 'get_api_boundary_node_ids' && row.response));
+
+  await page.getByRole('button', { name: 'Generate review' }).click();
+  const summary = page.getByRole('textbox', { name: 'Reviewer summary', exact: true });
+  await summary.fill('The registered addition is supported by the checked pool evidence.');
+  const map = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download map PNG' }).click();
+  const mapPath = await (await map).path();
+  const review = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download review package' }).click();
+  const path = await (await review).path();
+  const entry = name => execFileSync('unzip', ['-p', path, name]);
+  const manifest = JSON.parse(entry('manifest.json'));
+  assert.equal(manifest.registry, '70000');
+  assert.equal(manifest.pool, 'api-boundary');
+  assert.deepEqual(entry('map.png'), await readFile(mapPath));
+  assert.deepEqual(entry('certified-snapshot.didbin'), sourceEntry('certified-snapshot.didbin'));
+  assert.equal(manifest.files['certified-snapshot.didbin'], createHash('sha256').update(entry('certified-snapshot.didbin')).digest('hex'));
+  const markdown = entry('review.md').toString();
+  assert.match(markdown, /registered addition is supported/);
+  assert.match(markdown, /\*\*VOTE\*\*: Pending/);
+  await page.getByRole('button', { name: 'Copy Markdown', exact: true }).click();
+  assert.equal(await page.locator('textarea[aria-label="Generated Markdown"]').inputValue(), markdown);
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  assert.equal(await open.evaluate(el => el === document.activeElement), true);
+  replica.unavailable = true;
+  await page.reload();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await page.getByRole('button', { name: 'Open certified Boundary evidence #990430' }).click();
+  await page.getByText('Saved certified Boundary evidence', { exact: true }).waitFor();
+  await projection.waitFor();
+  await page.getByRole('button', { name: 'Generate review' }).click();
+  assert.equal(await summary.inputValue(), 'The registered addition is supported by the checked pool evidence.');
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download prepared package', exact: true }).click();
+  assert.deepEqual(await readFile(await (await saved).path()), await readFile(path));
+  await page.getByLabel('Import portable case or certified snapshot').setInputFiles({
+    name: 'certified-snapshot.didbin', mimeType: 'application/octet-stream', buffer: sourceEntry('certified-snapshot.didbin'),
+  });
+  await page.getByText('This revision is already in Saved reviews.', { exact: true }).waitFor();
+  console.log('Browser verified prepared Boundary, pinned pool projection, source archive, map and Markdown parity, and byte-identical offline reopening.');
 }
 
 async function checkOperations(page, replica) {

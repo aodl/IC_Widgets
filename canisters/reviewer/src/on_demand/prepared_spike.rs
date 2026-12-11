@@ -326,6 +326,7 @@ enum PreparedAnalysis {
     Membership(Box<LiveReview>),
     Split(Box<SplitObservation>),
     SubnetOperation(Box<ProposalInspection>),
+    Boundary(Box<BoundaryReview>),
 }
 
 fn family(function: Option<i32>, install_code: bool) -> Option<String> {
@@ -333,6 +334,7 @@ fn family(function: Option<i32>, install_code: bool) -> Option<String> {
         Some(governance::SPLIT_SUBNET_FUNCTION) => Some("Split".into()),
         Some(MERGE_SUBNETS) => Some("Merge".into()),
         Some(UPDATE_SUBNET) => Some("Subnet configuration".into()),
+        Some(43 | 44) => Some("Boundary".into()),
         Some(function) if governance::is_membership(function) => Some("Membership".into()),
         _ if install_code => Some("Install code".into()),
         _ => None,
@@ -487,6 +489,9 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                         .await
                         .map(|operation| PreparedAnalysis::SubnetOperation(Box::new(operation)))
                 }
+                Some(43 | 44) => boundary::review(request, sources, &[id])
+                    .await
+                    .map(|review| PreparedAnalysis::Boundary(Box::new(review))),
                 Some(function) if governance::is_membership(function) => {
                     review(request, sources, &[id])
                         .await
@@ -559,6 +564,20 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                     (
                         3,
                         encode_specialist(request, sources, operation, &archive.replies),
+                    )
+                }
+                PreparedAnalysis::Boundary(review) => {
+                    if !review.matches_preparation(id, action) {
+                        entry.snapshot.state =
+                            "Analysis stopped because the Boundary proposal changed".into();
+                        return Ok(());
+                    }
+                    if !review.publication_ready() {
+                        status = "Prepared · Boundary eligibility or verification incomplete";
+                    }
+                    (
+                        4,
+                        encode_specialist(request, sources, review, &archive.replies),
                     )
                 }
             };

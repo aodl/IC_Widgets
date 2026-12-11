@@ -797,3 +797,184 @@ fn check_browser(pic: &mut PocketIc, reviewer: Principal, family: &str) {
         "prepared-result browser check for {family}"
     );
 }
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_boundary_uses_the_registered_pool_and_withholds_unverified_projection() {
+    use nexus_review_engine::{MembershipComparison, ProposalEvidence};
+
+    #[derive(CandidType, serde::Deserialize)]
+    struct Pool {
+        roster: Vec<Principal>,
+        registry_version: u64,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct BoundaryReview {
+        pool: Option<Pool>,
+        scenarios: Vec<Scenario>,
+        final_verification: Option<Result<Vec<ProposalEvidence>, nexus_reviewer::LiveError>>,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Scenario {
+        steps: Vec<Step>,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Step {
+        comparison: Option<MembershipComparison>,
+    }
+
+    let wasm_path =
+        PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").expect("fixture Wasm directory"));
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time((SystemTime::now() - Duration::from_secs(1)).into())
+        .build();
+    let controller = id(190, 1);
+    let viewer_a = id(190, 2);
+    let viewer_b = id(190, 3);
+    let topology = pic.topology();
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    pic.add_cycles(fixture, 10_000_000_000_000);
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        fixture,
+        std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 300;
+    let load = |pic: &PocketIc, mode| {
+        call::<()>(
+            pic,
+            fixture,
+            controller,
+            "load_prepared_boundary_fixture",
+            encode_args((mode, deadline)).unwrap(),
+        )
+    };
+    let tick = |pic: &PocketIc| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+        .unwrap()
+    };
+    let decode = |snapshot: &PreparedSnapshot| -> (
+        u16,
+        Sources,
+        LiveResponse<BoundaryReview>,
+        Option<Vec<PreparedSourceReply>>,
+    ) { candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap() };
+    const PROPOSAL: u64 = 990_430;
+    load(&pic, 0u8);
+    call::<Result<(), String>>(
+        &pic,
+        reviewer,
+        controller,
+        "prepared_spike_discover",
+        encode_args(()).unwrap(),
+    )
+    .unwrap();
+    let (_, initial) = catalogue(&pic, reviewer, viewer_a);
+    assert!(initial.complete_discovery);
+    assert_eq!(
+        initial
+            .rows
+            .iter()
+            .find(|row| row.id == PROPOSAL)
+            .unwrap()
+            .family
+            .as_deref(),
+        Some("Boundary")
+    );
+    tick(&pic);
+    let (first, snapshot) = read(&pic, reviewer, viewer_a, PROPOSAL);
+    let (second, _) = read(&pic, reviewer, viewer_b, PROPOSAL);
+    assert_eq!(first.snapshot_bytes, second.snapshot_bytes);
+    assert_eq!(snapshot.result_schema, Some(4));
+    let (version, sources, response, archive) = decode(&snapshot);
+    assert_eq!(version, nexus_review_engine::ANALYSIS_VERSION);
+    assert_eq!(sources.registry, fixture);
+    assert_eq!(response.registry_version, Some(70_000));
+    let boundary = response.outcome.unwrap();
+    let pool = boundary.pool.unwrap();
+    assert_eq!(pool.registry_version, 70_000);
+    assert_eq!(pool.roster.len(), 2);
+    assert_eq!(
+        boundary.final_verification.unwrap().unwrap()[0].id,
+        PROPOSAL
+    );
+    assert_eq!(
+        boundary.scenarios[0].steps[0]
+            .comparison
+            .as_ref()
+            .unwrap()
+            .selected
+            .member_count,
+        3
+    );
+    let roster = response
+        .receipts
+        .iter()
+        .find(|row| row.method == "get_api_boundary_node_ids")
+        .unwrap();
+    let raw = archive
+        .unwrap()
+        .into_iter()
+        .find(|item| item.observation == roster.id)
+        .unwrap();
+    assert_eq!(Some(sha256(&raw.reply.unwrap())), roster.reply_hash);
+    println!(
+        "Prepared Boundary: {} result bytes, {} source calls and {} reply bytes",
+        snapshot.result.as_ref().unwrap().len(),
+        snapshot.source_calls,
+        snapshot.source_bytes
+    );
+    check_browser(&mut pic, reviewer, "boundary");
+
+    // A changed executable loses the earlier active pointer. An unelected
+    // version yields a retained baseline and findings, without a projection.
+    load(&pic, 6u8);
+    for _ in 0..initial.rows.len() {
+        tick(&pic);
+    }
+    assert!(
+        read_result(
+            &pic,
+            reviewer,
+            viewer_b,
+            PROPOSAL,
+            snapshot.result_sha256.unwrap()
+        )
+        .is_err()
+    );
+    for _ in 0..initial.rows.len() {
+        tick(&pic);
+    }
+    let (_, limited) = read(&pic, reviewer, viewer_a, PROPOSAL);
+    assert!(
+        limited
+            .state
+            .contains("eligibility or verification incomplete")
+    );
+    let incomplete = decode(&limited).2.outcome.unwrap();
+    assert_eq!(incomplete.pool.unwrap().roster.len(), 2);
+    assert!(incomplete.scenarios[0].steps[0].comparison.is_none());
+}
