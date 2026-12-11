@@ -208,6 +208,17 @@ Both full-window rehearsals prepared eight entries in 45 virtual seconds and sto
 
 These totals include warmup. The admission check still requires room for the next full 100-billion-cycle reservation. The production reserve gate and proposed 500-billion-cycle limit are unchanged. The logs are `full-pilot-ordinary.log` and `full-pilot-large-results.log` in `.local/prepared-pilot-candidate/`.
 
+### Capacity after repeated closures
+
+Two disposable tests filled the eight-entry catalogue, retired four results on confirmed voting closure and filled the vacant slots. Each repeated the turnover three times while retaining the same four sibling results. The retired revisions became unreadable through the public result query. Four independent callers received the pinned sibling revision during each closure cohort. The surviving evidence bytes matched their original results.
+
+| Fixture | Live result bytes with four surviving entries | Live result bytes after refilling | Allocated stable bytes after warmup and after all replacements |
+| --- | ---: | ---: | ---: |
+| Ordinary | 116,095 | 232,247 | 16,842,752 |
+| Larger results | 320,872 | 641,800 | 16,842,752 |
+
+The live result payload dropped on closure and the allocation stayed at its previous high-water mark. Run the ignored `prepared_pilot_reuses_capacity_after_successive_voting_closures` test against the frozen Reviewer and existing PocketIC fixture. Set `PREPARED_PROFILE_PADDED_RECORD_BYTES=102400` for the larger profile. The two logs are `reuse.log` and `large-results.log` in `.local/prepared-capacity-rehearsal/`.
+
 ## Overview scroll restoration candidate
 
 In the composed 390-pixel browser, opening a proposal from scroll position 533 and using **Back to proposals** restored focus but moved the overview to position 570. The candidate keeps the opening position with the triggering control and restores both on return. It reuses this transition for prepared and saved reviews. The browser regression also checks that the focused proposal stays at the same viewport position through a delayed catalogue refresh. The 320-pixel reflow, disclosure, offline saved evidence and publication checks remain in the same browser run.

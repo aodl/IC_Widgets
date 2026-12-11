@@ -2584,6 +2584,160 @@ impl PreparedPilot {
 
 #[test]
 #[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_reuses_capacity_after_successive_voting_closures() {
+    let pilot = PreparedPilot::start();
+    let (membership, firewall, deadline) = pilot.seed_mixed_workload();
+    let initial_stable = pilot.stable_bytes();
+    pilot
+        .start_bounded(pilot.controller, 1_800, 500_000_000_000)
+        .unwrap();
+    let settle_until = |check: &dyn Fn(&PreparedCatalogue) -> bool| {
+        (0..36)
+            .find_map(|_| {
+                pilot.pic.advance_time(Duration::from_secs(5));
+                let catalogue = pilot.tick_to_settlement();
+                assert!(catalogue.rows.len() <= 8);
+                check(&catalogue).then_some(catalogue)
+            })
+            .expect("the catalogue reached the requested state")
+    };
+    let full = settle_until(&|catalogue| {
+        catalogue.rows.len() == 8 && catalogue.rows.iter().all(|row| row.result_sha256.is_some())
+    });
+    let prepared = |catalogue: &PreparedCatalogue| {
+        catalogue
+            .rows
+            .iter()
+            .filter(|row| row.result_sha256.is_some())
+            .map(|row| {
+                let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, row.id);
+                (
+                    row.id,
+                    snapshot.result_sha256.unwrap(),
+                    snapshot.result.unwrap(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let mut active = prepared(&full);
+    let warm_stable = pilot.stable_bytes();
+    let mut cohorts = Vec::new();
+    let proposal = |id, decision, reward, deadline| {
+        let (function, payload) = if id % 2 == 0 {
+            (31, &membership)
+        } else {
+            (25, &firewall)
+        };
+        pilot.proposal(id, function, payload.clone(), decision, reward, deadline);
+    };
+    for start in [1004, 1008, 1012] {
+        let expiring = start..start + 4;
+        let fresh = start + 4..start + 8;
+        let now = pilot.now() / 1_000_000_000;
+        for id in expiring.clone() {
+            proposal(id, 2, 2, now - 1);
+        }
+        let pinned = active.iter().find(|(id, _, _)| *id == 1000).unwrap();
+        let readers_ready = std::sync::Barrier::new(5);
+        let closed = std::thread::scope(|scope| {
+            let readers = [3, 4, 5, 6].map(|viewer| {
+                let pilot = &pilot;
+                let readers_ready = &readers_ready;
+                scope.spawn(move || {
+                    readers_ready.wait();
+                    let reply = read_result(
+                        &pilot.pic,
+                        pilot.reviewer,
+                        id(196, viewer),
+                        pinned.0,
+                        pinned.1,
+                    )
+                    .unwrap();
+                    assert!(reply.certificate.is_some());
+                    let result: PreparedSnapshot = decode_one(&reply.snapshot_bytes).unwrap();
+                    assert_eq!(result.result_sha256, Some(pinned.1));
+                    assert_eq!(result.result.as_ref(), Some(&pinned.2));
+                })
+            });
+            readers_ready.wait();
+            let closed = settle_until(&|catalogue| {
+                expiring.clone().all(|id| {
+                    catalogue.rows.iter().any(|row| {
+                        row.id == id && row.state == "Voting closed" && row.result_sha256.is_none()
+                    })
+                })
+            });
+            for reader in readers {
+                reader.join().unwrap();
+            }
+            closed
+        });
+        let siblings = prepared(&closed);
+        let expected = active
+            .iter()
+            .filter(|(id, _, _)| !expiring.contains(id))
+            .cloned()
+            .collect::<Vec<_>>();
+        assert_eq!(siblings, expected);
+        for (proposal, digest, _) in active.iter().filter(|(id, _, _)| expiring.contains(id)) {
+            assert!(
+                read_result(&pilot.pic, pilot.reviewer, pilot.viewer, *proposal, *digest).is_err()
+            );
+        }
+
+        // Keep the original siblings in the source fixture's own bounded store.
+        for id in 1000..1004 {
+            proposal(id, 1, 1, deadline);
+        }
+        for id in fresh.clone() {
+            proposal(id, 1, 1, deadline);
+        }
+        let replenished = settle_until(&|catalogue| {
+            catalogue.rows.len() == 8
+                && catalogue.rows.iter().all(|row| row.result_sha256.is_some())
+                && fresh
+                    .clone()
+                    .all(|id| catalogue.rows.iter().any(|row| row.id == id))
+        });
+        active = prepared(&replenished);
+        assert_eq!(
+            active
+                .iter()
+                .filter(|(id, _, _)| *id < 1004)
+                .cloned()
+                .collect::<Vec<_>>(),
+            expected
+        );
+        assert!(
+            replenished
+                .rows
+                .iter()
+                .all(|row| !expiring.contains(&row.id))
+        );
+        assert_eq!(pilot.stable_bytes(), warm_stable);
+        cohorts.push(serde_json::json!({
+            "retired": expiring.collect::<Vec<_>>(),
+            "replacement": fresh.collect::<Vec<_>>(),
+            "retainedLogicalBytes": siblings.iter().map(|(_, _, bytes)| bytes.len()).sum::<usize>(),
+            "refilledLogicalBytes": active.iter().map(|(_, _, bytes)| bytes.len()).sum::<usize>(),
+        }));
+    }
+    pilot.schedule(false);
+    println!(
+        "PREPARED_CAPACITY {}",
+        serde_json::json!({
+            "initialAllocatedStableBytes": initial_stable,
+            "allocatedStableBytesAfterWarmup": warm_stable,
+            "allocatedStableBytesAfterReplacements": pilot.stable_bytes(),
+            "replacementCohorts": cohorts,
+            "preservedOriginalResults": 4,
+            "concurrentSiblingReads": 12,
+        })
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
 fn prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails() {
     let pilot = PreparedPilot::start();
     let deadline = pilot.now() / 1_000_000_000 + 3_600;
