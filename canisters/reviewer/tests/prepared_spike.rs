@@ -4017,8 +4017,54 @@ fn prepared_pilot_operator_reads_certified_accounting_without_source_work() {
     assert_eq!(after.source_calls, expected.source_calls);
     assert_eq!(after.jobs_started, expected.jobs_started);
     assert_eq!(after.reserved_today, expected.reserved_today);
+
+    pilot.pic.advance_time(Duration::from_secs(120));
+    let still_paused = pilot.tick_to_settlement().service.unwrap();
+    assert!(!still_paused.enabled);
+    assert_eq!(still_paused.jobs_started, expected.jobs_started);
+    assert_eq!(still_paused.source_calls, expected.source_calls);
+    assert_eq!(
+        still_paused.pilot.unwrap().accounted_cycles,
+        window.accounted_cycles
+    );
+    let (_, while_paused) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(while_paused.result, result.result);
+
+    pilot.schedule(true);
+    let resumed = pilot.catalogue().service.unwrap();
+    assert!(resumed.enabled);
+    let resumed_window = resumed.pilot.unwrap();
+    assert_eq!(resumed_window.deadline_ns, window.deadline_ns);
+    assert_eq!(resumed_window.cycle_allowance, window.cycle_allowance);
+    assert_eq!(resumed_window.accounted_cycles, window.accounted_cycles);
+    pilot.pic.advance_time(Duration::from_secs(2));
+    let settled = pilot.tick_to_settlement().service.unwrap();
+    assert!(settled.jobs_started > expected.jobs_started);
+    assert!(settled.source_calls > expected.source_calls);
+    let settled_window = settled.pilot.unwrap();
+    assert!(settled_window.accounted_cycles > window.accounted_cycles);
+    assert_eq!(settled_window.deadline_ns, window.deadline_ns);
+
+    pilot.schedule(false);
+    pilot
+        .pic
+        .advance_time(Duration::from_nanos(window.deadline_ns - pilot.now() + 1));
+    let expired = call::<Result<(), String>>(
+        &pilot.pic,
+        pilot.reviewer,
+        pilot.controller,
+        "set_prepared_schedule",
+        encode_one(true).unwrap(),
+    );
+    assert_eq!(expired.unwrap_err(), "Pilot deadline reached");
+    let final_state = pilot.tick_to_settlement().service.unwrap();
+    assert!(!final_state.enabled);
+    assert_eq!(final_state.jobs_started, settled.jobs_started);
+    assert_eq!(final_state.source_calls, settled.source_calls);
+    let (_, after_expiry) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(after_expiry.result, result.result);
     println!(
-        "The operator read verified the paused pilot and entry observations without starting source work."
+        "The certified operator read started no work. Pause preserved the result and ledger, resume kept the original deadline and charged new work, and resume after expiry was refused."
     );
 }
 
