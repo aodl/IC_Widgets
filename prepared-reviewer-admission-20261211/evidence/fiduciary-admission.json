@@ -1,0 +1,14 @@
+{
+  "callsThroughFirstResult": 72,
+  "discoveryAccountedCycles": 222639776,
+  "discoveryPeakBatchPrepaymentCycles": 220228576612,
+  "discoverySourceCalls": 4,
+  "firstResultAccountedCycles": 1426093412,
+  "firstResultAfterNanoseconds": 2000000043,
+  "firstResultObservedDecreaseCycles": 1126093412,
+  "foregroundPeakBatchReservationCycles": 110114084306,
+  "foregroundSettledDebitCycles": 50479409,
+  "replicaDiscoveryQuoteCycles": 220228534766,
+  "replyBytesThroughFirstResult": 10162,
+  "sourceFreeIndependentReads": 3
+}

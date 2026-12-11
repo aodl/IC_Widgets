@@ -1,0 +1,6 @@
+running 1 test
+test prepared_pilot_acquires_at_production_subnet_prices_and_rolls_back ... 2026-12-11T18:30:24.741863Z  INFO pocket_ic_server: The PocketIC server is listening on port 38905
+FIDUCIARY_ADMISSION {"callsThroughFirstResult":72,"discoveryAccountedCycles":222639776,"discoveryPeakBatchPrepaymentCycles":220228576612,"discoverySourceCalls":4,"firstResultAccountedCycles":1426093412,"firstResultAfterNanoseconds":2000000043,"firstResultObservedDecreaseCycles":1126093412,"foregroundPeakBatchReservationCycles":110114084306,"foregroundSettledDebitCycles":50479409,"replicaDiscoveryQuoteCycles":220228534766,"replyBytesThroughFirstResult":10162,"sourceFreeIndependentReads":3}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 165.27s
