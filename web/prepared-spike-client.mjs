@@ -178,16 +178,17 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
   return { ...identity, version, sources, review, receipts, sourceReplies };
 }
 
-export async function connectPrepared({ host, canisterId, rootKey }) {
+export async function connectPrepared({ host, canisterId, rootKey, local = false }) {
   const canister = Principal.fromText(canisterId);
-  const trust = { canister, rootKey };
-  const agent = await HttpAgent.create({ host, rootKey, shouldFetchRootKey: false });
+  const agent = await HttpAgent.create({ host, rootKey, shouldFetchRootKey: local });
+  if (!agent.rootKey) throw new Error('The certificate trust root is unavailable.');
+  const trust = { canister, rootKey: agent.rootKey };
   const actor = Actor.createActor(() => IDL.Service({
-    prepared_spike_catalogue: IDL.Func([], [preparedRead], ['query']),
-    prepared_spike_result: IDL.Func([IDL.Nat64, bytes], [IDL.Variant({ Ok: preparedRead, Err: IDL.Text })], ['query']),
+    prepared_catalogue: IDL.Func([], [preparedRead], ['query']),
+    prepared_result: IDL.Func([IDL.Nat64, bytes], [IDL.Variant({ Ok: preparedRead, Err: IDL.Text })], ['query']),
   }), { agent, canisterId });
-  return { trust, catalogue: () => actor.prepared_spike_catalogue(), result: async (id, revision) => {
-    const reply = await actor.prepared_spike_result(id, revision);
+  return { trust, catalogue: () => actor.prepared_catalogue(), result: async (id, revision) => {
+    const reply = await actor.prepared_result(id, revision);
     if ('Err' in reply) throw new Error(reply.Err);
     return reply.Ok;
   } };

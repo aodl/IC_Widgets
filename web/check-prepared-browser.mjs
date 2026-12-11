@@ -15,7 +15,7 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
   const bundle = await build({
-    entryPoints: [new URL('./prepared-spike-page.mjs', import.meta.url).pathname],
+    entryPoints: [new URL('./prepared-spike-fixture.mjs', import.meta.url).pathname],
     bundle: true, write: false, format: 'esm',
   });
   const nativeFirewall = family === 'firewall' && await build({

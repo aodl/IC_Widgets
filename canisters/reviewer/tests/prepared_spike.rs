@@ -62,7 +62,7 @@ fn catalogue(
         &pic.query_call(
             reviewer,
             caller,
-            "prepared_spike_catalogue",
+            "prepared_catalogue",
             encode_args(()).unwrap(),
         )
         .unwrap(),
@@ -89,7 +89,7 @@ fn read_result(
         &pic.query_call(
             reviewer,
             caller,
-            "prepared_spike_result",
+            "prepared_result",
             encode_args((id, revision)).unwrap(),
         )
         .unwrap(),
@@ -1322,7 +1322,7 @@ fn prepared_schedule_resumes_and_retires_only_after_fresh_closure() {
             &pic,
             reviewer,
             caller,
-            "prepared_spike_set_schedule",
+            "set_prepared_schedule",
             encode_one(enabled).unwrap(),
         )
     };
@@ -1361,7 +1361,9 @@ fn prepared_schedule_resumes_and_retires_only_after_fresh_closure() {
     };
 
     write(initial_deadline, 1);
-    assert!(read_catalogue().service.is_none());
+    let initial = read_catalogue().service.unwrap();
+    assert!(!initial.enabled);
+    assert_eq!(initial.jobs_started, 0);
     assert!(toggle(viewer, true).is_err());
     toggle(controller, true).unwrap();
     assert!(
@@ -1701,7 +1703,7 @@ fn prepared_registry_refresh_discovers_negative_dependency_and_preserves_the_ear
             pic,
             reviewer,
             controller,
-            "prepared_spike_set_schedule",
+            "set_prepared_schedule",
             encode_one(enabled).unwrap(),
         )
         .unwrap();
@@ -1739,4 +1741,201 @@ fn prepared_registry_refresh_discovers_negative_dependency_and_preserves_the_ear
         pic.set_time((SystemTime::now() - Duration::from_secs(1)).into());
         check_browser(&mut pic, reviewer, "firewall-refresh", Some(&file));
     }
+}
+
+#[test]
+#[ignore = "requires the canonical prepared Reviewer and exact Inspector and Nexus Wasms"]
+fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
+    let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let release = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time((SystemTime::now() - Duration::from_secs(1)).into())
+        .build();
+    let controller = id(195, 1);
+    let viewer = id(195, 2);
+    let app = pic.topology().get_app_subnets()[0];
+    let reviewer = pic.create_canister_on_subnet(Some(controller), None, app);
+    let inspector = pic.create_canister_on_subnet(Some(controller), None, app);
+    let host = pic.create_canister_on_subnet(Some(controller), None, app);
+    let sources = Sources::canonical();
+    // The canonical NNS IDs exist only inside this disposable replica.
+    let fixture = std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap();
+    for source in [sources.governance, sources.registry] {
+        assert_eq!(
+            pic.create_canister_with_id(Some(controller), None, source)
+                .unwrap(),
+            source
+        );
+        pic.install_canister(
+            source,
+            fixture.clone(),
+            encode_args(()).unwrap(),
+            Some(controller),
+        );
+    }
+    let packages = [
+        (
+            "reviewer.wasm.gz",
+            reviewer,
+            encode_one(None::<Sources>).unwrap(),
+        ),
+        ("inspector.wasm.gz", inspector, encode_args(()).unwrap()),
+        ("host.wasm.gz", host, encode_args(()).unwrap()),
+    ];
+    let status =
+        |pic: &PocketIc, canister| pic.canister_status(canister, Some(controller)).unwrap();
+    let upgrade = |pic: &PocketIc, canister, bytes: Vec<u8>| {
+        let before = status(pic, canister).module_hash;
+        for attempt in 0..=6 {
+            match pic.upgrade_canister(
+                canister,
+                bytes.clone(),
+                encode_args(()).unwrap(),
+                Some(controller),
+            ) {
+                Ok(()) => return,
+                Err(error)
+                    if error.error_code == pocket_ic::ErrorCode::CanisterInstallCodeRateLimited
+                        && attempt < 6 =>
+                {
+                    assert_eq!(status(pic, canister).module_hash, before);
+                    for _ in 0..20 {
+                        pic.tick();
+                    }
+                }
+                Err(error) => panic!("upgrade {canister}: {error:?}"),
+            }
+        }
+    };
+    let rollback = release.join("rollback");
+    for (file, canister, init) in &packages {
+        let predecessor = std::fs::read(rollback.join(file)).unwrap();
+        let digest = sha256(&predecessor).to_vec();
+        pic.install_canister(*canister, predecessor, init.clone(), Some(controller));
+        assert_eq!(status(&pic, *canister).module_hash, Some(digest));
+    }
+    for (file, canister, _) in &packages {
+        let candidate = std::fs::read(release.join(file)).unwrap();
+        let digest = sha256(&candidate).to_vec();
+        let previous_settings = status(&pic, *canister).settings;
+        upgrade(&pic, *canister, candidate);
+        let installed = status(&pic, *canister);
+        assert_eq!(installed.module_hash, Some(digest));
+        assert_eq!(
+            encode_one(installed.settings).unwrap(),
+            encode_one(previous_settings).unwrap()
+        );
+    }
+    let (_, initial) = catalogue(&pic, reviewer, viewer);
+    assert!(initial.rows.is_empty() && initial.scanned_at_ns.is_none());
+    let initial_schedule = initial.service.unwrap();
+    assert!(!initial_schedule.enabled);
+    assert_eq!(initial_schedule.jobs_started, 0);
+    assert_eq!(initial_schedule.source_calls, 0);
+    for method in ["prepared_spike_discover", "prepared_spike_tick"] {
+        assert!(
+            pic.update_call(reviewer, controller, method, encode_args(()).unwrap())
+                .is_err()
+        );
+    }
+    let schedule = |pic: &PocketIc, caller, enabled| {
+        call::<Result<(), String>>(
+            pic,
+            reviewer,
+            caller,
+            "set_prepared_schedule",
+            encode_one(enabled).unwrap(),
+        )
+    };
+    assert!(schedule(&pic, viewer, true).is_err());
+
+    let gate = firewall_gate();
+    let proposal = 990_505;
+    let proposals = gate
+        .proposals
+        .into_iter()
+        .filter(|row| row.0 == proposal)
+        .collect::<Vec<_>>();
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 300;
+    for source in [sources.governance, sources.registry] {
+        call::<()>(
+            &pic,
+            source,
+            controller,
+            "prepare_certified_firewall_gate",
+            encode_args((&proposals, &gate.replica, &gate.global, deadline)).unwrap(),
+        );
+    }
+    schedule(&pic, controller, true).unwrap();
+    let mut prepared = false;
+    for _ in 0..60 {
+        pic.advance_time(Duration::from_millis(100));
+        pic.tick();
+        if catalogue(&pic, reviewer, viewer)
+            .1
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            prepared = true;
+            break;
+        }
+    }
+    assert!(
+        prepared,
+        "canonical source fixture did not produce a result"
+    );
+    let (_, snapshot) = read(&pic, reviewer, viewer, proposal);
+    let (_, observed, response, _): (
+        u16,
+        Sources,
+        LiveResponse<PreparedFirewallResult>,
+        Option<Vec<PreparedSourceReply>>,
+    ) = candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap();
+    assert_eq!(observed.registry, sources.registry);
+    assert_eq!(observed.governance, sources.governance);
+    assert!(response.outcome.unwrap().projection.unwrap().is_ok());
+    schedule(&pic, controller, false).unwrap();
+
+    let check_delivery = |pic: &mut PocketIc, mode| {
+        let gateway = pic.make_live(None);
+        let script = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../web/verify-prepared-overview-package.mjs");
+        let result = std::process::Command::new("node")
+            .arg(script)
+            .args([
+                gateway.as_str(),
+                &inspector.to_text(),
+                &host.to_text(),
+                "s34gv-3qaaa-aaaar-qcifa-cai",
+                "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+                "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+                mode,
+                &pic.get_time().as_nanos_since_unix_epoch().to_string(),
+            ])
+            .status()
+            .unwrap();
+        pic.stop_live();
+        assert!(result.success(), "certified frontend delivery for {mode}");
+    };
+    check_delivery(&mut pic, "candidate");
+
+    for (file, canister, _) in packages.iter().rev() {
+        let predecessor = std::fs::read(rollback.join(file)).unwrap();
+        let digest = sha256(&predecessor).to_vec();
+        upgrade(&pic, *canister, predecessor);
+        assert_eq!(status(&pic, *canister).module_hash, Some(digest));
+    }
+    check_delivery(&mut pic, "rollback");
+
+    let reviewer_candidate = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();
+    upgrade(&pic, reviewer, reviewer_candidate);
+    let (_, resumed) = read(&pic, reviewer, viewer, proposal);
+    assert_eq!(resumed.result, snapshot.result);
+    assert!(!catalogue(&pic, reviewer, viewer).1.service.unwrap().enabled);
+    println!(
+        "Restored the exact three predecessors in reverse order and recovered the paused prepared result after re-upgrading Reviewer."
+    );
 }

@@ -1,5 +1,5 @@
-//! Disposable-replica prepared catalogue and scheduling experiment.
-//! The feature is excluded from release builds.
+//! Certified prepared catalogue and bounded scheduling.
+//! Source fixtures and unmetered controller ticks are confined to fixture builds.
 
 use std::{borrow::Cow, cell::RefCell, collections::BTreeMap};
 
@@ -251,7 +251,12 @@ fn catalogue_bytes(state: &State) -> Vec<u8> {
             .collect(),
         complete_discovery: state.complete_discovery,
         scanned_at_ns: state.scanned_at_ns,
-        service: state.schedule.as_ref().map(Schedule::status),
+        service: Some(
+            state
+                .schedule
+                .as_ref()
+                .map_or_else(|| Schedule::default().status(), Schedule::status),
+        ),
     })
     .expect("encode prepared catalogue")
 }
@@ -261,7 +266,7 @@ pub fn restore_prepared_certificate() {
 }
 
 #[ic_cdk::query]
-fn prepared_spike_catalogue() -> PreparedRead {
+fn prepared_catalogue() -> PreparedRead {
     STATE.with_borrow(|cell| PreparedRead {
         snapshot_bytes: catalogue_bytes(cell.get()),
         certificate: data_certificate(),
@@ -270,7 +275,7 @@ fn prepared_spike_catalogue() -> PreparedRead {
 }
 
 #[ic_cdk::query]
-fn prepared_spike_result(id: u64, revision: Hash) -> Result<PreparedRead, String> {
+fn prepared_result(id: u64, revision: Hash) -> Result<PreparedRead, String> {
     STATE.with_borrow(|cell| {
         let state = cell.get();
         let entry = state
@@ -439,6 +444,7 @@ fn family(function: Option<i32>, install_code: bool) -> Option<String> {
     }
 }
 
+#[cfg(feature = "local-fixtures")]
 #[ic_cdk::update]
 async fn prepared_spike_discover() -> Result<(), String> {
     crate::require_controller()?;
@@ -531,6 +537,7 @@ async fn discover(generation: u64, mut request: Request) {
     });
 }
 
+#[cfg(feature = "local-fixtures")]
 #[ic_cdk::update]
 async fn prepared_spike_tick() -> Result<(), String> {
     crate::require_controller()?;

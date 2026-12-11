@@ -12,9 +12,9 @@ mod detail;
 mod firewall;
 pub use firewall::FirewallCapture;
 mod policy;
-#[cfg(feature = "prepared-spike")]
+#[cfg(feature = "prepared-results")]
 mod prepared_spike;
-#[cfg(feature = "prepared-spike")]
+#[cfg(feature = "prepared-results")]
 pub use prepared_spike::{
     PreparedCatalogue, PreparedObservation, PreparedRead, PreparedSnapshot,
     restore_prepared_certificate,
@@ -231,7 +231,7 @@ impl Allowance {
 
 struct RequestGuard(u64);
 
-#[cfg(feature = "prepared-spike")]
+#[cfg(feature = "prepared-results")]
 thread_local! {
     static BACKGROUND_UNTIL: Cell<u64> = const { Cell::new(0) };
     static FOREGROUND_WAIT_UNTIL: Cell<u64> = const { Cell::new(0) };
@@ -241,7 +241,7 @@ impl RequestGuard {
     fn acquire() -> Result<Self, String> {
         let now = time();
         if BUSY_UNTIL.get() > now {
-            #[cfg(feature = "prepared-spike")]
+            #[cfg(feature = "prepared-results")]
             if BACKGROUND_UNTIL.get() > now {
                 // Leave time for the existing foreground busy check and one retry.
                 FOREGROUND_WAIT_UNTIL.set(now.saturating_add(10 * SECOND));
@@ -258,12 +258,12 @@ impl RequestGuard {
         }
         let expiry = now.saturating_add(DEADLINE);
         BUSY_UNTIL.set(expiry);
-        #[cfg(feature = "prepared-spike")]
+        #[cfg(feature = "prepared-results")]
         FOREGROUND_WAIT_UNTIL.set(0);
         Ok(Self(expiry))
     }
 
-    #[cfg(feature = "prepared-spike")]
+    #[cfg(feature = "prepared-results")]
     fn background(cycle_reservation: u128) -> Result<Self, &'static str> {
         let now = time();
         if BUSY_UNTIL.get() > now || FOREGROUND_WAIT_UNTIL.get() > now {
@@ -281,7 +281,7 @@ impl RequestGuard {
 
 impl Drop for RequestGuard {
     fn drop(&mut self) {
-        #[cfg(feature = "prepared-spike")]
+        #[cfg(feature = "prepared-results")]
         if BACKGROUND_UNTIL.get() == self.0 {
             BACKGROUND_UNTIL.set(0);
         }
@@ -647,7 +647,7 @@ struct Reply {
     body: Result<Vec<u8>, String>,
 }
 
-#[cfg(feature = "prepared-spike")]
+#[cfg(feature = "prepared-results")]
 #[derive(CandidType, Deserialize)]
 pub struct PreparedSourceReply {
     pub observation: u64,
@@ -655,7 +655,7 @@ pub struct PreparedSourceReply {
     pub reply: Option<Vec<u8>>,
 }
 
-#[cfg(feature = "prepared-spike")]
+#[cfg(feature = "prepared-results")]
 #[derive(Default)]
 struct PreparedSourceArchive {
     bytes: usize,
@@ -673,9 +673,9 @@ struct Request {
     physical_calls: u32,
     cache: CacheUsage,
     receipts: Vec<LiveReceipt>,
-    #[cfg(feature = "prepared-spike")]
+    #[cfg(feature = "prepared-results")]
     prepared_sources: Option<PreparedSourceArchive>,
-    #[cfg(feature = "prepared-spike")]
+    #[cfg(feature = "prepared-results")]
     scheduled: Option<prepared_spike::ScheduledRequest>,
 }
 
@@ -691,15 +691,15 @@ impl Request {
             physical_calls: 0,
             cache: CacheUsage::default(),
             receipts: vec![],
-            #[cfg(feature = "prepared-spike")]
+            #[cfg(feature = "prepared-results")]
             prepared_sources: None,
-            #[cfg(feature = "prepared-spike")]
+            #[cfg(feature = "prepared-results")]
             scheduled: None,
         }
     }
 
     fn needs_wire_replies(&self) -> bool {
-        #[cfg(feature = "prepared-spike")]
+        #[cfg(feature = "prepared-results")]
         if self.prepared_sources.is_some() {
             return true;
         }
@@ -789,7 +789,7 @@ impl Request {
         }
         let mut replies = Vec::with_capacity(requests.len());
         let (parallel, timeout) = (PARALLEL, 10);
-        #[cfg(feature = "prepared-spike")]
+        #[cfg(feature = "prepared-results")]
         let (parallel, timeout) = if self.scheduled.is_some() {
             (2, 3)
         } else {
@@ -809,7 +809,7 @@ impl Request {
                 })
                 .collect();
             let reservation = calls.iter().map(Call::get_cost).sum::<u128>();
-            #[cfg(feature = "prepared-spike")]
+            #[cfg(feature = "prepared-results")]
             if let Some(scheduled) = &mut self.scheduled {
                 scheduled.admit(self.balance_before, reservation)?;
             }
@@ -850,7 +850,7 @@ impl Request {
                     reject: body.as_ref().err().cloned(),
                     reused: None,
                 });
-                #[cfg(feature = "prepared-spike")]
+                #[cfg(feature = "prepared-results")]
                 if let Some(archive) = &mut self.prepared_sources
                     && !archive.overflow
                     && !(method == "get_changes_since" && item == "Recent routing shard keys")
@@ -875,7 +875,7 @@ impl Request {
                     body,
                 });
             }
-            #[cfg(feature = "prepared-spike")]
+            #[cfg(feature = "prepared-results")]
             if let Some(scheduled) = &mut self.scheduled {
                 scheduled.check()?;
             }

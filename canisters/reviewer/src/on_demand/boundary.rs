@@ -153,7 +153,7 @@ pub struct BoundaryReview {
     final_verification: Option<Result<Vec<ProposalEvidence>, LiveError>>,
 }
 
-#[cfg(feature = "prepared-spike")]
+#[cfg(feature = "prepared-results")]
 impl BoundaryReview {
     pub(super) fn matches_preparation(&self, id: u64, action: Option<(i32, Hash)>) -> bool {
         matches!(self.proposals.as_slice(), [proposal]

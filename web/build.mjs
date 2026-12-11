@@ -13,6 +13,10 @@ if (mode && (mode !== '--embed' || !embedOutput || extra.length)) {
 const embedded = mode === '--embed';
 const widget = widgetBuild();
 const firewallHost = process.env.IC_WIDGET_FIREWALL_HOST_ORIGIN;
+const preparedOverview = process.env.IC_WIDGET_PREPARED_OVERVIEW === '1';
+if (preparedOverview && (!embedded || widget?.view !== 'inspector')) {
+  throw new Error('The prepared overview is an optional route of the certified Inspector build.');
+}
 if (firewallHost && (!embedded || widget)) throw new Error('The certified Firewall Review route requires the standalone frontend build.');
 if (widget && !embedded) throw new Error('Widget frame profiles require an embedded frontend build.');
 if (embedded && (process.env.NEXUS_REPLAY_MANIFEST || process.env.NEXUS_REPLAY_OUTPUT)) {
@@ -74,9 +78,20 @@ if (embedded) {
     const doc = (await readFile('firewall.html', 'utf8')).replace('./app.js', '/' + firewallScript).replace('./styles.css', '/' + style);
     firewallAssets = { 'firewall.html': doc, [firewallScript]: scriptBytes };
   }
+  let preparedAssets;
+  if (preparedOverview) {
+    const prepared = await buildEntry('src/prepared-overview-widget.js', widget, []);
+    const scriptBytes = prepared.outputFiles[0].contents;
+    const preparedScript = filename('app', 'js', scriptBytes);
+    const css = Buffer.concat([stylesheet, Buffer.from('\n'), await readFile('../prototypes/proposal-overview/style.css')]);
+    const preparedStyle = filename('styles', 'css', css);
+    const doc = (await readFile('prepared-overview.html', 'utf8'))
+      .replace('./app.js', '/' + preparedScript).replace('./styles.css', '/' + preparedStyle);
+    preparedAssets = { 'prepared-overview.html': doc, [preparedScript]: scriptBytes, [preparedStyle]: css };
+  }
   await mkdir(embedOutput);
   await Promise.all(Object.entries({ [script]: javascript, [style]: stylesheet, 'index.html': index, '404.html': notFound,
-    ...firewallAssets, ...(!widget && { 'test-cases.html': testPage, 'test-case-routes.txt': routes, ...catalogue.assets }) })
+    ...firewallAssets, ...preparedAssets, ...(!widget && { 'test-cases.html': testPage, 'test-case-routes.txt': routes, ...catalogue.assets }) })
     .map(([name, bytes]) => writeFile(join(embedOutput, name), bytes, { flag: 'wx' })));
 } else {
   await mkdir(output, { recursive: true });

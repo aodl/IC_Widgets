@@ -1,0 +1,11 @@
+// Additive contract for the prepared-results build of reviewer.did.
+type PreparedRead = record {
+  certificate : opt blob;
+  snapshot_bytes : blob;
+  catalogue_bytes : opt blob;
+};
+service : {
+  prepared_catalogue : () -> (PreparedRead) query;
+  prepared_result : (nat64, blob) -> (variant { Ok : PreparedRead; Err : text }) query;
+  set_prepared_schedule : (bool) -> (variant { Ok; Err : text });
+};

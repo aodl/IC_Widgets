@@ -60,7 +60,11 @@ impl Schedule {
             observed_cycle_decrease: self.observed_cycle_decrease,
             peak_batch_prepayment: self.peak_batch_prepayment,
             last_settled_at: self.last_settled_at,
-            state: self.state.clone(),
+            state: if self.enabled {
+                self.state.clone()
+            } else {
+                "Paused".into()
+            },
         }
     }
 
@@ -84,6 +88,7 @@ pub(super) fn enabled(state: &State) -> bool {
     state.schedule.as_ref().is_some_and(|policy| policy.enabled)
 }
 
+#[cfg(feature = "local-fixtures")]
 pub(super) fn manual_available() -> Result<(), String> {
     if STATE.with_borrow(|cell| enabled(cell.get())) {
         Err("Pause the prepared schedule before requesting a manual tick.".into())
@@ -93,7 +98,7 @@ pub(super) fn manual_available() -> Result<(), String> {
 }
 
 #[ic_cdk::update]
-fn prepared_spike_set_schedule(enabled: bool) -> Result<(), String> {
+fn set_prepared_schedule(enabled: bool) -> Result<(), String> {
     crate::require_controller()?;
     let changed = STATE.with_borrow_mut(|cell| {
         let mut state = cell.get().clone();

@@ -1,6 +1,6 @@
 import { IDL } from '@icp-sdk/core/candid';
 import { committee } from '../prototypes/proposal-overview/committee.js';
-import { connectPrepared, preparedRead, readPreparedCatalogue, readPreparedReply, routingDiscoveryReceipt } from './prepared-spike-client.mjs';
+import { preparedRead, readPreparedCatalogue, readPreparedReply, routingDiscoveryReceipt } from './prepared-spike-client.mjs';
 import { reviewZip } from './src/review-export.js';
 import { saveFile } from './src/view.js';
 import { caseRecord, insertCaseRow, readCases } from './src/review-case-store.js';
@@ -166,13 +166,9 @@ function show(data, trigger, wire, save, publication) {
   heading.focus();
 }
 
-async function start() {
-  const config = await fetch('/fixture.json').then(reply => reply.json());
-  const connection = await connectPrepared({
-    ...config, rootKey: Uint8Array.from(config.rootKey),
-  });
+export async function mountPreparedOverview(connection) {
   let selection = 0;
-  const legacyKey = 'prepared-membership-fixture/' + config.canisterId;
+  const legacyKey = 'prepared-membership-fixture/' + connection.trust.canister.toText();
   const caseKey = data => 'prepared-membership/' + data.reviewer + '/' + data.revision;
   async function retain(data, wire) {
     const [proposal] = data.review.report.manifest.proposals;
@@ -532,7 +528,10 @@ async function start() {
         }
         list.append(card);
       }
-      results.replaceChildren(list.childElementCount ? list : el('p', 'No proposals are available in this scan.'));
+      const empty = !catalogue.scanned_at_ns.length ? 'Discovery has not run yet.'
+        : catalogue.complete_discovery ? 'No proposals were found in the selected scope.'
+          : 'No proposals were found in this partial scan.';
+      results.replaceChildren(list.childElementCount ? list : el('p', empty));
     } catch {
       if (ticket === selection) status.textContent = 'The proposal list could not be verified.';
     } finally {
@@ -542,5 +541,3 @@ async function start() {
   }
   await loadCatalogue();
 }
-
-start().catch(() => { status.textContent = 'Prepared results could not be verified.'; });

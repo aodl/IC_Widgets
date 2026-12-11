@@ -50,7 +50,7 @@ pub struct ProposalInspection {
     issues: Vec<String>,
 }
 
-#[cfg(feature = "prepared-spike")]
+#[cfg(feature = "prepared-results")]
 impl ProposalInspection {
     pub(super) fn matches_preparation(&self, action: Option<(i32, Hash)>) -> bool {
         self.lifecycle == 1 && self.function.zip(self.payload_hash) == action

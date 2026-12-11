@@ -150,7 +150,7 @@ async fn observe_administration(
     Ok(request.finish(result))
 }
 
-#[cfg(feature = "prepared-spike")]
+#[cfg(feature = "prepared-results")]
 pub(super) async fn prepare(
     request: &mut Request,
     sources: Sources,
@@ -177,7 +177,7 @@ pub(super) async fn prepare(
     Ok(row)
 }
 
-#[cfg(feature = "prepared-spike")]
+#[cfg(feature = "prepared-results")]
 impl AdministrationObservation {
     pub(super) fn accepted(&self) -> bool {
         self.accepted
