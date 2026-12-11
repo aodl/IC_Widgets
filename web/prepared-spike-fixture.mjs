@@ -1,5 +1,5 @@
 import { IDL } from '@icp-sdk/core/candid';
-import { connectPrepared, preparedRead } from './prepared-spike-client.mjs';
+import { connectPrepared, preparedRead } from './prepared-spike-catalogue.mjs';
 import { mountPreparedOverview } from './prepared-spike-page.mjs';
 
 fetch('/fixture.json').then(reply => reply.json())

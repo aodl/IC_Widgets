@@ -1,4 +1,4 @@
-import { connectPrepared } from '../prepared-spike-client.mjs';
+import { connectPrepared } from '../prepared-spike-catalogue.mjs';
 import { mountPreparedOverview } from '../prepared-spike-page.mjs';
 import { acceptNexusHost } from './widget-frame.js';
 

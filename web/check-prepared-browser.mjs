@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { basename } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { build } from 'esbuild';
 import { checkPreparedNexus, preparedNexusFixture } from './check-prepared-nexus.mjs';
@@ -22,11 +23,16 @@ try {
   const page = await browser.newPage({ viewport: facilitated && !facilitatorSmoke ? null : { width: 390, height: 850 } });
   const wan = family === 'nexus' && process.env.PREPARED_NEXUS_NETWORK === 'wan';
   const cold = family === 'nexus' && process.env.PREPARED_NEXUS_COLD === '1';
+  const split = process.env.PREPARED_NEXUS_SPLIT === '1';
   const bundle = await build({
     entryPoints: [new URL('./prepared-spike-fixture.mjs', import.meta.url).pathname],
     bundle: true, write: false, format: 'esm',
-    ...((wan || cold) && { minify: true, target: 'es2022' }),
+    ...((wan || cold || split) && { minify: true, target: 'es2022' }),
+    ...(split && { splitting: true, outdir: 'prepared-fixture', entryNames: 'prepared', chunkNames: 'prepared-[hash]' }),
   });
+  const scripts = new Map(bundle.outputFiles.map(file =>
+    [split ? '/' + basename(file.path) : '/prepared.js', file.text]));
+  const deliveredScripts = [];
   const nativeFirewall = family === 'firewall' && await build({
     entryPoints: [new URL('./src/firewall-widget.js', import.meta.url).pathname],
     bundle: true, write: false, format: 'esm',
@@ -69,11 +75,15 @@ try {
       if (asset) return fulfill(asset);
     }
     assert.equal(url.origin, origin);
+    if (scripts.has(path)) {
+      const body = scripts.get(path);
+      deliveredScripts.push({ path, bytes: Buffer.byteLength(body) });
+      return fulfill({ body, contentType: 'text/javascript' });
+    }
     switch (path) {
       case '/': return fulfill({ body: html, contentType: 'text/html' });
       case '/style.css': return fulfill({ body: css, contentType: 'text/css' });
       case '/widget.css': return fulfill({ body: widgetCss, contentType: 'text/css' });
-      case '/prepared.js': return fulfill({ body: bundle.outputFiles[0].text, contentType: 'text/javascript' });
       case '/fixture.json': return fulfill({ json: { host: origin, canisterId, rootKey,
         evictionReplay: family === 'membership-eviction' && !replica.unavailable } });
       case '/before-eviction.didbin': {
@@ -107,12 +117,12 @@ try {
   if (!facilitated) await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });
   });
-  if (wan) console.log('WAN fixture: 150 ms per response plus 5 Mbit/s per-response transfer. Prepared JavaScript: '
-    + bundle.outputFiles[0].contents.length + ' bytes.');
-  if (cold && !wan) console.log('Loopback fixture with no added delay. Prepared JavaScript: '
-    + bundle.outputFiles[0].contents.length + ' bytes.');
+  const scriptBytes = [...scripts.values()].reduce((sum, source) => sum + Buffer.byteLength(source), 0);
+  if (wan) console.log('WAN fixture: 150 ms per response plus 5 Mbit/s per-response transfer. Total fixture scripts: '
+    + scriptBytes + ' bytes.');
+  if (cold && !wan) console.log('Loopback fixture with no added delay. Total fixture scripts: ' + scriptBytes + ' bytes.');
   if (cold) {
-    await measureColdNexus(browser, nexus, routeFixture, queryPaths);
+    await measureColdNexus(browser, nexus, routeFixture, queryPaths, deliveredScripts);
   }
   if (family === 'nexus' && process.env.PREPARED_NEXUS_FRESHNESS === '1') await page.clock.install();
   const start = performance.now();
@@ -220,26 +230,28 @@ try {
   await browser.close();
 }
 
-async function measureColdNexus(browser, nexus, routeFixture, queryPaths) {
+async function measureColdNexus(browser, nexus, routeFixture, queryPaths, deliveredScripts) {
   const samples = [];
   for (let attempt = 0; attempt < 5; attempt++) {
     // A new context starts with an empty origin profile and browser cache.
     const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
     try {
       await page.route('**/*', routeFixture);
+      const transferStart = deliveredScripts.length;
       const start = performance.now();
       await page.goto(nexus.origin, { waitUntil: 'domcontentloaded' });
       const frame = page.frameLocator('iframe[title="Proposal overview"]');
       const open = frame.getByRole('button', { name: 'Open Membership proposal #90' });
       await open.waitFor();
       const overviewMs = Math.round(performance.now() - start);
+      const startupScriptBytes = deliveredScripts.slice(transferStart).reduce((sum, asset) => sum + asset.bytes, 0);
       const before = queryPaths.length;
       const detailStart = performance.now();
       await open.click();
       await frame.getByText('The proposed result has 50 nodes. 1 join and 1 leave.', { exact: true }).waitFor();
       const detailMs = Math.round(performance.now() - detailStart);
       assert.ok(queryPaths.slice(before).some(path => path.endsWith('/query')));
-      samples.push({ overviewMs, firstDetailMs: detailMs });
+      samples.push({ overviewMs, firstDetailMs: detailMs, startupScriptBytes });
     } finally {
       await page.close();
     }

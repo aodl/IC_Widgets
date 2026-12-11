@@ -22,6 +22,7 @@ async function verifyCandidate() {
       'Set the reviewed Tracker package and a facilitated fleet session duration from 1 to 180 seconds.');
   }
   const inspector = await verifyPreparedOverviewGateway(canister(frontend), host, time);
+  if (process.env.PREPARED_VERIFY_SPLIT === '1') assert.equal(inspector.deferred.length, 1);
   const dashboard = await verifyPreparedHostGateway(canister(nexus), widget, time);
   const previous = await verifyPreparedHostGateway(canister(previousNexus), widget, time, { previous: true });
   assert.deepEqual(dashboard.catalogue.dashboard.views.slice(1), previous.catalogue.dashboard.views);
@@ -35,6 +36,7 @@ async function verifyCandidate() {
     const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
     const intercepted = [];
     const unexpected = [];
+    const servedWidgetAssets = new Set();
     const reviewerPath = new RegExp('^/api/v[234]/canister/' + reviewer + '/(query|read_state)$');
     await page.route('**/*', route => {
       const request = route.request();
@@ -42,7 +44,10 @@ async function verifyCandidate() {
       if (request.method() === 'GET' && !url.search) {
         const asset = (url.origin === host ? dashboard : url.origin === widget ? inspector : null)
           ?.responses.get(url.pathname);
-        if (asset) return route.fulfill(asset);
+        if (asset) {
+          if (url.origin === widget) servedWidgetAssets.add(url.pathname);
+          return route.fulfill(asset);
+        }
       }
       const method = url.origin === 'https://icp-api.io' && reviewerPath.exec(url.pathname)?.[1];
       if (method && request.method() === 'POST' && !url.search) {
@@ -64,6 +69,12 @@ async function verifyCandidate() {
     await frame.getByText('The proposal list could not be verified.', { exact: true }).waitFor();
     assert.ok(intercepted.includes('prepared_catalogue'));
     assert.ok(intercepted.every(method => ['prepared_catalogue', 'read_state'].includes(method)));
+    if (inspector.deferred.length) {
+      assert.ok(inspector.deferred.every(path => !servedWidgetAssets.has(path)));
+      await frame.getByText('Saved reviews', { exact: true }).click();
+      await frame.getByText('No reviews have been saved in this widget origin and browser profile.', { exact: true }).waitFor();
+      assert.ok(inspector.deferred.every(path => servedWidgetAssets.has(path)));
+    }
     assert.deepEqual(unexpected, []);
     await page.close();
     const migration = await verifySavedDashboardMigration(browser, previous, dashboard, inspector);

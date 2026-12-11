@@ -64,13 +64,26 @@ export async function verifyPreparedOverviewGateway(canisters, host, time) {
   const paths = [...page.toString().matchAll(/(?:src|href)="(\/(?:app\.[a-f0-9]{64}\.js|styles\.[a-f0-9]{64}\.css))"/g)]
     .map(match => match[1]);
   assert.deepEqual(paths.map(path => path.split('.').at(-1)).sort(), ['css', 'js']);
+  const checked = new Set();
+  const deferred = new Set();
   for (const path of paths) {
+    if (checked.has(path)) continue;
+    checked.add(path);
     const bytes = await verify('GET', path, 200);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), path.split('.')[1]);
     await verify('HEAD', path, 200);
+    if (path.endsWith('.js')) {
+      const source = bytes.toString();
+      for (const [, name] of source.matchAll(/["']\.\/(app\.[a-f0-9]{64}\.js)["']/g)) {
+        paths.push('/' + name);
+      }
+      for (const [, name] of source.matchAll(/import\(["']\.\/(app\.[a-f0-9]{64}\.js)["']\)/g)) {
+        deferred.add('/' + name);
+      }
+    }
   }
   await verify('GET', '/fixture.json', 404);
-  return { observed, responses };
+  return { observed, responses, deferred: [...deferred] };
 }
 
 export async function verifyPreparedHostGateway(canisters, widgetOrigin, time, { previous = false } = {}) {
