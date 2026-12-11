@@ -161,6 +161,16 @@ In the mixed 20-minute trial, eight entries prepared within 45 virtual seconds, 
 
 The only rebuilt package is Reviewer. Its source is `c4a6599117105092d91e5dbd8d8c50f620ba828d` (tree `0074e024727461c44d6c63c1a483f40567a5934a`). The gzip SHA-256 is `c0a0b931ec862da8049bb0cc851139fe40185aac1ae895df43d76bbf8a324c6e` (1,415,429 bytes). The raw SHA-256 is `449ad640e4977143dcd5fedc2c1552c78c75ff74cb94c735822cb42286bc2aad` (7,799,812 bytes). Inspector, Nexus and the three exact rollback modules are reused from the preceding rehearsal. The release build reproduced the frozen bytes. The Reviewer interface is byte-identical to the preceding candidate. Certified delivery, exact-origin framing, reverse rollback and recovery of the paused result passed on the exact packages. All 22 prepared Reviewer and 15 ordinary Reviewer unit tests passed, along with Clippy. The ledger and paired workload evidence are in `.local/prepared-accounting-candidate/`.
 
+## Capability correction package
+
+Reviewer source `066851dac4ad80cd23478305e6100c92403d138b` (tree `63b66832a7df6b64a63d50bc3ef63e043b90409c`) separates the availability of prepared analysis from Governance lifecycle. The gzip SHA-256 is `2cb8d409acaeafe1df02e8ba567f07662eae45b6bdc072794d07f061905909f8` (1,415,487 bytes). The raw SHA-256 is `a837d758130a66da776b31df8df48bb1c91e8d851befb743442bd5359c61ab6e` (7,800,118 bytes). Inspector, Nexus, rollback bytes and extracted Reviewer Candid match the preceding qualification. The portable Wasm archive and checksum ledger are in `.local/prepared-capability-candidate/`.
+
+The package rehearsal verified delivery and Nexus framing, restored the three exact predecessors in reverse order and recovered the paused result on re-upgrade. The delayed Registry fixture also reproduced closure during a capture against these bytes. All 22 prepared Reviewer unit tests, Clippy and 21 Nexus Node tests passed.
+
+The exact Reviewer used 36.621 billion accounted cycles for ordinary Registry churn and 65.492 billion above the result-size threshold. Both 75-minute runs kept 7,198 of 7,200 voting observations within 30 seconds and refreshed all four location projections after the Registry change. The eight-entry mixed workload, foreground reviews and daily allowance rollover also passed.
+
+The Reviewer package still fits within the existing 655,360-byte module growth allowance. The earlier read-only balance sample yields the same reserve calculations for these bytes. Refresh that sample before any installation decision.
+
 ## Proposed authorization checkpoint
 
 An initial attended pilot can be limited to two hours or 500 billion accounted cycles, whichever comes first, with the candidate's stricter hard limits still active. Six times the latest mixed 20-minute workload is about 84.6 billion accounted cycles. That estimate guides the stop threshold and provides no production cost assurance. The pilot is for checking observed status, true queue behaviour and the source costs of the real proposal mix.
