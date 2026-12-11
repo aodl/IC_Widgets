@@ -2,9 +2,9 @@
 
 The frozen Reviewer candidate is suitable for an attended disposable rehearsal. Its current scheduling policy does not establish full-day production coverage for eight proposals. This packet proposes a bounded pilot for separate review and leaves activation paused.
 
-## Exact candidate measurements
+## Per-proposal polling baseline
 
-The test installed Reviewer gzip `d6233ef5b66c142fbedd78caa06ae8a97040a46070ca2b7df87ac5e3a14208d3` on PocketIC and placed disposable fixture Wasms at the canonical Governance and Registry IDs inside that replica. The load profile started with four Membership and four Firewall proposals. It admitted another Membership proposal during the run and observed a Firewall proposal close. There were five foreground Membership reviews and sixteen result queries from two independent viewers. The test advanced virtual time in five-second steps and let admitted source work settle between steps.
+The baseline test installed Reviewer gzip `d6233ef5b66c142fbedd78caa06ae8a97040a46070ca2b7df87ac5e3a14208d3` on PocketIC and placed disposable fixture Wasms at the canonical Governance and Registry IDs inside that replica. The load profile started with four Membership and four Firewall proposals. It admitted another Membership proposal during the run and observed a Firewall proposal close. There were five foreground Membership reviews and sixteen result queries from two independent viewers. The test advanced virtual time in five-second steps and let admitted source work settle between steps.
 
 | Measurement | Observed result |
 | --- | --- |
@@ -29,9 +29,9 @@ A second run interrupted nine jobs after admission. At 901,108,947,479 accounted
 
 The operation metrics are measurements of these fixture workloads. Production tariff, request size, open-proposal mix and availability can change the cost. The storage figures distinguish allocated stable memory from the bytes in active results.
 
-## Candidate limits and implications
+## Baseline limits and implications
 
-| Control | Current policy |
+| Control | Baseline policy |
 | --- | --- |
 | Admission | One Reviewer source-work slot with foreground priority and a ten-second foreground retry opportunity |
 | Discovery | 120 seconds after settlement, subject to capacity, source availability and the allowance |
@@ -47,14 +47,41 @@ The operation metrics are measurements of these fixture workloads. Production ta
 
 The 30-second browser freshness label was met in 39.4% of the healthy-window samples. At the measured accounted rate, the 860 billion cycles available before the next full reservation would cover roughly 4.6 hours. That projection includes warmup and is a planning estimate. The fixture demonstrated the actual daily stop separately. Even with the small observed cycle burn, continuous eight-entry operation under the existing allowance is unqualified.
 
-The next policy experiment should reduce repeated per-proposal lifecycle work by using verified bounded Governance pages for observed voting metadata, while keeping individual confirmation for closure and exact executable checks for analysis. Absence from a page and an omitted payload supply no confirmation. Re-measure the cost of the cheap metadata refresh separately from a full capture before adjusting the margin or requesting a larger budget. Compare the proportion of clearly fresh results and the full-day admission projection against this run.
+## Shared voting observation
+
+The updated Reviewer checks one bounded Governance voting page every 25 seconds after settlement while it has active results. Positive voting information can update several catalogue entries at once, with the page's observation time and reply digest. A newer effective deadline can reschedule an individual expiry check. A conflicting row requests an individual check. A missing row, partial page, failed read or omitted payload leaves the accepted result available. Discovery remains bounded and reports its coverage independently.
+
+An individual reply still confirms closure and executable identity. The original prepared snapshot and source archive retain their own observation, pin and digest. When page information ages out, the 90-second fallback resumes. Registry evidence remains eligible for refresh after 15 minutes. Admission still reserves 100 billion cycles for each job. The bounded one-page path has a 100-million-cycle settlement margin, with the 500-million-cycle margin retained for discovery and individual refreshes.
+
+### Exact package comparison
+
+The updated Reviewer was built from `f6d4087ca7b57bc2d6cf742604af70c72494f1aa` (tree `62377315f677292496f63a97e9c50d2567304274`). Its gzip SHA-256 is `881c7a34c2dc3517b625b10d88f99fc7677380beeb65071f050292274b349ac7` (1,404,702 bytes). Its raw SHA-256 is `262c8ecff94f5293a966738ee991485215712d5d9b9b3716a595d162fadbf817` (7,724,050 bytes). Inspector, Nexus and the exact installed predecessor packages were reused.
+
+| Measurement | Per-proposal polling | Shared page |
+| --- | --- | --- |
+| Eight entries prepared | 45 s | 45 s |
+| Background jobs | 120 | 97 |
+| Source calls and reply bytes | 268 and 191,640 | 245 and 278,657 |
+| Settled worker balance decrease | 2.180 billion cycles | 2.106 billion cycles |
+| Accounted allowance | 62.180 billion cycles | 33.406 billion cycles |
+| Total balance decrease including foreground and idle | 5.791 billion cycles | 5.399 billion cycles |
+| Voting observations within 30 seconds | 186 of 472 (39.4%) | 452 of 472 (95.8%) |
+| p95 voting observation age | 85 s | 30 s |
+| Fixture closure to active eviction | 90 s | 10 s |
+| Peak source-batch prepayment | 84.205 billion cycles | 84.205 billion cycles |
+
+The comparison uses the same eight-entry load, 20-minute virtual window, overload, closure and five foreground reviews. The new run also extended a proposal deadline and verified that the catalogue accepted the change without modifying the existing result or its original deadline. Page reuse brought more reply bytes across the network in this fixture. Sixteen queries from two viewers still did no additional source work. The unavailable proposal retained its accepted revision. Allocated stable memory finished at 16,842,752 bytes and active result payloads at 116,583 bytes.
+
+The updated budget-pressure test charged all nine fenced reservations, held the previous result and stopped admission at 901,109,270,324 cycles before the 960-billion-cycle UTC limit. Admission resumed after rollover. At the mixed trial’s accounted rate, the 860 billion cycles before the next full reservation would cover about 8.6 hours. That extrapolation includes warmup and one entry repeatedly unavailable from the fixture. It establishes neither full-day capacity nor the worst-case cost of settling a full page with maximum-size stored results. The 54 discovery and individual jobs accounted for 27 billion cycles of fixed margins, compared with 4.3 billion for the 43 shared pages. Measure those heavier paths separately over several Registry refresh intervals and test whether unchanged active evidence can be revalidated cheaply. Keep the two-minute discovery and 30-second freshness targets separate from evidence recapture. Measure worst-case settlement before changing the allowance.
+
+The exact combination passed the disposable-replica certified delivery and framing checks. Restoring the three recorded predecessors in reverse order succeeded, and re-upgrading Reviewer recovered its paused result. The 19 Reviewer unit tests, 102 web tests and Clippy also passed.
 
 ## Proposed authorization checkpoint
 
-An initial attended pilot can be limited to two hours or 500 billion accounted cycles, whichever comes first, with the candidate's stricter hard limits still active. Six times the measured 20-minute workload is about 373 billion accounted cycles. That estimate guides the stop threshold and provides no production cost assurance. The pilot is for checking observed status, true queue behaviour and the source costs of the real proposal mix.
+An initial attended pilot can be limited to two hours or 500 billion accounted cycles, whichever comes first, with the candidate's stricter hard limits still active. Six times the updated 20-minute workload is about 200 billion accounted cycles. That estimate guides the stop threshold and provides no production cost assurance. The pilot is for checking observed status, true queue behaviour and the source costs of the real proposal mix.
 
 Confirm the exact installed predecessors and current placement, tariffs, liquid and reserved balances before any installation decision. Apply the established full candidate and rollback prepayments, freezing reserve, idle windows, applicable floors and module growth allowances to these exact package sizes. Keep the service admission floor separate from those installation reserves. The packet still needs fresh production observations and a review of the pilot allowance.
 
 The proposed deployment order is Reviewer with scheduling paused, Inspector, then Nexus. Check certified delivery and the default view before authorizing scheduler activation separately. During an attended pilot, compare catalogue scan age and voting observation age with the workload figures, monitor the accounted balance and check that a foreground review is admitted after its bounded retry. Pause at the time or accounting limit, or sooner on a failed reserve gate, repeated foreground failure, a material certification or ownership error, or persistent stale coverage. A production rollback would pause admission first and restore Nexus, Inspector and Reviewer in reverse order using the exact predecessor gzip packages. The disposable rehearsal already verified the predecessor hashes and recovery of the paused prepared result after Reviewer was upgraded again.
 
-The local evidence lives in `.local/prepared-overview-candidate/pilot-workload.log`. Run the ignored `prepared_pilot` tests with the existing PocketIC binary, `PREPARED_RELEASE_DIR` and `PREPARED_SPIKE_WASM_DIR` set to the frozen candidate and source fixture directories. Human comprehension, assistive-technology and production-network readiness remain separate evidence.
+The local ledgers and logs are in `.local/prepared-overview-candidate/` and `.local/prepared-batched-candidate/`. Run the ignored `prepared_pilot` tests with the existing PocketIC binary, `PREPARED_RELEASE_DIR` and `PREPARED_SPIKE_WASM_DIR` set to the frozen candidate and source fixture directories. Human comprehension, assistive-technology and production-network readiness remain separate evidence.
