@@ -300,15 +300,15 @@ The opening catalogue can verify its own proof and render proposal cards before 
 
 The split fixture used the same simulated WAN, viewport, readiness markers and sample counts as the single-bundle fixture above. Startup script transfer fell from 984,177 to 207,233 bytes. The first click and the dashboard-to-result totals use the same five profiles.
 
-| Task | Single bundle | Deferred review code |
-| --- | ---: | ---: |
-| Cold dashboard, median | 3,566 ms | 2,217 ms |
-| First network detail after the overview, median | 549 ms | 1,928 ms |
-| Dashboard to first result when clicked immediately, median | 4,115 ms | 4,136 ms |
-| Warm verified catalogue, p95 | 292 ms | 292 ms |
-| Locally held result, p95 | 275 ms | 252 ms |
+| Task | Single bundle | Deferred review code | Deferred review code with shared module preload |
+| --- | ---: | ---: | ---: |
+| Cold dashboard, median | 3,566 ms | 2,217 ms | 2,063 ms |
+| First network detail after the overview, median | 549 ms | 1,928 ms | 1,928 ms |
+| Dashboard to first result when clicked immediately, median | 4,115 ms | 4,136 ms | 3,990 ms |
+| Warm verified catalogue, p95 | 292 ms | 292 ms | 288 ms |
+| Locally held result, p95 | 275 ms | 252 ms | 284 ms |
 
-The split option brings the verified list forward and shifts transfer to the first review interaction. These measurements cover the fixture. The one-bundle package remains frozen for comparison. Use `PREPARED_NEXUS_SPLIT=1` with the timing command to reproduce the split fixture. See `.local/prepared-cold-split/split-wan.log`.
+Preloading requests the shared verification module alongside the entry script. All five preloaded starts transferred the same 207,233 script bytes, with one request per startup script. The larger review module still starts on demand. These measurements cover the fixture. Use `PREPARED_NEXUS_SPLIT=1` with the timing command to reproduce the split fixture and add `PREPARED_NEXUS_PRELOAD=1` for preload. The logs are `.local/prepared-cold-split/split-wan.log` and `.local/prepared-module-preload/preload-wan.log`.
 
 ### Keyboard and accessibility verification
 

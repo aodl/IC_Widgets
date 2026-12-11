@@ -243,6 +243,12 @@ The source is `8fc1ea10b08c54698fc4f315040567fd3e447d06` (tree `f8e4285ef398694c
 
 The exact gateway rehearsal verified the module digests and their certified GET and HEAD responses. Chromium fetched the deferred module on opening Saved reviews, and the rehearsal verified framing and exact rollback. The composed accessibility check and Membership, Merge, Split, configuration, Boundary, Firewall and Administration browser checks passed, along with 102 web tests. The single-bundle voting-freshness candidate remains available for comparison.
 
+### Shared verification module preload
+
+The next Inspector package adds an HTML preload for the static verification module. The source is `c76867079bc4d1c1814e852480741f00c0a8ad6f` (tree `cd4be29f4441032cbfc9d1048bd82a02d9e6d9d5`). Inspector gzip SHA-256 is `53f963b86d4e7ab2b30da9d0eced22e14a885be06269555e570c81526fd04913` (1,293,939 bytes). The raw SHA-256 is `ff9aab2a23f9eec0883511d488cf992b097b5bfcb5d6ee3642b927e5ace0c6e7` (3,404,927 bytes). Reviewer, Nexus and all rollback packages retain their preceding bytes. The reserve model applied to the 04:57 UTC observations gives the same gates. The archive and logs are in `.local/prepared-module-preload/`.
+
+The disposable gateway verified the same three certified JavaScript bodies and stylesheet as the split Inspector. Chromium requested the shared module once at startup and loaded the deferred tools when Saved reviews opened. Certified framing, dashboard migration and exact reverse rollback passed. The shaped composed browser suite recovered the retained ZIP offline and checked the Membership, Merge, Split and configuration results.
+
 ## Proposed authorisation checkpoint
 
 The proposed attended pilot has a maximum duration of two hours and a ceiling of 500 billion accounted cycles. Use the bounded activation method below only after separate authorisation. The full-window replica runs qualify the scheduler under their declared workload. During an authorised pilot, measure the actual proposal mix, queue behaviour and cycle use.
