@@ -1,0 +1,18 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_membership_and_split_share_the_certified_catalogue ... 2026-12-11T09:44:00.871489Z  INFO pocket_ic_server: The PocketIC server is listening on port 38423
+Interactive baseline: 172 ms, 9 source calls, 3751 reply bytes, 20368078 instructions, 86694459 cycles
+Interactive baseline: 119 ms, 3 source calls, 1136 reply bytes, 21252541 instructions, 53921136 cycles
+Split preparation and two queries: 329 ms, 91349989 cycles, 7 additional source calls, 57197 result bytes
+Two-entry catalogue: 750 certified bytes before certificate overhead
+Prepared Merge: 24327 result bytes; 426427-byte routing discovery page bound by its receipt
+Prepared Nexus accessibility: named frame and proposal list, live status, retained focus through delayed queries, named map, overview text contrast and 320 px reflow.
+The embedded manual-copy fallback selected the full current review, including its summary and Pending vote.
+Certified Nexus composition at 390 px. Focus, saved dashboard and offline ZIP verified.
+Automated session rehearsal completed the result, evidence, save, export and reopen journeys.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 49.03s
+
