@@ -13,6 +13,8 @@ const VOTING_INTERVAL: u64 = 25 * SECOND;
 // label, and observed deadlines and conflicts still prompt individual work.
 const VOTING_FALLBACK_AGE: u64 = VOTING_INTERVAL + 15 * SECOND;
 const LIGHT_LOCAL_ALLOWANCE: u128 = 100_000_000;
+const BOUNDED_PUBLICATION_ALLOWANCE: u128 = 150_000_000;
+const BOUNDED_PUBLICATION_RESULT_BYTES: usize = 512 * 1024;
 const RETRY: u64 = 15 * SECOND;
 const MAX_RETRY: u64 = 300 * SECOND;
 const RESERVE_PER_JOB: u128 = 100_000_000_000;
@@ -289,10 +291,30 @@ fn retry_delay(failures: u8) -> u64 {
     (RETRY << failures.saturating_sub(1).min(5)).min(MAX_RETRY)
 }
 
+fn publication_allowance(state: &State, scheduled: &ScheduledRequest, healthy: bool) -> u128 {
+    if matches!(state.work, Some(Work::Voting)) || scheduled.verified_pin {
+        return LIGHT_LOCAL_ALLOWANCE;
+    }
+    let result_bytes: usize = state
+        .entries
+        .values()
+        .filter_map(|entry| entry.snapshot.result.as_ref().map(Vec::len))
+        .sum();
+    if healthy && scheduled.stop.is_none() && result_bytes <= BOUNDED_PUBLICATION_RESULT_BYTES {
+        BOUNDED_PUBLICATION_ALLOWANCE
+    } else {
+        LOCAL_WORK_ALLOWANCE
+    }
+}
+
 pub(super) fn settled(state: &mut State, request: &Request, healthy: bool) {
     let Some(scheduled) = &request.scheduled else {
         return;
     };
+    // Size the margin from the updated state before encoding, certification
+    // and stable publication. The balance sample records the observed debit.
+    // An interrupted job that cannot settle keeps its full reservation.
+    let local_allowance = publication_allowance(state, scheduled, healthy);
     let Some(policy) = &mut state.schedule else {
         return;
     };
@@ -305,13 +327,6 @@ pub(super) fn settled(state: &mut State, request: &Request, healthy: bool) {
     policy.peak_batch_prepayment = policy
         .peak_batch_prepayment
         .max(scheduled.peak_batch_prepayment);
-    // Retain a margin for accounting and publication after the usage sample.
-    // An interrupted job that cannot settle keeps its full reservation.
-    let local_allowance = if matches!(state.work, Some(Work::Voting)) || scheduled.verified_pin {
-        LIGHT_LOCAL_ALLOWANCE
-    } else {
-        LOCAL_WORK_ALLOWANCE
-    };
     policy.reserved_today = policy
         .reserved_today
         .saturating_sub(RESERVE_PER_JOB)
@@ -434,6 +449,59 @@ impl ScheduledRequest {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bounded_publication_margin_requires_healthy_work_and_small_active_results() {
+        let mut state = State {
+            work: Some(Work::Discover),
+            ..State::default()
+        };
+        let mut request = ScheduledRequest::new(1);
+        assert_eq!(
+            publication_allowance(&state, &request, true),
+            BOUNDED_PUBLICATION_ALLOWANCE
+        );
+        assert_eq!(
+            publication_allowance(&state, &request, false),
+            LOCAL_WORK_ALLOWANCE
+        );
+        request.stop = Some("Paused");
+        assert_eq!(
+            publication_allowance(&state, &request, true),
+            LOCAL_WORK_ALLOWANCE
+        );
+        request.stop = None;
+
+        let entry = |size| Entry {
+            title: None,
+            family: None,
+            last_attempt: 0,
+            failures: None,
+            retry_at: None,
+            action: None,
+            provider: None,
+            evidence_basis: None,
+            listed_voting: None,
+            recheck_identity: None,
+            snapshot_sha256: None,
+            snapshot: PreparedSnapshot {
+                result: Some(vec![0; size]),
+                ..PreparedSnapshot::default()
+            },
+        };
+        state.work = Some(Work::Refresh(1));
+        state.entries.insert(1, entry(MAX_RESULT_BYTES));
+        state.entries.insert(2, entry(MAX_RESULT_BYTES));
+        assert_eq!(
+            publication_allowance(&state, &request, true),
+            BOUNDED_PUBLICATION_ALLOWANCE
+        );
+        state.entries.insert(3, entry(1));
+        assert_eq!(
+            publication_allowance(&state, &request, true),
+            LOCAL_WORK_ALLOWANCE
+        );
+    }
 
     #[test]
     fn reservations_are_charged_once_and_reset_at_the_next_utc_day() {

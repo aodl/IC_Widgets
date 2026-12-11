@@ -626,8 +626,8 @@ async fn discover(generation: u64, mut request: Request) {
         }
     }
     settle(generation, |state| {
-        schedule::settled(state, &request, complete);
         if schedule::interrupted(&request) {
+            schedule::settled(state, &request, false);
             return;
         }
         state.complete_discovery = complete;
@@ -694,6 +694,7 @@ async fn discover(generation: u64, mut request: Request) {
                 },
             );
         }
+        schedule::settled(state, &request, complete);
     });
 }
 
@@ -811,10 +812,10 @@ async fn tick(
         .saturating_add(usage.source_bytes);
     entry.snapshot.latest_tick_instructions = usage.instructions;
     settle(generation, |state| {
-        schedule::settled(state, &request, healthy);
         entry.snapshot.complete_discovery = state.complete_discovery;
         entry.commit_snapshot();
         state.entries.insert(id, entry);
+        schedule::settled(state, &request, healthy);
     });
     outcome.map_err(|error| format!("{error:?}"))
 }

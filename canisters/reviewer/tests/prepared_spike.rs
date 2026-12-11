@@ -2851,6 +2851,16 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
             "stableBytes": pilot.stable_bytes(),
         })
     );
+    if let Ok(expected) = std::env::var("PREPARED_PROFILE_EXPECTED_PUBLICATION_MARGIN") {
+        let expected = expected
+            .parse::<u128>()
+            .expect("publication margin in cycles");
+        for class in [1, 2] {
+            assert!(counts[class] != 0);
+            assert_eq!(margins[class], [(expected, counts[class])].into());
+            assert!(max_cycles_outside_sample[class] < expected);
+        }
+    }
     assert!(counts[1] >= 30);
     if changing_registry {
         assert_eq!(advances, 37);
