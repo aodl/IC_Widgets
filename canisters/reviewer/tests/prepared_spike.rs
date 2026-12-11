@@ -2288,6 +2288,24 @@ impl PreparedPilot {
             "set_direct_registry_record",
             encode_args(("firewall_rules_replica_nodes", Some(gate.replica))).unwrap(),
         );
+        if std::env::var_os("PREPARED_PROFILE_WITH_UNAVAILABLE_LOCATION").is_none() {
+            let center = pb::dc::v1::DataCenterRecord {
+                id: "example".into(),
+                region: "EU,GB,London".into(),
+                owner: "Fixture owner".into(),
+                gps: Some(pb::dc::v1::Gps {
+                    latitude: 51.5,
+                    longitude: -0.1,
+                }),
+            };
+            call::<()>(
+                &self.pic,
+                self.sources.registry,
+                self.controller,
+                "set_direct_registry_record",
+                encode_args(("data_center_record_example", Some(center.encode_to_vec()))).unwrap(),
+            );
+        }
         let membership_payload = PreparedPilot::membership_payload();
         let deadline = self.now() / 1_000_000_000 + 2 * 86_400;
         for proposal in 1000..1008 {
@@ -2677,7 +2695,14 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
             "stableBytes": pilot.stable_bytes(),
         })
     );
-    assert!(counts[1] >= 30 && counts[4] >= 32);
+    assert!(counts[1] >= 30);
+    if std::env::var_os("PREPARED_PROFILE_WITHOUT_REVALIDATION").is_some() {
+        assert!(counts[2] >= 32 && counts[4] == 0);
+    } else if std::env::var_os("PREPARED_PROFILE_WITH_UNAVAILABLE_LOCATION").is_some() {
+        assert!(counts[2] >= 16 && counts[4] >= 16);
+    } else {
+        assert!(counts[4] >= 32);
+    }
     pilot.schedule(false);
 }
 
