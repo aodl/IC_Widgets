@@ -26,6 +26,7 @@ const MAX_AGE: u64 = 30 * SECOND;
 const EVIDENCE_REFRESH_AGE: u64 = 15 * 60 * SECOND;
 const MAX_RESULT_BYTES: usize = 256 * 1024;
 const MAX_ENTRIES: usize = 8;
+const MAX_VOTING_PAGE_BYTES: usize = 256 * 1024;
 
 #[derive(Clone, CandidType, Deserialize)]
 pub struct PreparedObservation {
@@ -61,6 +62,12 @@ pub struct PreparedSnapshot {
 }
 
 #[derive(Clone, CandidType, Deserialize)]
+enum ListedVoting {
+    Accepting(PreparedObservation),
+    Recheck,
+}
+
+#[derive(Clone, CandidType, Deserialize)]
 struct Entry {
     title: Option<String>,
     family: Option<String>,
@@ -72,6 +79,7 @@ struct Entry {
     evidence_basis: Option<PreparedBasis>,
     snapshot: PreparedSnapshot,
     snapshot_sha256: Option<Hash>,
+    listed_voting: Option<ListedVoting>,
 }
 
 impl Entry {
@@ -96,6 +104,24 @@ impl Entry {
             .map(|_| sha256(&snapshot_bytes(&self.snapshot)));
     }
 
+    fn listed_accepting(&self) -> Option<&PreparedObservation> {
+        match &self.listed_voting {
+            Some(ListedVoting::Accepting(row)) => Some(row),
+            _ => None,
+        }
+    }
+
+    fn catalogue_observation(&self) -> Option<PreparedObservation> {
+        if let Some(listed) = self.listed_accepting() {
+            return Some(listed.clone());
+        }
+        let mut verified = self.snapshot.observed.clone()?;
+        if matches!(self.listed_voting, Some(ListedVoting::Recheck)) {
+            verified.reward_status = None;
+        }
+        Some(verified)
+    }
+
     fn capture_due(&self, now: u64) -> bool {
         self.snapshot.result.is_none()
             || self.evidence_basis.as_ref().is_none_or(|basis| {
@@ -116,6 +142,7 @@ impl Entry {
 #[derive(Clone, CandidType, Deserialize)]
 enum Work {
     Discover,
+    Voting,
     Refresh(u64),
 }
 
@@ -177,6 +204,7 @@ impl Storable for State {
                             action,
                             provider: None,
                             evidence_basis: None,
+                            listed_voting: None,
                             snapshot_sha256: snapshot
                                 .result
                                 .as_ref()
@@ -242,7 +270,7 @@ fn catalogue_bytes(state: &State) -> Vec<u8> {
                 id,
                 title: entry.title.clone(),
                 family: entry.family.clone(),
-                observed: entry.snapshot.observed.clone(),
+                observed: entry.catalogue_observation(),
                 state: entry.snapshot.state.clone(),
                 result_sha256: entry.snapshot.result_sha256,
                 snapshot_sha256: entry.snapshot_sha256,
@@ -389,6 +417,7 @@ fn apply_observation(
     receipt_sha256: Hash,
     action: Option<PreparedAction>,
 ) -> VotingWindow {
+    entry.listed_voting = None;
     entry.snapshot.observed = Some(metadata(observation, Some(receipt_sha256)));
     let window = observation.voting_window(time(), MAX_AGE);
     let provider = match action {
@@ -524,6 +553,7 @@ async fn discover(generation: u64, mut request: Request) {
                     action: None,
                     provider: None,
                     evidence_basis: None,
+                    listed_voting: None,
                     snapshot_sha256: None,
                     snapshot: PreparedSnapshot {
                         proposal: Some(id),
@@ -535,6 +565,66 @@ async fn discover(generation: u64, mut request: Request) {
             );
         }
     });
+}
+
+async fn observe_voting_page(generation: u64, mut request: Request) {
+    let governance = store::config().sources.governance;
+    let (label, args) = activity::Scan::new(true).page();
+    let page = match request.one(governance, "list_proposals", label, args).await {
+        Ok(reply) => reply.body.ok().and_then(|raw| {
+            if raw.len() > MAX_VOTING_PAGE_BYTES {
+                return None;
+            }
+            let rows = governance::decode_page(&raw, None, governance::INITIAL_LIST_LIMIT).ok()?;
+            let hash = sha256(&raw);
+            Some((rows, reply.observed_at, hash))
+        }),
+        Err(_) => None,
+    };
+    settle(generation, |state| {
+        schedule::settled(state, &request, page.is_some());
+        if schedule::interrupted(&request) {
+            return;
+        }
+        if let Some((rows, received, hash)) = page {
+            let now = time();
+            for row in rows {
+                let id = row.id.expect("validated pagination").id;
+                if let Some(entry) = state.entries.get_mut(&id) {
+                    apply_listed_voting(entry, VotingObservation::new(&row, received), hash, now);
+                }
+            }
+        }
+    });
+}
+
+fn apply_listed_voting(entry: &mut Entry, observation: VotingObservation, hash: Hash, now: u64) {
+    let Some(verified) = entry.snapshot.observed.as_ref() else {
+        return;
+    };
+    if entry.snapshot.result.is_none()
+        || observation.received_at_ns <= verified.received_at_ns
+        || now
+            .checked_sub(observation.received_at_ns)
+            .is_none_or(|age| age > MAX_AGE)
+    {
+        return;
+    }
+    // A page can corroborate voting and refresh its deadline. It cannot
+    // authorise retirement, establish executable identity, or change the
+    // decision recorded against the accepted result.
+    entry.listed_voting = Some(
+        if verified.reward_status == Some(1)
+            && observation.decision_status == verified.decision_status
+            && observation.voting_window(now, MAX_AGE) == VotingWindow::AcceptingVotes
+        {
+            let mut listed = metadata(observation, Some(hash));
+            listed.hydrated = Some(false);
+            ListedVoting::Accepting(listed)
+        } else {
+            ListedVoting::Recheck
+        },
+    );
 }
 
 #[cfg(feature = "local-fixtures")]

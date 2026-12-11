@@ -7,6 +7,8 @@ use super::*;
 const DAY: u64 = 86_400 * SECOND;
 const DISCOVERY_INTERVAL: u64 = 120 * SECOND;
 const LIFECYCLE_INTERVAL: u64 = 90 * SECOND;
+const VOTING_INTERVAL: u64 = 25 * SECOND;
+const VOTING_LOCAL_ALLOWANCE: u128 = 100_000_000;
 const RETRY: u64 = 15 * SECOND;
 const MAX_RETRY: u64 = 300 * SECOND;
 const RESERVE_PER_JOB: u128 = 100_000_000_000;
@@ -23,6 +25,8 @@ pub(super) struct Schedule {
     enabled: bool,
     next_scan: u64,
     scan_failures: u8,
+    next_voting: Option<u64>,
+    voting_failures: Option<u8>,
     day: u64,
     reserved_today: u128,
     jobs_started: u64,
@@ -110,6 +114,7 @@ fn set_prepared_schedule(enabled: bool) -> Result<(), String> {
         policy.state = if enabled { "Scheduled" } else { "Paused" }.into();
         if enabled {
             policy.next_scan = time();
+            policy.next_voting = None;
         }
         state.fence();
         publish(cell, state);
@@ -198,6 +203,7 @@ async fn run(generation: u64) {
     request.scheduled = Some(ScheduledRequest::new(generation));
     match work {
         Work::Discover => discover(generation, request).await,
+        Work::Voting => observe_voting_page(generation, request).await,
         Work::Refresh(id) => {
             let entry = STATE.with_borrow(|cell| cell.get().entries[&id].clone());
             let _ = tick(generation, request, id, entry).await;
@@ -232,14 +238,19 @@ fn next_work(state: &State, policy: &Schedule, now: u64) -> (u64, Work) {
         .iter()
         .filter(|(_, entry)| entry.refreshable())
         .map(|(&id, entry)| {
-            let deadline = entry
-                .snapshot
-                .observed
-                .as_ref()
+            let listed = entry.listed_accepting();
+            let deadline = listed
+                .or(entry.snapshot.observed.as_ref())
                 .and_then(|row| row.deadline_seconds)
                 .map(|seconds| seconds.saturating_mul(SECOND));
-            let interval = entry.last_attempt.saturating_add(LIFECYCLE_INTERVAL);
-            let check = if entry.last_attempt == 0 {
+            let fallback = entry.last_attempt.saturating_add(LIFECYCLE_INTERVAL);
+            let interval = listed
+                .filter(|row| now <= row.received_at_ns.saturating_add(MAX_AGE))
+                .zip(entry.evidence_basis.as_ref())
+                .map_or(fallback, |(_, basis)| basis.refresh_after_ns);
+            let check = if entry.last_attempt == 0
+                || matches!(entry.listed_voting, Some(ListedVoting::Recheck))
+            {
                 0
             } else if let Some(deadline) =
                 deadline.filter(|&deadline| deadline > entry.last_attempt)
@@ -253,8 +264,14 @@ fn next_work(state: &State, policy: &Schedule, now: u64) -> (u64, Work) {
                 deadline.is_some_and(|end| end <= now && end > entry.last_attempt && at <= now);
             (if expiry_due { 0 } else { at }, Work::Refresh(id))
         });
+    let voting = state
+        .entries
+        .values()
+        .any(|entry| entry.snapshot.result.is_some())
+        .then_some((policy.next_voting.unwrap_or(now), Work::Voting));
     std::iter::once((policy.next_scan, Work::Discover))
         .chain(refreshes)
+        .chain(voting)
         .min_by_key(|(at, _)| *at)
         .expect("discovery is scheduled")
 }
@@ -281,10 +298,15 @@ pub(super) fn settled(state: &mut State, request: &Request, healthy: bool) {
         .max(scheduled.peak_batch_prepayment);
     // Retain a margin for accounting and publication after the usage sample.
     // An interrupted job that cannot settle keeps its full reservation.
+    let local_allowance = if matches!(state.work, Some(Work::Voting)) {
+        VOTING_LOCAL_ALLOWANCE
+    } else {
+        LOCAL_WORK_ALLOWANCE
+    };
     policy.reserved_today = policy
         .reserved_today
         .saturating_sub(RESERVE_PER_JOB)
-        .saturating_add(debit.saturating_add(LOCAL_WORK_ALLOWANCE));
+        .saturating_add(debit.saturating_add(local_allowance));
     policy.last_settled_at = Some(now);
     policy.state = scheduled
         .stop
@@ -305,6 +327,19 @@ pub(super) fn settled(state: &mut State, request: &Request, healthy: bool) {
         } else {
             retry_delay(policy.scan_failures)
         });
+    }
+    if matches!(state.work, Some(Work::Voting)) {
+        let failures = if healthy {
+            0
+        } else {
+            policy.voting_failures.unwrap_or(0).saturating_add(1)
+        };
+        policy.voting_failures = Some(failures);
+        policy.next_voting = Some(now.saturating_add(if healthy {
+            VOTING_INTERVAL
+        } else {
+            retry_delay(failures)
+        }));
     }
 }
 

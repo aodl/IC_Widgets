@@ -2193,6 +2193,8 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
     let mut closure_at = None;
     let mut closure_delay_secs = None;
     let mut replacement_seen = false;
+    let extended_deadline = deadline + 3_600;
+    let mut listed_extension_seen = false;
     for step in 1..=240 {
         pilot.pic.advance_time(Duration::from_secs(5));
         let catalogue = pilot.tick_to_settlement();
@@ -2207,6 +2209,29 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
                     .as_ref()
                     .map(|seen| now.saturating_sub(seen.received_at_ns) / 1_000_000_000)
             }));
+        }
+        if step == 10 {
+            pilot.proposal(
+                1004,
+                31,
+                membership_payload.clone(),
+                1,
+                1,
+                extended_deadline,
+            );
+        }
+        if !listed_extension_seen && step > 10 && step < 60 {
+            let row = catalogue.rows.iter().find(|row| row.id == 1004).unwrap();
+            if let Some(observed) = row.observed.as_ref()
+                && observed.deadline_seconds == Some(extended_deadline)
+                && observed.hydrated == Some(false)
+            {
+                assert_ne!(observed.receipt_sha256, [0; 32]);
+                assert_eq!(row.result_sha256, Some(exact));
+                let (_, prepared) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1004);
+                assert_eq!(prepared.observed.unwrap().deadline_seconds, Some(deadline));
+                listed_extension_seen = true;
+            }
         }
         if step == 60 {
             // The bounded demo source replaces its oldest row. Its absence cannot prove closure.
@@ -2253,6 +2278,7 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
     let counts = final_catalogue.service.as_ref().unwrap();
     assert!(!healthy_ages.is_empty());
     assert!(overload_seen && replacement_seen);
+    assert!(listed_extension_seen);
     assert!(closure_delay_secs.is_some_and(|seconds| seconds <= 120));
     let (_, missing_after) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
     assert_eq!(missing_after.result_sha256, missing_baseline.result_sha256);
@@ -2298,6 +2324,7 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
             "within30Seconds": count_fresh,
             "p95VotingObservationAgeSeconds": p95_age,
             "closureDelaySeconds": closure_delay_secs,
+            "deadlineExtensionPreservedAcceptedResult": listed_extension_seen,
             "foregroundReviewMilliseconds": foreground_ms,
             "cacheQueriesWithNoSourceWork": 16,
         })

@@ -923,7 +923,7 @@ pub(super) struct Scan {
 }
 
 impl Scan {
-    fn new(voting: bool) -> Self {
+    pub(super) fn new(voting: bool) -> Self {
         Self {
             voting,
             before: None,
@@ -936,7 +936,7 @@ impl Scan {
         }
     }
 
-    fn page(&self) -> (String, Vec<u8>) {
+    pub(super) fn page(&self) -> (String, Vec<u8>) {
         let mut args = governance::list_request(self.before, true, self.limit);
         let label = if self.voting {
             args.include_reward_status = vec![1];
