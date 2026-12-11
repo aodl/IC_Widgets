@@ -42,6 +42,8 @@ The source checks ran on IC Widgets `6883a386056b6cb86363b713700c93292c041843` (
 
 The fresh logs and tested source identities are in `.local/prepared-module-preload/source-qualification/`. These are local executions. The hosted workflow and the remaining opt-in fixture suites were outside this verification run.
 
+The disposable eviction test also replayed the same signed catalogue and result after advancing the Chromium clock by two minutes. Both were refused as current without source work. The previously accepted case still reopened offline as a historical snapshot and exported the original certified bytes. The command-line verifier independently rejected an expired current read and authenticated the historical read with the original root, while rejecting modified bytes, a wrong canister and a wrong root. Logs are in `.local/prepared-module-preload/certificate-age/`.
+
 ### Historical result and publication replay
 
 Chromium replayed the retained cases at 1,280 and 390 pixels. The replay ran the current review source with local fixtures. The certified delivery rehearsal above exercised the frozen packages separately.

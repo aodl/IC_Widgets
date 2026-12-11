@@ -10,11 +10,11 @@ fetch('/fixture.json').then(reply => reply.json())
     const [catalogue, result] = IDL.decode([preparedRead, preparedRead], await file.arrayBuffer());
     let listings = 0;
     let opens = 0;
-    // Model both sides of an eviction race with the actual signed replies.
+    // The first open sees the eviction. Later opens replay the same signed reply.
     return {
       ...connection,
       catalogue: () => ++listings === 1 ? catalogue : connection.catalogue(),
-      result: (id, revision) => ++opens === 2 ? result : connection.result(id, revision),
+      result: (id, revision) => ++opens === 1 ? connection.result(id, revision) : result,
     };
   })
   .then(mountPreparedOverview)

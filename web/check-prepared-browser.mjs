@@ -899,9 +899,24 @@ async function checkMembershipEviction(page, replica, queryPaths) {
   await page.getByText('Evidence saved in this browser.', { exact: true }).waitFor();
   assert.equal(queryPaths.length, calls);
   await page.getByRole('button', { name: 'Back to proposals' }).click();
+  // Keep the signed bytes unchanged and move only the browser's clock.
+  await page.clock.setFixedTime(new Date(Date.now() + 120_000));
+  await open.click();
+  await page.getByText('This result could not be opened. Refresh the proposal list and try again.').waitFor();
+  assert.equal(await page.locator('#review').isVisible(), false);
+  assert.equal(queryPaths.length, calls);
+  await page.clock.setFixedTime(new Date());
+
   await page.getByRole('button', { name: 'Refresh proposal list' }).click();
   await page.getByText('Voting closed', { exact: true }).waitFor();
   assert.equal(await open.count(), 0);
+
+  const afterClosure = queryPaths.length;
+  await page.clock.setFixedTime(new Date(Date.now() + 120_000));
+  await page.reload();
+  await page.getByText('The proposal list could not be verified.', { exact: true }).waitFor();
+  assert.equal(await open.count(), 0);
+  assert.equal(queryPaths.length, afterClosure);
 
   replica.unavailable = true;
   await page.reload();
@@ -909,7 +924,7 @@ async function checkMembershipEviction(page, replica, queryPaths) {
   await saved.click();
   await page.getByText('Saved evidence · Historical snapshot', { exact: true }).waitFor();
   assert.deepEqual(await capture(), exact);
-  console.log('Browser verified a refused open after eviction and byte-identical offline reopening after retention of the last complete certified response.');
+  console.log('Browser rejected a stale signed catalogue and result as current, observed eviction, and reopened the same retained bytes as historical evidence offline.');
 }
 
 async function checkFirewallRefresh(page, replica, earlierProof) {

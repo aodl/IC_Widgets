@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { IC_ROOT_KEY } from '@icp-sdk/core/agent';
 import { IDL } from '@icp-sdk/core/candid';
 import { Principal } from '@icp-sdk/core/principal';
 import { verifyPreparedSnapshot } from './prepared-spike-proof.mjs';
@@ -27,6 +28,10 @@ const mismatched = new Uint8Array(options.bytes);
 mismatched[mismatched.length - 1] ^= 1;
 await assert.rejects(verifyPreparedSnapshot({ ...options, bytes: mismatched }), /certified digest/);
 await assert.rejects(verifyPreparedSnapshot({ ...options, canister: Principal.anonymous() }));
+// The disposable replica has its own trust root. The mainnet root must reject its proof.
+const wrongRoot = Buffer.from(IC_ROOT_KEY, 'hex');
+assert.notDeepEqual(wrongRoot, rootKey);
+await assert.rejects(verifyPreparedSnapshot({ ...options, rootKey: wrongRoot }));
 if (catalogueBytes) {
   const catalogue = await readPreparedCatalogue({ ...reply, snapshot_bytes: catalogueBytes }, options, { historical });
   assert.ok(catalogue.rows.length >= 2);
@@ -42,4 +47,4 @@ const subnets = review.report.scenarios[0].subnets;
 assert.equal(subnets.length, 1);
 assert.equal(subnets[0][1].baseline.member_count, 50);
 assert.equal(subnets[0][1].after_steps[0][0].member_count, 50);
-console.log('Prepared snapshot certificate and pinned Membership result verified. Modified bytes and wrong canister rejected.');
+console.log('Prepared snapshot certificate and pinned Membership result verified. Modified bytes, wrong canister and wrong root rejected.');
