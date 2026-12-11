@@ -2328,6 +2328,32 @@ impl PreparedPilot {
         .unwrap();
     }
 
+    fn start_bounded(
+        &self,
+        caller: Principal,
+        seconds: u64,
+        allowance: u128,
+    ) -> Result<(), String> {
+        call(
+            &self.pic,
+            self.reviewer,
+            caller,
+            "start_prepared_pilot",
+            encode_args((seconds, allowance)).unwrap(),
+        )
+    }
+
+    fn bounded_stop(&self, reason: &str) -> PreparedCatalogue {
+        (0..25)
+            .find_map(|_| {
+                self.pic.advance_time(Duration::from_secs(1));
+                let catalogue = self.tick_to_settlement();
+                let service = catalogue.service.as_ref().unwrap();
+                (!service.enabled && service.state == reason).then_some(catalogue)
+            })
+            .expect("bounded pilot stopped")
+    }
+
     fn proposal(
         &self,
         proposal: u64,
@@ -3408,6 +3434,142 @@ fn prepared_pilot_browser_retains_complete_evidence_across_eviction() {
     let reviewer = pilot.reviewer;
     check_browser(&mut pilot.pic, reviewer, "membership-eviction", Some(&path));
     std::fs::remove_file(path).unwrap();
+}
+
+const PILOT_TEST_RESERVATION: u128 = 100_000_000_000;
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_window_stops_when_remaining_allowance_cannot_fund_another_job() {
+    let pilot = PreparedPilot::start();
+    let allowance = PILOT_TEST_RESERVATION;
+    assert!(pilot.start_bounded(pilot.viewer, 90, allowance).is_err());
+    assert!(pilot.start_bounded(pilot.controller, 0, allowance).is_err());
+    assert!(
+        pilot
+            .start_bounded(pilot.controller, 7201, allowance)
+            .is_err()
+    );
+    assert!(
+        pilot
+            .start_bounded(pilot.controller, 90, allowance - 1)
+            .is_err()
+    );
+    assert!(
+        pilot
+            .start_bounded(pilot.controller, 90, 500_000_000_001)
+            .is_err()
+    );
+    pilot
+        .start_bounded(pilot.controller, 90, allowance)
+        .unwrap();
+    assert!(
+        pilot
+            .start_bounded(pilot.controller, 120, allowance)
+            .is_err()
+    );
+
+    let stopped = pilot
+        .bounded_stop("Pilot allowance reached")
+        .service
+        .unwrap();
+    assert_eq!(stopped.jobs_started, 1);
+    let window = stopped.pilot.unwrap();
+    assert_eq!(window.cycle_allowance, allowance);
+    assert_eq!(window.accounted_cycles, stopped.reserved_today);
+    assert!(window.accounted_cycles > 0 && window.accounted_cycles <= allowance);
+    pilot.pic.advance_time(Duration::from_secs(86_400));
+    let still_stopped = pilot.tick_to_settlement().service.unwrap();
+    assert_eq!(still_stopped.jobs_started, stopped.jobs_started);
+    assert_eq!(
+        still_stopped.pilot.unwrap().accounted_cycles,
+        window.accounted_cycles
+    );
+    println!(
+        "The pilot stopped after one settled discovery because its remaining allowance could not cover another full job reservation."
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_window_keeps_the_fenced_reservation_across_utc_rollover() {
+    let pilot = PreparedPilot::start();
+    let sample = pilot.now() / 1_000_000_000;
+    let midnight = (sample / 86_400 + 1) * 86_400;
+    pilot
+        .pic
+        .advance_time(Duration::from_secs(midnight - sample - 4));
+    pilot
+        .start_bounded(pilot.controller, 20, PILOT_TEST_RESERVATION)
+        .unwrap();
+    pilot.pic.advance_time(Duration::from_secs(2));
+    let admitted = (0..25)
+        .find_map(|_| {
+            pilot.pic.tick();
+            let service = pilot.catalogue().service.unwrap();
+            (service.state == "Checking proposal sources").then_some(service)
+        })
+        .expect("pilot admitted a job before midnight");
+    assert_eq!(
+        admitted.pilot.unwrap().accounted_cycles,
+        PILOT_TEST_RESERVATION
+    );
+    pilot.schedule(false);
+    pilot.pic.advance_time(Duration::from_secs(5));
+    let resume = call::<Result<(), String>>(
+        &pilot.pic,
+        pilot.reviewer,
+        pilot.controller,
+        "set_prepared_schedule",
+        encode_one(true).unwrap(),
+    );
+    assert_eq!(resume.unwrap_err(), "Pilot allowance reached");
+    let paused = pilot.tick_to_settlement().service.unwrap();
+    assert!(!paused.enabled);
+    assert_eq!(paused.jobs_started, admitted.jobs_started);
+    assert_eq!(
+        paused.pilot.unwrap().accounted_cycles,
+        PILOT_TEST_RESERVATION
+    );
+    println!(
+        "Pausing an admitted job retained its full pilot reservation across midnight and a legacy resume could not reset it."
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_window_fences_outstanding_work_at_the_deadline() {
+    let pilot = PreparedPilot::start();
+    pilot
+        .start_bounded(pilot.controller, 5, 500_000_000_000)
+        .unwrap();
+    pilot.pic.advance_time(Duration::from_secs(1));
+    let admitted = (0..30)
+        .find_map(|_| {
+            pilot.pic.tick();
+            let status = pilot.catalogue().service.unwrap();
+            (status.state == "Checking proposal sources").then_some(status)
+        })
+        .expect("discovery was outstanding before the pilot deadline");
+    let window = admitted.pilot.unwrap();
+    assert_eq!(window.accounted_cycles, PILOT_TEST_RESERVATION);
+    pilot.pic.advance_time(Duration::from_secs(5));
+    let stopped = pilot.bounded_stop("Pilot deadline reached");
+    assert!(stopped.rows.is_empty());
+    let service = stopped.service.unwrap();
+    assert_eq!(service.jobs_started, admitted.jobs_started);
+    assert_eq!(
+        service.pilot.unwrap().accounted_cycles,
+        window.accounted_cycles
+    );
+    pilot.pic.advance_time(Duration::from_secs(600));
+    let later = pilot.tick_to_settlement().service.unwrap();
+    assert_eq!(later.state, "Pilot deadline reached");
+    assert_eq!(later.jobs_started, admitted.jobs_started);
+    assert_eq!(later.source_calls, service.source_calls);
+    println!(
+        "The deadline fenced an outstanding discovery, preserved the reserved cycles and kept the schedule paused."
+    );
 }
 
 #[test]

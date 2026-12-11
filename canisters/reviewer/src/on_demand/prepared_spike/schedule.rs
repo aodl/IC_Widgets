@@ -19,6 +19,10 @@ const RETRY: u64 = 15 * SECOND;
 const MAX_RETRY: u64 = 300 * SECOND;
 const RESERVE_PER_JOB: u128 = 100_000_000_000;
 const DAILY_ALLOWANCE: u128 = 960_000_000_000;
+const MAX_PILOT_CYCLES: u128 = 500_000_000_000;
+const MAX_PILOT_SECONDS: u64 = 2 * 60 * 60;
+const PILOT_DEADLINE: &str = "Pilot deadline reached";
+const PILOT_ALLOWANCE: &str = "Pilot allowance reached";
 const LOCAL_WORK_ALLOWANCE: u128 = 500_000_000;
 const INSTRUCTION_LIMIT: u64 = 200_000_000;
 
@@ -42,6 +46,26 @@ pub(super) struct Schedule {
     observed_cycle_decrease: u128,
     peak_batch_prepayment: u128,
     state: String,
+    pilot: Option<PilotWindow>,
+}
+
+#[derive(Clone, CandidType, Deserialize)]
+pub struct PilotWindow {
+    pub deadline_ns: u64,
+    pub cycle_allowance: u128,
+    pub accounted_cycles: u128,
+}
+
+impl PilotWindow {
+    fn stop_reason(&self, now: u64) -> Option<&'static str> {
+        if now >= self.deadline_ns {
+            Some(PILOT_DEADLINE)
+        } else if self.accounted_cycles.saturating_add(RESERVE_PER_JOB) > self.cycle_allowance {
+            Some(PILOT_ALLOWANCE)
+        } else {
+            None
+        }
+    }
 }
 
 #[derive(CandidType, Deserialize)]
@@ -56,6 +80,7 @@ pub struct ScheduleStatus {
     pub peak_batch_prepayment: u128,
     pub last_settled_at: Option<u64>,
     pub state: String,
+    pub pilot: Option<PilotWindow>,
 }
 
 impl Schedule {
@@ -70,7 +95,8 @@ impl Schedule {
             observed_cycle_decrease: self.observed_cycle_decrease,
             peak_batch_prepayment: self.peak_batch_prepayment,
             last_settled_at: self.last_settled_at,
-            state: if self.enabled {
+            pilot: self.pilot.clone(),
+            state: if self.enabled || self.pilot.is_some() {
                 self.state.clone()
             } else {
                 "Paused".into()
@@ -89,6 +115,9 @@ impl Schedule {
             self.reserved_today = 0;
         }
         self.reserved_today += RESERVE_PER_JOB;
+        if let Some(pilot) = &mut self.pilot {
+            pilot.accounted_cycles += RESERVE_PER_JOB;
+        }
         self.jobs_started = self.jobs_started.saturating_add(1);
         self.state = "Checking proposal sources".into();
     }
@@ -108,24 +137,62 @@ pub(super) fn manual_available() -> Result<(), String> {
 }
 
 #[ic_cdk::update]
+fn start_prepared_pilot(duration_seconds: u64, cycle_allowance: u128) -> Result<(), String> {
+    crate::require_controller()?;
+    if !(1..=MAX_PILOT_SECONDS).contains(&duration_seconds) {
+        return Err("Pilot duration must be between 1 and 7200 seconds.".into());
+    }
+    if !(RESERVE_PER_JOB..=MAX_PILOT_CYCLES).contains(&cycle_allowance) {
+        return Err("Pilot allowance must be between 100 and 500 billion cycles.".into());
+    }
+    let now = time();
+    change_schedule(
+        true,
+        Some(PilotWindow {
+            deadline_ns: now.saturating_add(duration_seconds * SECOND),
+            cycle_allowance,
+            accounted_cycles: 0,
+        }),
+        now,
+    )
+}
+
+#[ic_cdk::update]
 fn set_prepared_schedule(enabled: bool) -> Result<(), String> {
     crate::require_controller()?;
+    change_schedule(enabled, None, time())
+}
+
+fn change_schedule(enabled: bool, pilot: Option<PilotWindow>, now: u64) -> Result<(), String> {
     let changed = STATE.with_borrow_mut(|cell| {
         let mut state = cell.get().clone();
-        if state.schedule.as_ref().is_some_and(|policy| policy.enabled) == enabled {
-            return false;
-        }
         let policy = state.schedule.get_or_insert_with(Schedule::default);
-        policy.enabled = enabled;
-        policy.state = if enabled { "Scheduled" } else { "Paused" }.into();
+        if pilot.is_some() && policy.enabled {
+            return Err("Pause the running schedule before starting a new pilot.".to_owned());
+        }
+        if policy.enabled == enabled {
+            return Ok(false);
+        }
+        if let Some(pilot) = pilot {
+            policy.pilot = Some(pilot);
+        }
         if enabled {
-            policy.next_scan = time();
+            if let Some(reason) = policy
+                .pilot
+                .as_ref()
+                .and_then(|window| window.stop_reason(now))
+            {
+                return Err(reason.into());
+            }
+            policy.next_scan = now;
             policy.next_voting = None;
         }
+        policy.enabled = enabled;
+        policy.state = if enabled { "Scheduled" } else { "Paused" }.into();
         state.fence();
         publish(cell, state);
-        true
-    });
+        Ok(true)
+    })?;
     if changed {
         cancel_timer();
         if enabled {
@@ -162,16 +229,52 @@ fn cancel_timer() {
 }
 
 fn arm(delay: u64) {
-    let generation = STATE.with_borrow(|cell| cell.get().generation);
+    let (generation, deadline) = STATE.with_borrow(|cell| {
+        let state = cell.get();
+        let deadline = state
+            .schedule
+            .as_ref()
+            .and_then(|policy| policy.pilot.as_ref())
+            .map(|pilot| pilot.deadline_ns);
+        (state.generation, deadline)
+    });
+    let delay = delay
+        .max(SECOND)
+        .min(deadline.map_or(u64::MAX, |end| end.saturating_sub(time())));
     cancel_timer();
     TIMER.set(Some(ic_cdk_timers::set_timer(
-        Duration::from_nanos(delay.max(SECOND)),
+        Duration::from_nanos(delay),
         run(generation),
     )));
 }
 
 async fn run(generation: u64) {
     let now = time();
+    let stopped = STATE.with_borrow_mut(|cell| {
+        let current = cell.get();
+        if current.generation != generation || !enabled(current) {
+            return false;
+        }
+        let Some(reason) = current
+            .schedule
+            .as_ref()
+            .and_then(|policy| policy.pilot.as_ref())
+            .and_then(|pilot| pilot.stop_reason(now))
+        else {
+            return false;
+        };
+        let mut state = current.clone();
+        let policy = state.schedule.as_mut().expect("active pilot");
+        policy.enabled = false;
+        policy.state = reason.into();
+        state.fence();
+        publish(cell, state);
+        true
+    });
+    if stopped {
+        TIMER.take();
+        return;
+    }
     let next = STATE.with_borrow(|cell| {
         let state = cell.get();
         let policy = state.schedule.as_ref().filter(|policy| policy.enabled)?;
@@ -327,10 +430,17 @@ pub(super) fn settled(state: &mut State, request: &Request, healthy: bool) {
     policy.peak_batch_prepayment = policy
         .peak_batch_prepayment
         .max(scheduled.peak_batch_prepayment);
+    let accounted = debit.saturating_add(local_allowance);
     policy.reserved_today = policy
         .reserved_today
         .saturating_sub(RESERVE_PER_JOB)
-        .saturating_add(debit.saturating_add(local_allowance));
+        .saturating_add(accounted);
+    if let Some(pilot) = &mut policy.pilot {
+        pilot.accounted_cycles = pilot
+            .accounted_cycles
+            .saturating_sub(RESERVE_PER_JOB)
+            .saturating_add(accounted);
+    }
     policy.last_settled_at = Some(now);
     policy.state = scheduled
         .stop
@@ -412,8 +522,19 @@ impl ScheduledRequest {
         if self.stop.is_none() {
             self.stop = if FOREGROUND_WAIT_UNTIL.get() > time() {
                 Some("Yielded to interactive review")
-            } else if !STATE.with_borrow(|cell| cell.get().generation == self.generation) {
-                Some("Schedule changed")
+            } else if let Some(reason) = STATE.with_borrow(|cell| {
+                let state = cell.get();
+                if state.generation != self.generation {
+                    return Some("Schedule changed");
+                }
+                state
+                    .schedule
+                    .as_ref()
+                    .and_then(|policy| policy.pilot.as_ref())
+                    .filter(|pilot| time() >= pilot.deadline_ns)
+                    .map(|_| PILOT_DEADLINE)
+            }) {
+                Some(reason)
             } else if call_context_instruction_counter() >= INSTRUCTION_LIMIT {
                 Some("Background instruction allowance reached")
             } else {
