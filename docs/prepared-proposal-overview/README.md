@@ -46,7 +46,7 @@ The working recommendation is to test the Reviewer placement first with strict a
 
 ## Capability matrix
 
-| Family | Existing expert workflow | Prototype |
+| Family | Existing expert workflow | Prepared overview |
 | --- | --- | --- |
 | Membership | Native pinned comparison, multiple subnets and scenarios | Certified single-proposal roster, result-only map and comparison for the affected subnets covered by the prepared evidence |
 | Merge | Pinned routing observations and contextual registered rosters | Certified destination hosting result with bounded routing coverage, comparisons and publication |
@@ -57,11 +57,18 @@ The working recommendation is to test the Reviewer placement first with strict a
 | Administration | Pinned provider and operator comparison with optional reviewer-selected records | Certified native provider registration or removal and operator update, scoped to proposal-specified records |
 | InstallCode, including the excluded merging-canister code proposal | Recognition alone gives no substantive code analysis | Recognised without a result |
 
-## Next development slices
+## Acceptance status
 
-1. Measure scheduled discovery and evidence refresh under wider traffic. Qualify foreground contention, freshness and the daily allowance before choosing an operating policy.
-2. Run the certified overview through the generic Nexus composition with existing saved dashboards. Measure warm overview and detail latency, keyboard and screen-reader behavior, and preservation of editor context.
-3. Qualify stable storage reuse, resource limits, pause and rollback. Freeze exact candidates after those checks.
+| Target | Current evidence |
+| --- | --- |
+| Understand the subject, proposed result and one material limitation in 60 seconds | The facilitated task is ready. The four-of-five human benchmark and comprehension check remain unmeasured. |
+| Open a result, inspect evidence and return | Composed Chromium verified the default view, direct result, evidence expansion, focus restoration and preservation across Focus, Return and workspace switching. |
+| Warm catalogue within two seconds and local detail within one second | In 20 samples each on the simulated WAN, p95 was 306 ms and 150 ms respectively. The first network detail took 324 ms and the cold dashboard took 3,784 ms in separate single runs. |
+| Share the prepared result | Independent callers received the same signed revision. Sixteen repeat queries in the mixed workload caused zero new source calls. |
+| Keep discovery, voting and closure legible | The sustained warm tests use a two-minute discovery cadence and measure voting observation age separately. Mixed, expired and unavailable fixtures exercise extension, partial discovery, preserved evidence and eventual eviction. |
+| Preserve expert work | Browser fixtures recovered the original pin, draft and prior ZIP bytes offline. They checked independent map roles and PNG/ZIP parity for the resulting-subnet views. |
+| Accessibility | Composed keyboard, naming, announcement-region, contrast and 320/390-pixel layout checks passed in Chromium. Spoken-output checks and participant feedback remain open. |
+| Bound service cost and recover from failures | The operating envelope records measured workload costs, storage high-water, admission stops, the exact rollback rehearsal and the production reserve sample. A live pilot needs separate authorisation and fresh reserves. |
 
 ## Initial browser measurements
 
