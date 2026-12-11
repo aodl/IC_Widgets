@@ -110,6 +110,13 @@ export function registeredGroups(distribution) {
   })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
 
+export function registeredShare(count, total, incomplete) {
+  if (count === undefined || !total) return 'Unavailable';
+  const tenths = 1000 * count / total;
+  const rounded = (incomplete ? Math.floor(tenths) : Math.round(tenths)) / 10;
+  return (incomplete ? '≥' : '') + rounded + '%';
+}
+
 const coefficient = row => row?.unknown ? undefined : option(option(row?.greater_than_one_third ?? [])?.groups_to_reach ?? []);
 
 export function compositionRows(before, after) {
@@ -153,15 +160,10 @@ export function membershipTopology(baseline, selected) {
   const after = distributions(selected);
   const composition = compositionRows(before, after);
   const dimensions = compositionDimensions(before, after);
-  const largestShare = (row, size) => {
-    const largest = option(row?.largest ?? []);
-    return largest === undefined || !size ? 'Unavailable'
-      : (row.unknown ? '≥' : '') + Math.round(largest * 100 / size) + '%';
-  };
   for (const item of dimensions) {
-    item.largestShares = [largestShare(before.get(item.key), baseline?.member_count),
-      largestShare(after.get(item.key), selected?.member_count)];
     const rows = [before.get(item.key), after.get(item.key)];
+    item.largestShares = rows.map((row, index) => registeredShare(option(row?.largest ?? []),
+      (index === 0 ? baseline : selected)?.member_count, row?.unknown));
     const limits = rows.map(row => option(row?.fault_budget_plus_one ?? []));
     item.faultBudgetThresholds = limits.map(limit => limit?.nodes_required);
     item.faultBudgetCoefficient = metricDelta(...limits.map((limit, index) =>

@@ -9,6 +9,11 @@ const [gateway, frontend, nexus, reviewer, host, widget, mode, replicaTime, prev
 const port = new URL(gateway).port;
 const time = BigInt(replicaTime);
 const canister = frontend => ({ port, origin: 'http://' + frontend + '.localhost:' + port, frontend });
+async function openWorkspace(page) {
+  const workspace = page.getByRole('button', { name: 'Workspace', exact: true, expanded: false });
+  if (await workspace.isVisible()) await workspace.click();
+}
+
 if (mode === 'rollback') {
   console.log(JSON.stringify(await verifyPreparedOverviewRollback(canister(frontend), canister(nexus), time), null, 2));
 } else {
@@ -205,6 +210,7 @@ async function verifyIndependentFleet(browser, candidate, inspector, sessionSeco
       await waitForFixtureSession(page, sessionSeconds);
       return { certifiedTrackerAssets: tracker.observed, blocked: [...blocked], facilitated: true };
     }
+    await openWorkspace(page);
     const overviewFrame = page.locator('iframe[title="Proposal overview"]');
     await overviewFrame.evaluate(node => { node.dataset.retained = 'overview'; });
     const views = page.getByRole('navigation', { name: 'Views' });
@@ -274,9 +280,8 @@ async function verifySavedDashboardMigration(browser, previous, candidate, inspe
   });
   try {
     await page.goto(host);
-    const workspace = page.getByRole('button', { name: 'Workspace', exact: true });
-  if (await workspace.isVisible()) await workspace.click();
-  await page.getByRole('button', { name: 'Edit dashboard' }).click();
+    await openWorkspace(page);
+    await page.getByRole('button', { name: 'Edit dashboard' }).click();
     await page.getByLabel('Import dashboard').setInputFiles({
       name: 'custom-dashboard.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(dashboard)),
     });
@@ -306,6 +311,7 @@ async function verifySavedDashboardMigration(browser, previous, candidate, inspe
     assert.equal(await stored(), bytes);
     await page.getByRole('button', { name: 'Open prepared example' }).click();
     await page.frameLocator('iframe[title="Proposal overview"]').getByRole('heading', { name: 'NNS proposals' }).waitFor();
+    await openWorkspace(page);
     assert.notEqual(await chooser().inputValue(), id);
     assert.equal(await stored(), bytes);
     page.once('dialog', dialog => dialog.accept());

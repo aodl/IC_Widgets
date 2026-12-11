@@ -24,7 +24,7 @@ const usingFirefox = engine === 'firefox';
 assert.ok(!usingFirefox || (!zoom && !spoken && process.env.PREPARED_NEXUS_A11Y !== '1'),
   'Browser zoom, Orca speech and the CDP accessibility fixture require Chromium.');
 const browserOptions = {
-  headless: !spoken && !facilitated,
+  headless: !spoken && (!facilitated || facilitatorSmoke),
   ...(usingFirefox ? { executablePath: process.env.FIREFOX_EXECUTABLE } : {
     executablePath: process.env.CHROMIUM_EXECUTABLE,
     args: ['--no-sandbox', '--disable-background-networking', ...(spoken ? ['--force-renderer-accessibility'] : [])],
@@ -915,6 +915,8 @@ async function checkSessionCatalogue(page) {
   await card(91).getByText(/^Awaiting decision ·/).waitFor();
   await card(95).getByText('Voting closed', { exact: true }).waitFor();
   assert.equal(await card(95).getByRole('button').count(), 0);
+  await frame.locator('.catalogue-tools > summary').click();
+  await frame.locator('#overview').evaluate(node => node.ownerDocument.defaultView.scrollTo(0, 0));
   return frame;
 }
 

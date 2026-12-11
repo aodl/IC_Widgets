@@ -1,4 +1,5 @@
 import { branch, option } from './view.js';
+import { registeredShare } from './detail-model.js';
 
 const labels = { Operator: 'Operators', Provider: 'Providers', DataCenter: 'Data centres',
   RegisteredOwner: 'Data-centre owners', RegisteredCountry: 'Countries', RegisteredContinent: 'Continents' };
@@ -6,7 +7,7 @@ const idText = value => value?.toText?.() ?? value?.__principal__;
 const missing = 'Unavailable from retained evidence';
 const countLabel = (count, incomplete) => (incomplete ? '≥' : '') + count;
 const share = (count, total, incomplete) => countLabel(count, incomplete)
-  + ' (' + (100 * count / total).toFixed(1) + '%)';
+  + ' (' + registeredShare(count, total, incomplete) + ')';
 const topology = (data, subnet) => {
   if (!subnet || String(data.technical?.registry_version?.[0]) !== data.pin) return undefined;
   const row = data.technical?.outcome?.Ok?.subnets?.find(row => idText(row.subnet) === subnet.id);

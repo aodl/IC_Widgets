@@ -2,7 +2,7 @@ import { pendingVote, summaryPrompt } from './review-drafts.js';
 import { reviewCheckSummary } from './review-checks.js';
 import { result } from './client.js';
 import { splitMapProfile } from './composed-scope.js';
-import { metrics } from './detail-model.js';
+import { metrics, registeredShare } from './detail-model.js';
 import { topologyComparison } from './topology-comparison.js';
 import { nodeMap } from './map-interaction.js';
 import { onDemandBusy, onDemandRequest } from './on-demand-request.js';
@@ -255,8 +255,8 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
             return [
               dimensionRow(group + ' · distinct groups', key, row => (row.unknown ? '≥' : '') + row.distinct),
               dimensionRow(group + ' · largest group', key, row => row.largest === undefined ? 'Unavailable' : (row.unknown ? '≥' : '') + row.largest),
-              dimensionRow(group + ' · largest share', key, (row, state) => row.largest === undefined || !state.count
-                ? 'Unavailable' : (row.unknown ? '≥' : '') + Math.round(row.largest * 100 / state.count) + '%'),
+              dimensionRow(group + ' · largest share', key,
+                (row, state) => registeredShare(row.largest, state.count, row.unknown)),
               dimensionRow(group + ' · unknown members', key, row => row.unknown),
               dimensionRow(group + ' · descriptive coefficient / maximum', key, row => row.unknown ? 'Unavailable' : measure(row.descriptive)),
               dimensionRow(group + ' · consensus coefficient / maximum', key, row => row.unknown ? 'Unavailable' : measure(row.consensus)),

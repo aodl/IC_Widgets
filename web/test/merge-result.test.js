@@ -44,7 +44,7 @@ test('Merge uses each retained roster denominator and suppresses coefficients wi
     subnets: [source.roster, destination.roster], technical: { registry_version: ['10'],
       outcome: { Ok: { subnets: [source.observed, destination.observed] } } } };
   const profile = mergeProfile(data);
-  assert.deepEqual(profile.rows.find(([label]) => label.includes('largest known group')).slice(1), ['≥3 (50.0%)', '3 (100.0%)']);
+  assert.deepEqual(profile.rows.find(([label]) => label.includes('largest known group')).slice(1), ['≥3 (≥50%)', '3 (100%)']);
   assert.deepEqual(profile.rows.find(([label]) => label.includes('groups over one third')).slice(1),
     ['Unavailable · threshold 3', '1 · threshold 2']);
   assert.deepEqual(profile.rows.find(([label]) => label.includes('fault-budget threshold')).slice(1),
