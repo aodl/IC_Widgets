@@ -42,6 +42,44 @@ export function preparedNexusFixture(root, widgetOrigin) {
   };
 }
 
+export async function checkPreparedNexusZoom(page, setZoom) {
+  const frame = page.frameLocator('iframe[title="Proposal overview"]');
+  const focus = page.getByRole('button', { name: 'Focus Proposal overview', exact: true });
+  const dashboard = page.getByRole('button', { name: 'Return to dashboard', exact: true });
+  const open = frame.getByRole('button', { name: 'Open Membership proposal #90', exact: true });
+  const ownsFocus = control => control.evaluate(el => el === el.ownerDocument.activeElement);
+  const noHorizontalOverflow = async html => {
+    assert.equal(await html.evaluate(el => el.scrollWidth > el.clientWidth), false);
+  };
+  await open.waitFor();
+  const initialWidth = await page.evaluate(() => innerWidth);
+  assert.equal(await setZoom(2), 2);
+  await page.waitForFunction(width => innerWidth <= width / 2 + 1, initialWidth);
+  const scope = await frame.locator('#overview').ariaSnapshot();
+  assert.match(scope, /heading "NNS proposals"[\s\S]*Discovery covers public proposals[\s\S]*Governance scan/);
+  await noHorizontalOverflow(page.locator('html'));
+  await noHorizontalOverflow(frame.locator('html'));
+  await focus.focus();
+  await page.keyboard.press('Enter');
+  await dashboard.waitFor();
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await frame.getByRole('heading', { name: /^#90 ·/ }).waitFor();
+  const evidence = frame.getByText('Technical evidence', { exact: true });
+  await evidence.focus();
+  await page.keyboard.press('Enter');
+  await frame.getByRole('button', { name: 'Download source evidence', exact: true }).waitFor();
+  await noHorizontalOverflow(frame.locator('html'));
+  await frame.getByRole('button', { name: 'Back to proposals', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  assert.ok(await ownsFocus(open));
+  await dashboard.focus();
+  await page.keyboard.press('Enter');
+  assert.ok(await ownsFocus(focus));
+  await noHorizontalOverflow(page.locator('html'));
+  console.log(`Chromium browser zoom 200% (${initialWidth} → ${await page.evaluate(() => innerWidth)} CSS pixels). Scope, keyboard evidence, focus return and horizontal reflow verified.`);
+}
+
 export async function checkPreparedNexus(page, replica, queryPaths, widgetDocuments, start) {
   const iframe = page.locator('iframe[title="' + title + '"]');
   const frame = page.frameLocator('iframe[title="' + title + '"]');

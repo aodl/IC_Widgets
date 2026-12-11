@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import { basename } from 'node:path';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { build } from 'esbuild';
 import { IDL } from '@icp-sdk/core/candid';
-import { checkPreparedNexus, preparedNexusFixture } from './check-prepared-nexus.mjs';
+import { checkPreparedNexus, checkPreparedNexusZoom, preparedNexusFixture } from './check-prepared-nexus.mjs';
 import { waitForFixtureSession } from '../prototypes/proposal-overview/nexus-fixture.mjs';
 import { preparedRead } from './prepared-spike-catalogue.mjs';
 
@@ -14,15 +15,19 @@ const [gateway, canisterId, key, family, earlierProof] = process.argv.slice(2);
 const rootKey = Array.from(Buffer.from(key, 'hex'));
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const spoken = family === 'nexus' && Boolean(process.env.PREPARED_NEXUS_SPEECH_LOG);
+const zoom = family === 'nexus' && process.env.PREPARED_NEXUS_ZOOM === '1';
 const facilitated = family === 'nexus-session';
 const facilitatorSmoke = facilitated && process.env.PREPARED_NEXUS_SESSION_SMOKE === '1';
-const browser = await chromium.launch({
+const browserOptions = {
   executablePath: process.env.CHROMIUM_EXECUTABLE,
   headless: !spoken && !facilitated,
   args: ['--no-sandbox', '--disable-background-networking', ...(spoken ? ['--force-renderer-accessibility'] : [])],
-});
+};
+const zoomBrowser = zoom ? await startZoomBrowser(chromium, browserOptions) : undefined;
+const browser = zoomBrowser?.context ?? await chromium.launch(browserOptions);
 try {
-  const page = await browser.newPage({ viewport: facilitated && !facilitatorSmoke ? null : { width: 390, height: 850 } });
+  const page = zoomBrowser ? browser.pages()[0]
+    : await browser.newPage({ viewport: facilitated && !facilitatorSmoke ? null : { width: 390, height: 850 } });
   const wan = family === 'nexus' && process.env.PREPARED_NEXUS_NETWORK === 'wan';
   const cold = family === 'nexus' && process.env.PREPARED_NEXUS_COLD === '1';
   const split = process.env.PREPARED_NEXUS_SPLIT === '1';
@@ -150,6 +155,9 @@ try {
       await runFacilitatedSession(page);
     }
     assert.deepEqual(nexus.foreign, []);
+  } else if (zoomBrowser) {
+    await checkPreparedNexusZoom(page, zoomBrowser.setZoom);
+    assert.deepEqual(nexus.foreign, []);
   } else if (nexus) {
     await checkPreparedNexus(page, replica, queryPaths, widgetDocuments, start);
     assert.deepEqual(nexus.foreign, []);
@@ -243,6 +251,37 @@ try {
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
 } finally {
   await browser.close();
+  if (zoomBrowser) await rm(zoomBrowser.directory, { recursive: true, force: true });
+}
+
+async function startZoomBrowser(chromium, options) {
+  const directory = await mkdtemp(join(tmpdir(), 'nexus-zoom-'));
+  const extension = join(directory, 'extension');
+  await mkdir(extension);
+  await writeFile(join(extension, 'manifest.json'), JSON.stringify({
+    manifest_version: 3, name: 'Local browser zoom test', version: '1.0.0',
+    background: { service_worker: 'worker.js' },
+  }));
+  await writeFile(join(extension, 'worker.js'), 'chrome.runtime.onInstalled.addListener(() => {});');
+  try {
+    const context = await chromium.launchPersistentContext(join(directory, 'profile'), {
+      ...options, channel: 'chromium', viewport: null,
+      args: [...options.args, '--window-size=660,900', '--disable-extensions-except=' + extension,
+        '--load-extension=' + extension],
+    });
+    const setZoom = async factor => {
+      const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
+      return worker.evaluate(async value => {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        await chrome.tabs.setZoom(tab.id, value);
+        return chrome.tabs.getZoom(tab.id);
+      }, factor);
+    };
+    return { context, directory, setZoom };
+  } catch (error) {
+    await rm(directory, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 async function measureColdNexus(browser, nexus, routeFixture, queryPaths, deliveredScripts, preload) {
