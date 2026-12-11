@@ -5,19 +5,21 @@ import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { build } from 'esbuild';
 import { checkPreparedNexus, preparedNexusFixture } from './check-prepared-nexus.mjs';
+import { waitForFixtureSession } from '../prototypes/proposal-overview/nexus-fixture.mjs';
 
 const [gateway, canisterId, key, family, earlierProof] = process.argv.slice(2);
 const rootKey = Array.from(Buffer.from(key, 'hex'));
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const spoken = family === 'nexus' && Boolean(process.env.PREPARED_NEXUS_SPEECH_LOG);
 const facilitated = family === 'nexus-session';
+const facilitatorSmoke = facilitated && process.env.PREPARED_NEXUS_SESSION_SMOKE === '1';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE,
   headless: !spoken && !facilitated,
   args: ['--no-sandbox', '--disable-background-networking', ...(spoken ? ['--force-renderer-accessibility'] : [])],
 });
 try {
-  const page = await browser.newPage({ viewport: facilitated ? null : { width: 390, height: 850 } });
+  const page = await browser.newPage({ viewport: facilitated && !facilitatorSmoke ? null : { width: 390, height: 850 } });
   const wan = family === 'nexus' && process.env.PREPARED_NEXUS_NETWORK === 'wan';
   const bundle = await build({
     entryPoints: [new URL('./prepared-spike-fixture.mjs', import.meta.url).pathname],
@@ -109,7 +111,14 @@ try {
   const start = performance.now();
   await page.goto(nexus?.origin ?? origin);
   if (facilitated) {
-    await runFacilitatedSession(page);
+    const frame = await checkSessionCatalogue(page);
+    if (facilitatorSmoke) {
+      await checkSessionResultProfiles(frame);
+      await checkPreparedNexus(page, replica, queryPaths, widgetDocuments);
+      console.log('Automated session rehearsal completed the result, evidence, save, export and reopen journeys.');
+    } else {
+      await runFacilitatedSession(page);
+    }
     assert.deepEqual(nexus.foreign, []);
   } else if (nexus) {
     await checkPreparedNexus(page, replica, queryPaths, widgetDocuments, start);
@@ -753,10 +762,7 @@ async function checkAdministration(page, replica) {
 }
 
 
-async function runFacilitatedSession(page) {
-  const duration = Number(process.env.PREPARED_NEXUS_SESSION_SECONDS ?? 600);
-  assert.ok(Number.isInteger(duration) && duration >= 1 && duration <= 900,
-    'Set PREPARED_NEXUS_SESSION_SECONDS to a whole number from 1 to 900.');
+async function checkSessionCatalogue(page) {
   const frame = page.frameLocator('iframe[title="Proposal overview"]');
   for (const [family, id] of [['Membership', 90], ['Split', 91], ['Merge', 92]]) {
     await frame.getByRole('button', { name: 'Open ' + family + ' proposal #' + id }).waitFor();
@@ -769,19 +775,35 @@ async function runFacilitatedSession(page) {
   await card(91).getByText(/^Awaiting decision ·/).waitFor();
   await card(95).getByText('Voting closed', { exact: true }).waitFor();
   assert.equal(await card(95).getByRole('button').count(), 0);
+  return frame;
+}
+
+async function checkSessionResultProfiles(frame) {
+  const merge = frame.getByRole('button', { name: 'Open Merge proposal #92' });
+  await merge.click();
+  await frame.getByRole('heading', { name: /Projected hosting committee/ }).waitFor();
+  await frame.getByText(/13-node committee would host both workloads/).first().waitFor();
+  await frame.getByText(/1 observed source range overlaps 1 migration entry/).first().waitFor();
+  await frame.getByText('Certified preparation evidence', { exact: true }).click();
+  await frame.getByText(/routing discovery page is represented by its receipt/).waitFor();
+  await frame.getByRole('button', { name: 'Back to proposals', exact: true }).click();
+  assert.equal(await merge.evaluate(control => control === control.ownerDocument.activeElement), true);
+
+  const split = frame.getByRole('button', { name: 'Open Split proposal #91' });
+  await split.press('Enter');
+  await frame.getByText(/Certified prepared split · #91 · Registry \d+/).waitFor();
+  await frame.getByRole('group', { name: 'Remaining subnet · observed result map', exact: true }).waitFor();
+  await frame.getByRole('group', { name: 'New subnet · observed result map', exact: true }).waitFor();
+  await frame.getByRole('button', { name: 'Back to proposals', exact: true }).press('Enter');
+  assert.equal(await split.evaluate(control => control === control.ownerDocument.activeElement), true);
+}
+
+async function runFacilitatedSession(page) {
+  const duration = Number(process.env.PREPARED_NEXUS_SESSION_SECONDS ?? 600);
+  assert.ok(Number.isInteger(duration) && duration >= 1 && duration <= 900,
+    'Set PREPARED_NEXUS_SESSION_SECONDS to a whole number from 1 to 900.');
   console.log('Facilitated session ready in a fresh browser. Close the browser to end the session.');
-  const ended = new AbortController();
-  const close = () => ended.abort();
-  page.once('close', close);
-  process.once('SIGINT', close);
-  try {
-    await delay(duration * 1000, undefined, { signal: ended.signal });
-  } catch (error) {
-    if (error.name !== 'AbortError') throw error;
-  } finally {
-    page.off('close', close);
-    process.off('SIGINT', close);
-  }
+  await waitForFixtureSession(page, duration);
   console.log('Facilitated session ended. Record any participant observations separately.');
 }
 

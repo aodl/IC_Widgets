@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const hostFiles = new Set(['index.html', 'app.js', 'storage.js', 'composition.js', 'presentation.js', 'bridge.js', 'styles.css']);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
@@ -22,4 +23,19 @@ export async function nexusFixtureAsset(root, path) {
   if (!hostFiles.has(name)) return undefined;
   const body = await readFile(resolve(root, 'web', name));
   return { body, contentType: types[name.split('.').at(-1)] };
+}
+
+export async function waitForFixtureSession(page, seconds) {
+  const ended = new AbortController();
+  const close = () => ended.abort();
+  page.once('close', close);
+  process.once('SIGINT', close);
+  try {
+    await delay(seconds * 1000, undefined, { signal: ended.signal });
+  } catch (error) {
+    if (error.name !== 'AbortError') throw error;
+  } finally {
+    page.off('close', close);
+    process.off('SIGINT', close);
+  }
 }

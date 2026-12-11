@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { Cbor } from '@icp-sdk/core/agent';
+import { waitForFixtureSession } from '../prototypes/proposal-overview/nexus-fixture.mjs';
 import { verifyPreparedHostGateway, verifyPreparedOverviewGateway, verifyPreparedOverviewRollback,
   verifyPreparedTrackerGateway } from './verify-embedded-frontend.mjs';
 
@@ -14,6 +15,12 @@ if (mode === 'rollback') {
 }
 
 async function verifyCandidate() {
+  const sessionSetting = process.env.PREPARED_JUPITER_SESSION_SECONDS;
+  const fleetSession = sessionSetting === undefined ? undefined : Number(sessionSetting);
+  if (fleetSession !== undefined) {
+    assert.ok(trackerId && Number.isInteger(fleetSession) && fleetSession >= 1 && fleetSession <= 180,
+      'Set the reviewed Tracker package and a facilitated fleet session duration from 1 to 180 seconds.');
+  }
   const inspector = await verifyPreparedOverviewGateway(canister(frontend), host, time);
   const dashboard = await verifyPreparedHostGateway(canister(nexus), widget, time);
   const previous = await verifyPreparedHostGateway(canister(previousNexus), widget, time, { previous: true });
@@ -22,7 +29,7 @@ async function verifyCandidate() {
     previous.catalogue.widgets);
 
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE,
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, headless: !fleetSession,
     args: ['--no-sandbox', '--disable-background-networking'] });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
@@ -58,24 +65,26 @@ async function verifyCandidate() {
     assert.ok(intercepted.includes('prepared_catalogue'));
     assert.ok(intercepted.every(method => ['prepared_catalogue', 'read_state'].includes(method)));
     assert.deepEqual(unexpected, []);
+    await page.close();
     const migration = await verifySavedDashboardMigration(browser, previous, dashboard, inspector);
-    const fleet = trackerId && await verifyIndependentFleet(browser, dashboard, inspector);
+    const fleet = trackerId && await verifyIndependentFleet(browser, dashboard, inspector, fleetSession);
     console.log(JSON.stringify({ inspector: inspector.observed, host: dashboard.observed, intercepted, migration, fleet }, null, 2));
   } finally {
     await browser.close();
   }
 }
 
-async function verifyIndependentFleet(browser, candidate, inspector) {
+async function verifyIndependentFleet(browser, candidate, inspector, sessionSeconds) {
   const graph = process.env.PREPARED_JUPITER_ASSET_GRAPH;
   assert.ok(graph, 'Set PREPARED_JUPITER_ASSET_GRAPH to the recorded tracker graph.');
   const tracker = await verifyPreparedTrackerGateway(canister(trackerId), host, time, graph);
   const entry = candidate.catalogue.widgets.find(widget => widget.definition === 'jupiter-memo-tracker');
   const fleet = candidate.catalogue.dashboard.views.find(view => view.id === 'canister-fleet');
-  const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
+  const page = await browser.newPage({ viewport: sessionSeconds ? null : { width: 390, height: 850 } });
   const blocked = new Set();
   const blockedAssets = new Set();
-  await page.route('**/*', route => {
+  const routes = sessionSeconds ? page.context() : page;
+  await routes.route('**/*', route => {
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() === 'GET') {
@@ -92,6 +101,11 @@ async function verifyIndependentFleet(browser, candidate, inspector) {
     await page.goto(host);
     const overview = page.frameLocator('iframe[title="Proposal overview"]');
     await overview.getByText('The proposal list could not be verified.', { exact: true }).waitFor();
+    if (sessionSeconds) {
+      console.log('Facilitated fleet session ready. Mainnet queries are blocked. Close the browser to end the session.');
+      await waitForFixtureSession(page, sessionSeconds);
+      return { certifiedTrackerAssets: tracker.observed, blocked: [...blocked], facilitated: true };
+    }
     const overviewFrame = page.locator('iframe[title="Proposal overview"]');
     await overviewFrame.evaluate(node => { node.dataset.retained = 'overview'; });
     const views = page.getByRole('navigation', { name: 'Views' });

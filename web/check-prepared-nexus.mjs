@@ -78,7 +78,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     console.log('The elapsed deadline and old observation updated the overview and result without fetching or changing pinned evidence.');
     return;
   }
-  const overviewMs = Math.round(performance.now() - start);
+  const overviewMs = start === undefined ? undefined : Math.round(performance.now() - start);
   await page.getByText('Connected', { exact: true }).waitFor({ state: 'attached' });
   assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-same-origin allow-downloads');
   assert.equal(await frame.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
@@ -203,7 +203,8 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     });
     assert.equal(queryPaths.length, previous);
   }
-  console.log(`Certified Nexus composition at 390 px: ${overviewMs} ms to the overview, ${detailMs} ms to the cached network result. Focus, saved dashboard and offline ZIP verified.`);
+  const timing = overviewMs === undefined ? '' : ` ${overviewMs} ms to the overview, ${detailMs} ms to the cached network result.`;
+  console.log('Certified Nexus composition at 390 px.' + timing + ' Focus, saved dashboard and offline ZIP verified.');
 }
 
 async function checkPreparedNexusSpeech(page, frame, replica, { focus, open, returnDashboard }) {

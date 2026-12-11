@@ -317,16 +317,11 @@ DFX_IDENTITY=codex_local CHECK_PREPARED_BROWSER=1 PREPARED_NEXUS_SESSION_SECONDS
   -- --ignored --nocapture --test-threads=1
 ```
 
-The timer starts after the verified catalogue is visible. Close the browser to finish early. The browser profile and scheduled source reads belong to the disposable session. Record any downloaded draft or evidence bytes only with the participant's consent. The launch smoke passed against the certified fixture and appears in `.local/prepared-speech-candidate/participant-session-smoke.log`. It measured launch readiness alone.
+The timer starts after the verified catalogue is visible. Close the browser to finish early. The browser profile and scheduled source reads belong to the disposable session. Use the [participant script and scoring sheet](SESSION.md).
 
-Tell participants that the session uses a disposable fixture, then let them navigate without hints.
+Set `PREPARED_NEXUS_SESSION_SMOKE=1` with the same launch command for the automated preflight. It checks the synthetic voting cases, the Merge limitation, both Split maps, and the Membership evidence, ZIP, dashboard export and offline reopening. It uses a separate browser profile at 390 pixels. The rehearsal and untouched-session launch logs are in `.local/prepared-participant-rehearsal/`. Human sessions remain pending.
 
-1. Find a proposal awaiting a decision and a decided proposal that still accepts votes. Choose one result and explain the proposed change and one limitation.
-2. In the Membership, Merge and Split examples, point out which committee structures were observed and which were projected. Find the Registry pin and the evidence supporting one of those conclusions.
-3. Open the detailed evidence and return to the same overview entry. Repeat with the keyboard and ask where focus landed.
-4. Save evidence, write a short summary and prepare a ZIP. Export the dashboard and explain what the dashboard export carries. Reopen the earlier case after a reload and identify its original pin and draft.
-
-Start the first-task timer when the verified overview is visible and the participant has heard the prompt. Record whether they identify the subject, proposed result and one material evidence limitation within 60 seconds unaided. Count a pass only if all three are correct. Record the elapsed time, assistance, wrong turns, comprehension errors and lost context for the remaining tasks. The formative benchmark is four of five new or occasional users. Human sessions remain pending.
+For the separate fleet task, use the exact-package test below with the reviewed Jupiter settings and `PREPARED_JUPITER_SESSION_SECONDS=180`. Use a headed Chromium executable and the same desktop display. Once the terminal reports readiness, use the fresh browser on the Proposal overview. This session serves the certified host and Tracker assets from the disposable test and blocks mainnet queries. The fleet task concerns independent navigation and subject selection. The opening overview and the Tracker can report unavailable data.
 
 ### Packaged candidate
 
