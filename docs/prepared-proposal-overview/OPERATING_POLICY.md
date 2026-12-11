@@ -118,6 +118,31 @@ The mixed 20-minute trial verified that a deadline extension retained the accept
 
 The local Reviewer and Inspector build source is `d0fc7e29bfe0bcd352865b7c929a00e7d9e117ec` (tree `c11e3967dd30867fa3edfcb81ab29f8b0ed97e1f`). Reviewer gzip SHA-256 is `e1fc921cd5571a50cdc42576c35cbba8017452657f105b807229e2da4f78e99b` (1,414,087 bytes). Inspector gzip SHA-256 is `96458d8d2632cc3ce835b75ce92b82d525748de37d45517857c652410db51798` (1,292,245 bytes). The exact combination passed certified delivery, framing and reverse rollback. The prepared Reviewer Candid interface matches the previously extracted interface byte-for-byte. The ledger, raw checksums and evidence are in `.local/prepared-revalidation-candidate/`.
 
+## Changing Registry head
+
+The 75-minute churn fixture advanced the Registry head every two virtual minutes. It made one scoped change to a recorded data-centre location and used unrelated Registry records for the other advances. All four Membership results incorporated the changed coordinates. First refresh delays were 5, 870, 880 and 895 virtual seconds, depending on the proposal's refresh time. Both exact packages made all 37 due evidence recaptures, and 7,198 of 7,200 voting observations were within 30 seconds in both runs.
+
+| Candidate in the churn fixture | Source calls | Accounted cycles | Projected admission window |
+| --- | ---: | ---: | ---: |
+| Before same-pin confirmation | 1,649 | 66.270 billion | 16.2 h |
+| With same-pin confirmation | 1,686 | 66.530 billion | 16.2 h |
+
+In this scenario the head probe found a newer version on each due refresh. The paired runs separately show a roughly 0.260-billion-cycle cost for the extra work. These measurements reflect the fixture cadence and scheduled mix.
+
+### Sharing exact pinned Registry replies
+
+Prepared captures can use the existing bounded volatile Registry cache when it has the original wire argument and reply for the exact pinned request. Each cached entry is keyed by the source canister, method, decoder revision, requested Registry version and Registry key. The cache accounts for the wire bytes within the existing 4 MiB aggregate and 64 KiB per-entry limits. A request with an archive uses only cache entries with complete wire evidence. The archive still charges reused replies to the request limits and records their original observation times and hashes. The source manifest marks reused observations. Newer pins and uncached entries still use direct replicated reads, and the Governance checks remain individual.
+
+In the disposable cross-family fixture, Split preparation after Membership at the same Registry pin used 7 source calls. The previous run used 61. The test matched at least 50 reused arguments, replies, reply digests and original observation times to the Membership archive. The cache remains available to later captures only while its exact pinned entries are in memory.
+
+With wire reuse, the paired churn run made 964 source calls and accounted for 62.519 billion cycles, down from 1,686 calls and 66.530 billion cycles. All four Membership results incorporated the new location with the same refresh delays. Both runs kept 7,198 of 7,200 voting observations within 30 seconds. The improved rate projects 17.2 hours before the next reservation can no longer fit.
+
+The 37 full recaptures and 37 discovery jobs still each carry a 500-million-cycle settlement margin, and the 177 voting-page jobs each carry a 100-million-cycle margin. Together those margins account for 54.7 billion cycles in 75 minutes. At the measured cadence the margins alone would account for about 1.05 trillion cycles over a day. Reducing source calls therefore helps but leaves the existing full-day admission target out of reach in this fixture. The next qualification can separate short cache-assisted settlements from cold captures and measure both against bounded maximum payloads before proposing any change to their margins. Full prepayment, freezing reserves and rollback reserves remain separate.
+
+The local Reviewer and Inspector source is `b247f668212ef0e5a19edbf14fae2550ca4d0f3e` (tree `f9dbadaa06fad86808c33d858e0471876f5a5a6a`). Reviewer gzip SHA-256 is `941d3104808a556c68b029f64da9bcb9d4e41a3f977cb1171b8aa7ccd68181fe` (1,415,274 bytes). Inspector gzip SHA-256 is `5dfd12174fcd59743cfa4e488456be076f24ed7f8893584fbe4cd9d6e53034b5` (1,292,300 bytes). The packages passed certified delivery and framing on the disposable gateway. The rehearsal restored the recorded predecessors in reverse order and recovered the paused result after upgrading Reviewer again. The extracted Reviewer interface is byte-identical to the previous candidate's. The local ledger and runs are in `.local/prepared-cache-candidate/`.
+
+The composed browser verified the reused wire observations in the Split source archive, earlier ZIP recovery, keyboard navigation through Nexus and publication parity. Administration, Boundary, Firewall, Membership, Split, Merge and configuration fixture checks passed. The ordinary and prepared Reviewer unit suites, the web suite and Clippy passed.
+
 ## Proposed authorization checkpoint
 
 An initial attended pilot can be limited to two hours or 500 billion accounted cycles, whichever comes first, with the candidate's stricter hard limits still active. Six times the latest mixed 20-minute workload is about 143 billion accounted cycles. That estimate guides the stop threshold and provides no production cost assurance. The pilot is for checking observed status, true queue behaviour and the source costs of the real proposal mix.
@@ -126,4 +151,4 @@ Confirm the exact installed predecessors and current placement, tariffs, liquid 
 
 The proposed deployment order is Reviewer with scheduling paused, Inspector, then Nexus. Check certified delivery and the default view before authorizing scheduler activation separately. During an attended pilot, compare catalogue scan age and voting observation age with the workload figures, monitor the accounted balance and check that a foreground review is admitted after its bounded retry. Pause at the time or accounting limit, or sooner on a failed reserve gate, repeated foreground failure, a material certification or ownership error, or persistent stale coverage. A production rollback would pause admission first and restore Nexus, Inspector and Reviewer in reverse order using the exact predecessor gzip packages. The disposable rehearsal already verified the predecessor hashes and recovery of the paused prepared result after Reviewer was upgraded again.
 
-The local ledgers and logs are in `.local/prepared-overview-candidate/`, `.local/prepared-batched-candidate/` and `.local/prepared-grace-candidate/`. Run the ignored `prepared_pilot` tests with the existing PocketIC binary, `PREPARED_RELEASE_DIR` and `PREPARED_SPIKE_WASM_DIR` set to the frozen candidate and source fixture directories. Human comprehension, assistive-technology and production-network readiness remain separate evidence.
+The ledgers and logs for each candidate remain in their named `.local/` directories. The changing-head comparisons are in `.local/prepared-churn-qualification/` and `.local/prepared-cache-candidate/`. Run the ignored `prepared_pilot` tests with the existing PocketIC binary, `PREPARED_RELEASE_DIR` and `PREPARED_SPIKE_WASM_DIR` set to the frozen candidate and source fixture directories. Human comprehension, assistive-technology and production-network readiness remain separate evidence.
