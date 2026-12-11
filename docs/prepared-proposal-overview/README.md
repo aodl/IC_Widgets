@@ -207,3 +207,31 @@ The catalogue records the evidence pin and preparation time separately from the 
 The current catalogue offers the newest verified revision. Saved evidence remains attached to its own signed result, Registry pin, draft and prepared ZIP. The refresh interval describes eligibility. Source availability, foreground demand and the schedule's budget can defer the next capture.
 
 The disposable Firewall fixture kept Registry 6 through a source outage. A tick before the evidence deadline used one Governance call and no Registry recapture. The next successful capture established that the scoped record was absent at Registry 7, so the ordered comparison was unavailable. When the record reappeared with a changed rule at Registry 8, the scheduled capture published a different ordered result. This exercises a dependency that could not be tracked solely by observing changes to previously present records. Chromium opened the Registry 8 result with an independent draft and recovered the Registry 6 saved draft and byte-identical ZIP with the replica unavailable.
+
+### Certified result inside Nexus
+
+The composed check uses the existing Nexus host and a separately framed prepared widget. The browser verifies the PocketIC certificate and result binding inside that widget. The host sees an ordinary descriptor with an approved origin, download capability and empty input and output contracts. The fixture exercises keyboard activation, Focus and Return, a second workspace, dashboard export and offline reopening of a retained draft and ZIP.
+
+Set `PREPARED_NEXUS_ROOT` to the Nexus checkout and `CHECK_PREPARED_BROWSER=1` when running the prepared-replica tests. Set `PREPARED_NEXUS_MEASURE=1` to sample 20 warm catalogue requests and 20 local reopens. The first sample begins before navigating to the dashboard and ends when the verified catalogue offers a result. The network result sample covers its first request and display. Each local reopen includes browser storage access and certificate verification, with the replica unavailable.
+
+The headless Chromium run used a 390 × 850 viewport, the loopback gateway and Nexus at `733ecf52edd1cdc8196899a9dfd36fc205c799d7`. The result was prepared before the browser measurements.
+
+| Task | Samples | Time or median | p95 | Range |
+| --- | ---: | ---: | ---: | ---: |
+| Initial certified overview | 1 | 1,237 ms | — | — |
+| First certified result fetched from the shared cache | 1 | 118 ms | — | — |
+| Warm certified catalogue refresh | 20 | 120 ms | 152 ms | 109–158 ms |
+| Reopen a retained signed result offline | 20 | 132 ms | 150 ms | 125–155 ms |
+
+The host preserved the review when leaving Focus and switching to another workspace and back. Dashboard export contained the saved layout and widget configuration. The draft and byte-identical review ZIP reopened from the widget's saved library after a reload. Keyboard activation and focus return passed, and the widget fit the viewport without horizontal overflow. These measurements cover one headless loopback profile. High-latency, assistive-technology and human sessions remain open.
+
+### Facilitated usability session
+
+Use a fresh profile in the prepared dashboard with an open, a decided but still votable and a closed proposal. Provide the retained Merge #145487 and Split #145276 cases for the evidence tasks. Tell participants that the session uses a disposable or recorded setup, then let them navigate without hints.
+
+1. Find a proposal awaiting a decision and a decided proposal that still accepts votes. Choose one result and explain the proposed change and one limitation.
+2. In the Membership, Merge and Split examples, point out which committee structures were observed and which were projected. Find the Registry pin and the evidence supporting one of those conclusions.
+3. Open the detailed evidence and return to the same overview entry. Repeat with the keyboard and ask where focus landed.
+4. Save evidence, write a short summary and prepare a ZIP. Export the dashboard and explain what the dashboard export carries. Reopen the earlier case after a reload and identify its original pin and draft.
+
+Record the elapsed time, assistance, wrong turns, comprehension errors and any lost context. The formative benchmark is four of five new or occasional users identifying a subject, result and material limitation unaided within 60 seconds. No human sessions have been run for this checkpoint.

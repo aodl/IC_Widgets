@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
+import { checkPreparedNexus, preparedNexusFixture } from './check-prepared-nexus.mjs';
 
 const [gateway, canisterId, key, family, earlierProof] = process.argv.slice(2);
 const rootKey = Array.from(Buffer.from(key, 'hex'));
@@ -27,11 +28,28 @@ try {
   const widgetCss = (await Promise.all(['./styles.css', './reviewer-experience.css'].map(path =>
     readFile(new URL(path, import.meta.url), 'utf8')))).join('\n');
   const origin = 'http://127.0.0.1:8686';
+  const nexus = family === 'nexus' ? preparedNexusFixture(process.env.PREPARED_NEXUS_ROOT, origin) : undefined;
+  const widgetDocuments = [];
   const queryPaths = [];
   const replica = { unavailable: false };
   await page.route('**/*', async route => {
-    const path = new URL(route.request().url()).pathname;
-    assert.equal(new URL(route.request().url()).origin, origin);
+    const url = new URL(route.request().url());
+    const path = url.pathname;
+    if (nexus) {
+      if (url.origin === nexus.origin) return nexus.serve(route, path);
+      if (url.origin !== origin) {
+        nexus.foreign.push(url.origin);
+        return route.abort();
+      }
+      if (path === '/embed') {
+        widgetDocuments.push(path);
+        const body = html.toString().replace('</head>', '<script type="module" src="/embed-handshake.js"></script></head>');
+        return route.fulfill({ body, contentType: 'text/html', headers: { 'content-security-policy': nexus.widgetPolicy } });
+      }
+      const asset = await nexus.embed(path);
+      if (asset) return route.fulfill(asset);
+    }
+    assert.equal(url.origin, origin);
     switch (path) {
       case '/': return route.fulfill({ body: html, contentType: 'text/html' });
       case '/style.css': return route.fulfill({ body: css, contentType: 'text/css' });
@@ -64,8 +82,12 @@ try {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });
   });
-  await page.goto(origin);
-  if (family === 'split') await checkSplit(page, replica);
+  const start = performance.now();
+  await page.goto(nexus?.origin ?? origin);
+  if (nexus) {
+    await checkPreparedNexus(page, replica, queryPaths, widgetDocuments, start);
+    assert.deepEqual(nexus.foreign, []);
+  } else if (family === 'split') await checkSplit(page, replica);
   else if (family === 'operations') await checkOperations(page, replica);
   else if (family === 'boundary') await checkBoundary(page, replica);
   else if (family === 'firewall') await checkFirewall(page, replica);

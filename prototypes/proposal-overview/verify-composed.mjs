@@ -3,8 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { nexusFixtureAsset, nexusFixtureCatalogue } from './nexus-fixture.mjs';
 
-const hostFiles = pathToFileURL(resolve(process.argv[2], 'web') + '/');
+const nexusRoot = process.argv[2];
+const hostFiles = pathToFileURL(resolve(nexusRoot, 'web') + '/');
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const servers = [];
 let host;
@@ -31,16 +33,9 @@ function reply(res, type, body, csp) {
 }
 
 function catalogue() {
-  const entry = { definition, title, configuration: { version: 1, value: {} }, inputs: [], outputs: [] };
-  const main = {
-    id: 'overview', title, layout: 'stack', inputs: [], bindings: [],
-    widgets: [{ ...entry, id: 'overview-widget' }],
-  };
-  const workspace = { ...main, id: 'independent', title: 'Other workspace', widgets: [] };
-  return {
-    widgets: [{ ...entry, origin: widget, path: '/embed' }],
-    dashboard: { id: 'recorded-prototype', title: 'Recorded prototype', version: 1, revision: 0, views: [main, workspace] },
-  };
+  return nexusFixtureCatalogue({
+    definition, title, origin: widget, id: 'recorded-prototype', dashboardTitle: 'Recorded prototype',
+  });
 }
 
 const policy = "default-src 'self'; object-src 'none'; base-uri 'none'; ";
@@ -67,13 +62,9 @@ try {
   host = await listen(async (path, res) => {
     const csp = policy + "frame-ancestors 'none'; frame-src " + widget;
     if (path === '/catalogue.json') return reply(res, 'application/json', JSON.stringify(catalogue()), csp);
-    const file = path === '/' ? 'index.html' : path.slice(1);
-    if (!['index.html','app.js','storage.js','composition.js','presentation.js','bridge.js','styles.css'].includes(file)) {
-      res.writeHead(404).end();
-      return;
-    }
-    const types = {html:'text/html',js:'text/javascript',css:'text/css'};
-    reply(res, types[file.split('.').at(-1)], await readFile(new URL(file, hostFiles)), csp);
+    const file = await nexusFixtureAsset(nexusRoot, path);
+    if (file) return reply(res, file.contentType, file.body, csp);
+    res.writeHead(404).end();
   });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE,
     args: ['--no-sandbox', '--disable-background-networking'] });

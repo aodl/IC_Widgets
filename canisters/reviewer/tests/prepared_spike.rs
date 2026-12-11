@@ -410,6 +410,9 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     assert_eq!(proposed.added, [id(21, 1201)]);
     assert_eq!(proposed.removed, [id(21, 1)]);
 
+    if std::env::var_os("PREPARED_NEXUS_ROOT").is_some() {
+        check_browser(&mut pic, reviewer, "nexus", None);
+    }
     check_browser(&mut pic, reviewer, "membership", None);
 
     let before_split = pic.cycle_balance(reviewer);
