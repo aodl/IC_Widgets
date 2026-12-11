@@ -21,10 +21,11 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: facilitated && !facilitatorSmoke ? null : { width: 390, height: 850 } });
   const wan = family === 'nexus' && process.env.PREPARED_NEXUS_NETWORK === 'wan';
+  const cold = family === 'nexus' && process.env.PREPARED_NEXUS_COLD === '1';
   const bundle = await build({
     entryPoints: [new URL('./prepared-spike-fixture.mjs', import.meta.url).pathname],
     bundle: true, write: false, format: 'esm',
-    ...(wan && { minify: true, target: 'es2022' }),
+    ...((wan || cold) && { minify: true, target: 'es2022' }),
   });
   const nativeFirewall = family === 'firewall' && await build({
     entryPoints: [new URL('./src/firewall-widget.js', import.meta.url).pathname],
@@ -41,7 +42,7 @@ try {
   const queryPaths = [];
   const replica = { unavailable: false };
   const browserRoutes = facilitated ? page.context() : page;
-  await browserRoutes.route('**/*', async route => {
+  const routeFixture = async route => {
     const fulfill = async options => {
       if (wan) {
         const body = options.response ? await options.response.body()
@@ -101,12 +102,18 @@ try {
         return;
       }
     }
-  });
+  };
+  await browserRoutes.route('**/*', routeFixture);
   if (!facilitated) await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });
   });
   if (wan) console.log('WAN fixture: 150 ms per response plus 5 Mbit/s per-response transfer. Prepared JavaScript: '
     + bundle.outputFiles[0].contents.length + ' bytes.');
+  if (cold && !wan) console.log('Loopback fixture with no added delay. Prepared JavaScript: '
+    + bundle.outputFiles[0].contents.length + ' bytes.');
+  if (cold) {
+    await measureColdNexus(browser, nexus, routeFixture, queryPaths);
+  }
   if (family === 'nexus' && process.env.PREPARED_NEXUS_FRESHNESS === '1') await page.clock.install();
   const start = performance.now();
   await page.goto(nexus?.origin ?? origin);
@@ -211,6 +218,33 @@ try {
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
 } finally {
   await browser.close();
+}
+
+async function measureColdNexus(browser, nexus, routeFixture, queryPaths) {
+  const samples = [];
+  for (let attempt = 0; attempt < 5; attempt++) {
+    // A new context starts with an empty origin profile and browser cache.
+    const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
+    try {
+      await page.route('**/*', routeFixture);
+      const start = performance.now();
+      await page.goto(nexus.origin, { waitUntil: 'domcontentloaded' });
+      const frame = page.frameLocator('iframe[title="Proposal overview"]');
+      const open = frame.getByRole('button', { name: 'Open Membership proposal #90' });
+      await open.waitFor();
+      const overviewMs = Math.round(performance.now() - start);
+      const before = queryPaths.length;
+      const detailStart = performance.now();
+      await open.click();
+      await frame.getByText('The proposed result has 50 nodes. 1 join and 1 leave.', { exact: true }).waitFor();
+      const detailMs = Math.round(performance.now() - detailStart);
+      assert.ok(queryPaths.slice(before).some(path => path.endsWith('/query')));
+      samples.push({ overviewMs, firstDetailMs: detailMs });
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('COLD_PREPARED_NEXUS ' + JSON.stringify(samples));
 }
 
 async function checkFirewall(page, replica) {

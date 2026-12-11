@@ -47,6 +47,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   const frame = page.frameLocator('iframe[title="' + title + '"]');
   const open = frame.getByRole('button', { name: 'Open Membership proposal #90' });
   const registry = frame.locator('#review > p').filter({ hasText: /^Registry \d+ · Checked/ });
+  const resultSummary = frame.getByText('The proposed result has 50 nodes. 1 join and 1 leave.', { exact: true });
   const focus = page.getByRole('button', { name: 'Focus ' + title });
   const returnDashboard = page.getByRole('button', { name: 'Return to dashboard', exact: true });
   await open.waitFor();
@@ -124,7 +125,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   await open.focus();
   const detailStart = performance.now();
   await page.keyboard.press('Enter');
-  await frame.getByText('The proposed result has 50 nodes. 1 join and 1 leave.', { exact: true }).waitFor();
+  await resultSummary.waitFor();
   const detailMs = Math.round(performance.now() - detailStart);
   const pin = await registry.textContent();
   const activeQueries = queryPaths.length;
@@ -197,6 +198,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
       await frame.getByRole('button', { name: 'Back to proposals' }).click();
       const started = performance.now();
       await reopen.click();
+      await resultSummary.waitFor();
       await registry.waitFor();
       await summary.waitFor();
       return performance.now() - started;

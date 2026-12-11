@@ -65,7 +65,7 @@ Following a verified individual Governance read, the catalogue reports what anal
 | --- | --- |
 | Understand the subject, proposed result and one material limitation in 60 seconds | The facilitated task is ready. The four-of-five human benchmark and comprehension check remain unmeasured. |
 | Open a result, inspect evidence and return | Composed Chromium verified the default view, direct result, evidence expansion, focus restoration and preservation across Focus, Return and workspace switching. |
-| Warm catalogue within two seconds and local detail within one second | In 20 samples each on the simulated WAN, p95 was 306 ms and 150 ms respectively. The first network detail took 324 ms and the cold dashboard took 3,784 ms in separate single runs. |
+| Warm catalogue within two seconds and local detail within one second | In 20 samples each on the current simulated WAN, p95 was 292 ms and 275 ms respectively. Across five fresh profiles, cold startup had a median of 3,566 ms and first network detail had a median of 549 ms. |
 | Share the prepared result | Independent callers received the same signed revision. Sixteen repeat queries in the mixed workload caused zero new source calls. |
 | Keep discovery, voting and closure legible | The sustained warm tests use a two-minute discovery cadence and measure voting observation age separately. Mixed, expired and unavailable fixtures exercise extension, partial discovery, preserved evidence and eventual eviction. |
 | Preserve expert work | Browser fixtures recovered the original pin, draft and prior ZIP bytes offline. They checked independent map roles and PNG/ZIP parity for the resulting-subnet views. |
@@ -264,7 +264,7 @@ The headless Chromium run used a 390 × 850 viewport, the loopback gateway and N
 | Warm certified catalogue refresh | 20 | 120 ms | 152 ms | 109–158 ms |
 | Reopen a retained signed result offline | 20 | 132 ms | 150 ms | 125–155 ms |
 
-The host preserved the review when leaving Focus and switching to another workspace and back. Dashboard export contained the saved layout and widget configuration. The draft and byte-identical review ZIP reopened from the widget's saved library after a reload. Keyboard activation and focus return passed, and the widget fit the viewport without horizontal overflow. These measurements cover one headless loopback profile. High-latency, assistive-technology and human sessions remain open.
+The host preserved the review when leaving Focus and switching to another workspace and back. Dashboard export contained the saved layout and widget configuration. The draft and byte-identical review ZIP reopened from the widget's saved library after a reload. Keyboard activation and focus return passed, and the widget fit the viewport without horizontal overflow. This first set of measurements covered one headless loopback profile.
 
 With `PREPARED_NEXUS_NETWORK=wan`, the test adds 150 ms to each response and adds transfer time at 5 Mbit/s for each response independently. This profile used a 978,018-byte minified fixture bundle, the same viewport and the usable result and catalogue markers above.
 
@@ -276,6 +276,23 @@ With `PREPARED_NEXUS_NETWORK=wan`, the test adds 150 ms to each response and add
 | Reopen a retained signed result offline | 20 | 140 ms | 150 ms | 121–152 ms |
 
 The warm samples were within the fixture targets of two seconds for the catalogue and one second for the locally held result. Shared-link throughput, the target devices and production delivery remain open. The cold sample includes loading the host and widget assets and verifying the first catalogue.
+
+### Current candidate timing
+
+The current composed fixture uses the voting-freshness Inspector source and Nexus at `a16ef338247c65fb1a767b12ae155289a1ade30e`. Headless Chromium 153 ran at 390 × 850 pixels on a two-core test environment. Both profiles use the same 984,177-byte minified test bundle. The WAN profile models 150 ms per response and 5 Mbit/s per response independently. Reviewer prepared the Membership result before each browser run.
+
+For each profile, five fresh browser contexts measured navigation to a selectable, verified proposal and then the first click through to its rendered result summary. A separate context timed 20 warm catalogue refreshes and 20 locally held reopens, including the result summary and draft. The locally held reopens completed offline with zero additional queries.
+
+| Task | Loopback | Simulated WAN |
+| --- | ---: | ---: |
+| Cold dashboard, median and range | 705 ms (665–1,213) | 3,566 ms (3,565–4,320) |
+| First network detail, median and range | 299 ms (296–313) | 549 ms (544–743) |
+| Warm verified catalogue, p95 | 149 ms | 292 ms |
+| Locally held result, p95 | 254 ms | 275 ms |
+
+Both warm targets passed in these fixtures. The cold timings include loading the host and widget assets. The model assigns about 1.57 seconds of transfer time to the minified script on the simulated WAN. These timings cover the composed source fixture with a disposable certificate. The exact packaged frontend has separate certified delivery evidence, and production-network latency remains unmeasured.
+
+Run the composed PocketIC browser test with `PREPARED_NEXUS_COLD=1` and `PREPARED_NEXUS_MEASURE=1`. Set `PREPARED_NEXUS_NETWORK=wan` for the simulated WAN and `PREPARED_NEXUS_NETWORK=loopback` for the unshaped run. The observed samples and regression results are in `.local/prepared-current-performance/`.
 
 ### Keyboard and accessibility verification
 
