@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { nexusFixtureAsset, nexusFixtureCatalogue } from '../prototypes/proposal-overview/nexus-fixture.mjs';
 
@@ -30,15 +30,7 @@ export function preparedNexusFixture(root, widgetOrigin) {
       const file = await nexusFixtureAsset(root, path);
       return file ? fulfill({ ...file, headers }) : fulfill({ status: 404 });
     },
-    embed(path) {
-      if (path === '/embed-handshake.js') {
-        return { body: 'import { acceptHost } from "./widget-entry.js"; acceptHost(' + JSON.stringify(origin) + ', () => {});',
-          contentType: 'text/javascript' };
-      }
-      if (['/widget-entry.js', '/bridge.js', '/composition.js'].includes(path)) {
-        return readFile(resolve(root, 'web', path.slice(1))).then(body => ({ body, contentType: 'text/javascript' }));
-      }
-    },
+
   };
 }
 
@@ -81,6 +73,8 @@ export async function checkPreparedNexusZoom(page, setZoom) {
 }
 
 export async function checkPreparedNexus(page, replica, queryPaths, widgetDocuments, start) {
+  const visuals = process.env.PREPARED_VISUAL_DIR;
+  const snapshot = name => visuals && page.screenshot({ path: join(visuals, name + '.png'), animations: 'disabled' });
   const iframe = page.locator('iframe[title="' + title + '"]');
   const frame = page.frameLocator('iframe[title="' + title + '"]');
   const open = frame.getByRole('button', { name: 'Open Membership proposal #90' });
@@ -120,6 +114,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   const overviewMs = start === undefined ? undefined : Math.round(performance.now() - start);
   await page.getByText('Connected', { exact: true }).waitFor({ state: 'attached' });
   assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-same-origin allow-downloads');
+  await snapshot('overview');
   assert.equal(await frame.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);
   if (process.env.PREPARED_NEXUS_SPEECH_LOG) {
     await checkPreparedNexusSpeech(page, frame, replica, { focus, open, returnDashboard });
@@ -165,6 +160,10 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   await page.keyboard.press('Enter');
   await resultSummary.waitFor();
   const detailMs = Math.round(performance.now() - detailStart);
+  if (visuals) {
+    await frame.getByRole('group', { name: 'Resulting committee registered locations' }).waitFor();
+    await snapshot('membership-result');
+  }
   const pin = await registry.textContent();
   const activeQueries = queryPaths.length;
   const activeDocuments = widgetDocuments.length;
@@ -211,8 +210,23 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     return (await pending).path();
   }
   const reviewZip = frame.getByRole('button', { name: /^Download review ZIP / });
-  const beforeZip = await download(reviewZip);
+  async function downloadReviewZip() {
+    if (process.env.PREPARED_BROWSER !== 'firefox') return download(reviewZip);
+    let started = false;
+    const pending = page.waitForEvent('download').then(download => { started = true; return download; });
+    await reviewZip.click();
+    await frame.getByText('Choose Save file above this widget in Nexus.', { exact: true }).waitFor();
+    const save = page.getByRole('button', { name: 'Save file', exact: true });
+    await save.waitFor();
+    assert.equal(started, false, 'A file offer requires a separate host action.');
+    await snapshot('firefox-save');
+    await save.click();
+    await save.waitFor({ state: 'hidden' });
+    return (await pending).path();
+  }
+  const beforeZip = await downloadReviewZip();
   assert.equal(execFileSync('unzip', ['-p', beforeZip, 'review.md']).toString(), copied);
+  if (visuals) await writeFile(join(visuals, 'membership-review.md'), copied);
 
   await page.getByRole('button', { name: 'Other workspace', exact: true }).click();
   await page.getByRole('button', { name: title, exact: true }).click();
@@ -238,7 +252,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   await reopen.click();
   assert.equal(await registry.textContent(), pin);
   assert.equal(await summary.inputValue(), note);
-  assert.deepEqual(await readFile(await download(reviewZip)), await readFile(beforeZip));
+  assert.deepEqual(await readFile(await downloadReviewZip()), await readFile(beforeZip));
   if (measure) {
     const previous = queryPaths.length;
     await measureTwenty('Locally held certified review', async () => {
@@ -253,7 +267,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     assert.equal(queryPaths.length, previous);
   }
   const timing = overviewMs === undefined ? '' : ` ${overviewMs} ms to the overview, ${detailMs} ms to the cached network result.`;
-  console.log('Certified Nexus composition at 390 px.' + timing + ' Focus, saved dashboard and offline ZIP verified.');
+  console.log('Certified Nexus composition at ' + page.viewportSize().width + ' px.' + timing + ' Focus, saved dashboard and offline ZIP verified.');
 }
 
 async function checkPreparedNexusSpeech(page, frame, replica, { focus, open, returnDashboard }) {

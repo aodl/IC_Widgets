@@ -33,8 +33,9 @@ const browserOptions = {
 const zoomBrowser = zoom ? await startZoomBrowser(chromium, browserOptions) : undefined;
 const browser = zoomBrowser?.context ?? await (usingFirefox ? firefox : chromium).launch(browserOptions);
 try {
+  const viewport = process.env.PREPARED_VISUAL_DESKTOP === '1' ? { width: 1280, height: 900 } : { width: 390, height: 850 };
   const page = zoomBrowser ? browser.pages()[0]
-    : await browser.newPage({ viewport: facilitated && !facilitatorSmoke ? null : { width: 390, height: 850 } });
+    : await browser.newPage({ viewport: facilitated && !facilitatorSmoke ? null : viewport });
   const wan = family === 'nexus' && process.env.PREPARED_NEXUS_NETWORK === 'wan';
   const cold = family === 'nexus' && process.env.PREPARED_NEXUS_COLD === '1';
   const split = process.env.PREPARED_NEXUS_SPLIT === '1';
@@ -93,11 +94,8 @@ try {
       }
       if (path === '/embed') {
         widgetDocuments.push(path);
-        const body = html.replace('</head>', '<script type="module" src="/embed-handshake.js"></script></head>');
-        return fulfill({ body, contentType: 'text/html', headers: { 'content-security-policy': nexus.widgetPolicy } });
+        return fulfill({ body: html, contentType: 'text/html', headers: { 'content-security-policy': nexus.widgetPolicy } });
       }
-      const asset = await nexus.embed(path);
-      if (asset) return fulfill(asset);
     }
     assert.equal(url.origin, origin);
     if (scripts.has(path)) {
@@ -109,7 +107,7 @@ try {
       case '/': return fulfill({ body: html, contentType: 'text/html' });
       case '/style.css': return fulfill({ body: css, contentType: 'text/css' });
       case '/widget.css': return fulfill({ body: widgetCss, contentType: 'text/css' });
-      case '/fixture.json': return fulfill({ json: { host: origin, canisterId, rootKey,
+      case '/fixture.json': return fulfill({ json: { host: origin, canisterId, rootKey, widgetHost: nexus?.origin,
         evictionReplay: family === 'membership-eviction' && !replica.unavailable } });
       case '/before-eviction.didbin': {
         assert.equal(family, 'membership-eviction');

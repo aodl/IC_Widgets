@@ -8,7 +8,14 @@ function bounded(value) {
   }
 }
 
-export function acceptNexusHost(origin, configure) {
+let sendFileOffer;
+
+// Firefox applies the parent's frame-src policy to widget-origin Blob downloads.
+export function offerNexusFile(name, file) {
+  return sendFileOffer?.(name, file);
+}
+
+export function acceptNexusHost(origin, configure, { fileOffers = false } = {}) {
   let session, instance, currentPort;
   window.addEventListener('message', event => {
     if (event.source !== parent || event.origin !== origin || parent === window) return;
@@ -19,6 +26,7 @@ export function acceptNexusHost(origin, configure) {
       if (message.session !== session || message.instance !== instance) {
         currentPort?.close();
         currentPort = undefined;
+        if (fileOffers) sendFileOffer = undefined;
         ({ session, instance } = message);
       }
       if (!currentPort) parent.postMessage({ protocol, type: 'ready', session, instance }, origin);
@@ -35,6 +43,15 @@ export function acceptNexusHost(origin, configure) {
         generation = input.generation;
         sequence = 0;
         const active = () => port === currentPort && generation === input.generation;
+        if (fileOffers) sendFileOffer = input.fileOffers === 1 ? (name, file) => {
+          if (!active() || !/Firefox\//.test(navigator.userAgent)) return;
+          if (!file.size || file.size > 16 * 1024 * 1024) return 'This file is outside the Nexus save size limit.';
+          if (!/^[a-z0-9][a-z0-9._-]{0,179}\.(zip|png|json|md|didbin|csv|txt)$/i.test(name)) {
+            return 'Nexus cannot save this filename.';
+          }
+          port.postMessage({ protocol, type: 'file.offer', session, instance, generation, name, file });
+          return 'Choose Save file above this widget in Nexus.';
+        } : undefined;
         configure(input.values, values => {
           if (active() && bounded(values)) port.postMessage({
             protocol, type: 'outputs.replace', session, instance, generation, sequence: ++sequence, values,

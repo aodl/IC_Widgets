@@ -1,9 +1,11 @@
 import { IDL } from '@icp-sdk/core/candid';
 import { connectPrepared, preparedRead } from './prepared-spike-catalogue.mjs';
 import { mountPreparedOverview } from './prepared-spike-page.mjs';
+import { acceptNexusHost } from './src/widget-frame.js';
 
 fetch('/fixture.json').then(reply => reply.json())
   .then(async config => {
+    if (config.widgetHost) acceptNexusHost(config.widgetHost, () => {}, { fileOffers: true });
     const connection = await connectPrepared({ ...config, rootKey: Uint8Array.from(config.rootKey) });
     if (!config.evictionReplay) return connection;
     const file = await fetch('/before-eviction.didbin');
