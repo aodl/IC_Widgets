@@ -477,9 +477,11 @@ export async function mountPreparedOverview(connection) {
           const [basis] = row.evidence_basis;
           if (basis) {
             const [pin] = basis.registry_version;
+            const [revalidation] = basis.revalidation;
             const expired = BigInt(Date.now()) * 1_000_000n >= basis.refresh_after_ns;
             card.append(el('p', (pin === undefined ? 'Registry pin unavailable' : 'Registry ' + pin)
               + ' · Evidence prepared ' + date(basis.prepared_at_ns)
+              + (revalidation ? ' · Registry pin confirmed ' + date(revalidation.checked_at_ns) : '')
               + (expired && observed?.decision_status === 1 ? ' · Evidence refresh due' : '')));
           }
           const feedback = el('p');

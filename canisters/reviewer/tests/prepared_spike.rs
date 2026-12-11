@@ -1694,7 +1694,7 @@ fn prepared_registry_refresh_discovers_negative_dependency_and_preserves_the_ear
     let mut pic = PocketIcBuilder::new()
         .with_nns_subnet()
         .with_application_subnet()
-        .with_initial_time((SystemTime::now() - Duration::from_secs(45 * 60)).into())
+        .with_initial_time((SystemTime::now() - Duration::from_secs(60 * 60)).into())
         .build();
     let topology = pic.topology();
     let controller = id(194, 1);
@@ -1798,15 +1798,34 @@ fn prepared_registry_refresh_discovers_negative_dependency_and_preserves_the_ear
     let original_basis = basis(&pic);
     let first_pin = original_basis.registry_version.unwrap();
 
+    pic.advance_time(Duration::from_nanos(
+        original_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
+    ));
+    tick(&pic).unwrap();
+    let (_, revalidated) = read(&pic, reviewer, viewer, proposal);
+    let verified_basis = basis(&pic);
+    let proof = verified_basis.revalidation.as_ref().unwrap();
+    let registry_reply = pic
+        .query_call(registry, viewer, "get_latest_version", vec![])
+        .unwrap();
+    assert_eq!(proof.registry_reply_sha256, sha256(&registry_reply));
+    assert_eq!(verified_basis.prepared_at_ns, original_basis.prepared_at_ns);
+    assert!(proof.checked_at_ns <= revalidated.observed.as_ref().unwrap().received_at_ns);
+    assert!(proof.checked_at_ns > original_basis.prepared_at_ns);
+    assert!(verified_basis.refresh_after_ns > original_basis.refresh_after_ns);
+    assert_eq!(revalidated.source_calls - older.source_calls, 3);
+    assert_eq!(revalidated.result, older.result);
+    assert_eq!(revalidated.result_sha256, older.result_sha256);
+
     change_rules(&pic, None);
     tick(&pic).unwrap();
     let (_, still_current) = read(&pic, reviewer, viewer, proposal);
     assert_eq!(still_current.result_sha256, older.result_sha256);
-    assert_eq!(still_current.source_calls - older.source_calls, 1);
+    assert_eq!(still_current.source_calls - revalidated.source_calls, 1);
     assert_eq!(basis(&pic).prepared_at_ns, original_basis.prepared_at_ns);
 
     pic.advance_time(Duration::from_nanos(
-        original_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
+        verified_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
     ));
     pic.stop_canister(registry, Some(controller)).unwrap();
     assert!(tick(&pic).is_err());
@@ -1872,6 +1891,16 @@ fn prepared_registry_refresh_discovers_negative_dependency_and_preserves_the_ear
         first_pin + 1,
         first_pin + 2
     );
+
+    pic.advance_time(Duration::from_nanos(
+        recovered_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
+    ));
+    tick(&pic).unwrap();
+    assert_eq!(
+        read(&pic, reviewer, viewer, proposal).1.result,
+        recovered.result
+    );
+    assert!(basis(&pic).revalidation.is_some());
 
     if std::env::var_os("CHECK_PREPARED_BROWSER").is_some() {
         let file = std::env::temp_dir().join(format!(
@@ -2197,7 +2226,7 @@ impl PreparedPilot {
             failed_timestamp_seconds: None,
             decided_timestamp_seconds: None,
             topic: 3,
-            proposal_timestamp_seconds: deadline.saturating_sub(2 * 86_400),
+            proposal_timestamp_seconds: self.now() / 1_000_000_000 / 86_400 * 86_400,
             proposal: Some(Proposal {
                 title: Some(format!("Disposable pilot proposal #{proposal}")),
                 summary: "Synthetic inputs for scheduled preparation qualification.".into(),
@@ -2320,6 +2349,7 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
         .result_sha256
         .unwrap();
 
+    let (_, original_title) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1002);
     let before_reads = pilot.catalogue().service.unwrap().source_calls;
     // Independent callers fetch the same accepted result through the public query.
     for _ in 0..8 {
@@ -2391,6 +2421,26 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
             // The bounded demo source replaces its oldest row. Its absence cannot prove closure.
             pilot.proposal(1008, 31, membership_payload.clone(), 1, 1, deadline);
         }
+        if step == 80 {
+            let bytes = pilot
+                .pic
+                .query_call(
+                    pilot.sources.governance,
+                    pilot.viewer,
+                    "get_proposal_info",
+                    encode_one(1002u64).unwrap(),
+                )
+                .unwrap();
+            let mut proposal = decode_one::<Option<ProposalInfo>>(&bytes).unwrap().unwrap();
+            proposal.proposal.as_mut().unwrap().title = Some("Corrected review title".into());
+            call::<()>(
+                &pilot.pic,
+                pilot.sources.governance,
+                pilot.controller,
+                "set_demo_proposal",
+                encode_args((1002u64, encode_one(Some(proposal)).unwrap())).unwrap(),
+            );
+        }
         if step == 120 {
             let closed = now / 1_000_000_000;
             pilot.proposal(1001, 25, firewall_payload.clone(), 2, 2, closed);
@@ -2438,7 +2488,24 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
     assert_eq!(missing_after.result_sha256, missing_baseline.result_sha256);
     assert!(missing_after.state.starts_with("Refresh failed"));
     let (_, renewed) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1004);
-    assert_ne!(renewed.result_sha256, Some(exact));
+    assert_eq!(renewed.result_sha256, Some(exact));
+    let renewed_basis = final_catalogue
+        .rows
+        .iter()
+        .find(|row| row.id == 1004)
+        .unwrap()
+        .evidence_basis
+        .as_ref()
+        .unwrap();
+    assert!(renewed_basis.revalidation.is_some());
+    let (_, corrected_title) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1002);
+    assert_ne!(corrected_title.result_sha256, original_title.result_sha256);
+    let (_, _, review, _, _, _): MembershipResult =
+        candid::decode_args(corrected_title.result.as_ref().unwrap()).unwrap();
+    assert_eq!(
+        review.proposal_text.unwrap()[0].title.as_deref(),
+        Some("Corrected review title")
+    );
     assert_eq!(foreground_ms.len(), 5);
     let logical_bytes: usize = final_catalogue
         .rows
@@ -2503,10 +2570,10 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
         .expect("all eight rows prepared within two virtual minutes");
     let start = pilot.now();
     let mut previous_balance = pilot.pic.cycle_balance(pilot.reviewer);
-    let mut counts = [0u64; 4];
-    let mut source_calls = [0u64; 4];
-    let mut charged = [0u128; 4];
-    let mut max_total_cycles = [0u128; 4];
+    let mut counts = [0u64; 5];
+    let mut source_calls = [0u64; 5];
+    let mut charged = [0u128; 5];
+    let mut max_total_cycles = [0u128; 5];
     let mut age_samples = 0;
     let mut fresh_samples = 0;
     for _ in 0..900 {
@@ -2534,7 +2601,30 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
             let cost = after.reserved_today - before.reserved_today;
             let debit = after.observed_cycle_decrease - before.observed_cycle_decrease;
             let margin = cost - debit;
-            let class = if margin == 100_000_000 {
+            let class = if current.rows.iter().zip(&previous.rows).any(|(a, b)| {
+                let before = b
+                    .evidence_basis
+                    .as_ref()
+                    .and_then(|basis| basis.revalidation.as_ref());
+                let current = a
+                    .evidence_basis
+                    .as_ref()
+                    .and_then(|basis| basis.revalidation.as_ref());
+                current.is_some_and(|proof| {
+                    Some(proof.checked_at_ns) != before.map(|proof| proof.checked_at_ns)
+                })
+            }) {
+                assert_eq!(margin, 100_000_000);
+                assert_eq!(after.source_calls - before.source_calls, 3);
+                assert!(
+                    current
+                        .rows
+                        .iter()
+                        .zip(&previous.rows)
+                        .all(|(a, b)| a.result_sha256 == b.result_sha256)
+                );
+                4 // A fresh Registry head retained the existing capture.
+            } else if margin == 100_000_000 {
                 0 // One voting page.
             } else if current.scanned_at_ns != previous.scanned_at_ns {
                 1 // Discovery published its scan receipt.
@@ -2560,6 +2650,7 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
         "discovery",
         "evidenceRecapture",
         "individualOrFailed",
+        "pinRevalidation",
     ];
     let jobs: std::collections::BTreeMap<_, _> = names
         .into_iter()
@@ -2576,7 +2667,6 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
             )
         })
         .collect();
-    assert!(counts[1] >= 30 && counts[2] >= 32);
     println!(
         "PILOT_SUSTAINED {}",
         serde_json::json!({
@@ -2587,6 +2677,7 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
             "stableBytes": pilot.stable_bytes(),
         })
     );
+    assert!(counts[1] >= 30 && counts[4] >= 32);
     pilot.schedule(false);
 }
 

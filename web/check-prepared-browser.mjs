@@ -743,6 +743,7 @@ async function checkFirewallRefresh(page, replica, earlierProof) {
   const earlier = await readFile(earlierProof);
   const latest = page.getByRole('button', { name: 'Open Firewall proposal #990505' });
   await latest.waitFor();
+  await page.getByText(/Evidence prepared .*Registry pin confirmed/).waitFor();
   await page.getByText('Saved reviews', { exact: true }).click();
   await page.getByLabel('Import portable case or certified snapshot').setInputFiles({
     name: 'earlier-firewall.didbin', mimeType: 'application/octet-stream', buffer: earlier,

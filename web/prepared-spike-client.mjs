@@ -25,6 +25,7 @@ const evidenceBasis = IDL.Opt(IDL.Record({
   prepared_at_ns: IDL.Nat64,
   refresh_after_ns: IDL.Nat64,
   analysis_version: IDL.Nat16,
+  revalidation: IDL.Opt(IDL.Record({ checked_at_ns: IDL.Nat64 })),
 }));
 const snapshotType = IDL.Record({
   proposal: IDL.Opt(IDL.Nat64),

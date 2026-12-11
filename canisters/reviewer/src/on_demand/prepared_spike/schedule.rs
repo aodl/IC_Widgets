@@ -12,7 +12,7 @@ const VOTING_INTERVAL: u64 = 25 * SECOND;
 // out individual checks. The catalogue still uses the 30-second freshness
 // label, and observed deadlines and conflicts still prompt individual work.
 const VOTING_FALLBACK_AGE: u64 = VOTING_INTERVAL + 15 * SECOND;
-const VOTING_LOCAL_ALLOWANCE: u128 = 100_000_000;
+const LIGHT_LOCAL_ALLOWANCE: u128 = 100_000_000;
 const RETRY: u64 = 15 * SECOND;
 const MAX_RETRY: u64 = 300 * SECOND;
 const RESERVE_PER_JOB: u128 = 100_000_000_000;
@@ -307,8 +307,8 @@ pub(super) fn settled(state: &mut State, request: &Request, healthy: bool) {
         .max(scheduled.peak_batch_prepayment);
     // Retain a margin for accounting and publication after the usage sample.
     // An interrupted job that cannot settle keeps its full reservation.
-    let local_allowance = if matches!(state.work, Some(Work::Voting)) {
-        VOTING_LOCAL_ALLOWANCE
+    let local_allowance = if matches!(state.work, Some(Work::Voting)) || scheduled.verified_pin {
+        LIGHT_LOCAL_ALLOWANCE
     } else {
         LOCAL_WORK_ALLOWANCE
     };
@@ -375,6 +375,7 @@ pub(super) fn interrupted(request: &Request) -> bool {
 pub(in crate::on_demand) struct ScheduledRequest {
     generation: u64,
     peak_batch_prepayment: u128,
+    verified_pin: bool,
     stop: Option<&'static str>,
 }
 
@@ -383,8 +384,13 @@ impl ScheduledRequest {
         Self {
             generation,
             peak_batch_prepayment: 0,
+            verified_pin: false,
             stop: None,
         }
+    }
+
+    pub(super) fn retain_verified_pin(&mut self) {
+        self.verified_pin = true;
     }
 
     pub(in crate::on_demand) fn check(&mut self) -> Result<(), LiveError> {
@@ -471,12 +477,14 @@ mod tests {
                     prepared_at_ns: 100 * SECOND,
                     refresh_after_ns: 900 * SECOND,
                     analysis_version: nexus_review_engine::ANALYSIS_VERSION,
+                    revalidation: None,
                 }),
                 snapshot: PreparedSnapshot {
                     result: Some(vec![1]),
                     ..PreparedSnapshot::default()
                 },
                 snapshot_sha256: None,
+                recheck_identity: None,
                 listed_voting: Some(ListedVoting::Accepting(row.clone())),
             },
         );

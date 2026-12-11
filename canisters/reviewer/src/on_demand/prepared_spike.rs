@@ -15,7 +15,8 @@ use nexus_ic_sources::governance::{
 };
 use nexus_ic_sources::subnet_operations::{MERGE_SUBNETS, UPDATE_SUBNET};
 use nexus_review_engine::{
-    DataCenter, MembershipComparison, Node, Operator, Record, TopologyEvidence, compare_membership,
+    DataCenter, MembershipComparison, Node, Operator, Record, RecordReference, TopologyEvidence,
+    compare_membership,
 };
 
 use super::*;
@@ -47,6 +48,13 @@ pub struct PreparedBasis {
     pub prepared_at_ns: u64,
     pub refresh_after_ns: u64,
     pub analysis_version: u16,
+    pub revalidation: Option<PreparedRevalidation>,
+}
+
+#[derive(Clone, CandidType, Deserialize)]
+pub struct PreparedRevalidation {
+    pub checked_at_ns: u64,
+    pub registry_reply_sha256: Hash,
 }
 
 #[derive(Clone, Default, CandidType, Deserialize)]
@@ -83,6 +91,7 @@ struct Entry {
     snapshot: PreparedSnapshot,
     snapshot_sha256: Option<Hash>,
     listed_voting: Option<ListedVoting>,
+    recheck_identity: Option<Hash>,
 }
 
 impl Entry {
@@ -139,6 +148,7 @@ impl Entry {
         self.snapshot.result_schema = None;
         self.snapshot.prepared_status = None;
         self.evidence_basis = None;
+        self.recheck_identity = None;
     }
 }
 
@@ -208,6 +218,7 @@ impl Storable for State {
                             provider: None,
                             evidence_basis: None,
                             listed_voting: None,
+                            recheck_identity: None,
                             snapshot_sha256: snapshot
                                 .result
                                 .as_ref()
@@ -378,11 +389,18 @@ fn is_provider(row: &ProposalInfo) -> bool {
         .is_some_and(|proposal| matches!(proposal.action, Some(Action::AddOrRemoveNodeProvider(_))))
 }
 
+struct ObservedProposal {
+    voting: VotingObservation,
+    receipt: Hash,
+    action: Option<PreparedAction>,
+    review_identity: Hash,
+}
+
 async fn observe(
     request: &mut Request,
     governance: Principal,
     id: u64,
-) -> Result<(VotingObservation, Hash, Option<PreparedAction>), LiveError> {
+) -> Result<ObservedProposal, LiveError> {
     let reply = request
         .one(
             governance,
@@ -400,34 +418,47 @@ async fn observe(
     if row.id.map(|proposal| proposal.id) != Some(id) {
         return Err(LiveError::InvalidEvidence(ReviewError::InvalidCapture(id)));
     }
-    Ok((
-        VotingObservation::new(&row, reply.observed_at),
-        sha256(&raw),
-        row.executable()
-            .map(|action| PreparedAction::Executable(action.nns_function, sha256(&action.payload)))
-            .or_else(|| match administration_source::instruction(&row) {
-                Ok(Some((AdministrationIdentity::AddOrRemoveNodeProvider(hash), _))) => {
-                    Some(PreparedAction::Provider(hash))
-                }
-                _ => None,
-            }),
-    ))
+    // Keep voting rewards, tallies and deadline updates out of the evidence
+    // identity. Executable identity is checked independently.
+    let review_identity = sha256(
+        &encode_one((
+            row.proposal
+                .as_ref()
+                .map(|proposal| (&proposal.title, &proposal.summary)),
+            row.topic,
+            row.proposal_timestamp_seconds,
+            row.decided_timestamp_seconds,
+            row.executed_timestamp_seconds,
+            row.failed_timestamp_seconds,
+        ))
+        .expect("Governance review identity"),
+    );
+    let action = row
+        .executable()
+        .map(|action| PreparedAction::Executable(action.nns_function, sha256(&action.payload)))
+        .or_else(|| match administration_source::instruction(&row) {
+            Ok(Some((AdministrationIdentity::AddOrRemoveNodeProvider(hash), _))) => {
+                Some(PreparedAction::Provider(hash))
+            }
+            _ => None,
+        });
+    Ok(ObservedProposal {
+        voting: VotingObservation::new(&row, reply.observed_at),
+        receipt: sha256(&raw),
+        action,
+        review_identity,
+    })
 }
 
-fn apply_observation(
-    entry: &mut Entry,
-    observation: VotingObservation,
-    receipt_sha256: Hash,
-    action: Option<PreparedAction>,
-) -> VotingWindow {
+fn apply_observation(entry: &mut Entry, observation: &ObservedProposal) -> VotingWindow {
     entry.listed_voting = None;
-    entry.snapshot.observed = Some(metadata(observation, Some(receipt_sha256)));
-    let window = observation.voting_window(time(), MAX_AGE);
-    let provider = match action {
+    entry.snapshot.observed = Some(metadata(observation.voting, Some(observation.receipt)));
+    let window = observation.voting.voting_window(time(), MAX_AGE);
+    let provider = match observation.action {
         Some(PreparedAction::Provider(hash)) => Some(hash),
         _ => None,
     };
-    let action = executable(action);
+    let action = executable(observation.action);
     if entry.action != action
         || entry.provider != provider
         || matches!(
@@ -652,6 +683,7 @@ async fn discover(generation: u64, mut request: Request) {
                     provider: None,
                     evidence_basis: None,
                     listed_voting: None,
+                    recheck_identity: None,
                     snapshot_sha256: None,
                     snapshot: PreparedSnapshot {
                         proposal: Some(id),
@@ -787,13 +819,90 @@ async fn tick(
     outcome.map_err(|error| format!("{error:?}"))
 }
 
+fn membership_recheckable(review: &LiveReview, profiles: &MembershipProfiles) -> bool {
+    review.report.scenarios.first().is_some_and(|scenario| {
+        scenario.completed && scenario.subnets.len() == profiles.comparisons.len()
+    }) && !review
+        .report
+        .manifest
+        .registry
+        .values()
+        .any(|row| matches!(row, RecordReference::Unavailable { .. }))
+        && !profiles
+            .nodes
+            .values()
+            .any(|row| matches!(row, Record::Unavailable { .. }))
+        && !profiles
+            .operators
+            .values()
+            .any(|row| matches!(row, Record::Unavailable { .. }))
+        && !profiles
+            .data_centers
+            .values()
+            .any(|row| matches!(row, Record::Unavailable { .. }))
+}
+
+async fn revalidate(
+    request: &mut Request,
+    entry: &mut Entry,
+    sources: Sources,
+    id: u64,
+    initial: &ObservedProposal,
+    original_pin: u64,
+) -> Result<bool, LiveError> {
+    let pin = registry::pinned_head(request, sources.registry).await?;
+    let receipt = request.receipts.last().expect("Registry head receipt");
+    if pin < original_pin {
+        return Err(source_error(
+            receipt.id,
+            "The Registry head is below the retained evidence pin",
+        ));
+    }
+    if pin > original_pin {
+        return Ok(false);
+    }
+    let registry_reply_sha256 = receipt.reply_hash.expect("decoded Registry head digest");
+    let checked_at_ns = receipt.observed_at;
+    let current = observe(request, sources.governance, id).await?;
+    let window = apply_observation(entry, &current);
+    if window == VotingWindow::ConfirmedClosed {
+        entry.snapshot.state = "Voting closed".into();
+    } else if window != VotingWindow::AcceptingVotes
+        || current.action != initial.action
+        || current.voting.decision_status != 1
+        || current.review_identity != initial.review_identity
+    {
+        entry.snapshot.state = "Analysis stopped because the proposal changed".into();
+    } else {
+        let basis = entry
+            .evidence_basis
+            .as_mut()
+            .expect("retained evidence basis");
+        basis.refresh_after_ns = checked_at_ns.saturating_add(EVIDENCE_REFRESH_AGE);
+        basis.revalidation = Some(PreparedRevalidation {
+            checked_at_ns,
+            registry_reply_sha256,
+        });
+        entry.snapshot.state = entry
+            .snapshot
+            .prepared_status
+            .clone()
+            .expect("retained prepared status");
+        if let Some(scheduled) = &mut request.scheduled {
+            scheduled.retain_verified_pin();
+        }
+    }
+    Ok(true)
+}
+
 async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<(), LiveError> {
     let sources = store::config().sources;
     let capture_due = entry.capture_due(time());
     if capture_due {
         request.prepared_sources = Some(PreparedSourceArchive::default());
     }
-    let (initial, receipt, action) = observe(request, sources.governance, id).await?;
+    let initial = observe(request, sources.governance, id).await?;
+    let action = initial.action;
     match action {
         Some(PreparedAction::Executable(function, _)) => {
             entry.family = family(Some(function), false)
@@ -801,12 +910,12 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
         Some(PreparedAction::Provider(_)) => entry.family = Some("Administration".into()),
         None => {}
     }
-    match apply_observation(entry, initial, receipt, action) {
+    match apply_observation(entry, &initial) {
         VotingWindow::ConfirmedClosed => entry.snapshot.state = "Voting closed".into(),
         VotingWindow::Unknown => entry.snapshot.state = "Voting window unverified".into(),
         VotingWindow::Ineligible => entry.snapshot.state = "Outside public voting scope".into(),
         VotingWindow::AcceptingVotes
-            if initial.decision_status != 1 && entry.snapshot.result.is_some() =>
+            if initial.voting.decision_status != 1 && entry.snapshot.result.is_some() =>
         {
             entry.snapshot.state = "Prepared before the decision · Historical evidence".into();
         }
@@ -818,8 +927,20 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 .unwrap_or_else(|| "Prepared".into());
         }
         VotingWindow::AcceptingVotes
-            if initial.decision_status == 1 && request.needs_wire_replies() =>
+            if initial.voting.decision_status == 1 && request.needs_wire_replies() =>
         {
+            if let Some(pin) = entry
+                .evidence_basis
+                .as_ref()
+                .filter(|basis| {
+                    basis.analysis_version == nexus_review_engine::ANALYSIS_VERSION
+                        && entry.recheck_identity == Some(initial.review_identity)
+                })
+                .and_then(|basis| basis.registry_version)
+                && revalidate(request, entry, sources, id, &initial, pin).await?
+            {
+                return Ok(());
+            }
             let first = request.receipts.len();
             let administration_identity = match action {
                 Some(PreparedAction::Provider(hash)) => {
@@ -874,16 +995,16 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 }
             };
             let end = request.receipts.len();
-            let (current, receipt, current_action) =
-                observe(request, sources.governance, id).await?;
-            let window = apply_observation(entry, current, receipt, current_action);
+            let current = observe(request, sources.governance, id).await?;
+            let window = apply_observation(entry, &current);
             if window == VotingWindow::ConfirmedClosed {
                 entry.snapshot.state = "Voting closed".into();
                 return Ok(());
             }
             if window != VotingWindow::AcceptingVotes
-                || current_action != action
-                || current.decision_status != initial.decision_status
+                || current.action != action
+                || current.voting.decision_status != initial.voting.decision_status
+                || current.review_identity != initial.review_identity
             {
                 entry.snapshot.state = "Analysis stopped because the proposal changed".into();
                 return Ok(());
@@ -932,10 +1053,12 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
             let source_replies = Some(&archive.replies);
             let version = nexus_review_engine::ANALYSIS_VERSION;
             let mut status = "Prepared";
+            let mut may_recheck = false;
             let (schema, bytes) = match analysis {
                 PreparedAnalysis::Membership(review) => {
                     let (review, profiles) = *review;
                     let with_profiles = profiles.map(|profiles| {
+                        may_recheck = membership_recheckable(&review, &profiles);
                         candid::encode_args((
                             version,
                             sources,
@@ -997,6 +1120,7 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                     )
                 }
                 PreparedAnalysis::Firewall(review) => {
+                    may_recheck = review.projected();
                     if !review.matches_preparation(action) {
                         entry.snapshot.state =
                             "Analysis stopped because the Firewall proposal changed".into();
@@ -1039,11 +1163,16 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                     prepared_at_ns,
                     refresh_after_ns: prepared_at_ns.saturating_add(EVIDENCE_REFRESH_AGE),
                     analysis_version: version,
+                    revalidation: None,
                 });
+                entry.recheck_identity = (may_recheck
+                    && matches!(schema, 5 | 7)
+                    && request.receipts.iter().all(|row| row.reject.is_none()))
+                .then_some(current.review_identity);
                 entry.snapshot.state = status.into();
             }
         }
-        VotingWindow::AcceptingVotes if initial.decision_status == 1 => {
+        VotingWindow::AcceptingVotes if initial.voting.decision_status == 1 => {
             entry.snapshot.state = "Action changed; waiting to prepare the new revision".into();
         }
         VotingWindow::AcceptingVotes => {
