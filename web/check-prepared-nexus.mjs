@@ -193,6 +193,16 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   const summary = frame.getByRole('textbox', { name: 'Reviewer summary', exact: true });
   const note = 'Confirm the registered committee changes before proceeding.';
   await summary.fill(note);
+  assert.match(await frame.locator('.markdown-preview').innerText(), /VOTE: Pending/);
+  await frame.getByRole('button', { name: 'Copy review Markdown', exact: true }).click();
+  await frame.getByText(/^Review Markdown selected for manual copying\./).waitFor();
+  const generated = frame.getByRole('textbox', { name: 'Generated Markdown', exact: true });
+  assert.equal(await generated.evaluate(input => input.readOnly && input === input.ownerDocument.activeElement
+    && input.selectionStart === 0 && input.selectionEnd === input.value.length), true);
+  const copied = await generated.inputValue();
+  assert.match(copied, /\*\*VOTE\*\*: Pending/);
+  assert.ok(copied.includes(note));
+  console.log('The embedded manual-copy fallback selected the full current review, including its summary and Pending vote.');
   await frame.getByRole('button', { name: 'Prepare and retain review ZIP' }).click();
   await frame.getByText(/Review ZIP prepared and retained/).waitFor();
   async function download(button) {
@@ -202,8 +212,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   }
   const reviewZip = frame.getByRole('button', { name: /^Download review ZIP / });
   const beforeZip = await download(reviewZip);
-  assert.match(execFileSync('unzip', ['-p', beforeZip, 'review.md']).toString(), /\*\*VOTE\*\*: Pending/);
-  assert.ok(execFileSync('unzip', ['-p', beforeZip, 'review.md']).toString().includes(note));
+  assert.equal(execFileSync('unzip', ['-p', beforeZip, 'review.md']).toString(), copied);
 
   await page.getByRole('button', { name: 'Other workspace', exact: true }).click();
   await page.getByRole('button', { name: title, exact: true }).click();

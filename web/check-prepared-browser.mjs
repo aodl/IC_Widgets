@@ -139,7 +139,7 @@ try {
     }
   };
   await browserRoutes.route('**/*', routeFixture);
-  if (!facilitated) await page.addInitScript(() => {
+  if (!facilitated || facilitatorSmoke) await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });
   });
   const scriptBytes = [...scripts.values()].reduce((sum, source) => sum + Buffer.byteLength(source), 0);
