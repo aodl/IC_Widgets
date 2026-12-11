@@ -2028,6 +2028,7 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
     let reviewer = pic.create_canister_on_subnet(Some(controller), None, app);
     let inspector = pic.create_canister_on_subnet(Some(controller), None, app);
     let host = pic.create_canister_on_subnet(Some(controller), None, app);
+    let previous_host = pic.create_canister_on_subnet(Some(controller), None, app);
     let sources = Sources::canonical();
     // The canonical NNS IDs exist only inside this disposable replica.
     let fixture = std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap();
@@ -2113,6 +2114,15 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
         pic.install_canister(*canister, predecessor, init.clone(), Some(controller));
         assert_eq!(status(&pic, *canister).module_hash, Some(digest));
     }
+    let predecessor = std::fs::read(rollback.join("host.wasm.gz")).unwrap();
+    let digest = sha256(&predecessor).to_vec();
+    pic.install_canister(
+        previous_host,
+        predecessor,
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    assert_eq!(status(&pic, previous_host).module_hash, Some(digest));
     for (file, canister, _) in &packages {
         let candidate = std::fs::read(release.join(file)).unwrap();
         replace_package(&pic, *canister, candidate);
@@ -2203,6 +2213,7 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
                 "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
                 mode,
                 &pic.get_time().as_nanos_since_unix_epoch().to_string(),
+                &previous_host.to_text(),
             ])
             .status()
             .unwrap();

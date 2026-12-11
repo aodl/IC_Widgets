@@ -73,13 +73,18 @@ export async function verifyPreparedOverviewGateway(canisters, host, time) {
   return { observed, responses };
 }
 
-export async function verifyPreparedHostGateway(canisters, widgetOrigin, time) {
+export async function verifyPreparedHostGateway(canisters, widgetOrigin, time, { previous = false } = {}) {
   const { verify, observed, responses } = await verifiedGateway(canisters, { host: true, retain: true, time });
   for (const path of ['/', '/catalogue.json', '/styles.css', '/app.js', '/bridge.js',
     '/presentation.js', '/composition.js', '/storage.js']) {
     await verify('GET', path, 200);
   }
   const catalogue = JSON.parse(responses.get('/catalogue.json').body.toString());
+  if (previous) {
+    assert.ok(catalogue.dashboard.views.every(view => view.id !== 'proposal-overview'));
+    assert.ok(catalogue.widgets.every(entry => entry.definition !== 'prepared-overview'));
+    return { catalogue, observed, responses };
+  }
   const first = catalogue.dashboard.views[0];
   assert.equal(first.id, 'proposal-overview');
   assert.deepEqual(first.bindings, []);
@@ -88,7 +93,7 @@ export async function verifyPreparedHostGateway(canisters, widgetOrigin, time) {
   assert.equal(entry.origin, widgetOrigin);
   assert.equal(entry.path, '/proposals');
   assert.equal(entry.downloads, true);
-  return { observed, responses };
+  return { catalogue, observed, responses };
 }
 
 export async function verifyPreparedOverviewRollback(inspector, host, time) {
