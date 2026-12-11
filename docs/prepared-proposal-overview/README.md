@@ -57,6 +57,8 @@ The working recommendation is to test the Reviewer placement first with strict a
 | Administration | Pinned provider and operator comparison with optional reviewer-selected records | Certified native provider registration or removal and operator update, scoped to proposal-specified records |
 | InstallCode, including the excluded merging-canister code proposal | Recognition alone gives no substantive code analysis | Recognised without a result |
 
+Following a verified individual Governance read, the catalogue reports what analysis is available separately from whether voting remains open. Executed InstallCode shows recognition without code analysis, a Motion shows that its action has no prepared analysis, and an absent action stays unverified. The historical before-state label is reserved for a supported action whose baseline is unavailable. The prior frozen binary reproduced the same historical-baseline label for all three distinct capability cases.
+
 ## Acceptance status
 
 | Target | Current evidence |
