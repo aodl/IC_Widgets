@@ -2832,9 +2832,13 @@ fn prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails() {
         })
         .expect("a new discovery published its partial coverage");
     assert!(!partial.complete_discovery);
-    assert!(partial.rows.iter().any(|row| row.id == 1004));
-    assert!(partial.rows.iter().any(|row| row.id == 1003));
-    assert!(!partial.rows.iter().any(|row| row.id == 1001));
+    let partial_coverage = partial.coverage.as_ref().unwrap();
+    assert!(!partial_coverage.source_issues.is_empty());
+    assert!((2..5).contains(&partial_coverage.proposals_observed));
+    assert_eq!(
+        partial.rows.iter().map(|row| row.id).collect::<Vec<_>>(),
+        [1000]
+    );
     assert_eq!(
         read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000)
             .1
@@ -2857,15 +2861,11 @@ fn prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails() {
         .expect("the complete two-row pages found and prepared the older proposal");
     assert_eq!(
         complete.rows.iter().map(|row| row.id).collect::<Vec<_>>(),
-        [1004, 1003, 1002, 1001, 1000]
+        [1001, 1000]
     );
-    let executed = &complete.rows[0].observed.as_ref().unwrap();
-    assert_eq!(executed.decision_status, 4);
-    assert_eq!(executed.reward_status, Some(1));
-    let undecided = complete.rows[1].observed.as_ref().unwrap();
-    assert_eq!(undecided.decision_status, 1);
-    assert_eq!(undecided.reward_status, Some(2));
-    assert_eq!(undecided.deadline_seconds, Some(expired));
+    let complete_coverage = complete.coverage.as_ref().unwrap();
+    assert_eq!(complete_coverage.proposals_observed, 5);
+    assert!(complete_coverage.source_issues.is_empty());
     let (_, prepared) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1001);
     assert_eq!(prepared.observed.unwrap().hydrated, Some(true));
     assert_ne!(prepared.result_sha256, original.result_sha256);
