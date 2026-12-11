@@ -2901,13 +2901,25 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
 #[test]
 #[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
 fn prepared_pilot_fences_closed_capture_and_preserves_shared_evidence() {
+    check_prepared_capture_transition(1, 2, "Voting closed");
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_fences_execution_during_capture_while_voting_continues() {
+    check_prepared_capture_transition(4, 1, "Analysis stopped because the proposal changed");
+}
+
+fn prepared_membership_before_second_capture(
+    proposals: &[(u64, i32)],
+) -> (PreparedPilot, u64, Vec<u8>, PreparedSnapshot) {
     let slow_fixture = std::env::var_os("PREPARED_SLOW_SOURCE_WASM").expect("slow source fixture");
     let pilot = PreparedPilot::start_with_fixture(std::fs::read(slow_fixture).unwrap());
     let now = pilot.now() / 1_000_000_000;
     let deadline = now + 600;
     let payload = PreparedPilot::membership_payload();
-    for (proposal, status) in [(1000, 1), (1001, 1), (1002, 3), (1003, 4)] {
-        pilot.proposal(proposal, 31, payload.clone(), status, 1, deadline);
+    for (proposal, status) in proposals {
+        pilot.proposal(*proposal, 31, payload.clone(), *status, 1, deadline);
     }
     pilot.schedule(true);
     for _ in 0..20 {
@@ -2922,9 +2934,10 @@ fn prepared_pilot_fences_closed_capture_and_preserves_shared_evidence() {
         }
     }
     let (_, sibling) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
-    let revision = sibling.result_sha256.unwrap();
-    let before = pilot.catalogue().service.unwrap();
+    (pilot, deadline, payload, sibling)
+}
 
+fn hold_next_membership_capture(pilot: &PreparedPilot) {
     // A new pin prevents the first result's wire cache from satisfying the
     // second capture. The fixture holds the location reply across rounds.
     call::<()>(
@@ -2959,12 +2972,30 @@ fn prepared_pilot_fences_closed_capture_and_preserves_shared_evidence() {
         entered_registry,
         "the second capture requested a delayed Registry record"
     );
+}
+
+fn check_prepared_capture_transition(decision: i32, reward: i32, expected_state: &str) {
+    let (pilot, deadline, payload, sibling) = prepared_membership_before_second_capture(&[
+        (1000, 1),
+        (1001, 1),
+        (1002, 3),
+        (1003, 4),
+        (1004, 5),
+    ]);
+    let revision = sibling.result_sha256.unwrap();
+    let before = pilot.catalogue().service.unwrap();
+
+    hold_next_membership_capture(&pilot);
     let running = pilot.catalogue().service.unwrap();
     assert_eq!(running.jobs_started, before.jobs_started + 1);
     assert_eq!(running.state, "Checking proposal sources");
 
-    let closed_at = pilot.now() / 1_000_000_000;
-    pilot.proposal(1001, 31, payload, 1, 2, closed_at);
+    let effective_deadline = if reward == 1 {
+        deadline
+    } else {
+        pilot.now() / 1_000_000_000
+    };
+    pilot.proposal(1001, 31, payload, decision, reward, effective_deadline);
     let settled = (0..300)
         .find_map(|_| {
             pilot.pic.tick();
@@ -2973,27 +3004,27 @@ fn prepared_pilot_fences_closed_capture_and_preserves_shared_evidence() {
             assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
             (state.service.as_ref().unwrap().state != "Checking proposal sources").then_some(state)
         })
-        .expect("the closed capture settled");
+        .expect("the capture settled after the Governance transition");
     let after = settled.service.unwrap();
     assert_eq!(after.jobs_started, before.jobs_started + 1);
     let capture_calls = after.source_calls - before.source_calls;
     assert!(
         capture_calls > 3,
-        "the job must enter Registry analysis before observing closure"
+        "the job must enter Registry analysis before observing the transition"
     );
     let row = settled.rows.iter().find(|row| row.id == 1001).unwrap();
-    assert_eq!(row.state, "Voting closed");
+    assert_eq!(row.state, expected_state);
     assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
     let observation = row.observed.as_ref().unwrap();
-    assert_eq!(observation.decision_status, 1);
-    assert_eq!(observation.reward_status, Some(2));
-    assert_eq!(observation.deadline_seconds, Some(closed_at));
+    assert_eq!(observation.decision_status, decision);
+    assert_eq!(observation.reward_status, Some(reward));
+    assert_eq!(observation.deadline_seconds, Some(effective_deadline));
     assert_eq!(observation.hydrated, Some(true));
 
     for _ in 0..20 {
         pilot.pic.advance_time(Duration::from_secs(1));
         let catalogue = pilot.tick_to_settlement();
-        if [1002, 1003].iter().all(|id| {
+        if [1002, 1003, 1004].iter().all(|id| {
             catalogue
                 .rows
                 .iter()
@@ -3003,18 +3034,161 @@ fn prepared_pilot_fences_closed_capture_and_preserves_shared_evidence() {
         }
     }
     let current = pilot.catalogue();
-    for id in [1002, 1003] {
+    for id in [1002, 1003, 1004] {
         let row = current.rows.iter().find(|row| row.id == id).unwrap();
         assert_eq!(row.state, "Historical before-state unavailable");
         assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
         assert_eq!(row.observed.as_ref().unwrap().reward_status, Some(1));
+    }
+    if reward == 1 {
+        // The next individual lifecycle read must not recapture a baseline
+        // from Registry after execution, even with the voting window open.
+        pilot.pic.advance_time(Duration::from_secs(95));
+        let rechecked = (0..15)
+            .find_map(|_| {
+                pilot.pic.advance_time(Duration::from_secs(1));
+                let state = pilot.tick_to_settlement();
+                state.rows.into_iter().find(|row| {
+                    row.id == 1001 && row.state == "Historical before-state unavailable"
+                })
+            })
+            .expect("executed proposal was rechecked while still accepting votes");
+        assert_eq!(rechecked.observed.unwrap().reward_status, Some(1));
+        assert!(rechecked.result_sha256.is_none() && rechecked.evidence_basis.is_none());
     }
     let (_, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
     assert_eq!(retained.result_sha256, Some(revision));
     assert_eq!(retained.result, sibling.result);
     pilot.schedule(false);
     println!(
-        "A Membership capture made {capture_calls} source calls before confirmed closure withheld its result. The sibling result was byte-identical. First-seen Adopted and Executed cases kept their voting state and withheld a historical baseline."
+        "A Membership capture made {capture_calls} source calls before Governance changed. The catalogue reported {expected_state:?}, decision {decision}, reward {reward}, and withheld the result. The sibling result was byte-identical. First-seen Adopted, Executed and Failed cases kept their voting state and withheld a historical baseline."
+    );
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_reviewer_upgrade_recovers_unexpected_interruption() {
+    check_prepared_upgrade(false);
+}
+
+#[test]
+#[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
+fn prepared_pilot_reviewer_upgrade_after_drain_has_no_callback_panics() {
+    check_prepared_upgrade(true);
+}
+
+fn check_prepared_upgrade(drain: bool) {
+    let (pilot, .., sibling) = prepared_membership_before_second_capture(&[(1000, 1), (1001, 1)]);
+    hold_next_membership_capture(&pilot);
+    let admitted = pilot.catalogue().service.unwrap();
+    assert_eq!(admitted.state, "Checking proposal sources");
+    let logs_before = pilot
+        .pic
+        .fetch_canister_logs(pilot.reviewer, pilot.controller)
+        .unwrap();
+    if drain {
+        pilot.schedule(false);
+        pilot
+            .pic
+            .stop_canister(pilot.reviewer, Some(pilot.controller))
+            .unwrap();
+        // A successful stop has drained open call contexts and blocks new ingress.
+        assert!(
+            pilot
+                .pic
+                .query_call(
+                    pilot.reviewer,
+                    pilot.viewer,
+                    "prepared_catalogue",
+                    encode_args(()).unwrap()
+                )
+                .is_err()
+        );
+    }
+    let release = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    let wasm = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();
+    let digest = sha256(&wasm).to_vec();
+    pilot
+        .pic
+        .upgrade_canister(
+            pilot.reviewer,
+            wasm,
+            encode_args(()).unwrap(),
+            Some(pilot.controller),
+        )
+        .unwrap();
+    assert_eq!(
+        pilot
+            .pic
+            .canister_status(pilot.reviewer, Some(pilot.controller))
+            .unwrap()
+            .module_hash,
+        Some(digest)
+    );
+    if drain {
+        pilot
+            .pic
+            .start_canister(pilot.reviewer, Some(pilot.controller))
+            .unwrap();
+    }
+    let restarted = pilot.catalogue();
+    let restored = restarted.service.unwrap();
+    let expected_state = if drain {
+        "Paused"
+    } else {
+        "Resuming after upgrade"
+    };
+    assert_eq!(restored.state, expected_state);
+    assert_eq!(restored.enabled, !drain);
+    assert_eq!(restored.jobs_started, admitted.jobs_started);
+    assert_eq!(restored.reserved_today, admitted.reserved_today);
+    assert_eq!(restored.source_calls, admitted.source_calls);
+    let pending = restarted.rows.iter().find(|row| row.id == 1001).unwrap();
+    assert!(pending.result_sha256.is_none() && pending.evidence_basis.is_none());
+    let (_, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    assert_eq!(retained.result_sha256, sibling.result_sha256);
+    assert_eq!(retained.result, sibling.result);
+
+    if drain {
+        pilot.schedule(true);
+    }
+    let recovered = (0..25)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(1));
+            let catalogue = pilot.tick_to_settlement();
+            catalogue
+                .rows
+                .iter()
+                .any(|row| row.id == 1001 && row.result_sha256.is_some())
+                .then_some(catalogue)
+        })
+        .expect("resumed capture produced a verified active result");
+    let resumed = recovered.service.unwrap();
+    assert_eq!(resumed.jobs_started, admitted.jobs_started + 1);
+    assert!(resumed.reserved_today >= admitted.reserved_today);
+    let (_, recovered) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1001);
+    assert_eq!(recovered.proposal, Some(1001));
+    pilot.schedule(false);
+    let new_logs = pilot
+        .pic
+        .fetch_canister_logs(pilot.reviewer, pilot.controller)
+        .unwrap();
+    let failures: Vec<_> = new_logs
+        .iter()
+        .skip(logs_before.len())
+        .map(|entry| String::from_utf8_lossy(&entry.content))
+        .filter(|entry| entry.contains("Panicked") || entry.to_lowercase().contains("trap"))
+        .collect();
+    if drain {
+        assert!(failures.is_empty(), "{failures:?}");
+    }
+    println!(
+        "Reviewer {}: retained the outstanding reservation and the earlier signed result. One new capture admitted. Reviewer callback errors: {failures:?}.",
+        if drain {
+            "stopped and drained before upgrade"
+        } else {
+            "upgraded while a callback was outstanding"
+        }
     );
 }
 
