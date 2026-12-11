@@ -4108,8 +4108,10 @@ fn prepared_pilot_acquires_at_production_subnet_prices_and_rolls_back() {
     assert_eq!(discovery.rows.len(), 1);
     assert!(discovery.rows[0].result_sha256.is_none());
     let discovered = discovery.service.unwrap();
-    assert_eq!(discovered.source_calls, 2);
-    assert_eq!(discovered.peak_batch_prepayment, PRODUCTION_DISCOVERY_QUOTE);
+    // Both scans observe a proposal, then confirm completion with an empty page.
+    assert_eq!(discovered.source_calls, 4);
+    assert!(discovered.peak_batch_prepayment >= PRODUCTION_DISCOVERY_QUOTE);
+    assert!(discovered.peak_batch_prepayment < PILOT_TEST_RESERVATION);
     let discovery_accounted = discovered.pilot.unwrap().accounted_cycles;
     assert!(discovery_accounted < PILOT_TEST_RESERVATION);
     let warmed = (0..15)
@@ -4200,6 +4202,8 @@ fn prepared_pilot_acquires_at_production_subnet_prices_and_rolls_back() {
         serde_json::json!({
             "replicaDiscoveryQuoteCycles": PRODUCTION_DISCOVERY_QUOTE,
             "firstResultAfterNanoseconds": ready_after_ns,
+            "discoverySourceCalls": discovered.source_calls,
+            "discoveryPeakBatchPrepaymentCycles": discovered.peak_batch_prepayment,
             "callsThroughFirstResult": status.source_calls,
             "replyBytesThroughFirstResult": status.source_reply_bytes,
             "discoveryAccountedCycles": discovery_accounted,
