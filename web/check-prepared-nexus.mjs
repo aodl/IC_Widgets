@@ -113,6 +113,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
   }
   const overviewMs = start === undefined ? undefined : Math.round(performance.now() - start);
   await page.getByText('Connected', { exact: true }).waitFor({ state: 'attached' });
+  assert.equal(await page.locator('nav[aria-label="Jump to widget"] button').count(), 0);
   assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts allow-same-origin allow-downloads');
   await snapshot('overview');
   assert.equal(await frame.locator('html').evaluate(html => html.scrollWidth > html.clientWidth), false);

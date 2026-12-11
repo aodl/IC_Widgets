@@ -1,5 +1,7 @@
 # Prepared proposal overview release checkpoint
 
+The [product evaluation checkpoint](evaluation/README.md) follows this frozen qualification. It includes the Firefox host save, the mobile overview changes and the current draft PRs. The package identities and earlier observations below describe this historical qualification.
+
 The local candidate pairs a generic Nexus overview with the Inspector proposal view and a bounded Reviewer service that starts paused. It serves certified prepared facts for Membership, Merge, Split, subnet configuration, API Boundary, Firewall and Administration. InstallCode is recognised without a prepared analysis. The [capability matrix and journey evidence](README.md#capability-matrix) cover the unsupported, incomplete and unavailable paths.
 
 ## Frozen packages
