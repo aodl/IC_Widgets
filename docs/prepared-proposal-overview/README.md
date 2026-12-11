@@ -48,7 +48,7 @@ The working recommendation is to test the Reviewer placement first with strict a
 
 | Family | Existing expert workflow | Prototype |
 | --- | --- | --- |
-| Membership | Native pinned comparison, multiple subnets and scenarios | Certified single-proposal result in the shared catalogue |
+| Membership | Native pinned comparison, multiple subnets and scenarios | Certified single-proposal roster, result-only map and comparison for the affected subnets covered by the prepared evidence |
 | Merge | Pinned routing observations and contextual registered rosters | Certified destination hosting result with bounded routing coverage, comparisons and publication |
 | Split | Parent, preparation basis and two result maps | Certified observed-parent result in the disposable replica, plus the recorded preparation example |
 | Subnet configuration | Pinned configuration flags and exact supplied fields | Certified configuration comparison |
@@ -124,6 +124,18 @@ A retained certified comparison now opens a local review editor. The independent
 Each review ZIP contains the generated Markdown, the exact certified snapshot and a manifest with both file digests and the original result revision. Changed drafts create separately downloadable ZIPs and leave earlier bytes intact. Deleting the saved evidence entry leaves its prepared ZIPs accessible in Saved reviews. An offline re-import can reconnect the earlier draft and packages to the same certified revision. Geographic maps, bulk preparation and production publishing remain outside this prepared fixture.
 
 The offline PocketIC browser test retained two different Markdown versions with Vote Pending, verified both manifest digests and the exact embedded certified snapshot, and matched the blocked-clipboard fallback to the selected Markdown. It verified that both ZIPs remained listed after local evidence deletion and reopened byte-for-byte after re-import, with the latest draft restored.
+
+### Prepared Membership result maps
+
+A verified Membership result now opens on the resulting committee. The before-and-after overlay remains selectable and displays the complete set of added, removed and retained nodes. When a proposal affects several subnets, the user can select each scoped result independently. The registered topology comparison and recorded distributions use the existing Membership calculations. The result still lists members with unknown coordinates and keeps the checked subnet count and original Registry pin visible.
+
+Reviewer resolves the union of the before and projected members at the existing pin. It reuses the native Registry graph and the Membership topology engine, and caps the shared profile scope at 128 distinct nodes. An unavailable profile leaves the verified roster available with an explicit limit. The source ZIP retains the exact archived wire evidence. Public review text reports gaps in registered location pairs. The browser can still open older roster-only revisions.
+
+The local packaged run prepared four Membership profiles and four Firewall results in 45 virtual seconds. The 20-minute mixed workload made 702 source calls and accounted for 26.486 billion cycles, compared with 230 calls and 23.785 billion for the earlier roster-only candidate. All 472 early healthy-window voting samples were within 30 seconds. Closure took 20 seconds in the fixture. Sixteen reads by two viewers did no new source work. The result payloads occupied 285,088 bytes at the end and allocated stable memory remained at 16,842,752 bytes. These measurements use a disposable fixture and do not establish a sustained production allowance.
+
+Chromium verified the result view, change overlay, unmapped member, and the two affected-subnet choices. A fixture with oversized optional location evidence retained the certified roster. The earlier single-slot revision opened with the same result bytes after upgrade. In Nexus at 390 pixels, the local overview appeared in 1,238 ms and the cached network result in 394 ms, each measured once. Focus return, offline evidence and the saved publication ZIP passed, along with the existing Split, Merge and configuration checks. The new Membership maps are available in the review. Direct Membership PNG and packaged-map parity still need qualification.
+
+The local Membership candidate is built from `4a191c29e9ed37ec501ca834609be181e7cd008d` (tree `7f84bac0122e0c12fdc4175477139b662fecd507`). Reviewer gzip SHA-256 is `ef3967e930086501bba60afbfdd709e4ebc2308df0951ee5f244c409f230f14b`. Inspector gzip SHA-256 is `1a1a2de615d4e6e906b7213d84a4a3491f1da08f66c4852b50dc5ca084e8c777`. Nexus and recorded rollback packages kept their previous bytes. The existing Inspector entry assets match the prior build byte-for-byte. Exact gateway certification, framing and reverse rollback passed. The local manifest and runs are under `.local/prepared-membership-candidate/`.
 
 ### Prepared Split
 
