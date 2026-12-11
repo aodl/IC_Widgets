@@ -19,7 +19,7 @@ use nexus_reviewer::{
     PreparedRead, PreparedSnapshot, PreparedSourceReply, ProposalInspection, Sources,
     SplitObservation,
 };
-use pocket_ic::{PocketIc, PocketIcBuilder};
+use pocket_ic::{CanisterSettings, PocketIc, PocketIcBuilder};
 use prost::Message;
 use serde::de::DeserializeOwned;
 
@@ -3919,6 +3919,111 @@ fn prepared_pilot_window_upgrades_the_previous_catalogue_without_rewriting_evide
 }
 
 const PILOT_TEST_RESERVATION: u128 = 100_000_000_000;
+
+#[test]
+#[ignore = "requires the exact Reviewer package and disposable canonical NNS sources"]
+fn prepared_pilot_waits_for_liquid_cycles_without_hiding_accepted_evidence() {
+    let pilot = PreparedPilot::start();
+    let deadline = pilot.now() / 1_000_000_000 + 180 * 86_400;
+    pilot.proposal(
+        1000,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        1,
+        deadline,
+    );
+    pilot
+        .start_bounded(pilot.controller, 300, 2 * PILOT_TEST_RESERVATION)
+        .unwrap();
+    for _ in 0..20 {
+        pilot.pic.advance_time(Duration::from_secs(1));
+        if pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.result_sha256.is_some())
+        {
+            break;
+        }
+    }
+    let (_, accepted) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    pilot.schedule(false);
+
+    // Burn fixture cycles through ordinary replica accounting while admission is paused.
+    let settings = |allocation| CanisterSettings {
+        compute_allocation: Some(candid::Nat::from(allocation)),
+        freezing_threshold: Some(candid::Nat::from(0u64)),
+        ..Default::default()
+    };
+    pilot
+        .pic
+        .update_canister_settings(pilot.reviewer, Some(pilot.controller), settings(1u64))
+        .unwrap();
+    let status = pilot
+        .pic
+        .canister_status(pilot.reviewer, Some(pilot.controller))
+        .unwrap();
+    let balance = pilot.pic.cycle_balance(pilot.reviewer);
+    let idle_per_day: u128 = status.idle_cycles_burned_per_day.0.try_into().unwrap();
+    let target = 130_000_000_000;
+    let elapsed = ((balance - target) * 86_400 / idle_per_day)
+        .try_into()
+        .unwrap();
+    pilot.pic.advance_time(Duration::from_secs(elapsed));
+    pilot.pic.tick();
+    pilot
+        .pic
+        .update_canister_settings(pilot.reviewer, Some(pilot.controller), settings(0u64))
+        .unwrap();
+    let low_balance = pilot.pic.cycle_balance(pilot.reviewer);
+    assert!(
+        (50_000_000_000..150_000_000_000).contains(&low_balance),
+        "balance was {low_balance}"
+    );
+    assert!(pilot.now() / 1_000_000_000 < deadline);
+
+    pilot
+        .start_bounded(pilot.controller, 300, 2 * PILOT_TEST_RESERVATION)
+        .unwrap();
+    let before = pilot.catalogue();
+    let expected = before.service.unwrap();
+    for _ in 0..2 {
+        pilot.pic.advance_time(Duration::from_secs(16));
+        let catalogue = pilot.tick_to_settlement();
+        assert_eq!(catalogue.scanned_at_ns, before.scanned_at_ns);
+        let service = catalogue.service.unwrap();
+        assert!(service.enabled);
+        assert_eq!(service.state, "Waiting for liquid cycle reserve");
+        assert_eq!(service.jobs_started, expected.jobs_started);
+        assert_eq!(service.source_calls, expected.source_calls);
+        assert_eq!(service.pilot.unwrap().accounted_cycles, 0);
+        let (_, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+        assert_eq!(retained.result_sha256, accepted.result_sha256);
+        assert_eq!(retained.result, accepted.result);
+    }
+
+    // Restore ample execution headroom before observing the automatic retry.
+    let restored_balance = pilot
+        .pic
+        .add_cycles(pilot.reviewer, 10 * PILOT_TEST_RESERVATION);
+    let recovered = (0..35)
+        .find_map(|_| {
+            pilot.pic.advance_time(Duration::from_secs(1));
+            let service = pilot.tick_to_settlement().service.unwrap();
+            (service.jobs_started > expected.jobs_started).then_some(service)
+        })
+        .unwrap_or_else(|| {
+            panic!(
+                "The scheduler did not resume after balance reached {restored_balance}: {}",
+                pilot.catalogue().service.unwrap().state
+            )
+        });
+    assert!(recovered.source_calls > expected.source_calls);
+    println!(
+        "At {low_balance} fixture cycles the certified catalogue retained its last scan and result through two waits. Automatic work resumed after restoring the fixture balance to {restored_balance} cycles."
+    );
+}
 
 #[test]
 #[ignore = "requires Node, the exact Reviewer package and a disposable HTTP gateway"]
