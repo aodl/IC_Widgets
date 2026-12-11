@@ -2551,7 +2551,9 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
     let (membership_payload, firewall_payload, deadline) = pilot.seed_mixed_workload();
     let initial_stable = pilot.stable_bytes();
     let initial_balance = pilot.pic.cycle_balance(pilot.reviewer);
-    pilot.schedule(true);
+    pilot
+        .start_bounded(pilot.controller, 7_200, 500_000_000_000)
+        .unwrap();
     let start = pilot.now();
     let warm = (0..24)
         .find_map(|_| {
@@ -2619,6 +2621,9 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
         assert!(catalogue.rows.len() <= 8);
         let costs = catalogue.service.as_ref().unwrap();
         assert!(costs.reserved_today <= costs.daily_allowance);
+        let window = costs.pilot.as_ref().expect("bounded workload");
+        assert_eq!(window.accounted_cycles, costs.reserved_today);
+        assert!(window.accounted_cycles <= window.cycle_allowance);
 
         if step < 60 {
             healthy_ages.extend(catalogue.rows.iter().filter_map(|row| {
