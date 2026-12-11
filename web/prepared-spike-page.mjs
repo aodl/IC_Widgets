@@ -163,10 +163,10 @@ function show(data, trigger, wire, save, publication, maps = preparedMembershipM
     }), feedback);
   }
   if (publication) detail.append(publication);
-  overview.hidden = true;
   detail.hidden = false;
   heading.tabIndex = -1;
   heading.focus();
+  overview.hidden = true;
 }
 
 export async function mountPreparedOverview(connection) {
