@@ -945,13 +945,17 @@ async function checkMembershipPrivacy(first, browser, routeFixture, origin) {
     const [reply] = IDL.decode([preparedRead], wire);
     return reply.snapshot_bytes;
   }
+  async function openSaved(page) {
+    await button(page, 'Back to proposals').click();
+    const library = page.getByText('Saved reviews', { exact: true });
+    if (!await library.evaluate(summary => summary.parentElement.open)) await library.click();
+    await button(page, 'Open saved Membership evidence #90').click();
+    await page.getByText('Saved evidence · Historical snapshot', { exact: true }).waitFor();
+  }
   async function retainAndOpen(page) {
     await button(page, 'Retain evidence').click();
     await page.getByText('Evidence saved in this browser.', { exact: true }).waitFor();
-    await button(page, 'Back to proposals').click();
-    await page.getByText('Saved reviews', { exact: true }).click();
-    await button(page, 'Open saved Membership evidence #90').click();
-    await page.getByText('Saved evidence · Historical snapshot', { exact: true }).waitFor();
+    await openSaved(page);
   }
 
   await button(first, 'Open Membership proposal #90').click();
@@ -968,11 +972,25 @@ async function checkMembershipPrivacy(first, browser, routeFixture, origin) {
   await first.getByText(/Review ZIP prepared and retained/).waitFor();
 
   const second = await browser.newPage({ viewport: { width: 390, height: 850 } });
+  const ready = Promise.withResolvers();
   try {
     await second.route('**/*', routeFixture);
     await second.goto(origin);
-    await button(second, 'Open Membership proposal #90').click();
-    assert.deepEqual(await capture(second), accepted);
+    await button(second, 'Open Membership proposal #90').waitFor();
+    await button(first, 'Back to proposals').click();
+    let arrivals = 0;
+    // Dispatch both requests after the independent profiles have reached the gateway route.
+    const reachGateway = async route => {
+      if (++arrivals === 2) ready.resolve();
+      await ready.promise;
+      await route.fallback();
+    };
+    for (const page of [first, second]) await page.route('**/query', reachGateway, { times: 1 });
+    await Promise.all([first, second].map(page => button(page, 'Open Membership proposal #90').click()));
+    const snapshots = await Promise.all([capture(first), capture(second)]);
+    assert.equal(arrivals, 2);
+    for (const snapshot of snapshots) assert.deepEqual(snapshot, accepted);
+    await openSaved(first);
     await retainAndOpen(second);
     assert.equal(await field(second, 'Reviewer summary').inputValue(), '');
     assert.equal(await field(second, 'Vote').inputValue(), 'Pending');
@@ -983,9 +1001,10 @@ async function checkMembershipPrivacy(first, browser, routeFixture, origin) {
     assert.equal(await field(first, 'Vote').inputValue(), vote);
     assert.equal(await field(first, 'Reviewer attribution').inputValue(), attribution);
   } finally {
+    ready.resolve();
     await second.close();
   }
-  console.log('Two browser profiles verified the same prepared snapshot bytes with separate drafts, votes, attribution and packages.');
+  console.log('Concurrent browser reads verified the same prepared snapshot bytes with separate drafts, votes, attribution and packages.');
 }
 
 async function checkMembershipEviction(page, replica, queryPaths) {

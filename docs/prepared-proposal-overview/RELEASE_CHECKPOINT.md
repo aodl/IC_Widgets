@@ -64,7 +64,7 @@ The frozen Reviewer and Chromium also exercised six independently hydrated lifec
 
 The current Inspector explains the public discovery scope above the status and calls out the exclusion of reward-ineligible proposals. The browser fixture retained both open proposals with incomplete voting information and excluded the explicitly reward-ineligible proposal. The exact certified Inspector displayed that scope in the composed Nexus view and passed reverse rollback. All 102 web tests passed. The release logs, including the simulated WAN run, are in `.local/prepared-scope-label/`.
 
-Two independent Chromium profiles opened the same certified Membership snapshot. After the first profile saved a reviewer summary, local vote value, custom attribution and ZIP, the second profile verified identical snapshot bytes and opened its own retained case with a blank summary, Pending vote, default attribution and no prepared ZIPs. Both profiles left the public result, source-call count and admitted-job count unchanged. See `.local/prepared-module-preload/profile-privacy/browser.log`.
+Two independent Chromium profiles dispatched concurrent queries for the same certified Membership revision. Both verified identical snapshot bytes and left the source-call and admitted-job counts unchanged. The first profile reopened its own summary, local vote, custom attribution and ZIP. The second opened its own retained case with a blank summary, Pending vote, default attribution and no prepared ZIPs. See `.local/prepared-scope-label/concurrent-reads/browser.log`.
 
 ### Legacy Reviewer compatibility
 
