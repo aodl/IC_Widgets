@@ -97,8 +97,21 @@ function votingNote(observed) {
   return note;
 }
 
+function resultFocus() {
+  const control = document.activeElement;
+  if (results.contains(control) && control.dataset.proposal) {
+    return { control, top: control.getBoundingClientRect().top };
+  }
+}
+
+function restoreResultPosition(control, top) {
+  const shift = control.getBoundingClientRect().top - top;
+  if (shift) scrollBy({ top: shift, behavior: 'instant' });
+}
+
 function updateVotingNotes() {
   clearTimeout(votingTimer);
+  const focus = resultFocus();
   const now = BigInt(Date.now()) * 1_000_000n;
   let next;
   // Only attached notes in the catalogue and the current review contribute.
@@ -110,6 +123,7 @@ function updateVotingNotes() {
   if (next !== undefined) {
     votingTimer = setTimeout(updateVotingNotes, Number((next - now + 999_999n) / 1_000_000n));
   }
+  if (focus) restoreResultPosition(focus.control, focus.top);
 }
 
 function downloadSources(data, wire) {
@@ -494,6 +508,7 @@ export async function mountPreparedOverview(connection) {
     try {
       const catalogue = await readPreparedCatalogue(await connection.catalogue(), connection.trust);
       if (ticket !== selection) return;
+      const focus = resultFocus();
       status.textContent = catalogue.complete_discovery ? 'Governance scan complete in the selected public scope.'
         : 'Governance scan incomplete. Additional proposals may be missing.';
       if (catalogue.scanned_at_ns[0]) status.append(' Last scan ' + date(catalogue.scanned_at_ns[0]) + '.');
@@ -570,11 +585,13 @@ export async function mountPreparedOverview(connection) {
       const empty = !catalogue.scanned_at_ns.length ? 'Discovery has not run yet.'
         : catalogue.complete_discovery ? 'No proposals were found in the selected scope.'
           : 'No proposals were found in this partial scan.';
-      const focused = document.activeElement;
-      const focusedProposal = results.contains(focused) ? focused.dataset.proposal : undefined;
       results.replaceChildren(list.childElementCount ? list : el('p', empty));
-      if (focusedProposal) (actions.get(focusedProposal) ?? refresh).focus({ preventScroll: true });
       updateVotingNotes();
+      if (focus) {
+        const action = actions.get(focus.control.dataset.proposal);
+        (action ?? refresh).focus({ preventScroll: true });
+        if (action) restoreResultPosition(action, focus.top);
+      }
     } catch {
       if (ticket === selection) status.textContent = 'The proposal list could not be verified.';
     } finally {
