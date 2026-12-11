@@ -1,0 +1,213 @@
+{
+  "startedAt": "2026-12-11T15:16:00Z",
+  "finishedAt": "2026-12-11T15:16:10Z",
+  "tariff": {
+    "referenceNodes": 13,
+    "storageCyclesPerGiBSecond": 317500,
+    "installInstructions": 300000000000,
+    "executionBaseFee": 5000000,
+    "stateReservationThresholdBytes": 805306368000,
+    "pageBytes": 65536
+  },
+  "targets": {
+    "reviewer": {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "certifiedModule": "d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-11T15:15:59.346Z",
+      "settings": {
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "public"
+      },
+      "subnetStateBytes": 80913712803,
+      "registryPin": {
+        "requestedVersion": 67251,
+        "recordMutationVersion": 67201,
+        "observedAt": "2026-12-11T15:17:46.955Z"
+      },
+      "replicaRevision": "d3a3e2bbf45554f2bd8164b877df31f9ff758740",
+      "candidateGzip": {
+        "bytes": 1420549,
+        "sha256": "abee98d1edbc69c3e0d4ae6956a96d38346c9dc7318464a8561a6e0af04a7054"
+      },
+      "candidateRaw": {
+        "bytes": 7822619,
+        "sha256": "9f916eb68f2297dc9f7841abd228d927889014a76b063a2465a9088418b8ad9e"
+      },
+      "rollbackGzip": {
+        "bytes": 1331230,
+        "sha256": "d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88"
+      },
+      "rollbackRaw": {
+        "bytes": 7331809,
+        "sha256": "62b2c4a56363bd4f63be4560b2dbdbcf3e7c19c95f5424d079daedc3befc39ad"
+      },
+      "liquidCycles": 2323949188550,
+      "reservedCycles": 0,
+      "observedIdleCyclesPerDay": 14391927329,
+      "moduleGrowthAllowanceBytes": 655360,
+      "stableGrowthAllowanceBytes": 16777216,
+      "projectedIdleCyclesPerDay": 15556736374,
+      "freezingReserveCycles": 466702091220,
+      "additional14DayReserveCycles": 217794309236,
+      "floorCycles": 50000000000,
+      "storageReservationCycles": 0,
+      "fullCandidatePrepaymentCycles": 784628461539,
+      "fullRollbackPrepaymentCycles": 784628461539,
+      "requiredLiquidCycles": 2303753323534,
+      "headroomCycles": 20195865016,
+      "shortfallCycles": 0,
+      "sevenDayPracticalBufferCycles": 108897154618,
+      "shortfallIncludingPracticalBufferCycles": 88701289602,
+      "bufferedGateCycles": 2412650478152,
+      "bufferedMarginCycles": -88701289602,
+      "ordinaryOperatingReserveCycles": 843393555074,
+      "postInstallRollbackAndOperatingGateCycles": 1628022016613,
+      "twoHourIdleAllowanceCycles": 1296394698,
+      "pilotCeilingAccountedCycles": 500000000000,
+      "pilotMinimumAccountedCycles": 100000000000,
+      "preinstallWithFullPilotCycles": 2912650478152,
+      "preinstallWithFullPilotAndTwoHourIdleCycles": 2913946872850,
+      "shortfallFullPilotCycles": 588701289602,
+      "shortfallFullPilotAndTwoHourIdleCycles": 589997684300
+    },
+    "inspector": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "certifiedModule": "69a3bc90e8081d6145c50e2742694c7648e07df4cd79353dd4406f84058cdb99",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-11T15:16:02.018Z",
+      "settings": {
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "subnetStateBytes": 46091159792,
+      "registryPin": {
+        "requestedVersion": 67251,
+        "recordMutationVersion": 67168,
+        "observedAt": "2026-12-11T15:17:47.164Z"
+      },
+      "replicaRevision": "d3a3e2bbf45554f2bd8164b877df31f9ff758740",
+      "candidateGzip": {
+        "bytes": 1301755,
+        "sha256": "7a249a9422299e1359290ec60493f6439e9493bda477bde81e1a8536da756436"
+      },
+      "candidateRaw": {
+        "bytes": 3427711,
+        "sha256": "bde2a7703cdff366abfb76ae6e3a1fb39fcea06ebeb84431d3162889f06e26d8"
+      },
+      "rollbackGzip": {
+        "bytes": 873553,
+        "sha256": "69a3bc90e8081d6145c50e2742694c7648e07df4cd79353dd4406f84058cdb99"
+      },
+      "rollbackRaw": {
+        "bytes": 2376724,
+        "sha256": "470fdcf0eb27bfbfa47ef92f831eecc41e7ae4d3ba7f5ea0223e8c753bd02739"
+      },
+      "liquidCycles": 648428654133,
+      "reservedCycles": 0,
+      "observedIdleCyclesPerDay": 945331396,
+      "moduleGrowthAllowanceBytes": 1114112,
+      "stableGrowthAllowanceBytes": 0,
+      "projectedIdleCyclesPerDay": 973794775,
+      "freezingReserveCycles": 29213843250,
+      "additional14DayReserveCycles": 13633126850,
+      "floorCycles": 0,
+      "storageReservationCycles": 0,
+      "fullCandidatePrepaymentCycles": 300005000000,
+      "fullRollbackPrepaymentCycles": 300005000000,
+      "requiredLiquidCycles": 642856970100,
+      "headroomCycles": 5571684033,
+      "shortfallCycles": 0,
+      "sevenDayPracticalBufferCycles": 6816563425,
+      "shortfallIncludingPracticalBufferCycles": 1244879392,
+      "bufferedGateCycles": 649673533525,
+      "bufferedMarginCycles": -1244879392,
+      "ordinaryOperatingReserveCycles": 49663533525,
+      "postInstallRollbackAndOperatingGateCycles": 349668533525
+    },
+    "nexus": {
+      "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "certifiedModule": "16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-11T15:15:59.346Z",
+      "settings": {
+        "Memory allocation": "0 Bytes",
+        "Compute allocation": "0 %",
+        "Freezing threshold": "2_592_000 Seconds",
+        "Reserved cycles limit": "5_000_000_000_000 Cycles",
+        "Wasm memory limit": "3_221_225_472 Bytes",
+        "Wasm memory threshold": "0 Bytes",
+        "Log visibility": "controllers"
+      },
+      "subnetStateBytes": 80913712803,
+      "registryPin": {
+        "requestedVersion": 67251,
+        "recordMutationVersion": 67201,
+        "observedAt": "2026-12-11T15:17:46.955Z"
+      },
+      "replicaRevision": "d3a3e2bbf45554f2bd8164b877df31f9ff758740",
+      "candidateGzip": {
+        "bytes": 454246,
+        "sha256": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a"
+      },
+      "candidateRaw": {
+        "bytes": 1407084,
+        "sha256": "bbe4a46d67967eff301aa2f19387ad6bda52a85e0482be7ce7715d59cbd03c49"
+      },
+      "rollbackGzip": {
+        "bytes": 453378,
+        "sha256": "16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129"
+      },
+      "rollbackRaw": {
+        "bytes": 1402988,
+        "sha256": "9fbe8a6c004e3740ed4e101b0e98c82a8f8d6b38f92c61f79c1bdb790b58c548"
+      },
+      "liquidCycles": 2210513058626,
+      "reservedCycles": 0,
+      "observedIdleCyclesPerDay": 2378555430,
+      "moduleGrowthAllowanceBytes": 65536,
+      "stableGrowthAllowanceBytes": 0,
+      "projectedIdleCyclesPerDay": 2382934412,
+      "freezingReserveCycles": 71488032360,
+      "additional14DayReserveCycles": 33361081768,
+      "floorCycles": 0,
+      "storageReservationCycles": 0,
+      "fullCandidatePrepaymentCycles": 784628461539,
+      "fullRollbackPrepaymentCycles": 784628461539,
+      "requiredLiquidCycles": 1674106037206,
+      "headroomCycles": 536407021420,
+      "shortfallCycles": 0,
+      "sevenDayPracticalBufferCycles": 16680540884,
+      "shortfallIncludingPracticalBufferCycles": 0,
+      "bufferedGateCycles": 1690786578090,
+      "bufferedMarginCycles": 519726480536,
+      "ordinaryOperatingReserveCycles": 121529655012,
+      "postInstallRollbackAndOperatingGateCycles": 906158116551
+    }
+  }
+}

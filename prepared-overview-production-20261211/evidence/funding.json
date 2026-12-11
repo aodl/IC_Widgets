@@ -1,0 +1,23 @@
+{
+  "quotedXDRPerICP": "1.1237",
+  "quotedICPBalance": "3.50054733",
+  "settledICPBalance": "3.40690601",
+  "ledgerFeeICPPerTransfer": "0.00010000",
+  "icpSpentIncludingFees": "0.09364132",
+  "topups": {
+    "reviewer": {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "icp": "0.08899173",
+      "block": 41049839,
+      "completedCycles": 100071200385,
+      "effectiveXDRPerICP": "1.1245"
+    },
+    "inspector": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "icp": "0.00444959",
+      "block": 41049841,
+      "completedCycles": 5003563955,
+      "effectiveXDRPerICP": "1.1245"
+    }
+  }
+}

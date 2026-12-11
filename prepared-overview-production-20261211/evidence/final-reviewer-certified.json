@@ -1,0 +1,24 @@
+{
+  "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "trust": "IC root",
+  "checkedAt": "2026-12-11T16:53:26.931Z",
+  "discovery": {
+    "complete": false,
+    "observedAtNs": null,
+    "ageSeconds": null
+  },
+  "scheduler": {
+    "enabled": false,
+    "state": "Paused",
+    "jobsStarted": "0",
+    "sourceCalls": "0",
+    "sourceReplyBytes": "0",
+    "dailyAccountedCycles": "0",
+    "dailyAllowanceCycles": "960000000000",
+    "observedJobDebitCycles": "0",
+    "peakBatchPrepaymentCycles": "0",
+    "lastSettledAtNs": null,
+    "pilot": null
+  },
+  "entries": []
+}

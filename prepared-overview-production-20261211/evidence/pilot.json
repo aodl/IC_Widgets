@@ -1,0 +1,14 @@
+{
+  "seconds": 7200,
+  "capacity": 8,
+  "allowanceCycles": 500000000000,
+  "projectedTwoHourIdleCycles": 1296394698,
+  "foregroundContingencyCycles": 100000000000,
+  "protectedRollbackAndOperatingReserveCycles": 1628022016613,
+  "requiredHeadroomCycles": 601296394698,
+  "observedHeadroomCycles": 730794281840,
+  "spareHeadroomCycles": 129497887142,
+  "additionalFundingCycles": 0,
+  "paused": true,
+  "activationAuthorized": false
+}

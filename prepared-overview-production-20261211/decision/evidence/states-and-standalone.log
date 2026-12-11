@@ -1,0 +1,51 @@
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Proposal_Overview/canisters/reviewer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.91s
+     Running tests/pilot_decision_browser.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/pilot_decision_browser-dbd2e1bb70fc4800)
+
+running 2 tests
+test pilot_decision_browser_states ... 2026-12-11T15:22:24.119720Z  INFO pocket_ic_server: The PocketIC server is listening on port 32911
+pilot-empty: certified/proof-failure state, keyboard Workspace → Activity review → Membership proposal input.
+pilot-capacity: certified/proof-failure state, keyboard Workspace → Activity review → Membership proposal input.
+pilot-paused: certified/proof-failure state, keyboard Workspace → Activity review → Membership proposal input.
+ok
+test pilot_decision_exact_standalone ... [
+  {
+    "method": "GET",
+    "path": "/",
+    "status": 200,
+    "certification": 2,
+    "bytes": 3735
+  },
+  {
+    "method": "GET",
+    "path": "/firewall",
+    "status": 200,
+    "certification": 2,
+    "bytes": 529
+  },
+  {
+    "method": "GET",
+    "path": "/styles.67c3780a3929a3d27e604e3b63b848282b9d5ceedc5edfc44683fb7d7bab7587.css",
+    "status": 200,
+    "certification": 2,
+    "bytes": 27151
+  },
+  {
+    "method": "GET",
+    "path": "/app.6ad3b1de073f28654c96a1a9409de1a1354f44083327623ece049477f32db02b.js",
+    "status": 200,
+    "certification": 2,
+    "bytes": 1041328
+  },
+  {
+    "method": "GET",
+    "path": "/app.7b426e3336baeeece343ef9725aaff168c78b279f819bd9ebd48b10f6eba5c68.js",
+    "status": 200,
+    "certification": 2,
+    "bytes": 448252
+  }
+]
+Installed matching Standalone bytes and the frozen Reviewer only on the disposable replica. Certified Standalone and Firewall routes, plus a foreground Membership review while the scheduler was paused.
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 83.08s

@@ -1,0 +1,17 @@
+{
+  "role": "inspector",
+  "operation": "upgrade",
+  "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "begin": "2026-12-11T16:48:41.411452+00:00",
+  "installSent": "2026-12-11T16:48:41.428590+00:00",
+  "installReturned": "2026-12-11T16:48:43.905182+00:00",
+  "managementCode": 0,
+  "installed": "7a249a9422299e1359290ec60493f6439e9493bda477bde81e1a8536da756436",
+  "settledAt": "2026-12-11T16:48:53.075595+00:00",
+  "preInstallLiquid": 653370742390,
+  "settledLiquid": 646566397659,
+  "settledReserved": 0,
+  "windowDebit": 6804344731,
+  "stableBefore": 0,
+  "stableAfter": 0
+}

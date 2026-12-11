@@ -1,0 +1,17 @@
+{
+  "role": "nexus",
+  "operation": "upgrade",
+  "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+  "begin": "2026-12-11T16:49:56.663177+00:00",
+  "installSent": "2026-12-11T16:49:56.696277+00:00",
+  "installReturned": "2026-12-11T16:49:59.621317+00:00",
+  "managementCode": 0,
+  "installed": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a",
+  "settledAt": "2026-12-11T16:50:09.201494+00:00",
+  "preInstallLiquid": 2210355653544,
+  "settledLiquid": 2197813468606,
+  "settledReserved": 0,
+  "windowDebit": 12542184938,
+  "stableBefore": 0,
+  "stableAfter": 0
+}
