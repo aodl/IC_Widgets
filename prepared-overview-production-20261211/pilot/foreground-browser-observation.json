@@ -1,0 +1,73 @@
+{
+  "at": "2026-12-11T17:08:12.011Z",
+  "discoveryMs": 47943,
+  "activity": "Refresh discovery\nUndecided\nVoting open\nAll subnets\nSelect proposals to capture\n\n2 Membership proposals \u00b7 2 affected subnets\n\n2026-12-11 17:08:58 UTC \u00b7 less than a minute ago\n\nRegistry 67256 \u00b7 Pinned roster resolved \u00b7 Voting pagination complete\n\nCross-proposal search incomplete \u00b7 0 references observed\n#145679 \u00b7 Replace a node in subnet x4jtx\nSubnet x4jtx-5dnbo\u2026\nUndecided \u00b7 3d 17h left \u00b7 2026-12-15 11:05:41 UTC\n#145680 \u00b7 Replace a node in subnet re2t4\nSubnet re2t4-faa75\u2026\nUndecided \u00b7 3d 17h left \u00b7 2026-12-15 11:06:29 UTC",
+  "proposal": "145679",
+  "reviewMs": 23961,
+  "reviewStatus": "Reading pinned Registry evidence, calculating and checking Governance",
+  "calls": [
+    {
+      "method": "prepared_catalogue",
+      "at": "2026-12-11T17:08:15.699Z",
+      "phase": "overview"
+    },
+    {
+      "method": "subnet_activity_cached",
+      "at": "2026-12-11T17:08:23.226Z",
+      "phase": "discover"
+    },
+    {
+      "method": "observed_proposal_purpose",
+      "at": "2026-12-11T17:09:08.846Z",
+      "phase": "review"
+    },
+    {
+      "method": "begin_membership_review",
+      "at": "2026-12-11T17:09:08.880Z",
+      "phase": "review"
+    },
+    {
+      "method": "execute_membership_review",
+      "at": "2026-12-11T17:09:31.992Z",
+      "phase": "review"
+    },
+    {
+      "method": "subnet_activity_cached",
+      "at": "2026-12-11T17:09:49.666Z",
+      "phase": "review"
+    }
+  ],
+  "blocked": [
+    {
+      "method": "node_performance_on_demand",
+      "phase": "review"
+    }
+  ],
+  "returned": true,
+  "acceptedEvidenceCaptureExercised": false,
+  "browser": "Automated Chromium, actual composed production app",
+  "browserDownload": {
+    "localArchiveBytes": 400475,
+    "localArchiveSha256": "1029f84632c25410483bc64c0569b7dbad5dbc15bedee6401b4955774a83a425",
+    "manifestFileHashesVerified": true,
+    "packageProposal": "145679",
+    "registry": "67256",
+    "vote": "Pending",
+    "nodeChangesSection": true,
+    "decentralisationSections": [
+      "## Decentralisation",
+      "### Largest group size",
+      "### Nakamoto coefficients"
+    ],
+    "comparisonChecks": {
+      "baseline": "Verified comparison at the original pin",
+      "comparison": "Comparison verified",
+      "assignments": "Incomplete",
+      "discovery": "pending"
+    },
+    "files": {
+      "review.md": "5a6d1233a6f3fb6f4f7329cd640430e3d8697a3e6e46cdf15f49427b87bfd0ff",
+      "map.png": "0e993e3fe9498fac931fd25594a39f3659a3e85d3051ad262299941f79003997"
+    }
+  }
+}
