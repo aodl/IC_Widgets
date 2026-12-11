@@ -2343,6 +2343,27 @@ impl PreparedPilot {
                 encode_args(("data_center_record_example", Some(center.encode_to_vec()))).unwrap(),
             );
         }
+        if let Some(size) = std::env::var("PREPARED_PROFILE_PADDED_RECORD_BYTES")
+            .ok()
+            .map(|size| size.parse::<usize>().expect("record padding in bytes"))
+        {
+            let node = pb::node::v1::NodeRecord {
+                node_operator_id: id(23, 1).as_slice().to_vec(),
+                hostos_version_id: Some("x".repeat(size)),
+                ..Default::default()
+            };
+            call::<()>(
+                &self.pic,
+                self.sources.registry,
+                self.controller,
+                "set_direct_registry_record",
+                encode_args((
+                    format!("node_record_{}", id(21, 3)),
+                    Some(node.encode_to_vec()),
+                ))
+                .unwrap(),
+            );
+        }
         let membership_payload = PreparedPilot::membership_payload();
         let deadline = self.now() / 1_000_000_000 + 2 * 86_400;
         for proposal in 1000..1008 {
@@ -2629,6 +2650,25 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
     let mut source_calls = [0u64; 5];
     let mut charged = [0u128; 5];
     let mut max_total_cycles = [0u128; 5];
+    let mut max_cycles_outside_sample = [0u128; 5];
+    let mut margins = [
+        std::collections::BTreeMap::<u128, u64>::new(),
+        std::collections::BTreeMap::new(),
+        std::collections::BTreeMap::new(),
+        std::collections::BTreeMap::new(),
+        std::collections::BTreeMap::new(),
+    ];
+    let result_bytes = |catalogue: &PreparedCatalogue| -> usize {
+        catalogue
+            .rows
+            .iter()
+            .map(|row| {
+                let (_, snapshot) = read(&pilot.pic, pilot.reviewer, pilot.viewer, row.id);
+                snapshot.result.unwrap().len()
+            })
+            .sum()
+    };
+    let initial_result_bytes = result_bytes(&previous);
     let mut age_samples = 0;
     let mut fresh_samples = 0;
     let changing_registry = std::env::var_os("PREPARED_PROFILE_WITH_REGISTRY_CHURN").is_some();
@@ -2762,8 +2802,13 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
             counts[class] += 1;
             source_calls[class] += after.source_calls - before.source_calls;
             charged[class] += cost;
-            max_total_cycles[class] =
-                max_total_cycles[class].max(previous_balance.saturating_sub(current_balance));
+            let interval_debit = previous_balance.saturating_sub(current_balance);
+            max_total_cycles[class] = max_total_cycles[class].max(interval_debit);
+            // This includes idle and pre-sample debits in the interval. It
+            // bounds the net decrease outside the usage measurement.
+            max_cycles_outside_sample[class] =
+                max_cycles_outside_sample[class].max(interval_debit.saturating_sub(debit));
+            *margins[class].entry(margin).or_default() += 1;
         }
         previous_balance = current_balance;
         previous = current;
@@ -2786,6 +2831,8 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
                     "sourceCalls": source_calls[class],
                     "accountedCycles": charged[class],
                     "maxCycleDebitIncludingIdle": max_total_cycles[class],
+                    "maxCyclesOutsideUsageSample": max_cycles_outside_sample[class],
+                    "settlementMarginCounts": margins[class],
                 }),
             )
         })
@@ -2798,6 +2845,8 @@ fn prepared_pilot_profiles_sustained_eight_entry_work() {
             "within30Seconds": fresh_samples,
             "registryHeadAdvances": advances,
             "locationRefreshDelaySeconds": recapture_delays,
+            "initialResultBytes": initial_result_bytes,
+            "finalResultBytes": result_bytes(&previous),
             "jobClasses": jobs,
             "stableBytes": pilot.stable_bytes(),
         })
