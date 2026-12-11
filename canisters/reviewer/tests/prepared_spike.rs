@@ -3665,7 +3665,7 @@ fn prepared_pilot_window_fences_outstanding_work_at_the_deadline() {
     assert_eq!(later.source_calls, service.source_calls);
     assert_eq!(later.pilot.unwrap().accounted_cycles, accounted);
     println!(
-        "The deadline prevented an outstanding discovery from publishing and kept the schedule paused."
+        "The scheduler reached its deadline with a discovery outstanding, then remained paused with no additional source calls."
     );
 }
 
