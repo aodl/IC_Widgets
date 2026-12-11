@@ -10,6 +10,11 @@ use serde::Deserialize;
 use super::{LiveError, LiveResponse, Request, RequestGuard, registry, source_error};
 use crate::{Sources, store};
 
+#[cfg(feature = "prepared-spike")]
+mod preparation;
+#[cfg(feature = "prepared-spike")]
+pub(super) use preparation::{PreparedFirewall, prepare};
+
 const PAYLOAD_BYTES: usize = 256 * 1024;
 const RECORD_BYTES: usize = 384 * 1024;
 

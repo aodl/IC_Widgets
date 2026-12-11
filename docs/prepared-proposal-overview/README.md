@@ -53,7 +53,8 @@ The working recommendation is to test the Reviewer placement first with strict a
 | Split | Parent, preparation basis and two result maps | Certified observed-parent result in the disposable replica, plus the recorded preparation example |
 | Subnet configuration | Pinned configuration flags and exact supplied fields | Certified configuration comparison |
 | API Boundary | Registered role pool, eligibility and ordered scenarios | Certified single add or remove instruction with the native pool comparison and publication |
-| Firewall, Administration | Existing bounded specialist workflows | Await explicit overview and prepared-result coverage |
+| Firewall | Pinned ordered rules and scoped comparison | Certified ordered result and hashes with the existing Firewall explanation and publication controls |
+| Administration | Existing bounded specialist workflow | Await explicit overview and prepared-result coverage |
 | InstallCode, including the excluded merging-canister code proposal | Recognition alone gives no substantive code analysis | Recognised without a result |
 
 ## Next development slices
@@ -158,3 +159,13 @@ The certified result uses Reviewer's existing pinned pool calculation and final 
 The saved case uses the existing portable Boundary evidence and carries the certified response alongside it. A prepared package includes that exact response and its digest. The same saved draft and package controls remain available in Saved reviews. If eligibility or final verification fails, the prepared result keeps the registered pool and specific findings, and publication of an eligible comparison stays unavailable. The signed source archive is still downloadable.
 
 PocketIC checked that changing the executable retires the original active revision and an unelected version yields the registered baseline. Chromium at 390 pixels matched the direct map and copied Markdown to the review ZIP, verified the embedded certified response, and reopened the draft and byte-identical ZIP offline. A repeat import left the original saved case in place.
+
+### Prepared Firewall
+
+Reviewer pins and brackets one Firewall instruction, derives the ordered result for add, remove or update, and certifies the baseline and result hashes. The shared Firewall renderer reads that result and uses its existing browser-side prefix and port comparison to explain scoped overlaps. The hash check concerns the selected Registry scope. Effective access and operational need require separate evidence. Same-scope dependency checks remain in the expert workflow.
+
+The Rust projection reproduces the retained #145100 result at the original Registry pin of 66,344, including the exact expected SHA-256 and the six-to-seven rule change. The rule record's last mutation was at 59,067. The synthetic PocketIC case used six source calls and 2,982 reply bytes and stored a 6,336-byte result. A synthetic update authored for another ordered baseline produced a visible hash mismatch.
+
+The prepared case keeps its signed response alongside the existing Firewall evidence. Its authoring controls offer a reviewer summary, optional attribution and footer, and an independent Pending vote. Prepared ZIPs bind the evidence, Markdown and certified response. Removing a local case leaves its packages available for download or reconnection by re-importing the signed response.
+
+Chromium at 390 pixels verified the observed hash mismatch and scoped conflict, exact copy and ZIP agreement, offline draft and ZIP reopening, and byte-identical ZIP recovery after local evidence deletion. Re-importing the signed response reconnected the draft and package. The standalone Firewall view also reopened the recorded #145100 case at its original pin.

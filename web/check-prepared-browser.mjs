@@ -17,6 +17,11 @@ try {
     entryPoints: [new URL('./prepared-spike-page.mjs', import.meta.url).pathname],
     bundle: true, write: false, format: 'esm',
   });
+  const nativeFirewall = family === 'firewall' && await build({
+    entryPoints: [new URL('./src/firewall-widget.js', import.meta.url).pathname],
+    bundle: true, write: false, format: 'esm',
+    define: { LOCAL_REPLICA: 'true', REVIEWER_ID: JSON.stringify(canisterId), EMBED_WIDGET: '{}', FIXTURE_REPLAY: 'null' },
+  });
   const html = await readFile(new URL('../prototypes/proposal-overview/prepared.html', import.meta.url));
   const css = await readFile(new URL('../prototypes/proposal-overview/style.css', import.meta.url));
   const widgetCss = (await Promise.all(['./styles.css', './reviewer-experience.css'].map(path =>
@@ -33,6 +38,11 @@ try {
       case '/widget.css': return route.fulfill({ body: widgetCss, contentType: 'text/css' });
       case '/prepared.js': return route.fulfill({ body: bundle.outputFiles[0].text, contentType: 'text/javascript' });
       case '/fixture.json': return route.fulfill({ json: { host: origin, canisterId, rootKey } });
+      case '/firewall-native': {
+        const page = await readFile(new URL('./firewall.html', import.meta.url), 'utf8');
+        return route.fulfill({ body: page.replace('./app.js', '/firewall-native.js').replace('./styles.css', '/widget.css'), contentType: 'text/html' });
+      }
+      case '/firewall-native.js': return route.fulfill({ body: nativeFirewall.outputFiles[0].text, contentType: 'text/javascript' });
       default: {
         // A local development proxy. The browser still verifies the replica proof.
         assert.match(path, /^\/api\/v[234]\/(?:canister|subnet)\/[a-z0-9-]+\/(?:query|read_state)$/);
@@ -58,10 +68,87 @@ try {
   if (family === 'split') await checkSplit(page, replica);
   else if (family === 'operations') await checkOperations(page, replica);
   else if (family === 'boundary') await checkBoundary(page, replica);
+  else if (family === 'firewall') await checkFirewall(page, replica);
   else await checkMembership(page, replica, queryPaths);
   assert.ok(queryPaths.some(path => path.endsWith('/query')));
 } finally {
   await browser.close();
+}
+
+async function checkFirewall(page, replica) {
+  const open = page.getByRole('button', { name: 'Open Firewall proposal #990505' });
+  await open.click();
+  await page.getByRole('heading', { name: 'Proposal #990505' }).waitFor();
+  await page.getByText(/Expected result hash matches\. 2 to 3 ordered rules at Registry/).first().waitFor();
+  await page.getByText(/contains deny or reject overlap/).first().waitFor();
+  await page.getByText(/Prefix and port overlap alone does not decide reachability/).waitFor();
+  const otherStatus = page.getByText('Saved certified Firewall evidence', { exact: true });
+  assert.equal(await otherStatus.count(), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await page.getByText('Certified preparation evidence', { exact: true }).click();
+  const archive = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download source evidence' }).click();
+  const sourcePath = await (await archive).path();
+  const source = name => execFileSync('unzip', ['-p', sourcePath, name]);
+  const provenance = JSON.parse(source('manifest.json'));
+  assert.ok(provenance.observations.some(row => row.item === 'firewall_rules_replica_nodes' && row.response));
+  await page.getByRole('button', { name: 'Retain Firewall evidence' }).click();
+  await page.getByText('Firewall evidence saved in this browser.', { exact: true }).waitFor();
+  const summary = page.getByRole('textbox', { name: 'Reviewer summary', exact: true });
+  const judgement = 'Resolve the policy conflict before adopting this change.';
+  await summary.fill(judgement);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download evidence ZIP' }).click();
+  const path = await (await download).path();
+  const entry = name => execFileSync('unzip', ['-p', path, name]);
+  const manifest = JSON.parse(entry('manifest.json'));
+  const markdown = entry('review.md').toString();
+  assert.equal(manifest.registryVersion, provenance.registry);
+  assert.equal(manifest.scope, 'firewall_rules_replica_nodes');
+  assert.equal(manifest.matched, true);
+  assert.equal(manifest.expectedSha256, manifest.resultSha256);
+  assert.deepEqual(entry('certified-snapshot.didbin'), source('certified-snapshot.didbin'));
+  assert.match(markdown, /\*\*VOTE\*\*: Pending/);
+  assert.ok(markdown.includes(judgement));
+  await page.getByRole('button', { name: 'Copy Markdown', exact: true }).click();
+  assert.equal(await page.locator('textarea[aria-label="Generated Firewall Markdown"]').inputValue(), markdown);
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  assert.equal(await open.evaluate(el => el === document.activeElement), true);
+  const mismatch = page.getByRole('button', { name: 'Open Firewall proposal #990504' });
+  await mismatch.click();
+  await page.getByText(/Expected result hash differs/).first().waitFor();
+  replica.unavailable = true;
+  await page.reload();
+  await page.getByText('Saved reviews', { exact: true }).click();
+  await page.getByRole('button', { name: 'Open certified Firewall evidence #990505' }).click();
+  await otherStatus.waitFor();
+  assert.equal(await summary.inputValue(), judgement);
+  const recovered = page.waitForEvent('download');
+  await page.getByRole('button', { name: /^Download prepared Firewall ZIP / }).click();
+  assert.deepEqual(await readFile(await (await recovered).path()), await readFile(path));
+  await page.getByRole('button', { name: 'Back to proposals' }).click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Delete local Firewall evidence' }).click();
+  await page.getByText(/Prepared Firewall package without a saved case · #990505/).waitFor();
+  const orphan = page.waitForEvent('download');
+  await page.getByRole('button', { name: /^Download prepared Firewall ZIP / }).click();
+  assert.deepEqual(await readFile(await (await orphan).path()), await readFile(path));
+  await page.getByLabel('Import portable case or certified snapshot').setInputFiles({
+    name: 'certified-snapshot.didbin', mimeType: 'application/octet-stream', buffer: source('certified-snapshot.didbin'),
+  });
+  await page.getByText('Certified snapshot imported as historical evidence.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Open certified Firewall evidence #990505' }).click();
+  await otherStatus.waitFor();
+  assert.equal(await summary.inputValue(), judgement);
+  await page.goto(new URL('/firewall-native', page.url()).href);
+  await page.getByText('Saved firewall reviews', { exact: true }).click();
+  await page.getByRole('button', { name: 'Open saved review', exact: true }).first().waitFor();
+  await page.getByRole('button', { name: 'Open recorded #145100' }).click();
+  await page.getByText(/Expected result hash matches\. 6 to 7 ordered rules at Registry 66344/).waitFor();
+  await page.getByText('Exact source evidence', { exact: true }).click();
+  await page.getByText('Registry pin 66344, last record mutation 59067.', { exact: true }).waitFor();
+  await page.getByRole('textbox', { name: 'Reviewer judgement', exact: true }).waitFor();
+  console.log('Browser verified the prepared Firewall projection, hash mismatch, scoped caveats, signed case and byte-identical offline ZIP.');
 }
 
 async function checkBoundary(page, replica) {

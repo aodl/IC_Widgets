@@ -34,7 +34,7 @@ const caseLabel = row => {
 };
 export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false, legacyReplay = false,
   { openHistorical, returnToLive, openAdministration, openSplit, importAdministration, importSplit, openSubnetOperation,
-    openPrepared, openPreparedBoundary, importPrepared } = {}) {
+    openPrepared, openPreparedBoundary, openPreparedFirewall, importPrepared } = {}) {
   const form = el('input');
   form.placeholder = '145052, 145053';
   form.maxLength = 750;
@@ -51,7 +51,8 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
   const publicationPreferences = templatePanel();
   const selection = new Map();
   const filter = Object.assign(el('input'), { type: 'search', placeholder: 'Proposal ID, Registry pin or digest' });
-  const family = el('select', ['All families', 'Membership', 'Boundary', 'Split', 'Administration', 'Subnet operations'].map(text => el('option', text)));
+  const family = el('select', ['All families', 'Membership', 'Boundary', 'Split', 'Administration', 'Subnet operations',
+    ...(openPreparedFirewall ? ['Firewall'] : [])].map(text => el('option', text)));
   const batch = Object.assign(el('input'), { type: 'checkbox' });
   const selected = id => selection.get(id) === true;
   function match(kind, ...keys) {
@@ -439,9 +440,40 @@ export function mountReviewLibrary(call, stopLive, activeDomain, fixture = false
           await refresh();
         })))));
     }
+    const firewallCases = openPreparedFirewall ? rows.filter(row => row.key.startsWith('firewall/') && row.preparedWire) : [];
+    for (const row of firewallCases) {
+      if (!match('Firewall', row.proposal, row.registry, row.id)) continue;
+      const open = action('Open certified Firewall evidence #' + row.proposal, event => {
+        const trigger = event.currentTarget;
+        const ticket = ++openTicket;
+        void attempt(() => openPreparedFirewall(row, trigger, () => ticket === openTicket));
+      });
+      open.dataset.firewallCase = row.id;
+      items.push(el('li', 'Firewall #' + row.proposal + ' · Registry ' + (row.registry ?? 'pin unavailable'),
+        styled('div', 'actions', open, action('Delete local Firewall evidence', () => void attempt(async () => {
+          if (!globalThis.confirm('Delete this local Firewall case? Prepared ZIPs stay available.')) return;
+          openTicket++;
+          await deleteCaseRow(row.key);
+          await refresh();
+        })))));
+    }
+    const firewallPackages = openPreparedFirewall ? rows.filter(row => row.key.startsWith('firewall-package/') && !byKey.has(row.caseKey)) : [];
+    for (const row of firewallPackages) {
+      if (!match('Firewall', row.proposal, row.registry, row.revision)) continue;
+      const short = row.revision.slice(0, 12);
+      items.push(el('li', 'Prepared Firewall package without a saved case · #' + row.proposal,
+        styled('div', 'actions', action('Download prepared Firewall ZIP ' + short, () =>
+          saveFile('firewall-review-' + row.proposal + '-' + short + '.zip', row.zip, 'application/zip')),
+        action('Delete Firewall ZIP ' + short, () => void attempt(async () => {
+          if (!globalThis.confirm('Delete this local Firewall ZIP?')) return;
+          await deleteCaseRow(row.key);
+          await refresh();
+        })))));
+    }
     const hasCases = rows.some(row => /^(case|split|administration|subnet-operation)\//.test(row.key)
       || (row.key.startsWith('administration-package/') && row.manifest)
-      || (openPrepared && row.key.startsWith('prepared-membership/'))) || preparedPackages.length > 0;
+      || (openPrepared && row.key.startsWith('prepared-membership/')))
+      || preparedPackages.length > 0 || firewallCases.length > 0 || firewallPackages.length > 0;
     emptyCases.hidden = items.length > 0;
     emptyCases.textContent = hasCases ? 'No saved reviews match these filters.'
       : 'No reviews have been saved in this widget origin and browser profile.';

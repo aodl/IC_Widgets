@@ -327,6 +327,7 @@ enum PreparedAnalysis {
     Split(Box<SplitObservation>),
     SubnetOperation(Box<ProposalInspection>),
     Boundary(Box<BoundaryReview>),
+    Firewall(Box<firewall::PreparedFirewall>),
 }
 
 fn family(function: Option<i32>, install_code: bool) -> Option<String> {
@@ -335,6 +336,7 @@ fn family(function: Option<i32>, install_code: bool) -> Option<String> {
         Some(MERGE_SUBNETS) => Some("Merge".into()),
         Some(UPDATE_SUBNET) => Some("Subnet configuration".into()),
         Some(43 | 44) => Some("Boundary".into()),
+        Some(25..=27) => Some("Firewall".into()),
         Some(function) if governance::is_membership(function) => Some("Membership".into()),
         _ if install_code => Some("Install code".into()),
         _ => None,
@@ -492,6 +494,9 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 Some(43 | 44) => boundary::review(request, sources, &[id])
                     .await
                     .map(|review| PreparedAnalysis::Boundary(Box::new(review))),
+                Some(25..=27) => firewall::prepare(request, sources, id)
+                    .await
+                    .map(|review| PreparedAnalysis::Firewall(Box::new(review))),
                 Some(function) if governance::is_membership(function) => {
                     review(request, sources, &[id])
                         .await
@@ -577,6 +582,20 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                     }
                     (
                         4,
+                        encode_specialist(request, sources, review, &archive.replies),
+                    )
+                }
+                PreparedAnalysis::Firewall(review) => {
+                    if !review.matches_preparation(action) {
+                        entry.snapshot.state =
+                            "Analysis stopped because the Firewall proposal changed".into();
+                        return Ok(());
+                    }
+                    if !review.projected() {
+                        status = "Prepared · Firewall comparison unavailable";
+                    }
+                    (
+                        5,
                         encode_specialist(request, sources, review, &archive.replies),
                     )
                 }

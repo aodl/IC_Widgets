@@ -4,6 +4,7 @@ import { Principal } from '@icp-sdk/core/principal';
 import { idlFactory } from './src/reviewer.did.js';
 import { saveableSplitCase } from './src/split-case.js';
 import { liveSubnetOperation } from './src/subnet-operation-review.js';
+import { firewallInput } from './src/firewall-evidence.js';
 import { verifyPreparedSnapshot } from './prepared-spike-proof.mjs';
 
 const bytes = IDL.Vec(IDL.Nat8);
@@ -39,6 +40,18 @@ const response = methods.review_on_demand.retTypes[0].alternativesAsObject[idlLa
 const splitResponse = methods.observe_subnet_split.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
 const operationResponse = methods.inspect_proposal_operation.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
 const boundaryResponse = methods.api_boundary_review.retTypes[0].alternativesAsObject[idlLabelToId('Ok')];
+const capturedFirewall = methods.capture_firewall_review.retTypes[0].alternativesAsObject[idlLabelToId('Ok')].fieldsAsObject;
+const firewallOutcome = capturedFirewall[idlLabelToId('outcome')].alternativesAsObject;
+const firewallResponse = IDL.Record({
+  registry_version: capturedFirewall[idlLabelToId('registry_version')], receipts: capturedFirewall[idlLabelToId('receipts')],
+  usage: capturedFirewall[idlLabelToId('usage')],
+  outcome: IDL.Variant({ Err: firewallOutcome[idlLabelToId('Err')], Ok: IDL.Record({
+    capture: firewallOutcome[idlLabelToId('Ok')], projection: IDL.Opt(IDL.Variant({ Err: IDL.Text,
+      Ok: IDL.Record({ baseline_hash: bytes, result_hash: bytes, order: IDL.Vec(
+        IDL.Variant({ Retained: IDL.Nat32, Inserted: IDL.Nat32, Updated: IDL.Tuple(IDL.Nat32, IDL.Nat32) })) }) })),
+  }) }),
+});
+const specialistResponses = new Map([[2, splitResponse], [3, operationResponse], [4, boundaryResponse], [5, firewallResponse]]);
 const sourceReplyType = IDL.Record({
   observation: IDL.Nat64, argument: bytes, reply: IDL.Opt(bytes),
 });
@@ -113,17 +126,22 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
   const [schema] = snapshot.result_schema;
   const identity = { snapshot, reviewer: trust.canister.toText(),
     revision: Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') };
-  if (schema === 2 || schema === 3 || schema === 4) {
+  if (specialistResponses.has(schema)) {
     const [version, sources, response, [wire]] = IDL.decode([
-      ...resultTypes.slice(0, 2), schema === 2 ? splitResponse : schema === 3 ? operationResponse : boundaryResponse,
+      ...resultTypes.slice(0, 2), specialistResponses.get(schema),
       IDL.Opt(IDL.Vec(sourceReplyType)),
     ], result);
     if (!wire) throw new Error('The certified source archive is missing.');
     const sourceReplies = await verifySourceReplies(wire, response.receipts, schema === 3);
     const family = schema === 2 ? { split: await saveableSplitCase({ Ok: response }, true) }
-      : schema === 3 ? { operation: liveSubnetOperation(response) } : { boundary: response };
+      : schema === 3 ? { operation: liveSubnetOperation(response) } : schema === 4 ? { boundary: response }
+        : { firewall: firewallInput({ ...response, outcome: { Ok: response.outcome.Ok.capture } }),
+          firewallProjection: response.outcome.Ok.projection[0] };
     const proposals = family.boundary?.outcome.Ok?.proposals;
-    const proposal = family.split?.data.id ?? family.operation?.id
+    if (family.firewall && !family.firewallProjection && !family.firewall.limitation) {
+      throw new Error('The certified Firewall result is missing its projection or limitation.');
+    }
+    const proposal = family.split?.data.id ?? family.operation?.id ?? family.firewall?.id
       ?? (proposals?.length === 1 ? String(proposals[0].evidence.id) : undefined);
     if (proposal !== String(snapshot.proposal[0])) {
       throw new Error('The prepared analysis is inconsistent with the catalogue entry.');

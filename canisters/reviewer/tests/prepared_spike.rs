@@ -978,3 +978,136 @@ fn prepared_boundary_uses_the_registered_pool_and_withholds_unverified_projectio
     assert_eq!(incomplete.pool.unwrap().roster.len(), 2);
     assert!(incomplete.scenarios[0].steps[0].comparison.is_none());
 }
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn prepared_firewall_reuses_scoped_ordered_results() {
+    #[derive(serde::Deserialize)]
+    struct Gate {
+        proposals: Vec<(u64, i32, Vec<u8>)>,
+        replica: Vec<u8>,
+        global: Vec<u8>,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Projection {
+        result_hash: [u8; 32],
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Prepared {
+        projection: Option<Result<Projection, String>>,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Expected {
+        expected_hash: String,
+    }
+
+    let wasm_path =
+        PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").expect("fixture Wasm directory"));
+    let script =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web/firewall-gate-fixture.mjs");
+    let output = std::process::Command::new("node")
+        .arg(script)
+        .arg("--json")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "Firewall fixture generation failed"
+    );
+    let gate: Gate = serde_json::from_slice(&output.stdout).unwrap();
+    let mut pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .with_initial_time((SystemTime::now() - Duration::from_secs(1)).into())
+        .build();
+    let topology = pic.topology();
+    let controller = id(190, 1);
+    let viewer_a = id(190, 2);
+    let viewer_b = id(190, 3);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    pic.add_cycles(fixture, 10_000_000_000_000);
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        fixture,
+        std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 300;
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "prepare_certified_firewall_gate",
+        encode_args((&gate.proposals, gate.replica, gate.global, deadline)).unwrap(),
+    );
+    call::<Result<(), String>>(
+        &pic,
+        reviewer,
+        controller,
+        "prepared_spike_discover",
+        encode_args(()).unwrap(),
+    )
+    .unwrap();
+    let (_, catalogue) = catalogue(&pic, reviewer, viewer_a);
+    assert!(catalogue.complete_discovery);
+    assert!(
+        catalogue
+            .rows
+            .iter()
+            .all(|row| row.family.as_deref() == Some("Firewall"))
+    );
+    for (proposal, _, payload) in gate.proposals.iter().rev() {
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        let (first, snapshot) = read(&pic, reviewer, viewer_a, *proposal);
+        let (second, _) = read(&pic, reviewer, viewer_b, *proposal);
+        assert_eq!(first.snapshot_bytes, second.snapshot_bytes);
+        assert_eq!(snapshot.result_schema, Some(5));
+        let (_, _, response, archive): (
+            u16,
+            Sources,
+            LiveResponse<Prepared>,
+            Option<Vec<PreparedSourceReply>>,
+        ) = candid::decode_args(snapshot.result.as_ref().unwrap()).unwrap();
+        let result = response.outcome.unwrap().projection.unwrap().unwrap();
+        let expected: Expected = decode_one(payload).unwrap();
+        let actual: String = result
+            .result_hash
+            .iter()
+            .map(|byte| format!("{byte:02X}"))
+            .collect();
+        // This update was authored for a preceding same-scope proposal. Its
+        // expected result differs against the current original Registry pin.
+        assert_eq!(actual == expected.expected_hash, *proposal != 990_504);
+        assert_eq!(archive.unwrap().len(), response.receipts.len());
+        if *proposal == 990_505 {
+            println!(
+                "Prepared Firewall: {} result bytes, {} source calls and {} reply bytes",
+                snapshot.result.unwrap().len(),
+                snapshot.source_calls,
+                snapshot.source_bytes
+            );
+        }
+    }
+    check_browser(&mut pic, reviewer, "firewall");
+}

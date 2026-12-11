@@ -2,13 +2,13 @@ import recorded from './firewall-recorded-145100.json';
 import { activityWindow } from './review-checks.js';
 import { connect, liveError, result } from './client.js';
 import { analyzeFirewall, firewallFunctions } from './firewall-analysis.js';
-import { evidenceLimit, firewallInput, inspectFirewall, lifecycle } from './firewall-evidence.js';
+import { evidenceLimit, firewallInput, inspectFirewall } from './firewall-evidence.js';
+import { firewallCaseRecord as rowFor, renderFirewallReview } from './firewall-review.js';
 import { sha256 } from './review-case.js';
 import { deleteCaseRow, readCases, writeCaseRows } from './review-case-store.js';
-import { reviewZip } from './review-export.js';
 import { proposalInput, proposalInputProfile } from './view-inputs.js';
 import { acceptNexusHost } from './widget-frame.js';
-import { action, branch, el, option, saveFile, styled, table, time } from './view.js';
+import { action, branch, el, option, styled, time } from './view.js';
 
 const prefix = 'firewall/';
 const encoder = new TextEncoder();
@@ -34,25 +34,7 @@ function callReport(reply) {
   return response;
 }
 
-function description(row) {
-  return [
-    row.ipv4_prefixes.join(', ') || 'None', row.ipv6_prefixes.join(', ') || 'None', row.ports.join(', ') || 'None',
-    ['Unspecified', 'Allow', 'Deny', 'Reject'][row.action],
-    row.direction === undefined ? 'Omitted (included inbound)' : ['Unspecified (included inbound)', 'Inbound', 'Outbound'][row.direction],
-    row.user === undefined ? 'Omitted' : JSON.stringify(row.user), row.comment,
-  ];
-}
-const headers = ['Position', 'IPv4 prefixes', 'IPv6 prefixes', 'Ports', 'Action', 'Direction', 'Local user', 'Comment'];
 const details = (title, ...content) => el('details', el('summary', title), ...content);
-const unchanged = (old, newRule) => JSON.stringify(description(old)) === JSON.stringify(description(newRule));
-const limitations = 'This review covers the selected Registry scope. At the inspected revision the Registry rules compile as TCP, with omitted or unspecified direction included inbound. The ReplicaNodes scope also includes relevant unassigned and CloudEngine roles. Other scopes, generated rules, user qualifiers, templates, defaults, software versions and catch-up can change effective access. Prefix and port overlap alone does not decide reachability, ownership, authentication or operational need.';
-const markdownField = text => String(text).replace(/[–—]/g, '-').replace(/[\\`*_\[\]<>#|]/g, '\\$&').replace(/[\r\n]+/g, ' ');
-
-async function rowFor(input, provenance) {
-  const body = JSON.stringify(input);
-  const id = await sha256(encoder.encode(body));
-  return { key: prefix + id, id, body, bytes: encoder.encode(body).length, proposal: input.id, registry: input.registry, provenance };
-}
 
 async function stored() {
   const rows = (await readCases()).filter(row => row.key.startsWith(prefix));
@@ -137,6 +119,7 @@ async function dependencyCheck(selected, statusNode) {
   };
   const draft = selected.draft;
   const details = { ...selected.discovery, draft,
+    ...(selected.previousDiscovery?.publication && { publication: selected.previousDiscovery.publication }),
     previous: selected.previousDiscovery && { summary: selected.previousDiscovery.summary,
       observed: selected.previousDiscovery.observed, findings: selected.previousDiscovery.findings },
   };
@@ -146,105 +129,9 @@ async function dependencyCheck(selected, statusNode) {
   selected.refreshMarkdown();
 }
 
-async function show(input, provenance, row) {
-  const findings = await inspectFirewall(input);
-  const { initial, final, instruction, comparison, registry, limitation } = findings;
-  row ??= await rowFor(input, provenance);
-  const notes = (await readCases()).find(item => item.key === 'firewall-notes/' + row.id)?.value;
-  const state = { input, findings, row, discovery: notes, previousDiscovery: notes, draft: notes?.draft ?? '' };
-  const observationTimes = input.receipts.filter(row => row.method === 'get_proposal_info').map(row => time(BigInt(row.observedNs)));
-  const sourceLabel = provenance + '. Initial lifecycle ' + (lifecycle[initial.state] ?? initial.state)
-    + (observationTimes[0] ? ' at ' + observationTimes[0] : '') + (final ? '. Final lifecycle '
-      + (lifecycle[final.state] ?? final.state) + ' at ' + observationTimes.at(-1) : '') + '.';
-  const basis = instruction ? instruction.operation + ' firewall rules - ' + instruction.registryKey : 'Firewall instruction unavailable';
-  const statusLine = limitation ?? ((comparison.matched ? 'Expected result hash matches.' : 'Expected result hash differs.')
-    + ' ' + registry.entries.length + ' to ' + comparison.after.length + ' ordered rules at Registry ' + input.registry + '.');
-  const ranked = comparison?.permissions.slice().sort((a, b) => (a.comparison === 'New scoped allowance' ? -1 : 0)
-    - (b.comparison === 'New scoped allowance' ? -1 : 0)) ?? [];
-  const permissionText = row => row.comparison + ': ' + row.address + ' / TCP ' + row.port
-    + (row.overlappingIndices.length ? ' (overlap at positions ' + row.overlappingIndices.join(', ') + ')' : '')
-    + (row.conflictingIndices.length ? ' (contains deny or reject overlap)' : '') + '.';
-  const markdown = () => [
-    '# Firewall review - Proposal [' + input.id + '](https://dashboard.internetcomputer.org/proposal/' + input.id + ')',
-    markdownField(basis), markdownField(sourceLabel), markdownField(statusLine),
-    ...ranked.slice(0, 24).map(row => '- ' + markdownField(permissionText(row))),
-    ranked.length > 24 ? 'The full scoped comparison is in the evidence package.' : '',
-    markdownField(state.discovery?.summary ?? 'Same-scope discovery has not been run.'),
-    ...(state.discovery?.findings ?? []).map(finding => '- ' + markdownField(finding)),
-    limitations, '## Reviewer judgement', state.draft.trim() || 'No judgement recorded.',
-  ].filter(Boolean).join('\n\n') + '\n';
-  const draft = Object.assign(el('textarea'), { value: state.draft, rows: 5, maxLength: 16000 });
-  const report = Object.assign(el('textarea'), { value: markdown(), readOnly: true, rows: 14 });
-  const sourceText = details('Review Markdown', report);
-  const copy = action('Copy Markdown', () => task(async () => {
-    try {
-      await navigator.clipboard.writeText(report.value);
-      status.textContent = 'Review Markdown copied.';
-    } catch {
-      const wasOpen = sourceText.open;
-      sourceText.open = true;
-      report.focus();
-      report.select();
-      let copied = false;
-      try { copied = document.execCommand('copy'); } catch { /* Keep the selected text available. */ }
-      if (copied) {
-        sourceText.open = wasOpen;
-        copy.focus({ preventScroll: true });
-        status.textContent = 'Review Markdown copied.';
-      } else status.textContent = 'Copy the selected review Markdown from the field.';
-    }
-  }));
-  state.refreshMarkdown = () => { report.value = markdown(); };
-  draft.addEventListener('input', () => { state.draft = draft.value; state.refreshMarkdown(); });
-  draft.addEventListener('change', () => task(async () => {
-    const value = { ...state.previousDiscovery, draft: state.draft };
-    await writeCaseRows({ key: 'firewall-notes/' + row.id, value, bytes: encoder.encode(JSON.stringify(value)).length });
-  }));
-  const discoverStatus = el('div', el('p', notes?.summary ?? 'Same-scope discovery has not been run.'),
-    el('ul', (notes?.findings ?? []).map(text => el('li', text))));
-  const exportZip = async () => {
-    const files = [['review.md', encoder.encode(markdown())], ['case.json', encoder.encode(JSON.stringify({ id: row.id, body: row.body }))]];
-    if (state.discovery?.summary) files.push(['discovery.json', encoder.encode(JSON.stringify(state.previousDiscovery))]);
-    const manifest = { schema: 'ic-widgets-firewall-package/1', caseSha256: row.id, proposalId: input.id, registryVersion: input.registry,
-      scope: input.key, analysis: input.analysis, provenance, baselineSha256: comparison?.baselineHash, expectedSha256: instruction?.expectedHash,
-      resultSha256: comparison?.resultHash, matched: comparison?.matched, limitation,
-      files: Object.fromEntries(await Promise.all(files.map(async ([name, bytes]) => [name, await sha256(bytes)]))) };
-    saveFile('firewall-review-' + input.id + '.zip', reviewZip([...files, ['manifest.json', encoder.encode(JSON.stringify(manifest, null, 2))]]), 'application/zip');
-    status.textContent = 'Evidence package handed to the browser download mechanism.';
-  };
-  const replaced = new Map(comparison?.after.filter(item => item.beforeIndex !== undefined).map((item) => [item.beforeIndex, item]) ?? []);
-  const changes = comparison && [
-    ...registry.entries.flatMap((old, index) => {
-      const next = replaced.get(index);
-      return next && unchanged(old, next.rule) ? [] : [['Before ' + index, ...description(old)]];
-    }),
-    ...comparison.after.flatMap(({ rule, beforeIndex, instructionIndex }, index) => instructionIndex !== undefined
-      && (beforeIndex === undefined || !unchanged(registry.entries[beforeIndex], rule)) ? [['After ' + index, ...description(rule)]] : []),
-  ];
-  review.replaceChildren(
-    el('h2', 'Proposal #' + input.id), el('p', basis), el('p', sourceLabel), el('p', el('strong', statusLine)),
-    ranked.length ? el('ul', ranked.slice(0, 24).map(row => el('li', permissionText(row)))) : null,
-    el('p', limitations),
-    details('Operational interpretation', el('p', 'The proposer’s service and ownership descriptions are attributed. Approval depends on operational need, credentials and the effective deployed configuration.')),
-
-    details('Attributed proposer rationale', el('p', initial.description ?? 'Unavailable')),
-    comparison && details('Indexed rule changes and complete ordered result',
-      el('p', 'Requested zero-based positions: ' + instruction.positions.join(', ')),
-      table(headers, changes), el('h3', 'Before'), table(headers, registry.entries.map((row, index) => [index, ...description(row)])),
-      el('h3', 'Result'), table(headers, comparison.after.map(({ rule }, index) => [index, ...description(rule)]))),
-    details('Exact source evidence', el('p', 'Registry pin ' + (input.registry ?? 'unavailable') + ', last record mutation ' + (input.recordVersion ?? 'unavailable') + '.'),
-      comparison && el('p', 'Baseline SHA-256 ' + comparison.baselineHash + '. Result SHA-256 ' + comparison.resultHash + '.'),
-      instruction && el('p', 'Expected SHA-256 ' + instruction.expectedHash + '.'),
-      el('pre', JSON.stringify(input.receipts, null, 2)),
-      details('Raw wire bytes in hexadecimal', ...[['Initial Governance Candid', input.initial], ['Final Governance Candid', input.final],
-        ['Pinned Registry protobuf', input.record]].filter(([, bytes]) => bytes).map(([label, bytes]) =>
-        el('label', label, Object.assign(el('textarea'), { readOnly: true, rows: 4, value: bytes })) ))),
-    el('h3', 'Same-scope discovery'), discoverStatus,
-    comparison && action('Check up to three other observed firewall proposals', () => task(() => dependencyCheck(state, discoverStatus))),
-    el('label', 'Reviewer judgement', draft),
-    sourceText,
-    styled('div', 'actions', copy, action('Download evidence ZIP', () => task(exportZip)),
-    action('Export portable case', () => saveFile('firewall-case-' + input.id + '.json', JSON.stringify({ id: row.id, body: row.body }), 'application/json'))));
+function show(input, provenance, row) {
+  return renderFirewallReview(review, status, input, row?.preparedWire ? 'Retained Firewall evidence' : provenance, row,
+    { task, dependencyCheck });
 }
 
 // Nexus omits allow-forms. Capture is a read-only button action in both contexts.

@@ -24,11 +24,13 @@ const definitions = [
 
 const blob = bytes => 'blob "' + Array.from(bytes, byte => '\\' + byte.toString(16).padStart(2, '0')).join('') + '"';
 const commands = [];
+const proposals = [];
 for (const [id, fn, scope, instruction, before] of definitions) {
   const expected_hash = await firewallHash(simulateFirewall(before, instruction).map(entry => entry.rule));
   const value = { scope: { [scope]: null }, positions: instruction.positions, expected_hash };
   if (fn !== 26) value.rules = instruction.rules.map(item => ({ ...item, user: [], direction: [] }));
   const payload = IDL.encode([fn === 26 ? withoutRules : withRules], [value]);
+  proposals.push([id, fn, Array.from(payload)]);
   commands.push('record {' + id + ' : nat64; ' + fn + ' : int32; ' + blob(payload) + '}');
 }
 // The pinned synthetic baseline uses only IPv6, packed ports, action and comment.
@@ -42,4 +44,5 @@ const replica = baseline.flatMap(item => {
   const bytes = encodeBaselineRule(item);
   return [10, bytes.length, ...bytes];
 });
-console.log('(vec {' + commands.join(';') + '}, ' + blob(replica) + ', ' + blob([]) + ')');
+console.log(process.argv.includes('--json') ? JSON.stringify({ proposals, replica, global: [] })
+  : '(vec {' + commands.join(';') + '}, ' + blob(replica) + ', ' + blob([]) + ')');
