@@ -1,0 +1,15 @@
+
+added 21 packages, and audited 22 packages in 2s
+
+7 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 11.12.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Proposal_Overview/.local/prepared-host-save/final-packages/inspector-reproduce.pENxwyY5/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 34.70s
+Reproduced raw and gzip Inspector from 31e7a7acaa549ff8b97228e604381f842c1f8b31
