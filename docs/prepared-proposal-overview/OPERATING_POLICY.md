@@ -216,6 +216,14 @@ Inspector source is `f2870845beb76ff46d7d0bd8e79631c5e01e257c` (tree `beb61eb866
 
 The 102 web tests passed, as did the browser checks for Membership, Merge, Split, configuration, Boundary, Firewall and Administration. The automated Orca check confirmed the proposal heading and the return controls were spoken. The raw Inspector size is identical to the preceding candidate and fits the same module growth allowance. The reserve assessment below uses the 04:57 UTC observations with the recalculated Inspector package identity in `.local/prepared-overview-context/reserves.json`.
 
+## Voting observation freshness candidate
+
+The earlier Inspector left the voting label at its initial value while a review stayed open. The overview and result now update that label at the last observed voting deadline or when the observation exceeds 30 seconds. Passing the deadline makes voting status unverified. An older observation asks for a fresh Governance observation. The browser updates the text locally, retains the accepted evidence and keeps the focused proposal in place when the catalogue changes height. Prepared specialist results use the voting observation from the verified catalogue, with the snapshot observation available for earlier replies.
+
+The 390-pixel regression advanced the browser clock past a known deadline and then past the freshness limit. It kept the proposal open at its original Registry pin and recorded zero new queries. The ordinary composed browser suite, Firewall browser check and 102 web tests also passed. Logs are in `.local/prepared-voting-freshness/`.
+
+Inspector source is `561a0901934cf02ebef0dc07f439748f26476b6d` (tree `8e4d805015b7f9c7a7f14711e615522040da9a1b`). Its gzip SHA-256 is `9d07ca66f1dc1f15ae57b76ab9ce24eb67ba0802adea55ff4a2e783216a4a03b` (1,292,613 bytes). The raw SHA-256 is `923316064e0de5798428d76b32be822e1592232128ed2c04ef30c71483ac01e7` (3,403,263 bytes). Reviewer, Nexus and the rollback packages retain their previous bytes. The exact packages passed certified delivery, dashboard migration, the independent fleet journey and reverse rollback. The 04:57 UTC observation was reused for the reserve calculation in `.local/prepared-voting-freshness/reserves.json`. Inspector fits the same growth allowance and the reserve gates below are unchanged.
+
 ## Proposed authorisation checkpoint
 
 The proposed attended pilot has a maximum duration of two hours and a ceiling of 500 billion accounted cycles. Use the bounded activation method below only after separate authorisation. The full-window replica runs qualify the scheduler under their declared workload. During an authorised pilot, measure the actual proposal mix, queue behaviour and cycle use.
