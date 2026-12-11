@@ -2126,6 +2126,34 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
         pic.install_canister(*canister, predecessor, init.clone(), Some(controller));
         assert_eq!(status(&pic, *canister).module_hash, Some(digest));
     }
+    let legacy_status = |pic: &PocketIc| {
+        let registry = call::<Result<nexus_reviewer::RegistryStatus, String>>(
+            pic,
+            reviewer,
+            controller,
+            "registry_status",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        let mut collector = call::<Result<nexus_reviewer::CollectionStatus, String>>(
+            pic,
+            reviewer,
+            controller,
+            "collection_status",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+        assert!(!collector.enabled && collector.in_flight.is_none());
+        let pages = collector.allocated_pages;
+        assert_eq!(
+            status(pic, reviewer).memory_metrics.stable_memory_size,
+            candid::Nat::from(pages * 65_536)
+        );
+        // This public field reports total stable memory, including the prepared service.
+        collector.allocated_pages = 0;
+        (encode_args((registry, collector)).unwrap(), pages)
+    };
+    let (legacy_checkpoint, predecessor_pages) = legacy_status(&pic);
     let predecessor = std::fs::read(rollback.join("host.wasm.gz")).unwrap();
     let digest = sha256(&predecessor).to_vec();
     pic.install_canister(
@@ -2153,6 +2181,9 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
         let candidate = std::fs::read(release.join(file)).unwrap();
         replace_package(&pic, *canister, candidate);
     }
+    let (upgraded_legacy, upgraded_pages) = legacy_status(&pic);
+    assert_eq!(upgraded_legacy, legacy_checkpoint);
+    assert!((predecessor_pages..=predecessor_pages + 256).contains(&upgraded_pages));
     let (_, initial) = catalogue(&pic, reviewer, viewer);
     assert!(initial.rows.is_empty() && initial.scanned_at_ns.is_none());
     let initial_schedule = initial.service.unwrap();
@@ -2253,6 +2284,12 @@ fn prepared_release_packages_use_canonical_sources_and_approved_framing() {
         let predecessor = std::fs::read(rollback.join(file)).unwrap();
         replace_package(&pic, *canister, predecessor);
     }
+    let (restored_legacy, rollback_pages) = legacy_status(&pic);
+    assert_eq!(restored_legacy, legacy_checkpoint);
+    assert!((upgraded_pages..=predecessor_pages + 256).contains(&rollback_pages));
+    println!(
+        "Legacy Registry and collector checkpoint preserved while disabled. Stable pages before/upgrade/rollback: {predecessor_pages}/{upgraded_pages}/{rollback_pages}."
+    );
     check_delivery(&mut pic, "rollback");
 
     let reviewer_candidate = std::fs::read(release.join("reviewer.wasm.gz")).unwrap();

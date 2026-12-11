@@ -44,6 +44,16 @@ The fresh logs and tested source identities are in `.local/prepared-module-prelo
 
 The disposable eviction test also replayed the same signed catalogue and result after advancing the Chromium clock by two minutes. Both were refused as current without source work. The previously accepted case still reopened offline as a historical snapshot and exported the original certified bytes. The command-line verifier independently rejected an expired current read and authenticated the historical read with the original root, while rejecting modified bytes, a wrong canister and a wrong root. Logs are in `.local/prepared-module-preload/certificate-age/`.
 
+### Legacy Reviewer compatibility
+
+The frozen Reviewer interface was extracted again and checked as a subtype of its exact installed predecessor, the maintained Reviewer interface and the prepared-results extension. The five opt-in batch and editor tests passed against the frozen candidate on PocketIC. Fixture coverage included public work limits, stale proposal and caller-scope rejection, ordinary Membership capture, and Split evidence at an exact pin with terminal before-state withheld. Chromium exported the Membership PNG and ZIP, matched the direct PNG to its ZIP entry and reopened the same ZIP with zero additional fixture requests. The two performance comparisons in the batch suite use historical reference packages and fixed test inputs.
+
+The historical Registry 66,013 voting detail also passed on the frozen Reviewer. A test-only source-override build passed the committed historical Membership and Boundary replay, public-session isolation, shared Activity discovery, and the Boundary lifecycle short-circuit checks. The historical test also verified that the frozen production candidate rejects fixture source overrides.
+
+An older rollback test requires an identical collector report across the upgrade. Running it with the prepared package exposed a single changed field, total allocated stable pages. The exact installed-predecessor rehearsal now checks that field against management memory usage and compares every other collector and Registry field unchanged. The collector stayed disabled throughout. Stable allocation was 257 pages before the upgrade and 513 after both the upgrade and rollback. The 256-page increase equals the 16 MiB growth provision in the reserve model. The exact package rehearsal also passed certified delivery, framing, dashboard reopening and reverse rollback.
+
+Logs and frozen input hashes are under `.local/prepared-module-preload/legacy-compatibility/`. The earlier portable handoff contains the same runtime archives and predates these supplementary tests.
+
 ### Historical result and publication replay
 
 Chromium replayed the retained cases at 1,280 and 390 pixels. The replay ran the current review source with local fixtures. The certified delivery rehearsal above exercised the frozen packages separately.
