@@ -121,19 +121,17 @@ The browser logs and generated packages are in `.local/prepared-module-preload/h
 
 ## Production funding gates
 
-Read-only observations from 11 December 2026, 06:29:44–06:29:50 UTC, matched all eight previously certified module identities, controller sets and placements. Management settings matched for the three targets, and each had zero reserved cycles. The two scoped subnet records observed at Registry 67,220 retained their prior record versions. The sample and comparison are in `.local/prepared-module-preload/readiness-20261211-0629/`.
-
-Recalculating this sample for the scope clarification retains the same growth allowances, prepayments and reserve gates. See `.local/prepared-scope-label/reserves.json`.
+Read-only observations from 11 December 2026, 07:33:07–07:33:28 UTC, matched the preceding certified module identities, controller sets and placements for all eight canisters. Management settings matched for the three targets, and each had zero reserved cycles. The subnet records observed at Registry 67,220 retained their prior mutation versions. The new sample and calculation are in `.local/prepared-scope-label/readiness-20261211-073307/`. The 06:29 UTC sample remains in `.local/prepared-module-preload/readiness-20261211-0629/`.
 
 | Target | Liquid cycles | Base installation reserve | Seven-day buffer | Surplus or shortfall with buffer |
 | --- | ---: | ---: | ---: | ---: |
-| Reviewer | 2,329,123,959,214 | 2,303,753,323,534 | 108,897,154,618 | −83,526,518,938 |
-| Inspector | 648,771,263,387 | 642,783,300,196 | 6,804,843,213 | −816,880,022 |
-| Network Nexus | 2,211,376,780,560 | 1,674,106,037,206 | 16,680,540,884 | +520,590,202,470 |
+| Reviewer | 2,328,496,890,790 | 2,303,753,323,534 | 108,897,154,618 | −84,153,587,362 |
+| Inspector | 648,728,573,927 | 642,783,300,196 | 6,804,843,213 | −859,569,482 |
+| Network Nexus | 2,211,268,901,185 | 1,674,106,037,206 | 16,680,540,884 | +520,482,323,095 |
 
 The base reserve covers both full installation prepayments, freezing reserve, fourteen additional idle days, applicable floors and conservative module and stable-memory growth. Both sampled subnets were below the reservation threshold. Refresh balances, tariffs, settings, placement and installed identities before a release decision. [ICP cycle costs](https://docs.internetcomputer.org/references/cycle-costs/), [ICP resource limits](https://docs.internetcomputer.org/references/resource-limits/)
 
-Reviewer’s sampled installation gate with buffer is 2,412,650,478,152 cycles. After subtracting the full candidate prepayment of 784,628,461,539 cycles, the conservative remaining reserve is 1,628,022,016,613 cycles. It retains rollback, freezing, fourteen idle days, the seven-day buffer and the public-service floor. The minimum separately authorised pilot allowance is 100 billion cycles. The maximum is 500 billion cycles for up to two hours. At the sampled assumptions, budgeting for both installation and that operating allowance before a maximum installation debit would require 2,512,650,478,152 cycles for a minimum pilot or 2,912,650,478,152 for the full allowance. Recalculate at activation from settled management observations, allowing for actual growth already reflected in idle burn. Clamp the pilot to the lower of authorised allowance and available operating headroom.
+Reviewer’s sampled installation gate with buffer is 2,412,650,478,152 cycles. After subtracting the full candidate prepayment of 784,628,461,539 cycles, the conservative remaining reserve is 1,628,022,016,613 cycles. It retains rollback, freezing, fourteen idle days, the seven-day buffer and the public-service floor. The minimum separately authorised pilot allowance is 100 billion cycles. The maximum is 500 billion cycles for up to two hours. At the sampled assumptions, budgeting for both installation and that operating allowance before a maximum installation debit would require 2,512,650,478,152 cycles for a minimum pilot or 2,912,650,478,152 for the full allowance. At this sample the minimum pilot and buffered installation together would be short by 184,153,587,362 cycles. The shortfall for the full pilot allowance would be 584,153,587,362 cycles. Recalculate at activation from settled management observations, allowing for actual growth already reflected in idle burn. Clamp the pilot to the lower of authorised allowance and available operating headroom.
 
 ## Release sequence
 
