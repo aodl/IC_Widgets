@@ -2,6 +2,8 @@
 
 This checkpoint is based on the 10 December 2026 goal pack. Production remains on the existing releases. The opt-in `prepared-results` Reviewer candidate starts paused. The controller can start a pilot with an enforced deadline and accounted cycle allowance. Use `prepared-spike` for disposable replica fixtures. The [operating policy](OPERATING_POLICY.md) records the current package identities, sustained workload and release gates. The earlier experiments below use the source revisions and workloads named in their respective sections.
 
+The [release checkpoint](RELEASE_CHECKPOINT.md) records the frozen candidate and rollback identities, qualification evidence and current installation gates.
+
 ## Source and deployed baseline
 
 | Scope | Verified source / runtime identity |

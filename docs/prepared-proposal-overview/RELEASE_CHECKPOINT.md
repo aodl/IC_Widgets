@@ -1,0 +1,55 @@
+# Prepared proposal overview release checkpoint
+
+The local candidate pairs a generic Nexus overview with the Inspector proposal view and a bounded Reviewer service that starts paused. It serves certified prepared facts for Membership, Merge, Split, subnet configuration, API Boundary, Firewall and Administration. InstallCode is recognised without a prepared analysis. The [capability matrix and journey evidence](README.md#capability-matrix) cover the unsupported, incomplete and unavailable paths.
+
+## Frozen packages
+
+| Module | Source revision | Tree |
+| --- | --- | --- |
+| Reviewer | `1174e313ba8627b6414d08f224d0df2975337cf0` | `196f5bf01d3ecbbdf9842de32a1cb6aed0810574` |
+| Inspector | `c76867079bc4d1c1814e852480741f00c0a8ad6f` | `cd4be29f4441032cbfc9d1048bd82a02d9e6d9d5` |
+| Network Nexus | `a16ef338247c65fb1a767b12ae155289a1ade30e` | `eca73d74acdd8c7ed38f6dc192727b4c31ebb028` |
+
+| Module | Candidate gzip SHA-256 and bytes | Exact predecessor gzip SHA-256 and bytes |
+| --- | --- | --- |
+| Reviewer | `abee98d1edbc69c3e0d4ae6956a96d38346c9dc7318464a8561a6e0af04a7054` · 1,420,549 | `d56578bbf677ef2fb08381f230df8e7e813060385ab5afd550a1ba8b869aad88` · 1,331,230 |
+| Inspector | `53f963b86d4e7ab2b30da9d0eced22e14a885be06269555e570c81526fd04913` · 1,293,939 | `69a3bc90e8081d6145c50e2742694c7648e07df4cd79353dd4406f84058cdb99` · 873,553 |
+| Network Nexus | `ecabeda3cf3bcefc29492657cd50c0b9bedaa844521ccb8a02b0dbd5981df459` · 453,483 | `16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129` · 453,378 |
+
+The local archive `.local/prepared-module-preload/prepared-proposal-overview-wasm.tar.gz` has SHA-256 `0ae26e5b5305ca68964bc25b3459308e1a264969263193bbf741f2bcbe4dafc5`. Its manifest and checksum ledger give the raw and compressed sizes and digests. Each of the six gzip members decompresses to its paired raw member. The source trees, individual files and archive contents were checked against the manifest. The preload iteration rebuilt Inspector only.
+
+## Evidence at this checkpoint
+
+| Check | Result |
+| --- | --- |
+| Overview to result, evidence, save, offline reopen and return | Composed Chromium exercised selection and focus, original evidence pins, draft retention, earlier ZIP bytes and offline reopen. Membership, Merge and Split keep their distinct map roles. |
+| Cold and warm browser performance | In the 390 × 850 simulated WAN fixture, median cold overview was 2,063 ms across five fresh contexts. First detail after the overview was 1,928 ms median. Opening it immediately after navigation was 3,990 ms median end to end. Warm overview was 288 ms p95 and local result reopening was 284 ms p95 across 20 samples each. |
+| Shared work and lifecycle | Independent callers read the same signed revision. Sixteen repeat result queries in the mixed workload caused zero extra source calls. Workload fixtures exercised voting closure, delayed callbacks, failed pagination, retained evidence and restart. |
+| Delivery and rollback | The frozen packages passed certified asset delivery and framing on a disposable gateway. Reverse rollback restored all three exact predecessor identities. Re-upgrading Reviewer recovered a paused prepared result with its original bytes. |
+| Accessibility and human comprehension | Keyboard, reflow and automated Orca speech checks are recorded. The [facilitated session](SESSION.md) is ready. The proposed four-of-five comprehension target within 60 seconds awaits human participants. |
+| Production service | Mainnet discovery coverage, first-use latency and pilot accounting remain unmeasured. |
+
+The workloads, browser conditions and evidence locations are in the [journey record](README.md#acceptance-status), [timing comparison](README.md#inspector-option-with-deferred-review-code) and [operating policy](OPERATING_POLICY.md).
+
+## Production funding gates
+
+Read-only observations from 11 December 2026, 05:54:28–05:54:34 UTC, matched all eight previous certified module identities, controller sets and placements. Management settings matched for the three targets, and each had zero reserved cycles. The sample and comparison are in `.local/prepared-module-preload/readiness-20261211-0554/`.
+
+| Target | Liquid cycles | Base installation reserve | Seven-day buffer | Surplus or shortfall with buffer |
+| --- | ---: | ---: | ---: | ---: |
+| Reviewer | 2,329,472,850,358 | 2,303,753,323,534 | 108,897,154,618 | −83,177,627,794 |
+| Inspector | 648,795,888,734 | 642,783,300,196 | 6,804,843,213 | −792,254,675 |
+| Network Nexus | 2,211,438,685,584 | 1,674,106,037,206 | 16,680,540,884 | +520,652,107,494 |
+
+The base reserve covers both full installation prepayments, freezing reserve, fourteen additional idle days, applicable floors and conservative module and stable-memory growth. Both sampled subnets were below the reservation threshold. Refresh balances, tariffs, settings, placement and installed identities before a release decision. [ICP cycle costs](https://docs.internetcomputer.org/references/cycle-costs/), [ICP resource limits](https://docs.internetcomputer.org/references/resource-limits/)
+
+Reviewer’s sampled installation gate with buffer is 2,412,650,478,152 cycles. After subtracting the full candidate prepayment of 784,628,461,539 cycles, the conservative remaining reserve is 1,628,022,016,613 cycles. It retains rollback, freezing, fourteen idle days, the seven-day buffer and the public-service floor. The minimum separately authorised pilot allowance is 100 billion cycles. The maximum is 500 billion cycles for up to two hours. At the sampled assumptions, budgeting for both installation and that operating allowance before a maximum installation debit would require 2,512,650,478,152 cycles for a minimum pilot or 2,912,650,478,152 for the full allowance. Recalculate at activation from settled management observations, allowing for actual growth already reflected in idle burn. Clamp the pilot to the lower of authorised allowance and available operating headroom.
+
+## Release sequence
+
+1. After authorisation and a passing fresh preflight, pause and drain Reviewer, upgrade using the frozen candidate, restart it with scheduling paused, and verify its installed digest, settings, certification, accepted evidence and rollback reserve.
+2. Refresh each remaining gate before upgrading Inspector and then Nexus. Confirm certified delivery, exact-origin framing, overview and expert workflows, saved dashboards and bindings, and rollback headroom after each upgrade.
+3. At the separate activation decision, establish the certified catalogue and resource baseline, then start only the authorised bounded pilot. Check lifecycle freshness, foreground admission, source accounting and reserve throughout the attended run. Stop admission on the time or allowance limit or a material gate failure.
+4. On a material release failure, establish actual installed state before retrying. Pause admission and restore only changed components with the certified predecessor identities in reverse order. Use the Reviewer drain procedure, verify settlement and check retained workflows after rollback.
+
+This checkpoint records local evidence and read-only production observations. The production installation gate fails for two targets, and the human comprehension benchmark and live pilot remain open.
