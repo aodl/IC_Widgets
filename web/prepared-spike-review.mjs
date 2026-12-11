@@ -68,11 +68,11 @@ function show(data, restore, wire, save, publication, maps = preparedMembershipM
   const note = save ? votingNote(data.votingObservation) : el('p', 'Saved evidence · Historical snapshot');
   const back = button('Back to proposals', restore);
   const membership = mountPreparedMembership(data, maps);
-  replaceDetail(back, heading, note, membership.section);
-  onDetailDisposed(membership.dispose);
-  detail.append(el('p', 'Registry ' + review.report.manifest.registry_version
+  const coverage = el('p', 'Registry ' + review.report.manifest.registry_version
     + ' · Checked ' + review.listed_subnets + ' of '
-    + (review.total_listed_subnets[0] ?? 'an unknown number of') + ' listed subnets.'));
+    + (review.total_listed_subnets[0] ?? 'an unknown number of') + ' listed subnets.');
+  replaceDetail(back, heading, note, coverage, membership.section);
+  onDetailDisposed(membership.dispose);
   const further = el('details');
   further.append(el('summary', 'Investigate beyond this evidence'),
     el('p', 'The prepared result is limited to the records checked at this pin. In Nexus, open Workspace and choose the Membership review view. Enter proposal #' + proposal.id + ' to request a separate inspection. Compare its Registry pin before carrying findings across.'));

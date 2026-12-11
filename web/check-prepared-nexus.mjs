@@ -141,7 +141,7 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     assert.equal(queryPaths.length, requests, 'Opening the previewed revision reuses its certified reply');
     const comparison = frame.getByText('Registered topology comparison', { exact: true });
     await comparison.click();
-    await frame.getByRole('columnheader', { name: 'Groups at fault-budget threshold' }).waitFor();
+    await frame.getByText('Groups at fault-budget threshold', { exact: true }).first().waitFor();
     await snapshot('membership-comparison');
     await frame.getByText('Technical evidence', { exact: true }).click();
     await frame.getByRole('button', { name: 'Download source evidence', exact: true }).waitFor();

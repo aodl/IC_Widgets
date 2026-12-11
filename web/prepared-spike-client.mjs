@@ -113,7 +113,7 @@ export async function readPreparedReply(reply, trust, { historical = false } = {
     ], result);
     if (!wire) throw new Error('The certified source archive is missing.');
     const sourceReplies = await verifySourceReplies(wire, response.receipts, schema === 3);
-    const family = schema === 2 ? { split: await saveableSplitCase({ Ok: response }, true) }
+    const family = schema === 2 ? { split: await saveableSplitCase({ Ok: response }, Boolean(trust.fixture)) }
       : schema === 3 ? { operation: liveSubnetOperation(response) } : schema === 4 ? { boundary: response }
         : schema === 6 ? { administration: await retainAdministration({ Ok: response }, true) }
         : { firewall: firewallInput({ ...response, outcome: { Ok: response.outcome.Ok.capture } }),

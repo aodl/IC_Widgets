@@ -207,7 +207,7 @@ try {
     await selector.selectOption({ index: 1 });
     assert.notEqual(await page.locator('#review h3').first().getAttribute('title'), first);
     await page.getByRole('group', { name: 'Resulting committee registered locations' }).waitFor();
-    assert.equal(await page.locator('#review canvas').count(), 1);
+    assert.equal(await page.getByRole('group', { name: 'Resulting committee registered locations' }).locator('canvas').count(), 1);
     const secondMap = await downloadMembershipMap(page);
     assert.notEqual(firstMap.name, secondMap.name);
     assert.notDeepEqual(firstMap.bytes, secondMap.bytes);

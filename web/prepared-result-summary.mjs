@@ -12,7 +12,7 @@ export function preparedResultSummary(data) {
   if (split?.data.comparison) {
     const { observedParent, comparison, basis, pin } = split.data;
     const parent = basis === 'projected'
-      ? observedParent.count + ' observed → ' + comparison.parent.count + ' after preparation'
+      ? observedParent.length + ' observed → ' + comparison.parent.count + ' after preparation'
       : comparison.parent.count + ' observed parent members';
     return { changes: [parent + ' → ' + comparison.remaining.members.length + ' + ' + comparison.destination.members.length],
       limitation: 'Registry ' + pin + (basis === 'projected' ? ' · Conditional on the recorded preparation sequence.' : ' · Projected split.') };

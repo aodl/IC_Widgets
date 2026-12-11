@@ -382,3 +382,10 @@ button.node-sort-heading {
 .split-review :where(label, input, select, textarea) { min-width: 0; max-width: 100%; }
 .split-review textarea[readonly] { width: 100%; }
 .split-review :where(p, li) { overflow-wrap: anywhere; }
+
+.topology-dimensions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .65rem; }
+.topology-dimension { min-width: 0; padding: .65rem; border: 1px solid #a5b6be; border-radius: .35rem; }
+.topology-dimension h4 { margin: 0 0 .45rem; }
+.topology-dimension dl { margin: 0; }
+.topology-dimension dl > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .5rem; padding: .3rem 0; border-top: 1px solid #dbe4e7; }
+.topology-dimension dd { margin: 0; text-align: end; }

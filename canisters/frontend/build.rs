@@ -21,6 +21,7 @@ fn main() {
         "activity.html",
         "firewall.html",
         "prepared-overview.html",
+        "prepared-result-summary.mjs",
         "prepared-spike-catalogue.mjs",
         "prepared-spike-client.mjs",
         "prepared-spike-page.mjs",
