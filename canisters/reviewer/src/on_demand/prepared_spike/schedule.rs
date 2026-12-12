@@ -53,6 +53,7 @@ pub(super) struct Schedule {
     peak_batch_prepayment: u128,
     state: String,
     pilot: Option<PilotWindow>,
+    acquisition: Option<AcquisitionCounts>,
 }
 
 #[derive(Clone, CandidType, Deserialize)]
@@ -74,6 +75,14 @@ impl PilotWindow {
     }
 }
 
+#[derive(Clone, Default, CandidType, Deserialize)]
+pub struct AcquisitionCounts {
+    pub call_deadlines_by_method: BTreeMap<String, u64>,
+    pub other_source_rejects: u64,
+    pub job_deadlines: u64,
+    pub foreground_yields: u64,
+}
+
 #[derive(CandidType, Deserialize)]
 pub struct ScheduleStatus {
     pub enabled: bool,
@@ -87,6 +96,7 @@ pub struct ScheduleStatus {
     pub last_settled_at: Option<u64>,
     pub state: String,
     pub pilot: Option<PilotWindow>,
+    pub acquisition: Option<AcquisitionCounts>,
 }
 
 impl Schedule {
@@ -102,6 +112,7 @@ impl Schedule {
             peak_batch_prepayment: self.peak_batch_prepayment,
             last_settled_at: self.last_settled_at,
             pilot: self.pilot.clone(),
+            acquisition: self.acquisition.clone(),
             state: if !self.state.is_empty() {
                 self.state.clone()
             } else {
@@ -454,6 +465,29 @@ pub(super) fn settled(state: &mut State, request: &Request, healthy: bool) {
             .saturating_sub(RESERVE_PER_JOB)
             .saturating_add(accounted);
     }
+    let acquisition = policy
+        .acquisition
+        .get_or_insert_with(AcquisitionCounts::default);
+    for receipt in &request.receipts {
+        if let Some(reason) = &receipt.reject {
+            if reason.starts_with("call rejected: 6 - Call deadline has expired") {
+                let count = acquisition
+                    .call_deadlines_by_method
+                    .entry(receipt.method.clone())
+                    .or_default();
+                *count = count.saturating_add(1);
+            } else {
+                acquisition.other_source_rejects =
+                    acquisition.other_source_rejects.saturating_add(1);
+            }
+        }
+    }
+    acquisition.job_deadlines = acquisition
+        .job_deadlines
+        .saturating_add(u64::from(scheduled.job_deadline));
+    acquisition.foreground_yields = acquisition.foreground_yields.saturating_add(u64::from(
+        scheduled.stop == Some("Yielded to interactive review"),
+    ));
     policy.last_settled_at = Some(now);
     if matches!(
         scheduled.stop,
@@ -522,6 +556,7 @@ pub(in crate::on_demand) struct ScheduledRequest {
     generation: u64,
     peak_batch_prepayment: u128,
     verified_pin: bool,
+    pub(in crate::on_demand) job_deadline: bool,
     stop: Option<&'static str>,
 }
 
@@ -531,6 +566,7 @@ impl ScheduledRequest {
             generation,
             peak_batch_prepayment: 0,
             verified_pin: false,
+            job_deadline: false,
             stop: None,
         }
     }

@@ -1,7 +1,11 @@
 //! Certified prepared catalogue and bounded scheduling.
 //! Source fixtures and unmetered controller ticks are confined to fixture builds.
 
-use std::{borrow::Cow, cell::RefCell, collections::BTreeMap};
+use std::{
+    borrow::Cow,
+    cell::RefCell,
+    collections::{BTreeMap, BTreeSet},
+};
 
 use candid::{CandidType, decode_one};
 use ic_cdk::api::{certified_data_set, data_certificate};
@@ -30,6 +34,8 @@ const MAX_AGE: u64 = 30 * SECOND;
 const EVIDENCE_REFRESH_AGE: u64 = 15 * 60 * SECOND;
 const MAX_RESULT_BYTES: usize = 256 * 1024;
 const MAX_ENTRIES: usize = 8;
+const HYDRATIONS_PER_SCAN: usize = 2;
+const MAX_RESOLUTIONS: usize = 32;
 const MAX_VOTING_PAGE_BYTES: usize = 256 * 1024;
 
 #[derive(Clone, CandidType, Deserialize)]
@@ -96,7 +102,26 @@ struct Entry {
 
 impl Entry {
     fn refreshable(&self) -> bool {
-        !self.decided_and_closed() && self.snapshot.state != "Outside public voting scope"
+        !self.decided_and_closed() && !self.inactive_without_result()
+    }
+
+    fn inactive_without_result(&self) -> bool {
+        self.snapshot.result.is_none()
+            && (self.family.as_deref() == Some("Install code")
+                || matches!(
+                    self.snapshot.state.as_str(),
+                    "Outside public voting scope"
+                        | "No prepared analysis for this action"
+                        | "Historical before-state unavailable"
+                        | "Proposal instruction unverified"
+                        | "Proposal executable payload unavailable"
+                        | "Family or executable not yet verified"
+                )
+                || self.snapshot.observed.as_ref().is_some_and(|row| {
+                    row.hydrated == Some(true)
+                        && matches!(row.decision_status, 2..=5)
+                        && self.snapshot.state != "Voting closed"
+                }))
     }
 
     fn decided_and_closed(&self) -> bool {
@@ -167,6 +192,9 @@ struct State {
     complete_discovery: bool,
     scanned_at_ns: Option<u64>,
     schedule: Option<Schedule>,
+    coverage: Option<DiscoveryCoverage>,
+    resolutions: Option<BTreeMap<u64, Resolution>>,
+    hydration_cursor: Option<u64>,
 }
 
 impl State {
@@ -250,12 +278,48 @@ pub struct PreparedRead {
     pub catalogue_bytes: Option<Vec<u8>>,
 }
 
+#[derive(Clone, Copy, CandidType, Deserialize)]
+enum Resolution {
+    Unsupported,
+    RecognisedOnly,
+    HistoricalUnavailable,
+    MissingPayload,
+    UnknownInstruction,
+    RetryAfter(u64),
+}
+
+impl Resolution {
+    fn count(self, coverage: &mut DiscoveryCoverage) {
+        match self {
+            Self::Unsupported => coverage.unsupported += 1,
+            Self::RecognisedOnly => coverage.recognised_only += 1,
+            Self::HistoricalUnavailable => coverage.historical_unavailable += 1,
+            Self::MissingPayload => coverage.missing_payload += 1,
+            Self::UnknownInstruction | Self::RetryAfter(_) => coverage.unresolved += 1,
+        }
+    }
+}
+
+#[derive(Clone, Default, CandidType, Deserialize)]
+pub struct DiscoveryCoverage {
+    pub proposals_observed: u32,
+    pub eligible_not_admitted: u32,
+    pub unsupported: u32,
+    pub recognised_only: u32,
+    pub historical_unavailable: u32,
+    pub unresolved: u32,
+    pub missing_payload: u32,
+    pub hydration_failures: u32,
+    pub source_issues: Vec<String>,
+}
+
 #[derive(CandidType, Deserialize)]
 pub struct PreparedCatalogue {
     pub rows: Vec<PreparedCatalogueRow>,
     pub complete_discovery: bool,
     pub scanned_at_ns: Option<u64>,
     pub service: Option<ScheduleStatus>,
+    pub coverage: Option<DiscoveryCoverage>,
 }
 
 #[derive(CandidType, Deserialize)]
@@ -293,6 +357,7 @@ fn catalogue_bytes(state: &State) -> Vec<u8> {
             .collect(),
         complete_discovery: state.complete_discovery,
         scanned_at_ns: state.scanned_at_ns,
+        coverage: state.coverage.clone(),
         service: Some(
             state
                 .schedule
@@ -398,6 +463,7 @@ struct ObservedProposal {
     action: Option<PreparedAction>,
     family: Option<String>,
     has_action: bool,
+    missing_payload: bool,
     review_identity: Hash,
 }
 
@@ -406,6 +472,7 @@ impl ObservedProposal {
         match self.family.as_deref() {
             Some("Install code") => Some("Recognised instruction; no code analysis"),
             None if self.has_action => Some("No prepared analysis for this action"),
+            _ if self.missing_payload => Some("Proposal executable payload unavailable"),
             _ if self.action.is_none() => Some("Proposal instruction unverified"),
             _ => None,
         }
@@ -449,8 +516,12 @@ async fn observe(
         ))
         .expect("Governance review identity"),
     );
+    let missing_payload = row
+        .executable()
+        .is_some_and(|action| action.payload.is_empty());
     let action = row
         .executable()
+        .filter(|action| !action.payload.is_empty())
         .map(|action| PreparedAction::Executable(action.nns_function, sha256(&action.payload)))
         .or_else(|| match administration_source::instruction(&row) {
             Ok(Some((AdministrationIdentity::AddOrRemoveNodeProvider(hash), _))) => {
@@ -467,6 +538,7 @@ async fn observe(
             .proposal
             .as_ref()
             .is_some_and(|proposal| proposal.action.is_some()),
+        missing_payload,
         review_identity,
     })
 }
@@ -480,8 +552,12 @@ fn apply_observation(entry: &mut Entry, observation: &ObservedProposal) -> Votin
         _ => None,
     };
     let action = executable(observation.action);
-    if entry.action != action
-        || entry.provider != provider
+    // An omitted response instruction cannot invalidate a prior exact identity.
+    let verified_instruction = observation.action.is_some()
+        || (observation.has_action
+            && (observation.family.is_none()
+                || observation.family.as_deref() == Some("Install code")));
+    if (verified_instruction && (entry.action != action || entry.provider != provider))
         || matches!(
             window,
             VotingWindow::ConfirmedClosed | VotingWindow::Ineligible
@@ -489,8 +565,10 @@ fn apply_observation(entry: &mut Entry, observation: &ObservedProposal) -> Votin
     {
         entry.clear_result();
     }
-    entry.action = action;
-    entry.provider = provider;
+    if verified_instruction {
+        entry.action = action;
+        entry.provider = provider;
+    }
     window
 }
 
@@ -633,16 +711,246 @@ async fn prepared_spike_discover() -> Result<(), String> {
     Ok(())
 }
 
+fn listed_entry(row: &ProposalInfo, observation: VotingObservation) -> Entry {
+    let id = row.id.expect("validated discovery page").id;
+    Entry {
+        title: row
+            .proposal
+            .as_ref()
+            .and_then(|proposal| proposal.title.as_ref())
+            .map(|title| title.chars().take(180).collect()),
+        family: proposal_family(row),
+        last_attempt: 0,
+        failures: None,
+        retry_at: None,
+        action: None,
+        provider: None,
+        evidence_basis: None,
+        listed_voting: None,
+        recheck_identity: None,
+        snapshot_sha256: None,
+        snapshot: PreparedSnapshot {
+            proposal: Some(id),
+            observed: Some(metadata(observation, None)),
+            state: if row
+                .executable()
+                .is_some_and(|action| action.payload.is_empty())
+            {
+                "Awaiting preparation · Listed payload omitted"
+            } else {
+                "Awaiting preparation"
+            }
+            .into(),
+            ..PreparedSnapshot::default()
+        },
+    }
+}
+
+fn replacing(entry: &Entry) -> bool {
+    entry.decided_and_closed()
+        || entry.inactive_without_result()
+        || (entry.snapshot.result.is_none() && entry.failures.unwrap_or(0) >= 3)
+}
+
+fn admit_entry(state: &mut State, id: u64, entry: Entry, now: u64) -> bool {
+    if state.entries.contains_key(&id) {
+        return true;
+    }
+    if state.entries.len() >= MAX_ENTRIES {
+        let Some(victim) = state
+            .entries
+            .iter()
+            .find(|(_, entry)| replacing(entry))
+            .map(|(&id, _)| id)
+        else {
+            return false;
+        };
+        let previous = state.entries.remove(&victim).expect("replacement exists");
+        if previous.failures.unwrap_or(0) >= 3 {
+            remember_resolution(
+                state.resolutions.get_or_insert_with(BTreeMap::new),
+                victim,
+                Resolution::RetryAfter(now.saturating_add(300 * SECOND)),
+            );
+        }
+    }
+    state.entries.insert(id, entry);
+    true
+}
+
+fn remember_resolution(resolutions: &mut BTreeMap<u64, Resolution>, id: u64, outcome: Resolution) {
+    if !resolutions.contains_key(&id) && resolutions.len() >= MAX_RESOLUTIONS {
+        resolutions.pop_first();
+    }
+    resolutions.insert(id, outcome);
+}
+
 async fn discover(generation: u64, mut request: Request) {
-    let (pending, voting) =
-        activity::discover(&mut request, store::config().sources.governance, true).await;
+    let governance = store::config().sources.governance;
+    let (pending, voting) = activity::discover(&mut request, governance, true).await;
     let voting = voting.expect("voting scan requested");
     let complete = pending.complete && voting.complete;
-    let voting_ids: BTreeSet<_> = voting.rows.keys().copied().collect();
+    let mut coverage = DiscoveryCoverage {
+        source_issues: pending
+            .issues
+            .into_iter()
+            .chain(voting.issues)
+            .take(4)
+            .map(|reason| reason.chars().take(240).collect())
+            .collect(),
+        ..DiscoveryCoverage::default()
+    };
     let mut found = pending.rows;
     for (id, row) in voting.rows {
         if found.get(&id).is_none_or(|(_, at)| *at <= row.1) {
             found.insert(id, row);
+        }
+    }
+    coverage.proposals_observed = found.len() as u32;
+    let now = time();
+    let (mut resolutions, cursor, retained, accepted) = STATE.with_borrow(|cell| {
+        let state = cell.get();
+        (
+            state.resolutions.clone().unwrap_or_default(),
+            state.hydration_cursor,
+            state
+                .entries
+                .iter()
+                .filter(|(_, entry)| !entry.inactive_without_result())
+                .map(|(&id, _)| id)
+                .collect::<BTreeSet<_>>(),
+            state
+                .entries
+                .iter()
+                .filter(|(_, entry)| entry.snapshot.result.is_some())
+                .map(|(&id, _)| id)
+                .collect::<BTreeSet<_>>(),
+        )
+    });
+    if complete {
+        resolutions.retain(|id, _| found.contains_key(id));
+    }
+    let mut known = Vec::new();
+    let mut unresolved = Vec::new();
+    let mut excluded = BTreeSet::new();
+    for (id, (row, received)) in found {
+        let observation = VotingObservation::new(&row, received);
+        if observation.voting_window(received, MAX_AGE) == VotingWindow::Ineligible {
+            excluded.insert(id);
+            continue;
+        }
+        let has_action = row.proposal.as_ref().is_some_and(|p| p.action.is_some());
+        let family = proposal_family(&row);
+        match (family.as_deref(), has_action) {
+            (Some("Install code"), _) => {
+                coverage.recognised_only += 1;
+                excluded.insert(id);
+            }
+            (None, true) => {
+                coverage.unsupported += 1;
+                excluded.insert(id);
+            }
+            (_, _) if !observation.awaiting_decision() => {
+                excluded.insert(id);
+                if family.is_some() && !accepted.contains(&id) {
+                    coverage.historical_unavailable += 1;
+                } else if !has_action {
+                    coverage.unresolved += 1;
+                }
+            }
+            (Some(_), _)
+                if observation.voting_window(received, MAX_AGE) == VotingWindow::AcceptingVotes
+                    && observation
+                        .effective_deadline_seconds
+                        .is_some_and(|end| end > now / SECOND) =>
+            {
+                let omitted_payload = row
+                    .executable()
+                    .is_some_and(|action| action.payload.is_empty());
+                coverage.missing_payload += u32::from(omitted_payload);
+                let entry = listed_entry(&row, observation);
+                if !retained.contains(&id) {
+                    match resolutions.get(&id) {
+                        Some(Resolution::RetryAfter(at)) if *at > now => {
+                            coverage.eligible_not_admitted += 1
+                        }
+                        Some(Resolution::MissingPayload | Resolution::UnknownInstruction)
+                            if omitted_payload => {}
+                        _ => known.push((id, entry)),
+                    }
+                }
+            }
+            (_, _) if !retained.contains(&id) => match resolutions.get(&id).copied() {
+                Some(Resolution::RetryAfter(at)) if at <= now => {
+                    coverage.unresolved += 1;
+                    unresolved.push((id, listed_entry(&row, observation)));
+                }
+                Some(outcome) => outcome.count(&mut coverage),
+                None => {
+                    coverage.unresolved += 1;
+                    unresolved.push((id, listed_entry(&row, observation)));
+                }
+            },
+            _ => {}
+        }
+    }
+    // Existing confirmed results and the oldest known eligible work go first.
+    // Only spare capacity justifies exact reads for ambiguous list rows.
+    let spare = STATE.with_borrow(|cell| {
+        MAX_ENTRIES.saturating_sub(
+            cell.get()
+                .entries
+                .iter()
+                .filter(|(id, entry)| {
+                    !replacing(entry) && (!excluded.contains(id) || entry.snapshot.result.is_some())
+                })
+                .count(),
+        )
+    });
+    let mut next_cursor = cursor;
+    unresolved.sort_by_key(|(id, _)| (cursor.is_some_and(|previous| *id <= previous), *id));
+    let hydration_limit = spare.saturating_sub(known.len()).min(HYDRATIONS_PER_SCAN);
+    for (id, mut entry) in unresolved.into_iter().take(hydration_limit) {
+        if schedule::interrupted(&request) {
+            break;
+        }
+        next_cursor = Some(id);
+        match observe(&mut request, governance, id).await {
+            Ok(observation)
+                if observation.voting.awaiting_decision()
+                    && observation.voting.voting_window(time(), MAX_AGE)
+                        == VotingWindow::AcceptingVotes
+                    && observation.unavailable_analysis().is_none() =>
+            {
+                entry.family.clone_from(&observation.family);
+                apply_observation(&mut entry, &observation);
+                known.push((id, entry));
+                coverage.unresolved -= 1;
+                resolutions.remove(&id);
+            }
+            Ok(observation) => {
+                let outcome = match observation.unavailable_analysis() {
+                    Some("Recognised instruction; no code analysis") => Resolution::RecognisedOnly,
+                    Some("No prepared analysis for this action") => Resolution::Unsupported,
+                    Some("Proposal executable payload unavailable") => Resolution::MissingPayload,
+                    Some(_) => Resolution::UnknownInstruction,
+                    None if !observation.voting.awaiting_decision() => {
+                        Resolution::HistoricalUnavailable
+                    }
+                    None => Resolution::RetryAfter(now.saturating_add(120 * SECOND)),
+                };
+                coverage.unresolved -= 1;
+                outcome.count(&mut coverage);
+                remember_resolution(&mut resolutions, id, outcome);
+            }
+            Err(_) => {
+                coverage.hydration_failures += 1;
+                remember_resolution(
+                    &mut resolutions,
+                    id,
+                    Resolution::RetryAfter(now.saturating_add(120 * SECOND)),
+                );
+            }
         }
     }
     settle(generation, |state| {
@@ -652,59 +960,20 @@ async fn discover(generation: u64, mut request: Request) {
         }
         state.complete_discovery = complete;
         state.scanned_at_ns = Some(time());
-        for (id, (row, received)) in found.into_iter().rev() {
-            let observation = VotingObservation::new(&row, received);
-            let window = observation.voting_window(time(), MAX_AGE);
-            let in_scope = observation.awaiting_decision()
-                || window == VotingWindow::AcceptingVotes
-                || (window == VotingWindow::Unknown && voting_ids.contains(&id));
-            if state.entries.contains_key(&id) || window == VotingWindow::Ineligible || !in_scope {
-                continue;
+        state.entries.retain(|id, entry| {
+            !entry.inactive_without_result()
+                && (!excluded.contains(id)
+                    || entry.snapshot.result.is_some()
+                    || entry.decided_and_closed())
+        });
+        state.resolutions = Some(resolutions);
+        state.hydration_cursor = next_cursor;
+        for (id, entry) in known {
+            if !admit_entry(state, id, entry, now) {
+                coverage.eligible_not_admitted += 1;
             }
-            if state.entries.len() == MAX_ENTRIES {
-                let retired = state
-                    .entries
-                    .iter()
-                    .find(|(_, entry)| entry.decided_and_closed())
-                    .map(|(&id, _)| id);
-                let Some(retired) = retired else {
-                    state.complete_discovery = false;
-                    break;
-                };
-                state.entries.remove(&retired);
-            }
-            let family = proposal_family(&row);
-            let status = match family.as_deref() {
-                Some("Install code") => "Recognised instruction; no code analysis",
-                Some(_) => "Awaiting preparation",
-                None => "Family or executable not yet verified",
-            };
-            state.entries.insert(
-                id,
-                Entry {
-                    title: row
-                        .proposal
-                        .and_then(|proposal| proposal.title)
-                        .map(|title| title.chars().take(180).collect()),
-                    family,
-                    last_attempt: 0,
-                    failures: None,
-                    retry_at: None,
-                    action: None,
-                    provider: None,
-                    evidence_basis: None,
-                    listed_voting: None,
-                    recheck_identity: None,
-                    snapshot_sha256: None,
-                    snapshot: PreparedSnapshot {
-                        proposal: Some(id),
-                        observed: Some(metadata(observation, None)),
-                        state: status.into(),
-                        ..PreparedSnapshot::default()
-                    },
-                },
-            );
         }
+        state.coverage = Some(coverage);
         schedule::settled(state, &request, complete);
     });
 }
@@ -825,6 +1094,19 @@ async fn tick(
     settle(generation, |state| {
         entry.snapshot.complete_discovery = state.complete_discovery;
         entry.commit_snapshot();
+        if entry.inactive_without_result() {
+            remember_resolution(
+                state.resolutions.get_or_insert_with(BTreeMap::new),
+                id,
+                match entry.snapshot.state.as_str() {
+                    "No prepared analysis for this action" => Resolution::Unsupported,
+                    "Recognised instruction; no code analysis" => Resolution::RecognisedOnly,
+                    "Historical before-state unavailable" => Resolution::HistoricalUnavailable,
+                    "Proposal executable payload unavailable" => Resolution::MissingPayload,
+                    _ => Resolution::UnknownInstruction,
+                },
+            );
+        }
         state.entries.insert(id, entry);
         schedule::settled(state, &request, healthy);
     });

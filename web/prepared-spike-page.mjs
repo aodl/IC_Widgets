@@ -105,7 +105,7 @@ export async function mountPreparedOverview(connection, { preview = false } = {}
       if (service) observation.append(service.enabled ? service.state + '.' : 'Preparation is paused.');
       awaiting.textContent = String(catalogue.rows.filter(row => row.observed[0]?.decision_status === 1).length);
       ready.textContent = String(catalogue.rows.filter(row => row.result_sha256[0]).length);
-      ready.nextElementSibling.textContent = 'of ' + catalogue.rows.length + ' listed';
+      ready.nextElementSibling.textContent = 'of ' + catalogue.rows.length + ' in the preparation list';
       metrics.hidden = !catalogue.scanned_at_ns.length;
       const list = el('ul');
       list.className = 'proposals';
@@ -180,8 +180,8 @@ export async function mountPreparedOverview(connection, { preview = false } = {}
         list.append(card);
       }
       const empty = !catalogue.scanned_at_ns.length ? 'Discovery has not run yet.'
-        : catalogue.complete_discovery ? 'No proposals were found in this scope.'
-          : 'No proposals were found in this partial scan.';
+        : catalogue.complete_discovery ? 'No proposals are queued for preparation in this scope. Use on-demand review to inspect another proposal.'
+          : 'This partial scan has no proposals queued for preparation yet. Use on-demand review to inspect another proposal.';
       results.replaceChildren(list.childElementCount ? list : el('p', empty));
       for (const revision of previewResults.keys()) if (!resultRevisions.has(revision)) previewResults.delete(revision);
       if (preview && firstPreview && !previewRequest) {

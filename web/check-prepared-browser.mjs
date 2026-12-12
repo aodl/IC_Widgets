@@ -177,6 +177,14 @@ try {
   else if (family === 'firewall') await checkFirewall(page, replica);
   else if (family === 'firewall-refresh') await checkFirewallRefresh(page, replica, earlierProof);
   else if (family === 'administration') await checkAdministration(page, replica);
+  else if (family === 'empty-preparation') {
+    await page.getByText('Governance scan complete for this scope.', { exact: true }).waitFor();
+    await page.getByText('No proposals are queued for preparation in this scope. '
+      + 'Use on-demand review to inspect another proposal.', { exact: true }).waitFor();
+    assert.equal(await page.getByText('No proposals were found in this scope.', { exact: true }).count(), 0);
+    assert.ok(queryPaths.every(path => !path.endsWith('/call')));
+    console.log('Browser verified a complete certified Governance scan with an empty preparation list.');
+  }
   else if (family === 'lifecycle') await checkLifecycleCatalogue(page);
   else if (family === 'membership-private') await checkMembershipPrivacy(page, browser, routeFixture, origin, replica);
   else if (family === 'membership-eviction') await checkMembershipEviction(page, replica, queryPaths);

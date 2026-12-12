@@ -861,12 +861,9 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     assert!(omitted.is_none());
     discover(&pic, controller).unwrap();
     let (_, limited) = catalogue(&pic, reviewer, viewer_a);
-    assert!(!limited.complete_discovery);
-    assert_eq!(limited.rows.len(), 8);
-    let unknown_deadline = limited.rows.iter().find(|row| row.id == 208).unwrap();
-    let observed = unknown_deadline.observed.as_ref().unwrap();
-    assert_eq!(observed.decision_status, 4);
-    assert!(observed.deadline_seconds.is_none());
+    assert!(limited.complete_discovery);
+    assert_eq!(limited.coverage.as_ref().unwrap().unsupported, 8);
+    assert!(limited.rows.iter().all(|row| row.id < 200));
 
     assert!(
         limited
@@ -2835,9 +2832,13 @@ fn prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails() {
         })
         .expect("a new discovery published its partial coverage");
     assert!(!partial.complete_discovery);
-    assert!(partial.rows.iter().any(|row| row.id == 1004));
-    assert!(partial.rows.iter().any(|row| row.id == 1003));
-    assert!(!partial.rows.iter().any(|row| row.id == 1001));
+    let partial_coverage = partial.coverage.as_ref().unwrap();
+    assert!(!partial_coverage.source_issues.is_empty());
+    assert!((2..5).contains(&partial_coverage.proposals_observed));
+    assert_eq!(
+        partial.rows.iter().map(|row| row.id).collect::<Vec<_>>(),
+        [1000]
+    );
     assert_eq!(
         read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000)
             .1
@@ -2860,15 +2861,11 @@ fn prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails() {
         .expect("the complete two-row pages found and prepared the older proposal");
     assert_eq!(
         complete.rows.iter().map(|row| row.id).collect::<Vec<_>>(),
-        [1004, 1003, 1002, 1001, 1000]
+        [1001, 1000]
     );
-    let executed = &complete.rows[0].observed.as_ref().unwrap();
-    assert_eq!(executed.decision_status, 4);
-    assert_eq!(executed.reward_status, Some(1));
-    let undecided = complete.rows[1].observed.as_ref().unwrap();
-    assert_eq!(undecided.decision_status, 1);
-    assert_eq!(undecided.reward_status, Some(2));
-    assert_eq!(undecided.deadline_seconds, Some(expired));
+    let complete_coverage = complete.coverage.as_ref().unwrap();
+    assert_eq!(complete_coverage.proposals_observed, 5);
+    assert!(complete_coverage.source_issues.is_empty());
     let (_, prepared) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1001);
     assert_eq!(prepared.observed.unwrap().hydrated, Some(true));
     assert_ne!(prepared.result_sha256, original.result_sha256);
@@ -3024,7 +3021,14 @@ fn prepared_pilot_sustains_eight_entries_and_foreground_work() {
             pilot.proposal(1001, 25, firewall_payload.clone(), 2, 2, closed);
             closure_at = Some(now);
         }
-        if step > 60 && step < 120 && !catalogue.complete_discovery {
+        if step > 60
+            && step < 120
+            && catalogue
+                .coverage
+                .as_ref()
+                .is_some_and(|c| c.eligible_not_admitted > 0)
+        {
+            assert!(catalogue.complete_discovery);
             overload_seen = true;
         }
         if let Some(closed) = closure_at
@@ -3609,41 +3613,14 @@ fn check_prepared_capture_transition(decision: i32, reward: i32, expected_state:
     assert_eq!(observation.deadline_seconds, Some(effective_deadline));
     assert_eq!(observation.hydrated, Some(true));
 
-    for _ in 0..20 {
-        pilot.pic.advance_time(Duration::from_secs(1));
-        let catalogue = pilot.tick_to_settlement();
-        if [1002, 1003, 1004].iter().all(|id| {
-            catalogue
-                .rows
-                .iter()
-                .any(|row| row.id == *id && row.state == "Historical before-state unavailable")
-        }) {
-            break;
-        }
-    }
     let current = pilot.catalogue();
-    for id in [1002, 1003, 1004] {
-        let row = current.rows.iter().find(|row| row.id == id).unwrap();
-        assert_eq!(row.state, "Historical before-state unavailable");
-        assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
-        assert_eq!(row.observed.as_ref().unwrap().reward_status, Some(1));
-    }
-    if reward == 1 {
-        // The next individual lifecycle read must not recapture a baseline
-        // from Registry after execution, even with the voting window open.
-        pilot.pic.advance_time(Duration::from_secs(95));
-        let rechecked = (0..15)
-            .find_map(|_| {
-                pilot.pic.advance_time(Duration::from_secs(1));
-                let state = pilot.tick_to_settlement();
-                state.rows.into_iter().find(|row| {
-                    row.id == 1001 && row.state == "Historical before-state unavailable"
-                })
-            })
-            .expect("executed proposal was rechecked while still accepting votes");
-        assert_eq!(rechecked.observed.unwrap().reward_status, Some(1));
-        assert!(rechecked.result_sha256.is_none() && rechecked.evidence_basis.is_none());
-    }
+    assert!(
+        current
+            .rows
+            .iter()
+            .all(|row| ![1002, 1003, 1004].contains(&row.id))
+    );
+    assert!(current.coverage.unwrap().historical_unavailable >= 3);
     let (_, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
     assert_eq!(retained.result_sha256, Some(revision));
     assert_eq!(retained.result, sibling.result);
@@ -3784,16 +3761,14 @@ fn check_prepared_upgrade(drain: bool) {
 #[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
 fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
     let mut pilot = PreparedPilot::start();
-    pilot
-        .pic
-        .set_time((SystemTime::now() - Duration::from_secs(8)).into());
     let deadline = pilot.now() / 1_000_000_000 + 600;
-    let cases = [
+    for (id, action, status, reward, end) in [
         (
             1000,
             Some(Action::InstallCode(candid::Reserved)),
             4,
-            "Recognised instruction; no code analysis",
+            Some(1),
+            Some(deadline),
         ),
         (
             1001,
@@ -3801,31 +3776,41 @@ fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
                 motion_text: "Synthetic fixture".into(),
             }),
             2,
-            "No prepared analysis for this action",
+            Some(1),
+            Some(deadline),
         ),
-        (1002, None, 5, "Proposal instruction unverified"),
+        (1002, None, 5, Some(1), Some(deadline)),
         (
             1003,
             Some(Action::Motion {
                 motion_text: "Synthetic fixture".into(),
             }),
             3,
-            "No prepared analysis for this action",
+            Some(1),
+            Some(deadline),
         ),
-    ];
-    let expected = cases
-        .each_ref()
-        .map(|(id, _, status, label)| (*id, *status, *label));
-    for (id, action, status, _) in cases {
-        pilot.proposal_with_action(id, action, status, Some(1), Some(deadline));
-    }
-    let missing_fields = [(1004, None, Some(deadline)), (1005, Some(1), None)];
-    for (id, reward, ends) in missing_fields {
-        let action = Action::ExecuteNnsFunction(ExecuteNnsFunction {
-            nns_function: 31,
-            payload: PreparedPilot::membership_payload(),
-        });
-        pilot.proposal_with_action(id, Some(action), 1, reward, ends);
+        (
+            1004,
+            Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: 31,
+                payload: PreparedPilot::membership_payload(),
+            })),
+            1,
+            None,
+            Some(deadline),
+        ),
+        (
+            1005,
+            Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: 31,
+                payload: PreparedPilot::membership_payload(),
+            })),
+            1,
+            Some(1),
+            None,
+        ),
+    ] {
+        pilot.proposal_with_action(id, action, status, reward, end);
     }
     pilot.proposal(
         1006,
@@ -3835,42 +3820,23 @@ fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
         4,
         deadline,
     );
-
     pilot.schedule(true);
     let verified = (0..20)
         .find_map(|_| {
             pilot.pic.advance_time(Duration::from_secs(1));
-            let state = pilot.tick_to_settlement();
-            (state.rows.len() == expected.len() + missing_fields.len()
-                && state.rows.iter().all(|row| {
-                    row.observed
-                        .as_ref()
-                        .is_some_and(|seen| seen.hydrated == Some(true))
-                }))
-            .then_some(state)
+            let c = pilot.tick_to_settlement();
+            c.scanned_at_ns.is_some().then_some(c)
         })
-        .expect("all lifecycle cases were independently hydrated");
-    assert!(!verified.rows.iter().any(|row| row.id == 1006));
-    for row in &verified.rows {
-        assert!(row.result_sha256.is_none() && row.evidence_basis.is_none());
-    }
-    for (id, decision, label) in expected {
-        let row = verified.rows.iter().find(|row| row.id == id).unwrap();
-        assert_eq!(row.state, label);
-        let observation = row.observed.as_ref().unwrap();
-        assert_eq!(observation.decision_status, decision);
-        assert_eq!(observation.reward_status, Some(1));
-    }
-    for (id, reward, ends) in missing_fields {
-        let row = verified.rows.iter().find(|row| row.id == id).unwrap();
-        assert_eq!(row.state, "Voting window unverified");
-        let observation = row.observed.as_ref().unwrap();
-        assert_eq!(observation.decision_status, 1);
-        assert_eq!(observation.reward_status, reward);
-        assert_eq!(observation.deadline_seconds, ends);
-    }
+        .expect("classification scan settles");
+    assert!(verified.rows.is_empty());
+    assert!(verified.complete_discovery);
+    let coverage = verified.coverage.unwrap();
+    assert_eq!(coverage.recognised_only, 1);
+    assert_eq!(coverage.unsupported, 2);
+    assert_eq!(coverage.unresolved, 3);
+    assert_eq!(verified.service.unwrap().source_calls, 6);
     pilot.schedule(false);
-    check_browser(&mut pilot.pic, pilot.reviewer, "lifecycle", None);
+    check_browser(&mut pilot.pic, pilot.reviewer, "empty-preparation", None);
 }
 
 #[test]
@@ -4718,4 +4684,397 @@ fn prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result() {
         })
     );
     pilot.schedule(false);
+}
+
+#[test]
+#[ignore = "requires exact predecessor and candidate, slow fixtures and a disposable fiduciary subnet"]
+fn prepared_mixed_admission_captures_older_supported_work_at_production_prices() {
+    const RETAINED: u64 = 1000;
+    const SLOW: u64 = 1001;
+    const TRANSIENT: u64 = 1002;
+    const OMITTED: u64 = 1003;
+    const NO_PAYLOAD: u64 = 1004;
+    const TWO_HOUR_ALLOWANCE: u128 = 500_000_000_000;
+    let fixture = PathBuf::from(std::env::var_os("PREPARED_SLOW_SOURCE_WASM").unwrap());
+    let predecessor = PathBuf::from(std::env::var_os("PREPARED_PREVIOUS_RELEASE_DIR").unwrap());
+    let candidate = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    let pilot =
+        PreparedPilot::install_on_subnet(std::fs::read(fixture).unwrap(), &predecessor, true);
+    pilot.pic.set_time(SystemTime::now().into());
+    let governance = pilot.sources.governance;
+    let delay = pilot.pic.create_canister_on_subnet(
+        Some(pilot.controller),
+        None,
+        pilot.pic.topology().get_fiduciary().unwrap(),
+    );
+    pilot.pic.install_canister(
+        delay,
+        std::fs::read(std::env::var_os("PREPARED_SLOW_SOURCE_WASM").unwrap()).unwrap(),
+        encode_args(()).unwrap(),
+        Some(pilot.controller),
+    );
+    let configure_delay = |proposal, milliseconds| {
+        call::<()>(
+            &pilot.pic,
+            governance,
+            pilot.controller,
+            "configure_mixed_delay",
+            encode_args((delay, proposal, milliseconds)).unwrap(),
+        );
+    };
+    let settle_until = |until: &dyn Fn(&PreparedCatalogue) -> bool, max_rounds| {
+        for step in 0..max_rounds {
+            pilot.pic.advance_time(Duration::from_millis(100));
+            pilot.pic.tick();
+            if step % 5 == 0 {
+                let current = pilot.catalogue();
+                if until(&current) {
+                    return current;
+                }
+            }
+        }
+        panic!(
+            "expected state before fixture bound: {:?}",
+            pilot.catalogue().service.map(|s| s.state)
+        );
+    };
+    let deadline = pilot.now() / 1_000_000_000 + 640;
+    let member = |id| pilot.proposal(id, 31, PreparedPilot::membership_payload(), 1, 1, deadline);
+    let has_result = |catalogue: &PreparedCatalogue, id| {
+        catalogue
+            .rows
+            .iter()
+            .any(|row| row.id == id && row.result_sha256.is_some())
+    };
+    let calls = || {
+        let raw = pilot
+            .pic
+            .query_call(
+                governance,
+                pilot.viewer,
+                "mixed_individual_calls",
+                encode_args(()).unwrap(),
+            )
+            .unwrap();
+        decode_one::<Vec<(u64, u32)>>(&raw)
+            .unwrap()
+            .into_iter()
+            .collect::<std::collections::BTreeMap<_, _>>()
+    };
+
+    member(RETAINED);
+    configure_delay(RETAINED, 4_000u64);
+    pilot
+        .start_bounded(pilot.controller, 300, TWO_HOUR_ALLOWANCE)
+        .unwrap();
+    settle_until(
+        &|state| {
+            state
+                .rows
+                .iter()
+                .any(|row| row.id == RETAINED && row.state.contains("Call deadline has expired"))
+        },
+        270,
+    );
+    configure_delay(RETAINED, 0u64);
+    settle_until(&|state| has_result(state, RETAINED), 780);
+    let (retained_proof, retained) = read(&pilot.pic, pilot.reviewer, pilot.viewer, RETAINED);
+    let accepted = retained.result_sha256.unwrap();
+    pilot.schedule(false);
+
+    call::<()>(
+        &pilot.pic,
+        governance,
+        pilot.controller,
+        "configure_mixed_listing",
+        encode_args((OMITTED, Some(TRANSIENT))).unwrap(),
+    );
+    call::<()>(
+        &pilot.pic,
+        governance,
+        pilot.controller,
+        "configure_demo_pagination",
+        encode_args((3u32, None::<u64>)).unwrap(),
+    );
+    for id in [SLOW, TRANSIENT, OMITTED] {
+        member(id);
+    }
+    pilot.proposal(NO_PAYLOAD, 31, vec![], 1, 1, deadline);
+    for id in 1010..1020 {
+        match id % 3 {
+            0 => pilot.proposal_with_action(
+                id,
+                Some(Action::Motion {
+                    motion_text: "Synthetic motion".into(),
+                }),
+                1,
+                Some(1),
+                Some(deadline),
+            ),
+            1 => pilot.proposal_with_action(
+                id,
+                Some(Action::InstallCode(candid::Reserved)),
+                1,
+                Some(1),
+                Some(deadline),
+            ),
+            _ => pilot.proposal(id, 31, PreparedPilot::membership_payload(), 4, 1, deadline),
+        }
+    }
+    // The old policy fills every spare slot with the newest non-reviewable rows.
+    pilot
+        .start_bounded(pilot.controller, 300, TWO_HOUR_ALLOWANCE)
+        .unwrap();
+    let prior = settle_until(
+        &|c| {
+            c.rows.len() == 8
+                && c.rows
+                    .iter()
+                    .all(|row| ![SLOW, TRANSIENT, OMITTED].contains(&row.id))
+        },
+        900,
+    );
+    assert!(prior.rows.iter().any(|row| row.id == RETAINED));
+    assert!(!prior.complete_discovery);
+    pilot.schedule(false);
+    pilot.upgrade_from_release(&candidate);
+    assert!(!pilot.catalogue().service.unwrap().enabled);
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, RETAINED)
+            .0
+            .snapshot_bytes,
+        retained_proof.snapshot_bytes
+    );
+
+    configure_delay(SLOW, 4_000u64);
+    let before = pilot.catalogue().service.unwrap();
+    let initial_liquid = pilot.pic.cycle_balance(pilot.reviewer);
+    let began = pilot.now();
+    pilot
+        .start_bounded(pilot.controller, 300, TWO_HOUR_ALLOWANCE)
+        .unwrap();
+    let repaired = settle_until(
+        &|c| {
+            c.complete_discovery
+                && [RETAINED, SLOW, TRANSIENT, OMITTED]
+                    .iter()
+                    .all(|&id| has_result(c, id))
+        },
+        1750,
+    );
+    let coverage = repaired
+        .coverage
+        .as_ref()
+        .expect("bounded certified coverage");
+    assert_eq!(coverage.proposals_observed, 15);
+    assert_eq!(coverage.eligible_not_admitted, 0);
+    assert_eq!(
+        (
+            coverage.unsupported,
+            coverage.recognised_only,
+            coverage.historical_unavailable
+        ),
+        (3, 3, 4)
+    );
+    assert!(coverage.source_issues.is_empty());
+    assert!(coverage.missing_payload > 0);
+    assert!(repaired.rows.iter().all(|row| row.id <= NO_PAYLOAD));
+    let stats = repaired.service.unwrap();
+    let diagnostics = stats.acquisition.as_ref().unwrap();
+    assert!(diagnostics.other_source_rejects >= 1);
+    assert_eq!(diagnostics.job_deadlines, 0);
+    assert!(
+        diagnostics.call_deadlines_by_method.is_empty(),
+        "{:?}",
+        diagnostics.call_deadlines_by_method
+    );
+    assert!(stats.peak_batch_prepayment > 220_000_000_000);
+    assert!(stats.peak_batch_prepayment < 250_000_000_000);
+    let charged = stats.pilot.unwrap().accounted_cycles;
+    assert!(charged < TWO_HOUR_ALLOWANCE - 250_000_000_000);
+    let checked = calls();
+    assert!(checked.get(&TRANSIENT).copied().unwrap_or(0) >= 2);
+    assert_eq!(checked.get(&NO_PAYLOAD), Some(&1));
+    // Some old rows could have been hydrated before the cutover. None are
+    // repeatedly hydrated while positive preparation and retry are in flight.
+    assert!(
+        checked
+            .iter()
+            .filter(|(id, _)| **id >= 1010)
+            .all(|(_, count)| *count <= 1)
+    );
+    let ready_at = pilot.now();
+    let balance_decrease = initial_liquid.saturating_sub(pilot.pic.cycle_balance(pilot.reviewer));
+    for id in [SLOW, TRANSIENT, OMITTED] {
+        let (proof, fresh) = read(&pilot.pic, pilot.reviewer, pilot.viewer, id);
+        let second = read_result(
+            &pilot.pic,
+            pilot.reviewer,
+            super_reader(),
+            id,
+            fresh.result_sha256.unwrap(),
+        )
+        .unwrap();
+        assert_eq!(second.snapshot_bytes, proof.snapshot_bytes);
+    }
+    assert_eq!(calls(), checked);
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, RETAINED)
+            .1
+            .result_sha256,
+        Some(accepted)
+    );
+
+    pilot.schedule(false);
+    let mut gateway_pic = PocketIc::new_from_existing_instance(
+        pilot.pic.get_server_url(),
+        pilot.pic.instance_id(),
+        Some(60_000),
+    );
+    let gateway = gateway_pic.make_live(None);
+    let proof = std::process::Command::new("node")
+        .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web"))
+        .args(["--input-type=module", "-e", r#"
+            import assert from 'node:assert/strict';
+            import { connectPrepared, readPreparedCatalogue, readPreparedReply } from './prepared-spike-client.mjs';
+            const [host, canisterId, ...proposals] = process.argv.slice(1);
+            const connection = await connectPrepared({ host, canisterId, local: true });
+            const { rows } = await readPreparedCatalogue(await connection.catalogue(), connection.trust);
+            for (const id of proposals.map(BigInt)) {
+              const { result_sha256: [revision] } = rows.find(row => row.id === id);
+              const result = await readPreparedReply(await connection.result(id, revision), connection.trust);
+              assert.equal(result.snapshot.proposal[0], id);
+              assert.ok(result.review.report.scenarios[0].completed && result.membership);
+            }
+        "#, gateway.as_str(), &pilot.reviewer.to_text(), &SLOW.to_string(), &TRANSIENT.to_string(), &OMITTED.to_string()])
+        .output().unwrap();
+    gateway_pic.stop_live();
+    assert!(
+        proof.status.success(),
+        "{}",
+        String::from_utf8_lossy(&proof.stderr)
+    );
+    assert_eq!(calls(), checked);
+
+    // The scheduled guard must yield to an ordinary foreground request
+    // without admitting a competing expensive capture.
+    pilot.schedule(true);
+    for _ in 0..40 {
+        pilot.pic.advance_time(Duration::from_millis(100));
+        pilot.pic.tick();
+        if pilot.catalogue().service.unwrap().state == "Checking proposal sources" {
+            break;
+        }
+    }
+    assert_eq!(
+        pilot.catalogue().service.unwrap().state,
+        "Checking proposal sources"
+    );
+    let foreground = || {
+        call::<Result<LiveResponse<LiveReview>, String>>(
+            &pilot.pic,
+            pilot.reviewer,
+            pilot.viewer,
+            "review_on_demand",
+            encode_one(vec![RETAINED]).unwrap(),
+        )
+    };
+    assert!(
+        matches!(foreground(), Err(reason) if reason == "another on-demand request is running")
+    );
+    settle_until(
+        &|c| {
+            c.service
+                .as_ref()
+                .and_then(|s| s.acquisition.as_ref())
+                .is_some_and(|counts| counts.foreground_yields > 0)
+        },
+        300,
+    );
+    assert!(foreground().unwrap().outcome.unwrap().report.scenarios[0].completed);
+
+    // A deadline or list omission cannot retire an accepted open observation.
+    // Require the public exact lifecycle recheck to retire a closed revision.
+    pilot.schedule(false);
+    configure_delay(SLOW, 0u64);
+    let closed_deadline = pilot.now() / 1_000_000_000;
+    let closing_revision = read(&pilot.pic, pilot.reviewer, pilot.viewer, SLOW)
+        .1
+        .result_sha256
+        .unwrap();
+    pilot.proposal(
+        SLOW,
+        31,
+        PreparedPilot::membership_payload(),
+        2,
+        2,
+        closed_deadline,
+    );
+    pilot.schedule(true);
+    settle_until(
+        &|c| {
+            c.rows.iter().any(|row| {
+                row.id == SLOW
+                    && row.state == "Voting closed"
+                    && row.result_sha256.is_none()
+                    && row
+                        .observed
+                        .as_ref()
+                        .is_some_and(|observation| observation.hydrated == Some(true))
+            })
+        },
+        1450,
+    );
+    assert!(
+        read_result(
+            &pilot.pic,
+            pilot.reviewer,
+            pilot.viewer,
+            SLOW,
+            closing_revision
+        )
+        .is_err()
+    );
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, RETAINED)
+            .1
+            .result_sha256,
+        Some(accepted)
+    );
+    pilot.schedule(false);
+
+    // Restore the exact current production WASM while paused and verify that
+    // it can read candidate state and the original accepted revision.
+    let before_rollback = read(&pilot.pic, pilot.reviewer, pilot.viewer, RETAINED)
+        .0
+        .snapshot_bytes;
+    pilot.upgrade_from_release(&predecessor);
+    assert!(!pilot.catalogue().service.unwrap().enabled);
+    assert_eq!(
+        read(&pilot.pic, pilot.reviewer, pilot.viewer, RETAINED)
+            .0
+            .snapshot_bytes,
+        before_rollback
+    );
+    println!(
+        "MIXED_FIDUCIARY {}",
+        serde_json::json!({
+            "listed": coverage.proposals_observed, "prepared": 4,
+            "elapsedVirtualNanoseconds": ready_at - began,
+            "olderSupportedAdmissions": 3,
+            "sourceCallsSinceCutover": stats.source_calls - before.source_calls,
+            "peakBatchPrepaymentCycles": stats.peak_batch_prepayment,
+            "accountedCycles": charged, "observedBalanceDecrease": balance_decrease,
+            "temporarySourceRejects": diagnostics.other_source_rejects,
+            "unpreparedClassifications": {
+                "unsupported": coverage.unsupported, "recognisedOnly": coverage.recognised_only,
+                "historicalUnavailable": coverage.historical_unavailable,
+            },
+            "physicalIndividualCallsByProposal": checked,
+        })
+    );
+
+    fn super_reader() -> Principal {
+        id(196, 9)
+    }
 }

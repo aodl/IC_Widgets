@@ -816,13 +816,19 @@ impl Request {
         let (parallel, timeout) = (PARALLEL, 10);
         #[cfg(feature = "prepared-results")]
         let (parallel, timeout) = if self.scheduled.is_some() {
-            (2, 3)
+            // Production deadline rejects were first-call get_proposal_info
+            // failures. Keep the shorter wait for pages and Registry reads.
+            (2, if method == "get_proposal_info" { 5 } else { 3 })
         } else {
             (parallel, timeout)
         };
         for batch in requests.chunks(parallel) {
             let seconds = self.deadline.saturating_sub(time()) / SECOND;
             if seconds == 0 {
+                #[cfg(feature = "prepared-results")]
+                if let Some(scheduled) = &mut self.scheduled {
+                    scheduled.job_deadline = true;
+                }
                 return Err(LiveError::Deadline);
             }
             let calls: Vec<_> = batch
@@ -901,6 +907,10 @@ impl Request {
                 return Err(LiveError::SourceBytes);
             }
             if time() >= self.deadline {
+                #[cfg(feature = "prepared-results")]
+                if let Some(scheduled) = &mut self.scheduled {
+                    scheduled.job_deadline = true;
+                }
                 return Err(LiveError::Deadline);
             }
         }
