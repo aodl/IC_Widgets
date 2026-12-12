@@ -5314,7 +5314,7 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
     let start = pilot.now();
     let start_cycles = pilot.pic.cycle_balance(pilot.reviewer);
     pilot
-        .start_bounded(pilot.controller, 1_800, 500_000_000_000)
+        .start_bounded(pilot.controller, 3_600, 500_000_000_000)
         .unwrap();
     let discovered = wait("full mixed catalogue after delayed pages", 140, &|state| {
         state.complete_discovery
@@ -5573,7 +5573,15 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
         .expect("foreground within bound")
         .unwrap();
     let foreground: Result<LiveResponse<LiveReview>, String> = decode_one(&result).unwrap();
-    assert!(foreground.unwrap().outcome.unwrap().report.scenarios[0].completed);
+    let foreground = foreground.unwrap();
+    assert!(foreground.outcome.unwrap().report.scenarios[0].completed);
+    println!(
+        "PIPELINE_FOREGROUND {}",
+        serde_json::json!({
+            "seconds":(foreground.usage.finished_at-foreground.usage.started_at) as f64/1e9,
+            "calls":foreground.usage.calls,"temporaryCycles":foreground.usage.peak_batch_reservation,
+        })
+    );
 
     let [small, large] = bases.as_slice() else {
         unreachable!()
@@ -5596,7 +5604,27 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
             })
         },
     );
+    println!("PIPELINE_SAME_PIN pin={}", small.2);
+    let before_new_head = wait(
+        "settle existing acquisition before advancing the fixture clock",
+        130,
+        &|c| c.service.as_ref().unwrap().state != "Checking proposal sources",
+    );
+    let larger_due = before_new_head
+        .rows
+        .iter()
+        .find(|row| row.id == large.0)
+        .unwrap()
+        .evidence_basis
+        .as_ref()
+        .unwrap()
+        .refresh_after_ns;
+    pilot.schedule(false);
     put("prepared_readiness_fixture_change".into(), vec![1]);
+    pilot
+        .pic
+        .advance_time(Duration::from_nanos(larger_due.saturating_sub(pilot.now())));
+    pilot.schedule(true);
     let refreshed = wait(
         "a newer Registry head produces a refreshed, complete result",
         320,
@@ -5614,6 +5642,13 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
     );
     let replacement = refreshed.rows.iter().find(|row| row.id == large.0).unwrap();
     assert_ne!(replacement.result_sha256, Some(large.1));
+    let (_, refreshed_signed) = read(&pilot.pic, pilot.reviewer, pilot.viewer, large.0);
+    assert_eq!(refreshed_signed.result_schema, Some(7));
+    let (_, _, response, receipts, wire, profiles): PipelineMembershipResult =
+        candid::decode_args(refreshed_signed.result.as_ref().unwrap()).unwrap();
+    assert!(response.report.scenarios[0].completed && wire.is_some());
+    assert!(receipts.iter().all(|receipt| receipt.reject.is_none()));
+    assert_eq!(profiles.nodes.len(), 14);
     println!(
         "PIPELINE_REFRESH pin={:?}",
         replacement
@@ -5663,6 +5698,12 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
             .any(|row| row.id == large.0 && row.result_sha256.is_some())
     );
     assert!(expired.service.unwrap().pilot.unwrap().accounted_cycles <= 500_000_000_000);
+    let (accepted_proof, accepted) = read(&pilot.pic, pilot.reviewer, pilot.viewer, large.0);
+    pilot.upgrade_from_release(&predecessor);
+    let (rolled_back, restored) = read(&pilot.pic, pilot.reviewer, pilot.viewer, large.0);
+    assert_eq!(accepted.result, restored.result);
+    assert_eq!(accepted_proof.snapshot_bytes, rolled_back.snapshot_bytes);
+    assert!(!pilot.catalogue().service.unwrap().enabled);
     println!(
         "PIPELINE_SETTLED held accepted evidence through foreground contention, same-pin refresh, confirmed closure and pilot expiry"
     );
