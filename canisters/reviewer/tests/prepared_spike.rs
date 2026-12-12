@@ -5150,6 +5150,15 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
             encode_args((key, Some(payload))).unwrap(),
         );
     };
+    put(
+        "subnet_list".into(),
+        pb::subnet::v1::SubnetListRecord {
+            subnets: (0..126)
+                .map(|subnet| id(22, subnet).as_slice().to_vec())
+                .collect(),
+        }
+        .encode_to_vec(),
+    );
     for (subnet, first, size) in [(0, 1, 7), (1, 51, 13)] {
         put(
             format!("subnet_record_{}", id(22, subnet)),
@@ -5386,6 +5395,8 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
             Topology,
         ) = candid::decode_args(state.result.as_ref().unwrap()).unwrap();
         assert!(response.report.scenarios[0].completed && wire.is_some());
+        assert_eq!(response.listed_subnets, 1);
+        assert_eq!(response.total_listed_subnets, Some(126));
         assert_eq!(profiles.nodes.len(), size + 1);
         assert!(
             profiles
@@ -5407,7 +5418,14 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
         );
         assert!(receipts.iter().all(|r| r.reject.is_none()));
         let revision = state.result_sha256.unwrap();
-        let second = read_result(&pilot.pic, pilot.reviewer, super_reader(), id, revision).unwrap();
+        let second = read_result(
+            &pilot.pic,
+            pilot.reviewer,
+            Principal::self_authenticating(b"readiness independent reader"),
+            id,
+            revision,
+        )
+        .unwrap();
         assert_eq!(proof.snapshot_bytes, second.snapshot_bytes);
         let basis = ready
             .rows

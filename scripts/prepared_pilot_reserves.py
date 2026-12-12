@@ -90,7 +90,8 @@ def monitor_stream(lines, output, settlement_seconds=135):
         }), file=output, flush=True)
         if verdict not in ("funded", "await-foreground-settlement"):
             return 2
-    return 0
+    # Losing the observation stream while awaiting settlement is a stop.
+    return 2 if monitor.pending_until is not None else 0
 
 
 if __name__ == "__main__":

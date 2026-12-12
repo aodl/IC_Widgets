@@ -60,5 +60,14 @@ class ReserveTests(unittest.TestCase):
                          ["funded", "await-foreground-settlement", "funded"])
 
 
+    def test_ending_the_observation_stream_during_settlement_stops(self):
+        inputs = [
+            json.dumps({"at": 0, "cycles": asdict(self.sample)}),
+            json.dumps({"at": 30, "foreground_started_at": 20,
+                        "cycles": asdict(replace(self.sample, liquid=2940))}),
+        ]
+        self.assertEqual(monitor_stream(inputs, io.StringIO()), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
