@@ -5262,7 +5262,7 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
             "configure_pipeline_delay",
             encode_args((
                 delay,
-                vec![3_200u64, 3_700, 3_900, 6_100, 4_400, 2_800, 2_900],
+                vec![4_250u64, 4_750, 3_900, 6_100, 4_400, 2_800, 2_900],
             ))
             .unwrap(),
         );
