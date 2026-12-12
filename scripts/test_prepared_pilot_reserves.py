@@ -3,7 +3,7 @@ import json
 import unittest
 from dataclasses import asdict, replace
 
-from prepared_pilot_reserves import ReserveMonitor, ReserveSample, monitor_stream
+from prepared_pilot_reserves import ReserveMonitor, ReserveSample, live_reserve_sample, monitor_stream
 
 
 class ReserveTests(unittest.TestCase):
@@ -67,6 +67,29 @@ class ReserveTests(unittest.TestCase):
                         "cycles": asdict(replace(self.sample, liquid=2940))}),
         ]
         self.assertEqual(monitor_stream(inputs, io.StringIO()), 2)
+
+
+    def test_live_observation_accounts_for_held_background_job(self):
+        settings = {"freezing_threshold": "2_592_000"}
+        gate = dict(certifiedModule="ab", settings=settings, stableBytes=8,
+                    stableGrowthRemainingBytes=2, foregroundPrepay=925, foregroundContingency=100,
+                    protectedOperatingRollback=1628, projectedIdleCyclesPerDay=24,
+                    pilotAllowance=500, pilotDeadlineNs=7_200_000_000_000)
+        status = {"module_hash": [[171]], "settings": settings, "status": {"running": None},
+                  "memory_metrics": {"stable_memory_size": 8}, "idle_cycles_burned_per_day": 24,
+                  "cycles": 3010, "reserved_cycles": 0}
+        report = {"checkedAt": "1970-01-01T00:00:00Z", "trust": "IC root",
+                  "scheduler": {"enabled": True, "pilot": {"deadlineNs": "7200000000000",
+                                                           "allowanceCycles": "500", "accountedCycles": "250"}}}
+        candidate = live_reserve_sample(gate, status, report, 0)
+        self.assertEqual(candidate.background_remaining, 250)
+        self.assertEqual(candidate.verified_foreground_prepaid, 0)
+        self.assertEqual(ReserveMonitor(135).assess(candidate, 0), "funded")
+        with self.assertRaisesRegex(ValueError, "operator observation"):
+            live_reserve_sample(gate, status, report, 31)
+        report["scheduler"]["pilot"]["deadlineNs"] = "8000000000000"
+        with self.assertRaisesRegex(ValueError, "window changed"):
+            live_reserve_sample(gate, status, report, 0)
 
 
 if __name__ == "__main__":

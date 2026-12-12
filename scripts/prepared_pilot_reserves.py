@@ -2,6 +2,8 @@
 import json
 import sys
 from dataclasses import asdict, dataclass
+from datetime import datetime
+from math import ceil
 
 
 @dataclass(frozen=True)
@@ -64,6 +66,48 @@ class ReserveMonitor:
         if now >= self.pending_until:
             return "foreground-provision-shortfall"
         return "await-foreground-settlement"
+
+
+def live_reserve_sample(gate, status, catalogue, now):
+    """Adapt authenticated management status and the existing certified operator report."""
+    def number(value):
+        return int(str(value).replace("_", ""))
+
+    verified_at = datetime.fromisoformat(catalogue["checkedAt"].replace("Z", "+00:00")).timestamp()
+    if catalogue["trust"] != "IC root" or abs(now - verified_at) > 30:
+        raise ValueError("the certified operator observation is unavailable or too far from the resource sample")
+    if bytes(status["module_hash"][0]).hex() != gate["certifiedModule"] or status["settings"] != gate["settings"]:
+        raise ValueError("the module identity or management settings changed")
+    if status["status"] != {"running": None}:
+        raise ValueError("Reviewer is not running")
+    stable = number(status["memory_metrics"]["stable_memory_size"])
+    if stable > gate["stableBytes"] + gate["stableGrowthRemainingBytes"]:
+        raise ValueError("stable allocation exceeds the protected growth provision")
+
+    service = catalogue["scheduler"]
+    pilot = service["pilot"]
+    allowance = number(pilot["allowanceCycles"])
+    accounted = number(pilot["accountedCycles"])
+    if allowance != gate["pilotAllowance"] or not 0 <= accounted <= allowance:
+        raise ValueError("unexpected pilot accounting")
+    deadline = number(pilot["deadlineNs"]) / 1e9
+    if number(pilot["deadlineNs"]) != gate["pilotDeadlineNs"]:
+        raise ValueError("the authorised pilot window changed")
+    baseline_idle = gate["projectedIdleCyclesPerDay"]
+    idle = max(baseline_idle, number(status["idle_cycles_burned_per_day"]))
+    added_idle = idle - baseline_idle
+    freezing_seconds = number(gate["settings"]["freezing_threshold"])
+    protected = gate["protectedOperatingRollback"] + added_idle * 21 + ceil(added_idle * freezing_seconds / 86_400)
+    active = service["enabled"]
+    return ReserveSample(
+        liquid=number(status["cycles"]),
+        protected=protected,
+        background_remaining=allowance - accounted if active else 0,
+        foreground_provision=gate["foregroundPrepay"] if active else 0,
+        foreground_contingency=gate["foregroundContingency"],
+        idle_remaining=ceil(idle * max(0, deadline - now) / 86_400) if active else 0,
+        management_reserved=number(status["reserved_cycles"]),
+    )
 
 
 def monitor_stream(lines, output, settlement_seconds=135):
