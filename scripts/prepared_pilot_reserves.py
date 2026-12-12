@@ -32,6 +32,10 @@ class ReserveMonitor:
     last_fully_funded_at: float | None = None
     pending_until: float | None = None
 
+    def __post_init__(self):
+        if not 120 <= self.settlement_seconds <= 150:
+            raise ValueError("settlement must cover the request deadline with bounded slack")
+
     def assess(self, sample: ReserveSample, now: float, foreground_started_at: float | None = None) -> str:
         """The optional start time comes from a timed attended request.
 
@@ -97,7 +101,10 @@ def live_reserve_sample(gate, status, catalogue, now):
     idle = max(baseline_idle, number(status["idle_cycles_burned_per_day"]))
     added_idle = idle - baseline_idle
     freezing_seconds = number(gate["settings"]["freezing_threshold"])
-    protected = gate["protectedOperatingRollback"] + added_idle * 21 + ceil(added_idle * freezing_seconds / 86_400)
+    added_freezing = (added_idle * freezing_seconds + 86_399) // 86_400
+    protected = gate["protectedOperatingRollback"] + added_idle * 21 + added_freezing
+    idle_seconds = ceil(max(0, deadline - now))
+    idle_remaining = (idle * idle_seconds + 86_399) // 86_400
     active = service["enabled"]
     return ReserveSample(
         liquid=number(status["cycles"]),
@@ -105,15 +112,13 @@ def live_reserve_sample(gate, status, catalogue, now):
         background_remaining=allowance - accounted if active else 0,
         foreground_provision=gate["foregroundPrepay"] if active else 0,
         foreground_contingency=gate["foregroundContingency"],
-        idle_remaining=ceil(idle * max(0, deadline - now) / 86_400) if active else 0,
+        idle_remaining=idle_remaining if active else 0,
         management_reserved=number(status["reserved_cycles"]),
     )
 
 
 def monitor_stream(lines, output, settlement_seconds=135):
     """Emit the operator verdict and both floors for each chronological observation."""
-    if not 120 <= settlement_seconds <= 150:
-        raise ValueError("settlement must cover the request deadline with bounded slack")
     monitor = ReserveMonitor(settlement_seconds)
     previous = float("-inf")
     for line in lines:
