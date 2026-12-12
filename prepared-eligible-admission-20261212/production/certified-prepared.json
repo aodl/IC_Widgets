@@ -1,11 +1,11 @@
 {
   "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
   "trust": "IC root",
-  "checkedAt": "2026-12-11T23:57:03.553Z",
+  "checkedAt": "2026-12-12T00:15:08.741Z",
   "discovery": {
     "complete": false,
     "observedAtNs": "1797025213167364565",
-    "ageSeconds": 8210.385635435
+    "ageSeconds": 9295.573635435
   },
   "scheduler": {
     "enabled": false,
@@ -29,49 +29,49 @@
       "proposal": "145690",
       "analysis": "No prepared analysis for this action",
       "votingObservationAtNs": "1797025161062818036",
-      "votingObservationAgeSeconds": 8262.490181964
+      "votingObservationAgeSeconds": 9347.678181964
     },
     {
       "proposal": "145689",
       "analysis": "Historical before-state unavailable",
       "votingObservationAtNs": "1797025227165372972",
-      "votingObservationAgeSeconds": 8196.387627028
+      "votingObservationAgeSeconds": 9281.575627028
     },
     {
       "proposal": "145688",
       "analysis": "No prepared analysis for this action",
       "votingObservationAtNs": "1797025148395699051",
-      "votingObservationAgeSeconds": 8275.157300949
+      "votingObservationAgeSeconds": 9360.345300949
     },
     {
       "proposal": "145687",
       "analysis": "No prepared analysis for this action",
       "votingObservationAtNs": "1797025217988846776",
-      "votingObservationAgeSeconds": 8205.564153224
+      "votingObservationAgeSeconds": 9290.752153224
     },
     {
       "proposal": "145686",
       "analysis": "No prepared analysis for this action",
       "votingObservationAtNs": "1797025139777037214",
-      "votingObservationAgeSeconds": 8283.775962786
+      "votingObservationAgeSeconds": 9368.963962786
     },
     {
       "proposal": "145685",
       "analysis": "No prepared analysis for this action",
       "votingObservationAtNs": "1797025175209073223",
-      "votingObservationAgeSeconds": 8248.343926777
+      "votingObservationAgeSeconds": 9333.531926777
     },
     {
       "proposal": "145684",
       "analysis": "Recognised instruction; no code analysis",
       "votingObservationAtNs": "1797025169533353187",
-      "votingObservationAgeSeconds": 8254.019646813
+      "votingObservationAgeSeconds": 9339.207646813
     },
     {
       "proposal": "145683",
       "analysis": "Recognised instruction; no code analysis",
       "votingObservationAtNs": "1797025165668339016",
-      "votingObservationAgeSeconds": 8257.884660984
+      "votingObservationAgeSeconds": 9343.072660984
     }
   ]
 }

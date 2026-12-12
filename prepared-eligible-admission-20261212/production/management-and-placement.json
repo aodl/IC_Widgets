@@ -1,6 +1,6 @@
 {
-  "startedAt": "2026-12-11T23:56:45Z",
-  "finishedAt": "2026-12-11T23:56:59Z",
+  "startedAt": "2026-12-12T00:13:40Z",
+  "finishedAt": "2026-12-12T00:14:51Z",
   "tariff": {
     "referenceNodes": 13,
     "storageCyclesPerGiBSecond": 317500,
@@ -15,7 +15,7 @@
       "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
       "signingNodes": 34,
       "certifiedModule": "b653d8e9dd43737128547c9931c4c7a0b5cf49d35ecc848a1d8f369dd11be0a9",
-      "certifiedAt": "2026-12-11T23:56:50.225Z",
+      "certifiedAt": "2026-12-12T00:14:06.798Z",
       "certifiedControllers": [
         "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
         "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
@@ -45,7 +45,7 @@
         "wasm_memory_limit": "3_221_225_472",
         "wasm_memory_threshold": "0"
       },
-      "liquid": 3149202506423,
+      "liquid": 3149011343317,
       "stableBytes": 184614912,
       "reserved": 0,
       "projectedIdleCyclesPerDay": 15556753079,
@@ -55,8 +55,47 @@
       "registry": {
         "requestedVersion": 67258,
         "recordMutationVersion": 67201,
-        "observedAt": "2026-12-11T23:56:59.396Z"
+        "observedAt": "2026-12-12T00:14:50.336Z"
       }
+    },
+    "inspector": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "certifiedModule": "7a249a9422299e1359290ec60493f6439e9493bda477bde81e1a8536da756436",
+      "certifiedAt": "2026-12-12T00:14:10.129Z",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "liquid": 646267887806,
+      "stableBytes": 0,
+      "reserved": 0
     }
   }
 }

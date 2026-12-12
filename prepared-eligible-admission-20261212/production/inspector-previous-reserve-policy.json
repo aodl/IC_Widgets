@@ -1,0 +1,14 @@
+{
+  "targets": {
+    "inspector": {
+      "signingNodes": 13,
+      "candidateGzip": {
+        "bytes": 1301755,
+        "sha256": "7a249a9422299e1359290ec60493f6439e9493bda477bde81e1a8536da756436"
+      },
+      "moduleGrowthAllowanceBytes": 1114112,
+      "projectedIdleCyclesPerDay": 973794775,
+      "floorCycles": 0
+    }
+  }
+}

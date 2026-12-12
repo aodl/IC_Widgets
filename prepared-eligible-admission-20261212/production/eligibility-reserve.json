@@ -1,6 +1,6 @@
 {
-  "sampledAt": "2026-12-11T23:56:59Z",
-  "installedLiquidCycles": 3149202506423,
+  "sampledAt": "2026-12-12T00:14:51Z",
+  "installedLiquidCycles": 3149011343317,
   "installedReservedCycles": 0,
   "installedStableBytes": 184614912,
   "candidateRawGrowthBytes": 106355,
@@ -13,7 +13,7 @@
   "candidateFullInstallPrepaymentCycles": 784628461539,
   "exactRollbackFullPrepaymentCycles": 784628461539,
   "installGateCycles": 2413013757731,
-  "installMarginCycles": 736188748692,
+  "installMarginCycles": 735997585586,
   "installFundingShortfallCycles": 0,
   "protectedPostInstallCycles": 1628385296192,
   "pilotAccountedAllowanceCycles": 500000000000,
@@ -21,6 +21,6 @@
   "temporaryForegroundProvisionCycles": 925000000000,
   "separateForegroundContingencyCycles": 100000000000,
   "pilotPostInstallGateCycles": 3154682284484,
-  "subsequentPilotFundingIfInstallFullyRefundedCycles": 5479778061,
-  "subsequentPilotFundingIfFullInstallPrepaymentDebitedCycles": 790108239600
+  "subsequentPilotFundingIfInstallFullyRefundedCycles": 5670941167,
+  "subsequentPilotFundingIfFullInstallPrepaymentDebitedCycles": 790299402706
 }

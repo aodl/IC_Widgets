@@ -1,0 +1,8 @@
+   Compiling nexus-frontend v0.1.0 (/home/codexdev/src/IC_Widgets_Proposal_Overview/canisters/frontend)
+    Finished `release` profile [optimized] target(s) in 5m 08s
+3427839 /home/codexdev/src/IC_Widgets_Proposal_Overview/.local/prepared-inspector-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+1301697 /home/codexdev/src/IC_Widgets_Proposal_Overview/.local/prepared-inspector-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+4729536 total
+9b41a33f41ebe974c02aecb9accdc4548115062cf3f71f2937f7443c5f63a023  /home/codexdev/src/IC_Widgets_Proposal_Overview/.local/prepared-inspector-target/wasm32-unknown-unknown/release/nexus_frontend.wasm
+39748e61cc59a9ee2e0560fbba5d61aee7f2231765ae5cd5e5cfcc7f2f539f24  /home/codexdev/src/IC_Widgets_Proposal_Overview/.local/prepared-inspector-target/wasm32-unknown-unknown/release/nexus_frontend.wasm.gz
+DONE 0

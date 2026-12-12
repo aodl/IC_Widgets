@@ -1,0 +1,23 @@
+{
+  "sampledAt": "2026-12-12T00:14:51Z",
+  "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+  "signingNodes": 13,
+  "certifiedModule": "7a249a9422299e1359290ec60493f6439e9493bda477bde81e1a8536da756436",
+  "installedLiquidCycles": 646267887806,
+  "installedReservedCycles": 0,
+  "installedStableBytes": 0,
+  "candidateRawGrowthBytes": 128,
+  "moduleGrowthAllowanceBytes": 1114112,
+  "observedIdleCyclesPerDay": 984739402,
+  "projectedIdleCyclesPerDay": 1013202781,
+  "freezingReserveCycles": 30396083430,
+  "additional14IdleDaysCycles": 14184838934,
+  "additional7DayPracticalBufferCycles": 7092419467,
+  "floorCycles": 0,
+  "candidateFullInstallPrepaymentCycles": 300005000000,
+  "exactRollbackFullPrepaymentCycles": 300005000000,
+  "installGateCycles": 651683341831,
+  "installMarginCycles": -5415454025,
+  "installFundingShortfallCycles": 5415454025,
+  "protectedPostInstallCycles": 351678341831
+}

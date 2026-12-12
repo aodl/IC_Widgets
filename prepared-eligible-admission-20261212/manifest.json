@@ -3,7 +3,7 @@
   "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
   "productionAction": "None",
   "pullRequest": "https://github.com/aodl/IC_Widgets/pull/36",
-  "localQualificationRevision": "06546cf55d6c21068277e046e5b5e7787b004537",
+  "localQualificationRevision": "8334f2a1b94863854d3c49d777f69dbf4beb3a31",
   "packages": {
     "candidate": {
       "gzip": {
@@ -40,5 +40,37 @@
     "reservationPerJobCycles": 250000000000,
     "pilotAccountedCycles": 500000000000,
     "dailyAccountedCycles": 960000000000
+  },
+  "inspectorCompanion": {
+    "scope": "Empty preparation list copy only",
+    "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+    "candidate": {
+      "source": "5b9e70742b792b5d08556b07efc149ff595e3f47",
+      "tree": "a86c28ffa494d49184df2c37243db296b20a7dba",
+      "gzip": {
+        "path": "candidate/inspector.wasm.gz",
+        "sha256": "39748e61cc59a9ee2e0560fbba5d61aee7f2231765ae5cd5e5cfcc7f2f539f24",
+        "bytes": 1301697
+      },
+      "raw": {
+        "path": "candidate/inspector.wasm",
+        "sha256": "9b41a33f41ebe974c02aecb9accdc4548115062cf3f71f2937f7443c5f63a023",
+        "bytes": 3427839
+      }
+    },
+    "predecessor": {
+      "source": "5b22711dc86e3b5fe430768c4a0110f372c20487",
+      "tree": "6d5a9fb09e5c1742bdaa11844eedf69dafd39f25",
+      "gzip": {
+        "path": "predecessor/inspector.wasm.gz",
+        "sha256": "7a249a9422299e1359290ec60493f6439e9493bda477bde81e1a8536da756436",
+        "bytes": 1301755
+      },
+      "raw": {
+        "path": "predecessor/inspector.wasm",
+        "sha256": "bde2a7703cdff366abfb76ae6e3a1fb39fcea06ebeb84431d3162889f06e26d8",
+        "bytes": 3427711
+      }
+    }
   }
 }
