@@ -35,7 +35,7 @@ The exact predecessor's three-second first-page waits produced a zero-row incomp
 
 Both results contained complete topology for their selected committee and verified through the certified HTTP client. Two independent readers added no Governance or Registry calls. The largest measured job fit below the 120-second request deadline. Across the initial settled workload the peak temporary batch quote was **220,228,576,612 cycles**, the pilot accounted **2,583,073,751 cycles**, and Reviewer liquid decreased by **1,949,682,362 cycles**. One foreground request received the normal busy response while a source batch was active. The scheduler yielded and retry produced a completed review in 12.75 virtual seconds. The test preserved accepted evidence at same-pin revalidation, captured a complete result at Registry 71, retired the exact closed revision, paused at the pilot deadline, and restored the exact installed predecessor while retaining an accepted snapshot byte-for-byte. Clock jumps exercised due and expiry conditions. This is a bounded replay, with neither a continuous full-window soak nor a fresh mainnet pilot.
 
-[Full delayed-pipeline transcript](verification/pipeline-full.log) · [Reproduction](verification/reproduce.md) · [Rust unit tests](verification/unit.log) · [Monitor unit tests](verification/monitor-units.log) · [Authenticated and certified input replay](verification/monitor-authenticated-replay.jsonl)
+[Full delayed-pipeline transcript](verification/pipeline-full.log) · [Reproduction](verification/reproduce.md) · [Rust unit tests](verification/unit.log) · [Monitor unit tests](verification/monitor-units.log) · [Focused pagination, low-liquidity and daily-budget regressions](verification/focused.log) · [Authenticated and certified input replay](verification/monitor-authenticated-replay.jsonl)
 
 ## Exact packages and prospective gates
 
@@ -45,4 +45,10 @@ Read-only observations finished on **12 December at 16:44:33 UTC**. Reviewer sti
 
 [Management and placement](production/management-and-placement.json) · [Exact gate](production/prospective-gate.json) · [Paused certificate reading](production/certified-paused.json) · [Disabled collector](production/legacy-collector.json) · [ICP cycle costs](https://docs.internetcomputer.org/references/cycle-costs/)
 
+The stacked IC Widgets PRs and Nexus PR #14 retain their existing heads and bases. [PR ancestry](verification/pr-ancestry.jsonl)
+
 Production preparation stays paused. The rehearsal establishes useful certified results for the two tested workloads and stated latency envelope. A single measured production observation cannot establish tail latency, successful operation on every supported action, or sustained cost and result availability on mainnet. Keep the current limits and the separate installation and pilot review decisions.
+
+## Hosted checks
+
+The [maintained backend verification on the final pushed head](https://github.com/aodl/IC_Widgets/actions/runs/48999243690) and the [PR verification](https://github.com/aodl/IC_Widgets/actions/runs/48999247500) run against the final qualification source. The stronger 34-node exact-package test is an explicit fixture run, recorded separately above.

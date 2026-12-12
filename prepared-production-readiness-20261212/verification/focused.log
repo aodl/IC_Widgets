@@ -1,0 +1,37 @@
+
+prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-1b365f9777a88cef)
+
+running 1 test
+test prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails ... 2026-12-12T16:46:10.082681Z  INFO pocket_ic_server: The PocketIC server is listening on port 43611
+A failed continuation left accepted bytes intact. Complete two-row pages found an older proposal and individual hydration supplied its omitted payload.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 17.90s
+
+
+prepared_pilot_waits_for_liquid_cycles_without_hiding_accepted_evidence
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-1b365f9777a88cef)
+
+running 1 test
+test prepared_pilot_waits_for_liquid_cycles_without_hiding_accepted_evidence ... 2026-12-12T16:46:28.174966Z  INFO pocket_ic_server: The PocketIC server is listening on port 43503
+At 129982101189 fixture cycles the certified catalogue retained its last scan and result through two waits. Automatic work resumed after restoring the fixture balance to 2629938384490 cycles.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 16.26s
+
+
+prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-1b365f9777a88cef)
+
+running 1 test
+test prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result ... 2026-12-12T16:46:44.758044Z  INFO pocket_ic_server: The PocketIC server is listening on port 35651
+PILOT_ALLOWANCE {"accountedCyclesBeforePause":750732099513,"afterRolloverAccountedCycles":674571166,"afterRolloverJobs":6,"allowance":960000000000,"interruptedReservations":3,"jobsBeforePause":5,"settledCallsBeforePause":72}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 18.73s
+
+DONE 0
