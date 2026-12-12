@@ -1,0 +1,1 @@
+Exact extracted candidate and installed-predecessor Candid passed didc in both directions. The candidate also satisfied the checked-in public interface.

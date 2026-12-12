@@ -1,0 +1,44 @@
+{
+  "scope": "Reviewer",
+  "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "productionAction": "None",
+  "pullRequest": "https://github.com/aodl/IC_Widgets/pull/36",
+  "localQualificationRevision": "06546cf55d6c21068277e046e5b5e7787b004537",
+  "packages": {
+    "candidate": {
+      "gzip": {
+        "path": "candidate/reviewer.wasm.gz",
+        "sha256": "869b1b3da8d79959850c91e0dbfbf31052204645f074348f5100487cfda48cca",
+        "bytes": 1438688
+      },
+      "raw": {
+        "path": "candidate/reviewer.wasm",
+        "sha256": "c3b9d4d1bbc1f743ceb600fb175dc454a92b476c4d452b57bfad5e6617528c07",
+        "bytes": 7929224
+      },
+      "source": "d214ed91d5d7983276d9b7bf57d34e3c5a4b34a3",
+      "tree": "867ee21c9cbcdbd92769e56e1c2b6d5fba57366a"
+    },
+    "predecessor": {
+      "gzip": {
+        "path": "predecessor/reviewer.wasm.gz",
+        "sha256": "b653d8e9dd43737128547c9931c4c7a0b5cf49d35ecc848a1d8f369dd11be0a9",
+        "bytes": 1420629
+      },
+      "raw": {
+        "path": "predecessor/reviewer.wasm",
+        "sha256": "a16e16605071ea8de739849fc7b60bcfdecc5adf12bc318ec564f085ef81d538",
+        "bytes": 7822869
+      },
+      "source": "21748333c51e27a2e704a2e2d9dea40493cccc8b",
+      "frozenEvidence": "cc58b05fc49719dece8874ffb67a8b46dd00c999",
+      "tree": "f7443593fc6e217900b71ba0f5e843e8bfd9f0e6"
+    }
+  },
+  "operatingLimits": {
+    "preparationSlots": 8,
+    "reservationPerJobCycles": 250000000000,
+    "pilotAccountedCycles": 500000000000,
+    "dailyAccountedCycles": 960000000000
+  }
+}

@@ -1,0 +1,10 @@
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Proposal_Overview/canisters/reviewer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.98s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_mixed_admission_captures_older_supported_work_at_production_prices ... 2026-12-11T23:53:02.204320Z  INFO pocket_ic_server: The PocketIC server is listening on port 35871
+MIXED_FIDUCIARY {"accountedCycles":3731013121,"elapsedVirtualNanoseconds":43100000007,"listed":15,"observedBalanceDecrease":2710377430,"olderSupportedAdmissions":3,"peakBatchPrepaymentCycles":220228576612,"physicalIndividualCallsByProposal":{"1001":4,"1002":5,"1003":5,"1004":1,"1013":1,"1016":1,"1019":1},"prepared":4,"sourceCallsSinceCutover":110,"temporarySourceRejects":1,"unpreparedClassifications":{"historicalUnavailable":4,"recognisedOnly":3,"unsupported":3}}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 135.82s
