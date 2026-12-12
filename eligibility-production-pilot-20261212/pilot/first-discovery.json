@@ -1,0 +1,53 @@
+{
+  "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "trust": "IC root",
+  "checkedAt": "2026-12-12T10:01:43.354Z",
+  "discovery": {
+    "complete": false,
+    "observedAtNs": "1797069689859346295",
+    "ageSeconds": 13.494653705,
+    "preparationCoverage": {
+      "source_issues": [
+        "Governance page: call rejected: 6 - Call deadline has expired.",
+        "Governance page: call rejected: 6 - Call deadline has expired."
+      ],
+      "eligible_not_admitted": 0,
+      "unresolved": 0,
+      "historical_unavailable": 0,
+      "unsupported": 0,
+      "hydration_failures": 0,
+      "missing_payload": 0,
+      "recognised_only": 0,
+      "proposals_observed": 0
+    }
+  },
+  "scheduler": {
+    "enabled": true,
+    "state": "Retry scheduled",
+    "jobsStarted": "40",
+    "sourceCalls": "68",
+    "sourceReplyBytes": "705740",
+    "dailyAccountedCycles": "541510842",
+    "dailyAllowanceCycles": "960000000000",
+    "observedJobDebitCycles": "4327070712",
+    "peakBatchPrepaymentCycles": "220228576612",
+    "lastSettledAtNs": "1797069689859346295",
+    "acquisition": {
+      "job_deadlines": "0",
+      "foreground_yields": "0",
+      "call_deadlines_by_method": [
+        [
+          "list_proposals",
+          "2"
+        ]
+      ],
+      "other_source_rejects": "0"
+    },
+    "pilot": {
+      "deadlineNs": "1797076884145387769",
+      "allowanceCycles": "500000000000",
+      "accountedCycles": "541510842"
+    }
+  },
+  "entries": []
+}
