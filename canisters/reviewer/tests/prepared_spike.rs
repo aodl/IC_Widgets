@@ -3760,7 +3760,7 @@ fn check_prepared_upgrade(drain: bool) {
 #[test]
 #[ignore = "requires exact candidate Reviewer and disposable canonical NNS sources"]
 fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
-    let pilot = PreparedPilot::start();
+    let mut pilot = PreparedPilot::start();
     let deadline = pilot.now() / 1_000_000_000 + 600;
     for (id, action, status, reward, end) in [
         (
@@ -3836,6 +3836,7 @@ fn prepared_pilot_distinguishes_capability_from_governance_lifecycle() {
     assert_eq!(coverage.unresolved, 3);
     assert_eq!(verified.service.unwrap().source_calls, 6);
     pilot.schedule(false);
+    check_browser(&mut pilot.pic, pilot.reviewer, "empty-preparation", None);
 }
 
 #[test]
