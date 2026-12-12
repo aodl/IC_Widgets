@@ -1,0 +1,140 @@
+{
+  "startedAt": "2026-12-12T10:01:24.145388+00:00",
+  "certifiedPausedAt": "2026-12-12T10:04:32.080613+00:00",
+  "secondsToCertifiedPause": 187.935,
+  "finalCertifiedAt": "2026-12-12T10:07:07.770Z",
+  "terminalState": "Paused",
+  "interventions": [
+    {
+      "at": "2026-12-12T10:04:20.243456+00:00",
+      "reason": "buffered balance shortfall 212078175436 cycles"
+    },
+    {
+      "at": "2026-12-12T10:04:21.692302+00:00",
+      "managementReturnCode": 0,
+      "output": "(variant { Ok })\n",
+      "error": ""
+    }
+  ],
+  "jobs": 4,
+  "scheduledSourceCalls": 10,
+  "scheduledSourceReplyBytes": 88431,
+  "accountedCycles": 2553825654,
+  "backgroundObservedCycles": 553825654,
+  "peakBatchPrepaymentBefore": 220228576612,
+  "peakBatchPrepaymentAfter": 220228576612,
+  "callDeadlineFailures": {
+    "list_proposals": 8
+  },
+  "overallJobDeadlines": 0,
+  "foregroundYields": 1,
+  "otherSourceRejects": 0,
+  "sourceScans": [
+    {
+      "secondsToRecordedScan": 5.714,
+      "checkedAt": "2026-12-12T10:01:43.354Z",
+      "complete": false,
+      "observedAtNs": "1797069689859346295",
+      "ageSeconds": 13.494653705,
+      "preparationCoverage": {
+        "source_issues": [
+          "Governance page: call rejected: 6 - Call deadline has expired.",
+          "Governance page: call rejected: 6 - Call deadline has expired."
+        ],
+        "eligible_not_admitted": 0,
+        "unresolved": 0,
+        "historical_unavailable": 0,
+        "unsupported": 0,
+        "hydration_failures": 0,
+        "missing_payload": 0,
+        "recognised_only": 0,
+        "proposals_observed": 0
+      }
+    },
+    {
+      "secondsToRecordedScan": 23.899,
+      "checkedAt": "2026-12-12T10:01:55.118Z",
+      "complete": false,
+      "observedAtNs": "1797069708044527774",
+      "ageSeconds": 7.073472226,
+      "preparationCoverage": {
+        "source_issues": [
+          "Governance page: call rejected: 6 - Call deadline has expired.",
+          "Governance page: call rejected: 6 - Call deadline has expired."
+        ],
+        "eligible_not_admitted": 0,
+        "unresolved": 0,
+        "historical_unavailable": 0,
+        "unsupported": 0,
+        "hydration_failures": 0,
+        "missing_payload": 0,
+        "recognised_only": 0,
+        "proposals_observed": 0
+      }
+    },
+    {
+      "secondsToRecordedScan": 126.078,
+      "checkedAt": "2026-12-12T10:03:43.808Z",
+      "complete": false,
+      "observedAtNs": "1797069810223550214",
+      "ageSeconds": 13.584449786,
+      "preparationCoverage": {
+        "source_issues": [
+          "Governance page: call rejected: 6 - Call deadline has expired.",
+          "Governance page: call rejected: 6 - Call deadline has expired."
+        ],
+        "eligible_not_admitted": 0,
+        "unresolved": 0,
+        "historical_unavailable": 0,
+        "unsupported": 0,
+        "hydration_failures": 0,
+        "missing_payload": 0,
+        "recognised_only": 0,
+        "proposals_observed": 0
+      }
+    }
+  ],
+  "observedEntryHistories": {},
+  "preparedResults": [],
+  "foreground": {
+    "proposal": "145679",
+    "selection": "#145679 \u00b7 Replace a node in subnet x4jtx\nSubnet x4jtx-5dnbo\u2026\nUndecided \u00b7 3d 1h left \u00b7 2026-12-15 11:05:41 UTC",
+    "discoveryMs": 38260,
+    "reviewMs": 24620,
+    "reviewStatus": "Reading pinned Registry evidence, calculating and checking Governance",
+    "completedStatus": "Membership calculation complete",
+    "acceptedCapture": true,
+    "publication": true,
+    "returned": true,
+    "observations": [],
+    "reviewerIngressMethods": {
+      "prepared_catalogue": 1,
+      "subnet_activity_cached": 2,
+      "observed_proposal_purpose": 1,
+      "begin_membership_review": 1,
+      "execute_membership_review": 1
+    },
+    "discoveryConditions": [
+      "Cross-proposal search incomplete \u00b7 0 references observed"
+    ],
+    "activityProposalIds": [
+      "145679",
+      "145680"
+    ]
+  },
+  "activationLiquid": 3161634703682,
+  "settledLiquid": 3158216166469,
+  "actualWindowBalanceDecrease": 3418537213,
+  "protectedMarginAfter": 1529830870277,
+  "pilotGateMarginAfter": 3533881985,
+  "stableBytesBefore": 184614912,
+  "stableBytesAfter": 184614912,
+  "settledReserved": 0,
+  "observations": 21,
+  "monitorErrors": [
+    {
+      "at": "2026-12-12T10:04:20.243305+00:00",
+      "error": "buffered balance shortfall 212078175436 cycles"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "proposal": "145679",
+  "registry": "67261",
+  "markdownMatchesDownloadedArchive": true,
+  "vote": "Pending",
+  "mapEntry": "map.png",
+  "mapBytes": 391592,
+  "archiveSha256": "eccf64196d4d7073afc535056090638357d523785ac3eaf761e33a864019fb81",
+  "mapSha256": "badce304e9662d653d974cec487f71c96eea757258a9c99c9fe2310f09abb983",
+  "markdownSha256": "d06f0c34f68eac6e60a94ad0134c53d63c0629ad56db76ac88855305a3c7bbf1",
+  "publishedGovernanceReview": false
+}
