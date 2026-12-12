@@ -97,6 +97,29 @@ fn list_proposals(request: ListRequest) -> ListResponse {
 #[cfg(feature = "slow-governance")]
 #[ic_cdk::update]
 async fn list_proposals(request: ListRequest) -> ListResponse {
+    if let Some((_, profile)) = PIPELINE_DELAY.get() {
+        let voting = !request.include_reward_status.is_empty();
+        let first = request.before_proposal.is_none();
+        let category = match (voting, first) {
+            (false, true) => 0,
+            (true, true) => 1,
+            (false, false) => 2,
+            (true, false) => 3,
+        };
+        delay_pipeline(category).await;
+        let mut reply = list_demo_proposals(&request).expect("pipeline demo listing");
+        if first {
+            // Larger first pages mirror the measured order of magnitude without
+            // copying production proposal text into the fixture.
+            for row in &mut reply.proposal_info {
+                if let Some(proposal) = &mut row.proposal {
+                    proposal.summary = "x".repeat(if voting { 3_500 } else { 4_500 });
+                }
+            }
+        }
+        assert!(profile[category] > 0);
+        return reply;
+    }
     if let Some(reply) = administration::list(&request)
         .or_else(|| boundary::list(&request))
         .or_else(|| replay::activity(&request))
@@ -123,6 +146,47 @@ fn delay_round() {}
 thread_local! {
     static DELAY_TARGET: std::cell::Cell<Option<Principal>> = const { std::cell::Cell::new(None) };
     static DELAYED_REGISTRY_READS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+    static PIPELINE_DELAY: std::cell::Cell<Option<(Principal, [u64; 7])>> = const { std::cell::Cell::new(None) };
+    static PIPELINE_CALLS: std::cell::Cell<[u32; 7]> = const { std::cell::Cell::new([0; 7]) };
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::update]
+fn configure_pipeline_delay(target: Principal, milliseconds: Vec<u64>) {
+    assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
+    let profile: [u64; 7] = milliseconds
+        .try_into()
+        .expect("one delay for each source stage");
+    assert!(profile.iter().all(|delay| (1..=8_000).contains(delay)));
+    PIPELINE_DELAY.set(Some((target, profile)));
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::query]
+fn pipeline_calls() -> Vec<u32> {
+    PIPELINE_CALLS.get().to_vec()
+}
+
+#[cfg(feature = "slow-governance")]
+async fn delay_pipeline(category: usize) {
+    if let Some((target, profile)) = PIPELINE_DELAY.get() {
+        let mut calls = PIPELINE_CALLS.get();
+        calls[category] += 1;
+        PIPELINE_CALLS.set(calls);
+        let until = ic_cdk::api::time() + profile[category] * 1_000_000;
+        for _ in 0..144 {
+            if ic_cdk::api::time() >= until {
+                break;
+            }
+            ic_cdk::call::Call::bounded_wait(target, "delay_round")
+                .await
+                .expect("fixture round");
+        }
+        assert!(
+            ic_cdk::api::time() >= until,
+            "fixture must advance virtual time"
+        );
+    }
 }
 
 #[cfg(feature = "slow-governance")]
@@ -337,7 +401,8 @@ fn enable_demo_listing() {
 #[ic_cdk::update]
 fn configure_demo_pagination(page_size: u32, reject_at_or_below: Option<u64>) {
     assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
-    assert!((1..=8).contains(&page_size));
+    let max = if MIXED_LIST.get().is_some() { 10 } else { 8 };
+    assert!((1..=max).contains(&page_size));
     DEMO_PAGINATION.set(Some((page_size, reject_at_or_below)));
 }
 
@@ -444,6 +509,7 @@ fn configure_mixed_delay(target: Principal, id: u64, milliseconds: u64) {
 #[cfg(feature = "slow-governance")]
 #[ic_cdk::update(manual_reply = true)]
 async fn get_proposal_info(id: u64) {
+    delay_pipeline(4).await;
     if let Some((target, _, milliseconds)) =
         MIXED_DELAY.get().filter(|(_, delayed, _)| *delayed == id)
     {
@@ -535,6 +601,7 @@ fn large() -> LargeValueChunkKeys {
     }
 }
 
+#[cfg(not(feature = "slow-governance"))]
 #[cfg_attr(
     feature = "boundary-fixture",
     unsafe(export_name = "canister_update get_latest_version")
@@ -544,10 +611,27 @@ fn large() -> LargeValueChunkKeys {
     unsafe(export_name = "canister_query get_latest_version")
 )]
 extern "C" fn latest() {
-    assert!(
-        msg_arg_data().is_empty(),
-        "latest must receive empty protobuf"
-    );
+    empty_protobuf(msg_arg_data());
+    reply_latest();
+}
+
+fn empty_protobuf(bytes: Vec<u8>) {
+    assert!(bytes.is_empty(), "latest must receive empty protobuf");
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::update(
+    name = "get_latest_version",
+    manual_reply = true,
+    decode_with = "empty_protobuf",
+    hidden = true
+)]
+async fn delayed_latest(_: ()) {
+    delay_pipeline(5).await;
+    reply_latest();
+}
+
+fn reply_latest() {
     if let Some(bytes) = administration::head() {
         msg_reply(bytes);
         return;
@@ -640,6 +724,7 @@ fn value(request: RegistryGetValueRequest) {
     hidden = true
 )]
 async fn value(request: RegistryGetValueRequest) {
+    delay_pipeline(6).await;
     if request.key.starts_with(b"data_center_record_")
         && let Some(target) = DELAY_TARGET.get()
     {

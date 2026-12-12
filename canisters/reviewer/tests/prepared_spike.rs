@@ -5078,3 +5078,633 @@ fn prepared_mixed_admission_captures_older_supported_work_at_production_prices()
         id(196, 9)
     }
 }
+
+#[test]
+#[ignore = "requires the two frozen Reviewer packages and the delayed source fixture"]
+fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
+    let candidate = PathBuf::from(std::env::var_os("PREPARED_RELEASE_DIR").unwrap());
+    let predecessor = PathBuf::from(std::env::var_os("PREPARED_PREVIOUS_RELEASE_DIR").unwrap());
+    let wasm = std::fs::read(std::env::var_os("PREPARED_SLOW_SOURCE_WASM").unwrap()).unwrap();
+    let pilot = PreparedPilot::install_on_subnet(wasm.clone(), &predecessor, true);
+    pilot.pic.set_time(SystemTime::now().into());
+    let delay = pilot.pic.create_canister_on_subnet(
+        Some(pilot.controller),
+        None,
+        pilot.pic.topology().get_fiduciary().unwrap(),
+    );
+    pilot.pic.install_canister(
+        delay,
+        wasm,
+        encode_args(()).unwrap(),
+        Some(pilot.controller),
+    );
+    let proposal_end = pilot.now() / 1_000_000_000 + 14_400;
+    call::<()>(
+        &pilot.pic,
+        pilot.sources.governance,
+        pilot.controller,
+        "configure_mixed_listing",
+        encode_args((1001u64, Some(1000u64))).unwrap(),
+    );
+    let step = || {
+        pilot.pic.advance_time(Duration::from_millis(250));
+        pilot.pic.tick();
+    };
+    let wait =
+        |label: &str, limit_seconds: usize, satisfied: &dyn Fn(&PreparedCatalogue) -> bool| {
+            for step_number in 0..limit_seconds * 4 {
+                step();
+                if step_number % 8 == 0 {
+                    let current = pilot.catalogue();
+                    if satisfied(&current) {
+                        return current;
+                    }
+                }
+            }
+            let state = pilot.catalogue();
+            panic!(
+                "{label}: {:?}, entries {:?}",
+                state.service.map(|s| (
+                    s.state,
+                    s.jobs_started,
+                    s.source_calls,
+                    s.acquisition.map(|a| (
+                        a.job_deadlines,
+                        a.call_deadlines_by_method,
+                        a.other_source_rejects
+                    ))
+                )),
+                state
+                    .rows
+                    .iter()
+                    .map(|row| (row.id, &row.state, row.result_sha256.is_some()))
+                    .collect::<Vec<_>>()
+            );
+        };
+    let put = |key: String, payload: Vec<u8>| {
+        call::<()>(
+            &pilot.pic,
+            pilot.sources.registry,
+            pilot.controller,
+            "set_direct_registry_record",
+            encode_args((key, Some(payload))).unwrap(),
+        );
+    };
+    put(
+        "subnet_list".into(),
+        pb::subnet::v1::SubnetListRecord {
+            subnets: (0..126)
+                .map(|subnet| id(22, subnet).as_slice().to_vec())
+                .collect(),
+        }
+        .encode_to_vec(),
+    );
+    for (subnet, first, size) in [(0, 1, 7), (1, 51, 13)] {
+        put(
+            format!("subnet_record_{}", id(22, subnet)),
+            pb::subnet::v1::SubnetRecord {
+                membership: (first..first + size)
+                    .map(|node| id(21, node).as_slice().to_vec())
+                    .collect(),
+                subnet_type: 1,
+                replica_version_id: "release-a".into(),
+                ..Default::default()
+            }
+            .encode_to_vec(),
+        );
+    }
+    // The seven-node fixture has eight distinct operators and registered sites,
+    // including the incoming node. The thirteen-node committee spans ten different operators and sites.
+    for index in 0..20u16 {
+        let operator = id(23, index + 2);
+        let site = format!("readiness{index}");
+        put(
+            format!("node_operator_record_{operator}"),
+            pb::node_operator::v1::NodeOperatorRecord {
+                node_operator_principal_id: operator.as_slice().to_vec(),
+                node_provider_principal_id: id(24, index + 2).as_slice().to_vec(),
+                dc_id: site.clone(),
+                ..Default::default()
+            }
+            .encode_to_vec(),
+        );
+        put(
+            format!("data_center_record_{site}"),
+            pb::dc::v1::DataCenterRecord {
+                id: site,
+                region: format!("EU,GB,Fixture{}", index),
+                owner: format!("Owner {index}"),
+                gps: Some(pb::dc::v1::Gps {
+                    latitude: 42.0 + f32::from(index),
+                    longitude: 1.0 + f32::from(index),
+                }),
+            }
+            .encode_to_vec(),
+        );
+    }
+    for (node, operator) in (1..=7)
+        .zip(2..=8)
+        .chain((51..=63).zip((12..=21).cycle()))
+        .chain([(1201, 9), (1202, 21)])
+    {
+        put(
+            format!("node_record_{}", id(21, node)),
+            pb::node::v1::NodeRecord {
+                node_operator_id: id(23, operator).as_slice().to_vec(),
+                ..Default::default()
+            }
+            .encode_to_vec(),
+        );
+    }
+    let small = PreparedPilot::membership_payload();
+    let larger = encode_one(Change {
+        subnet_id: id(22, 1),
+        node_ids_add: vec![id(21, 1202)],
+        node_ids_remove: vec![id(21, 51)],
+    })
+    .unwrap();
+    pilot.proposal(1000, 31, small.clone(), 1, 1, proposal_end);
+    pilot.proposal(1001, 31, larger, 1, 1, proposal_end);
+    for proposal in 1010..1022 {
+        let action = match proposal % 3 {
+            0 => Action::Motion {
+                motion_text: "Fixture motion".into(),
+            },
+            1 => Action::InstallCode(candid::Reserved),
+            _ => Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: 31,
+                payload: small.clone(),
+            }),
+        };
+        pilot.proposal_with_action(
+            proposal,
+            Some(action),
+            if proposal % 3 == 2 { 4 } else { 1 },
+            Some(1),
+            Some(proposal_end),
+        );
+    }
+    let paginate = |limit| {
+        call::<()>(
+            &pilot.pic,
+            pilot.sources.governance,
+            pilot.controller,
+            "configure_demo_pagination",
+            encode_args((limit, None::<u64>)).unwrap(),
+        );
+    };
+    paginate(10u32);
+    for source in [pilot.sources.governance, pilot.sources.registry] {
+        call::<()>(
+            &pilot.pic,
+            source,
+            pilot.controller,
+            "configure_pipeline_delay",
+            encode_args((
+                delay,
+                vec![4_250u64, 4_750, 3_900, 6_100, 4_400, 2_800, 2_900],
+            ))
+            .unwrap(),
+        );
+    }
+    let counts = |source| -> Vec<u32> {
+        decode_one(
+            &pilot
+                .pic
+                .query_call(
+                    source,
+                    pilot.viewer,
+                    "pipeline_calls",
+                    encode_args(()).unwrap(),
+                )
+                .unwrap(),
+        )
+        .unwrap()
+    };
+    pilot
+        .start_bounded(pilot.controller, 1_800, 500_000_000_000)
+        .unwrap();
+    let failed = wait(
+        "the installed waits reproduce zero-result listing",
+        60,
+        &|state| {
+            state.coverage.as_ref().is_some_and(|coverage| {
+                coverage.proposals_observed == 0 && !coverage.source_issues.is_empty()
+            })
+        },
+    );
+    assert!(failed.rows.is_empty());
+    assert!(!failed.complete_discovery);
+    assert_eq!(
+        failed
+            .service
+            .unwrap()
+            .acquisition
+            .unwrap()
+            .call_deadlines_by_method
+            .get("list_proposals"),
+        Some(&2)
+    );
+    pilot.schedule(false);
+    for _ in 0..48 {
+        step();
+    }
+    pilot.upgrade_from_release(&candidate);
+    let baseline_counts = counts(pilot.sources.governance);
+    let start = pilot.now();
+    let start_cycles = pilot.pic.cycle_balance(pilot.reviewer);
+    pilot
+        .start_bounded(pilot.controller, 3_600, 500_000_000_000)
+        .unwrap();
+    let discovered = wait("full mixed catalogue after delayed pages", 140, &|state| {
+        state.complete_discovery
+            && state
+                .coverage
+                .as_ref()
+                .is_some_and(|coverage| coverage.proposals_observed == 14)
+    });
+    let discovery_counts: Vec<_> = counts(pilot.sources.governance)
+        .into_iter()
+        .zip(baseline_counts)
+        .map(|(after, before)| after - before)
+        .collect();
+    println!(
+        "PIPELINE_DISCOVERY {}",
+        serde_json::json!({
+            "seconds": (pilot.now()-start) as f64/1e9, "callsByStage":discovery_counts,
+            "proposals":14, "supported":2,
+        })
+    );
+    assert_eq!(
+        discovered.rows.iter().map(|row| row.id).collect::<Vec<_>>(),
+        [1001, 1000]
+    );
+    assert!(discovered.coverage.as_ref().unwrap().unsupported >= 4);
+    assert_eq!(
+        discovered.coverage.as_ref().unwrap().historical_unavailable,
+        4
+    );
+    let ready = wait(
+        "both committees must contain full certified topology",
+        440,
+        &|state| state.rows.len() == 2 && state.rows.iter().all(|row| row.result_sha256.is_some()),
+    );
+    let time_ready = pilot.now();
+    let settled = wait("the next admitted reservation settles", 30, &|state| {
+        state.service.as_ref().unwrap().state != "Checking proposal sources"
+    });
+    let stats = settled.service.as_ref().unwrap();
+    let diagnostics = stats.acquisition.as_ref().unwrap();
+    assert_eq!(diagnostics.job_deadlines, 0);
+    assert_eq!(
+        diagnostics.call_deadlines_by_method.get("list_proposals"),
+        Some(&2)
+    );
+    assert_eq!(
+        diagnostics.call_deadlines_by_method.values().sum::<u64>(),
+        2
+    );
+    assert!(diagnostics.other_source_rejects > 0);
+    assert!(stats.peak_batch_prepayment > 220_000_000_000);
+    assert!(stats.peak_batch_prepayment < 250_000_000_000);
+    assert!(
+        stats.pilot.as_ref().unwrap().accounted_cycles < 250_000_000_000,
+        "unexpected settled accounting: {:?}",
+        stats.pilot.as_ref().unwrap().accounted_cycles
+    );
+    let source_counts = counts(pilot.sources.governance);
+    let registry_counts = counts(pilot.sources.registry);
+    #[derive(CandidType, serde::Deserialize)]
+    struct Topology {
+        nodes: std::collections::BTreeMap<
+            Principal,
+            nexus_review_engine::Record<nexus_review_engine::Node>,
+        >,
+        operators: std::collections::BTreeMap<
+            Principal,
+            nexus_review_engine::Record<nexus_review_engine::Operator>,
+        >,
+        data_centers: std::collections::BTreeMap<
+            String,
+            nexus_review_engine::Record<nexus_review_engine::DataCenter>,
+        >,
+    }
+    type PipelineMembershipResult = (
+        u16,
+        Sources,
+        LiveReview,
+        Vec<LiveReceipt>,
+        Option<Vec<PreparedSourceReply>>,
+        Topology,
+    );
+    let mut bases = Vec::new();
+    for (id, size) in [(1000, 7), (1001, 13)] {
+        let (proof, state) = read(&pilot.pic, pilot.reviewer, pilot.viewer, id);
+        assert_eq!(state.result_schema, Some(7), "{id}");
+        let (_, _, response, receipts, wire, profiles): PipelineMembershipResult =
+            candid::decode_args(state.result.as_ref().unwrap()).unwrap();
+        assert!(response.report.scenarios[0].completed && wire.is_some());
+        assert_eq!(response.listed_subnets, 1);
+        assert_eq!(response.total_listed_subnets, Some(126));
+        assert_eq!(profiles.nodes.len(), size + 1);
+        assert!(
+            profiles
+                .nodes
+                .values()
+                .all(|row| matches!(row, nexus_review_engine::Record::Present { .. }))
+        );
+        assert!(
+            profiles
+                .operators
+                .values()
+                .all(|row| matches!(row, nexus_review_engine::Record::Present { .. }))
+        );
+        assert!(
+            profiles
+                .data_centers
+                .values()
+                .all(|row| matches!(row, nexus_review_engine::Record::Present { .. }))
+        );
+        assert!(receipts.iter().all(|r| r.reject.is_none()));
+        let revision = state.result_sha256.unwrap();
+        let second = read_result(
+            &pilot.pic,
+            pilot.reviewer,
+            Principal::self_authenticating(b"readiness independent reader"),
+            id,
+            revision,
+        )
+        .unwrap();
+        assert_eq!(proof.snapshot_bytes, second.snapshot_bytes);
+        let basis = ready
+            .rows
+            .iter()
+            .find(|row| row.id == id)
+            .unwrap()
+            .evidence_basis
+            .as_ref()
+            .unwrap();
+        bases.push((
+            id,
+            revision,
+            basis.registry_version.unwrap(),
+            basis.refresh_after_ns,
+        ));
+        println!(
+            "PIPELINE_RESULT {}",
+            serde_json::json!({
+                "proposal":id, "committee":size, "pin":basis.registry_version, "receiptCount":receipts.len(),
+                "retainedReplyCount":wire.unwrap().len(), "preparedSeconds":(basis.prepared_at_ns-start) as f64/1e9,
+                "receiptStageSeconds":(receipts.last().unwrap().observed_at - receipts[0].observed_at) as f64/1e9,
+                "resultBytes":state.result.as_ref().unwrap().len(),
+            })
+        );
+    }
+    assert_eq!(counts(pilot.sources.governance), source_counts);
+    assert_eq!(counts(pilot.sources.registry), registry_counts);
+    println!(
+        "PIPELINE_READY {}",
+        serde_json::json!({
+            "seconds":(time_ready-start) as f64/1e9,"governanceCallsByStage":source_counts,"registryCallsByStage":registry_counts,
+            "charged":stats.pilot.as_ref().unwrap().accounted_cycles,"peakTemporaryCycles":stats.peak_batch_prepayment,
+            "balanceDecrease":start_cycles - pilot.pic.cycle_balance(pilot.reviewer),
+        })
+    );
+    pilot.schedule(false);
+    let mut live = PocketIc::new_from_existing_instance(
+        pilot.pic.get_server_url(),
+        pilot.pic.instance_id(),
+        Some(60_000),
+    );
+    let gateway = live.make_live(None);
+    let proof = std::process::Command::new("node").current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web"))
+        .args(["--input-type=module", "-e", r#"
+            import assert from 'node:assert/strict';
+            import { connectPrepared, readPreparedCatalogue, readPreparedReply } from './prepared-spike-client.mjs';
+            const [host, canisterId] = process.argv.slice(1);
+            const connection = await connectPrepared({ host, canisterId, local: true });
+            const { rows } = await readPreparedCatalogue(await connection.catalogue(), connection.trust);
+            for (const id of [1000n, 1001n]) {
+              const { result_sha256: [revision] } = rows.find(row => row.id === id);
+              const result = await readPreparedReply(await connection.result(id, revision), connection.trust);
+              assert.ok(result.review.report.scenarios[0].completed && result.membership);
+            }
+        "#, gateway.as_str(), &pilot.reviewer.to_text()]).output().unwrap();
+    live.stop_live();
+    assert!(
+        proof.status.success(),
+        "{}",
+        String::from_utf8_lossy(&proof.stderr)
+    );
+    assert_eq!(counts(pilot.sources.governance), source_counts);
+    assert_eq!(counts(pilot.sources.registry), registry_counts);
+
+    paginate(4u32);
+    let before_smaller_pages = counts(pilot.sources.governance);
+    let small_page_start = pilot.now();
+    pilot.schedule(true);
+    let recent = pilot.catalogue().scanned_at_ns;
+    let smaller = wait(
+        "smaller first pages cover the same mixed catalogue",
+        150,
+        &|state| {
+            state.scanned_at_ns > recent
+                && state.complete_discovery
+                && state
+                    .coverage
+                    .as_ref()
+                    .is_some_and(|c| c.proposals_observed == 14)
+        },
+    );
+    let small_page_counts: Vec<_> = counts(pilot.sources.governance)
+        .into_iter()
+        .zip(before_smaller_pages)
+        .map(|(after, before)| after - before)
+        .collect();
+    println!(
+        "PIPELINE_SMALL_PAGES {}",
+        serde_json::json!({
+            "seconds":(smaller.scanned_at_ns.unwrap()-small_page_start) as f64/1e9,
+            "callsByStage":small_page_counts,
+        })
+    );
+    assert!(
+        small_page_counts[2] + small_page_counts[3] > discovery_counts[2] + discovery_counts[3]
+    );
+    // An ordinary request receives the busy response while a delayed scheduled
+    // batch is outstanding. The next boundary yields and the same request runs.
+    wait("scheduled work in progress", 100, &|s| {
+        s.service.as_ref().unwrap().state == "Checking proposal sources"
+    });
+    let review_args = encode_one(vec![1000u64]).unwrap();
+    let foreground: Result<LiveResponse<LiveReview>, String> = call(
+        &pilot.pic,
+        pilot.reviewer,
+        pilot.viewer,
+        "review_on_demand",
+        review_args.clone(),
+    );
+    assert!(matches!(foreground, Err(reason) if reason == "another on-demand request is running"));
+    wait("foreground yield", 22, &|state| {
+        state
+            .service
+            .as_ref()
+            .unwrap()
+            .acquisition
+            .as_ref()
+            .unwrap()
+            .foreground_yields
+            > 0
+    });
+    let message = pilot
+        .pic
+        .submit_call(
+            pilot.reviewer,
+            pilot.viewer,
+            "review_on_demand",
+            review_args,
+        )
+        .unwrap();
+    let result = (0..320)
+        .find_map(|_| {
+            step();
+            pilot.pic.ingress_status(message.clone())
+        })
+        .expect("foreground within bound")
+        .unwrap();
+    let foreground: Result<LiveResponse<LiveReview>, String> = decode_one(&result).unwrap();
+    let foreground = foreground.unwrap();
+    assert!(foreground.outcome.unwrap().report.scenarios[0].completed);
+    println!(
+        "PIPELINE_FOREGROUND {}",
+        serde_json::json!({
+            "seconds":(foreground.usage.finished_at-foreground.usage.started_at) as f64/1e9,
+            "calls":foreground.usage.calls,"temporaryCycles":foreground.usage.peak_batch_reservation,
+        })
+    );
+
+    let [small, large] = bases.as_slice() else {
+        unreachable!()
+    };
+    let prior = pilot.now();
+    pilot
+        .pic
+        .advance_time(Duration::from_nanos(small.3.saturating_sub(prior)));
+    wait(
+        "unchanged Registry pin revalidates without discarding accepted bytes",
+        180,
+        &|c| {
+            c.rows.iter().any(|row| {
+                row.id == small.0
+                    && row.result_sha256 == Some(small.1)
+                    && row
+                        .evidence_basis
+                        .as_ref()
+                        .is_some_and(|basis| basis.revalidation.is_some())
+            })
+        },
+    );
+    println!("PIPELINE_SAME_PIN pin={}", small.2);
+    let before_new_head = wait(
+        "settle existing acquisition before advancing the fixture clock",
+        130,
+        &|c| c.service.as_ref().unwrap().state != "Checking proposal sources",
+    );
+    let larger_due = before_new_head
+        .rows
+        .iter()
+        .find(|row| row.id == large.0)
+        .unwrap()
+        .evidence_basis
+        .as_ref()
+        .unwrap()
+        .refresh_after_ns;
+    pilot.schedule(false);
+    put("prepared_readiness_fixture_change".into(), vec![1]);
+    pilot
+        .pic
+        .advance_time(Duration::from_nanos(larger_due.saturating_sub(pilot.now())));
+    pilot.schedule(true);
+    let refreshed = wait(
+        "a newer Registry head produces a refreshed, complete result",
+        320,
+        &|c| {
+            c.rows.iter().any(|row| {
+                row.id == large.0
+                    && row.result_sha256.is_some()
+                    && row
+                        .evidence_basis
+                        .as_ref()
+                        .and_then(|basis| basis.registry_version)
+                        .is_some_and(|version| version > large.2)
+            })
+        },
+    );
+    let replacement = refreshed.rows.iter().find(|row| row.id == large.0).unwrap();
+    assert_ne!(replacement.result_sha256, Some(large.1));
+    let (_, refreshed_signed) = read(&pilot.pic, pilot.reviewer, pilot.viewer, large.0);
+    assert_eq!(refreshed_signed.result_schema, Some(7));
+    let (_, _, response, receipts, wire, profiles): PipelineMembershipResult =
+        candid::decode_args(refreshed_signed.result.as_ref().unwrap()).unwrap();
+    assert!(response.report.scenarios[0].completed && wire.is_some());
+    assert!(receipts.iter().all(|receipt| receipt.reject.is_none()));
+    assert_eq!(profiles.nodes.len(), 14);
+    println!(
+        "PIPELINE_REFRESH pin={:?}",
+        replacement
+            .evidence_basis
+            .as_ref()
+            .unwrap()
+            .registry_version
+    );
+    pilot.schedule(false);
+    let end = pilot.now() / 1_000_000_000;
+    pilot.proposal(small.0, 31, PreparedPilot::membership_payload(), 2, 2, end);
+    pilot.schedule(true);
+    let closed = wait(
+        "exact closure after delayed Governance recheck",
+        130,
+        &|c| {
+            c.rows.iter().any(|row| {
+                row.id == small.0 && row.result_sha256.is_none() && row.state == "Voting closed"
+            })
+        },
+    );
+    assert!(
+        closed
+            .rows
+            .iter()
+            .any(|row| row.id == large.0 && row.result_sha256.is_some())
+    );
+    let expiry = closed
+        .service
+        .as_ref()
+        .unwrap()
+        .pilot
+        .as_ref()
+        .unwrap()
+        .deadline_ns;
+    pilot
+        .pic
+        .advance_time(Duration::from_nanos(expiry.saturating_sub(pilot.now())));
+    let expired = wait("certified pilot expiry", 45, &|c| {
+        let service = c.service.as_ref().unwrap();
+        !service.enabled && service.state == "Pilot deadline reached"
+    });
+    assert!(
+        expired
+            .rows
+            .iter()
+            .any(|row| row.id == large.0 && row.result_sha256.is_some())
+    );
+    assert!(expired.service.unwrap().pilot.unwrap().accounted_cycles <= 500_000_000_000);
+    let (accepted_proof, accepted) = read(&pilot.pic, pilot.reviewer, pilot.viewer, large.0);
+    pilot.upgrade_from_release(&predecessor);
+    let (rolled_back, restored) = read(&pilot.pic, pilot.reviewer, pilot.viewer, large.0);
+    assert_eq!(accepted.result, restored.result);
+    assert_eq!(accepted_proof.snapshot_bytes, rolled_back.snapshot_bytes);
+    assert!(!pilot.catalogue().service.unwrap().enabled);
+    println!(
+        "PIPELINE_SETTLED held accepted evidence through foreground contention, same-pin refresh, confirmed closure and pilot expiry"
+    );
+}
