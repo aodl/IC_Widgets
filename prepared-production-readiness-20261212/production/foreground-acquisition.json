@@ -1,0 +1,583 @@
+{
+  "activity": {
+    "requestStartNs": "1797092512103926461",
+    "requestEndNs": "1797092559305606876",
+    "canisterElapsedSeconds": 47.201680415,
+    "sourceCalls": 16,
+    "sourceReplyBytes": 200793,
+    "peakBatchPrepaymentCycles": 220228576612,
+    "measuredInstructions": 191202107,
+    "observedLiquidDecrease": 1211286520,
+    "replyRounds": [
+      {
+        "secondsSincePreviousReceiptRound": 3.127243,
+        "replies": [
+          {
+            "method": "list_proposals",
+            "item": "Open and adopted before None",
+            "bytes": 48672,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 3.127243
+          },
+          {
+            "method": "list_proposals",
+            "item": "Accepting votes before None",
+            "bytes": 39759,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 3.127243
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 4.090589,
+        "replies": [
+          {
+            "method": "list_proposals",
+            "item": "Open and adopted before Some(145678)",
+            "bytes": 11723,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 7.217832
+          },
+          {
+            "method": "list_proposals",
+            "item": "Accepting votes before Some(145681)",
+            "bytes": 21878,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 7.217832
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 4.11131,
+        "replies": [
+          {
+            "method": "list_proposals",
+            "item": "Open and adopted before Some(2320)",
+            "bytes": 8316,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 11.329142
+          },
+          {
+            "method": "list_proposals",
+            "item": "Accepting votes before Some(145554)",
+            "bytes": 8094,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 11.329142
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 4.673888,
+        "replies": [
+          {
+            "method": "list_proposals",
+            "item": "Open and adopted before Some(715)",
+            "bytes": 10187,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 16.003031
+          },
+          {
+            "method": "list_proposals",
+            "item": "Accepting votes before Some(145526)",
+            "bytes": 8224,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 16.003031
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 2.798611,
+        "replies": [
+          {
+            "method": "list_proposals",
+            "item": "Open and adopted before Some(340)",
+            "bytes": 2670,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 18.801642
+          },
+          {
+            "method": "list_proposals",
+            "item": "Accepting votes before Some(145516)",
+            "bytes": 8293,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 18.801642
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 4.021239,
+        "replies": [
+          {
+            "method": "list_proposals",
+            "item": "Accepting votes before Some(145506)",
+            "bytes": 8558,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 22.82288
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 7.114703,
+        "replies": [
+          {
+            "method": "list_proposals",
+            "item": "Accepting votes before Some(145496)",
+            "bytes": 10218,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 29.937583
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 5.343924,
+        "replies": [
+          {
+            "method": "list_proposals",
+            "item": "Accepting votes before Some(145487)",
+            "bytes": 2670,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 35.281508
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 5.743253,
+        "replies": [
+          {
+            "method": "get_proposal_info",
+            "item": "145675",
+            "bytes": 7604,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 41.024761
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 3.065099,
+        "replies": [
+          {
+            "method": "get_latest_version",
+            "item": "Registry head",
+            "bytes": 4,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 44.08986
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 3.111821,
+        "replies": [
+          {
+            "method": "get_value",
+            "item": "subnet_list",
+            "bytes": 3923,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 47.20168
+          }
+        ]
+      }
+    ],
+    "reusedReceipts": [],
+    "outcome": [
+      "Ok"
+    ],
+    "pendingPaginationComplete": true,
+    "acceptingPaginationComplete": [
+      true
+    ]
+  },
+  "membership-preview": {
+    "requestStartNs": "1797092601814775971",
+    "requestEndNs": "1797092621559655343",
+    "canisterElapsedSeconds": 19.744879372,
+    "sourceCalls": 8,
+    "sourceReplyBytes": 14578,
+    "peakBatchPrepaymentCycles": 220228513842,
+    "measuredInstructions": 49505038,
+    "observedLiquidDecrease": 212324579,
+    "replyRounds": [
+      {
+        "secondsSincePreviousReceiptRound": 5.976817,
+        "replies": [
+          {
+            "method": "get_proposal_info",
+            "item": "145679",
+            "bytes": 6788,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 5.976817
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 3.483156,
+        "replies": [
+          {
+            "method": "get_latest_version",
+            "item": "Registry head",
+            "bytes": 4,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 9.459973
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 2.400337,
+        "replies": [
+          {
+            "method": "get_value",
+            "item": "subnet_record_",
+            "bytes": 318,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 11.86031
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 3.243698,
+        "replies": [
+          {
+            "method": "get_value",
+            "item": "node_record_",
+            "bytes": 245,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 15.104008
+          },
+          {
+            "method": "get_value",
+            "item": "node_record_",
+            "bytes": 253,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 15.104008
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 2.247706,
+        "replies": [
+          {
+            "method": "get_value",
+            "item": "api_boundary_node_",
+            "bytes": 91,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 17.351714
+          },
+          {
+            "method": "get_value",
+            "item": "api_boundary_node_",
+            "bytes": 91,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 17.351714
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 2.393165,
+        "replies": [
+          {
+            "method": "get_proposal_info",
+            "item": "145679",
+            "bytes": 6788,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 19.744879
+          }
+        ]
+      }
+    ],
+    "reusedReceipts": [
+      {
+        "method": "get_value",
+        "item": "subnet_list",
+        "bytes": 3923,
+        "reject": null,
+        "reused": true,
+        "secondsFromRequestStart": -42.509169
+      }
+    ],
+    "outcome": [
+      "Ok"
+    ],
+    "registry": "67265",
+    "checkedSubnets": 1,
+    "listedSubnets": [
+      126
+    ],
+    "proposal": 145679
+  },
+  "membership-execute": {
+    "requestStartNs": "1797092624580975748",
+    "requestEndNs": "1797092643273732287",
+    "canisterElapsedSeconds": 18.692756539,
+    "sourceCalls": 24,
+    "sourceReplyBytes": 9681,
+    "peakBatchPrepaymentCycles": 880914118136,
+    "measuredInstructions": 75503621,
+    "observedLiquidDecrease": 528890717,
+    "replyRounds": [
+      {
+        "secondsSincePreviousReceiptRound": 3.187411,
+        "replies": [
+          {
+            "method": "get_value",
+            "item": "node_record_",
+            "bytes": 243,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 3.187411
+          },
+          {
+            "method": "get_value",
+            "item": "node_record_",
+            "bytes": 247,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 3.187411
+          },
+          {
+            "method": "get_value",
+            "item": "node_record_",
+            "bytes": 314,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 3.187411
+          },
+          {
+            "method": "get_value",
+            "item": "node_record_",
+            "bytes": 253,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 3.187411
+          },
+          {
+            "method": "get_value",
+            "item": "node_record_",
+            "bytes": 243,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 3.187411
+          },
+          {
+            "method": "get_value",
+            "item": "node_record_",
+            "bytes": 251,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 3.187411
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 3.674049,
+        "replies": [
+          {
+            "method": "get_value",
+            "item": "node_operator_record_",
+            "bytes": 111,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 6.86146
+          },
+          {
+            "method": "get_value",
+            "item": "node_operator_record_",
+            "bytes": 111,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 6.86146
+          },
+          {
+            "method": "get_value",
+            "item": "node_operator_record_",
+            "bytes": 111,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 6.86146
+          },
+          {
+            "method": "get_value",
+            "item": "node_operator_record_",
+            "bytes": 111,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 6.86146
+          },
+          {
+            "method": "get_value",
+            "item": "node_operator_record_",
+            "bytes": 111,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 6.86146
+          },
+          {
+            "method": "get_value",
+            "item": "node_operator_record_",
+            "bytes": 107,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 6.86146
+          },
+          {
+            "method": "get_value",
+            "item": "node_operator_record_",
+            "bytes": 111,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 6.86146
+          },
+          {
+            "method": "get_value",
+            "item": "node_operator_record_",
+            "bytes": 111,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 6.86146
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 4.129674,
+        "replies": [
+          {
+            "method": "get_value",
+            "item": "data_center_record_",
+            "bytes": 52,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 10.991134
+          },
+          {
+            "method": "get_value",
+            "item": "data_center_record_",
+            "bytes": 53,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 10.991134
+          },
+          {
+            "method": "get_value",
+            "item": "data_center_record_",
+            "bytes": 63,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 10.991134
+          },
+          {
+            "method": "get_value",
+            "item": "data_center_record_",
+            "bytes": 42,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 10.991134
+          },
+          {
+            "method": "get_value",
+            "item": "data_center_record_",
+            "bytes": 63,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 10.991134
+          },
+          {
+            "method": "get_value",
+            "item": "data_center_record_",
+            "bytes": 45,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 10.991134
+          },
+          {
+            "method": "get_value",
+            "item": "data_center_record_",
+            "bytes": 52,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 10.991134
+          },
+          {
+            "method": "get_value",
+            "item": "data_center_record_",
+            "bytes": 51,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 10.991134
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 4.218348,
+        "replies": [
+          {
+            "method": "get_value",
+            "item": "nns_subnet_id",
+            "bytes": 37,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 15.209482
+          }
+        ]
+      },
+      {
+        "secondsSincePreviousReceiptRound": 3.483274,
+        "replies": [
+          {
+            "method": "get_proposal_info",
+            "item": "145679",
+            "bytes": 6788,
+            "reject": null,
+            "reused": false,
+            "secondsFromRequestStart": 18.692757
+          }
+        ]
+      }
+    ],
+    "reusedReceipts": [
+      {
+        "method": "get_value",
+        "item": "node_record_",
+        "bytes": 245,
+        "reject": null,
+        "reused": true,
+        "secondsFromRequestStart": -7.662191
+      },
+      {
+        "method": "get_value",
+        "item": "node_record_",
+        "bytes": 253,
+        "reject": null,
+        "reused": true,
+        "secondsFromRequestStart": -7.662191
+      }
+    ],
+    "outcome": [
+      "Ok"
+    ],
+    "finalVerification": [
+      "Ok"
+    ]
+  }
+}

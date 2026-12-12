@@ -1,0 +1,42 @@
+{
+  "sampledAt": "2026-12-12T16:44:33Z",
+  "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+  "signingNodes": 34,
+  "certifiedPredecessor": "869b1b3da8d79959850c91e0dbfbf31052204645f074348f5100487cfda48cca",
+  "controllerSet": [
+    "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+    "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+  ],
+  "registry": {
+    "requestedVersion": 67265,
+    "recordMutationVersion": 67201,
+    "observedAt": "2026-12-12T16:44:33.535Z"
+  },
+  "currentLiquidCycles": 3152009062722,
+  "managementReservedCycles": 0,
+  "stableBytes": 184614912,
+  "candidateRawBytes": 7928855,
+  "rollbackRawBytes": 7929224,
+  "additionalCandidateRawGrowthBytes": 0,
+  "unchangedModuleGrowthAllowanceBytes": 271155,
+  "stableGrowthRemainingBytes": 8388608,
+  "projectedIdleCyclesPerDay": 15563859503,
+  "freezingReserveCycles": 466915785090,
+  "fourteenAdditionalIdleDaysCycles": 217894033042,
+  "sevenDayPracticalBufferCycles": 108947016521,
+  "floorCycles": 50000000000,
+  "fullCandidatePrepaymentCycles": 784628461539,
+  "fullExactRollbackPrepaymentCycles": 784628461539,
+  "installGateCycles": 2413013757731,
+  "installMarginCycles": 738995304991,
+  "currentInstallShortfallCycles": 0,
+  "protectedPostInstallCycles": 1628385296192,
+  "pilotAccountingAllowanceCycles": 500000000000,
+  "temporaryForegroundProvisionCycles": 925000000000,
+  "separateForegroundContingencyCycles": 100000000000,
+  "projectedPilotIdleCycles": 1296988292,
+  "pilotGateCycles": 3154682284484,
+  "hypotheticalPilotShortfallAtZeroInstallationDebit": 2673221762,
+  "hypotheticalPilotShortfallAtMaximumInstallationPrepayment": 787301683301
+}

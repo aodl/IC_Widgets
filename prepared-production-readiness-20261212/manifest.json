@@ -1,0 +1,38 @@
+{
+  "scope": "Reviewer only",
+  "productionCanister": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "productionAction": "Read-only resource and certified observations and three ordinary foreground requests",
+  "pullRequest": "https://github.com/aodl/IC_Widgets/pull/37",
+  "qualificationRevision": "988e32da1a5fc468388694212d3611d586c09fce",
+  "packages": {
+    "candidate": {
+      "raw": {
+        "path": "candidate/reviewer.wasm",
+        "sha256": "a3e92f543bbfc713384b0b5bd65907ec31b76db191e26b354625d8fb46060b86",
+        "bytes": 7928855
+      },
+      "gzip": {
+        "path": "candidate/reviewer.wasm.gz",
+        "sha256": "9ad558b70333d5afd940b1b74dfd0ec1e9a94e2cab9a92234602cac048a26c1e",
+        "bytes": 1438340
+      },
+      "source": "e175c0db0a4b657d52a951fa6c346461170a44d8",
+      "tree": "67decb4c5c9c542f5ac1c1ed881e876fbd09c9d8"
+    },
+    "predecessor": {
+      "raw": {
+        "path": "predecessor/reviewer.wasm",
+        "sha256": "c3b9d4d1bbc1f743ceb600fb175dc454a92b476c4d452b57bfad5e6617528c07",
+        "bytes": 7929224
+      },
+      "gzip": {
+        "path": "predecessor/reviewer.wasm.gz",
+        "sha256": "869b1b3da8d79959850c91e0dbfbf31052204645f074348f5100487cfda48cca",
+        "bytes": 1438688
+      },
+      "source": "d214ed91d5d7983276d9b7bf57d34e3c5a4b34a3",
+      "tree": "867ee21c9cbcdbd92769e56e1c2b6d5fba57366a",
+      "frozenEvidence": "cd5c1c246417f10e3dd92033caac6fa92520091e"
+    }
+  }
+}
