@@ -1,0 +1,80 @@
+prepared_pilot_reviewer_upgrade_recovers_unexpected_interruption
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.21s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_pilot_reviewer_upgrade_recovers_unexpected_interruption ... 2026-12-12T00:04:41.694314Z  INFO pocket_ic_server: The PocketIC server is listening on port 37673
+2026-12-12 00:01:03.000000106 UTC: [Canister 7tjcv-pp777-77776-qaaaa-cai] Panicked at 'assertion failed: psize <= size + max_overhead', /rust/deps/dlmalloc-0.2.11/src/dlmalloc.rs:1207:13
+2026-12-12 00:01:03.000000106 UTC: [Canister 7tjcv-pp777-77776-qaaaa-cai] Panicked at 'assertion failed: psize <= size + max_overhead', /rust/deps/dlmalloc-0.2.11/src/dlmalloc.rs:1207:13
+Reviewer upgraded while a callback was outstanding: retained the outstanding reservation and the earlier signed result. One new capture admitted. Reviewer callback errors: ["[TRAP]: unreachable\nCanister Backtrace:\nic_cdk::call::callback\n", "[TRAP]: unreachable\nCanister Backtrace:\nic_cdk::call::cleanup\n", "[TRAP]: unreachable\nCanister Backtrace:\nic_cdk::call::callback\n", "[TRAP]: unreachable\nCanister Backtrace:\nic_cdk::call::cleanup\n", "Panicked at 'assertion failed: psize <= size + max_overhead', /rust/deps/dlmalloc-0.2.11/src/dlmalloc.rs:1207:13", "[TRAP]: Panicked at 'assertion failed: psize <= size + max_overhead', /rust/deps/dlmalloc-0.2.11/src/dlmalloc.rs:1207:13\nCanister Backtrace:\nic0::trap\nic_cdk_executor::machinery::setup_panic_hook::{{closure}}::{{closure}}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncore::panicking::panic\n__rustc::__rdl_dealloc\n__rustc::__rust_dealloc\nic_cdk_timers::global_timer::timer_scope_callback\n", "Panicked at 'assertion failed: psize <= size + max_overhead', /rust/deps/dlmalloc-0.2.11/src/dlmalloc.rs:1207:13", "[TRAP]: Panicked at 'assertion failed: psize <= size + max_overhead', /rust/deps/dlmalloc-0.2.11/src/dlmalloc.rs:1207:13\nCanister Backtrace:\nic0::trap\nic_cdk_executor::machinery::setup_panic_hook::{{closure}}::{{closure}}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncore::panicking::panic\n__rustc::__rdl_dealloc\n__rustc::__rust_dealloc\nic_cdk_timers::global_timer::timer_scope_cleanup\n"].
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 47.70s
+
+TARGET_EXIT prepared_pilot_reviewer_upgrade_recovers_unexpected_interruption 0
+
+prepared_pilot_window_fences_outstanding_work_at_the_deadline
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.55s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_pilot_window_fences_outstanding_work_at_the_deadline ... 2026-12-12T00:05:33.847311Z  INFO pocket_ic_server: The PocketIC server is listening on port 41781
+The scheduler reached its deadline with a discovery outstanding, then remained paused with no additional source calls.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 37.39s
+
+TARGET_EXIT prepared_pilot_window_fences_outstanding_work_at_the_deadline 0
+
+prepared_pilot_window_stops_when_remaining_allowance_cannot_fund_another_job
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.28s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_pilot_window_stops_when_remaining_allowance_cannot_fund_another_job ... 2026-12-12T00:07:02.502915Z  INFO pocket_ic_server: The PocketIC server is listening on port 43697
+The pilot stopped after one settled discovery because its remaining allowance could not cover another full job reservation.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 29.79s
+
+TARGET_EXIT prepared_pilot_window_stops_when_remaining_allowance_cannot_fund_another_job 0
+
+prepared_pilot_window_keeps_the_fenced_reservation_across_utc_rollover
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_pilot_window_keeps_the_fenced_reservation_across_utc_rollover ... 2026-12-12T00:07:31.452582Z  INFO pocket_ic_server: The PocketIC server is listening on port 46063
+Pausing an admitted job retained its full pilot reservation across midnight and a legacy resume could not reset it.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 22.46s
+
+TARGET_EXIT prepared_pilot_window_keeps_the_fenced_reservation_across_utc_rollover 0
+
+prepared_pilot_reuses_capacity_after_successive_voting_closures
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_pilot_reuses_capacity_after_successive_voting_closures ... 2026-12-12T00:07:55.763321Z  INFO pocket_ic_server: The PocketIC server is listening on port 34523
+PREPARED_CAPACITY {"allocatedStableBytesAfterReplacements":16842752,"allocatedStableBytesAfterWarmup":16842752,"concurrentSiblingReads":12,"initialAllocatedStableBytes":8454144,"preservedOriginalResults":4,"replacementCohorts":[{"refilledLogicalBytes":232247,"replacement":[1008,1009,1010,1011],"retainedLogicalBytes":116095,"retired":[1004,1005,1006,1007]},{"refilledLogicalBytes":232247,"replacement":[1012,1013,1014,1015],"retainedLogicalBytes":116095,"retired":[1008,1009,1010,1011]},{"refilledLogicalBytes":232247,"replacement":[1016,1017,1018,1019],"retainedLogicalBytes":116095,"retired":[1012,1013,1014,1015]}]}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 66.76s
+
+TARGET_EXIT prepared_pilot_reuses_capacity_after_successive_voting_closures 0
+
+prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.38s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result ... 2026-12-12T00:09:05.808590Z  INFO pocket_ic_server: The PocketIC server is listening on port 40665
+PILOT_ALLOWANCE {"accountedCyclesBeforePause":750732100987,"afterRolloverAccountedCycles":674575743,"afterRolloverJobs":6,"allowance":960000000000,"interruptedReservations":3,"jobsBeforePause":5,"settledCallsBeforePause":72}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 43.27s
+
+TARGET_EXIT prepared_pilot_budget_stops_new_work_and_preserves_the_signed_result 0
+DONE 0

@@ -1,0 +1,10 @@
+prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_pilot_paginates_and_preserves_results_when_a_continuation_fails ... 2026-12-11T23:59:28.672266Z  INFO pocket_ic_server: The PocketIC server is listening on port 39695
+A failed continuation left accepted bytes intact. Complete two-row pages found an older proposal and individual hydration supplied its omitted payload.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 35.27s

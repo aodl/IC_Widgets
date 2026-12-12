@@ -1,0 +1,10 @@
+prepared_pilot_waits_for_liquid_cycles_without_hiding_accepted_evidence
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.63s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_pilot_waits_for_liquid_cycles_without_hiding_accepted_evidence ... 2026-12-12T00:02:58.857353Z  INFO pocket_ic_server: The PocketIC server is listening on port 37739
+At 129979225871 fixture cycles the certified catalogue retained its last scan and result through two waits. Automatic work resumed after restoring the fixture balance to 2629935511170 cycles.
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 38.09s

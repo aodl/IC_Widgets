@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.12s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-0284f30719b0532d)
+
+running 1 test
+test prepared_pilot_reviewer_upgrade_after_drain_has_no_callback_panics ... 2026-12-12T00:06:12.580566Z  INFO pocket_ic_server: The PocketIC server is listening on port 46381
+Reviewer stopped and drained before upgrade: retained the outstanding reservation and the earlier signed result. One new capture admitted. Reviewer callback errors: [].
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 49.30s
+
+DONE 0
