@@ -1,0 +1,21 @@
+{
+  "stage": "installation",
+  "target": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "required": 651683341831,
+  "liquid": 645876204039,
+  "shortfall": 5807137792,
+  "buffer": 6000000000,
+  "rate": {
+    "timestamp_seconds": "1797069240",
+    "xdr_permyriad_per_icp": "11254"
+  },
+  "anticipatedCycles": 11807145354,
+  "feeE8s": 10000,
+  "amountICP": "0.01049151",
+  "balanceBeforeICP": "2.38600857",
+  "createdAtNs": 1797069575248553071,
+  "block": 41055357,
+  "actualCycles": 11807145354,
+  "balanceAfterICP": "2.37541706",
+  "spentIncludingFeeICP": "0.01059151"
+}

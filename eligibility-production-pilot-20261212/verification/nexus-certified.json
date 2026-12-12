@@ -1,0 +1,48 @@
+{
+  "alias": "nexus",
+  "phase": "unchanged",
+  "origin": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "paths": [
+    {
+      "url": "/",
+      "sha256": "f6ab42765346b4ed0d813becc68e9798b47c7a36a7b1c7182bd7690e79754387",
+      "version": 2,
+      "frameAncestors": "'none'"
+    },
+    {
+      "url": "/catalogue.json",
+      "sha256": "15d12e9abee671511d374b59929f06f653a46f8588c00c2a1afece7512d0c1fd",
+      "version": 2
+    },
+    {
+      "url": "/app.js",
+      "sha256": "d79509ef915e6e8ee64590c7d6bf1f6ea7bc6cffadd48fbbfdf920b96fa51918",
+      "version": 2
+    },
+    {
+      "url": "/styles.css",
+      "sha256": "df21af1bfad702641e996e7e3805247ed9b6527909ccb5aabeaed8161fb47566",
+      "version": 2
+    },
+    {
+      "url": "/storage.js",
+      "sha256": "7d2d0255789ebb506ea8ee9c1a850e4dd616bfcce43c344766d77aca767d2ee9",
+      "version": 2
+    },
+    {
+      "url": "/presentation.js",
+      "sha256": "a726340fa53453e1bc8b35e310d2722ca362b9d81b677ef88304a2ac16ad8a29",
+      "version": 2
+    },
+    {
+      "url": "/bridge.js",
+      "sha256": "431b14a1d45fa4879e8feb25dac57c8d7194b601678111c784b881a98c3ac5a0",
+      "version": 2
+    },
+    {
+      "url": "/composition.js",
+      "sha256": "12b56387fc240cfcd9089640527ec856361c660b485f62161661ae8558f80d94",
+      "version": 2
+    }
+  ]
+}

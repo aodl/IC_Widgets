@@ -1,0 +1,182 @@
+{
+  "startedAt": "2026-12-12T09:58:09Z",
+  "finishedAt": "2026-12-12T09:58:22Z",
+  "tariff": {
+    "referenceNodes": 13,
+    "storageCyclesPerGiBSecond": 317500,
+    "installInstructions": 300000000000,
+    "executionBaseFee": 5000000,
+    "stateReservationThresholdBytes": 805306368000,
+    "pageBytes": 65536
+  },
+  "targets": {
+    "reviewer": {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "certifiedModule": "869b1b3da8d79959850c91e0dbfbf31052204645f074348f5100487cfda48cca",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-12T09:58:12.293Z",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "public": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "public": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "liquid": 3079323687464,
+      "stableBytes": 184614912,
+      "reserved": 0,
+      "registry": {
+        "requestedVersion": 67261,
+        "recordMutationVersion": 67201,
+        "observedAt": "2026-12-12T09:58:21.728Z"
+      },
+      "isCandidate": true,
+      "required": 1628385296192,
+      "margin": 1450938391272,
+      "observedIdleCyclesPerDay": 14784457813,
+      "projectedIdleCyclesPerDay": 15563859503,
+      "stableGrowthRemainingBytes": 8388608,
+      "moduleGrowthAllowanceBytes": 271155,
+      "protectedOperatingRollback": 1628385296192,
+      "installationPrepayment": 784628461539,
+      "fullInstallAndRollbackGate": 2413013757731,
+      "freezingReserve": 466915785090,
+      "AdditionalIdle14": 217894033042,
+      "practical7": 108947016521,
+      "floor": 50000000000,
+      "pilotRequired": 3154682284484,
+      "pilotMargin": -75358597020,
+      "pilotIdle": 1296988292,
+      "foregroundPrepay": 925000000000,
+      "foregroundContingency": 100000000000
+    },
+    "inspector": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "certifiedModule": "7a249a9422299e1359290ec60493f6439e9493bda477bde81e1a8536da756436",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-12T09:58:14.805Z",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "liquid": 645876853692,
+      "stableBytes": 0,
+      "reserved": 0,
+      "registry": {
+        "requestedVersion": 67261,
+        "recordMutationVersion": 67168,
+        "observedAt": "2026-12-12T09:58:21.909Z"
+      },
+      "isCandidate": false,
+      "required": 651683341831,
+      "margin": -5806488139,
+      "observedIdleCyclesPerDay": 984739402,
+      "projectedIdleCyclesPerDay": 1013202781,
+      "stableGrowthRemainingBytes": 0,
+      "moduleGrowthAllowanceBytes": 1114112,
+      "protectedOperatingRollback": 351678341831,
+      "installationPrepayment": 300005000000,
+      "fullInstallAndRollbackGate": 651683341831,
+      "freezingReserve": 30396083430,
+      "AdditionalIdle14": 14184838934,
+      "practical7": 7092419467,
+      "floor": 0
+    },
+    "nexus": {
+      "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "certifiedModule": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-12T09:58:15.696Z",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "liquid": 2196148927103,
+      "stableBytes": 0,
+      "reserved": 0,
+      "registry": {
+        "requestedVersion": 67261,
+        "recordMutationVersion": 67201,
+        "observedAt": "2026-12-12T09:58:21.728Z"
+      },
+      "isCandidate": false,
+      "required": 906158116551,
+      "margin": 1289990810552
+    }
+  }
+}

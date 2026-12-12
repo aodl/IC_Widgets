@@ -1,0 +1,17 @@
+{
+  "role": "reviewer",
+  "operation": "upgrade",
+  "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "begin": "2026-12-12T09:57:38.915684+00:00",
+  "installSent": "2026-12-12T09:57:44.907966+00:00",
+  "installReturned": "2026-12-12T09:57:50.843137+00:00",
+  "managementCode": 0,
+  "installed": "869b1b3da8d79959850c91e0dbfbf31052204645f074348f5100487cfda48cca",
+  "settledAt": "2026-12-12T09:58:06.141524+00:00",
+  "preInstallLiquid": 3143047664319,
+  "settledLiquid": 3079369014811,
+  "settledReserved": 0,
+  "windowDebit": 63678649508,
+  "stableBefore": 184614912,
+  "stableAfter": 184614912
+}
