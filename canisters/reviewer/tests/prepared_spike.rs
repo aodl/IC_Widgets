@@ -5174,8 +5174,8 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
         );
     }
     // The seven-node fixture has eight distinct operators and registered sites,
-    // including the incoming node. The thirteen-node committee spans ten.
-    for index in 0..10u16 {
+    // including the incoming node. The thirteen-node committee spans ten different operators and sites.
+    for index in 0..20u16 {
         let operator = id(23, index + 2);
         let site = format!("readiness{index}");
         put(
@@ -5204,8 +5204,8 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
     }
     for (node, operator) in (1..=7)
         .zip(2..=8)
-        .chain((51..=63).zip((2..=11).cycle()))
-        .chain([(1201, 9), (1202, 11)])
+        .chain((51..=63).zip((12..=21).cycle()))
+        .chain([(1201, 9), (1202, 21)])
     {
         put(
             format!("node_record_{}", id(21, node)),
