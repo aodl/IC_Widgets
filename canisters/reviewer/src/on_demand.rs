@@ -64,6 +64,7 @@ use crate::{Sources, budget::FLOOR, store};
 const SECOND: u64 = 1_000_000_000;
 const DEADLINE: u64 = 120 * SECOND;
 const PARALLEL: usize = 8;
+const SOURCE_WAIT_SECONDS: u64 = 10;
 const CALL_LIMIT: usize = 384;
 const SOURCE_BYTES: u64 = 4 * 1024 * 1024;
 const RESULT_BYTES: usize = 1024 * 1024;
@@ -813,14 +814,12 @@ impl Request {
             return Err(LiveError::CallLimit);
         }
         let mut replies = Vec::with_capacity(requests.len());
-        let (parallel, timeout) = (PARALLEL, 10);
+        let parallel = PARALLEL;
         #[cfg(feature = "prepared-results")]
-        let (parallel, timeout) = if self.scheduled.is_some() {
-            // Production deadline rejects were first-call get_proposal_info
-            // failures. Keep the shorter wait for pages and Registry reads.
-            (2, if method == "get_proposal_info" { 5 } else { 3 })
+        let parallel = if self.scheduled.is_some() {
+            2
         } else {
-            (parallel, timeout)
+            parallel
         };
         for batch in requests.chunks(parallel) {
             let seconds = self.deadline.saturating_sub(time()) / SECOND;
@@ -835,7 +834,7 @@ impl Request {
                 .iter()
                 .map(|(_, args)| {
                     Call::bounded_wait(source, method)
-                        .change_timeout(seconds.min(timeout) as u32)
+                        .change_timeout(seconds.min(SOURCE_WAIT_SECONDS) as u32)
                         .with_raw_args(args)
                 })
                 .collect();
