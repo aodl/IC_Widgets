@@ -5350,7 +5350,10 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
         &|state| state.rows.len() == 2 && state.rows.iter().all(|row| row.result_sha256.is_some()),
     );
     let time_ready = pilot.now();
-    let stats = ready.service.as_ref().unwrap();
+    let settled = wait("the next admitted reservation settles", 30, &|state| {
+        state.service.as_ref().unwrap().state != "Checking proposal sources"
+    });
+    let stats = settled.service.as_ref().unwrap();
     let diagnostics = stats.acquisition.as_ref().unwrap();
     assert_eq!(diagnostics.job_deadlines, 0);
     assert_eq!(
@@ -5364,7 +5367,11 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
     assert!(diagnostics.other_source_rejects > 0);
     assert!(stats.peak_batch_prepayment > 220_000_000_000);
     assert!(stats.peak_batch_prepayment < 250_000_000_000);
-    assert!(stats.pilot.as_ref().unwrap().accounted_cycles < 250_000_000_000);
+    assert!(
+        stats.pilot.as_ref().unwrap().accounted_cycles < 250_000_000_000,
+        "unexpected settled accounting: {:?}",
+        stats.pilot.as_ref().unwrap().accounted_cycles
+    );
     let source_counts = counts(pilot.sources.governance);
     let registry_counts = counts(pilot.sources.registry);
     #[derive(CandidType, serde::Deserialize)]
@@ -5382,18 +5389,20 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
             nexus_review_engine::Record<nexus_review_engine::DataCenter>,
         >,
     }
+    type PipelineMembershipResult = (
+        u16,
+        Sources,
+        LiveReview,
+        Vec<LiveReceipt>,
+        Option<Vec<PreparedSourceReply>>,
+        Topology,
+    );
     let mut bases = Vec::new();
     for (id, size) in [(1000, 7), (1001, 13)] {
         let (proof, state) = read(&pilot.pic, pilot.reviewer, pilot.viewer, id);
         assert_eq!(state.result_schema, Some(7), "{id}");
-        let (_, _, response, receipts, wire, profiles): (
-            u16,
-            Sources,
-            LiveReview,
-            Vec<LiveReceipt>,
-            Option<Vec<PreparedSourceReply>>,
-            Topology,
-        ) = candid::decode_args(state.result.as_ref().unwrap()).unwrap();
+        let (_, _, response, receipts, wire, profiles): PipelineMembershipResult =
+            candid::decode_args(state.result.as_ref().unwrap()).unwrap();
         assert!(response.report.scenarios[0].completed && wire.is_some());
         assert_eq!(response.listed_subnets, 1);
         assert_eq!(response.total_listed_subnets, Some(126));
