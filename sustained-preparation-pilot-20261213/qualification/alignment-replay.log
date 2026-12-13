@@ -1,0 +1,8 @@
+test_aligned_third_sample_is_returned (__main__.PairingReplay) ... ok
+test_hard_reserve_breach_remains_visible_during_transition (__main__.PairingReplay) ... ok
+test_three_transitions_refuse_an_unpaired_active_verdict (__main__.PairingReplay) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.027s
+
+OK

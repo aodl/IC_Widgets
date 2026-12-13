@@ -1,0 +1,150 @@
+{
+  "scans": [
+    {
+      "complete": true,
+      "observedAtNs": "1797171923370109448",
+      "ageSeconds": 13.645890552,
+      "preparationCoverage": {
+        "source_issues": [],
+        "eligible_not_admitted": 0,
+        "unresolved": 0,
+        "historical_unavailable": 1,
+        "unsupported": 55,
+        "hydration_failures": 0,
+        "missing_payload": 0,
+        "recognised_only": 6,
+        "proposals_observed": 64
+      },
+      "observedInCatalogueAt": "2026-12-13T14:25:37.016Z",
+      "secondsFromActivation": 99.29350678
+    },
+    {
+      "complete": true,
+      "observedAtNs": "1797172067436621889",
+      "ageSeconds": 19.961378111,
+      "preparationCoverage": {
+        "source_issues": [],
+        "eligible_not_admitted": 0,
+        "unresolved": 0,
+        "historical_unavailable": 1,
+        "unsupported": 55,
+        "hydration_failures": 0,
+        "missing_payload": 0,
+        "recognised_only": 6,
+        "proposals_observed": 64
+      },
+      "observedInCatalogueAt": "2026-12-13T14:28:07.398Z",
+      "secondsFromActivation": 243.360019221
+    },
+    {
+      "complete": true,
+      "observedAtNs": "1797172204623222764",
+      "ageSeconds": 14.632777236,
+      "preparationCoverage": {
+        "source_issues": [],
+        "eligible_not_admitted": 0,
+        "unresolved": 0,
+        "historical_unavailable": 1,
+        "unsupported": 55,
+        "hydration_failures": 0,
+        "missing_payload": 0,
+        "recognised_only": 6,
+        "proposals_observed": 64
+      },
+      "observedInCatalogueAt": "2026-12-13T14:30:19.256Z",
+      "secondsFromActivation": 380.546620096
+    },
+    {
+      "complete": true,
+      "observedAtNs": "1797172343955276613",
+      "ageSeconds": 9.881723387,
+      "preparationCoverage": {
+        "source_issues": [],
+        "eligible_not_admitted": 0,
+        "unresolved": 0,
+        "historical_unavailable": 1,
+        "unsupported": 55,
+        "hydration_failures": 0,
+        "missing_payload": 0,
+        "recognised_only": 6,
+        "proposals_observed": 64
+      },
+      "observedInCatalogueAt": "2026-12-13T14:32:33.837Z",
+      "secondsFromActivation": 519.878673945
+    }
+  ],
+  "resultEvents": [
+    {
+      "kind": "unchanged-pin-revalidation",
+      "proposal": "145679",
+      "revision": "1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268",
+      "registry": "67274",
+      "previousRegistry": "67274",
+      "previousRevision": "1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268",
+      "reportedAtNs": "1797171852458006700",
+      "secondsFromActivation": 28.381404032,
+      "observedInCatalogueAt": "2026-12-13T14:24:25.571Z"
+    },
+    {
+      "kind": "unchanged-pin-revalidation",
+      "proposal": "145680",
+      "revision": "96a5d0536f1b8cbd0c5a1c70b9315d63e63cea398ec7725fec8c484f4558b7ff",
+      "registry": "67274",
+      "previousRegistry": "67274",
+      "previousRevision": "96a5d0536f1b8cbd0c5a1c70b9315d63e63cea398ec7725fec8c484f4558b7ff",
+      "reportedAtNs": "1797171896079990090",
+      "secondsFromActivation": 72.003387422,
+      "observedInCatalogueAt": "2026-12-13T14:25:09.211Z"
+    }
+  ],
+  "votingRefresh": {
+    "145680": {
+      "distinctSamples": 7,
+      "lastObservationNs": "1797172393844031147",
+      "activeAgeSamples": 36,
+      "medianAgeAtAttendedSampleSeconds": 45.2754229815,
+      "maximumAgeAtAttendedSampleSeconds": 105.111718219
+    },
+    "145679": {
+      "distinctSamples": 7,
+      "lastObservationNs": "1797172357848263785",
+      "activeAgeSamples": 40,
+      "medianAgeAtAttendedSampleSeconds": 54.850518084499996,
+      "maximumAgeAtAttendedSampleSeconds": 118.003031116
+    }
+  },
+  "latestEntries": [
+    {
+      "proposal": "145680",
+      "title": "Replace a node in subnet re2t4",
+      "family": "Membership",
+      "analysis": "Prepared",
+      "decision": 1,
+      "reward": 1,
+      "votingDeadline": "1797332789",
+      "result": "96a5d0536f1b8cbd0c5a1c70b9315d63e63cea398ec7725fec8c484f4558b7ff",
+      "registry": "67274",
+      "preparedAt": "1797169431404297158",
+      "refreshAt": "1797172796079990090",
+      "revalidatedAt": "1797171896079990090",
+      "votingObservationAtNs": "1797172393844031147",
+      "votingObservationAgeSeconds": 41.509968853
+    },
+    {
+      "proposal": "145679",
+      "title": "Replace a node in subnet x4jtx",
+      "family": "Membership",
+      "analysis": "Prepared",
+      "decision": 1,
+      "reward": 1,
+      "votingDeadline": "1797332741",
+      "result": "1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268",
+      "registry": "67274",
+      "preparedAt": "1797169369169615519",
+      "refreshAt": "1797172752458006700",
+      "revalidatedAt": "1797171852458006700",
+      "votingObservationAtNs": "1797172357848263785",
+      "votingObservationAgeSeconds": 77.505736215
+    }
+  ]
+}

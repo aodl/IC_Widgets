@@ -1,6 +1,7 @@
 """Derive exact chronological scan, preparation and revalidation observations."""
 import json
 from pathlib import Path
+from statistics import median
 import sys
 
 root=Path(sys.argv[1]) if len(sys.argv)>1 else Path(".local/pilot-sixth")
@@ -15,6 +16,7 @@ known_scans={initial["discovery"]["observedAtNs"]}
 scans=[]
 changes=[]
 voting={}
+age_samples={}
 for row in rows:
     scan=row["discovery"]
     anchor=scan["observedAtNs"]
@@ -42,9 +44,13 @@ for row in rows:
                                 reportedAtNs=at, secondsFromActivation=(int(at)-start)/1e9,
                                 observedInCatalogueAt=row["checkedAt"]))
         if entry["votingObservationAtNs"]:
+            if row["scheduler"]["enabled"] and int(entry["votingObservationAtNs"]) >= start:
+                age_samples.setdefault(key,[]).append(entry["votingObservationAgeSeconds"])
             voting.setdefault(key,{}).setdefault(entry["votingObservationAtNs"],entry["votingObservationAgeSeconds"])
         previous[key]=entry
 print(json.dumps({"scans":scans,"resultEvents":changes,"votingRefresh":{
     key:{"distinctSamples":len(times),"lastObservationNs":next(reversed(times)),
-         "medianAgeAtFirstSampleSeconds":sorted(times.values())[len(times)//2]}
+         "activeAgeSamples":len(age_samples.get(key,[])),
+         "medianAgeAtAttendedSampleSeconds":median(age_samples[key]) if key in age_samples else None,
+         "maximumAgeAtAttendedSampleSeconds":max(age_samples[key]) if key in age_samples else None}
     for key,times in voting.items()},"latestEntries":list(previous.values())},indent=2))

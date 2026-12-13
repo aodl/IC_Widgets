@@ -10,3 +10,12 @@ After separate closeout authorisation:
 4. Keep the operating packet and durable supervisor changes as operational evidence. Final closeout can link the fifth and sustained pilot records and immutable qualification manifests. Any further design, acquisition or runtime change goes through separate review.
 
 This is a proposed merge sequence. The current pilot operation preserves the draft and runtime heads.
+
+## Installed frontend provenance
+
+| Component | Installed source and tree | Installed gzip SHA-256 | Exact predecessor gzip SHA-256 |
+| --- | --- | --- | --- |
+| Inspector | `5b9e70742b792b5d08556b07efc149ff595e3f47` / `a86c28ffa494d49184df2c37243db296b20a7dba` | `39748e61cc59a9ee2e0560fbba5d61aee7f2231765ae5cd5e5cfcc7f2f539f24` | `7a249a9422299e1359290ec60493f6439e9493bda477bde81e1a8536da756436` |
+| Network Nexus | `f406bf349375ab60dea5f18f747a27be0420c0e3` / `b43a2a65c375a92df0b6ad52f92ae3fdc9e87ccb` | `e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a` | `16e65b2633e3b8b63b8e2956e4febfcb00f2f7d8c0459f0273d6a37a43055129` |
+
+The installed Inspector source is an ancestor of the reviewed #37 head and is part of the reviewed eligibility companion. Network Nexus #14's head matches the installed host source. [Inspector companion manifest](https://github.com/aodl/IC_Widgets/blob/cd5c1c246417f10e3dd92033caac6fa92520091e/prepared-eligible-admission-20261212/manifest.json) · [Nexus package manifest](https://github.com/aodl/IC_Widgets/blob/dbc0133da5dae5992ec140734a030adf0dec3289/product-evaluation/manifest.json)

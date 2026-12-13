@@ -1,0 +1,71 @@
+{
+  "activatedAt": "2026-12-13T14:23:44.076+00:00",
+  "certifiedPausedAt": "2026-12-13T14:33:55.354Z",
+  "elapsedSeconds": 611.2773973941803,
+  "stop": {
+    "reason": "could not align authenticated management and certified pilot accounting",
+    "at": 1797172416.1455314
+  },
+  "settledAt": "2026-12-13T14:36:40Z",
+  "beforeCycles": 3409659425630,
+  "settledCycles": 3395484798815,
+  "settledGrossCycleDecrease": 14174626815,
+  "protectedFloor": 1628385296192,
+  "protectedMargin": 1767099502623,
+  "fullGateMargin": 10802514331,
+  "managementReserved": 0,
+  "stableBefore": 184614912,
+  "stableAfter": 184614912,
+  "monitoredSamples": 42,
+  "maximumSampleGapSeconds": 29.63211154937744,
+  "medianSampleGapSeconds": 12.137627601623535,
+  "minimumAttendedLiquid": 3067219268781,
+  "minimumObservedProtectedMargin": 1438833972589,
+  "peakObservedGrossDrawdown": 342440156849,
+  "verdictCounts": {
+    "funded": 30,
+    "timer-working-capital-in-use": 12
+  },
+  "sourceBatchQuoteCycles": 220228576612,
+  "schedulerAccountedCycles": 12731054430,
+  "schedulerJobDebitCycles": 7831054430,
+  "startedJobCount": 34,
+  "sourceCallCount": 86,
+  "sourceReplyBytes": 1559357,
+  "newJobDeadlines": 0,
+  "newOtherSourceRejects": 0,
+  "newForegroundYieldCount": 3,
+  "newCallDeadlinesByMethod": {
+    "list_proposals": 0
+  },
+  "steadyAfterOpeningWork": {
+    "from": "2026-12-13T14:25:37.016Z",
+    "secondsToPause": 498.3380000591278,
+    "jobDebitDeltaCycles": 5569387729,
+    "sourceCallsDelta": 58,
+    "initialJobDebitCycles": 2261666701
+  },
+  "oneTrackedForeground": {
+    "outcome": [
+      "Ok"
+    ],
+    "registry": [
+      "67274"
+    ],
+    "seconds": 25.416765699,
+    "physicalCalls": 13,
+    "peakBatchQuoteCycles": 220228576612,
+    "observedRequestDebitCycles": 1173655876,
+    "cache": [
+      {
+        "evictions": 0,
+        "record_hits": 1,
+        "record_misses": 0,
+        "retained_record_bytes": "66005",
+        "reused_receipts": 1,
+        "reused_reply_bytes": "3954"
+      }
+    ]
+  },
+  "identitiesAndSettingsMatch": true
+}

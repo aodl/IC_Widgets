@@ -13,3 +13,34 @@ The authorised window keeps the 500-billion-cycle allowance, 250-billion per-job
 [Proposed closeout sequence](CLOSEOUT.md)
 
 The live supervisor and watchdog test pair remained operational for more than 315 seconds after its controlling shell terminated with status 143. A separate 315-second OS detachment probe also passed. Both probes then closed. Seven process fault cases confirmed simulated certified pause, including supervisor loss, watchdog loss or stall, malformed heartbeat, malformed or stale observations and a reserve breach. The previous exact-package disposable run separately exercised the pause path against a real Reviewer canister. A focused check verifies that the production pause adapter requires the active window's certified deadline when activation is known. [Soak evidence](qualification/durable-soak.json) · [Fault results](qualification/process-accepted.log) · [Window checks](qualification/window-tests.log)
+
+## Production outcome
+
+The detached supervisor and watchdog remained healthy beyond the fifth-pilot session exit point. This window opened at **14:23:44.077 UTC** and confirmed certified pause at **14:33:55.354 UTC**, after **10 minutes 11 seconds**. Following three successive mismatched observation brackets, the supervisor could not pair the authenticated management balance with an unchanged certified accounting state. Its strict check stopped the window. The preliminary protected-reserve checks did not report a breach. The paired readings that triggered the retries were not persisted, so the exact certified fields that moved and the request latency of each rejected attempt cannot be recovered from this record. A focused replay uses constructed transitions and verifies both the stop after three mismatches and acceptance when the third attempt matches. No activation retry followed. [Stop log](production/stop.jsonl) · [Same-window certified pause](production/certified-pause.json) · [Pairing replay](qualification/alignment-replay.log)
+
+Both existing Membership revisions revalidated at their original Registry **67,274** pin within the first 72.01 seconds. The pilot carried both certified results forward. Independent readers received identical bytes, including the second result after pause. The mainnet browser workflow again retained and reopened a result and matched copied Markdown and direct PNG to the ZIP. The successful bounded foreground retry completed in **25.42 seconds** after an initial busy response. [First revalidation](production/FIRST-MAINTENANCE.md) · [Browser and foreground](production/journey/) · [Second result after pause](production/paused-second-read.json)
+
+Four complete discovery scans each observed **64 proposals**. They found the same two eligible Membership cases, with zero deferral, no hydration failures, and 55 unsupported, six recognised-only and one historical-only exclusion. The post-opening scans committed about **137–144 seconds** apart. Production recorded six new voting observations for each result. Median voting age in attended samples after the first fresh read was **45.28 seconds** for #145680 and **54.85 seconds** for #145679. The scheduler made **86 source calls** over 34 jobs, with zero new method deadlines, job deadlines or other source rejections and three additional foreground yields. The stop preceded the next 15-minute evidence revalidation. Newer-pin acquisition, later revalidation rounds, voting closure and expiry therefore remain disposable-qualified. [Observation series](production/series-final.json) · [Production catalogue tape](production/catalogue.jsonl)
+
+| Resource measure | Cycles |
+| --- | ---: |
+| Reviewer funding, costing 0.02232771 ICP including the ledger fee | 25,190,663,743 |
+| Opening authenticated liquid | 3,409,659,425,630 |
+| Lowest observed liquid | 3,067,219,268,781 |
+| Peak observed gross drawdown including cumulative settled charges | 342,440,156,849 |
+| Minimum sampled margin over the protected operating and rollback floor | 1,438,833,972,589 |
+| Pilot accounted total | 12,731,054,430 |
+| Scheduler job-window observed debit | 7,831,054,430 |
+| Job-window debit after both opening revalidations and the first complete scan, over about 8 minutes 18 seconds | 5,569,387,729 |
+| Gross settled decrease including foreground, idle and observations | 14,174,626,815 |
+| Settled liquid at 14:36:40 UTC | 3,395,484,798,815 |
+| Settled margin over the protected operating and rollback floor | 1,767,099,502,623 |
+| Settled margin over the full opening gate | 10,802,514,331 |
+
+Stable allocation held at **184,614,912 bytes**. Management reserved cycles remained zero, and the final authenticated and certified gate preserved the recorded module identities, placements, controllers and settings. The legacy collector remained disabled. No module was rebuilt or installed. [Resources](production/resources.jsonl) · [Measured summary](production/production-summary.json) · [Settled gate](production/final-gate.json)
+
+## Operating recommendation
+
+Keep production preparation paused at this checkpoint. The short measured workload supports retaining the existing discovery and evidence cadence, source deadlines and separate **230-billion-cycle** timer working-capital provision. The approximately **40.2 billion cycles per hour** implied by the post-opening job-window observations is a planning reference for this two-result workload and excludes the remaining operating overhead. The pilot ended before a second evidence-refresh round and cannot establish a sustainable daily cost.
+
+Before another separately authorised window, record and time the rejected accounting brackets and qualify a reliable way to pair them under real scheduling turnover. Keep the protected-liquid check, strict accounting check and pause conditions in force. A later evaluation should span at least two scheduled 15-minute revalidation intervals and observe a naturally changed Registry pin or clearly record its absence. The current sustained window remains closed. [Proposed closeout](CLOSEOUT.md)

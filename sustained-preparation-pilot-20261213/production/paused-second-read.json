@@ -1,0 +1,44 @@
+{
+  "startedAt": "2026-12-13T14:36:06.493Z",
+  "finishedAt": "2026-12-13T14:36:09.657Z",
+  "proposal": "145680",
+  "family": "Membership",
+  "independentReadMilliseconds": 2333,
+  "revision": "96a5d0536f1b8cbd0c5a1c70b9315d63e63cea398ec7725fec8c484f4558b7ff",
+  "originalRegistry": "67274",
+  "preparedAtNs": "1797169431404297158",
+  "refreshAtNs": "1797172796079990090",
+  "relatedCatalogueBefore": "1797172343955276613",
+  "relatedCatalogueAfter": "1797172343955276613",
+  "independentReaders": 2,
+  "identicalCertifiedBytes": true,
+  "snapshotSha256": "6327cade4816f728bd2db68a979c7818e986b8366972c179dc6a2426409414f1",
+  "snapshotBytes": 56748,
+  "membership": {
+    "comparisonComplete": true,
+    "listedSubnets": 1,
+    "totalListedSubnets": 127,
+    "hasTopology": true
+  },
+  "firstReceiptAtNs": "1797169373108262733",
+  "lastReceiptAtNs": "1797169431404297158",
+  "physicalReceiptSpanSeconds": 58.296034425,
+  "receipts": {
+    "Governance/get_proposal_info": {
+      "receipts": 4,
+      "reused": 0,
+      "replyBytes": 26192
+    },
+    "Registry/get_latest_version": {
+      "receipts": 1,
+      "reused": 0,
+      "replyBytes": 4
+    },
+    "Registry/get_value": {
+      "receipts": 30,
+      "reused": 4,
+      "replyBytes": 8194
+    }
+  },
+  "retainedSourceReplies": 35
+}
