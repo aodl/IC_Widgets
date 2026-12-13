@@ -1,0 +1,102 @@
+{
+  "activationAt": "2026-12-13T13:41:22.512+00:00",
+  "pauseVerifiedAt": "2026-12-13T13:46:11.675Z",
+  "elapsedToCertifiedPauseSeconds": 289.16217947006226,
+  "stop": {
+    "reason": "attended supervisor process terminated with signal status 143",
+    "at": 1797169558.7618222
+  },
+  "lastAuthenticatedSampleAt": "2026-12-13T13:45:47.578+00:00",
+  "samples": 25,
+  "openingLiquidCycles": 3391615859151,
+  "settledLiquidCycles": 3384915465918,
+  "settledGrossDebitCycles": 6700393233,
+  "settledProtectedCycles": 1628385296192,
+  "settledProtectedMarginCycles": 1756530169726,
+  "settledFullGateCycles": 3384682284484,
+  "settledFullGateMarginCycles": 233181434,
+  "settledManagementReservedCycles": 0,
+  "stableBytesBefore": 184614912,
+  "stableBytesAfter": 184614912,
+  "lowestAttendedLiquidCycles": 3057515060318,
+  "largestObservedGrossDrawdownCycles": 334100798833,
+  "minimumObservedProtectedMarginCycles": 1429129764126,
+  "largestSourceBatchQuoteCycles": 220228576612,
+  "pilotAccountedCycles": 5327283893,
+  "schedulerJobDebitDeltaCycles": 3977283893,
+  "jobsStartedDelta": 10,
+  "sourceCallsDelta": 92,
+  "sourceReplyBytesDelta": 539862,
+  "acquisitionDelta": {
+    "job_deadlines": 0,
+    "other_source_rejects": 0,
+    "foreground_yields": 0,
+    "per_method_deadlines": {
+      "list_proposals": 0
+    }
+  },
+  "scans": [
+    {
+      "complete": true,
+      "observedAtNs": "1797169298512362140",
+      "ageSeconds": 157.37663786,
+      "preparationCoverage": {
+        "source_issues": [],
+        "eligible_not_admitted": 0,
+        "unresolved": 0,
+        "historical_unavailable": 1,
+        "unsupported": 57,
+        "hydration_failures": 0,
+        "missing_payload": 0,
+        "recognised_only": 6,
+        "proposals_observed": 66
+      }
+    },
+    {
+      "complete": true,
+      "observedAtNs": "1797169457937492616",
+      "ageSeconds": 261.563507384,
+      "preparationCoverage": {
+        "source_issues": [],
+        "eligible_not_admitted": 0,
+        "unresolved": 0,
+        "historical_unavailable": 1,
+        "unsupported": 57,
+        "hydration_failures": 0,
+        "missing_payload": 0,
+        "recognised_only": 6,
+        "proposals_observed": 66
+      }
+    }
+  ],
+  "votingObservationAgesSecondsAtPause": {
+    "145680": 14.392693971,
+    "145679": 9.701502686
+  },
+  "resultsRemainCertifiedAtPause": [
+    {
+      "id": "145680",
+      "revision": "96a5d0536f1b8cbd0c5a1c70b9315d63e63cea398ec7725fec8c484f4558b7ff",
+      "pin": "67274"
+    },
+    {
+      "id": "145679",
+      "revision": "1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268",
+      "pin": "67274"
+    }
+  ],
+  "foreground": {
+    "submittedAt": "2026-12-13T13:45:12.786+00:00",
+    "startedAt": "2026-12-13T13:45:13.567+00:00",
+    "finishedAt": "2026-12-13T13:45:40.462+00:00",
+    "seconds": 26.894542676,
+    "outcome": "Ok",
+    "registry": "67274",
+    "physicalSourceCalls": 13,
+    "receiptCount": 14,
+    "reusedReceipts": 1,
+    "peakBatchReservationCycles": 220228576612,
+    "observedRequestDebitCycles": 1138422856
+  },
+  "identitiesAndSettingsMatchInitialGate": true
+}

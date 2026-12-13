@@ -29,3 +29,31 @@ The 220,228,576,612-cycle peak source quote and 334,501,945,724-cycle largest in
 The separate disposable fault run drove the actual supervisor pause at **1,591,809,587,813 liquid cycles**, below the protected floor, and the independent watchdog pause after a previously funded sample lost monitoring. Both paths checked the paused catalogue via the local transport. Six operational tests and seven base reserve tests passed. [Fault run](qualification/faults.log) · [Reproduction](qualification/REPLAY.md)
 
 The pre-funding production observation confirmed the frozen module on its 34-node subnet, prior paused scheduler state and disabled legacy collector. The revised opening gate was **3,384,682,284,484 cycles** with observed liquid **3,160,621,091,910 cycles**, a **224,061,192,574-cycle** shortfall. The protected reserve alone was **1,628,385,296,192 cycles**. [Authenticated and certified gate](production/pre-funding-gate.json)
+
+## Mainnet operation and settlement
+
+The fifth pilot opened at **13:41:22.513 UTC** and certified pause at **13:46:11.675 UTC**. Both admitted proposals completed useful, certified Membership comparisons at Registry **67,274**. #145679 was ready in **86.66 seconds** from activation and #145680 in **148.89 seconds**. Two full scans observed 66 proposals each. Neither scan deferred eligible work. Both results had complete scoped topology for one affected subnet of 127 listed. The scheduler made **92 source calls** across ten jobs with no new per-method call deadlines, overall job deadlines or other source rejections. [First result](production/FIRST-RESULT.md) · [Second result](production/second-useful-result.json) · [Acquisition tape](production/catalogue.jsonl)
+
+Independent readers received identical certified snapshots. The offline-backed saved case, browser-local review ZIP, manually copied Markdown and direct map PNG agreed. After pause, a repeated independent query pair delivered the same cached revision with source calls and accounted use unchanged. Both results remained certified when paused. Voting observations attached to them were 9.7 and 14.4 seconds old at the pause certificate. The short window did not exercise mainnet Registry revalidation, evidence expiry or voting closure. Those transitions were exercised on the delayed disposable replica. [Composed browser journey](production/journey/) · [Paused cache counters](production/cache-paused-counters.json)
+
+After both results were available, one attended ordinary Activity request completed at Registry 67,274 in **26.89 seconds**. It performed 13 physical source calls, reused one source receipt and reported a **220,228,576,612-cycle** peak batch reservation. Preparation reported “Waiting for interactive review” while the request ran and subsequently resumed. The request's observed balance difference was **1,138,422,856 cycles**, which is a request-window measurement. [Foreground observation](production/foreground-summary.json)
+
+The attended supervisor ended with status **143**. The exact signal sender was not established. I issued a pause after observing the loss, before the independent watchdog's permitted heartbeat gap elapsed. This was a monitoring-continuity stop. The previous resource samples still covered the operating and rollback reserve, and I left the service paused without restarting the pilot. The watchdog's automatic loss-of-stream pause was exercised in the separate disposable fault test. [Production stop](production/stop.jsonl) · [Certified pause](production/certified-pause.json)
+
+| Resource measure | Cycles |
+| --- | ---: |
+| Reviewer funding, costing 0.20416359 ICP including the ledger fee | 231,061,202,957 |
+| Opening liquid | 3,391,615,859,151 |
+| Lowest observed attended liquid | 3,057,515,060,318 |
+| Largest observed gross balance drawdown including earlier settled charges | 334,100,798,833 |
+| Minimum observed margin above the protected reserve | 1,429,129,764,126 |
+| Pilot accounted usage | 5,327,283,893 |
+| Scheduler job-window observed debit | 3,977,283,893 |
+| Gross settled decrease from the opening gate, including foreground, idle and observations | 6,700,393,233 |
+| Settled liquid at 13:48:52 UTC | 3,384,915,465,918 |
+| Settled margin above the protected operating and rollback reserve | 1,756,530,169,726 |
+| Settled margin above the full opening gate | 233,181,434 |
+
+Stable allocation remained **184,614,912 bytes** and management reserved cycles remained zero. The final gate matched Reviewer, Inspector and Nexus identities, controller sets, settings and placement. No installation, rebuild or settings mutation occurred, and the collector remained disabled. The established PR stack was untouched. [Activation](production/ACTIVATION.md) · [Sampled resources](production/resources.jsonl) · [Settlement](production/final-gate.json) · [Measured summary](production/production-summary.json)
+
+Keep the service paused at this checkpoint. The useful results support retaining the ten-second waits and the separate 230-billion working-capital provision with the existing pilot envelope. A longer attended observation would require durable supervision independent of the controlling tool session and a fresh full gate. The four-minute outcome provides no measured basis for indefinite preparation or a sustainable daily cost projection.
