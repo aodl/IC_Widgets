@@ -1,0 +1,5 @@
+# Fifth pilot activation
+
+The installed Reviewer was retained. The production gate was **3,384,682,284,484 cycles**. The refreshed authenticated liquid balance was **3,391,615,859,151 cycles**, leaving **6,933,574,667** above the complete buffered opening gate. The targeted top-up delivered **231,061,202,957 cycles** and cost **0.20416359 ICP** including the ledger fee. [Funding ledger](fund-pilot-result.json) · [Activation gate](activation-gate.json)
+
+The single authorised window opened on 13 December at **13:41:22.513 UTC** and was verified at **13:41:26.766 UTC**, with the independent watchdog already running. The maximum deadline was **15:41:22.513 UTC**. The pilot carries 500 billion accounted cycles, 250 billion per scheduled job, eight slots and the existing 960-billion UTC daily allowance. The legacy collector remained disabled. This is activation evidence. Useful prepared results are recorded separately when certified. [Certified activation](activation.json) · [Watchdog readiness](watchdog-ready.json)
