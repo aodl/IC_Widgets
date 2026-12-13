@@ -1,0 +1,15 @@
+# Sustained prepared-results evaluation
+
+The fifth pilot delivered two certified mainnet Membership results, including independent cache reads and byte-for-byte publication parity. This follow-up retains the installed package and the same production limits. It changes the local operator launch and stop supervision. [Fifth pilot and frozen artifacts](https://github.com/aodl/IC_Widgets/tree/66808b67cfb4bdbce84ade9c336b634ff9e70462/timer-liquidity-pilot-20261213)
+
+## Durable bounded operation
+
+The previous supervisor's recorded status 143 established how the caller observed termination. The accessible environment logs did not identify the signal sender. The previous watchdog did survive the session and the operator confirmed a certified pause. The user service manager did not offer a user bus in this environment. The new bounded launch uses the installed tmux binary with a private socket, a single detached job and a separately sessionized watchdog. It does not alter service-manager or host settings. Two-way process checks and heartbeats stop the pilot on a missing peer. File-backed heartbeat, catalogue, resource and stop evidence persist after the controlling command exits. The caller cannot confirm a pause with a certificate for a different pilot deadline when activation is known. The IC duration and accounting caps continue to apply independently if the host is lost.
+
+Fault tests use a disposable transport, the actual operator control functions and two real OS processes. They exercise terminating the controller, terminating the supervisor and watchdog individually, stale and malformed observations, and a malformed heartbeat. A short probe measures OS session detachment and a separate soak exercises the complete supervisor and watchdog pair. These tests cannot establish survival of a host outage. During a host-wide loss, the IC caps remain the independent safeguard.
+
+The authorised window keeps the 500-billion-cycle allowance, 250-billion per-job reservation, eight slots, 960-billion daily allowance, 230-billion timer working capital, 925-billion foreground provision, 100-billion foreground contingency and actual protected operating and rollback reserve. No package rebuild or runtime installation is part of this pilot.
+
+[Proposed closeout sequence](CLOSEOUT.md)
+
+The live supervisor and watchdog test pair remained operational for more than 315 seconds after its controlling shell terminated with status 143. A separate 315-second OS detachment probe also passed. Both probes then closed. Seven process fault cases confirmed simulated certified pause, including supervisor loss, watchdog loss or stall, malformed heartbeat, malformed or stale observations and a reserve breach. The previous exact-package disposable run separately exercised the pause path against a real Reviewer canister. A focused check verifies that the production pause adapter requires the active window's certified deadline when activation is known. [Soak evidence](qualification/durable-soak.json) · [Fault results](qualification/process-accepted.log) · [Window checks](qualification/window-tests.log)

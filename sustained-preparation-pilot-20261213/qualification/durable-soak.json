@@ -1,0 +1,9 @@
+{
+  "durationSeconds": 329.8929195404053,
+  "samples": 813,
+  "lastVerdict": "paused",
+  "pids": {
+    "supervisor": 2024046,
+    "watchdog": 2024058
+  }
+}

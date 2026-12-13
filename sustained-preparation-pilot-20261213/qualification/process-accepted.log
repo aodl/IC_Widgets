@@ -1,0 +1,21 @@
+2025642 2025658
+2025641 2025655
+Terminated
+Terminated
+2025649 2025664
+2025653 2025674
+2025661 2025669
+2025656 2025672
+Terminated
+Terminated
+2025650 2025666
+Terminated
+Terminated
+Terminated
+{"reason":"independent watchdog stopped","at":1797171643.7196248,"fault":"watchdog-loss","paused":true}
+{"reason":"Invalid isoformat string: 'invalid'","at":1797171643.9287949,"fault":"malformed","paused":true}
+{"reason":"stale certified observation","at":1797171643.757359,"fault":"stale","paused":true}
+{"reason":"protected-reserve-shortfall","at":1797171643.890546,"fault":"reserve","paused":true}
+{"reason":"attended authenticated/certified stream lost","at":1797171646.4536078,"fault":"malformed-heartbeat","paused":true}
+{"reason":"attended authenticated/certified stream lost","at":1797171652.3649008,"fault":"supervisor-loss","paused":true}
+{"reason":"stale or invalid independent watchdog heartbeat","at":1797171655.6728675,"fault":"watchdog-stall","paused":true}
