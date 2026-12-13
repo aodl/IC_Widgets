@@ -1,0 +1,21 @@
+{
+  "schema": "ic-widgets-prepared-membership-package/1",
+  "proposal": "145679",
+  "registry": "67274",
+  "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "evidenceRevision": "1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268",
+  "results": {
+    "x4jtx-5dnbo-v3exa-vzamo-teufh-qsiit-txx4g-mi76n-ckrfl-oc5a6-nae": {
+      "basis": "projected",
+      "image": "proposal-145679-result-x4jtx-5dnbo-v3exa-vzamo-teufh-qsiit-txx4g-mi76n-ckrfl-oc5a6-nae-registry-67274.png",
+      "members": 7,
+      "located": 7,
+      "rosterSha256": "807bb851192348e021d127c79d23e28cd93d426d2f6f33db71df367bc962fd0c"
+    }
+  },
+  "files": {
+    "review.md": "7d119c8a662c4d73cc6955cbfb4120572023f706847be4c0c2a1a590a23239b3",
+    "certified-snapshot.didbin": "bd9e1d3528f12cde8f2326afd598935d0e7e0164ab405158b4afabad842bb602",
+    "proposal-145679-result-x4jtx-5dnbo-v3exa-vzamo-teufh-qsiit-txx4g-mi76n-ckrfl-oc5a6-nae-registry-67274.png": "09bacb750de97f467b26a90f6f6f5dc68f4b62b74fea253dcf3e9b3ab5724fd0"
+  }
+}

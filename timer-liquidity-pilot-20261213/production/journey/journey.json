@@ -1,0 +1,35 @@
+{
+  "start": "2026-12-13T13:44:57.880Z",
+  "proposal": "145679",
+  "family": "Membership",
+  "revision": "1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268",
+  "registry": "67274",
+  "steps": [
+    "Opened a genuine certified prepared revision from the production list.",
+    "Verified original Registry pin, certified revision, result map and topology comparison.",
+    "Reopened the retained certified revision in Saved reviews.",
+    "Matched the ZIP Markdown and PNG byte for byte to the copied Markdown and direct PNG.",
+    "Returned to the live overview without update calls."
+  ],
+  "queries": [
+    "prepared_catalogue",
+    "prepared_result",
+    "prepared_result"
+  ],
+  "updates": [],
+  "coverage": [
+    "Registry 67274 · Checked 1 of 127 listed subnets.",
+    "The proposed result has 7 nodes. 1 join and 1 leave.",
+    "7 registered members · 7/7 located",
+    "Registered topology comparison",
+    "Straight-line geographic distances calculated from registered data-center coordinates, counting each pair of nodes once. These are not measured network latency or health.",
+    "Registered distance\tBefore and result",
+    "How many of the largest registered groups together contain more than one-third of the subnet's nodes? Each state uses floor(N / 3) + 1. Recorded groups do not establish independent ownership, subnet safety, execution validity or Target Topology compliance.",
+    "Registry rwlgt-iiaaa-aaaaa-aaaaa-cai",
+    "get_value · 2026-12-13T13:41:57.829Z · 245 bytes · Reused at the same Registry pin",
+    "get_value · 2026-12-13T13:41:57.829Z · 253 bytes · Reused at the same Registry pin"
+  ],
+  "zipSha256": "3f897d4b51bd8b289d66b213052a7f0f8aef0ab5768bbea07a0f4e07cf0c2a4f",
+  "markdownSha256": "7d119c8a662c4d73cc6955cbfb4120572023f706847be4c0c2a1a590a23239b3",
+  "finish": "2026-12-13T13:45:11.567Z"
+}
