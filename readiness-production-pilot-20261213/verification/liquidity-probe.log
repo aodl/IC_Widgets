@@ -1,0 +1,36 @@
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Proposal_Overview/canisters/reviewer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.25s
+     Running tests/fourth_pilot_liquidity_probe.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/fourth_pilot_liquidity_probe-f121170727bb0237)
+
+running 1 test
+2026-12-13T13:17:36.176637Z  INFO pocket_ic_server: The PocketIC server is listening on port 39197
+LIQUIDITY {"accounted":0,"jobs":0,"managementReserved":0,"observedLiquidDecrease":4095551,"round":0,"settledCalls":0,"settledPeakBatch":0,"state":"Scheduled"}
+LIQUIDITY {"accounted":0,"jobs":0,"managementReserved":0,"observedLiquidDecrease":8191102,"round":1,"settledCalls":0,"settledPeakBatch":0,"state":"Scheduled"}
+LIQUIDITY {"accounted":0,"jobs":0,"managementReserved":0,"observedLiquidDecrease":12286653,"round":2,"settledCalls":0,"settledPeakBatch":0,"state":"Scheduled"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330393448271,"round":3,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330397543822,"round":4,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330401639373,"round":5,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330405734924,"round":6,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330409830475,"round":7,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330413926026,"round":8,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330418021577,"round":9,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330422117128,"round":10,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330426212679,"round":11,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330430308230,"round":12,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330434403781,"round":13,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330438499332,"round":14,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330442594883,"round":15,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330446690434,"round":16,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330450785985,"round":17,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330454881536,"round":18,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330458977087,"round":19,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":330463072638,"round":20,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":220367817179,"round":21,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":250000000000,"jobs":1,"managementReserved":0,"observedLiquidDecrease":220371912730,"round":22,"settledCalls":0,"settledPeakBatch":0,"state":"Checking proposal sources"}
+LIQUIDITY {"accounted":269926085,"jobs":1,"managementReserved":0,"observedLiquidDecrease":187331542,"round":23,"settledCalls":2,"settledPeakBatch":220228534766,"state":"Scheduled"}
+SETTLEMENT maximum=330463072638 settled=187331542
+test observe_first_scheduled_batch_liquidity_with_exact_frozen_review_package ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.78s
+
+DONE 0

@@ -1,0 +1,16 @@
+{
+  "at": 1797167698.6205523,
+  "observedAt": "2026-12-13T13:15:00.476Z",
+  "verdict": "paused",
+  "managementIdentity": "9ad558b70333d5afd940b1b74dfd0ec1e9a94e2cab9a92234602cac048a26c1e",
+  "cycles": {
+    "liquid": 3075799501363,
+    "protected": 1628385296192,
+    "background_remaining": 0,
+    "foreground_provision": 0,
+    "foreground_contingency": 100000000000,
+    "idle_remaining": 0,
+    "management_reserved": 0,
+    "verified_foreground_prepaid": 0
+  }
+}
