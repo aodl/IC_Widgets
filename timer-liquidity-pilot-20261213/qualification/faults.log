@@ -1,0 +1,12 @@
+   Compiling nexus-reviewer v0.1.0 (/home/codexdev/src/IC_Widgets_Proposal_Overview/canisters/reviewer)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.42s
+     Running tests/prepared_spike.rs (../IC_Widgets_Operations_Followup/.local/package-target/debug/deps/prepared_spike-1b365f9777a88cef)
+
+running 1 test
+test fifth_attended_faults_pause_exact_reviewer ... 2026-12-13T13:39:48.925833Z  INFO pocket_ic_server: The PocketIC server is listening on port 46501
+ATTENDED_FAULT protected-reserve-shortfall observed_liquid=1591809587813
+Fault pre-loss authenticated liquid=3726074707939 idle=752990355
+ATTENDED_FAULT attended authenticated/certified stream lost observed_liquid=3726074707939
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 27.89s

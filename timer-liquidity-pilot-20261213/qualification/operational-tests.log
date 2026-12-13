@@ -1,0 +1,11 @@
+test_ambiguous_dispatch_requires_own_certified_pause (__main__.OperationalTests) ... ok
+test_dispatch_before_ledger_and_two_timer_overlap (__main__.OperationalTests) ... ok
+test_foreground_wait_uses_active_gate_and_cannot_extend (__main__.OperationalTests) ... ok
+test_invalid_stream_and_reserves_have_working_pause (__main__.OperationalTests) ... ok
+test_timer_drawdown_recovers_and_window_does_not_extend (__main__.OperationalTests) ... ok
+test_watchdog_stops_lost_stream_even_after_funded_observation (__main__.OperationalTests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.158s
+
+OK

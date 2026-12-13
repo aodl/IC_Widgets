@@ -1,0 +1,31 @@
+# Reviewer timer liquidity and fifth attended pilot
+
+The operating model preserves the installed Reviewer gzip `9ad558b70333d5afd940b1b74dfd0ec1e9a94e2cab9a92234602cac048a26c1e`. The runtime remains the frozen [production-readiness package](https://github.com/aodl/IC_Widgets/blob/2d0c14894135d9c820e76810b7c5e24b81b31bff/prepared-production-readiness-20261212/manifest.json). The [fourth pilot](https://github.com/aodl/IC_Widgets/tree/ce9e39165a14549b43ad233fe461b81442bd1f3f/readiness-production-pilot-20261213) stopped on the first outstanding scheduled batch and returned to a certified pause.
+
+## Working capital
+
+On the 34-node disposable replica the first two-call job drew down **330,463,072,638 cycles** and the source-call quote was **220,228,534,766 cycles**. The difference was about **110.235 billion cycles**, including timer overhead and small intervening charges. The pinned CDK calls the timer executor with a charged bounded-wait self-call. The executor awaits the scheduled job before replying. The same runner rearms at the next opportunity and also schedules a watchdog bounded by the pilot deadline. The latter can dispatch before the first executor finishes. Clearing the next timer or fencing the job at pause does not release an invocation already dispatched. [Pinned timer dispatch](https://github.com/dfinity/cdk-rs/blob/c3f3885f5f71c5ff1ab0bfd61bc929e1ad84f499/ic-cdk-timers/src/global_timer.rs) · [Pinned executor](https://github.com/dfinity/cdk-rs/blob/c3f3885f5f71c5ff1ab0bfd61bc929e1ad84f499/ic-cdk-timers/src/timer_executor.rs) · [Reviewer rearm and watchdog](https://github.com/aodl/IC_Widgets/blob/e175c0db0a4b657d52a951fa6c346461170a44d8/canisters/reviewer/src/on_demand/prepared_spike/schedule.rs#L246-L335)
+
+The opening gate provisions **230 billion cycles** separately for two timer self-calls at 115 billion each. The existing 250-billion job reserve covers the source calls inside the 500-billion pilot ceiling. The 925-billion foreground provision, separate 100-billion foreground contingency, projected idle consumption and protected operating and rollback reserve remain in the gate. This changes working capital and leaves the pilot and daily spending allowances unchanged.
+
+The attended monitor checks actual observed liquid against the protected and remaining-accounting floors. With the opening provision authenticated, it can tolerate a draw on that provision for up to 145 seconds while seeking direct evidence of recovery. It grants no credit for expected refunds. A shortfall against protected liquid, unexpected management reservations or loss of the observation stream invokes the pause path. Once an unsettled interval starts, subsequent observations do not extend it. A paused sample is useful for settlement and cannot establish recovery against active commitments. No attended foreground requests are submitted while either settlement check is outstanding.
+
+## Exact-package disposable acceptance
+
+The exact frozen Reviewer ran with the prior delayed mixed workload on a 34-node fiduciary replica. Its opening observed liquid was **3,391,678,188,933 cycles**, approximately 7 billion above the **3,384,682,284,484** production-equivalent gate. The active integration used the same attended reserve policy and real disposable liquid and scheduler observations through a local transport. The gateway separately validated the certified catalogue and both result payloads. The acquisition source fixture deliberately delays stages and injects a transient rejection. Its proposal identities and Registry pins are disposable.
+
+| Observation | Result |
+| --- | --- |
+| Complete mixed scan | 14 observed, two eligible, 24.25 seconds |
+| 13-node Membership | Registry 70, 117.75 seconds, full scoped comparison and 45 retained replies |
+| 7-node Membership | Registry 70, 186.50 seconds, full scoped comparison and 35 retained replies |
+| Cache reads | Two independent readers received identical certified bytes per result with unchanged Governance and Registry call counts |
+| Further work | Smaller-page rescan, foreground yielding and successful ordinary review, unchanged-pin revalidation, new pin 71 revision, exact voting closure |
+| Expiry and interruption | Scheduled work was in flight at the deadline, the certified catalogue paused, the accepted open result remained, and the liquid balance rebounded |
+| Final local account | 255,518,450,887 accounted including the conservative 250-billion interruption, versus 4,686,688,997 cycles gross liquid decrease; zero management-reserved cycles |
+
+The 220,228,576,612-cycle peak source quote and 334,501,945,724-cycle largest instrumented gross reduction from the opening balance are distinct measurements. The gross observation includes earlier settled charges. The expiry observation captured a roughly 220.31-billion outstanding drawdown and subsequent repayment. The replica processed timer dispatch and the new reservation within one round at the first job and processed the short deadline callback within one sampled round. Those two transitions therefore do not independently isolate a timer-only balance or a two-timer peak. An arithmetic replay covers both orderings, using the measured timer component and the actual source quote. It verifies that a third full timer draw would fail the gate in the same scenario. [Integrated trace](qualification/disposable.log) · [Operational tests](qualification/operational-tests.log)
+
+The separate disposable fault run drove the actual supervisor pause at **1,591,809,587,813 liquid cycles**, below the protected floor, and the independent watchdog pause after a previously funded sample lost monitoring. Both paths checked the paused catalogue via the local transport. Six operational tests and seven base reserve tests passed. [Fault run](qualification/faults.log) · [Reproduction](qualification/REPLAY.md)
+
+The pre-funding production observation confirmed the frozen module on its 34-node subnet, prior paused scheduler state and disabled legacy collector. The revised opening gate was **3,384,682,284,484 cycles** with observed liquid **3,160,621,091,910 cycles**, a **224,061,192,574-cycle** shortfall. The protected reserve alone was **1,628,385,296,192 cycles**. [Authenticated and certified gate](production/pre-funding-gate.json)
