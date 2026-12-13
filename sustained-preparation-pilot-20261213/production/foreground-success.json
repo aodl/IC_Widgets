@@ -1,0 +1,29 @@
+{
+  "registry": [
+    "67274"
+  ],
+  "usage": {
+    "balance_after": "3_297_139_028_347",
+    "balance_before": "3_298_312_684_223",
+    "cache": [
+      {
+        "evictions": 0,
+        "record_hits": 1,
+        "record_misses": 0,
+        "retained_record_bytes": "66005",
+        "reused_receipts": 1,
+        "reused_reply_bytes": "3954"
+      }
+    ],
+    "calls": 13,
+    "finished_at": "1797172153466657759",
+    "instructions": "162638424",
+    "peak_batch_reservation": "220_228_576_612",
+    "source_bytes": "174220",
+    "started_at": "1797172128049892060"
+  },
+  "receiptCount": 14,
+  "outcome": [
+    "Ok"
+  ]
+}

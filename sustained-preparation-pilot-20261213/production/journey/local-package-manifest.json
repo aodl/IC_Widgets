@@ -1,0 +1,21 @@
+{
+  "schema": "ic-widgets-prepared-membership-package/1",
+  "proposal": "145680",
+  "registry": "67274",
+  "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "evidenceRevision": "96a5d0536f1b8cbd0c5a1c70b9315d63e63cea398ec7725fec8c484f4558b7ff",
+  "results": {
+    "re2t4-faa75-v3vhk-kdmdr-uyrkl-aik2l-ixd6u-p3fyr-zlfkc-6c5af-zae": {
+      "basis": "projected",
+      "image": "proposal-145680-result-re2t4-faa75-v3vhk-kdmdr-uyrkl-aik2l-ixd6u-p3fyr-zlfkc-6c5af-zae-registry-67274.png",
+      "members": 7,
+      "located": 7,
+      "rosterSha256": "7d64e12e259f75fd5ca499d52f59ec892b307bbdefefba3bcaafe75b93aa2c80"
+    }
+  },
+  "files": {
+    "review.md": "b06356e622c1d8776d60455420a015d70b9aec8db80b9e238948020d47386bb9",
+    "certified-snapshot.didbin": "7ecc67957544e20903a287a54f5811dea4eb45c253fff6658062cea9711ac843",
+    "proposal-145680-result-re2t4-faa75-v3vhk-kdmdr-uyrkl-aik2l-ixd6u-p3fyr-zlfkc-6c5af-zae-registry-67274.png": "4bdc189f3e3969968e610044d2eac0844826fbbf7d402fea70fd7bd78f5914d8"
+  }
+}

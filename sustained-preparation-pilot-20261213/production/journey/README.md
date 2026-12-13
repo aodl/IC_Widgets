@@ -1,0 +1,5 @@
+# Maintained result and ordinary foreground work
+
+The sustained window reopened the certified result for #145679 in the production category view, verified its original Registry pin, map, topology and technical evidence, retained and reopened the case, and compared the browser-local ZIP with copied Markdown and the directly downloaded PNG byte for byte. Both publication paths used the same certified revision and the draft vote stayed Pending. The workflow used read-only requests, and it returned to the production overview. [390-pixel overview](overview-390.png) · [390-pixel result](result-390.png) · [Desktop result](result-1280.png) · [Journey checks](journey.json)
+
+One ordinary foreground Activity request received the existing busy response. One observed-idle retry completed at Registry 67,274 in **25.42 seconds** of Reviewer time, using 13 physical calls and one reused receipt. This retry was tracked by the reserve supervisor. It made no change to preparation limits or scheduling priority. [Busy response](../foreground-busy.json) · [Successful retry](../foreground-success.json)
