@@ -1,0 +1,7 @@
+# First useful certified mainnet result
+
+Reviewer prepared [Membership proposal #145679](https://dashboard.internetcomputer.org/proposal/145679) on **13 December 2026 at 13:42:49.170 UTC**, about **86.66 seconds after pilot activation**. Its original evidence pin is **Registry 67,274**. The accepted revision is `1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268`. [Certified catalogue observation](first-result.json)
+
+The result contains a complete comparison for the affected committee and its registered topology. It is a projection of the proposed node change while voting is open. The Registry comparison covers one affected subnet out of 127 listed. The retained evidence contains 35 source-reply records, of which two reused work in the same capture. The span from the first to last physical receipt was **66.71 seconds**. Two independent readers received identical certified snapshot bytes in **4.08 seconds** for their parallel reads, with the same scan revision visible immediately before and after. The readers used query endpoints. [Independent read and receipt evidence](useful-result.json)
+
+The complete initial Governance scan committed **16.00 seconds after activation**. It observed 66 proposals, admitted two open Membership cases and reported no eligible deferral or hydration failures. The 64 other proposals were 57 unsupported, six recognised-only and one without recoverable historical evidence. [Discovery observation](first-discovery.json)

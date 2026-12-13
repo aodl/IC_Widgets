@@ -1,0 +1,83 @@
+{
+  "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "trust": "IC root",
+  "checkedAt": "2026-12-13T13:43:00.411Z",
+  "discovery": {
+    "complete": true,
+    "observedAtNs": "1797169298512362140",
+    "ageSeconds": 81.89863786,
+    "preparationCoverage": {
+      "source_issues": [],
+      "eligible_not_admitted": 0,
+      "unresolved": 0,
+      "historical_unavailable": 1,
+      "unsupported": 57,
+      "hydration_failures": 0,
+      "missing_payload": 0,
+      "recognised_only": 6,
+      "proposals_observed": 66
+    }
+  },
+  "scheduler": {
+    "enabled": true,
+    "state": "Checking proposal sources",
+    "jobsStarted": "47",
+    "sourceCalls": "120",
+    "sourceReplyBytes": "996913",
+    "dailyAccountedCycles": "501987300270",
+    "dailyAllowanceCycles": "960000000000",
+    "observedJobDebitCycles": "6526685794",
+    "peakBatchPrepaymentCycles": "220228576612",
+    "lastSettledAtNs": "1797169369169615519",
+    "acquisition": {
+      "job_deadlines": "0",
+      "foreground_yields": "1",
+      "call_deadlines_by_method": [
+        [
+          "list_proposals",
+          "8"
+        ]
+      ],
+      "other_source_rejects": "0"
+    },
+    "pilot": {
+      "deadlineNs": "1797176482512820598",
+      "allowanceCycles": "500000000000",
+      "accountedCycles": "251987300270"
+    }
+  },
+  "entries": [
+    {
+      "proposal": "145680",
+      "title": "Replace a node in subnet re2t4",
+      "family": "Membership",
+      "analysis": "Awaiting preparation",
+      "decision": 1,
+      "reward": 1,
+      "votingDeadline": "1797332789",
+      "result": null,
+      "registry": null,
+      "preparedAt": null,
+      "refreshAt": null,
+      "revalidatedAt": null,
+      "votingObservationAtNs": "1797169289168436788",
+      "votingObservationAgeSeconds": 91.242563212
+    },
+    {
+      "proposal": "145679",
+      "title": "Replace a node in subnet x4jtx",
+      "family": "Membership",
+      "analysis": "Prepared",
+      "decision": 1,
+      "reward": 1,
+      "votingDeadline": "1797332741",
+      "result": "1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268",
+      "registry": "67274",
+      "preparedAt": "1797169369169615519",
+      "refreshAt": "1797170269169615519",
+      "revalidatedAt": null,
+      "votingObservationAtNs": "1797169369169615519",
+      "votingObservationAgeSeconds": 11.241384481
+    }
+  ]
+}
