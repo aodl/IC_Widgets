@@ -97,7 +97,7 @@ export function memberEvidence(evidence, id, role, { work }) {
     'Loading data centers', work));
   return {
     id, role, dc, provider, operatorId,
-    registration: node ? 'registered' : nodeRecord?.Unavailable ? 'unavailable' : nodeRecord ? 'absent' : 'unchecked',
+    registration: node ? 'registered' : nodeRecord?.Unavailable ? 'unavailable' : nodeRecord && 'Missing' in nodeRecord ? 'absent' : 'unchecked',
     owner: center?.registered_owner.trim(), region: center?.registered_region, point,
     nodeIssue, operatorIssue, centerIssue,
     locationIssue: point ? undefined : centerIssue ?? (coordinates ? 'Registered coordinates are invalid' : absent),

@@ -3,18 +3,19 @@ import { dashboardLink } from './dashboard.js';
 import { shortIds } from './detail-model.js';
 import { el, styled } from './view.js';
 
-export function nodeDetails(node, { version, evidenceLabel, observedAt, subnet, comparison = false }) {
+export function nodeDetails(node, { version, evidenceLabel, observedAt, subnet, comparison = false, showIdentifier = true }) {
   const incoming = comparison && node.role === 'Added';
   const assignment = subnet && !incoming
-    ? el('div', comparison ? 'Observed before the proposal · ' : 'Observed subnet membership · ',
+    ? el('div', node.registration === 'absent' ? 'Inconsistent evidence · ' : null,
+      comparison ? 'Observed before the proposal · ' : 'Observed subnet membership · ',
       dashboardLink('subnet', subnet))
     : 'Assignment not established by the supplied evidence.';
   const registration = {
     registered: 'Node record present',
     absent: 'Node record absent at this pin',
     unavailable: 'Node record unavailable',
-    unchecked: 'Node record not checked',
-  }[node.registration] ?? 'Node record not checked';
+    unchecked: 'Registration evidence not supplied',
+  }[node.registration] ?? 'Registration evidence not supplied';
   const identifier = Object.assign(el('input'), { type: 'text', readOnly: true, value: node.id });
   identifier.addEventListener('focus', () => identifier.select());
   const country = countryToken(node.region);
@@ -32,7 +33,7 @@ export function nodeDetails(node, { version, evidenceLabel, observedAt, subnet, 
   return styled('section', 'node-evidence',
     styled('p', 'hint', evidenceLabel + ' · Registry ' + version + (observedAt ? ' · ' + observedAt : '')),
     incoming ? el('p', 'Proposed incoming node. Its projected membership does not establish its registered assignment.') : null,
-    el('label', 'Node principal', identifier),
+    showIdentifier ? el('label', 'Node principal', identifier) : null,
     el('dl', fields.map(([label, value]) => el('div', el('dt', label), el('dd', value || 'Unavailable')))));
 }
 
@@ -45,7 +46,9 @@ export function nodeInspection(members, context) {
       + (member.dc ? ' · ' + member.dc : '')
       + (context.comparison && member.role !== 'Retained' ? ' · ' + (member.role === 'Added' ? 'Incoming' : 'Outgoing') : '')),
     { value: member.id })));
+  picker.setAttribute('aria-label', 'Node');
   const card = el('div');
+  card.setAttribute('aria-live', 'polite');
   picker.addEventListener('change', () => {
     const member = nodes.get(picker.value);
     card.replaceChildren(...(member ? [nodeDetails(member, context)] : []));
