@@ -6061,14 +6061,27 @@ fn ordinary_review_completes_original_pin_and_observes_lifecycle_while_paused() 
         )
     };
     transition(1_u8);
-    let result = call::<Result<LiveResponse<Coverage>, String>>(
+    let arguments = encode_args((token, target)).unwrap();
+    let ingress = pic
+        .submit_call(
+            reviewer,
+            viewer,
+            "check_membership_incoming_assignments",
+            arguments.clone(),
+        )
+        .unwrap();
+    pic.tick();
+    let concurrent = call::<Result<LiveResponse<Coverage>, String>>(
         &pic,
         reviewer,
         viewer,
         "check_membership_incoming_assignments",
-        encode_args((token, target)).unwrap(),
-    )
-    .unwrap();
+        arguments,
+    );
+    assert!(matches!(concurrent, Err(ref reason) if reason.contains("another on-demand request")));
+    let result: Result<LiveResponse<Coverage>, String> =
+        decode_one(&pic.await_call(ingress).unwrap()).unwrap();
+    let result = result.unwrap();
     assert_eq!(result.registry_version, Some(pin));
     let coverage = result.outcome.unwrap();
     assert_eq!((coverage.listed, coverage.checked), (98, 98));

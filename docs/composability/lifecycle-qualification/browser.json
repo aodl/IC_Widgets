@@ -1,0 +1,19 @@
+{
+  "viewport": 390,
+  "explicitDiscovery": true,
+  "explicitAssignment": true,
+  "failureRetainedInventory": true,
+  "originalCaseBytesPreserved": true,
+  "ingress": [
+    "subnet_activity_overview",
+    "inspect_proposal_operation",
+    "begin_membership_review",
+    "execute_membership_review",
+    "subnet_activity_cached",
+    "check_membership_incoming_assignments",
+    "subnet_activity_overview",
+    "subnet_activity_overview",
+    "subnet_activity_overview",
+    "subnet_activity_overview"
+  ]
+}

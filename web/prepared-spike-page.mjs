@@ -120,8 +120,11 @@ export async function mountPreparedOverview(connection, { preview = false, disco
         const payload = await discover(retained);
         const observedNow = new Map([...payload.proposals, ...(payload.retained_lifecycle?.[0] ?? [])]
           .map(row => [row.id, row]));
-        for (const [id, row] of observedNow) {
-          if (!latestDiscovery.has(id) || row.observed_at >= latestDiscovery.get(id).observed_at) latestDiscovery.set(id, row);
+        for (const [, { id }] of preparedLifecycle) {
+          const row = observedNow.get(id);
+          if (row && (!latestDiscovery.has(id) || row.observed_at >= latestDiscovery.get(id).observed_at)) {
+            latestDiscovery.set(id, row);
+          }
         }
         for (const [target, row] of preparedLifecycle) paintLifecycle(target, row);
         updateVotingNotes();
@@ -259,6 +262,8 @@ export async function mountPreparedOverview(connection, { preview = false, disco
           : 'This partial scan has no proposals queued for preparation yet. Use on-demand review to inspect another proposal.';
       results.replaceChildren(list.childElementCount ? list : el('p', empty));
       preparedLifecycle = lifecycle;
+      const activeIds = new Set(lifecycle.map(([, row]) => row.id));
+      for (const id of latestDiscovery.keys()) if (!activeIds.has(id)) latestDiscovery.delete(id);
       for (const revision of previewResults.keys()) if (!resultRevisions.has(revision)) previewResults.delete(revision);
       if (preview && firstPreview && !previewRequest) {
         // One result query per page load, after the catalogue is visible. This reads prepared bytes only.

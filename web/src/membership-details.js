@@ -151,7 +151,8 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
   const grid = styled('div', 'review-grid', styled('div', 'map-card', mapHost, nodes), topology);
   const section = styled('div', 'workspace', header, tools, overview, inspector, checks, grid, pane);
   const session = createReviewSession({ live, contexts, active, call, progress, updated: render });
-  const captureInput = () => [{ response: live }, ...session.receipts.filter(row => row.response)];
+  const captureInput = () => [{ response: live }, ...session.receipts.filter(row => row.response),
+    ...(selected?.assignmentScan ? [{ type: 'Incoming assignments', response: selected.assignmentScan }] : [])];
   const snapshotFor = () => {
     const snapshot = reportSnapshot(model, captureInput(),
       reviewCheckSummary(body.review_checks?.[0], model.order, observation), proposalText);
@@ -182,7 +183,6 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
           ? 'Full assignment checks are temporarily limited. The scoped evidence is still available.' : liveError(error));
       }
       context.assignmentScan = response;
-      session.receipts.push({ type: 'Incoming assignments', response });
       context.assignmentMessage = '';
     } catch (error) {
       if (current()) context.assignmentMessage = error.message === 'another on-demand request is running'
