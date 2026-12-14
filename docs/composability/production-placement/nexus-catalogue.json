@@ -1,0 +1,1276 @@
+{
+  "readingView": "proposal-overview",
+  "widgets": [
+    {
+      "definition": "prepared-overview",
+      "title": "Proposal overview",
+      "origin": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+      "path": "/proposals",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [],
+      "outputs": [],
+      "downloads": true
+    },
+    {
+      "definition": "map",
+      "title": "IC Node Map",
+      "origin": "https://mnmf6-dqaaa-aaaas-am2da-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "scene",
+          "profile": {
+            "id": "urn:ic-widgets:map-scene",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [],
+      "downloads": false
+    },
+    {
+      "definition": "performance",
+      "title": "Performance",
+      "origin": "https://mkndk-oiaaa-aaaas-am2dq-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "filter",
+          "profile": {
+            "id": "urn:ic-widgets:node-filter",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [],
+      "downloads": false
+    },
+    {
+      "definition": "activity",
+      "title": "Subnet Activity",
+      "origin": "https://mdoiw-yaaaa-aaaas-am2ca-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "subject",
+          "profile": {
+            "id": "urn:ic-widgets:inspection-subject",
+            "major": 1
+          }
+        }
+      ]
+    },
+    {
+      "definition": "inspector",
+      "title": "Membership inspector",
+      "origin": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "subject",
+          "profile": {
+            "id": "urn:ic-widgets:inspection-subject",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "scene",
+          "profile": {
+            "id": "urn:ic-widgets:map-scene",
+            "major": 1
+          }
+        },
+        {
+          "id": "filter",
+          "profile": {
+            "id": "urn:ic-widgets:node-filter",
+            "major": 1
+          }
+        }
+      ],
+      "downloads": true
+    },
+    {
+      "definition": "boundary-activity",
+      "title": "API Boundary Activity",
+      "origin": "https://mdoiw-yaaaa-aaaas-am2ca-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "boundaryMode",
+          "profile": {
+            "id": "urn:ic-widgets:boundary-mode",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subject",
+          "profile": {
+            "id": "urn:ic-widgets:boundary-subject",
+            "major": 1
+          }
+        }
+      ]
+    },
+    {
+      "definition": "boundary-inspector",
+      "title": "API Boundary Membership",
+      "origin": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "boundaryMode",
+          "profile": {
+            "id": "urn:ic-widgets:boundary-mode",
+            "major": 1
+          }
+        },
+        {
+          "id": "subject",
+          "profile": {
+            "id": "urn:ic-widgets:boundary-subject",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "scene",
+          "profile": {
+            "id": "urn:ic-widgets:boundary-map-scene",
+            "major": 1
+          }
+        }
+      ],
+      "downloads": true
+    },
+    {
+      "definition": "boundary-map",
+      "title": "IC Node Map",
+      "origin": "https://mnmf6-dqaaa-aaaas-am2da-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "scene",
+          "profile": {
+            "id": "urn:ic-widgets:boundary-map-scene",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [],
+      "downloads": false
+    },
+    {
+      "definition": "jupiter-memo-tracker",
+      "title": "Jupiter Memo Tracker",
+      "origin": "https://jufzc-caaaa-aaaar-qb5da-cai.icp.net",
+      "path": "/memo-tracker",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "canister",
+          "profile": {
+            "id": "urn:ic:canister-selection",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [],
+      "externalLinks": true,
+      "presentation": {
+        "version": 1,
+        "modes": [
+          "full",
+          "thumbnail"
+        ]
+      }
+    },
+    {
+      "definition": "firewall-review",
+      "title": "Firewall Review",
+      "origin": "https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net",
+      "path": "/firewall",
+      "inputs": [
+        {
+          "id": "proposals",
+          "profile": {
+            "id": "urn:ic-widgets:proposal-ids",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [],
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "downloads": true
+    },
+    {
+      "definition": "split-inspector",
+      "title": "Subnet Split Review",
+      "origin": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "splitMode",
+          "title": "Review mode",
+          "profile": {
+            "id": "urn:ic-widgets:split-mode",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "remaining",
+          "title": "Remaining subnet",
+          "profile": {
+            "id": "urn:ic-widgets:split-result-map",
+            "major": 1
+          }
+        },
+        {
+          "id": "destination",
+          "title": "New subnet",
+          "profile": {
+            "id": "urn:ic-widgets:split-result-map",
+            "major": 1
+          }
+        }
+      ],
+      "downloads": true
+    },
+    {
+      "definition": "split-map",
+      "title": "Split Result Map",
+      "origin": "https://mnmf6-dqaaa-aaaas-am2da-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "scene",
+          "title": "Result scene",
+          "profile": {
+            "id": "urn:ic-widgets:split-result-map",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [],
+      "downloads": false
+    },
+    {
+      "definition": "administration-inspector",
+      "title": "Provider and operator review",
+      "origin": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "reviewMode",
+          "title": "Review mode",
+          "profile": {
+            "id": "urn:ic-widgets:review-mode",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [],
+      "downloads": true
+    },
+    {
+      "definition": "subnet-operations-inspector",
+      "title": "Subnet operations review",
+      "origin": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "reviewMode",
+          "title": "Review mode",
+          "profile": {
+            "id": "urn:ic-widgets:review-mode",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [],
+      "downloads": true
+    },
+    {
+      "definition": "resolved-subnet",
+      "title": "Subnet Details",
+      "origin": "https://i4z3v-hqaaa-aaaas-am23a-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {
+          "nodeDetails": 1
+        }
+      },
+      "inputs": [
+        {
+          "id": "subnet",
+          "profile": {
+            "id": "urn:ic-widgets:subnet",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "scene",
+          "profile": {
+            "id": "urn:ic-widgets:map-scene",
+            "major": 1
+          }
+        },
+        {
+          "id": "filter",
+          "profile": {
+            "id": "urn:ic-widgets:node-filter",
+            "major": 1
+          }
+        },
+        {
+          "id": "node",
+          "profile": {
+            "id": "urn:ic-widgets:node-evidence",
+            "major": 1
+          }
+        }
+      ]
+    },
+    {
+      "definition": "node-details",
+      "title": "Node Details",
+      "origin": "https://iv2qj-ryaaa-aaaas-am22q-cai.icp.net",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "node",
+          "profile": {
+            "id": "urn:ic-widgets:node-evidence",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": []
+    }
+  ],
+  "dashboard": {
+    "version": 1,
+    "id": "nns-review",
+    "title": "NNS proposal review",
+    "revision": 0,
+    "views": [
+      {
+        "id": "proposal-overview",
+        "title": "Proposal overview",
+        "layout": "stack",
+        "inputs": [],
+        "widgets": [
+          {
+            "id": "prepared-overview",
+            "title": "Proposal overview",
+            "definition": "prepared-overview",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [],
+            "outputs": []
+          }
+        ],
+        "bindings": []
+      },
+      {
+        "id": "activity-review",
+        "title": "Activity review",
+        "layout": "stack",
+        "layoutPreference": "sidebar",
+        "inputs": [],
+        "widgets": [
+          {
+            "id": "activity",
+            "definition": "activity",
+            "title": "Subnet Activity",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [],
+            "outputs": [
+              {
+                "id": "subject",
+                "profile": {
+                  "id": "urn:ic-widgets:inspection-subject",
+                  "major": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "inspector",
+            "definition": "inspector",
+            "title": "Membership inspector",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "subject",
+                "profile": {
+                  "id": "urn:ic-widgets:inspection-subject",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "id": "scene",
+                "profile": {
+                  "id": "urn:ic-widgets:map-scene",
+                  "major": 1
+                }
+              },
+              {
+                "id": "filter",
+                "profile": {
+                  "id": "urn:ic-widgets:node-filter",
+                  "major": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "map",
+            "definition": "map",
+            "title": "IC Node Map",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "scene",
+                "profile": {
+                  "id": "urn:ic-widgets:map-scene",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": []
+          },
+          {
+            "id": "performance",
+            "definition": "performance",
+            "title": "Performance",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "filter",
+                "profile": {
+                  "id": "urn:ic-widgets:node-filter",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": []
+          }
+        ],
+        "bindings": [
+          {
+            "from": {
+              "widget": "activity",
+              "port": "subject"
+            },
+            "to": {
+              "widget": "inspector",
+              "port": "subject"
+            }
+          },
+          {
+            "from": {
+              "widget": "inspector",
+              "port": "scene"
+            },
+            "to": {
+              "widget": "map",
+              "port": "scene"
+            }
+          },
+          {
+            "from": {
+              "widget": "inspector",
+              "port": "filter"
+            },
+            "to": {
+              "widget": "performance",
+              "port": "filter"
+            }
+          }
+        ]
+      },
+      {
+        "id": "boundary-review",
+        "title": "API Boundary review",
+        "layout": "stack",
+        "layoutPreference": "sidebar",
+        "bindings": [
+          {
+            "from": {
+              "input": "boundary-mode"
+            },
+            "to": {
+              "widget": "boundary-activity",
+              "port": "boundaryMode"
+            }
+          },
+          {
+            "from": {
+              "input": "boundary-mode"
+            },
+            "to": {
+              "widget": "boundary-inspector",
+              "port": "boundaryMode"
+            }
+          },
+          {
+            "from": {
+              "widget": "boundary-activity",
+              "port": "subject"
+            },
+            "to": {
+              "widget": "boundary-inspector",
+              "port": "subject"
+            }
+          },
+          {
+            "from": {
+              "widget": "boundary-inspector",
+              "port": "scene"
+            },
+            "to": {
+              "widget": "boundary-map",
+              "port": "scene"
+            }
+          }
+        ],
+        "widgets": [
+          {
+            "definition": "boundary-activity",
+            "title": "API Boundary Activity",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "boundaryMode",
+                "profile": {
+                  "id": "urn:ic-widgets:boundary-mode",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "id": "subject",
+                "profile": {
+                  "id": "urn:ic-widgets:boundary-subject",
+                  "major": 1
+                }
+              }
+            ],
+            "id": "boundary-activity"
+          },
+          {
+            "definition": "boundary-inspector",
+            "title": "API Boundary Membership",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "boundaryMode",
+                "profile": {
+                  "id": "urn:ic-widgets:boundary-mode",
+                  "major": 1
+                }
+              },
+              {
+                "id": "subject",
+                "profile": {
+                  "id": "urn:ic-widgets:boundary-subject",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "id": "scene",
+                "profile": {
+                  "id": "urn:ic-widgets:boundary-map-scene",
+                  "major": 1
+                }
+              }
+            ],
+            "id": "boundary-inspector"
+          },
+          {
+            "definition": "boundary-map",
+            "title": "IC Node Map",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "scene",
+                "profile": {
+                  "id": "urn:ic-widgets:boundary-map-scene",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [],
+            "id": "boundary-map"
+          }
+        ],
+        "inputs": [
+          {
+            "id": "boundary-mode",
+            "title": "Boundary scope",
+            "profile": {
+              "id": "urn:ic-widgets:boundary-mode",
+              "major": 1
+            },
+            "value": "api-boundary"
+          }
+        ]
+      },
+      {
+        "id": "canister-fleet",
+        "title": "Canister fleet",
+        "layout": "gallery",
+        "inputs": [],
+        "widgets": [
+          {
+            "id": "tracker-2",
+            "definition": "jupiter-memo-tracker",
+            "title": "Network Nexus host",
+            "configuration": {
+              "version": 1,
+              "value": {
+                "initial": "5i3qr-tyaaa-aaaar-qcjaq-cai"
+              }
+            },
+            "inputs": [
+              {
+                "id": "canister",
+                "profile": {
+                  "id": "urn:ic:canister-selection",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": []
+          },
+          {
+            "id": "tracker-3",
+            "definition": "jupiter-memo-tracker",
+            "title": "Subnet Activity",
+            "configuration": {
+              "version": 1,
+              "value": {
+                "initial": "mdoiw-yaaaa-aaaas-am2ca-cai"
+              }
+            },
+            "inputs": [
+              {
+                "id": "canister",
+                "profile": {
+                  "id": "urn:ic:canister-selection",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": []
+          },
+          {
+            "id": "tracker-4",
+            "definition": "jupiter-memo-tracker",
+            "title": "Membership Inspector",
+            "configuration": {
+              "version": 1,
+              "value": {
+                "initial": "mepoc-vyaaa-aaaas-am2cq-cai"
+              }
+            },
+            "inputs": [
+              {
+                "id": "canister",
+                "profile": {
+                  "id": "urn:ic:canister-selection",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": []
+          },
+          {
+            "id": "tracker-5",
+            "definition": "jupiter-memo-tracker",
+            "title": "IC Node Map",
+            "configuration": {
+              "version": 1,
+              "value": {
+                "initial": "mnmf6-dqaaa-aaaas-am2da-cai"
+              }
+            },
+            "inputs": [
+              {
+                "id": "canister",
+                "profile": {
+                  "id": "urn:ic:canister-selection",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": []
+          },
+          {
+            "id": "tracker-6",
+            "definition": "jupiter-memo-tracker",
+            "title": "Node Performance",
+            "configuration": {
+              "version": 1,
+              "value": {
+                "initial": "mkndk-oiaaa-aaaas-am2dq-cai"
+              }
+            },
+            "inputs": [
+              {
+                "id": "canister",
+                "profile": {
+                  "id": "urn:ic:canister-selection",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": []
+          },
+          {
+            "id": "tracker-7",
+            "definition": "jupiter-memo-tracker",
+            "title": "Shared reviewer",
+            "configuration": {
+              "version": 1,
+              "value": {
+                "initial": "s34gv-3qaaa-aaaar-qcifa-cai"
+              }
+            },
+            "inputs": [
+              {
+                "id": "canister",
+                "profile": {
+                  "id": "urn:ic:canister-selection",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": []
+          },
+          {
+            "id": "tracker-8",
+            "definition": "jupiter-memo-tracker",
+            "title": "IC Widgets standalone",
+            "configuration": {
+              "version": 1,
+              "value": {
+                "initial": "s45ab-wiaaa-aaaar-qcifq-cai"
+              }
+            },
+            "inputs": [
+              {
+                "id": "canister",
+                "profile": {
+                  "id": "urn:ic:canister-selection",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": []
+          }
+        ],
+        "bindings": []
+      },
+      {
+        "id": "canister-tracker-demo",
+        "title": "Tracker example",
+        "layout": "gallery",
+        "inputs": [],
+        "widgets": [
+          {
+            "id": "tracked-example",
+            "definition": "jupiter-memo-tracker",
+            "title": "Tracked example",
+            "configuration": {
+              "version": 1,
+              "value": {
+                "initial": "ss2fx-dyaaa-aaaar-qacoq-cai"
+              }
+            },
+            "inputs": [
+              {
+                "id": "canister",
+                "profile": {
+                  "id": "urn:ic:canister-selection",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": []
+          }
+        ],
+        "bindings": []
+      },
+      {
+        "id": "firewall-review",
+        "title": "Firewall Review",
+        "layout": "stack",
+        "inputs": [
+          {
+            "id": "proposals",
+            "profile": {
+              "id": "urn:ic-widgets:proposal-ids",
+              "major": 1
+            },
+            "value": [
+              "145100"
+            ]
+          }
+        ],
+        "widgets": [
+          {
+            "definition": "firewall-review",
+            "title": "Firewall Review",
+            "inputs": [
+              {
+                "id": "proposals",
+                "profile": {
+                  "id": "urn:ic-widgets:proposal-ids",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [],
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "id": "firewall-review"
+          }
+        ],
+        "bindings": [
+          {
+            "from": {
+              "input": "proposals"
+            },
+            "to": {
+              "widget": "firewall-review",
+              "port": "proposals"
+            }
+          }
+        ]
+      },
+      {
+        "id": "split-review",
+        "title": "Subnet Split Review",
+        "layout": "stack",
+        "inputs": [
+          {
+            "id": "split-mode",
+            "title": "Subnet Split",
+            "profile": {
+              "id": "urn:ic-widgets:split-mode",
+              "major": 1
+            },
+            "value": "subnet-split"
+          }
+        ],
+        "widgets": [
+          {
+            "definition": "split-inspector",
+            "title": "Subnet Split Review",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "splitMode",
+                "title": "Review mode",
+                "profile": {
+                  "id": "urn:ic-widgets:split-mode",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "id": "remaining",
+                "title": "Remaining subnet",
+                "profile": {
+                  "id": "urn:ic-widgets:split-result-map",
+                  "major": 1
+                }
+              },
+              {
+                "id": "destination",
+                "title": "New subnet",
+                "profile": {
+                  "id": "urn:ic-widgets:split-result-map",
+                  "major": 1
+                }
+              }
+            ],
+            "id": "split-inspector"
+          },
+          {
+            "definition": "split-map",
+            "title": "Remaining subnet map",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "scene",
+                "title": "Result scene",
+                "profile": {
+                  "id": "urn:ic-widgets:split-result-map",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [],
+            "id": "split-remaining"
+          },
+          {
+            "definition": "split-map",
+            "title": "New subnet map",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "scene",
+                "title": "Result scene",
+                "profile": {
+                  "id": "urn:ic-widgets:split-result-map",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [],
+            "id": "split-destination"
+          }
+        ],
+        "bindings": [
+          {
+            "from": {
+              "input": "split-mode"
+            },
+            "to": {
+              "widget": "split-inspector",
+              "port": "splitMode"
+            }
+          },
+          {
+            "from": {
+              "widget": "split-inspector",
+              "port": "remaining"
+            },
+            "to": {
+              "widget": "split-remaining",
+              "port": "scene"
+            }
+          },
+          {
+            "from": {
+              "widget": "split-inspector",
+              "port": "destination"
+            },
+            "to": {
+              "widget": "split-destination",
+              "port": "scene"
+            }
+          }
+        ]
+      },
+      {
+        "id": "administration",
+        "title": "Provider and operator review",
+        "layout": "stack",
+        "inputs": [
+          {
+            "id": "review-mode",
+            "title": "Provider and operator review",
+            "profile": {
+              "id": "urn:ic-widgets:review-mode",
+              "major": 1
+            },
+            "value": "administration"
+          }
+        ],
+        "widgets": [
+          {
+            "definition": "administration-inspector",
+            "title": "Provider and operator review",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "reviewMode",
+                "title": "Review mode",
+                "profile": {
+                  "id": "urn:ic-widgets:review-mode",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [],
+            "id": "administration-inspector"
+          }
+        ],
+        "bindings": [
+          {
+            "from": {
+              "input": "review-mode"
+            },
+            "to": {
+              "widget": "administration-inspector",
+              "port": "reviewMode"
+            }
+          }
+        ]
+      },
+      {
+        "id": "subnet-operations",
+        "title": "Subnet operations review",
+        "layout": "stack",
+        "inputs": [
+          {
+            "id": "review-mode",
+            "title": "Subnet operations review",
+            "profile": {
+              "id": "urn:ic-widgets:review-mode",
+              "major": 1
+            },
+            "value": "subnet-operations"
+          }
+        ],
+        "widgets": [
+          {
+            "definition": "subnet-operations-inspector",
+            "title": "Subnet operations review",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "reviewMode",
+                "title": "Review mode",
+                "profile": {
+                  "id": "urn:ic-widgets:review-mode",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [],
+            "id": "subnet-operations-inspector"
+          }
+        ],
+        "bindings": [
+          {
+            "from": {
+              "input": "review-mode"
+            },
+            "to": {
+              "widget": "subnet-operations-inspector",
+              "port": "reviewMode"
+            }
+          }
+        ]
+      },
+      {
+        "id": "node-evidence",
+        "title": "Node evidence",
+        "layout": "two-column",
+        "inputs": [
+          {
+            "id": "subnet",
+            "profile": {
+              "id": "urn:ic-widgets:subnet",
+              "major": 1
+            }
+          }
+        ],
+        "widgets": [
+          {
+            "definition": "resolved-subnet",
+            "title": "Subnet Details",
+            "configuration": {
+              "version": 1,
+              "value": {
+                "nodeDetails": 1
+              }
+            },
+            "inputs": [
+              {
+                "id": "subnet",
+                "profile": {
+                  "id": "urn:ic-widgets:subnet",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "id": "scene",
+                "profile": {
+                  "id": "urn:ic-widgets:map-scene",
+                  "major": 1
+                }
+              },
+              {
+                "id": "filter",
+                "profile": {
+                  "id": "urn:ic-widgets:node-filter",
+                  "major": 1
+                }
+              },
+              {
+                "id": "node",
+                "profile": {
+                  "id": "urn:ic-widgets:node-evidence",
+                  "major": 1
+                }
+              }
+            ],
+            "id": "resolved-subnet"
+          },
+          {
+            "definition": "node-details",
+            "title": "Node Details",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "node",
+                "profile": {
+                  "id": "urn:ic-widgets:node-evidence",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [],
+            "id": "node-details"
+          }
+        ],
+        "bindings": [
+          {
+            "from": {
+              "input": "subnet"
+            },
+            "to": {
+              "widget": "resolved-subnet",
+              "port": "subnet"
+            }
+          },
+          {
+            "from": {
+              "widget": "resolved-subnet",
+              "port": "node"
+            },
+            "to": {
+              "widget": "node-details",
+              "port": "node"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
