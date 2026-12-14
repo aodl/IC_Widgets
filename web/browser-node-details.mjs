@@ -22,7 +22,7 @@ const foreign = [];
 let hold;
 try {
   const context = await browser.newContext({ viewport: { width: 390, height: 900 } });
-  await context.route('**/*', route => {
+  await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
     if (!allowed.has(url.origin)) {
@@ -85,17 +85,17 @@ try {
   const before = ingress.length;
   await choose.selectOption(id);
   await consumer.getByText('Observed consensus subnet', { exact: false }).waitFor();
-  assert.equal(await consumer.getByLabel('Node principal', { exact: true }).inputValue(), id);
+  assert.equal(await consumer.locator('.node-evidence input').inputValue(), id);
   assert.equal(await consumer.getByRole('button', { name: 'Look up current node' }).count(), 0);
   await choose.selectOption({ index: 2 });
   const nextId = await choose.inputValue();
   assert.notEqual(nextId, id);
   await consumer.locator('.node-evidence input').waitFor();
   for (let attempt = 0; attempt < 20; attempt++) {
-    if (await consumer.getByLabel('Node principal', { exact: true }).inputValue() === nextId) break;
+    if (await consumer.locator('.node-evidence input').inputValue() === nextId) break;
     await new Promise(resolve => setTimeout(resolve, 50));
   }
-  assert.equal(await consumer.getByLabel('Node principal', { exact: true }).inputValue(), nextId);
+  assert.equal(await consumer.locator('.node-evidence input').inputValue(), nextId);
   await choose.selectOption('');
   await consumer.getByText('Select a node in the subnet roster.', { exact: true }).waitFor();
   assert.equal(await consumer.locator('.node-evidence').count(), 0);

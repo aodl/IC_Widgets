@@ -1,0 +1,349 @@
+{
+  "certified": [
+    {
+      "port": "4973",
+      "frontend": "u6s2n-gx777-77774-qaaba-cai",
+      "reviewer": "umunu-kh777-77774-qaaca-cai",
+      "origin": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4973",
+      "paths": [
+        "/styles.2b6cc93122421ba8943d09c7e1d5c57c8d4e18b58cd7e1ea02f0dfb76d811a81.css",
+        "/app.c7f50ccb9937d2ca827f849572f96a94b79d78fa873cb32886f53c70f3d88e48.js"
+      ],
+      "observed": [
+        {
+          "method": "GET",
+          "path": "/",
+          "status": 200,
+          "certification": 2,
+          "bytes": 864
+        },
+        {
+          "method": "GET",
+          "path": "/index.html",
+          "status": 200,
+          "certification": 2,
+          "bytes": 864
+        },
+        {
+          "method": "GET",
+          "path": "/styles.2b6cc93122421ba8943d09c7e1d5c57c8d4e18b58cd7e1ea02f0dfb76d811a81.css",
+          "status": 200,
+          "certification": 2,
+          "bytes": 27642
+        },
+        {
+          "method": "HEAD",
+          "path": "/styles.2b6cc93122421ba8943d09c7e1d5c57c8d4e18b58cd7e1ea02f0dfb76d811a81.css",
+          "status": 200,
+          "certification": 2,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/app.c7f50ccb9937d2ca827f849572f96a94b79d78fa873cb32886f53c70f3d88e48.js",
+          "status": 200,
+          "certification": 2,
+          "bytes": 358937
+        },
+        {
+          "method": "HEAD",
+          "path": "/app.c7f50ccb9937d2ca827f849572f96a94b79d78fa873cb32886f53c70f3d88e48.js",
+          "status": 200,
+          "certification": 2,
+          "bytes": 0
+        },
+        {
+          "method": "HEAD",
+          "path": "/",
+          "status": 200,
+          "certification": 2,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/app.js",
+          "status": 404,
+          "certification": 2,
+          "bytes": 152
+        },
+        {
+          "method": "GET",
+          "path": "/.ic-assets.json5",
+          "status": 404,
+          "certification": 2,
+          "bytes": 152
+        },
+        {
+          "method": "GET",
+          "path": "/unmatched/nested/path",
+          "status": 404,
+          "certification": 2,
+          "bytes": 152
+        },
+        {
+          "method": "HEAD",
+          "path": "/unmatched/nested/path",
+          "status": 404,
+          "certification": 2,
+          "bytes": 0
+        }
+      ],
+      "rawOrigin": "http://u6s2n-gx777-77774-qaaba-cai.raw.localhost:4973",
+      "rawRefusals": [
+        {
+          "method": "GET",
+          "path": "/",
+          "status": 403
+        },
+        {
+          "method": "HEAD",
+          "path": "/",
+          "status": 403
+        },
+        {
+          "method": "GET",
+          "path": "/styles.2b6cc93122421ba8943d09c7e1d5c57c8d4e18b58cd7e1ea02f0dfb76d811a81.css",
+          "status": 403
+        },
+        {
+          "method": "GET",
+          "path": "/app.c7f50ccb9937d2ca827f849572f96a94b79d78fa873cb32886f53c70f3d88e48.js",
+          "status": 403
+        },
+        {
+          "method": "GET",
+          "path": "/?canisterId=u6s2n-gx777-77774-qaaba-cai",
+          "status": 503,
+          "origin": "http://raw.localhost:4973"
+        }
+      ]
+    },
+    {
+      "port": "4973",
+      "frontend": "uzt4z-lp777-77774-qaabq-cai",
+      "reviewer": "umunu-kh777-77774-qaaca-cai",
+      "origin": "http://uzt4z-lp777-77774-qaabq-cai.localhost:4973",
+      "paths": [
+        "/styles.2b6cc93122421ba8943d09c7e1d5c57c8d4e18b58cd7e1ea02f0dfb76d811a81.css",
+        "/app.7d77d902df1cc16acc78b93a188206af2020e3a69ab075449ad82b4fe5366ac0.js"
+      ],
+      "observed": [
+        {
+          "method": "GET",
+          "path": "/",
+          "status": 200,
+          "certification": 2,
+          "bytes": 3735
+        },
+        {
+          "method": "GET",
+          "path": "/index.html",
+          "status": 200,
+          "certification": 2,
+          "bytes": 3735
+        },
+        {
+          "method": "GET",
+          "path": "/styles.2b6cc93122421ba8943d09c7e1d5c57c8d4e18b58cd7e1ea02f0dfb76d811a81.css",
+          "status": 200,
+          "certification": 2,
+          "bytes": 27642
+        },
+        {
+          "method": "HEAD",
+          "path": "/styles.2b6cc93122421ba8943d09c7e1d5c57c8d4e18b58cd7e1ea02f0dfb76d811a81.css",
+          "status": 200,
+          "certification": 2,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/app.7d77d902df1cc16acc78b93a188206af2020e3a69ab075449ad82b4fe5366ac0.js",
+          "status": 200,
+          "certification": 2,
+          "bytes": 1024192
+        },
+        {
+          "method": "HEAD",
+          "path": "/app.7d77d902df1cc16acc78b93a188206af2020e3a69ab075449ad82b4fe5366ac0.js",
+          "status": 200,
+          "certification": 2,
+          "bytes": 0
+        },
+        {
+          "method": "HEAD",
+          "path": "/",
+          "status": 200,
+          "certification": 2,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "path": "/app.js",
+          "status": 404,
+          "certification": 2,
+          "bytes": 152
+        },
+        {
+          "method": "GET",
+          "path": "/.ic-assets.json5",
+          "status": 404,
+          "certification": 2,
+          "bytes": 152
+        },
+        {
+          "method": "GET",
+          "path": "/unmatched/nested/path",
+          "status": 404,
+          "certification": 2,
+          "bytes": 152
+        },
+        {
+          "method": "HEAD",
+          "path": "/unmatched/nested/path",
+          "status": 404,
+          "certification": 2,
+          "bytes": 0
+        }
+      ],
+      "rawOrigin": "http://uzt4z-lp777-77774-qaabq-cai.raw.localhost:4973",
+      "rawRefusals": [
+        {
+          "method": "GET",
+          "path": "/",
+          "status": 403
+        },
+        {
+          "method": "HEAD",
+          "path": "/",
+          "status": 403
+        },
+        {
+          "method": "GET",
+          "path": "/styles.2b6cc93122421ba8943d09c7e1d5c57c8d4e18b58cd7e1ea02f0dfb76d811a81.css",
+          "status": 403
+        },
+        {
+          "method": "GET",
+          "path": "/app.7d77d902df1cc16acc78b93a188206af2020e3a69ab075449ad82b4fe5366ac0.js",
+          "status": 403
+        },
+        {
+          "method": "GET",
+          "path": "/?canisterId=uzt4z-lp777-77774-qaabq-cai",
+          "status": 503,
+          "origin": "http://raw.localhost:4973"
+        }
+      ]
+    }
+  ],
+  "framed": [
+    {
+      "observed": [
+        {
+          "method": "GET",
+          "path": "/embed",
+          "status": 200,
+          "certification": 2,
+          "bytes": 864
+        }
+      ],
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://uxrrr-q7777-77774-qaaaq-cai.localhost:4973"
+    },
+    {
+      "observed": [
+        {
+          "method": "GET",
+          "path": "/embed",
+          "status": 200,
+          "certification": 2,
+          "bytes": 3735
+        }
+      ],
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors http://uxrrr-q7777-77774-qaaaq-cai.localhost:4973"
+    }
+  ],
+  "host": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2265
+    },
+    {
+      "method": "GET",
+      "path": "/catalogue.json",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3991
+    },
+    {
+      "method": "GET",
+      "path": "/styles.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 7371
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 25189
+    },
+    {
+      "method": "GET",
+      "path": "/bridge.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 5568
+    },
+    {
+      "method": "GET",
+      "path": "/presentation.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 208
+    },
+    {
+      "method": "GET",
+      "path": "/composition.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 8894
+    },
+    {
+      "method": "GET",
+      "path": "/storage.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3314
+    }
+  ],
+  "ingress": [
+    {
+      "origin": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4973",
+      "method": "node_details_on_demand"
+    },
+    {
+      "origin": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4973",
+      "method": "node_details_on_demand"
+    },
+    {
+      "origin": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4973",
+      "method": "node_details_on_demand"
+    },
+    {
+      "origin": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4973",
+      "method": "node_details_on_demand"
+    },
+    {
+      "origin": "http://uzt4z-lp777-77774-qaabq-cai.localhost:4973",
+      "method": "subnet_snapshot_on_demand"
+    }
+  ],
+  "connectedInspectionUpdates": 0,
+  "foreign": [],
+  "errors": []
+}
