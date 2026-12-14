@@ -1,6 +1,7 @@
 import { Principal } from '@icp-sdk/core/principal';
 import { dashboardLink } from './dashboard.js';
 import { liveError, result } from './client.js';
+import { nodeInspection } from './node-details.js';
 import { nodeMap } from './map-interaction.js';
 import { subnetSnapshot } from './node-snapshot.js';
 import { subnetInput } from './view-inputs.js';
@@ -65,7 +66,10 @@ export function mountSubnetOverview({ call, performance, replay, publish }) {
         host.replaceChildren(styled('section', 'map-card',
           el('h2', 'Subnet ', dashboardLink('subnet', selection.subnet)),
           el('p', number(members.length) + ' members · Registry ' + number(version)),
-          el('p', detail), map?.section, sourceReceipts(response, { replay: !!replay })));
+          el('p', detail),
+          nodeInspection(members, { version, subnet: selection.subnet, observedAt: clock,
+            evidenceLabel: replay ? 'Replayed Registry roster' : 'Observed Registry roster' }),
+          map?.section, sourceReceipts(response, { replay: !!replay })));
         map?.update({ key: selection.revision, members, countries });
         if (publish) publish(selection, { members, countries });
         else performance.scope(selection);

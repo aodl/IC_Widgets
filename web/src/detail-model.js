@@ -96,7 +96,9 @@ export function memberEvidence(evidence, id, role, { work }) {
   const centerIssue = operatorIssue ?? (!dc ? absent : recordState(dcRecord,
     'Loading data centers', work));
   return {
-    id, role, dc, provider, operatorId, owner: center?.registered_owner.trim(), region: center?.registered_region, point,
+    id, role, dc, provider, operatorId,
+    registration: node ? 'registered' : nodeRecord?.Unavailable ? 'unavailable' : nodeRecord ? 'absent' : 'unchecked',
+    owner: center?.registered_owner.trim(), region: center?.registered_region, point,
     nodeIssue, operatorIssue, centerIssue,
     locationIssue: point ? undefined : centerIssue ?? (coordinates ? 'Registered coordinates are invalid' : absent),
     locationPending: !point && ['idle', 'running', 'stopping'].includes(work)

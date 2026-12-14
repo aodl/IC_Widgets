@@ -1,6 +1,7 @@
+import { nodeInspection } from './node-details.js';
 import { nodeMap } from './map-interaction.js';
 import { membershipTopology, memberEvidence, shortIds } from './detail-model.js';
-import { el, principal, saveFile } from './view.js';
+import { el, principal, saveFile, time } from './view.js';
 import { topologyComparison } from './topology-comparison.js';
 import { nodeTables } from './node-table.js';
 import { mapLocations } from './review-map.js';
@@ -44,9 +45,10 @@ export function preparedMembershipMaps({ review, membership, revision }) {
   return maps;
 }
 
-export function mountPreparedMembership({ review, membership }, maps) {
+export function mountPreparedMembership({ review, membership, receipts }, maps) {
   const subnets = new Map(review.report.scenarios[0]?.subnets.map(([id, view]) => [principal(id), view]));
   const profiles = new Map(membership?.comparisons.map(([id, profile]) => [principal(id), profile]));
+  const pinnedAt = receipts?.find(row => row.method === 'get_latest_version')?.observed_at;
   const ids = [...subnets.keys()];
   const labels = shortIds(ids);
   const subnet = choose('Affected subnet', ids.map(id => [id, labels.get(id)]));
@@ -114,6 +116,9 @@ export function mountPreparedMembership({ review, membership }, maps) {
     selection.input.addEventListener('change', renderMap);
     body.replaceChildren(heading, summary, record, selection.label, surface, download, status,
       topologyComparison(resultMap.topology),
+      nodeInspection(resultMap.changes, { version: review.report.manifest.registry_version, subnet: subnetId,
+        observedAt: pinnedAt === undefined ? undefined : time(pinnedAt),
+        evidenceLabel: 'Prepared Registry evidence', comparison: true }),
       el('details', el('summary', 'Node changes and full roster'), nodeTables(resultMap.changes)));
     renderMap();
   }
