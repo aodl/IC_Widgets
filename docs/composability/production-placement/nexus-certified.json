@@ -1,0 +1,71 @@
+{
+  "observed": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2265
+    },
+    {
+      "method": "GET",
+      "path": "/catalogue.json",
+      "status": 200,
+      "certification": 2,
+      "bytes": 31478
+    },
+    {
+      "method": "GET",
+      "path": "/styles.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 7371
+    },
+    {
+      "method": "GET",
+      "path": "/app.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 25189
+    },
+    {
+      "method": "GET",
+      "path": "/bridge.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 5568
+    },
+    {
+      "method": "GET",
+      "path": "/presentation.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 208
+    },
+    {
+      "method": "GET",
+      "path": "/composition.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 8894
+    },
+    {
+      "method": "GET",
+      "path": "/storage.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 3314
+    }
+  ],
+  "policy": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src https://i4z3v-hqaaa-aaaas-am23a-cai.icp.net https://iv2qj-ryaaa-aaaas-am22q-cai.icp.net https://jufzc-caaaa-aaaar-qb5da-cai.icp.net https://mdoiw-yaaaa-aaaas-am2ca-cai.icp.net https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net https://mkndk-oiaaa-aaaas-am2dq-cai.icp.net https://mnmf6-dqaaa-aaaas-am2da-cai.icp.net https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+  "exact": [
+    "https://i4z3v-hqaaa-aaaas-am23a-cai.icp.net",
+    "https://iv2qj-ryaaa-aaaas-am22q-cai.icp.net",
+    "https://jufzc-caaaa-aaaar-qb5da-cai.icp.net",
+    "https://mdoiw-yaaaa-aaaas-am2ca-cai.icp.net",
+    "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+    "https://mkndk-oiaaa-aaaas-am2dq-cai.icp.net",
+    "https://mnmf6-dqaaa-aaaas-am2da-cai.icp.net",
+    "https://s45ab-wiaaa-aaaar-qcifq-cai.icp.net"
+  ]
+}

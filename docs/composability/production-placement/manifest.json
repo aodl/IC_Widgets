@@ -1,0 +1,353 @@
+{
+  "acceptedSource": {
+    "revision": "dd883a459168d36064259c981074de09a0f5014d",
+    "tree": "bf050e67077d536320bfce4af6093626f6d7a5a0"
+  },
+  "nexusHostBase": "f406bf349375ab60dea5f18f747a27be0420c0e3",
+  "nexusCspSource": {
+    "revision": "2cb1f297d00678e0ea1647ab3d9452869309e3a3",
+    "tree": "fe5cc56750d8646149648ebc0a45db0bc203c400"
+  },
+  "tariffs": {
+    "referenceNodes": 13,
+    "storageCyclesPerGiBSecond": 317500,
+    "installInstructions": 300000000000,
+    "executionBaseFee": 5000000,
+    "stateReservationThresholdBytes": 805306368000,
+    "pageBytes": 65536
+  },
+  "wallet": {
+    "before": "1.99933890 ICP",
+    "after": "0.25893890 ICP",
+    "creationTransfersICP": "1.70",
+    "topupTransfersICP": "0.04",
+    "ledgerFeesICP": "0.0004",
+    "spentICP": "1.7404",
+    "creationBlocks": {
+      "node": 41076115,
+      "subnet": 41076127
+    },
+    "topupBlocks": {
+      "node": 41076175,
+      "subnet": 41076177
+    },
+    "creationRate": {
+      "timestamp_seconds": "1797284640",
+      "xdr_permyriad_per_icp": "10759"
+    },
+    "topupRate": {
+      "timestamp_seconds": "1797285240",
+      "xdr_permyriad_per_icp": "10737"
+    }
+  },
+  "targets": {
+    "reviewer": {
+      "id": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "module": "9ad558b70333d5afd940b1b74dfd0ec1e9a94e2cab9a92234602cac048a26c1e",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "time": "2026-12-14T21:55:18.892Z",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "origin": null,
+      "registryPlacement": {
+        "requestedVersion": 67324,
+        "recordMutationVersion": 67201,
+        "observedAt": "2026-12-14T21:55:09.829Z"
+      },
+      "certifiedSubnetStateBytes": 80957749452,
+      "managementSettings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "public": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "public": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "settingsMatchReference": true,
+      "liquid": 3350963737691,
+      "reserved": 0,
+      "stable": 184614912,
+      "candidate": {
+        "raw": {
+          "sha256": "f923031c1897f4df4215f333cb3c3838016962366cac85319de35be8ea84e6ab",
+          "bytes": 8021548
+        },
+        "gzip": {
+          "sha256": "e89b1ac7659e4e17962de894da5dfe8476bd3256b953040a9976cb19011db06a",
+          "bytes": 1438117
+        }
+      },
+      "rollback": {
+        "raw": {
+          "sha256": "a3e92f543bbfc713384b0b5bd65907ec31b76db191e26b354625d8fb46060b86",
+          "bytes": 7928855
+        },
+        "gzip": {
+          "sha256": "9ad558b70333d5afd940b1b74dfd0ec1e9a94e2cab9a92234602cac048a26c1e",
+          "bytes": 1438340
+        }
+      },
+      "gate": {
+        "installationPrepayment": 784628461539,
+        "rollbackPrepayment": 784628461539,
+        "freezingReserve": 466915785090,
+        "fourteenAdditionalIdleDays": 217894033042,
+        "sevenDayPracticalBuffer": 108947016521,
+        "floor": 50000000000,
+        "observedIdlePerDay": 14889530113,
+        "projectedIdlePerDay": 15563859503,
+        "moduleAndHeapGrowthBytes": 363848,
+        "stableGrowthBytes": 8388608,
+        "required": 2413013757731,
+        "margin": 937949979960
+      }
+    },
+    "node": {
+      "id": "iv2qj-ryaaa-aaaas-am22q-cai",
+      "module": null,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "time": "2026-12-14T21:55:18.859Z",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "origin": "https://iv2qj-ryaaa-aaaas-am22q-cai.icp.net",
+      "registryPlacement": {
+        "requestedVersion": 67324,
+        "recordMutationVersion": 67168,
+        "observedAt": "2026-12-14T21:55:09.638Z"
+      },
+      "certifiedSubnetStateBytes": 45094475163,
+      "managementSettings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "settingsMatchReference": true,
+      "liquid": 435971288104,
+      "reserved": 0,
+      "stable": 0,
+      "candidate": {
+        "raw": {
+          "sha256": "c0824929ca41d13cfc018fbb0bdd62b2ba4f528df6650eb0af2f23ac1630c51d",
+          "bytes": 1731197
+        },
+        "gzip": {
+          "sha256": "3745e0e452cd6e457a504977882020646c9cd848c1662d90c2647e112c89e604",
+          "bytes": 610167
+        }
+      },
+      "rollback": null,
+      "gate": {
+        "installationPrepayment": 300005000000,
+        "rollbackPrepayment": 0,
+        "freezingReserve": 38788917600,
+        "fourteenAdditionalIdleDays": 18101494880,
+        "sevenDayPracticalBuffer": 9050747440,
+        "floor": 50000000000,
+        "observedIdlePerDay": 864338920,
+        "projectedIdlePerDay": 1292963920,
+        "moduleAndHeapGrowthBytes": 16777216,
+        "stableGrowthBytes": 0,
+        "required": 415946159920,
+        "margin": 20025128184
+      }
+    },
+    "subnet": {
+      "id": "i4z3v-hqaaa-aaaas-am23a-cai",
+      "module": null,
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "time": "2026-12-14T21:55:28.494Z",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "origin": "https://i4z3v-hqaaa-aaaas-am23a-cai.icp.net",
+      "registryPlacement": {
+        "requestedVersion": 67324,
+        "recordMutationVersion": 67168,
+        "observedAt": "2026-12-14T21:55:09.638Z"
+      },
+      "certifiedSubnetStateBytes": 45094475163,
+      "managementSettings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "settingsMatchReference": true,
+      "liquid": 435981294460,
+      "reserved": 0,
+      "stable": 0,
+      "candidate": {
+        "raw": {
+          "sha256": "10d482fbfabd5b04f1ea59c82e698514044bb3f283cb718586805d6e786474e7",
+          "bytes": 2398973
+        },
+        "gzip": {
+          "sha256": "7d16c56cb983c8204c81bc3939cfdf2a8ab8ac45c3c719989c63ad530fc9a955",
+          "bytes": 881601
+        }
+      },
+      "rollback": null,
+      "gate": {
+        "installationPrepayment": 300005000000,
+        "rollbackPrepayment": 0,
+        "freezingReserve": 38788531320,
+        "fourteenAdditionalIdleDays": 18101314616,
+        "sevenDayPracticalBuffer": 9050657308,
+        "floor": 50000000000,
+        "observedIdlePerDay": 864326044,
+        "projectedIdlePerDay": 1292951044,
+        "moduleAndHeapGrowthBytes": 16777216,
+        "stableGrowthBytes": 0,
+        "required": 415945503244,
+        "margin": 20035791216
+      }
+    },
+    "nexus": {
+      "id": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "module": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "time": "2026-12-14T21:55:18.479Z",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "origin": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+      "registryPlacement": {
+        "requestedVersion": 67324,
+        "recordMutationVersion": 67201,
+        "observedAt": "2026-12-14T21:55:09.829Z"
+      },
+      "certifiedSubnetStateBytes": 80957749452,
+      "managementSettings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "settingsMatchReference": true,
+      "liquid": 2190318103553,
+      "reserved": 0,
+      "stable": 0,
+      "candidate": {
+        "raw": {
+          "sha256": "57d1dbf108c1bad9a6114d3ee83053239d7cd4d3952c04e58d45885397eecef0",
+          "bytes": 1411309
+        },
+        "gzip": {
+          "sha256": "7bc12e5f3cd2aee5d3bdddd61db4f50e2757effda076cfc07b49acbed40e396f",
+          "bytes": 452524
+        }
+      },
+      "rollback": {
+        "raw": {
+          "sha256": "bbe4a46d67967eff301aa2f19387ad6bda52a85e0482be7ce7715d59cbd03c49",
+          "bytes": 1407084
+        },
+        "gzip": {
+          "sha256": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a",
+          "bytes": 454246
+        }
+      },
+      "gate": {
+        "installationPrepayment": 784628461539,
+        "rollbackPrepayment": 784628461539,
+        "freezingReserve": 71498626380,
+        "fourteenAdditionalIdleDays": 33366025644,
+        "sevenDayPracticalBuffer": 16683012822,
+        "floor": 0,
+        "observedIdlePerDay": 2378626258,
+        "projectedIdlePerDay": 2383287546,
+        "moduleAndHeapGrowthBytes": 69761,
+        "stableGrowthBytes": 0,
+        "required": 1690804587924,
+        "margin": 499513515629
+      }
+    }
+  },
+  "combinedGate": 4935710008819,
+  "additionalFundingRequired": 0
+}
