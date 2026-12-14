@@ -79,6 +79,12 @@ async fn read_nodes(
         chunks: BTreeMap::new(),
         pinned: true,
     };
+    let mode = if check_at_current_pin.is_some() {
+        assignment::Survey::PublicComplete
+    } else {
+        assignment::Survey::Cached
+    };
+    let mut survey = assignment::survey(&mut resolver, &nodes, mode).await?;
     let mut graph = RegistryGraph::default();
     graph
         .resolve(&mut resolver, nodes.clone(), None)
@@ -93,8 +99,6 @@ async fn read_nodes(
             review_records::boundary,
         )
         .await?;
-    let mut survey =
-        assignment::survey(&mut resolver, &nodes, check_at_current_pin.is_some()).await?;
     let rows = nodes
         .into_iter()
         .zip(roles)

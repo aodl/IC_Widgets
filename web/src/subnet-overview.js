@@ -70,7 +70,7 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
           el('p', detail),
           nodeInspection(members, node => nodeEvidence(node, { version, observedAt: clock,
             revision: selection.revision + '/' + node.id, state: replay ? 'historical' : 'observed' },
-          observedRoster(selection.subnet)), { select: evidence => { if (active()) publishNode?.(evidence); } }),
+          observedRoster(selection.subnet)), { select: evidence => { return active() && publishNode?.(evidence); } }),
           map?.section, sourceReceipts(response, { replay: !!replay })));
         map?.update({ key: selection.revision, members, countries });
         if (publish) publish(selection, { members, countries });

@@ -107,7 +107,9 @@ function publishEvidence(selection, scene, issue, filterScope, deferFilter) {
 const overview = mountSubnetOverview({ call: remote, performance, replay: compositionFixture ?? activeReplay,
   publish: (inspectorWidget || widget?.view === 'subnet') ? publishEvidence : undefined,
   publishNode: widget?.view === 'subnet' ? evidence => {
-    if (latestOutputs && publishSelectedNode) publishOutputs({ ...latestOutputs, node: nodeOutput(evidence) });
+    if (!latestOutputs || !publishSelectedNode) return false;
+    publishOutputs({ ...latestOutputs, node: nodeOutput(evidence) });
+    return true;
   } : undefined });
 const connectedFilter = el('select', Object.entries(comparisonFilterLabels).map(([value, label]) =>
   Object.assign(el('option', label), { value })));

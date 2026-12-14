@@ -86,6 +86,7 @@ try {
   await choose.selectOption(id);
   await consumer.getByText('Observed consensus subnet', { exact: false }).waitFor();
   assert.equal(await consumer.locator('.node-evidence input').inputValue(), id);
+  assert.equal(await producer.locator('.node-evidence').count(), 0);
   assert.equal(await consumer.getByRole('button', { name: 'Look up current node' }).count(), 0);
   await choose.selectOption({ index: 2 });
   const nextId = await choose.inputValue();

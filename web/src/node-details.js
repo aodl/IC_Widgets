@@ -65,8 +65,8 @@ export function nodeInspection(members, project, { label = member => member.dc, 
   picker.addEventListener('change', () => {
     const member = nodes.get(picker.value);
     const evidence = member ? project(member) : undefined;
-    card.replaceChildren(...(evidence ? [nodeDetails(evidence)] : []));
-    select?.(evidence);
+    const connected = select?.(evidence);
+    card.replaceChildren(...(evidence && !connected ? [nodeDetails(evidence)] : []));
   });
   return el('details', el('summary', 'Inspect a node'), el('label', 'Node', picker), card);
 }

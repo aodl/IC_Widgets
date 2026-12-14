@@ -115,6 +115,23 @@ fn node_assignment_cold_and_warm_on_fiduciary_subnet() {
                 encode_args((selection, pin)).unwrap(),
             )
             .unwrap();
+        if label == "127-cold-consensus" {
+            // Real ingress uses the same single foreground guard. A review can
+            // report contention while the bounded cold request is outstanding.
+            pic.tick();
+            let review = pic
+                .update_call(
+                    pilot.reviewer,
+                    caller,
+                    "review_on_demand",
+                    encode_one(vec![1_000_u64]).unwrap(),
+                )
+                .unwrap();
+            let response: Result<LiveResponse<LiveReview>, String> = decode_one(&review).unwrap();
+            assert!(
+                matches!(response, Err(reason) if reason.contains("another on-demand request"))
+            );
+        }
         let result = (0..520)
             .find_map(|_| {
                 pic.advance_time(Duration::from_millis(250));
@@ -151,12 +168,12 @@ fn node_assignment_cold_and_warm_on_fiduciary_subnet() {
     let basic = run("127-independent-lookup", pilot.viewer, &nodes[..1], None);
     assert_eq!(basic.outcome.as_ref().unwrap().checked_subnets, 0);
     let pin = basic.registry_version;
-    let cold = run("127-cold-consensus", pilot.viewer, &nodes[..1], pin);
+    let other = Principal::self_authenticating(b"independent node consumer");
+    let cold = run("127-cold-consensus", other, &nodes[..1], pin);
     let full = cold.outcome.unwrap();
     assert_eq!(full.listed_subnets, Some(127));
     assert_eq!(full.checked_subnets, 127);
     assert_eq!(full.rows[0].consensus, [subnet(126)]);
-    let other = Principal::self_authenticating(b"independent node consumer");
     let warm = run("127-warm-independent-consumer", other, &nodes[..1], None);
     assert_eq!(warm.usage.calls, 1);
     assert_eq!(warm.outcome.unwrap().rows[0].consensus, [subnet(126)]);
@@ -179,6 +196,28 @@ fn node_assignment_cold_and_warm_on_fiduciary_subnet() {
     assert!(changed.outcome.is_err());
     assert_eq!(changed.usage.calls, 1);
     let latest = changed.registry_version;
+    for (caller, selection) in [(other, &nodes[..1]), (pilot.viewer, &nodes[..])] {
+        let denied = run("advanced-pin-direct-cold-denied", caller, selection, latest);
+        assert!(matches!(
+            denied.outcome,
+            Err(nexus_reviewer::LiveError::PublicBudget)
+        ));
+        assert!(
+            denied
+                .receipts
+                .iter()
+                .all(|row| !row.item.starts_with("subnet_record_") && row.item != "subnet_list")
+        );
+    }
+    let basic = run(
+        "ordinary-lookup-after-cold-denial",
+        other,
+        &nodes[..1],
+        None,
+    );
+    assert!(basic.outcome.is_ok());
+    pic.advance_time(Duration::from_secs(24 * 60));
+
     let cold = run(
         "129-cold-batch-with-missing-evidence",
         pilot.viewer,

@@ -5,7 +5,7 @@ use candid::{CandidType, Principal};
 use nexus_ic_sources::projection::RecordKey;
 use nexus_review_engine::{Record, ReviewError, listed_subnets};
 
-use super::{LiveError, registry::Resolver};
+use super::{LiveError, PARALLEL, RequestGuard, registry::Resolver};
 use crate::review_records;
 
 #[derive(Clone, CandidType)]
@@ -36,12 +36,24 @@ impl MembershipSurvey {
     }
 }
 
+pub(super) enum Survey {
+    Cached,
+    Complete,
+    PublicComplete,
+}
+
 pub(super) async fn survey(
     resolver: &mut Resolver<'_>,
     candidates: &BTreeSet<Principal>,
-    full: bool,
+    mode: Survey,
 ) -> Result<MembershipSurvey, LiveError> {
-    let roster = if full || resolver.is_cached(&RecordKey::SubnetList) {
+    let full = !matches!(mode, Survey::Cached);
+    let public = matches!(mode, Survey::PublicComplete);
+    let cached_list = resolver.is_cached(&RecordKey::SubnetList);
+    if public && !cached_list {
+        RequestGuard::charge_cold_work(48)?;
+    }
+    let roster = if full || cached_list {
         let row = resolver
             .read(vec![RecordKey::SubnetList], review_records::roster)
             .await?
@@ -59,6 +71,18 @@ pub(super) async fn survey(
     let (readable, mut missing_subnets): (Vec<_>, Vec<_>) = known
         .into_iter()
         .partition(|id| full || resolver.is_cached(&RecordKey::Subnet(*id)));
+    if public && cached_list {
+        let missing = readable
+            .iter()
+            .filter(|id| !resolver.is_cached(&RecordKey::Subnet(**id)))
+            .count();
+        if missing > 0 {
+            // A batch always carries the native response prepayment. Scale
+            // smaller gaps too, so repeated rejected reads still cost quota.
+            let charge = (missing.div_ceil(PARALLEL) as u64 * 3).min(48);
+            RequestGuard::charge_cold_work(charge)?;
+        }
+    }
     let rows = resolver
         .read(
             readable.iter().copied().map(RecordKey::Subnet).collect(),
@@ -91,7 +115,7 @@ pub(super) async fn assignments(
     resolver: &mut Resolver<'_>,
     candidates: &BTreeSet<Principal>,
 ) -> Result<AssignmentCoverage, LiveError> {
-    let survey = survey(resolver, candidates, true).await?;
+    let survey = survey(resolver, candidates, Survey::Complete).await?;
     let complete = survey.complete();
     let assignments = survey
         .matches
