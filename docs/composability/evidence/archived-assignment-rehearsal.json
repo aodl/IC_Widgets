@@ -1,0 +1,248 @@
+{
+  "scope": "Recorded November 30 disposable capture-completion workload. Synthetic sources and virtual time. Physical-read counts and original cache weights are measured. Whole-run timing and cycle observations are documented in the preceding rehearsal.",
+  "captureWallMs": 76429,
+  "assignments": [
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 1,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 101,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 2,
+      "physicalCalls": 94,
+      "sourceBytes": "3758",
+      "cacheHits": 9,
+      "cacheMisses": 94,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 1,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 101,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 1,
+      "physicalCalls": 100,
+      "sourceBytes": "8551",
+      "cacheHits": 1,
+      "cacheMisses": 100,
+      "retainedCacheWeightBytes": "207156"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 2,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 103,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 3,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 105,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 97,
+      "candidates": 1,
+      "physicalCalls": 96,
+      "sourceBytes": "4550",
+      "cacheHits": 5,
+      "cacheMisses": 96,
+      "retainedCacheWeightBytes": "351351"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 3,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 105,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 3,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 105,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 3,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 105,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 1,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 101,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 1,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 101,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 2,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 103,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 2,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 103,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 1,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 101,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 3,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 105,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 2,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 103,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 3,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 105,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 1,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 101,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 2,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 103,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 3,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 105,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    },
+    {
+      "pin": null,
+      "listed": 98,
+      "checked": 98,
+      "candidates": 2,
+      "physicalCalls": 0,
+      "sourceBytes": "0",
+      "cacheHits": 103,
+      "cacheMisses": 0,
+      "retainedCacheWeightBytes": "278502"
+    }
+  ]
+}
