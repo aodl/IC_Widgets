@@ -665,6 +665,7 @@ mod tests {
             evidence_basis: None,
             listed_voting: None,
             recheck_identity: None,
+            evidence_retry_at: None,
             snapshot_sha256: None,
             snapshot: PreparedSnapshot {
                 result: Some(vec![0; size]),
@@ -751,6 +752,7 @@ mod tests {
                 },
                 snapshot_sha256: None,
                 recheck_identity: None,
+                evidence_retry_at: None,
                 listed_voting: Some(ListedVoting::Accepting(row.clone())),
             },
         );

@@ -1,28 +1,21 @@
 # Keep accepted proposal evidence at its original Registry pin
 
-An Open proposal can be reviewed against a sufficient exact-pin capture made during voting. A new Registry head or a text-only Governance edit supplies new context without replacing the accepted comparison. The certified catalogue and exact Governance observations continue to report current voting and decision state. Confirmed closure removes the active result through the existing retirement path. A verified change to executable identity invalidates the active association and re-enters the existing bounded preparation path.
+A sufficient Open-proposal capture is a historical basis for review. Subsequent title changes, newer Registry heads and certified reads keep its accepted bytes. Exact and listed Governance lifecycle observations continue through the existing voting path. A verified material executable change invalidates the active association. Confirmed closure retires the shared revision, while user-retained cases remain independent.
 
-This policy keeps the stable representation and respects the sufficiency marker already stored for qualifying Membership and Firewall results. New Boundary and Administration captures use their existing publication-ready or accepted checks as well as pinned wire evidence. Sufficiency describes the admitted check scope. It does not convert bounded cross-proposal, assignment or topology coverage into universal assertions. This slice leaves Split and subnet operations without a new sufficiency classification. Their incomplete results remain at their original pins while existing bounded retries run.
+## Source rules
 
-An incomplete result can be completed against its original pin. A retry that still cannot establish sufficiency keeps the prior revision. A rejected or unavailable source never licenses substitution from the Registry head. A demonstrably changed executable may start a new capture. Previously exported and saved cases retain their bytes and identity, and independent certified reads continue to serve the applicable active revision.
+| Capture | Original-pin policy |
+| --- | --- |
+| Membership and Firewall | Keep accepted bytes. A retained result can qualify for one bounded original-pin attempt after a source rejection. Canonical absence or insufficient scope alone does not schedule more acquisition. |
+| API Boundary | The unversioned role roster needs matching **actual** Registry heads before and after the read. An original-pin attempt stops before sampling the roster if the first actual head differs from the requested pin. Movement during the roster read discards the roster. |
+| Administration | Operator Registry reads can be addressed by Registry version. The accepted specialist comparison also requires a current Governance provider-register bracket, which cannot be reacquired for an older observation. Retain a limited capture and its issues. |
+| Split | The specialist determines whether both resulting committee comparisons are available. It keeps the observed parent distinct from projections. Missing historical preparation and other inherent limits stay visible. |
+| Merge and configuration | The specialist determines whether the proposal bracket and affected subnet context are established. Bounded routing inventory and unresolved earlier observations remain qualified. A successful scoped result does not trigger a broader rescan at the same pin. |
+
+Only an admitted, retained result with a real source rejection and an original Registry pin may arm one delayed completion attempt. The attempt is consumed before the specialist call, including interrupted work. Unversioned Administration evidence is excluded from that path. An unsuccessful attempt leaves the previous bytes. Earlier entries without an explicit retry marker continue with lifecycle reads. Initial acquisition failures without a retained revision still use the scheduler's existing guarded retry, backoff and slot-replacement policy.
 
 ## Qualification
 
-The focused disposable Firewall test compares certified result bytes and pins across changes to the Registry head, title, voting deadline and executable. It exercises an incomplete retry at the original pin and retirement after confirmed closure. Set `PREPARED_SPIKE_WASM_DIR` to the Reviewer and native fixture build directory. Optionally supply `PREPARED_POLICY_PREVIOUS_WASM` to begin with the previous policy and exercise a same-state upgrade before changing the sources.
+Use the existing `prepared-spike` fixtures. The focused cases cover Firewall state upgrade and rollback, byte identity across title, deadline and Registry changes, Scope limitations, material executable changes, confirmed retirement and read reuse. The Boundary fixture probes the real roster acquisition with a changed roster and actual head movement before or across the read. The Administration fixture replays portable bytes before later Governance-only observations. The Membership, Split and Merge fixture can extend its voting window with `PREPARED_ORIGINAL_PIN_REGRESSION=1` to cross the former refresh interval without implying voting closure.
 
-```sh
-cargo test --locked -p nexus-reviewer --features prepared-spike \
-  --test prepared_spike prepared_policy_preserves -- --ignored --nocapture
-```
-
-The earlier delayed-load and pilot programmes were measured under periodic Registry revalidation. Their previous-policy measurements remain useful under their original source and package identities. This draft does not claim another mainnet evaluation, a new production package or a change to the operational pilot.
-
-### Disposable results
-
-The candidate upgraded a fixture build with the predecessor policy and kept the certified Registry 6 result byte-for-byte. A newer Registry head, edited title, changed deadline and stopped Registry source still allowed an exact Governance update with one source call. A material executable change invalidated the active association. Its incomplete replacement retried against Registry 7 after the head moved again, kept the prior incomplete bytes, and was retired by an exact Governance observation after confirmed voting closure. The test uses synthetic evidence and performs no production state mutation.
-
-| Disposable artifact | Raw Wasm SHA-256 |
-| --- | --- |
-| Candidate Reviewer fixture | `e8fda54d0b2ccaf43ce4d425861c9712683bbb298cd2eb2cd67b904e5f2a2c37` |
-| Reviewer fixture with previous policy | `197b69457cfdebf97aacf425bd7ed7684e6a8254be91472b952f09c3f81931ee` |
-| Native source fixture | `368f716f551485ecf3c442d532a9e9cd7d307519f3972863ae3d272060f52c64` |
+The earlier [PR #40 qualification](https://github.com/aodl/IC_Widgets/blob/c953f46f852df5d4a58d38767580724c206b9d8b/docs/composability/EVIDENCE_LIFETIME.md) and the production pilot archives retain their original fixture and package identities.
