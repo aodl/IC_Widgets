@@ -46,22 +46,14 @@ subnet=$(node --input-type=module -e '
     const id=new Uint8Array(29).fill(22); id[0]=0; id[1]=0; id[28]=2;
     process.stdout.write(Principal.fromUint8Array(id).toText());
 ')
-jq -n --arg node "$(origin nx_node)" --arg subnet "$(origin nx_subnet)" --arg principal "$subnet" '
-  def port($id;$profile): {id:$id,profile:{id:("urn:ic-widgets:"+$profile),major:1}};
-  def widget($id;$title;$origin;$inputs;$outputs): {definition:$id,title:$title,origin:$origin,path:"/embed",
-      configuration:{version:1,value:{}},inputs:$inputs,outputs:$outputs};
-  port("subnet";"subnet") as $scope | port("node";"node-evidence") as $evidence |
-  [(widget("subnet";"Subnet Details";$subnet;[$scope];[
-     port("scene";"map-scene"),port("filter";"node-filter"),$evidence])
-     | .configuration.value.nodeDetails=1),
-   widget("node";"Node Details";$node;[$evidence];[])] as $widgets |
-  {widgets:$widgets,dashboard:{version:1,id:"node",title:"Node evidence",revision:0,views:[{
-    id:"node",title:"Node evidence",layout:"two-column",inputs:[$scope+{value:$principal}],
-    widgets:($widgets|map(del(.origin,.path)|. + {id:.definition})),
-    bindings:[{from:{input:"subnet"},to:{widget:"subnet",port:"subnet"}},
-      {from:{widget:"subnet",port:"node"},to:{widget:"node",port:"node"}}]}]}}
-' > "$project/catalogue.json"
+node scripts/compose-node-catalogue.mjs - "$(origin nx_node)" "$(origin nx_subnet)" "$subnet" > "$project/catalogue.json"
 (cd "$host" && NEXUS_HOST_CATALOGUE="$project/catalogue.json" cargo build --offline --locked --release --target wasm32-unknown-unknown)
 cp "$wasms/network_nexus_frontend.wasm" "$project/nx_host.wasm"
 local_dfx canister install nx_host --wasm nx_host.wasm --argument '()'
+mkdir -p "$out/packages"
+for widget in nx_node nx_subnet nx_host; do
+    cp "$project/$widget.wasm" "$out/packages/$widget.wasm"
+    gzip -n -9 -c "$project/$widget.wasm" > "$out/packages/$widget.wasm.gz"
+done
+cp "$project/catalogue.json" "$out/catalogue.json"
 node web/browser-node-details.mjs "$project" "$out"
