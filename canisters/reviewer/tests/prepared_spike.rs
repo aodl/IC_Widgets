@@ -1886,6 +1886,7 @@ fn prepared_policy_preserves_accepted_and_intrinsically_limited_bytes() {
     let pic = PocketIcBuilder::new()
         .with_nns_subnet()
         .with_application_subnet()
+        .with_fiduciary_subnet()
         .with_initial_time((SystemTime::now() - Duration::from_secs(60 * 60)).into())
         .build();
     let topology = pic.topology();
@@ -2019,14 +2020,26 @@ fn prepared_policy_preserves_accepted_and_intrinsically_limited_bytes() {
         encode_args(()).unwrap(),
     )
     .unwrap();
-    if delayed_registry.is_some() {
+    if let Some(delay_wasm) = delayed_registry {
+        let relay = pic.create_canister_on_subnet(
+            Some(controller),
+            None,
+            topology.get_fiduciary().unwrap(),
+        );
+        pic.add_cycles(relay, 10_000_000_000_000);
+        pic.install_canister(
+            relay,
+            delay_wasm,
+            encode_args(()).unwrap(),
+            Some(controller),
+        );
         let configure = |delay| {
             call::<()>(
                 &pic,
                 registry,
                 controller,
                 "configure_pipeline_delay",
-                encode_args((registry, vec![1_u64, 1, 1, 1, 1, 1, delay])).unwrap(),
+                encode_args((relay, vec![1_u64, 1, 1, 1, 1, 1, delay])).unwrap(),
             );
         };
         let drive_tick = || {

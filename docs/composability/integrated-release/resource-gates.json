@@ -1,0 +1,67 @@
+{
+  "sampledAt": "2026-12-14T20:51:19Z",
+  "tariff": {
+    "referenceNodes": 13,
+    "storageCyclesPerGiBSecond": 317500,
+    "installInstructions": 300000000000,
+    "executionBaseFee": 5000000,
+    "stateReservationThresholdBytes": 805306368000,
+    "pageBytes": 65536
+  },
+  "targets": {
+    "reviewer": {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "certifiedModule": "9ad558b70333d5afd940b1b74dfd0ec1e9a94e2cab9a92234602cac048a26c1e",
+      "certifiedAt": "2026-12-14T20:51:19.515Z",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "liquid": 3351675711128,
+      "managementReserved": 0,
+      "stableBytes": 184614912,
+      "quantitativeSettingsCompared": true,
+      "managementAndCertifiedControllersMatch": true,
+      "moduleGrowthAllowanceBytes": 363848,
+      "stableGrowthAllowanceBytes": 8388608,
+      "observedIdleCyclesPerDay": 14889530113,
+      "projectedIdleCyclesPerDay": 15563859503,
+      "freezingReserve": 466915785090,
+      "additional14Days": 217894033042,
+      "practical7Days": 108947016521,
+      "floor": 50000000000,
+      "installPrepayment": 784628461539,
+      "rollbackPrepayment": 784628461539,
+      "bufferedGate": 2413013757731,
+      "margin": 938661953397,
+      "candidateSizeIncluded": true
+    },
+    "nexus": {
+      "canister": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+      "certifiedModule": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a",
+      "certifiedAt": "2026-12-14T20:51:19.515Z",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "liquid": 2190422030709,
+      "managementReserved": 0,
+      "stableBytes": 0,
+      "quantitativeSettingsCompared": true,
+      "managementAndCertifiedControllersMatch": true,
+      "moduleGrowthAllowanceBytes": 65536,
+      "stableGrowthAllowanceBytes": 0,
+      "observedIdleCyclesPerDay": 2378626258,
+      "projectedIdleCyclesPerDay": 2383005240,
+      "freezingReserve": 71490157200,
+      "additional14Days": 33362073360,
+      "practical7Days": 16681036680,
+      "floor": 0,
+      "installPrepayment": 784628461539,
+      "rollbackPrepayment": 784628461539,
+      "bufferedGate": 1690790190318,
+      "margin": 499631840391,
+      "candidateSizeIncluded": false
+    }
+  },
+  "unresolved": {
+    "assets": "Node Details and Subnet Details have no allocated production canister IDs. No placement, balance or predecessor exists to assess.",
+    "nexus": "Prospective gate uses the incumbent host allowance. Recompute against the frozen catalogue with exact production origins before any authorised upgrade."
+  }
+}
