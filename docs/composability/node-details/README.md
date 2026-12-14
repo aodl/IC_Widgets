@@ -40,4 +40,13 @@ The archived #145679 offline preview can be exercised separately using [the exis
 - The focused assignment fixture, all 108 web tests, 15 default Reviewer unit tests and the three feature-enabled cache tests passed. The additive Reviewer Candid passed the predecessor compatibility check, and the regenerated browser binding matched. [Assignment observations](assignment.json)
 - [Raw Wasm digests](DISPOSABLE_WASM_SHA256SUMS) identify the disposable rehearsal only. Its data, aliases and trust root are local.
 
-The connected example deliberately shows the inline Subnet card and the independent card together so a reviewer can compare their evidence. Cold full assignment remains an explicit foreground action. This work did not alter the installed mainnet runtime, stable cache limits, operational supervision or the pilot.
+The original qualification screenshots show both copies of the card. The ordinary paired configuration now leaves the node picker in Subnet Details and renders the selected card in the independent widget. Other Subnet compositions and the retained Membership review still use the shared inline card. Cold full assignment remains an explicit foreground action. This work did not alter the installed mainnet runtime, stable cache limits, operational supervision or the pilot.
+
+
+## Shared cold-work admission
+
+The initial 96-token public ingress allowance charges one token per ordinary request and replenishes one every 30 seconds. A serial guard and native batch quotes limited peak drawdown, but a caller could immediately request another full scan after settlement. The optional full-check button did not constrain direct calls.
+
+A cold roster without a cached list now requires a 48-token debit from that same allowance after the exact current head check and before inventory acquisition. A cached list with gaps charges three tokens per group of up to eight missing physical records, capped at 48. These debits leave at least 32 ordinary admissions. A complete same-pin cached roster needs only the ordinary request token. The resulting cold limit is one full scan from a fully provisioned allowance and at most about 2.45 full scans per hour in the long run without competing traffic. The debit is admission quota, independent of temporary source-cycle commitments and settled expenditure.
+
+The one foreground guard, existing call and byte limits, deadline and native prepayment check remain in force. One admitted scan can still occupy the foreground guard until it settles. The shared quota does not guarantee per-caller fairness, and the canister's batch liquidity floor is distinct from the operator's protected reserves. [Joint release plan and current reserve observations](RELEASE_PLAN.md)
