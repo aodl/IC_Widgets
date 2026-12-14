@@ -2,6 +2,7 @@ import { IDL } from '../../web/node_modules/@icp-sdk/core/lib/esm/candid/index.j
 import { Principal } from '../../web/node_modules/@icp-sdk/core/lib/esm/principal/index.js';
 import { connectPrepared, preparedRead, readPreparedReply } from '../../web/prepared-spike-client.mjs';
 import { preparedMembershipMaps, mountPreparedMembership } from '../../web/src/prepared-membership-profile.js';
+import { nodeEvidence, observedRoster } from '../../web/src/node-evidence.js';
 import { nodeDetails, nodeInspection } from '../../web/src/node-details.js';
 import { nodeMap } from '../../web/src/map-interaction.js';
 import { metricDelta, metrics, membershipTopology, registeredShare } from '../../web/src/detail-model.js';
@@ -31,7 +32,8 @@ const [[subnet, result]] = maps;
 const [[, { baseline }]] = data.membership.comparisons;
 const version = data.review.report.manifest.registry_version;
 const incoming = result.changes.find(node => node.role === 'Added');
-const membershipContext = { version, subnet, evidenceLabel: 'Historical Registry evidence', comparison: true };
+const membershipEvidence = node => nodeEvidence(node, { version, revision: data.revision, state: 'historical' },
+  node.role === 'Added' ? undefined : observedRoster(subnet));
 const dispose = [];
 
 function mapFor(label, members) {
@@ -59,7 +61,7 @@ function standalone() {
     }
     const node = result.changes.find(candidate => candidate.id === id);
     status.textContent = node ? '' : 'No node evidence for this principal in the recorded case.';
-    if (node) surface.append(nodeDetails(node, { ...membershipContext, showIdentifier: false }));
+    if (node) surface.append(nodeDetails(membershipEvidence(node), { showIdentifier: false }));
   }
   button.addEventListener('click', inspect);
   principal.addEventListener('keydown', event => {
@@ -75,7 +77,7 @@ function registeredSubnet() {
   const topology = membershipTopology(baseline, baseline);
   return [el('h1', 'Subnet Details'), el('p', 'Historical registered roster · Registry ' + version + ' · ' + members.length + ' nodes'),
     el('p', 'Roster observed during #145679. Performance is an optional, separately observed finite-node view.'),
-    nodeInspection(members, { version, subnet, evidenceLabel: 'Historical Registry roster' }),
+    nodeInspection(members, membershipEvidence),
     mapFor('Registered node locations', members), topologyComparison(topology, 'Decentralisation of the observed roster', { state: 'Observed roster' })];
 }
 
@@ -105,7 +107,7 @@ function splitView() {
     const child = split.comparison[key];
     const members = child.members.map(node => ({ ...node, operatorId: node.operator, owner: node.registeredOwner }));
     return styled('section', 'demo-scoped', el('h2', label), el('p', child.metrics.count + ' projected members'),
-      nodeInspection(members, { version: split.pin, evidenceLabel: 'Projected Split result' }),
+      nodeInspection(members, node => nodeEvidence(node, { version: split.pin, revision: split.caseSha256, state: 'projected' })),
       mapFor('Projected committee locations · ' + key, members), splitTopology(parent, child.metrics, 'Decentralisation against the projected parent'));
   }))];
 }
@@ -124,7 +126,8 @@ function mergeView() {
     styled('div', 'demo-pair', [[profile.destination, 'Destination before and projected host'], [profile.source, 'Source before']].map(([roster, label]) => {
       const nodes = members(roster);
       return styled('section', 'demo-scoped', el('h2', label), el('p', nodes.length + ' registered members'),
-        nodeInspection(nodes, { version: merge.pin, subnet: roster.id, evidenceLabel: 'Historical Registry roster' }),
+        nodeInspection(nodes, node => nodeEvidence(node, { version: merge.pin,
+          revision: 'merge/' + merge.id + '/' + merge.pin + '/' + roster.id, state: 'historical' }, observedRoster(roster.id))),
         mapFor('Registered locations · ' + label, nodes));
     }))];
 }

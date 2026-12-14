@@ -53,7 +53,7 @@ try {
     let time = await open('Subnet Details');
     await page.getByText('Inspect a node', { exact: true }).click();
     await page.getByLabel('Node', { exact: true }).selectOption({ index: 1 });
-    await details.getByText('Observed subnet membership', { exact: false }).waitFor();
+    await details.getByText('Observed consensus subnet', { exact: false }).waitFor();
     interactions.push({ view: 'Subnet Details', elapsedMs: performance.now() - time, actions: 3 });
     await shot('subnet');
     const topology = page.getByText('Decentralisation of the observed roster', { exact: true });

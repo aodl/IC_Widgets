@@ -16,12 +16,13 @@ use nexus_ic_sources::{
 };
 use nexus_review_engine::{
     DataCenter, MembershipComparison, Node, Operator, ProposalEvidence, Record, TopologyEvidence,
-    compare_boundary_pool, listed_subnets,
+    compare_boundary_pool,
 };
 use serde::Deserialize;
 
 use super::{
     LiveError, LiveReceipt, LiveResponse, NODE_LIMIT, ProposalText, Request, RequestGuard, SECOND,
+    assignment::{Assignment, AssignmentCoverage, assignments},
     check_proposal,
     detail::{ExecutionError, RegistryGraph},
     registry::{Resolver, observed_head},
@@ -71,21 +72,6 @@ struct BoundaryProposal {
     payload: Vec<u8>,
     version: Option<String>,
     failure: Option<String>,
-}
-
-#[derive(Clone, CandidType)]
-pub(super) enum Assignment {
-    ConsensusSubnet(Principal),
-    CheckedAbsent,
-    Incomplete,
-}
-
-#[derive(CandidType)]
-pub(super) struct AssignmentCoverage {
-    pub(super) listed: u32,
-    pub(super) checked: u32,
-    pub(super) assignments: BTreeMap<Principal, Assignment>,
-    pub(super) missing_subnets: Vec<Principal>,
 }
 
 #[derive(CandidType)]
@@ -575,55 +561,6 @@ fn project_node(details: Details) -> Option<BoundaryNode> {
         }),
         _ => None,
     }
-}
-
-pub(super) async fn assignments(
-    resolver: &mut Resolver<'_>,
-    incoming: &BTreeSet<Principal>,
-) -> Result<AssignmentCoverage, LiveError> {
-    let roster = resolver
-        .read(vec![RecordKey::SubnetList], review_records::roster)
-        .await?
-        .remove(0);
-    let listed = listed_subnets(&roster).map_err(LiveError::InvalidEvidence)?;
-    let rows = resolver
-        .read(
-            listed.iter().copied().map(RecordKey::Subnet).collect(),
-            review_records::subnet,
-        )
-        .await?;
-    let mut assigned = BTreeMap::new();
-    let mut missing = Vec::new();
-    for (subnet, row) in listed.iter().zip(rows) {
-        let Some(row) = row.value() else {
-            missing.push(*subnet);
-            continue;
-        };
-        for node in row.members.iter().filter(|id| incoming.contains(id)) {
-            if assigned
-                .insert(*node, Assignment::ConsensusSubnet(*subnet))
-                .is_some()
-            {
-                return Err(LiveError::InvalidEvidence(
-                    nexus_review_engine::ReviewError::InvalidTopology,
-                ));
-            }
-        }
-    }
-    let default = if missing.is_empty() {
-        Assignment::CheckedAbsent
-    } else {
-        Assignment::Incomplete
-    };
-    for id in incoming {
-        assigned.entry(*id).or_insert_with(|| default.clone());
-    }
-    Ok(AssignmentCoverage {
-        listed: listed.len() as u32,
-        checked: (listed.len() - missing.len()) as u32,
-        assignments: assigned,
-        missing_subnets: missing,
-    })
 }
 
 pub(super) async fn review(

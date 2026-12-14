@@ -56,7 +56,7 @@ export function acceptNexusHost(origin, configure, { fileOffers = false } = {}) 
           if (active() && bounded(values)) port.postMessage({
             protocol, type: 'outputs.replace', session, instance, generation, sequence: ++sequence, values,
           });
-        });
+        }, input.configuration?.version === 1 ? input.configuration.value : undefined);
       };
     }
   });

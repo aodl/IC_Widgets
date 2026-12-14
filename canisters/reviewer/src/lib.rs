@@ -81,4 +81,6 @@ fn require_controller() -> Result<(), String> {
     }
 }
 
+use on_demand::NodeDetailsSnapshot;
+
 ic_cdk::export_candid!();

@@ -5,12 +5,15 @@ pub use administration::{
     AdministrationBinding, AdministrationObservation, AdministrationRelationships,
     AdministrationSelection,
 };
+mod assignment;
 mod boundary;
 mod capture;
 pub use capture::{BaselineReference, CapturedComparison, IncomingAssignment, IncomingCoverage};
 mod detail;
 mod firewall;
+mod node_details;
 pub use firewall::FirewallCapture;
+pub use node_details::NodeDetailsSnapshot;
 mod policy;
 #[cfg(feature = "prepared-results")]
 mod prepared_spike;
@@ -215,13 +218,21 @@ impl Allowance {
     }
 
     fn consume_rate(&mut self, now: u64, amount: u64, rate: u64) -> bool {
+        self.consume_preserving(now, amount, rate, 0)
+    }
+
+    fn consume_preserving(&mut self, now: u64, amount: u64, rate: u64, reserve: u64) -> bool {
         let last = *self.last_refill.get_or_insert(now);
         let refill = now.saturating_sub(last) / self.refill_interval;
         self.last_refill = Some(last + refill * self.refill_interval);
         self.available = self
             .capacity
             .min(self.available.saturating_add(refill.saturating_mul(rate)));
-        if let Some(available) = self.available.checked_sub(amount) {
+        if let Some(available) = self
+            .available
+            .checked_sub(amount)
+            .filter(|left| *left >= reserve)
+        {
             self.available = available;
             true
         } else {
@@ -262,6 +273,17 @@ impl RequestGuard {
         #[cfg(feature = "prepared-results")]
         FOREGROUND_WAIT_UNTIL.set(0);
         Ok(Self(expiry))
+    }
+
+    // Charge an expensive optional acquisition against the shared ingress
+    // allowance, preserving enough ordinary admissions for other workflows.
+    fn charge_cold_work(amount: u64) -> Result<(), LiveError> {
+        if PUBLIC_UPDATES.with_borrow_mut(|budget| budget.consume_preserving(time(), amount, 1, 32))
+        {
+            Ok(())
+        } else {
+            Err(LiveError::PublicBudget)
+        }
     }
 
     #[cfg(feature = "prepared-results")]

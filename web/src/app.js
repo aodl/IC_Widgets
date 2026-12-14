@@ -13,6 +13,7 @@ import { replayLabel } from './detail-model.js';
 import { mountReviewWorkspace } from './membership-details.js';
 import { mountPerformance } from './performance.js';
 import { nodeMap } from './map-interaction.js';
+import { nodeOutput } from './node-evidence.js';
 import { mountSubnetOverview } from './subnet-overview.js';
 import { inspectionSubjectProfile, proposalInput, proposalInputProfile, readInspectionSubject, subnetInputProfile } from './view-inputs.js';
 import { comparisonFilterLabels, composedOutputs, hasProfile, isSplitMode, mapSceneProfile, readNodeFilter, readReviewMode } from './composed-scope.js';
@@ -90,6 +91,7 @@ const performance = mountPerformance(async (active, run) => {
 performance.visible(true);
 let publishScope;
 let latestOutputs;
+let publishSelectedNode = false;
 function publishOutputs(outputs) {
   latestOutputs = outputs;
   publishScope?.(outputs);
@@ -99,10 +101,16 @@ function publishEvidence(selection, scene, issue, filterScope, deferFilter) {
     : { kind: 'waiting', message: 'Waiting for accepted membership evidence' };
   const outputs = selection ? composedOutputs(selection, scene, filterScope) : { filter: state, scene: { ...state } };
   if (selection && deferFilter) outputs.filter = { kind: 'loading', message: 'Waiting for the inspector’s cross-proposal search' };
+  if (publishSelectedNode) outputs.node = nodeOutput();
   publishOutputs(outputs);
 }
 const overview = mountSubnetOverview({ call: remote, performance, replay: compositionFixture ?? activeReplay,
-  publish: (inspectorWidget || widget?.view === 'subnet') ? publishEvidence : undefined });
+  publish: (inspectorWidget || widget?.view === 'subnet') ? publishEvidence : undefined,
+  publishNode: widget?.view === 'subnet' ? evidence => {
+    if (!latestOutputs || !publishSelectedNode) return false;
+    publishOutputs({ ...latestOutputs, node: nodeOutput(evidence) });
+    return true;
+  } : undefined });
 const connectedFilter = el('select', Object.entries(comparisonFilterLabels).map(([value, label]) =>
   Object.assign(el('option', label), { value })));
 const connectedFilterControl = el('label', 'Connected Performance scope', connectedFilter);
@@ -889,8 +897,9 @@ if (widget) {
     document.querySelector('#subnet-overview').hidden = false;
     document.querySelector('#subnet-search').hidden = true;
     performance.visible(false);
-    acceptNexusHost(widget.host, (values, publish) => {
+    acceptNexusHost(widget.host, (values, publish, configuration) => {
       publishScope = undefined;
+      publishSelectedNode = configuration?.nodeDetails === 1;
       overview.clear();
       publishScope = publish;
       if (values.subnet?.kind !== 'ready') {

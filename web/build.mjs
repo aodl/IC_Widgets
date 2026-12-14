@@ -32,7 +32,7 @@ const replay = replayPath ? JSON.parse(await readFile(replayPath, 'utf8')) : nul
 const catalogue = embedded && !widget ? await testCatalogue() : { cases: [], assets: {} };
 const output = replayPath ? process.env.NEXUS_REPLAY_OUTPUT ?? 'dist' : 'dist';
 
-const widgetEntry = { map: ['src/node-map-widget.js', 'node-map.html'], activity: ['src/activity-widget.js', 'activity.html'], firewall: ['src/firewall-widget.js', 'firewall.html'] };
+const widgetEntry = { node: ['src/node-details-widget.js', 'node-details.html'], map: ['src/node-map-widget.js', 'node-map.html'], activity: ['src/activity-widget.js', 'activity.html'], firewall: ['src/firewall-widget.js', 'firewall.html'] };
 const [entry, html] = widgetEntry[widget?.view] ?? ['src/app.js', 'index.html'];
 const buildEntry = (entry, profile, cases, split = false) => build({
   entryPoints: [entry],
