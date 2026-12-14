@@ -67,8 +67,8 @@ impl ProposalInspection {
     }
 }
 
-#[derive(CandidType, Deserialize)]
-enum ProposalReviewKind {
+#[derive(Clone, Debug, CandidType, Deserialize)]
+pub enum ProposalReviewKind {
     Membership,
     Boundary,
     Split,
@@ -196,7 +196,7 @@ async fn read_records(
         .collect())
 }
 
-fn classify(info: &ProposalInfo, function: Option<i32>) -> ProposalReviewKind {
+pub(super) fn classify(info: &ProposalInfo, function: Option<i32>) -> ProposalReviewKind {
     let action = info.proposal.as_ref().and_then(|row| row.action.as_ref());
     match (action, function) {
         (Some(Action::AddOrRemoveNodeProvider(_)), _) | (_, Some(16)) => {

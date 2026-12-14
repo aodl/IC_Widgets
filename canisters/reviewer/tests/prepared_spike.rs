@@ -5961,3 +5961,159 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
 
 #[path = "support/node_details_qualification.rs"]
 mod node_details_qualification;
+
+#[test]
+#[ignore = "requires disposable PocketIC and locally built prepared-spike Wasms"]
+fn ordinary_review_completes_original_pin_and_observes_lifecycle_while_paused() {
+    #[derive(CandidType, serde::Deserialize)]
+    struct Coverage {
+        listed: u32,
+        checked: u32,
+        assignments: Vec<(Principal, nexus_reviewer::IncomingAssignment)>,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Activity {
+        proposals: Vec<Row>,
+        retained_lifecycle: Option<Vec<Row>>,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Row {
+        id: u64,
+        decision: Option<i32>,
+        reward_status: Option<i32>,
+    }
+    let dir = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .build();
+    let controller = id(194, 11);
+    let viewer = id(194, 12);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, pic.topology().get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, pic.topology().get_app_subnets()[0]);
+    for canister in [fixture, reviewer] {
+        pic.add_cycles(canister, 10_000_000_000_000);
+    }
+    pic.install_canister(
+        fixture,
+        std::fs::read(dir.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        std::fs::read(dir.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "prepare_capture_batch",
+        encode_args(()).unwrap(),
+    );
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_direct_registry_record",
+        encode_args((
+            format!("node_record_{}", id(21, 190)),
+            Some(
+                pb::node::v1::NodeRecord {
+                    node_operator_id: id(23, 2).as_slice().to_vec(),
+                    ..Default::default()
+                }
+                .encode_to_vec(),
+            ),
+        ))
+        .unwrap(),
+    );
+    let proposal = 880_000_u64;
+    let preview = call::<Result<LiveResponse<LiveReview>, String>>(
+        &pic,
+        reviewer,
+        viewer,
+        "begin_membership_review",
+        encode_one(vec![proposal]).unwrap(),
+    )
+    .unwrap();
+    let pin = preview.registry_version.unwrap();
+    let live = preview.outcome.unwrap();
+    assert_eq!(live.total_listed_subnets, Some(98));
+    assert!(live.listed_subnets < 98);
+    let token = live.review_context.unwrap();
+    let target = live.execution_subnet.unwrap();
+    let transition = |mode| {
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "transition_capture_batch",
+            encode_one(mode).unwrap(),
+        )
+    };
+    transition(1_u8);
+    let result = call::<Result<LiveResponse<Coverage>, String>>(
+        &pic,
+        reviewer,
+        viewer,
+        "check_membership_incoming_assignments",
+        encode_args((token, target)).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(result.registry_version, Some(pin));
+    let coverage = result.outcome.unwrap();
+    assert_eq!((coverage.listed, coverage.checked), (98, 98));
+    assert_eq!(coverage.assignments.len(), 1);
+    assert_eq!(
+        coverage.assignments[0].1,
+        nexus_reviewer::IncomingAssignment::RegisteredUnassigned
+    );
+    let discover = || {
+        call::<Result<LiveResponse<Activity>, String>>(
+            &pic,
+            reviewer,
+            viewer,
+            "subnet_activity_overview",
+            encode_one(vec![proposal]).unwrap(),
+        )
+        .unwrap()
+        .outcome
+        .unwrap()
+    };
+    let during = discover();
+    assert!(
+        during.proposals.iter().any(|row| row.id == proposal
+            && row.decision == Some(4)
+            && row.reward_status == Some(1))
+    );
+    transition(3_u8);
+    let after = discover();
+    assert!(!after.proposals.iter().any(|row| row.id == proposal));
+    assert!(
+        after
+            .retained_lifecycle
+            .unwrap()
+            .iter()
+            .any(|row| row.id == proposal
+                && row.decision == Some(4)
+                && row.reward_status == Some(2))
+    );
+    assert!(
+        catalogue(&pic, reviewer, viewer)
+            .1
+            .service
+            .is_none_or(|service| !service.enabled)
+    );
+    println!(
+        "Completed 98 original-pin memberships after Registry advancement and checked executed voting and closure while paused."
+    );
+}

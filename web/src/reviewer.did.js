@@ -1844,6 +1844,29 @@ export const idlFactory = ({ IDL }) => {
     'omitted_matches' : IDL.Nat32,
     'matches' : IDL.Vec(ActivityMatch),
   });
+  const ActivityLifecycle = IDL.Variant({
+    'Open' : IDL.Null,
+    'AdoptedPendingExecution' : IDL.Null,
+    'Other' : IDL.Null,
+  });
+  const ActivityProposal = IDL.Record({
+    'id' : IDL.Nat64,
+    'title' : IDL.Opt(IDL.Text),
+    'topic' : IDL.Int32,
+    'function' : IDL.Opt(IDL.Int32),
+    'decision' : IDL.Opt(IDL.Int32),
+    'executed_at' : IDL.Opt(IDL.Nat64),
+    'deadline' : IDL.Opt(IDL.Nat64),
+    'target_subnet' : IDL.Opt(IDL.Principal),
+    'reward_status' : IDL.Opt(IDL.Int32),
+    'targets' : IDL.Opt(IDL.Vec(IDL.Principal)),
+    'unresolved' : IDL.Opt(IDL.Bool),
+    'lifecycle' : ActivityLifecycle,
+    'motion' : IDL.Bool,
+    'voting_open' : IDL.Opt(IDL.Bool),
+    'review_kind' : IDL.Opt(ProposalReviewKind),
+    'observed_at' : IDL.Nat64,
+  });
   const ActivityCoverage = IDL.Record({
     'changed_lifecycle' : IDL.Nat32,
     'executable_decoded' : IDL.Nat32,
@@ -1860,27 +1883,6 @@ export const idlFactory = ({ IDL }) => {
     'textual_checked' : IDL.Nat32,
     'adopted_listed' : IDL.Nat32,
   });
-  const ActivityLifecycle = IDL.Variant({
-    'Open' : IDL.Null,
-    'AdoptedPendingExecution' : IDL.Null,
-    'Other' : IDL.Null,
-  });
-  const ActivityProposal = IDL.Record({
-    'id' : IDL.Nat64,
-    'title' : IDL.Opt(IDL.Text),
-    'topic' : IDL.Int32,
-    'function' : IDL.Opt(IDL.Int32),
-    'decision' : IDL.Opt(IDL.Int32),
-    'executed_at' : IDL.Opt(IDL.Nat64),
-    'deadline' : IDL.Opt(IDL.Nat64),
-    'target_subnet' : IDL.Opt(IDL.Principal),
-    'targets' : IDL.Opt(IDL.Vec(IDL.Principal)),
-    'unresolved' : IDL.Opt(IDL.Bool),
-    'lifecycle' : ActivityLifecycle,
-    'motion' : IDL.Bool,
-    'voting_open' : IDL.Opt(IDL.Bool),
-    'observed_at' : IDL.Nat64,
-  });
   const LiveSubnetActivity = IDL.Record({
     'voting_pagination_complete' : IDL.Opt(IDL.Bool),
     'subnets' : IDL.Opt(IDL.Vec(IDL.Principal)),
@@ -1891,6 +1893,7 @@ export const idlFactory = ({ IDL }) => {
     'voting_issues' : IDL.Opt(IDL.Vec(IDL.Text)),
     'matches' : IDL.Vec(ActivityMatch),
     'registry_memberships_checked' : IDL.Opt(IDL.Nat32),
+    'retained_lifecycle' : IDL.Opt(IDL.Vec(ActivityProposal)),
     'coverage' : ActivityCoverage,
     'proposals' : IDL.Vec(ActivityProposal),
     'registry_complete' : IDL.Opt(IDL.Bool),
@@ -1976,6 +1979,11 @@ export const idlFactory = ({ IDL }) => {
       ),
     'check_captured_incoming_assignments' : IDL.Func(
         [IDL.Vec(IDL.Nat8), ScenarioId, IDL.Principal, IDL.Nat8],
+        [Result_17],
+        [],
+      ),
+    'check_membership_incoming_assignments' : IDL.Func(
+        [IDL.Vec(IDL.Nat8), IDL.Principal],
         [Result_17],
         [],
       ),
@@ -2166,6 +2174,11 @@ export const idlFactory = ({ IDL }) => {
             IDL.Vec(IDL.Tuple(IDL.Nat64, IDL.Principal, NodeReferenceRole))
           ),
         ],
+        [Result_67],
+        [],
+      ),
+    'subnet_activity_overview' : IDL.Func(
+        [IDL.Vec(IDL.Nat64)],
         [Result_67],
         [],
       ),

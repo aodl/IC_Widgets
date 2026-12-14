@@ -109,6 +109,8 @@ pub struct ActivityProposal {
     pub id: u64,
     pub topic: i32,
     pub function: Option<i32>,
+    pub review_kind: Option<super::subnet_operations::ProposalReviewKind>,
+    pub reward_status: Option<i32>,
     pub motion: bool,
     pub title: Option<String>,
     pub lifecycle: ActivityLifecycle,
@@ -164,6 +166,7 @@ pub struct LiveSubnetActivity {
     pub truncated_proposals: Option<Vec<u64>>,
     pub node_projection: Option<NodeProjection>,
     pub observation_window: Option<(u64, u64)>,
+    pub retained_lifecycle: Option<Vec<ActivityProposal>>,
 }
 
 pub type RequestedReference = (u64, Principal, NodeReferenceRole);
@@ -309,7 +312,7 @@ async fn subnet_activity(
     selected: Vec<u64>,
     requested_nodes: Option<Vec<RequestedReference>>,
 ) -> Result<LiveResponse<LiveSubnetActivity>, String> {
-    activity(selected, requested_nodes, false).await
+    activity(selected, requested_nodes, false, Vec::new()).await
 }
 
 #[ic_cdk::update]
@@ -317,13 +320,27 @@ async fn subnet_activity_cached(
     selected: Vec<u64>,
     requested_nodes: Option<Vec<RequestedReference>>,
 ) -> Result<LiveResponse<LiveSubnetActivity>, String> {
-    activity(selected, requested_nodes, true).await
+    activity(selected, requested_nodes, true, Vec::new()).await
+}
+
+#[ic_cdk::update]
+async fn subnet_activity_overview(
+    retained: Vec<u64>,
+) -> Result<LiveResponse<LiveSubnetActivity>, String> {
+    if retained.len() > 8
+        || retained.contains(&0)
+        || retained.iter().collect::<BTreeSet<_>>().len() != retained.len()
+    {
+        return Err("Select at most eight distinct retained proposal identities.".into());
+    }
+    activity(Vec::new(), None, false, retained).await
 }
 
 async fn activity(
     selected: Vec<u64>,
     requested_nodes: Option<Vec<RequestedReference>>,
     prefer_recent: bool,
+    retained: Vec<u64>,
 ) -> Result<LiveResponse<LiveSubnetActivity>, String> {
     if selected.len() > 2
         || selected.contains(&0)
@@ -394,6 +411,19 @@ async fn activity(
         retain.then_some(&mut evidence),
     )
     .await;
+    if !retained.is_empty() {
+        let mut outcome = match outcome {
+            Ok(outcome) => outcome,
+            Err(error) => return Ok(request.finish(Err(error))),
+        };
+        let missing = retained
+            .into_iter()
+            .filter(|id| !outcome.proposals.iter().any(|row| row.id == *id))
+            .collect::<Vec<_>>();
+        outcome.retained_lifecycle =
+            Some(observe_retained_lifecycle(&mut request, sources.governance, missing).await);
+        return Ok(request.finish(Ok(outcome)));
+    }
     let response = request.finish(outcome);
     if retain
         && !evidence.too_large
@@ -420,6 +450,57 @@ async fn activity(
         });
     }
     Ok(response)
+}
+
+async fn observe_retained_lifecycle(
+    request: &mut Request,
+    governance: Principal,
+    ids: Vec<u64>,
+) -> Vec<ActivityProposal> {
+    if ids.is_empty() {
+        return Vec::new();
+    }
+    let Ok(replies) = request
+        .read(
+            governance,
+            "get_proposal_info",
+            ids.iter()
+                .map(|id| (id.to_string(), encode_one(id).expect("proposal ID")))
+                .collect(),
+        )
+        .await
+    else {
+        return Vec::new();
+    };
+    ids.into_iter()
+        .zip(replies)
+        .filter_map(|(id, reply)| {
+            let info = decode_candid::<Option<ProposalInfo>>(&reply.body.ok()?).ok()??;
+            if info.id.map(|proposal| proposal.id) != Some(id) {
+                return None;
+            }
+            let function = info.executable().map(|action| action.nns_function);
+            Some(ActivityProposal {
+                id,
+                function,
+                topic: info.topic,
+                motion: false,
+                review_kind: None,
+                reward_status: info.reward_status,
+                title: None,
+                target_subnet: None,
+                targets: None,
+                unresolved: None,
+                lifecycle: lifecycle(&info).unwrap_or(ActivityLifecycle::Other),
+                observed_at: reply.observed_at,
+                decision: Some(info.status),
+                voting_open: info.reward_status.map(|reward| reward == 1),
+                deadline: info.deadline_timestamp_seconds,
+                executed_at: (info.executed_timestamp_seconds != 0)
+                    .then_some(info.executed_timestamp_seconds),
+            })
+        })
+        .collect()
 }
 
 #[derive(CandidType, Deserialize)]
@@ -784,6 +865,13 @@ async fn observe(
                 id,
                 topic: info.topic,
                 function,
+                review_kind: info
+                    .proposal
+                    .as_ref()
+                    .and_then(|proposal| proposal.action.as_ref())
+                    .filter(|_| !missing_hydration)
+                    .map(|_| super::subnet_operations::classify(&info, function)),
+                reward_status: info.reward_status,
                 motion: matches!(
                     info.proposal.as_ref().and_then(|p| p.action.as_ref()),
                     Some(Action::Motion { .. })
@@ -872,6 +960,7 @@ async fn observe(
         voting_pagination_complete,
         registry_complete,
         registry_memberships_checked: memberships_checked,
+        retained_lifecycle: None,
         voting_issues: voting_pagination_complete.map(|_| voting_coverage.issues),
         requested_instructions: Some(instructions),
         truncated_proposals: Some(truncated.into_iter().collect()),
