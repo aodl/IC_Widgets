@@ -11,7 +11,7 @@ An incomplete result can be completed against its original pin. A retry that sti
 The focused disposable Firewall test compares certified result bytes and pins across changes to the Registry head, title, voting deadline and executable. It exercises an incomplete retry at the original pin and retirement after confirmed closure. Set `PREPARED_SPIKE_WASM_DIR` to the Reviewer and native fixture build directory. Optionally supply `PREPARED_POLICY_PREVIOUS_WASM` to begin with the previous policy and exercise a same-state upgrade before changing the sources.
 
 ```sh
-cargo test --locked -p nexus-reviewer --features local-fixtures,prepared-results \
+cargo test --locked -p nexus-reviewer --features prepared-spike \
   --test prepared_spike prepared_policy_preserves -- --ignored --nocapture
 ```
 

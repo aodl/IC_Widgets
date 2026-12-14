@@ -1793,13 +1793,7 @@ fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_origin
     let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
     let gate = firewall_gate();
     let proposal = 990_505;
-    let proposals = gate
-        .proposals
-        .iter()
-        .filter(|row| row.0 == proposal)
-        .cloned()
-        .collect::<Vec<_>>();
-    assert_eq!(proposals.len(), 1);
+    let first = gate.proposals.iter().find(|row| row.0 == proposal).unwrap();
     let pic = PocketIcBuilder::new()
         .with_nns_subnet()
         .with_application_subnet()
@@ -1838,12 +1832,31 @@ fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_origin
         Some(controller),
     );
     let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 6 * 3600;
+    let instruction = ProposalInfo {
+        id: Some(ProposalId { id: proposal }),
+        status: 1,
+        reward_status: Some(1),
+        deadline_timestamp_seconds: Some(deadline),
+        executed_timestamp_seconds: 0,
+        failed_timestamp_seconds: None,
+        decided_timestamp_seconds: None,
+        topic: 3,
+        proposal_timestamp_seconds: deadline - 6 * 3600,
+        proposal: Some(Proposal {
+            title: Some("Initial Firewall title".into()),
+            summary: "Synthetic exact-pin policy qualification.".into(),
+            action: Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: first.1,
+                payload: first.2.clone(),
+            })),
+        }),
+    };
     call::<()>(
         &pic,
         governance,
         controller,
-        "prepare_certified_firewall_gate",
-        encode_args((&proposals, &gate.replica, &gate.global, deadline)).unwrap(),
+        "set_demo_proposal",
+        encode_args((proposal, encode_one(Some(instruction)).unwrap())).unwrap(),
     );
     call::<()>(
         &pic,
