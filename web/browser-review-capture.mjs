@@ -163,9 +163,16 @@ try {
   await page.getByRole('heading', { name: /Historical capture/ }).scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth).slice(0, 10).map(el => el.className))));
   await page.screenshot({ path: resolve(directory, 'capture-mobile.png') });
+  await library().getByLabel('Filter by proposal or capture').fill(subject);
+  await library().getByLabel('Select cases for bulk actions').check();
+  await button('Select visible cases').click();
   const bulk = page.waitForEvent('download');
   await button('Download completed reviews').click();
   await (await bulk).saveAs(resolve(directory, 'bulk.zip'));
+  const batchIndex = JSON.parse(execFileSync('unzip', ['-p', resolve(directory, 'bulk.zip'), 'batch-index.json']));
+  assert.equal(batchIndex.completed.length, 1);
+  assert.deepEqual(await readFile(resolve(directory, 'direct-map.png')),
+    execFileSync('unzip', ['-p', resolve(directory, 'bulk.zip'), batchIndex.completed[0].folder + '/map.png']));
   const other = await browser.newContext({ acceptDownloads: true });
   try {
     const fresh = await other.newPage();
