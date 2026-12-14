@@ -1,0 +1,17 @@
+body { margin: 0; background: #f0f5f4; }
+.demo-header { background: #123632; color: white; }
+.demo-header nav { display: flex; flex-wrap: wrap; gap: .55rem 1.1rem; max-width: 1080px; margin: auto; padding: .9rem 1rem; }
+.demo-header a { color: white; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+.demo-header a[aria-current] { color: #baf3dc; }
+#demo { max-width: 1080px; margin: 1rem auto; padding: 1rem clamp(.8rem, 3vw, 1.6rem) 2rem; background: white; }
+#demo > h1 { margin-block: .2rem .7rem; }
+#demo > p { max-width: 75ch; }
+#demo > .node-search { max-width: 55ch; display: grid; gap: .5rem; }
+#demo > .node-search input { inline-size: 100%; box-sizing: border-box; }
+#demo > details { margin-block: .8rem; }
+#demo .demo-map { margin-block: 1rem; }
+#demo .demo-scoped { border-block-start: 1px solid #c1d2cd; margin-block: 1rem; padding-block: .5rem; }
+
+@media (min-width: 850px) {
+  #demo .demo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; }
+}

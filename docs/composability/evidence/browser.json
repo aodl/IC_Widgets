@@ -1,0 +1,96 @@
+{
+  "standalone": [
+    {
+      "width": 390,
+      "coldMs": 741.4410180000001,
+      "localRequests": [
+        "/",
+        "/styles.css",
+        "/demo.css",
+        "/demo.js",
+        "/fixtures/145679.didbin",
+        "/fixtures/split-145276.json",
+        "/fixtures/merge-145487.json"
+      ],
+      "newRequestsAfterLoad": 0,
+      "nativeSourceCalls": 0,
+      "extraFrames": 0,
+      "interactions": [
+        {
+          "view": "Node Details",
+          "elapsedMs": 94.46075599999995,
+          "actions": 1
+        },
+        {
+          "view": "Subnet Details",
+          "elapsedMs": 153.023322,
+          "actions": 3
+        },
+        {
+          "view": "Membership",
+          "elapsedMs": 121.87520799999993,
+          "actions": 3
+        },
+        {
+          "view": "Split",
+          "elapsedMs": 108.0273589999997,
+          "actions": 1
+        },
+        {
+          "view": "Merge",
+          "elapsedMs": 83.89744400000018,
+          "actions": 1
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "coldMs": 572.6002519999997,
+      "localRequests": [
+        "/",
+        "/styles.css",
+        "/demo.css",
+        "/demo.js",
+        "/fixtures/145679.didbin",
+        "/fixtures/split-145276.json",
+        "/fixtures/merge-145487.json"
+      ],
+      "newRequestsAfterLoad": 0,
+      "nativeSourceCalls": 0,
+      "extraFrames": 0,
+      "interactions": [
+        {
+          "view": "Node Details",
+          "elapsedMs": 89.93114699999978,
+          "actions": 1
+        },
+        {
+          "view": "Subnet Details",
+          "elapsedMs": 175.79652399999986,
+          "actions": 3
+        },
+        {
+          "view": "Membership",
+          "elapsedMs": 313.48329300000023,
+          "actions": 3
+        },
+        {
+          "view": "Split",
+          "elapsedMs": 117.02351400000043,
+          "actions": 1
+        },
+        {
+          "view": "Merge",
+          "elapsedMs": 102.05905600000006,
+          "actions": 1
+        }
+      ]
+    }
+  ],
+  "nexus": {
+    "exactOriginHandshake": true,
+    "focusReturnPreservedSelection": true,
+    "frames": 1,
+    "nativeSourceCalls": 0
+  }
+}

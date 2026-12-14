@@ -1,0 +1,658 @@
+{
+  "id": "145276",
+  "pin": "66961",
+  "source": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+  "basis": "projected",
+  "caseSha256": "59fe59f20a9951264a1d66c54e37618bdd05c7be51710e5a7c1de661a71b2b76",
+  "observedCount": 13,
+  "projectedStages": [
+    {
+      "id": 145273,
+      "count": 16
+    },
+    {
+      "id": 145274,
+      "count": 20
+    },
+    {
+      "id": 145275,
+      "count": 26
+    }
+  ],
+  "comparison": {
+    "destination": {
+      "members": [
+        {
+          "dc": "se1",
+          "id": "x766n-gnzao-y5q7i-4truy-tzh26-lt3a7-nobwi-4zjjy-a73af-utbwa-wqe",
+          "operator": "xph6u-z3z2t-s7hh7-gtlxh-bbgbx-aatlm-eab4o-bsank-nqruh-3ub4q-sae",
+          "point": {
+            "lat": 47.6195679,
+            "lon": -122.3481445
+          },
+          "region": "North America,US,Washington",
+          "registeredOwner": "Evocative",
+          "role": "Retained",
+          "label": "x766n…wqe"
+        },
+        {
+          "dc": "ge2",
+          "id": "u3mog-24sa6-xaxdz-wsoeu-4snjf-weiig-robvj-q5wcp-g6qdr-d4qio-eqe",
+          "operator": "5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+          "point": {
+            "lat": 46.2022018,
+            "lon": 6.1362801
+          },
+          "region": "Europe,CH,Geneva",
+          "registeredOwner": "SafeHost",
+          "role": "Retained",
+          "label": "u3mog…eqe"
+        },
+        {
+          "dc": "to2",
+          "id": "chcww-h4keq-lv3sn-kly6y-g3msn-tfy4p-kvlnm-fjurq-5mrw3-i73x5-sqe",
+          "operator": "4lp6i-khv7q-lkgk3-hhrc6-ysjag-korh7-ysojw-7gv3h-glhdz-rpjrt-sqe",
+          "point": {
+            "lat": 43.6596985,
+            "lon": -79.3694992
+          },
+          "region": "North America,CA,Ontario",
+          "registeredOwner": "Cyxtera",
+          "role": "Retained",
+          "label": "chcww…sqe"
+        },
+        {
+          "dc": "br1",
+          "id": "fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+          "operator": "mjeqs-wxqp7-tecvn-77uxe-eowch-4l4gy-6lc6f-ys6je-qnybm-5fxya-qqe",
+          "point": {
+            "lat": 50.8386002,
+            "lon": 4.3474998
+          },
+          "region": "Europe,BE,Brussels Capital",
+          "registeredOwner": "Digital Realty",
+          "role": "Retained",
+          "label": "fxdqu…wae"
+        },
+        {
+          "dc": "vl2",
+          "id": "t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+          "operator": "inluf-zswst-3owy3-xklsg-jnn6r-izoj7-pf3il-fo33d-ghbka-lc34p-zqe",
+          "point": {
+            "lat": 54.6117439,
+            "lon": 25.1209202
+          },
+          "region": "Europe,LT,Vilnius",
+          "registeredOwner": "Data Inn",
+          "role": "Retained",
+          "label": "t7buf…pae"
+        },
+        {
+          "dc": "hk4",
+          "id": "yzemk-6b2rp-oacic-mfwgt-ktwl7-u2wx3-ue4ma-wafwx-lp4oc-q3dgv-uqe",
+          "operator": "dg7of-7gsgk-b7ptj-mcrrc-bxcae-6yg2o-oa57j-64cyo-vbc4d-t3ax5-oqe",
+          "point": {
+            "lat": 22.4537678,
+            "lon": 114.187233
+          },
+          "region": "Asia,HK,HongKong",
+          "registeredOwner": "hkntt",
+          "role": "Retained",
+          "label": "yzemk…uqe"
+        },
+        {
+          "dc": "kr1",
+          "id": "lyoi5-7tcda-dcurx-alvkd-o6hpb-yrx6d-penu2-mlzpo-evntg-zwiji-nae",
+          "operator": "iubpe-vrzpt-cdf5f-kkzhq-rgp63-dkbfo-fje7f-6aknf-jekzg-3s7tv-oae",
+          "point": {
+            "lat": 37.4776497,
+            "lon": 126.8797913
+          },
+          "region": "Asia,KR,Seoul",
+          "registeredOwner": "KT",
+          "role": "Retained",
+          "label": "lyoi5…nae"
+        },
+        {
+          "dc": "mn2",
+          "id": "23jbm-6z6mi-ki2ut-fkz5x-yy4uy-6llls-yyodh-xv537-2qonk-2iod3-jae",
+          "operator": "l5lhp-734i5-tbott-vipvc-vud2f-pfh7r-g3227-tgkdj-4rggm-abc2e-cae",
+          "point": {
+            "lat": -37.7087784,
+            "lon": 144.8761444
+          },
+          "region": "Oceania,AU,Melbourne",
+          "registeredOwner": "NEXTDC",
+          "role": "Retained",
+          "label": "23jbm…jae"
+        },
+        {
+          "dc": "nd1",
+          "id": "6bp3h-ds5qd-6o7ae-6nmnu-brwpj-2c5iw-yjfnk-4drxh-vxa2o-qcchx-6qe",
+          "operator": "ri4lg-drli2-d5zpi-tsseq-soivo-qrydm-cvjwd-dbmgz-al7fj-4al6w-iae",
+          "point": {
+            "lat": 28.6274776,
+            "lon": 77.3839111
+          },
+          "region": "Asia,IN,New Delhi",
+          "registeredOwner": "Marvelous Web3 DC",
+          "role": "Retained",
+          "label": "6bp3h…6qe"
+        },
+        {
+          "dc": "im2",
+          "id": "dv3v2-2mdnd-4ftxk-pahkk-ljuoj-jxafe-6acsz-c4xds-plvg7-635u6-uqe",
+          "operator": "ylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae",
+          "point": {
+            "lat": 54.1481094,
+            "lon": -4.5022931
+          },
+          "region": "Europe,IM,Douglas",
+          "registeredOwner": "Continent8",
+          "role": "Retained",
+          "label": "dv3v2…uqe"
+        },
+        {
+          "dc": "sg3",
+          "id": "5zldm-3rijx-6pp6q-twp65-b34xz-6iitk-kqzov-flbdh-ekkx3-3an4a-eqe",
+          "operator": "vicvb-nkzkt-tj2lz-yzzw4-gfcsj-3eggv-izdti-tarpt-fsojm-lgq22-wae",
+          "point": {
+            "lat": 1.3321,
+            "lon": 103.9526978
+          },
+          "region": "Asia,SG,Singapore",
+          "registeredOwner": "Racks Central",
+          "role": "Retained",
+          "label": "5zldm…eqe"
+        },
+        {
+          "dc": "ty3",
+          "id": "7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+          "operator": "7ldwr-vrnjp-p23uh-6czzq-7qp4h-qhvw2-c2by5-3jpqm-4nuu3-vx5dz-fae",
+          "point": {
+            "lat": 35.6762009,
+            "lon": 139.6502991
+          },
+          "region": "Asia,JP,Tokyo",
+          "registeredOwner": "Equinix",
+          "role": "Retained",
+          "label": "7n3h7…qqe"
+        },
+        {
+          "dc": "mb1",
+          "id": "rvizw-rkeqq-2z72o-ppdql-zs3s2-nu3nb-agb2s-tmeld-phy5m-prebd-kae",
+          "operator": "ozfkj-ugoiu-5k6fd-yicvj-k6wbj-fltwh-4vmwd-mqazn-fbdkn-j5uel-3qe",
+          "point": {
+            "lat": 46.5576439,
+            "lon": 15.6455851
+          },
+          "region": "Europe,SI,Maribor",
+          "registeredOwner": "Posita.si",
+          "role": "Retained",
+          "label": "rvizw…kae"
+        }
+      ],
+      "metrics": {
+        "count": 13,
+        "dimensions": [
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "Operator",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "Provider",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "DataCenter",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "RegisteredOwner",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "RegisteredCountry",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 1,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 1,
+              "threshold": 5
+            },
+            "dimension": "RegisteredContinent",
+            "distinct": 4,
+            "largest": 5,
+            "unknown": 0
+          }
+        ],
+        "distances": {
+          "known": 13,
+          "maximumMetres": 17077023,
+          "meanMetres": 7721768,
+          "minimumMetres": 532527,
+          "unknown": 0
+        }
+      }
+    },
+    "parent": {
+      "count": 26,
+      "dimensions": [
+        {
+          "consensus": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "dimension": "Operator",
+          "distinct": 21,
+          "largest": 2,
+          "unknown": 0
+        },
+        {
+          "consensus": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "dimension": "Provider",
+          "distinct": 20,
+          "largest": 2,
+          "unknown": 0
+        },
+        {
+          "consensus": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "dimension": "DataCenter",
+          "distinct": 21,
+          "largest": 2,
+          "unknown": 0
+        },
+        {
+          "consensus": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 5,
+            "threshold": 9
+          },
+          "dimension": "RegisteredOwner",
+          "distinct": 20,
+          "largest": 2,
+          "unknown": 0
+        },
+        {
+          "consensus": {
+            "coefficient": 4,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 4,
+            "threshold": 9
+          },
+          "dimension": "RegisteredCountry",
+          "distinct": 15,
+          "largest": 3,
+          "unknown": 0
+        },
+        {
+          "consensus": {
+            "coefficient": 1,
+            "threshold": 9
+          },
+          "descriptive": {
+            "coefficient": 1,
+            "threshold": 9
+          },
+          "dimension": "RegisteredContinent",
+          "distinct": 5,
+          "largest": 9,
+          "unknown": 0
+        }
+      ],
+      "distances": {
+        "known": 26,
+        "maximumMetres": 17077023,
+        "meanMetres": 8016247,
+        "minimumMetres": 0,
+        "unknown": 0
+      }
+    },
+    "remaining": {
+      "members": [
+        {
+          "dc": "ge2",
+          "id": "fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+          "operator": "5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+          "point": {
+            "lat": 46.2022018,
+            "lon": 6.1362801
+          },
+          "region": "Europe,CH,Geneva",
+          "registeredOwner": "SafeHost",
+          "role": "Retained",
+          "label": "fqxyo…2qe"
+        },
+        {
+          "dc": "se1",
+          "id": "qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+          "operator": "xph6u-z3z2t-s7hh7-gtlxh-bbgbx-aatlm-eab4o-bsank-nqruh-3ub4q-sae",
+          "point": {
+            "lat": 47.6195679,
+            "lon": -122.3481445
+          },
+          "region": "North America,US,Washington",
+          "registeredOwner": "Evocative",
+          "role": "Retained",
+          "label": "qfzgd…xqe"
+        },
+        {
+          "dc": "im2",
+          "id": "bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+          "operator": "ylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae",
+          "point": {
+            "lat": 54.1481094,
+            "lon": -4.5022931
+          },
+          "region": "Europe,IM,Douglas",
+          "registeredOwner": "Continent8",
+          "role": "Retained",
+          "label": "bg6ol…eqe"
+        },
+        {
+          "dc": "sg1",
+          "id": "klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+          "operator": "d4bin-5o2wg-ycbdq-yljr7-45pjv-ptf6d-v243j-vg6x5-dlo7t-yqu62-5qe",
+          "point": {
+            "lat": 1.3521,
+            "lon": 103.8289032
+          },
+          "region": "Asia,SG,Singapore",
+          "registeredOwner": "Telin",
+          "role": "Retained",
+          "label": "klluj…iae"
+        },
+        {
+          "dc": "pl2",
+          "id": "3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+          "operator": "7rw6b-6r7qv-al3uk-rimg7-ifkjv-hettz-lhmly-t55g7-xrwac-25ayy-wae",
+          "point": {
+            "lat": 18.9121723,
+            "lon": 73.2008514
+          },
+          "region": "Asia,IN,Panvel",
+          "registeredOwner": "Yotta",
+          "role": "Retained",
+          "label": "3pjo5…7qe"
+        },
+        {
+          "dc": "fr2",
+          "id": "q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+          "operator": "ujq4k-55epc-pg2bt-jt2f5-6vaq3-diru7-edprm-42rd2-j7zzd-yjaai-2qe",
+          "point": {
+            "lat": 50.1222992,
+            "lon": 8.66366
+          },
+          "region": "Europe,DE,Hesse",
+          "registeredOwner": "Equinix",
+          "role": "Retained",
+          "label": "q6bkk…iqe"
+        },
+        {
+          "dc": "to2",
+          "id": "ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+          "operator": "4lp6i-khv7q-lkgk3-hhrc6-ysjag-korh7-ysojw-7gv3h-glhdz-rpjrt-sqe",
+          "point": {
+            "lat": 43.6596985,
+            "lon": -79.3694992
+          },
+          "region": "North America,CA,Ontario",
+          "registeredOwner": "Cyxtera",
+          "role": "Retained",
+          "label": "ieaic…hae"
+        },
+        {
+          "dc": "mn2",
+          "id": "xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+          "operator": "l5lhp-734i5-tbott-vipvc-vud2f-pfh7r-g3227-tgkdj-4rggm-abc2e-cae",
+          "point": {
+            "lat": -37.7087784,
+            "lon": 144.8761444
+          },
+          "region": "Oceania,AU,Melbourne",
+          "registeredOwner": "NEXTDC",
+          "role": "Retained",
+          "label": "xs5iy…jae"
+        },
+        {
+          "dc": "jb1",
+          "id": "trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+          "operator": "2rzvs-dyynq-3chdr-svjev-vdotj-blgs2-yrxfu-jbpm4-wzzht-zirb4-mqe",
+          "point": {
+            "lat": -26.1377563,
+            "lon": 28.1975803
+          },
+          "region": "Africa,ZA,Gauteng",
+          "registeredOwner": "Teraco",
+          "role": "Retained",
+          "label": "trupz…oqe"
+        },
+        {
+          "dc": "sl1",
+          "id": "kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+          "operator": "ukji3-ju5bx-ty5r7-qwk4p-eobil-isp26-fsomg-44kwf-j4ew7-ozkqy-wqe",
+          "point": {
+            "lat": 37.5110016,
+            "lon": 127.0370026
+          },
+          "region": "Asia,KR,Seoul",
+          "registeredOwner": "Megazone Cloud",
+          "role": "Retained",
+          "label": "kax7o…dqe"
+        },
+        {
+          "dc": "hk1",
+          "id": "hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+          "operator": "vzsx4-ldpic-3zcoa-mfki2-gfsai-ok7ap-gb2sp-fxvaf-ckd7h-jluem-qqe",
+          "point": {
+            "lat": 22.2835808,
+            "lon": 114.2685623
+          },
+          "region": "Asia,HK,HongKong",
+          "registeredOwner": "Unicom",
+          "role": "Retained",
+          "label": "hcjwo…hqe"
+        },
+        {
+          "dc": "lj2",
+          "id": "y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+          "operator": "eu5wc-g7r7l-zzy2o-227af-hfvin-orflw-4vdlf-j7gks-n5wrj-zezt7-tqe",
+          "point": {
+            "lat": 46.0765991,
+            "lon": 14.4850903
+          },
+          "region": "Europe,SI,Ljubljana",
+          "registeredOwner": "Anonstake",
+          "role": "Retained",
+          "label": "y6xdi…hae"
+        },
+        {
+          "dc": "or1",
+          "id": "td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe",
+          "operator": "2rqo7-ot2kv-upof3-odw3y-sjckb-qeibt-n56vj-7b4pt-bvrtg-zay53-4qe",
+          "point": {
+            "lat": 28.5883007,
+            "lon": -81.3792038
+          },
+          "region": "North America,US,Florida",
+          "registeredOwner": "Datasite",
+          "role": "Retained",
+          "label": "td5qx…nqe"
+        }
+      ],
+      "metrics": {
+        "count": 13,
+        "dimensions": [
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "Operator",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "Provider",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "DataCenter",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 5,
+              "threshold": 5
+            },
+            "dimension": "RegisteredOwner",
+            "distinct": 13,
+            "largest": 1,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 4,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 4,
+              "threshold": 5
+            },
+            "dimension": "RegisteredCountry",
+            "distinct": 12,
+            "largest": 2,
+            "unknown": 0
+          },
+          {
+            "consensus": {
+              "coefficient": 2,
+              "threshold": 5
+            },
+            "descriptive": {
+              "coefficient": 2,
+              "threshold": 5
+            },
+            "dimension": "RegisteredContinent",
+            "distinct": 5,
+            "largest": 4,
+            "unknown": 0
+          }
+        ],
+        "distances": {
+          "known": 13,
+          "maximumMetres": 17077023,
+          "meanMetres": 8821887,
+          "minimumMetres": 474831,
+          "unknown": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "archivedRegistry": 66264,
+  "consensusKeys": {
+    "records": 99,
+    "argumentBytes": 8349,
+    "replyBytes": 42172,
+    "largestReplyBytes": 3055
+  },
+  "twoCandidates": [
+    "4vzqk-sugue-telln-ixzna-ujcsw-6llis-gcsbd-lbadw-tstbd-a7el7-kqe",
+    "6jidn-uqgyz-hl2l3-ou2rg-slu73-iztvd-yhdu7-hjfuz-cy4wc-jvoqc-uae"
+  ],
+  "candidateRecords": {
+    "records": 4,
+    "argumentBytes": 344,
+    "replyBytes": 544,
+    "largestReplyBytes": 184
+  },
+  "batchedColdReadSet": {
+    "records": 103,
+    "argumentBytes": 8693,
+    "replyBytes": 42716,
+    "largestReplyBytes": 3055
+  },
+  "separateColdReadSets": {
+    "records": 202,
+    "argumentBytes": 17042,
+    "replyBytes": 84888,
+    "largestReplyBytes": 3055
+  }
+}

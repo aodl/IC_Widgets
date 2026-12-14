@@ -1,0 +1,415 @@
+{
+  "id": "145487",
+  "pin": "67096",
+  "source": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+  "destination": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+  "merge": true,
+  "bracket": true,
+  "observed": "2026-12-08T21:18:50.324Z",
+  "subnets": [
+    {
+      "id": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+      "members": [
+        "x766n-gnzao-y5q7i-4truy-tzh26-lt3a7-nobwi-4zjjy-a73af-utbwa-wqe",
+        "u3mog-24sa6-xaxdz-wsoeu-4snjf-weiig-robvj-q5wcp-g6qdr-d4qio-eqe",
+        "chcww-h4keq-lv3sn-kly6y-g3msn-tfy4p-kvlnm-fjurq-5mrw3-i73x5-sqe",
+        "fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+        "t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+        "yzemk-6b2rp-oacic-mfwgt-ktwl7-u2wx3-ue4ma-wafwx-lp4oc-q3dgv-uqe",
+        "lyoi5-7tcda-dcurx-alvkd-o6hpb-yrx6d-penu2-mlzpo-evntg-zwiji-nae",
+        "23jbm-6z6mi-ki2ut-fkz5x-yy4uy-6llls-yyodh-xv537-2qonk-2iod3-jae",
+        "6bp3h-ds5qd-6o7ae-6nmnu-brwpj-2c5iw-yjfnk-4drxh-vxa2o-qcchx-6qe",
+        "dv3v2-2mdnd-4ftxk-pahkk-ljuoj-jxafe-6acsz-c4xds-plvg7-635u6-uqe",
+        "5zldm-3rijx-6pp6q-twp65-b34xz-6iitk-kqzov-flbdh-ekkx3-3an4a-eqe",
+        "7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+        "rvizw-rkeqq-2z72o-ppdql-zs3s2-nu3nb-agb2s-tmeld-phy5m-prebd-kae"
+      ],
+      "listed": true,
+      "isHalted": false,
+      "haltAtCupHeight": false,
+      "coolingDown": false,
+      "points": [
+        {
+          "id": "x766n-gnzao-y5q7i-4truy-tzh26-lt3a7-nobwi-4zjjy-a73af-utbwa-wqe",
+          "operator": "xph6u-z3z2t-s7hh7-gtlxh-bbgbx-aatlm-eab4o-bsank-nqruh-3ub4q-sae",
+          "dc": "se1",
+          "owner": "Evocative",
+          "region": "North America,US,Washington",
+          "provider": "bvcsg-3od6r-jnydw-eysln-aql7w-td5zn-ay5m6-sibd2-jzojt-anwag-mqe",
+          "point": {
+            "lat": 47.61956787109375,
+            "lon": -122.34814453125
+          }
+        },
+        {
+          "id": "u3mog-24sa6-xaxdz-wsoeu-4snjf-weiig-robvj-q5wcp-g6qdr-d4qio-eqe",
+          "operator": "5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+          "dc": "ge2",
+          "owner": "SafeHost",
+          "region": "Europe,CH,Geneva",
+          "provider": "7ryes-jnj73-bsyu4-lo6h7-lbxk5-x4ien-lylws-5qwzl-hxd5f-xjh3w-mqe",
+          "point": {
+            "lat": 46.20220184326172,
+            "lon": 6.136280059814453
+          }
+        },
+        {
+          "id": "chcww-h4keq-lv3sn-kly6y-g3msn-tfy4p-kvlnm-fjurq-5mrw3-i73x5-sqe",
+          "operator": "4lp6i-khv7q-lkgk3-hhrc6-ysjag-korh7-ysojw-7gv3h-glhdz-rpjrt-sqe",
+          "dc": "to2",
+          "owner": "Cyxtera",
+          "region": "North America,CA,Ontario",
+          "provider": "7at4h-nhtvt-a4s55-jigss-wr2ha-ysxkn-e6w7x-7ggnm-qd3d5-ry66r-cae",
+          "point": {
+            "lat": 43.659698486328125,
+            "lon": -79.36949920654297
+          }
+        },
+        {
+          "id": "fxdqu-epq5z-kmnok-ch46f-jxujv-of7ws-3ec4b-gszap-gtklj-sxfiv-wae",
+          "operator": "mjeqs-wxqp7-tecvn-77uxe-eowch-4l4gy-6lc6f-ys6je-qnybm-5fxya-qqe",
+          "dc": "br1",
+          "owner": "Digital Realty",
+          "region": "Europe,BE,Brussels Capital",
+          "provider": "rbn2y-6vfsb-gv35j-4cyvy-pzbdu-e5aum-jzjg6-5b4n5-vuguf-ycubq-zae",
+          "point": {
+            "lat": 50.838600158691406,
+            "lon": 4.347499847412109
+          }
+        },
+        {
+          "id": "t7buf-aofjg-auefd-h6pqw-usvot-6cynt-ck65w-eppso-wfhha-xlrfz-pae",
+          "operator": "inluf-zswst-3owy3-xklsg-jnn6r-izoj7-pf3il-fo33d-ghbka-lc34p-zqe",
+          "dc": "vl2",
+          "owner": "Data Inn",
+          "region": "Europe,LT,Vilnius",
+          "provider": "vegae-c4chr-aetfj-7gzuh-c23sx-u2paz-vmvbn-bcage-pu7lu-mptnn-eqe",
+          "point": {
+            "lat": 54.61174392700195,
+            "lon": 25.120920181274414
+          }
+        },
+        {
+          "id": "yzemk-6b2rp-oacic-mfwgt-ktwl7-u2wx3-ue4ma-wafwx-lp4oc-q3dgv-uqe",
+          "operator": "dg7of-7gsgk-b7ptj-mcrrc-bxcae-6yg2o-oa57j-64cyo-vbc4d-t3ax5-oqe",
+          "dc": "hk4",
+          "owner": "hkntt",
+          "region": "Asia,HK,HongKong",
+          "provider": "64xe5-tx2s3-4gjmj-pnozr-fejw2-77y5y-rhcjk-glnmx-62brf-qin5q-pqe",
+          "point": {
+            "lat": 22.453767776489258,
+            "lon": 114.1872329711914
+          }
+        },
+        {
+          "id": "lyoi5-7tcda-dcurx-alvkd-o6hpb-yrx6d-penu2-mlzpo-evntg-zwiji-nae",
+          "operator": "iubpe-vrzpt-cdf5f-kkzhq-rgp63-dkbfo-fje7f-6aknf-jekzg-3s7tv-oae",
+          "dc": "kr1",
+          "owner": "KT",
+          "region": "Asia,KR,Seoul",
+          "provider": "r3yjn-kthmg-pfgmb-2fngg-5c7d7-t6kqg-wi37r-j7gy6-iee64-kjdja-jae",
+          "point": {
+            "lat": 37.4776496887207,
+            "lon": 126.87979125976562
+          }
+        },
+        {
+          "id": "23jbm-6z6mi-ki2ut-fkz5x-yy4uy-6llls-yyodh-xv537-2qonk-2iod3-jae",
+          "operator": "l5lhp-734i5-tbott-vipvc-vud2f-pfh7r-g3227-tgkdj-4rggm-abc2e-cae",
+          "dc": "mn2",
+          "owner": "NEXTDC",
+          "region": "Oceania,AU,Melbourne",
+          "provider": "ihbuj-erwnc-tkjux-tqtnv-zkoar-uniy2-sk2go-xfpkc-znbb4-seukm-wqe",
+          "point": {
+            "lat": -37.708778381347656,
+            "lon": 144.8761444091797
+          }
+        },
+        {
+          "id": "6bp3h-ds5qd-6o7ae-6nmnu-brwpj-2c5iw-yjfnk-4drxh-vxa2o-qcchx-6qe",
+          "operator": "ri4lg-drli2-d5zpi-tsseq-soivo-qrydm-cvjwd-dbmgz-al7fj-4al6w-iae",
+          "dc": "nd1",
+          "owner": "Marvelous Web3 DC",
+          "region": "Asia,IN,New Delhi",
+          "provider": "7uioy-xitfw-yqcko-5gpya-3lpsw-dw7zt-dyyyf-wfqif-jvi76-fdbkg-cqe",
+          "point": {
+            "lat": 28.627477645874023,
+            "lon": 77.3839111328125
+          }
+        },
+        {
+          "id": "dv3v2-2mdnd-4ftxk-pahkk-ljuoj-jxafe-6acsz-c4xds-plvg7-635u6-uqe",
+          "operator": "ylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae",
+          "dc": "im2",
+          "owner": "Continent8",
+          "region": "Europe,IM,Douglas",
+          "provider": "glrjs-2dbzh-owbdd-fpp5e-eweoz-nsuto-e3jmk-tl42c-wem4f-qfpfa-qqe",
+          "point": {
+            "lat": 54.148109436035156,
+            "lon": -4.502293109893799
+          }
+        },
+        {
+          "id": "5zldm-3rijx-6pp6q-twp65-b34xz-6iitk-kqzov-flbdh-ekkx3-3an4a-eqe",
+          "operator": "vicvb-nkzkt-tj2lz-yzzw4-gfcsj-3eggv-izdti-tarpt-fsojm-lgq22-wae",
+          "dc": "sg3",
+          "owner": "Racks Central",
+          "region": "Asia,SG,Singapore",
+          "provider": "x7uok-pi537-itm37-unjn3-ewkze-kuetg-kptap-nuqak-auq7z-tn5ey-dqe",
+          "point": {
+            "lat": 1.3321000337600708,
+            "lon": 103.95269775390625
+          }
+        },
+        {
+          "id": "7n3h7-npgiy-wqi2a-3mlzv-rq6os-ifjbp-tqqox-qhqjf-cgxci-zpzxj-qqe",
+          "operator": "7ldwr-vrnjp-p23uh-6czzq-7qp4h-qhvw2-c2by5-3jpqm-4nuu3-vx5dz-fae",
+          "dc": "ty3",
+          "owner": "Equinix",
+          "region": "Asia,JP,Tokyo",
+          "provider": "sixix-2nyqd-t2k2v-vlsyz-dssko-ls4hl-hyij4-y7mdp-ja6cj-nsmpf-yae",
+          "point": {
+            "lat": 35.67620086669922,
+            "lon": 139.65029907226562
+          }
+        },
+        {
+          "id": "rvizw-rkeqq-2z72o-ppdql-zs3s2-nu3nb-agb2s-tmeld-phy5m-prebd-kae",
+          "operator": "ozfkj-ugoiu-5k6fd-yicvj-k6wbj-fltwh-4vmwd-mqazn-fbdkn-j5uel-3qe",
+          "dc": "mb1",
+          "owner": "Posita.si",
+          "region": "Europe,SI,Maribor",
+          "provider": "c5svp-7pkmf-agz5x-536k7-r7rcw-4wn3a-eo7pt-ry7su-j42uq-bvnzf-iqe",
+          "point": {
+            "lat": 46.55764389038086,
+            "lon": 15.645585060119629
+          }
+        }
+      ],
+      "diversity": [
+        [
+          "Operators",
+          0,
+          13
+        ],
+        [
+          "Providers",
+          0,
+          13
+        ],
+        [
+          "Data centres",
+          0,
+          13
+        ]
+      ]
+    },
+    {
+      "id": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+      "members": [
+        "fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+        "qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+        "bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+        "klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+        "3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+        "q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+        "ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+        "xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+        "trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+        "kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+        "hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+        "y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+        "td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe"
+      ],
+      "listed": true,
+      "isHalted": false,
+      "haltAtCupHeight": false,
+      "coolingDown": false,
+      "points": [
+        {
+          "id": "fqxyo-ua4oa-73v6o-gwpwj-pd4vt-eb276-bjjab-4vfhi-7izzl-yhqod-2qe",
+          "operator": "5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae",
+          "dc": "ge2",
+          "owner": "SafeHost",
+          "region": "Europe,CH,Geneva",
+          "provider": "7ryes-jnj73-bsyu4-lo6h7-lbxk5-x4ien-lylws-5qwzl-hxd5f-xjh3w-mqe",
+          "point": {
+            "lat": 46.20220184326172,
+            "lon": 6.136280059814453
+          }
+        },
+        {
+          "id": "qfzgd-yz3fi-2fzre-km42i-ssgnl-fub7k-o5mbk-gsypk-eoh34-dhjvp-xqe",
+          "operator": "xph6u-z3z2t-s7hh7-gtlxh-bbgbx-aatlm-eab4o-bsank-nqruh-3ub4q-sae",
+          "dc": "se1",
+          "owner": "Evocative",
+          "region": "North America,US,Washington",
+          "provider": "bvcsg-3od6r-jnydw-eysln-aql7w-td5zn-ay5m6-sibd2-jzojt-anwag-mqe",
+          "point": {
+            "lat": 47.61956787109375,
+            "lon": -122.34814453125
+          }
+        },
+        {
+          "id": "bg6ol-uul6n-2bl4u-ayztf-drnzz-4eczv-lff6m-34scy-adxb4-ewhhi-eqe",
+          "operator": "ylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae",
+          "dc": "im2",
+          "owner": "Continent8",
+          "region": "Europe,IM,Douglas",
+          "provider": "glrjs-2dbzh-owbdd-fpp5e-eweoz-nsuto-e3jmk-tl42c-wem4f-qfpfa-qqe",
+          "point": {
+            "lat": 54.148109436035156,
+            "lon": -4.502293109893799
+          }
+        },
+        {
+          "id": "klluj-vrtrp-k27jr-cb2fm-oyw2o-hrksz-lbojt-xv3ts-off62-cdcbz-iae",
+          "operator": "d4bin-5o2wg-ycbdq-yljr7-45pjv-ptf6d-v243j-vg6x5-dlo7t-yqu62-5qe",
+          "dc": "sg1",
+          "owner": "Telin",
+          "region": "Asia,SG,Singapore",
+          "provider": "6nbcy-kprg6-ax3db-kh3cz-7jllk-oceyh-jznhs-riguq-fvk6z-6tsds-rqe",
+          "point": {
+            "lat": 1.3521000146865845,
+            "lon": 103.82890319824219
+          }
+        },
+        {
+          "id": "3pjo5-pzanu-lcywl-mybke-dymuw-qfx63-i5tss-4lotj-nfx4j-dniyi-7qe",
+          "operator": "7rw6b-6r7qv-al3uk-rimg7-ifkjv-hettz-lhmly-t55g7-xrwac-25ayy-wae",
+          "dc": "pl2",
+          "owner": "Yotta",
+          "region": "Asia,IN,Panvel",
+          "provider": "zy4m7-z5mhs-zfkpl-zlsjl-blrbx-mvvmq-5z4zu-mf7eq-hhv7o-ezfro-3ae",
+          "point": {
+            "lat": 18.912172317504883,
+            "lon": 73.20085144042969
+          }
+        },
+        {
+          "id": "q6bkk-dqhlg-orvwk-4lfjk-3fbpu-y3s4e-v4ivs-5ys2a-v6ok7-yqolr-iqe",
+          "operator": "ujq4k-55epc-pg2bt-jt2f5-6vaq3-diru7-edprm-42rd2-j7zzd-yjaai-2qe",
+          "dc": "fr2",
+          "owner": "Equinix",
+          "region": "Europe,DE,Hesse",
+          "provider": "wdnqm-clqti-im5yf-iapio-avjom-kyppl-xuiza-oaz6z-smmts-52wyg-5ae",
+          "point": {
+            "lat": 50.12229919433594,
+            "lon": 8.663660049438477
+          }
+        },
+        {
+          "id": "ieaic-obdck-f2vgl-nouey-jjh4k-oy7tm-3g6yo-l6uuc-y2oot-nytkj-hae",
+          "operator": "4lp6i-khv7q-lkgk3-hhrc6-ysjag-korh7-ysojw-7gv3h-glhdz-rpjrt-sqe",
+          "dc": "to2",
+          "owner": "Cyxtera",
+          "region": "North America,CA,Ontario",
+          "provider": "7at4h-nhtvt-a4s55-jigss-wr2ha-ysxkn-e6w7x-7ggnm-qd3d5-ry66r-cae",
+          "point": {
+            "lat": 43.659698486328125,
+            "lon": -79.36949920654297
+          }
+        },
+        {
+          "id": "xs5iy-nxwwp-pf2br-3544d-el6uf-xu2kf-qxqzm-sizvd-vgwfm-iqifv-jae",
+          "operator": "l5lhp-734i5-tbott-vipvc-vud2f-pfh7r-g3227-tgkdj-4rggm-abc2e-cae",
+          "dc": "mn2",
+          "owner": "NEXTDC",
+          "region": "Oceania,AU,Melbourne",
+          "provider": "ihbuj-erwnc-tkjux-tqtnv-zkoar-uniy2-sk2go-xfpkc-znbb4-seukm-wqe",
+          "point": {
+            "lat": -37.708778381347656,
+            "lon": 144.8761444091797
+          }
+        },
+        {
+          "id": "trupz-4o3zm-6itr3-6fjf3-ipbci-r2scy-pvycg-xlh4x-vtokf-avpr6-oqe",
+          "operator": "2rzvs-dyynq-3chdr-svjev-vdotj-blgs2-yrxfu-jbpm4-wzzht-zirb4-mqe",
+          "dc": "jb1",
+          "owner": "Teraco",
+          "region": "Africa,ZA,Gauteng",
+          "provider": "unqqg-no4b2-vbyad-ytik2-t3vly-3e57q-aje2t-sjb5l-bd4ke-chggn-uqe",
+          "point": {
+            "lat": -26.13775634765625,
+            "lon": 28.197580337524414
+          }
+        },
+        {
+          "id": "kax7o-5oyag-q7xbn-lpm4d-wkngc-dhbig-ca4sz-kdzkk-kgkln-khtsk-dqe",
+          "operator": "ukji3-ju5bx-ty5r7-qwk4p-eobil-isp26-fsomg-44kwf-j4ew7-ozkqy-wqe",
+          "dc": "sl1",
+          "owner": "Megazone Cloud",
+          "region": "Asia,KR,Seoul",
+          "provider": "4dibr-2alzr-h6kva-bvwn2-yqgsl-o577t-od46o-v275p-a2zov-tcw4f-eae",
+          "point": {
+            "lat": 37.51100158691406,
+            "lon": 127.03700256347656
+          }
+        },
+        {
+          "id": "hcjwo-3h7be-ds4ff-dasid-xbp6i-4uxxq-s4dmi-kwf5g-yzvyy-wakil-hqe",
+          "operator": "vzsx4-ldpic-3zcoa-mfki2-gfsai-ok7ap-gb2sp-fxvaf-ckd7h-jluem-qqe",
+          "dc": "hk1",
+          "owner": "Unicom",
+          "region": "Asia,HK,HongKong",
+          "provider": "r3yjn-kthmg-pfgmb-2fngg-5c7d7-t6kqg-wi37r-j7gy6-iee64-kjdja-jae",
+          "point": {
+            "lat": 22.283580780029297,
+            "lon": 114.26856231689453
+          }
+        },
+        {
+          "id": "y6xdi-6nbil-4w6ju-4vqux-wdl5m-uofuq-2hbv4-dels3-knu42-xievh-hae",
+          "operator": "eu5wc-g7r7l-zzy2o-227af-hfvin-orflw-4vdlf-j7gks-n5wrj-zezt7-tqe",
+          "dc": "lj2",
+          "owner": "Anonstake",
+          "region": "Europe,SI,Ljubljana",
+          "provider": "kos24-5xact-6aror-uofg2-tnvt6-dq3bk-c2c5z-jtptt-jbqvc-lmegy-qae",
+          "point": {
+            "lat": 46.07659912109375,
+            "lon": 14.485090255737305
+          }
+        },
+        {
+          "id": "td5qx-fiwi4-mssne-56n7d-2fx6t-ccol7-t2ubd-3djlf-owwus-jgnoe-nqe",
+          "operator": "2rqo7-ot2kv-upof3-odw3y-sjckb-qeibt-n56vj-7b4pt-bvrtg-zay53-4qe",
+          "dc": "or1",
+          "owner": "Datasite",
+          "region": "North America,US,Florida",
+          "provider": "wwdbq-xuqhf-eydzu-oyl7p-ga565-zm7s7-yrive-ozgsy-zzgh3-qwb3j-cae",
+          "point": {
+            "lat": 28.588300704956055,
+            "lon": -81.37920379638672
+          }
+        }
+      ],
+      "diversity": [
+        [
+          "Operators",
+          0,
+          13
+        ],
+        [
+          "Providers",
+          0,
+          13
+        ],
+        [
+          "Data centres",
+          0,
+          13
+        ]
+      ]
+    }
+  ],
+  "observedRanges": 11,
+  "overlapCount": 10,
+  "technical": {
+    "registry_version": null,
+    "outcome": {
+      "Ok": {
+        "subnets": []
+      }
+    }
+  }
+}
