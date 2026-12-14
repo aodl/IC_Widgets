@@ -24,11 +24,16 @@ cp "$fixture" "$project/fixture.wasm"
 cp canisters/frontend/frontend.did "$project/frontend.did"
 cp canisters/reviewer/reviewer.did "$project/reviewer.did"
 candid-extractor "$fixture" > "$project/fixture.did"
-jq -n --arg port "$port" '{version:1,networks:{local:{bind:("127.0.0.1:"+$port),type:"ephemeral"}},canisters:
-  ((["nx_node","nx_subnet","nx_host","fixture","reviewer"]|map({key:.,value:{type:"custom",candid:"frontend.did",wasm:(. + ".wasm")}})|from_entries)
+standalone=${NODE_DETAILS_STANDALONE_WASM:-}
+jq -n --arg port "$port" --arg standalone "$standalone" '{version:1,networks:{local:{bind:("127.0.0.1:"+$port),type:"ephemeral"}},canisters:
+  (((["nx_node","nx_subnet","nx_host","fixture","reviewer"] + (if $standalone == "" then [] else ["standalone"] end))|map({key:.,value:{type:"custom",candid:"frontend.did",wasm:(. + ".wasm")}})|from_entries)
     | .fixture.candid="fixture.did" | .reviewer.candid="reviewer.did")}' > "$project/dfx.json"
 (cd "$project" && dfx start --background --artificial-delay 0)
 local_dfx canister create --all --no-wallet
+if test -n "$standalone"; then
+    cp "$standalone" "$project/standalone.wasm.gz"
+    local_dfx canister install standalone --wasm standalone.wasm.gz --argument '()'
+fi
 fixture_id=$(local_dfx canister id fixture)
 local_dfx canister install fixture --wasm fixture.wasm
 local_dfx canister call fixture prepare_capture_batch '()'
@@ -57,3 +62,15 @@ for widget in nx_node nx_subnet nx_host; do
 done
 cp "$project/catalogue.json" "$out/catalogue.json"
 node web/browser-node-details.mjs "$project" "$out"
+if test -n "$standalone"; then
+    node --input-type=module - "$project" > "$out/standalone-certified.json" <<'JS'
+import { testCatalogue } from './web/test-cases/catalogue.mjs';
+import { verifyEmbeddedGateway } from './web/verify-embedded-frontend.mjs';
+const catalogue = await testCatalogue();
+const retained = catalogue.cases.find(row => row.id === 'nns-144954-recorded-open');
+const report = await verifyEmbeddedGateway(process.argv[2], 'standalone', {
+  cases: [retained], assets: { [retained.asset]: catalogue.assets[retained.asset] },
+});
+console.log(JSON.stringify(report, null, 2));
+JS
+fi
