@@ -1800,7 +1800,7 @@ fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_origin
         .cloned()
         .collect::<Vec<_>>();
     assert_eq!(proposals.len(), 1);
-    let mut pic = PocketIcBuilder::new()
+    let pic = PocketIcBuilder::new()
         .with_nns_subnet()
         .with_application_subnet()
         .with_initial_time((SystemTime::now() - Duration::from_secs(60 * 60)).into())
@@ -1976,7 +1976,16 @@ fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_origin
             }));
     });
     tick(&pic).unwrap();
-    assert!(read(&pic, reviewer, viewer, proposal).1.result.is_none());
+    assert!(
+        catalogue(&pic, reviewer, viewer)
+            .1
+            .rows
+            .into_iter()
+            .find(|row| row.id == proposal)
+            .unwrap()
+            .result_sha256
+            .is_none()
+    );
     tick(&pic).unwrap();
     let (_, partial) = read(&pic, reviewer, viewer, proposal);
     assert!(partial.result.is_some() && hash(&partial).is_none());
@@ -1994,12 +2003,18 @@ fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_origin
     replace(&pic, &|info| {
         info.status = 2;
         info.reward_status = Some(2);
+        info.deadline_timestamp_seconds =
+            Some(pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000);
     });
     tick(&pic).unwrap();
-    assert_eq!(
-        read(&pic, reviewer, viewer, proposal).1.state,
-        "Voting closed"
-    );
+    let closed = catalogue(&pic, reviewer, viewer)
+        .1
+        .rows
+        .into_iter()
+        .find(|row| row.id == proposal)
+        .unwrap();
+    assert_eq!(closed.state, "Voting closed");
+    assert!(closed.result_sha256.is_none());
     assert!(
         read_result(
             &pic,
