@@ -11,7 +11,7 @@ use ic_stable_structures::StableBTreeMap;
 use nexus_domain::{Hash, sha256};
 use nexus_ic_sources::projection::RecordKey;
 use nexus_review_engine::{
-    MembershipAction, ProposalEvidence, Record, ScenarioId, requested_nodes,
+    MembershipAction, ProposalEvidence, Record, ReviewError, ScenarioId, requested_nodes,
 };
 use serde::Deserialize;
 
@@ -383,7 +383,11 @@ async fn check_assignments(
             assignments: vec![],
         });
     }
+    let report_contradictions = matches!(mode, Survey::PublicComplete);
     let consensus = survey(resolver, &incoming, mode).await?;
+    if !report_contradictions && consensus.matches.values().any(|subnets| subnets.len() > 1) {
+        return Err(LiveError::InvalidEvidence(ReviewError::InvalidTopology));
+    }
     let complete = consensus.complete();
     let nodes = resolver
         .read(
@@ -406,14 +410,21 @@ async fn check_assignments(
         .zip(nodes)
         .zip(roles)
         .map(|((id, node), role)| {
-            let result = classify_incoming(
-                target,
-                consensus.matches[&id].as_slice(),
-                complete,
-                registered(&node),
-                registered(&role),
-            );
-            (id, result)
+            let assigned = consensus.matches[&id].as_slice();
+            let registration = registered(&node);
+            let boundary = registered(&role);
+            // Existing specialist captures retain their established conservative result.
+            if !report_contradictions
+                && (registration.is_none()
+                    || boundary.is_none()
+                    || (assigned.is_empty() && !complete))
+            {
+                return (id, IncomingAssignment::Incomplete);
+            }
+            (
+                id,
+                classify_incoming(target, assigned, complete, registration, boundary),
+            )
         })
         .collect();
     Ok(IncomingCoverage {
