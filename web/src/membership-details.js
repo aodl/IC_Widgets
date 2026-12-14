@@ -176,7 +176,11 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
       if (!reply || !current()) return;
       const response = result(reply);
       if (option(response.registry_version) !== version) throw new Error('Assignment evidence belongs to a different Registry pin.');
-      if ('Err' in response.outcome) throw new Error(liveError(response.outcome.Err));
+      if ('Err' in response.outcome) {
+        const error = response.outcome.Err;
+        throw new Error('PublicBudget' in error
+          ? 'Full assignment checks are temporarily limited. The scoped evidence is still available.' : liveError(error));
+      }
       context.assignmentScan = response;
       session.receipts.push({ type: 'Incoming assignments', response });
       context.assignmentMessage = '';
@@ -398,8 +402,11 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
     const coverage = selected?.assignmentScan?.outcome.Ok;
     completeAssignments.disabled = !!selected?.assignmentBusy;
     assignmentProgress.textContent = selected?.assignmentMessage ?? '';
-    replace(limit, el('span', 'Incoming assignment coverage · ', assignmentCoverage(live, selected), ' ',
-      help('Assignment coverage', 'Preparation readiness and the incoming-node check are separate.')),
+    const scopeLabel = coverage ? coverage.checked + '/' + coverage.listed + ' listed subnets checked at Registry ' + version
+      : assignmentCoverage(live, selected);
+    replace(limit, el('span', 'Incoming assignment coverage · ', scopeLabel, ' ',
+      help('Assignment coverage', 'Initial comparison: ' + assignmentCoverage(live, selected)
+        + '. Preparation readiness and the incoming-node check are separate.')),
       model?.evidenceNotes.map(note => el('span', ' ', note)),
       canComplete && !assignmentComplete(coverage) ? completeAssignments : null,
       assignmentProgress.textContent ? assignmentProgress : null);
