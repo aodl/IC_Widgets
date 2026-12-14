@@ -119,6 +119,30 @@ fn node_assignment_cold_and_warm_on_fiduciary_subnet() {
             // Real ingress uses the same single foreground guard. A review can
             // report contention while the bounded cold request is outstanding.
             pic.tick();
+            let independent = Principal::self_authenticating(b"concurrent node consumer");
+            let pin = pin.expect("the cold request uses an admitted head");
+            for (scope, offered) in [
+                (selection, Some(pin)),
+                (&nodes[1..3], Some(pin)),
+                (&nodes[1..3], Some(pin + 1)),
+                (&nodes[1..2], None),
+            ] {
+                let reply = pic
+                    .update_call(
+                        pilot.reviewer,
+                        independent,
+                        "node_details_on_demand",
+                        encode_args((scope, offered)).unwrap(),
+                    )
+                    .unwrap();
+                let result: Result<LiveResponse<Snapshot>, String> = decode_one(&reply).unwrap();
+                assert!(
+                    matches!(result, Err(reason) if reason.contains("another on-demand request"))
+                );
+            }
+            println!(
+                "Concurrent node requests refused while the cold request owned the foreground guard."
+            );
             let review = pic
                 .update_call(
                     pilot.reviewer,
@@ -177,6 +201,9 @@ fn node_assignment_cold_and_warm_on_fiduciary_subnet() {
     let warm = run("127-warm-independent-consumer", other, &nodes[..1], None);
     assert_eq!(warm.usage.calls, 1);
     assert_eq!(warm.outcome.unwrap().rows[0].consensus, [subnet(126)]);
+    let warm_direct = run("127-warm-direct-full", pilot.viewer, &nodes[..1], pin);
+    assert_eq!(warm_direct.usage.calls, 1);
+    assert_eq!(warm_direct.outcome.unwrap().checked_subnets, 127);
     let negative = run("127-canonical-absence", other, &nodes[1..2], None)
         .outcome
         .unwrap();

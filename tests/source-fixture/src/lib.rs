@@ -157,7 +157,8 @@ fn configure_pipeline_delay(target: Principal, milliseconds: Vec<u64>) {
     let profile: [u64; 7] = milliseconds
         .try_into()
         .expect("one delay for each source stage");
-    assert!(profile.iter().all(|delay| (1..=8_000).contains(delay)));
+    assert!(profile[..6].iter().all(|delay| (1..=8_000).contains(delay)));
+    assert!((1..=15_000).contains(&profile[6]));
     PIPELINE_DELAY.set(Some((target, profile)));
 }
 

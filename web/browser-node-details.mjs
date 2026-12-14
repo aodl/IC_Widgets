@@ -103,6 +103,11 @@ try {
   await choose.selectOption(id);
   await consumer.getByText('Observed consensus subnet', { exact: false }).waitFor();
   await page.screenshot({ path: join(out, '1280-connected.png') });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await consumer.locator('.node-evidence').scrollIntoViewIfNeeded();
+  assert.equal(await consumer.locator('.node-evidence input').inputValue(), id);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.screenshot({ path: join(out, '390-connected.png'), fullPage: true });
   assert.equal(ingress.length - before, 0);
   assert.equal(await page.locator('iframe').count(), 2);
   assert.deepEqual(foreign, []);

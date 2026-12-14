@@ -1897,11 +1897,17 @@ fn prepared_policy_preserves_accepted_and_intrinsically_limited_bytes() {
     let reviewer =
         pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
     let source_wasm = std::fs::read(wasm_path.join("nexus_source_fixture.wasm")).unwrap();
+    let delayed_registry =
+        std::env::var_os("PREPARED_DELAYED_REGISTRY_WASM").map(|path| std::fs::read(path).unwrap());
     for source in [governance, registry] {
         pic.add_cycles(source, 10_000_000_000_000);
         pic.install_canister(
             source,
-            source_wasm.clone(),
+            if source == registry {
+                delayed_registry.as_ref().unwrap_or(&source_wasm).clone()
+            } else {
+                source_wasm.clone()
+            },
             encode_args(()).unwrap(),
             Some(controller),
         );
@@ -2013,6 +2019,76 @@ fn prepared_policy_preserves_accepted_and_intrinsically_limited_bytes() {
         encode_args(()).unwrap(),
     )
     .unwrap();
+    if delayed_registry.is_some() {
+        let configure = |delay| {
+            call::<()>(
+                &pic,
+                registry,
+                controller,
+                "configure_pipeline_delay",
+                encode_args((registry, vec![1_u64, 1, 1, 1, 1, 1, delay])).unwrap(),
+            );
+        };
+        let drive_tick = || {
+            let ingress = pic
+                .submit_call(
+                    reviewer,
+                    controller,
+                    "prepared_spike_tick",
+                    encode_args(()).unwrap(),
+                )
+                .unwrap();
+            let reply = (0..160)
+                .find_map(|_| {
+                    pic.advance_time(Duration::from_millis(250));
+                    pic.tick();
+                    pic.ingress_status(ingress.clone())
+                })
+                .expect("bounded qualification ingress")
+                .unwrap();
+            decode_one::<Result<(), String>>(&reply).unwrap().unwrap();
+        };
+        configure(12_000);
+        drive_tick();
+        let (_, partial) = read(&pic, reviewer, viewer, proposal);
+        let original_pin = basis(&pic).registry_version.unwrap();
+        assert_eq!(partial.state, "Prepared · Firewall comparison unavailable");
+        assert!(hash(&partial).is_none());
+        assert_ne!(basis(&pic).refresh_after_ns, u64::MAX);
+
+        configure(1);
+        change_rules(&pic, Some(gate.refreshed_replica));
+        pic.advance_time(Duration::from_secs(16 * 60));
+        drive_tick();
+        let (_, recovered) = read(&pic, reviewer, viewer, proposal);
+        assert!(
+            hash(&recovered).is_some(),
+            "the original rule record satisfies the instruction"
+        );
+        assert_ne!(recovered.result_sha256, partial.result_sha256);
+        assert_eq!(basis(&pic).registry_version, Some(original_pin));
+        assert_eq!(basis(&pic).refresh_after_ns, u64::MAX);
+        let (_, _, response, _): (
+            u16,
+            Sources,
+            LiveResponse<PreparedFirewallResult>,
+            Option<Vec<PreparedSourceReply>>,
+        ) = candid::decode_args(recovered.result.as_ref().unwrap()).unwrap();
+        assert_eq!(response.registry_version, Some(original_pin));
+        assert!(response.receipts.iter().all(|row| row.reject.is_none()));
+
+        change_rules(&pic, None);
+        pic.advance_time(Duration::from_secs(16 * 60));
+        drive_tick();
+        let (_, retained) = read(&pic, reviewer, viewer, proposal);
+        assert_eq!(retained.result, recovered.result);
+        assert_eq!(retained.source_calls, recovered.source_calls + 1);
+        assert_eq!(basis(&pic).registry_version, Some(original_pin));
+        println!(
+            "Transient Registry timeout recovered at original pin {original_pin}; newer Registry changes kept the accepted bytes."
+        );
+        return;
+    }
     tick(&pic).unwrap();
     let prepared = catalogue(&pic, reviewer, viewer).1.rows;
     let initial = prepared
