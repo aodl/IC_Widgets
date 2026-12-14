@@ -704,6 +704,8 @@ struct Request {
     #[cfg(feature = "prepared-results")]
     prepared_pin: Option<u64>,
     #[cfg(feature = "prepared-results")]
+    retryable_source_rejections: u32,
+    #[cfg(feature = "prepared-results")]
     scheduled: Option<prepared_spike::ScheduledRequest>,
 }
 
@@ -723,6 +725,8 @@ impl Request {
             prepared_sources: None,
             #[cfg(feature = "prepared-results")]
             prepared_pin: None,
+            #[cfg(feature = "prepared-results")]
+            retryable_source_rejections: 0,
             #[cfg(feature = "prepared-results")]
             scheduled: None,
         }
@@ -858,6 +862,14 @@ impl Request {
             }))
             .await;
             for ((item, args), (observed_at, response)) in batch.iter().zip(results) {
+                #[cfg(feature = "prepared-results")]
+                if response
+                    .as_ref()
+                    .err()
+                    .is_some_and(ic_cdk::call::CallErrorExt::is_immediately_retryable)
+                {
+                    self.retryable_source_rejections += 1;
+                }
                 let id = self.receipts.len() as u64 + 1;
                 let body = response
                     .map(|reply| reply.into_bytes())

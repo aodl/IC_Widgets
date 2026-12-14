@@ -1198,6 +1198,7 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 }
             }
             let first = request.receipts.len();
+            let previous_rejections = request.retryable_source_rejections;
             let administration_identity = match action {
                 Some(PreparedAction::Provider(hash)) => {
                     Some(AdministrationIdentity::AddOrRemoveNodeProvider(hash))
@@ -1246,6 +1247,7 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 }
             };
             let end = request.receipts.len();
+            let recoverable = request.retryable_source_rejections > previous_rejections;
             let current = observe(request, sources.governance, id).await?;
             let window = apply_observation(entry, &current);
             if window == VotingWindow::ConfirmedClosed {
@@ -1432,13 +1434,9 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 let prepared_at_ns = time();
                 // Administration includes an unversioned Governance provider
                 // register. A later read cannot complete that original bracket.
-                entry.evidence_retry_at = (!retrying
-                    && schema != 6
-                    && request.version.is_some()
-                    && request.receipts[first..end]
-                        .iter()
-                        .any(|row| row.reject.is_some()))
-                .then(|| prepared_at_ns.saturating_add(EVIDENCE_RETRY_DELAY));
+                entry.evidence_retry_at =
+                    (!retrying && schema != 6 && request.version.is_some() && recoverable)
+                        .then(|| prepared_at_ns.saturating_add(EVIDENCE_RETRY_DELAY));
                 entry.evidence_basis = Some(PreparedBasis {
                     registry_version: request.version,
                     prepared_at_ns,
