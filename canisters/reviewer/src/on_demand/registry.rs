@@ -36,6 +36,18 @@ pub(super) async fn pinned_head(
     if version == 0 {
         return Err(source_error(reply.id, "invalid Registry head"));
     }
+    #[cfg(feature = "prepared-results")]
+    let version = if let Some(pin) = request.prepared_pin {
+        if version < pin {
+            return Err(source_error(
+                reply.id,
+                "The Registry head is below the retained evidence pin",
+            ));
+        }
+        pin
+    } else {
+        version
+    };
     request.version = Some(version);
     Ok(version)
 }

@@ -30,7 +30,7 @@ pub(super) use schedule::ScheduledRequest;
 use schedule::{Schedule, ScheduleStatus};
 
 const MAX_AGE: u64 = 30 * SECOND;
-// Scoped captures do not have a complete Registry dependency feed.
+// Revisit incomplete captures at their original evidence pin.
 const EVIDENCE_REFRESH_AGE: u64 = 15 * 60 * SECOND;
 const MAX_RESULT_BYTES: usize = 256 * 1024;
 const MAX_ENTRIES: usize = 8;
@@ -159,12 +159,24 @@ impl Entry {
         Some(verified)
     }
 
+    // Existing wire-qualified entries already persist this marker. Keep the
+    // stable field and the original result even if the Registry head changes.
+    fn has_sufficient_evidence(&self) -> bool {
+        self.snapshot.result.is_some()
+            && self.recheck_identity.is_some()
+            && self
+                .evidence_basis
+                .as_ref()
+                .is_some_and(|basis| basis.registry_version.is_some())
+    }
+
     fn capture_due(&self, now: u64) -> bool {
-        self.snapshot.result.is_none()
-            || self.evidence_basis.as_ref().is_none_or(|basis| {
-                now >= basis.refresh_after_ns
-                    || basis.analysis_version != nexus_review_engine::ANALYSIS_VERSION
-            })
+        !self.has_sufficient_evidence()
+            && (self.snapshot.result.is_none()
+                || self
+                    .evidence_basis
+                    .as_ref()
+                    .is_none_or(|basis| now >= basis.refresh_after_ns))
     }
 
     fn clear_result(&mut self) {
@@ -1113,7 +1125,7 @@ async fn tick(
     outcome.map_err(|error| format!("{error:?}"))
 }
 
-fn membership_recheckable(review: &LiveReview, profiles: &MembershipProfiles) -> bool {
+fn membership_evidence_sufficient(review: &LiveReview, profiles: &MembershipProfiles) -> bool {
     review.report.scenarios.first().is_some_and(|scenario| {
         scenario.completed && scenario.subnets.len() == profiles.comparisons.len()
     }) && !review
@@ -1134,59 +1146,6 @@ fn membership_recheckable(review: &LiveReview, profiles: &MembershipProfiles) ->
             .data_centers
             .values()
             .any(|row| matches!(row, Record::Unavailable { .. }))
-}
-
-async fn revalidate(
-    request: &mut Request,
-    entry: &mut Entry,
-    sources: Sources,
-    id: u64,
-    initial: &ObservedProposal,
-    original_pin: u64,
-) -> Result<bool, LiveError> {
-    let pin = registry::pinned_head(request, sources.registry).await?;
-    let receipt = request.receipts.last().expect("Registry head receipt");
-    if pin < original_pin {
-        return Err(source_error(
-            receipt.id,
-            "The Registry head is below the retained evidence pin",
-        ));
-    }
-    if pin > original_pin {
-        return Ok(false);
-    }
-    let registry_reply_sha256 = receipt.reply_hash.expect("decoded Registry head digest");
-    let checked_at_ns = receipt.observed_at;
-    let current = observe(request, sources.governance, id).await?;
-    let window = apply_observation(entry, &current);
-    if window == VotingWindow::ConfirmedClosed {
-        entry.snapshot.state = "Voting closed".into();
-    } else if window != VotingWindow::AcceptingVotes
-        || current.action != initial.action
-        || current.voting.decision_status != 1
-        || current.review_identity != initial.review_identity
-    {
-        entry.snapshot.state = "Analysis stopped because the proposal changed".into();
-    } else {
-        let basis = entry
-            .evidence_basis
-            .as_mut()
-            .expect("retained evidence basis");
-        basis.refresh_after_ns = checked_at_ns.saturating_add(EVIDENCE_REFRESH_AGE);
-        basis.revalidation = Some(PreparedRevalidation {
-            checked_at_ns,
-            registry_reply_sha256,
-        });
-        entry.snapshot.state = entry
-            .snapshot
-            .prepared_status
-            .clone()
-            .expect("retained prepared status");
-        if let Some(scheduled) = &mut request.scheduled {
-            scheduled.retain_verified_pin();
-        }
-    }
-    Ok(true)
 }
 
 async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<(), LiveError> {
@@ -1212,6 +1171,16 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
             entry.snapshot.state = "Prepared before the decision · Historical evidence".into();
         }
         VotingWindow::AcceptingVotes if !capture_due && entry.snapshot.result.is_some() => {
+            if entry.has_sufficient_evidence() {
+                let basis = entry
+                    .evidence_basis
+                    .as_mut()
+                    .expect("sufficient evidence has a basis");
+                basis.refresh_after_ns = u64::MAX;
+                if let Some(scheduled) = &mut request.scheduled {
+                    scheduled.retain_accepted_snapshot();
+                }
+            }
             entry.snapshot.state = entry
                 .snapshot
                 .prepared_status
@@ -1221,18 +1190,13 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
         VotingWindow::AcceptingVotes
             if initial.voting.decision_status == 1 && request.needs_wire_replies() =>
         {
-            if let Some(pin) = entry
+            // apply_observation has already removed any result with a
+            // demonstrably different executable. Retry incomplete evidence
+            // against the admitted pin if this is still the same comparison.
+            request.prepared_pin = entry
                 .evidence_basis
                 .as_ref()
-                .filter(|basis| {
-                    basis.analysis_version == nexus_review_engine::ANALYSIS_VERSION
-                        && entry.recheck_identity == Some(initial.review_identity)
-                })
-                .and_then(|basis| basis.registry_version)
-                && revalidate(request, entry, sources, id, &initial, pin).await?
-            {
-                return Ok(());
-            }
+                .and_then(|basis| basis.registry_version);
             let first = request.receipts.len();
             let administration_identity = match action {
                 Some(PreparedAction::Provider(hash)) => {
@@ -1309,7 +1273,7 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                     .evidence_basis
                     .as_ref()
                     .and_then(|basis| basis.registry_version)
-                    .is_some_and(|version| request.version.is_none_or(|current| current < version))
+                    .is_some_and(|version| request.version != Some(version))
                 {
                     let head = request.receipts.iter().rev().find(|row| {
                         row.source == sources.registry && row.method == "get_latest_version"
@@ -1319,7 +1283,7 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                         |receipt| {
                             source_error(
                                 receipt.id,
-                                "The evidence refresh did not establish the same or a newer Registry pin",
+                                "The evidence retry did not establish its original Registry pin",
                             )
                         },
                     ));
@@ -1340,12 +1304,12 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
             let source_replies = Some(&archive.replies);
             let version = nexus_review_engine::ANALYSIS_VERSION;
             let mut status = "Prepared";
-            let mut may_recheck = false;
+            let mut sufficient = false;
             let (schema, bytes) = match analysis {
                 PreparedAnalysis::Membership(review) => {
                     let (review, profiles) = *review;
                     let with_profiles = profiles.map(|profiles| {
-                        may_recheck = membership_recheckable(&review, &profiles);
+                        sufficient = membership_evidence_sufficient(&review, &profiles);
                         candid::encode_args((
                             version,
                             sources,
@@ -1398,7 +1362,8 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                             "Analysis stopped because the Boundary proposal changed".into();
                         return Ok(());
                     }
-                    if !review.publication_ready() {
+                    sufficient = review.publication_ready();
+                    if !sufficient {
                         status = "Prepared · Boundary eligibility or verification incomplete";
                     }
                     (
@@ -1407,7 +1372,7 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                     )
                 }
                 PreparedAnalysis::Firewall(review) => {
-                    may_recheck = review.projected();
+                    sufficient = review.projected();
                     if !review.matches_preparation(action) {
                         entry.snapshot.state =
                             "Analysis stopped because the Firewall proposal changed".into();
@@ -1422,7 +1387,8 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                     )
                 }
                 PreparedAnalysis::Administration(review) => {
-                    status = if review.accepted() {
+                    sufficient = review.accepted();
+                    status = if sufficient {
                         "Prepared · proposal-specified records"
                     } else {
                         "Prepared · Administration evidence incomplete"
@@ -1434,6 +1400,16 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 }
             };
             let bytes = bytes.expect("encode factual result");
+            let sufficient = sufficient
+                && matches!(schema, 4..=7)
+                && request.version.is_some()
+                && request.receipts.iter().all(|row| row.reject.is_none());
+            if renewing && !sufficient {
+                if let Some(basis) = &mut entry.evidence_basis {
+                    basis.refresh_after_ns = time().saturating_add(EVIDENCE_REFRESH_AGE);
+                }
+                return Ok(());
+            }
             if bytes.len() > MAX_RESULT_BYTES {
                 if renewing {
                     return Err(LiveError::ResultLimit);
@@ -1448,14 +1424,15 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 entry.evidence_basis = Some(PreparedBasis {
                     registry_version: request.version,
                     prepared_at_ns,
-                    refresh_after_ns: prepared_at_ns.saturating_add(EVIDENCE_REFRESH_AGE),
+                    refresh_after_ns: if sufficient {
+                        u64::MAX
+                    } else {
+                        prepared_at_ns.saturating_add(EVIDENCE_REFRESH_AGE)
+                    },
                     analysis_version: version,
                     revalidation: None,
                 });
-                entry.recheck_identity = (may_recheck
-                    && matches!(schema, 5 | 7)
-                    && request.receipts.iter().all(|row| row.reject.is_none()))
-                .then_some(current.review_identity);
+                entry.recheck_identity = sufficient.then_some(current.review_identity);
                 entry.snapshot.state = status.into();
             }
         }

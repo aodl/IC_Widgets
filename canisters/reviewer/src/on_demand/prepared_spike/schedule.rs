@@ -384,7 +384,12 @@ fn next_work(state: &State, policy: &Schedule, now: u64) -> (u64, Work) {
                         // A successful page moves this deadline. If the page
                         // backs off, exact work still wakes when its grace ends.
                         let page_due = row.received_at_ns.saturating_add(VOTING_FALLBACK_AGE);
-                        basis.refresh_after_ns.min(fallback.max(page_due))
+                        let lifecycle = fallback.max(page_due);
+                        if entry.has_sufficient_evidence() {
+                            lifecycle
+                        } else {
+                            basis.refresh_after_ns.min(lifecycle)
+                        }
                     });
             let check = if entry.last_attempt == 0
                 || matches!(entry.listed_voting, Some(ListedVoting::Recheck))
@@ -419,7 +424,7 @@ fn retry_delay(failures: u8) -> u64 {
 }
 
 fn publication_allowance(state: &State, scheduled: &ScheduledRequest, healthy: bool) -> u128 {
-    if matches!(state.work, Some(Work::Voting)) || scheduled.verified_pin {
+    if matches!(state.work, Some(Work::Voting)) || scheduled.retained_snapshot {
         return LIGHT_LOCAL_ALLOWANCE;
     }
     let result_bytes: usize = state
@@ -555,7 +560,7 @@ pub(super) fn interrupted(request: &Request) -> bool {
 pub(in crate::on_demand) struct ScheduledRequest {
     generation: u64,
     peak_batch_prepayment: u128,
-    verified_pin: bool,
+    retained_snapshot: bool,
     pub(in crate::on_demand) job_deadline: bool,
     stop: Option<&'static str>,
 }
@@ -565,14 +570,14 @@ impl ScheduledRequest {
         Self {
             generation,
             peak_batch_prepayment: 0,
-            verified_pin: false,
+            retained_snapshot: false,
             job_deadline: false,
             stop: None,
         }
     }
 
-    pub(super) fn retain_verified_pin(&mut self) {
-        self.verified_pin = true;
+    pub(super) fn retain_accepted_snapshot(&mut self) {
+        self.retained_snapshot = true;
     }
 
     pub(in crate::on_demand) fn check(&mut self) -> Result<(), LiveError> {

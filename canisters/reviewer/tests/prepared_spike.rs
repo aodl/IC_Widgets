@@ -1789,14 +1789,15 @@ fn prepared_schedule_resumes_and_retires_only_after_fresh_closure() {
 
 #[test]
 #[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
-fn prepared_registry_refresh_discovers_negative_dependency_and_preserves_the_earlier_revision() {
+fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_original_pin() {
     let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
     let gate = firewall_gate();
     let proposal = 990_505;
     let proposals = gate
         .proposals
-        .into_iter()
+        .iter()
         .filter(|row| row.0 == proposal)
+        .cloned()
         .collect::<Vec<_>>();
     assert_eq!(proposals.len(), 1);
     let mut pic = PocketIcBuilder::new()
@@ -1822,10 +1823,13 @@ fn prepared_registry_refresh_discovers_negative_dependency_and_preserves_the_ear
             Some(controller),
         );
     }
+    let candidate = std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap();
+    let previous =
+        std::env::var_os("PREPARED_POLICY_PREVIOUS_WASM").map(|path| std::fs::read(path).unwrap());
     pic.add_cycles(reviewer, 10_000_000_000_000);
     pic.install_canister(
         reviewer,
-        std::fs::read(wasm_path.join("nexus_reviewer.wasm")).unwrap(),
+        previous.clone().unwrap_or_else(|| candidate.clone()),
         encode_one(Some(Sources {
             governance,
             registry,
@@ -1901,124 +1905,115 @@ fn prepared_registry_refresh_discovers_negative_dependency_and_preserves_the_ear
     )
     .unwrap();
     tick(&pic).unwrap();
-    let (older_proof, older) = read(&pic, reviewer, viewer, proposal);
-    let original_hash = hash(&older).unwrap();
+    let (_, older) = read(&pic, reviewer, viewer, proposal);
+    assert!(hash(&older).is_some());
     let original_basis = basis(&pic);
     let first_pin = original_basis.registry_version.unwrap();
 
-    pic.advance_time(Duration::from_nanos(
-        original_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
-    ));
-    tick(&pic).unwrap();
-    let (_, revalidated) = read(&pic, reviewer, viewer, proposal);
-    let verified_basis = basis(&pic);
-    let proof = verified_basis.revalidation.as_ref().unwrap();
-    let registry_reply = pic
-        .query_call(registry, viewer, "get_latest_version", vec![])
+    if previous.is_some() {
+        assert_ne!(original_basis.refresh_after_ns, u64::MAX);
+        pic.upgrade_canister(
+            reviewer,
+            candidate.clone(),
+            encode_args(()).unwrap(),
+            Some(controller),
+        )
         .unwrap();
-    assert_eq!(proof.registry_reply_sha256, sha256(&registry_reply));
-    assert_eq!(verified_basis.prepared_at_ns, original_basis.prepared_at_ns);
-    assert!(proof.checked_at_ns <= revalidated.observed.as_ref().unwrap().received_at_ns);
-    assert!(proof.checked_at_ns > original_basis.prepared_at_ns);
-    assert!(verified_basis.refresh_after_ns > original_basis.refresh_after_ns);
-    assert_eq!(revalidated.source_calls - older.source_calls, 3);
-    assert_eq!(revalidated.result, older.result);
-    assert_eq!(revalidated.result_sha256, older.result_sha256);
+        assert_eq!(
+            read(&pic, reviewer, viewer, proposal).1.result,
+            older.result
+        );
+    } else {
+        assert_eq!(original_basis.refresh_after_ns, u64::MAX);
+    }
+
+    let replace = |pic: &PocketIc, update: &dyn Fn(&mut ProposalInfo)| {
+        let bytes = pic
+            .query_call(
+                governance,
+                viewer,
+                "get_proposal_info",
+                encode_one(proposal).unwrap(),
+            )
+            .unwrap();
+        let mut info = decode_one::<Option<ProposalInfo>>(&bytes).unwrap().unwrap();
+        update(&mut info);
+        call::<()>(
+            pic,
+            governance,
+            controller,
+            "set_demo_proposal",
+            encode_args((proposal, encode_one(Some(info)).unwrap())).unwrap(),
+        );
+    };
 
     change_rules(&pic, None);
-    tick(&pic).unwrap();
-    let (_, still_current) = read(&pic, reviewer, viewer, proposal);
-    assert_eq!(still_current.result_sha256, older.result_sha256);
-    assert_eq!(still_current.source_calls - revalidated.source_calls, 1);
-    assert_eq!(basis(&pic).prepared_at_ns, original_basis.prepared_at_ns);
-
-    pic.advance_time(Duration::from_nanos(
-        verified_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
-    ));
+    replace(&pic, &|info| {
+        info.proposal.as_mut().unwrap().title = Some("Edited title".into());
+        info.deadline_timestamp_seconds = Some(deadline + 600);
+    });
+    pic.advance_time(Duration::from_secs(16 * 60));
     pic.stop_canister(registry, Some(controller)).unwrap();
-    assert!(tick(&pic).is_err());
-    let (_, during_failure) = read(&pic, reviewer, viewer, proposal);
-    assert!(during_failure.state.starts_with("Refresh failed"));
-    assert_eq!(during_failure.result, older.result);
+    tick(&pic).unwrap();
+    let (_, unchanged) = read(&pic, reviewer, viewer, proposal);
+    assert_eq!(unchanged.result, older.result);
+    assert_eq!(unchanged.result_sha256, older.result_sha256);
+    assert_eq!(unchanged.source_calls - older.source_calls, 1);
+    assert_eq!(
+        unchanged.observed.unwrap().deadline_seconds,
+        Some(deadline + 600)
+    );
     assert_eq!(basis(&pic).registry_version, Some(first_pin));
     assert_eq!(basis(&pic).prepared_at_ns, original_basis.prepared_at_ns);
-    assert!(
-        during_failure.observed.unwrap().received_at_ns
-            > older.observed.as_ref().unwrap().received_at_ns
-    );
 
     pic.start_canister(registry, Some(controller)).unwrap();
+    replace(&pic, &|info| {
+        let alternative = gate.proposals.iter().find(|row| row.0 == 990_501).unwrap();
+        info.proposal.as_mut().unwrap().action =
+            Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+                nns_function: alternative.1,
+                payload: alternative.2.clone(),
+            }));
+    });
     tick(&pic).unwrap();
-    let (_, missing) = read(&pic, reviewer, viewer, proposal);
-    let missing_basis = basis(&pic);
-    assert_eq!(missing_basis.registry_version, Some(first_pin + 1));
-    assert!(hash(&missing).is_none());
-    assert_eq!(missing.state, "Prepared · Firewall comparison unavailable");
+    assert!(read(&pic, reviewer, viewer, proposal).1.result.is_none());
+    tick(&pic).unwrap();
+    let (_, partial) = read(&pic, reviewer, viewer, proposal);
+    assert!(partial.result.is_some() && hash(&partial).is_none());
+    assert_ne!(partial.result_sha256, older.result_sha256);
+    assert_eq!(basis(&pic).registry_version, Some(first_pin + 1));
+
+    change_rules(&pic, Some(gate.refreshed_replica));
+    pic.advance_time(Duration::from_secs(16 * 60));
+    tick(&pic).unwrap();
+    let (_, retried) = read(&pic, reviewer, viewer, proposal);
+    assert!(retried.source_calls > partial.source_calls + 1);
+    assert_eq!(retried.result, partial.result);
+    assert_eq!(basis(&pic).registry_version, Some(first_pin + 1));
+
+    replace(&pic, &|info| {
+        info.status = 2;
+        info.reward_status = Some(2);
+    });
+    tick(&pic).unwrap();
+    assert_eq!(
+        read(&pic, reviewer, viewer, proposal).1.state,
+        "Voting closed"
+    );
     assert!(
         read_result(
             &pic,
             reviewer,
             viewer,
             proposal,
-            older.result_sha256.unwrap()
+            partial.result_sha256.unwrap()
         )
         .is_err()
     );
-
-    change_rules(&pic, Some(gate.refreshed_replica));
-    let schedule = |pic: &PocketIc, enabled| {
-        call::<Result<(), String>>(
-            pic,
-            reviewer,
-            controller,
-            "set_prepared_schedule",
-            encode_one(enabled).unwrap(),
-        )
-        .unwrap();
-    };
-    schedule(&pic, true);
-    pic.advance_time(Duration::from_nanos(
-        missing_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
-    ));
-    for _ in 0..60 {
-        pic.advance_time(Duration::from_millis(100));
-        pic.tick();
-        if basis(&pic).registry_version == Some(first_pin + 2) {
-            break;
-        }
-    }
-    schedule(&pic, false);
-    let (_, recovered) = read(&pic, reviewer, viewer, proposal);
-    let recovered_basis = basis(&pic);
-    assert_eq!(recovered_basis.registry_version, Some(first_pin + 2));
-    assert_ne!(hash(&recovered).unwrap(), original_hash);
-    assert_ne!(recovered.result_sha256, missing.result_sha256);
-    assert_eq!(hash(&older), Some(original_hash));
     println!(
-        "Prepared Firewall refreshed from Registry {first_pin} to {} and {} after an outage, a verified missing record and its restoration.",
-        first_pin + 1,
-        first_pin + 2
+        "Retained the accepted Registry {first_pin} revision through title, deadline and Registry changes; retried incomplete evidence at {} and retired it on confirmed closure.",
+        first_pin + 1
     );
-
-    pic.advance_time(Duration::from_nanos(
-        recovered_basis.refresh_after_ns - pic.get_time().as_nanos_since_unix_epoch() + 1,
-    ));
-    tick(&pic).unwrap();
-    assert_eq!(
-        read(&pic, reviewer, viewer, proposal).1.result,
-        recovered.result
-    );
-    assert!(basis(&pic).revalidation.is_some());
-
-    if std::env::var_os("CHECK_PREPARED_BROWSER").is_some() {
-        let file = std::env::temp_dir().join(format!(
-            "prepared-firewall-earlier-refresh-{}.didbin",
-            std::process::id()
-        ));
-        std::fs::write(&file, encode_one(older_proof).unwrap()).unwrap();
-        pic.set_time((SystemTime::now() - Duration::from_secs(1)).into());
-        check_browser(&mut pic, reviewer, "firewall-refresh", Some(&file));
-    }
 }
 
 #[test]

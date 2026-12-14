@@ -702,6 +702,8 @@ struct Request {
     #[cfg(feature = "prepared-results")]
     prepared_sources: Option<PreparedSourceArchive>,
     #[cfg(feature = "prepared-results")]
+    prepared_pin: Option<u64>,
+    #[cfg(feature = "prepared-results")]
     scheduled: Option<prepared_spike::ScheduledRequest>,
 }
 
@@ -719,6 +721,8 @@ impl Request {
             receipts: vec![],
             #[cfg(feature = "prepared-results")]
             prepared_sources: None,
+            #[cfg(feature = "prepared-results")]
+            prepared_pin: None,
             #[cfg(feature = "prepared-results")]
             scheduled: None,
         }
