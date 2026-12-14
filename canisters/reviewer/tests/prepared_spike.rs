@@ -1832,6 +1832,13 @@ fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_origin
         Some(controller),
     );
     let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 6 * 3600;
+    call::<()>(
+        &pic,
+        governance,
+        controller,
+        "enable_demo_listing",
+        encode_args(()).unwrap(),
+    );
     let instruction = ProposalInfo {
         id: Some(ProposalId { id: proposal }),
         status: 1,
@@ -1918,6 +1925,16 @@ fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_origin
     )
     .unwrap();
     tick(&pic).unwrap();
+    let prepared = catalogue(&pic, reviewer, viewer).1.rows;
+    let initial = prepared
+        .iter()
+        .find(|row| row.id == proposal)
+        .expect("configured Firewall proposal discovered");
+    assert!(
+        initial.result_sha256.is_some(),
+        "initial preparation: {}",
+        initial.state
+    );
     let (_, older) = read(&pic, reviewer, viewer, proposal);
     assert!(hash(&older).is_some());
     let original_basis = basis(&pic);
@@ -2000,6 +2017,13 @@ fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_origin
             .is_none()
     );
     tick(&pic).unwrap();
+    let incomplete = catalogue(&pic, reviewer, viewer).1.rows;
+    let next = incomplete.iter().find(|row| row.id == proposal).unwrap();
+    assert!(
+        next.result_sha256.is_some(),
+        "incomplete preparation: {}",
+        next.state
+    );
     let (_, partial) = read(&pic, reviewer, viewer, proposal);
     assert!(partial.result.is_some() && hash(&partial).is_none());
     assert_ne!(partial.result_sha256, older.result_sha256);

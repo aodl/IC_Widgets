@@ -16,3 +16,13 @@ cargo test --locked -p nexus-reviewer --features prepared-spike \
 ```
 
 The earlier delayed-load and pilot programmes were measured under periodic Registry revalidation. Their previous-policy measurements remain useful under their original source and package identities. This draft does not claim another mainnet evaluation, a new production package or a change to the operational pilot.
+
+### Disposable results
+
+The candidate upgraded a fixture build with the predecessor policy and kept the certified Registry 6 result byte-for-byte. A newer Registry head, edited title, changed deadline and stopped Registry source still allowed an exact Governance update with one source call. A material executable change invalidated the active association. Its incomplete replacement retried against Registry 7 after the head moved again, kept the prior incomplete bytes, and was retired by an exact Governance observation after confirmed voting closure. The test uses synthetic evidence and performs no production state mutation.
+
+| Disposable artifact | Raw Wasm SHA-256 |
+| --- | --- |
+| Candidate Reviewer fixture | `e8fda54d0b2ccaf43ce4d425861c9712683bbb298cd2eb2cd67b904e5f2a2c37` |
+| Reviewer fixture with previous policy | `197b69457cfdebf97aacf425bd7ed7684e6a8254be91472b952f09c3f81931ee` |
+| Native source fixture | `368f716f551485ecf3c442d532a9e9cd7d307519f3972863ae3d272060f52c64` |
