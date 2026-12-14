@@ -32,7 +32,7 @@ const IDS: [u64; 4] = [990_430, 990_440, 990_470, 990_431];
 #[ic_cdk::update]
 fn load_boundary_fixture(mode: u8) {
     assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
-    assert!(mode <= 14);
+    assert!(mode <= 16);
     MODE.set(Some(mode));
     HEAD_READS.set(0);
     INDIVIDUAL_READS.set(0);
@@ -64,6 +64,7 @@ fn get_api_boundary_node_ids(_: RosterRequest) -> Result<Vec<Row>, String> {
     Ok(match mode {
         2 => vec![Row { id: Some(id(10)) }, Row { id: Some(id(10)) }],
         3 => vec![Row { id: None }],
+        15 | 16 => vec![Row { id: Some(id(12)) }],
         _ => vec![Row { id: Some(id(10)) }, Row { id: Some(id(11)) }],
     })
 }
@@ -72,7 +73,7 @@ pub(crate) fn head() -> Option<u64> {
     let mode = MODE.get()?;
     let count = HEAD_READS.get();
     HEAD_READS.set(count + 1);
-    Some(PIN + u64::from(mode == 1 && count > 0))
+    Some(PIN + u64::from(mode == 15 || (matches!(mode, 1 | 16) && count > 0)))
 }
 
 #[derive(CandidType)]

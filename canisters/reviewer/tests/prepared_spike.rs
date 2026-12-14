@@ -221,7 +221,15 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
     );
     let seconds = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000;
     let facilitated = std::env::var_os("PREPARED_NEXUS_SESSION_SECONDS").is_some();
-    let deadline = seconds + if facilitated { 1_200 } else { 80 };
+    let original_pin_regression = std::env::var_os("PREPARED_ORIGINAL_PIN_REGRESSION").is_some();
+    let deadline = seconds
+        + if original_pin_regression {
+            1_800
+        } else if facilitated {
+            1_200
+        } else {
+            80
+        };
     let write = |pic: &PocketIc,
                  status,
                  reward_status,
@@ -631,6 +639,33 @@ fn prepared_membership_and_split_share_the_certified_catalogue() {
         } else {
             assert!(discovery.is_none());
         }
+    }
+    if original_pin_regression {
+        let before = [90u64, 91, 92, 93].map(|id| (id, read(&pic, reviewer, viewer_a, id).1));
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "set_direct_registry_record",
+            encode_args(("policy_fixture_newer_registry", Some(vec![1u8]))).unwrap(),
+        );
+        pic.advance_time(Duration::from_secs(16 * 60));
+        for _ in &before {
+            tick(&pic, controller).unwrap();
+        }
+        for (id, earlier) in before {
+            let (_, after) = read(&pic, reviewer, viewer_b, id);
+            assert_eq!(after.result, earlier.result, "proposal {id}");
+            assert_eq!(
+                after.source_calls,
+                earlier.source_calls + 1,
+                "proposal {id}"
+            );
+        }
+        println!(
+            "Membership, Split, Merge and subnet configuration kept identical prepared bytes across the Registry change."
+        );
+        return;
     }
     if facilitated {
         // Keep the accepted Membership evidence while Governance advances
@@ -1236,6 +1271,42 @@ fn prepared_boundary_uses_the_registered_pool_and_withholds_unverified_projectio
     let incomplete = decode(&limited).2.outcome.unwrap();
     assert_eq!(incomplete.pool.unwrap().roster.len(), 2);
     assert!(incomplete.scenarios[0].steps[0].comparison.is_none());
+
+    let roster_at = |pin: Option<u64>| {
+        call::<Result<LiveResponse<Vec<Principal>>, String>>(
+            &pic,
+            reviewer,
+            controller,
+            "prepared_spike_boundary_roster",
+            encode_one(pin).unwrap(),
+        )
+        .unwrap()
+    };
+    load(&pic, 15u8);
+    let before = roster_at(Some(70_000));
+    assert!(before.outcome.is_err() && before.registry_version.is_none());
+    assert_eq!(before.receipts.len(), 1);
+    // The current roster now contains a different member. It is usable only
+    // with the actual current head, never as the original roster.
+    let current = roster_at(None);
+    assert_eq!(current.outcome.unwrap().len(), 1);
+    assert_eq!(current.registry_version, Some(70_001));
+
+    load(&pic, 16u8);
+    let during = roster_at(Some(70_000));
+    assert!(during.outcome.is_err() && during.registry_version.is_none());
+    assert_eq!(
+        during
+            .receipts
+            .iter()
+            .map(|row| row.method.as_str())
+            .collect::<Vec<_>>(),
+        [
+            "get_latest_version",
+            "get_api_boundary_node_ids",
+            "get_latest_version"
+        ]
+    );
 }
 
 #[derive(serde::Deserialize)]
@@ -1413,7 +1484,7 @@ fn prepared_administration_replays_portable_evidence() {
         .unwrap(),
         Some(controller),
     );
-    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 300;
+    let deadline = pic.get_time().as_nanos_since_unix_epoch() / 1_000_000_000 + 3_600;
     call::<()>(
         &pic,
         fixture,
@@ -1438,6 +1509,7 @@ fn prepared_administration_replays_portable_evidence() {
             .iter()
             .all(|row| row.family.as_deref() == Some("Administration"))
     );
+    let mut before = Vec::new();
     for proposal in [145280, 145284, 145285] {
         call::<Result<(), String>>(
             &pic,
@@ -1483,8 +1555,25 @@ fn prepared_administration_replays_portable_evidence() {
             snapshot.source_calls,
             snapshot.source_bytes
         );
+        before.push((proposal, snapshot));
     }
     check_browser(&mut pic, reviewer, "administration", None);
+    pic.advance_time(Duration::from_secs(16 * 60));
+    for _ in &before {
+        call::<Result<(), String>>(
+            &pic,
+            reviewer,
+            controller,
+            "prepared_spike_tick",
+            encode_args(()).unwrap(),
+        )
+        .unwrap();
+    }
+    for (proposal, earlier) in before {
+        let (_, after) = read(&pic, reviewer, viewer, proposal);
+        assert_eq!(after.source_calls, earlier.source_calls + 1);
+        assert_eq!(after.result, earlier.result);
+    }
 }
 
 #[test]
@@ -1789,7 +1878,7 @@ fn prepared_schedule_resumes_and_retires_only_after_fresh_closure() {
 
 #[test]
 #[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
-fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_original_pin() {
+fn prepared_policy_preserves_accepted_and_intrinsically_limited_bytes() {
     let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
     let gate = firewall_gate();
     let proposal = 990_505;
@@ -2033,9 +2122,34 @@ fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_origin
     pic.advance_time(Duration::from_secs(16 * 60));
     tick(&pic).unwrap();
     let (_, retried) = read(&pic, reviewer, viewer, proposal);
-    assert!(retried.source_calls > partial.source_calls + 1);
+    assert_eq!(retried.source_calls, partial.source_calls + 1);
     assert_eq!(retried.result, partial.result);
     assert_eq!(basis(&pic).registry_version, Some(first_pin + 1));
+
+    if let Some(previous) = previous {
+        pic.upgrade_canister(
+            reviewer,
+            previous,
+            encode_args(()).unwrap(),
+            Some(controller),
+        )
+        .unwrap();
+        assert_eq!(
+            read(&pic, reviewer, viewer, proposal).1.result,
+            partial.result
+        );
+        pic.upgrade_canister(
+            reviewer,
+            candidate,
+            encode_args(()).unwrap(),
+            Some(controller),
+        )
+        .unwrap();
+        assert_eq!(
+            read(&pic, reviewer, viewer, proposal).1.result,
+            partial.result
+        );
+    }
 
     replace(&pic, &|info| {
         info.status = 2;
@@ -2063,7 +2177,7 @@ fn prepared_policy_preserves_accepted_bytes_and_retries_incomplete_at_the_origin
         .is_err()
     );
     println!(
-        "Retained the accepted Registry {first_pin} revision through title, deadline and Registry changes; retried incomplete evidence at {} and retired it on confirmed closure.",
+        "Retained the accepted Registry {first_pin} revision through title, deadline and Registry changes; kept intrinsically limited evidence at {} without another Registry call and retired it on confirmed closure.",
         first_pin + 1
     );
 }

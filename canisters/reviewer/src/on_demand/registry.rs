@@ -22,7 +22,7 @@ use super::{
 };
 use crate::review_records;
 
-pub(super) async fn pinned_head(
+pub(super) async fn observed_head(
     request: &mut Request,
     source: Principal,
 ) -> Result<u64, LiveError> {
@@ -36,11 +36,19 @@ pub(super) async fn pinned_head(
     if version == 0 {
         return Err(source_error(reply.id, "invalid Registry head"));
     }
+    Ok(version)
+}
+
+pub(super) async fn pinned_head(
+    request: &mut Request,
+    source: Principal,
+) -> Result<u64, LiveError> {
+    let version = observed_head(request, source).await?;
     #[cfg(feature = "prepared-results")]
     let version = if let Some(pin) = request.prepared_pin {
         if version < pin {
             return Err(source_error(
-                reply.id,
+                request.receipts.last().expect("Registry head receipt").id,
                 "The Registry head is below the retained evidence pin",
             ));
         }

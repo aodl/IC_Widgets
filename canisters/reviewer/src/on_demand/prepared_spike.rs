@@ -31,7 +31,7 @@ use schedule::{Schedule, ScheduleStatus};
 
 const MAX_AGE: u64 = 30 * SECOND;
 // Revisit incomplete captures at their original evidence pin.
-const EVIDENCE_REFRESH_AGE: u64 = 15 * 60 * SECOND;
+const EVIDENCE_RETRY_DELAY: u64 = 15 * 60 * SECOND;
 const MAX_RESULT_BYTES: usize = 256 * 1024;
 const MAX_ENTRIES: usize = 8;
 const HYDRATIONS_PER_SCAN: usize = 2;
@@ -98,6 +98,8 @@ struct Entry {
     snapshot_sha256: Option<Hash>,
     listed_voting: Option<ListedVoting>,
     recheck_identity: Option<Hash>,
+    // Optional in stable state. Older entries never infer permission to retry.
+    evidence_retry_at: Option<u64>,
 }
 
 impl Entry {
@@ -161,22 +163,8 @@ impl Entry {
 
     // Existing wire-qualified entries already persist this marker. Keep the
     // stable field and the original result even if the Registry head changes.
-    fn has_sufficient_evidence(&self) -> bool {
-        self.snapshot.result.is_some()
-            && self.recheck_identity.is_some()
-            && self
-                .evidence_basis
-                .as_ref()
-                .is_some_and(|basis| basis.registry_version.is_some())
-    }
-
     fn capture_due(&self, now: u64) -> bool {
-        !self.has_sufficient_evidence()
-            && (self.snapshot.result.is_none()
-                || self
-                    .evidence_basis
-                    .as_ref()
-                    .is_none_or(|basis| now >= basis.refresh_after_ns))
+        self.snapshot.result.is_none() || self.evidence_retry_at.is_some_and(|at| now >= at)
     }
 
     fn clear_result(&mut self) {
@@ -186,6 +174,7 @@ impl Entry {
         self.snapshot.prepared_status = None;
         self.evidence_basis = None;
         self.recheck_identity = None;
+        self.evidence_retry_at = None;
     }
 }
 
@@ -259,6 +248,7 @@ impl Storable for State {
                             evidence_basis: None,
                             listed_voting: None,
                             recheck_identity: None,
+                            evidence_retry_at: None,
                             snapshot_sha256: snapshot
                                 .result
                                 .as_ref()
@@ -740,6 +730,7 @@ fn listed_entry(row: &ProposalInfo, observation: VotingObservation) -> Entry {
         evidence_basis: None,
         listed_voting: None,
         recheck_identity: None,
+        evidence_retry_at: None,
         snapshot_sha256: None,
         snapshot: PreparedSnapshot {
             proposal: Some(id),
@@ -1081,11 +1072,14 @@ async fn tick(
     if schedule::interrupted(&request) {
         settle(generation, |state| {
             schedule::settled(state, &request, false);
-            schedule::update_retry(
-                state.entries.get_mut(&id).expect("scheduled entry"),
-                &request,
-                false,
-            );
+            let retained = state.entries.get_mut(&id).expect("scheduled entry");
+            if request.prepared_pin.is_some() {
+                retained.evidence_retry_at = None;
+                if let Some(basis) = &mut retained.evidence_basis {
+                    basis.refresh_after_ns = u64::MAX;
+                }
+            }
+            schedule::update_retry(retained, &request, false);
         });
         return Ok(());
     }
@@ -1151,6 +1145,7 @@ fn membership_evidence_sufficient(review: &LiveReview, profiles: &MembershipProf
 async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<(), LiveError> {
     let sources = store::config().sources;
     let capture_due = entry.capture_due(time());
+    // The opening Governance reply is part of any source archive we publish.
     if capture_due {
         request.prepared_sources = Some(PreparedSourceArchive::default());
     }
@@ -1171,12 +1166,10 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
             entry.snapshot.state = "Prepared before the decision · Historical evidence".into();
         }
         VotingWindow::AcceptingVotes if !capture_due && entry.snapshot.result.is_some() => {
-            if entry.has_sufficient_evidence() {
-                let basis = entry
-                    .evidence_basis
-                    .as_mut()
-                    .expect("sufficient evidence has a basis");
-                basis.refresh_after_ns = u64::MAX;
+            if entry.evidence_retry_at.is_none() {
+                if let Some(basis) = &mut entry.evidence_basis {
+                    basis.refresh_after_ns = u64::MAX;
+                }
                 if let Some(scheduled) = &mut request.scheduled {
                     scheduled.retain_accepted_snapshot();
                 }
@@ -1197,6 +1190,13 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 .evidence_basis
                 .as_ref()
                 .and_then(|basis| basis.registry_version);
+            let retrying = entry.snapshot.result.is_some();
+            if retrying {
+                entry.evidence_retry_at = None;
+                if let Some(basis) = &mut entry.evidence_basis {
+                    basis.refresh_after_ns = u64::MAX;
+                }
+            }
             let first = request.receipts.len();
             let administration_identity = match action {
                 Some(PreparedAction::Provider(hash)) => {
@@ -1334,17 +1334,24 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                         ),
                     }
                 }
-                PreparedAnalysis::Split(split) => (
-                    2,
-                    encode_specialist(request, sources, split, &archive.replies),
-                ),
+                PreparedAnalysis::Split(split) => {
+                    sufficient = split.has_resulting_committees();
+                    if !sufficient {
+                        status = "Prepared · Split comparison limited";
+                    }
+                    (
+                        2,
+                        encode_specialist(request, sources, split, &archive.replies),
+                    )
+                }
                 PreparedAnalysis::SubnetOperation(operation) => {
                     if !operation.matches_preparation(action) {
                         entry.snapshot.state =
                             "Analysis stopped because the operation changed".into();
                         return Ok(());
                     }
-                    status = if !operation.has_pinned_context() {
+                    sufficient = operation.has_pinned_context();
+                    status = if !sufficient {
                         "Prepared instruction · Registry context incomplete"
                     } else if action.is_some_and(|(function, _)| function == MERGE_SUBNETS) {
                         "Prepared · bounded routing coverage"
@@ -1401,13 +1408,15 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
             };
             let bytes = bytes.expect("encode factual result");
             let sufficient = sufficient
-                && matches!(schema, 4..=7)
+                && matches!(schema, 2..=7)
                 && request.version.is_some()
                 && request.receipts.iter().all(|row| row.reject.is_none());
             if renewing && !sufficient {
-                if let Some(basis) = &mut entry.evidence_basis {
-                    basis.refresh_after_ns = time().saturating_add(EVIDENCE_REFRESH_AGE);
-                }
+                entry.snapshot.state = entry
+                    .snapshot
+                    .prepared_status
+                    .clone()
+                    .unwrap_or_else(|| "Prepared".into());
                 return Ok(());
             }
             if bytes.len() > MAX_RESULT_BYTES {
@@ -1421,14 +1430,19 @@ async fn refresh(request: &mut Request, entry: &mut Entry, id: u64) -> Result<()
                 entry.snapshot.result = Some(bytes);
                 entry.snapshot.prepared_status = Some(status.into());
                 let prepared_at_ns = time();
+                // Administration includes an unversioned Governance provider
+                // register. A later read cannot complete that original bracket.
+                entry.evidence_retry_at = (!retrying
+                    && schema != 6
+                    && request.version.is_some()
+                    && request.receipts[first..end]
+                        .iter()
+                        .any(|row| row.reject.is_some()))
+                .then(|| prepared_at_ns.saturating_add(EVIDENCE_RETRY_DELAY));
                 entry.evidence_basis = Some(PreparedBasis {
                     registry_version: request.version,
                     prepared_at_ns,
-                    refresh_after_ns: if sufficient {
-                        u64::MAX
-                    } else {
-                        prepared_at_ns.saturating_add(EVIDENCE_REFRESH_AGE)
-                    },
+                    refresh_after_ns: entry.evidence_retry_at.unwrap_or(u64::MAX),
                     analysis_version: version,
                     revalidation: None,
                 });

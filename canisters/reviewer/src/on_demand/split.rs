@@ -49,6 +49,13 @@ pub struct SplitObservation {
     data_centers: BTreeMap<String, Record<DataCenter>>,
 }
 
+#[cfg(feature = "prepared-results")]
+impl SplitObservation {
+    pub(super) fn has_resulting_committees(&self) -> bool {
+        self.comparison.remaining.is_some() && self.comparison.destination.is_some()
+    }
+}
+
 #[derive(CandidType, Deserialize)]
 struct SplitRegistryValue {
     observation: u64,

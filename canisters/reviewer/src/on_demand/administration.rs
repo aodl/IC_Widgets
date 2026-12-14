@@ -158,6 +158,12 @@ pub(super) async fn prepare(
     identity: AdministrationIdentity,
 ) -> Result<AdministrationObservation, LiveError> {
     let preceding = request.receipts.len() as u64;
+    if request.prepared_pin.is_some() {
+        return Err(source_error(
+            preceding,
+            "The unversioned Governance provider register cannot complete an earlier Administration capture.",
+        ));
+    }
     let row = observe(
         &mut AdministrationReads::Live(request, preceding),
         sources,

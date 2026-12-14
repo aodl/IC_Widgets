@@ -377,20 +377,12 @@ fn next_work(state: &State, policy: &Schedule, now: u64) -> (u64, Work) {
                 .and_then(|row| row.deadline_seconds)
                 .map(|seconds| seconds.saturating_mul(SECOND));
             let fallback = entry.last_attempt.saturating_add(LIFECYCLE_INTERVAL);
-            let interval =
-                listed
-                    .zip(entry.evidence_basis.as_ref())
-                    .map_or(fallback, |(row, basis)| {
-                        // A successful page moves this deadline. If the page
-                        // backs off, exact work still wakes when its grace ends.
-                        let page_due = row.received_at_ns.saturating_add(VOTING_FALLBACK_AGE);
-                        let lifecycle = fallback.max(page_due);
-                        if entry.has_sufficient_evidence() {
-                            lifecycle
-                        } else {
-                            basis.refresh_after_ns.min(lifecycle)
-                        }
-                    });
+            let lifecycle = if let Some(row) = listed.filter(|_| entry.snapshot.result.is_some()) {
+                fallback.max(row.received_at_ns.saturating_add(VOTING_FALLBACK_AGE))
+            } else {
+                fallback
+            };
+            let interval = lifecycle.min(entry.evidence_retry_at.unwrap_or(u64::MAX));
             let check = if entry.last_attempt == 0
                 || matches!(entry.listed_voting, Some(ListedVoting::Recheck))
             {

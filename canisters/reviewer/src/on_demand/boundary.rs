@@ -24,7 +24,7 @@ use super::{
     LiveError, LiveReceipt, LiveResponse, NODE_LIMIT, ProposalText, Request, RequestGuard, SECOND,
     check_proposal,
     detail::{ExecutionError, RegistryGraph},
-    registry::{Resolver, pinned_head},
+    registry::{Resolver, observed_head},
     source_error,
 };
 use crate::{
@@ -513,7 +513,14 @@ async fn read_roster(
     request: &mut Request,
     source: Principal,
 ) -> Result<(u64, u64, Vec<Principal>), LiveError> {
-    let first = pinned_head(request, source).await?;
+    let first = observed_head(request, source).await?;
+    #[cfg(feature = "prepared-results")]
+    if request.prepared_pin.is_some_and(|pin| pin != first) {
+        return Err(source_error(
+            request.receipts.last().expect("Registry head receipt").id,
+            "The unversioned Boundary roster is unavailable at the original Registry pin.",
+        ));
+    }
     let response = request
         .one(
             source,
@@ -528,7 +535,7 @@ async fn read_roster(
             .map_err(|reason| source_error(response.id, reason))?,
         response.id,
     )?;
-    let last = pinned_head(request, source).await?;
+    let last = observed_head(request, source).await?;
     if first != last {
         request.version = None;
         return Err(source_error(
@@ -536,7 +543,23 @@ async fn read_roster(
             "Registry advanced across the Boundary roster read. Retry for a fresh exact pin.",
         ));
     }
+    request.version = Some(first);
     Ok((first, response.id, roster))
+}
+
+#[cfg(feature = "prepared-spike")]
+#[ic_cdk::update]
+async fn prepared_spike_boundary_roster(
+    pin: Option<u64>,
+) -> Result<LiveResponse<Vec<Principal>>, String> {
+    crate::require_controller()?;
+    let guard = RequestGuard::acquire()?;
+    let mut request = Request::new(guard.0);
+    request.prepared_pin = pin;
+    let roster = read_roster(&mut request, super::capture::sources().registry)
+        .await
+        .map(|(_, _, roster)| roster);
+    Ok(request.finish(roster))
 }
 
 fn project_node(details: Details) -> Option<BoundaryNode> {
