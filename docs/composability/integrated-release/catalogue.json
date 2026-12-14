@@ -1,0 +1,176 @@
+{
+  "widgets": [
+    {
+      "definition": "resolved-subnet",
+      "title": "Subnet Details",
+      "origin": "http://uzt4z-lp777-77774-qaabq-cai.localhost:4977",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {
+          "nodeDetails": 1
+        }
+      },
+      "inputs": [
+        {
+          "id": "subnet",
+          "profile": {
+            "id": "urn:ic-widgets:subnet",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "scene",
+          "profile": {
+            "id": "urn:ic-widgets:map-scene",
+            "major": 1
+          }
+        },
+        {
+          "id": "filter",
+          "profile": {
+            "id": "urn:ic-widgets:node-filter",
+            "major": 1
+          }
+        },
+        {
+          "id": "node",
+          "profile": {
+            "id": "urn:ic-widgets:node-evidence",
+            "major": 1
+          }
+        }
+      ]
+    },
+    {
+      "definition": "node-details",
+      "title": "Node Details",
+      "origin": "http://u6s2n-gx777-77774-qaaba-cai.localhost:4977",
+      "path": "/embed",
+      "configuration": {
+        "version": 1,
+        "value": {}
+      },
+      "inputs": [
+        {
+          "id": "node",
+          "profile": {
+            "id": "urn:ic-widgets:node-evidence",
+            "major": 1
+          }
+        }
+      ],
+      "outputs": []
+    }
+  ],
+  "dashboard": {
+    "version": 1,
+    "id": "node",
+    "title": "Node evidence",
+    "revision": 0,
+    "views": [
+      {
+        "id": "node-evidence",
+        "title": "Node evidence",
+        "layout": "two-column",
+        "inputs": [
+          {
+            "id": "subnet",
+            "profile": {
+              "id": "urn:ic-widgets:subnet",
+              "major": 1
+            },
+            "value": "mlbwo-waaaa-lbmfq-wcylb-mfqwc-ylbmf-qwcyl-bmfqw-cylbm-fqwcy-lae"
+          }
+        ],
+        "widgets": [
+          {
+            "definition": "resolved-subnet",
+            "title": "Subnet Details",
+            "configuration": {
+              "version": 1,
+              "value": {
+                "nodeDetails": 1
+              }
+            },
+            "inputs": [
+              {
+                "id": "subnet",
+                "profile": {
+                  "id": "urn:ic-widgets:subnet",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "id": "scene",
+                "profile": {
+                  "id": "urn:ic-widgets:map-scene",
+                  "major": 1
+                }
+              },
+              {
+                "id": "filter",
+                "profile": {
+                  "id": "urn:ic-widgets:node-filter",
+                  "major": 1
+                }
+              },
+              {
+                "id": "node",
+                "profile": {
+                  "id": "urn:ic-widgets:node-evidence",
+                  "major": 1
+                }
+              }
+            ],
+            "id": "resolved-subnet"
+          },
+          {
+            "definition": "node-details",
+            "title": "Node Details",
+            "configuration": {
+              "version": 1,
+              "value": {}
+            },
+            "inputs": [
+              {
+                "id": "node",
+                "profile": {
+                  "id": "urn:ic-widgets:node-evidence",
+                  "major": 1
+                }
+              }
+            ],
+            "outputs": [],
+            "id": "node-details"
+          }
+        ],
+        "bindings": [
+          {
+            "from": {
+              "input": "subnet"
+            },
+            "to": {
+              "widget": "resolved-subnet",
+              "port": "subnet"
+            }
+          },
+          {
+            "from": {
+              "widget": "resolved-subnet",
+              "port": "node"
+            },
+            "to": {
+              "widget": "node-details",
+              "port": "node"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
