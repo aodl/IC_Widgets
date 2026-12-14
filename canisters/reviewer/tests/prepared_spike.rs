@@ -5708,3 +5708,6 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
         "PIPELINE_SETTLED held accepted evidence through foreground contention, same-pin refresh, confirmed closure and pilot expiry"
     );
 }
+
+#[path = "support/node_details_qualification.rs"]
+mod node_details_qualification;

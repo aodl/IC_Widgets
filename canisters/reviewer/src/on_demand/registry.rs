@@ -295,6 +295,46 @@ pub(super) struct Resolver<'a> {
 }
 
 impl Resolver<'_> {
+    pub(super) fn is_cached(&self, key: &RecordKey) -> bool {
+        self.pinned
+            && RECORD_CACHE.with_borrow(|cache| {
+                cache
+                    .rows
+                    .get(&(
+                        self.source,
+                        "get_value",
+                        DECODER_REVISION,
+                        self.version,
+                        key.clone(),
+                    ))
+                    .is_some_and(|(_, value)| {
+                        !self.request.needs_wire_replies() || value.has_wire()
+                    })
+            })
+    }
+
+    pub(super) fn cached_subnets(&self) -> BTreeSet<Principal> {
+        if !self.pinned {
+            return BTreeSet::new();
+        }
+        RECORD_CACHE.with_borrow(|cache| {
+            cache
+                .rows
+                .iter()
+                .filter_map(|(key, (_, value))| match key {
+                    (source, "get_value", DECODER_REVISION, version, RecordKey::Subnet(subnet))
+                        if *source == self.source
+                            && *version == self.version
+                            && (!self.request.needs_wire_replies() || value.has_wire()) =>
+                    {
+                        Some(*subnet)
+                    }
+                    _ => None,
+                })
+                .collect()
+        })
+    }
+
     pub(super) async fn read<T>(
         &mut self,
         keys: Vec<RecordKey>,

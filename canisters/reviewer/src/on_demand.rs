@@ -5,12 +5,15 @@ pub use administration::{
     AdministrationBinding, AdministrationObservation, AdministrationRelationships,
     AdministrationSelection,
 };
+mod assignment;
 mod boundary;
 mod capture;
 pub use capture::{BaselineReference, CapturedComparison, IncomingAssignment, IncomingCoverage};
 mod detail;
 mod firewall;
+mod node_details;
 pub use firewall::FirewallCapture;
+pub use node_details::NodeDetailsSnapshot;
 mod policy;
 #[cfg(feature = "prepared-results")]
 mod prepared_spike;

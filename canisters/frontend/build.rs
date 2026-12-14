@@ -18,6 +18,7 @@ fn main() {
         "src",
         "index.html",
         "node-map.html",
+        "node-details.html",
         "activity.html",
         "firewall.html",
         "prepared-overview.html",

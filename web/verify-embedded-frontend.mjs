@@ -170,7 +170,7 @@ async function verifiedGateway(canisters, { host = false, tracker = false, retai
     assert.equal(lookup('x-content-type-options'), 'nosniff');
     const testPage = expected === 200 && path.startsWith('/test-cases');
     const csp = lookup('content-security-policy');
-    if (expected === 200 && ((host && path === '/') || path === '/proposals')) {
+    if (expected === 200 && (path === '/embed' || (host && path === '/') || path === '/proposals')) {
       assert.equal(new Map(proof.response.headers).get('content-security-policy'), csp);
     }
     if (!tracker) {
@@ -185,6 +185,15 @@ async function verifiedGateway(canisters, { host = false, tracker = false, retai
   }
 
   return { verify, observed, responses };
+}
+
+export async function verifyWidgetRoute(canisters, host, path) {
+  const { verify, observed, responses } = await verifiedGateway(canisters, { retain: true });
+  await verify('GET', path, 200);
+  const policy = responses.get(path).headers['content-security-policy'];
+  assert.equal(policy.split(';').find(value => value.trim().startsWith('frame-ancestors '))?.trim(),
+    'frame-ancestors ' + host);
+  return { observed, policy };
 }
 
 export async function verifyEmbeddedGateway(project, alias, option) {

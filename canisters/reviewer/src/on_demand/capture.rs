@@ -17,7 +17,7 @@ use serde::Deserialize;
 
 use super::{
     LiveError, LiveResponse, LiveReview, NODE_LIMIT, Request, RequestGuard, SECOND,
-    boundary::{self, Assignment},
+    assignment::{Assignment, assignments},
     detail::{
         self, DetailComparisonInput, ExecutionError, RegistryGraph, VerifiedMembershipExecution,
     },
@@ -354,7 +354,7 @@ pub(super) async fn verify_assignments(
             assignments: vec![],
         });
     }
-    let consensus = boundary::assignments(resolver, &incoming).await?;
+    let consensus = assignments(resolver, &incoming).await?;
     let nodes = resolver
         .read(
             incoming.iter().copied().map(RecordKey::Node).collect(),

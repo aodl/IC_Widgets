@@ -1,3 +1,4 @@
+import { nodeEvidence, observedRoster } from './node-evidence.js';
 import { nodeInspection } from './node-details.js';
 import { nodeMap } from './map-interaction.js';
 import { membershipTopology, memberEvidence, shortIds } from './detail-model.js';
@@ -45,7 +46,7 @@ export function preparedMembershipMaps({ review, membership, revision }) {
   return maps;
 }
 
-export function mountPreparedMembership({ review, membership, receipts }, maps) {
+export function mountPreparedMembership({ review, membership, receipts, revision }, maps) {
   const subnets = new Map(review.report.scenarios[0]?.subnets.map(([id, view]) => [principal(id), view]));
   const profiles = new Map(membership?.comparisons.map(([id, profile]) => [principal(id), profile]));
   const pinnedAt = receipts?.find(row => row.method === 'get_latest_version')?.observed_at;
@@ -116,9 +117,12 @@ export function mountPreparedMembership({ review, membership, receipts }, maps) 
     selection.input.addEventListener('change', renderMap);
     body.replaceChildren(heading, summary, record, selection.label, surface, download, status,
       topologyComparison(resultMap.topology),
-      nodeInspection(resultMap.changes, { version: review.report.manifest.registry_version, subnet: subnetId,
-        observedAt: pinnedAt === undefined ? undefined : time(pinnedAt),
-        evidenceLabel: 'Prepared Registry evidence', comparison: true }),
+      nodeInspection(resultMap.changes, node => nodeEvidence(node, { version: review.report.manifest.registry_version,
+        revision, observedAt: pinnedAt === undefined ? undefined : time(pinnedAt), state: 'historical' },
+      node.role === 'Added' ? undefined : observedRoster(subnetId)), {
+        label: node => [node.dc, node.role === 'Added' ? 'Incoming' : node.role === 'Removed' ? 'Outgoing' : null]
+          .filter(Boolean).join(' · '),
+      }),
       el('details', el('summary', 'Node changes and full roster'), nodeTables(resultMap.changes)));
     renderMap();
   }
