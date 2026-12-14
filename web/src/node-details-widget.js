@@ -53,14 +53,22 @@ async function load(complete) {
     });
     if (!active() || !reply) return;
     const response = result(reply);
-    if (response.outcome.Err) throw new Error(liveError(response.outcome.Err));
+    if (response.outcome.Err) {
+      if (complete && 'PublicBudget' in response.outcome.Err) {
+        status.textContent = 'Full assignment checks are temporarily limited. Your current evidence is still available.';
+        return;
+      }
+      throw new Error(liveError(response.outcome.Err));
+    }
     current = currentNodeEvidence(response, id.toText());
     surface.replaceChildren(nodeDetails(current), sourceReceipts(response));
     status.textContent = '';
     check.hidden = assignmentStatus(current) !== 'incomplete'
       || (current.assignment.listed !== undefined && current.assignment.checked === current.assignment.listed);
   } catch (error) {
-    if (active()) status.textContent = error.message;
+    if (active()) status.textContent = error.message === 'another on-demand request is running'
+      ? 'The reviewer is busy with another request. Try again when it finishes.'
+      : error.message;
   } finally {
     if (active()) {
       open.disabled = false;

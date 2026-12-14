@@ -68,6 +68,8 @@ try {
   await input.fill(id);
   await page.getByRole('button', { name: 'Look up current node' }).click();
   await arrived;
+  await page.getByText('Reading current Registry evidence…', { exact: true }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Look up current node' }).isEnabled(), false);
   await input.fill(anotherId);
   await page.getByRole('button', { name: 'Look up current node' }).click();
   release();
@@ -81,7 +83,7 @@ try {
   const choose = producer.getByLabel('Node', { exact: true });
   await consumer.getByText('Select a node in the subnet roster.', { exact: true }).waitFor();
   await producer.getByText('Inspect a node', { exact: true }).click();
-  assert.ok(ingress.some(call => call.method === 'subnet_snapshot_on_demand'));
+  assert.equal(ingress.filter(call => call.method === 'subnet_snapshot_on_demand').length, 1);
   const before = ingress.length;
   await choose.selectOption(id);
   await consumer.getByText('Observed consensus subnet', { exact: false }).waitFor();

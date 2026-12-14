@@ -281,4 +281,23 @@ fn node_assignment_cold_and_warm_on_fiduciary_subnet() {
     );
     assert!(warm.usage.calls < 4);
     assert_eq!(warm.outcome.unwrap().checked_subnets, 128);
+
+    let adjust_delay = |record_delay| {
+        call::<()>(
+            pic,
+            pilot.sources.registry,
+            pilot.controller,
+            "configure_pipeline_delay",
+            encode_args((delay, vec![1_u64, 1, 1, 1, 1, 1, record_delay])).unwrap(),
+        );
+    };
+    put("fixture_head_advance".into(), Some(vec![1]));
+    adjust_delay(12_000);
+    let failed = run("node-source-timeout", other, &nodes[..1], None);
+    assert!(failed.receipts.iter().any(|row| row.reject.is_some()));
+    assert!(failed.outcome.as_ref().is_err() || failed.outcome.unwrap().checked_subnets == 0);
+    adjust_delay(2_900);
+    let recovered = run("node-lookup-after-timeout", other, &nodes[..1], None);
+    assert!(recovered.receipts.iter().all(|row| row.reject.is_none()));
+    assert!(recovered.outcome.is_ok());
 }

@@ -74,3 +74,21 @@ const report = await verifyEmbeddedGateway(process.argv[2], 'standalone', {
 console.log(JSON.stringify(report, null, 2));
 JS
 fi
+if test -n "${NODE_DETAILS_PRODUCTION_FRONTENDS:-}"; then
+    for view in node subnet; do
+        local_dfx canister install "nx_$view" --mode reinstall --yes \
+            --wasm "$NODE_DETAILS_PRODUCTION_FRONTENDS/$view.wasm.gz" --argument '()'
+    done
+    node --input-type=module - "$project" > "$out/production-widget-certification.json" <<'JS'
+import { localCanisters, verifyEmbeddedGateway, verifyWidgetRoute } from './web/verify-embedded-frontend.mjs';
+const results = [];
+for (const name of ['nx_node', 'nx_subnet']) {
+  const canisters = await localCanisters(process.argv[2], name);
+  results.push({
+    http: await verifyEmbeddedGateway(process.argv[2], name),
+    route: await verifyWidgetRoute(canisters, 'https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net', '/embed'),
+  });
+}
+console.log(JSON.stringify(results, null, 2));
+JS
+fi
