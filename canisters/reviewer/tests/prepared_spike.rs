@@ -1597,9 +1597,24 @@ fn operator_removal_captures_bounded_native_evidence() {
         state: State,
     }
     #[derive(candid::CandidType, serde::Deserialize)]
+    struct RegisteredOperator {
+        operator: Principal,
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    enum OperatorState {
+        Registered(RegisteredOperator),
+        Absent,
+        Unavailable(String),
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    struct OperatorEvidence {
+        state: OperatorState,
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
     struct Capture {
         accepted: bool,
         operator_nodes: Option<Vec<NodeEvidence>>,
+        original_operators: std::collections::BTreeMap<Principal, OperatorEvidence>,
     }
     let wasm = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
     let pic = PocketIcBuilder::new()
@@ -1665,7 +1680,7 @@ fn operator_removal_captures_bounded_native_evidence() {
     info.id = Some(ProposalId { id: proposal });
     info.status = 1;
     info.executed_timestamp_seconds = 0;
-    info.failed_timestamp_seconds = 0;
+    info.failed_timestamp_seconds = None;
     info.proposal.as_mut().unwrap().action = Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
         nns_function: 23,
         payload,
@@ -1684,22 +1699,53 @@ fn operator_removal_captures_bounded_native_evidence() {
         nodes: vec![Principal::from_slice(&[53, 2])],
     })
     .unwrap();
+    let stable_bytes = || {
+        pic.canister_status(reviewer, Some(controller))
+            .unwrap()
+            .memory_metrics
+            .stable_memory_size
+    };
+    let initial_stable = stable_bytes();
     for phase in ["cold", "repeat"] {
         let started = Instant::now();
-        let wire = pic
-            .update_call(
+        let ingress = pic
+            .submit_call(
                 reviewer,
                 controller,
                 "observe_administration",
                 argument.clone(),
             )
             .unwrap();
+        if phase == "cold" {
+            pic.tick();
+            let busy = call::<Result<LiveResponse<Capture>, String>>(
+                &pic,
+                reviewer,
+                id(191, 2),
+                "observe_administration",
+                argument.clone(),
+            );
+            assert!(
+                matches!(busy, Err(ref reason) if reason.contains("another on-demand request"))
+            );
+        }
+        let wire = pic.await_call(ingress).unwrap();
         let response = decode_one::<Result<LiveResponse<Capture>, String>>(&wire)
             .unwrap()
             .unwrap();
         assert_eq!(response.registry_version, Some(67059));
         let capture = response.outcome.unwrap();
         assert!(capture.accepted);
+        assert!(
+            matches!(&capture.original_operators[&operator].state, OperatorState::Registered(record) if record.operator == operator)
+        );
+        assert!(
+            matches!(&capture.original_operators[&second].state, OperatorState::Registered(record) if record.operator == second)
+        );
+        assert!(matches!(
+            &capture.original_operators[&absent].state,
+            OperatorState::Absent
+        ));
         let nodes = capture.operator_nodes.unwrap();
         assert_eq!(nodes.len(), 1);
         assert!(matches!(nodes[0].state, State::Registered(Some(owner)) if owner == operator));
@@ -1716,6 +1762,7 @@ fn operator_removal_captures_bounded_native_evidence() {
         )
         .unwrap();
         assert_eq!(validated, Ok(sha256(&wire)));
+        assert_eq!(stable_bytes(), initial_stable);
         println!(
             "Operator removal {phase}: {} calls, {} reused, {} source bytes, {} result bytes, {} peak prepayment, {} settled cycle decrease, {} ms wall time",
             response.usage.calls,

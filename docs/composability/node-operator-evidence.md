@@ -12,6 +12,17 @@ Exact-key Registry lookups prove evidence for known node principals. Subnet memb
 
 The next decision would compare bounded replay from a vetted complete native checkpoint with an upstream authenticated versioned prefix or reverse-lookup facility. Neither is needed for positive references or operator absence. A production collector, replicated index or external inventory was unnecessary for this increment.
 
+## Focused qualification
+
+On a disposable 34-node fiduciary subnet, the cold and repeat captures each made eight physical requests with 4,490 source bytes and an approximately 10,948-byte portable observation. A native positive reference and an independently absent operator were established at one pin. A second operator had no references among the selected records and remained unresolved. The competitor was refused by the shared foreground guard while the first request was in flight. Both captures replayed from the exact receipts and caused no stable-memory growth.
+
+| Capture | Wall time in disposable fixture | Peak temporary call prepayment | Settled Reviewer balance decrease |
+| --- | ---: | ---: | ---: |
+| Cold | 147 ms | 330,342,794,301 cycles | 149,550,683 cycles |
+| Repeat | 108 ms | 330,342,794,301 cycles | 129,417,742 cycles |
+
+These disposable timings use immediate fixture responses and do not estimate mainnet latency. Repeat capture performed no receipt reuse. Reopening the portable case validated it without any new Governance or Registry work. Existing prepared Administration cases retained their original result bytes on lifecycle re-observation. The web tests also exercise mixed operator outcomes, including selected references attributable to unassigned and Cloud Engine nodes.
+
 ## Release boundary and roadmap
 
 The candidate is stacked on the explicit lifecycle and Membership completion work in PR #43. A combined release would pair Reviewer and Inspector and exercise the same inputs against the current Node, Subnet, Nexus and retained legacy cases. The Candid service retains its existing methods and M0 compatibility. Function 23 adds an Administration action variant, so an older client may reject a response carrying that new variant. Pair the production Inspector and Reviewer before making function 23 available to ordinary review. Exact rollback and fresh buffered gates remain prerequisites for a future release.
@@ -19,3 +30,14 @@ The candidate is stacked on the explicit lifecycle and Membership completion wor
 Reusable decentralisation analysis should first reuse the authoritative subnet and Membership comparison, retaining complete roster denominators, missing values and geography. Add creation, Split and Merge where the specialist has established what the executable determines. A Merge uses the destination hosting roster. A Split may use an explicitly projected parent and must label it as such. Separately sourced associations can supplement registered-provider analysis with their own provenance.
 
 A future attended preparation evaluation should begin with an independently durable supervisor and watchdog, the established timer and foreground liquidity provisions, finite on-chain limits and a tested certified pause path. Compare steady-state lifecycle reads and cache reuse with initial preparation. Measure expiry and confirmed closure when genuine proposals permit, along with foreground latency and net settled costs. Keep the current service paused pending that separate decision.
+
+### Prospective reserve observation
+
+The 17 December signed placements and authenticated management observations put Reviewer on 34 replicas and Inspector on 13. The conservative planning gate keeps both full installation prepayments, thirty days of freezing reserve, fourteen additional idle days, the seven-day practical buffer, applicable floors and growth allowances. It uses up to 363,848 bytes for Reviewer module growth plus 8 MiB stable growth, and 1,114,112 bytes for Inspector module and heap growth. Recalculate after the exact package freeze and before any installation. [Cycle tariffs](https://docs.internetcomputer.org/references/cycle-costs/)
+
+| Target | Liquid cycles | Reserved cycles | Prospective gate | Margin |
+| --- | ---: | ---: | ---: | ---: |
+| Reviewer | 3,250,500,055,007 | 0 | 2,413,013,757,731 | 837,486,297,276 |
+| Inspector | 646,166,159,224 | 0 | 651,683,341,831 | -5,517,182,607 |
+
+The Reviewer rollback is the installed Package A gzip `e89b1ac7659e4e17962de894da5dfe8476bd3256b953040a9976cb19011db06a`. Inspector remains on gzip `39748e61cc59a9ee2e0560fbba5d61aee7f2231765ae5cd5e5cfcc7f2f539f24`. Inspector currently fails this planning gate. No Package B installation or funding occurred.
