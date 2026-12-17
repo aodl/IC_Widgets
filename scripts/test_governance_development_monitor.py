@@ -72,6 +72,61 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(len(report["changes"]), 1)
         self.assertNotEqual(report["changes"][0]["payload_sha256"], previous["proposals"][0]["payload_sha256"])
 
+    def test_listing_omission_hydrates_once_and_keeps_later_status(self):
+        omitted = proposal(12, 31, payload=())
+        excluded = proposal(11, 4, payload=())
+        listing = reader(history=[omitted, excluded], accepting=[omitted, excluded])
+        directed = []
+
+        def complete(pid):
+            directed.append(pid)
+            return proposal(pid, 31, status=4, payload=(1,) * 2048)
+
+        state, report = monitor.observe(listing, {}, NOW, 8, complete)
+        self.assertEqual(directed, [12])
+        row, = report["changes"]
+        self.assertEqual((row["decision"], row["classification"]), (4, "relevant_supported"))
+        self.assertEqual(row["payload_sha256"], monitor.hashlib.sha256(bytes([1]) * 2048).hexdigest())
+
+        # A later accepted-votes page can still omit the payload or the action.
+        thinner = proposal(12, 31, status=4)
+        thinner["proposal"][0]["action"] = []
+        state, report = monitor.observe(reader(history=[thinner], accepting=[thinner]), state,
+                                        NOW + timedelta(hours=6), 8, complete)
+        self.assertEqual(directed, [12])
+        self.assertEqual(report["changes"], [])
+        self.assertEqual(state["proposals"][0]["payload_sha256"], row["payload_sha256"])
+
+    def test_shared_directed_cap_rotates_between_history_and_missing_lifecycle(self):
+        old = proposal(5, 31)
+        prior, _ = monitor.observe(reader(history=[old], accepting=[old]), {}, NOW, 8, lambda _: None)
+        closed = [proposal(i, 54, status=4, reward=2, payload=()) for i in range(19, 10, -1)]
+        listing = reader(history=[*closed, old])
+        seen = []
+
+        def follow_up(pid):
+            seen.append(pid)
+            if pid == 5:
+                return proposal(pid, 31, status=4, reward=2)
+            return None
+
+        state, _ = monitor.observe(listing, prior, NOW + timedelta(hours=6), 8, follow_up)
+        self.assertEqual(seen, [5, 11, 12, 13, 14, 15, 16, 17])
+        self.assertEqual(state["unverified_lifecycle_ids"], [])
+        self.assertEqual(state["history_watermark"], 19)
+        seen.clear()
+
+        def read_empty(pid):
+            seen.append(pid)
+            return proposal(pid, 54, status=4, reward=2, payload=())
+
+        state, report = monitor.observe(listing, state, NOW + timedelta(hours=12), 8, read_empty)
+        self.assertEqual(seen, [18, 19, 11, 12, 13, 14, 15, 16])
+        self.assertEqual(len(report["changes"]), 8)
+        self.assertEqual(report["changes"][0]["payload_sha256"], monitor.hashlib.sha256(b"").hexdigest())
+        leads = monitor.review_leads(state, None, Path("unused"))["review_leads"]
+        self.assertEqual([row["id"] for row in leads if row["executable_recheck_needed"]], [17])
+
     def test_invalid_or_incomplete_source_keeps_durable_state(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "observation.json"

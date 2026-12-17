@@ -51,7 +51,7 @@ def classification(action, function):
     return "needs_classification"
 
 
-def project(row):
+def project(row, *, directed=False):
     proposal = optional(row.get("proposal")) or {}
     action, payload = next(iter((optional(proposal.get("action")) or {}).items()), (None, {}))
     function = payload.get("nns_function") if action == "ExecuteNnsFunction" else None
@@ -61,13 +61,29 @@ def project(row):
         "action": action,
         "function": function,
         "classification": classification(action, function),
-        "payload_sha256": hashlib.sha256(bytes(wire)).hexdigest() if wire else None,
+        "payload_sha256": hashlib.sha256(bytes(wire)).hexdigest() if wire or (directed and wire is not None) else None,
         "decision": row["status"],
         "reward_status": row.get("reward_status"),
         "effective_deadline_seconds": optional(row.get("deadline_timestamp_seconds")),
         "executed_seconds": row.get("executed_timestamp_seconds"),
         "submitted_seconds": integer(row["proposal_timestamp_seconds"]),
     }
+
+
+def merge_executable(row, prior):
+    if prior is None:
+        return row
+    if row["action"] is None:
+        return row | {field: prior[field] for field in ("action", "function", "classification", "payload_sha256")}
+    if not row["payload_sha256"] and (row["action"], row["function"]) == (prior["action"], prior["function"]):
+        return row | {"payload_sha256": prior["payload_sha256"]}
+    return row
+
+
+def needs_executable_reply(row):
+    if row["classification"] in {"primarily_code", "outside_scope"}:
+        return False
+    return row["action"] is None or (row["action"] == "ExecuteNnsFunction" and not row["payload_sha256"])
 
 
 def candid_vector(values):
@@ -135,35 +151,29 @@ def observe(read, previous, now, cap, read_one):
     updated = {row["id"]: row for row in previous.get("proposals", [])}
     available = {}
     for row in (*history, *undecided, *accepting):
-        prior = available.get(row["id"]) or updated.get(row["id"])
-        if prior and prior["action"] == row["action"] and prior["function"] == row["function"]:
-            row["payload_sha256"] = row["payload_sha256"] or prior["payload_sha256"]
-        available[row["id"]] = row
+        key = row["id"]
+        available[key] = merge_executable(row, available.get(key) or updated.get(key))
     directed_times = dict(previous.get("directed_observed_seconds", {}))
     directed_errors = []
     active_ids = {row["id"] for row in (*undecided, *accepting)}
-    pending = sorted(
-        (key for key, row in updated.items() if key not in available
-         and (row["reward_status"] == 1 or row["decision"] in {1, 3})),
-        key=lambda key: (directed_times.get(str(key), 0), key),
-    )
-    directed = pending[:8]
+    pending_lifecycle = {key for key, row in updated.items() if key not in available
+                         and (row["reward_status"] == 1 or row["decision"] in {1, 3})}
+    pending_executable = {key for key, row in (updated | available).items() if needs_executable_reply(row)}
+    directed = sorted(pending_lifecycle | pending_executable,
+                      key=lambda key: (directed_times.get(str(key), 0), key))[:8]
     for key in directed:
+        directed_times[str(key)] = int(now.timestamp())
         try:
             raw = read_one(key)
-        except (OSError, subprocess.SubprocessError, ValueError, TypeError):
+            row = project(raw, directed=True) if raw is not None else None
+        except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError, IndexError):
             directed_errors.append(key)
-            raw = None
-        if raw is None:
-            directed_times[str(key)] = int(now.timestamp())
             continue
-        row = project(raw)
+        if row is None:
+            continue
         if row["id"] != key:
             raise ValueError("Directed Governance observation returned a different proposal")
-        if row["action"] == updated[key]["action"] and row["function"] == updated[key]["function"]:
-            row["payload_sha256"] = row["payload_sha256"] or updated[key]["payload_sha256"]
-        available[key] = row
-        directed_times[str(key)] = int(now.timestamp())
+        available[key] = merge_executable(row, available.get(key) or updated.get(key))
     changes = []
     change_times = dict(previous.get("change_observed_at", {}))
     for key, row in sorted(available.items()):
@@ -184,7 +194,7 @@ def observe(read, previous, now, cap, read_one):
         "proposals": [updated[key] for key in sorted(updated) if key in retained_ids],
         "change_observed_at": {k: v for k, v in change_times.items() if int(k) in retained_ids},
         "directed_observed_seconds": {k: v for k, v in directed_times.items() if int(k) in retained_ids},
-        "unverified_lifecycle_ids": [key for key in pending if key not in available],
+        "unverified_lifecycle_ids": sorted(pending_lifecycle - available.keys()),
     }, {"source_queries": hc + uc + ac + len(directed), "changes": changes, "directed_errors": directed_errors}
 
 
@@ -236,7 +246,8 @@ def review_leads(state, since, archive):
             continue
         archive_paths = [str(path.relative_to(archive)) for path in sorted((archive / str(proposal)).glob("*/review.md"))]
         leads.append(row | {"change_observed_at": observed, "accepting_at_last_scan": proposal in accepting,
-                            "lifecycle_recheck_needed": proposal in recheck, "archived_drafts": archive_paths})
+                            "lifecycle_recheck_needed": proposal in recheck,
+                            "executable_recheck_needed": needs_executable_reply(row), "archived_drafts": archive_paths})
     leads.sort(key=lambda row: (not row["accepting_at_last_scan"], row["effective_deadline_seconds"] is None,
                                 integer(row["effective_deadline_seconds"] or 0), row["id"]))
     return {"last_successful_check": state["last_successful_check"], "history_watermark": state["history_watermark"],
