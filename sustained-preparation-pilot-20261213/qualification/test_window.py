@@ -10,6 +10,29 @@ def row(deadline, enabled=False):
 
 
 class PauseWindow(unittest.TestCase):
+    def test_launch_rejects_stale_explicit_gate_before_reading_or_dispatching(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            gate = root/"independent-gate.json"
+            attend.atomic(gate, {"finishedAt": "1970-01-01T00:00:00+00:00",
+                                 "targets": {"reviewer": {"isCandidate": True, "pilotMargin": 1}}})
+            with patch.object(attend, "ROOT", root), patch.object(attend.time, "time", return_value=96), \
+                 patch.object(attend, "observed") as observed, patch.object(attend, "fetch") as management:
+                with self.assertRaisesRegex(RuntimeError, "fresh resource gate"):
+                    attend.run(gate)
+            observed.assert_not_called()
+            management.assert_not_called()
+            self.assertEqual(list(root.iterdir()), [gate])
+
+    def test_existing_window_is_never_reused(self):
+        with TemporaryDirectory() as directory, patch.object(attend, "ROOT", Path(directory)):
+            intent = attend.ROOT/"activation-intent.json"
+            attend.atomic(intent, {"oldDeadline": "earlier"})
+            original = intent.read_bytes()
+            with self.assertRaisesRegex(RuntimeError, "already has an activation intent"):
+                attend.run(attend.ROOT/"missing-gate.json")
+            self.assertEqual(intent.read_bytes(), original)
+
     def test_reject_paused_certificate_from_previous_window(self):
         with TemporaryDirectory() as directory, patch.object(attend, "ROOT", Path(directory)):
             attend.atomic(attend.ROOT/"activation.json", row("new", True))

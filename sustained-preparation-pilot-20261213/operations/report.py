@@ -1,13 +1,16 @@
 """Summarize observations without counting temporary cycle commitments as spend."""
+import argparse
 from collections import Counter
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 from statistics import median
-import sys
-
-root=Path(".local/pilot-sixth")
-gates=Path(".local/pilot-production")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--run-dir", type=Path, required=True)
+parser.add_argument("--opening-gate", type=Path, required=True)
+parser.add_argument("--closing-gate", type=Path, required=True)
+args = parser.parse_args()
+root = args.run_dir
 def read(path):
     return json.loads(path.read_text())
 def seq(path):
@@ -20,8 +23,8 @@ def instant(stamp):
 activation=read(root/"activation.json")
 pause=read(root/"certified-pause.json")
 final=read(root/"final-catalogue.json")
-opening=read(gates/"sixth-activation"/"gate.json")
-closing=read(gates/"sixth-final"/"gate.json")
+opening=read(args.opening_gate)
+closing=read(args.closing_gate)
 op=opening["targets"]["reviewer"]
 cl=closing["targets"]["reviewer"]
 observations=seq(root/"resources.jsonl")

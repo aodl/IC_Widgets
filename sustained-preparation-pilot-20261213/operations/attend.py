@@ -325,9 +325,11 @@ def supervise(gate, baseline, watcher):
         raise
 
 
-def run():
-    root = Path(".local/pilot-production/sixth-activation")
-    source = read(root/"gate.json")
+def run(gate_path):
+    intent = ROOT/"activation-intent.json"
+    if intent.exists():
+        raise RuntimeError("this run directory already has an activation intent")
+    source = read(gate_path)
     gate = source["targets"]["reviewer"]
     stamp = datetime.fromisoformat(source["finishedAt"].replace("Z", "+00:00")).timestamp()
     if not 0 <= time.time()-stamp < 95 or not gate["isCandidate"] or gate["pilotMargin"] < 0:
@@ -345,11 +347,11 @@ def run():
         or int(fresh["idle_cycles_burned_per_day"].replace("_","")) > gate["projectedIdleCyclesPerDay"]
         or int(fresh["memory_metrics"]["stable_memory_size"].replace("_","")) != gate["stableBytes"]):
         raise RuntimeError("last authenticated activation sample did not pass")
-    atomic(ROOT/"pre-activation-catalogue.json", pre)
     old = pre["scheduler"]["pilot"]["deadlineNs"]
     launched = time.time()
-    with (ROOT/"activation-intent.json").open("x") as f:
+    with intent.open("x") as f:
         json.dump({"at":launched, "oldDeadline":old}, f)
+    atomic(ROOT/"pre-activation-catalogue.json", pre)
     atomic(ROOT/"heartbeat.json", {"at":launched, "verdict":"dispatching"})
     with (ROOT/"watchdog.log").open("x") as log:
         watchdog_process = subprocess.Popen([os.sys.executable, __file__, "watchdog"], env=os.environ,
@@ -389,15 +391,18 @@ def run():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["run", "watchdog", "standby"])
-    mode = parser.parse_args().mode
-    if mode == "standby":
+    parser.add_argument("--gate", type=Path, help="Fresh authenticated and certified activation gate")
+    args = parser.parse_args()
+    if (args.mode == "run") != (args.gate is not None):
+        parser.error("Supply --gate exactly when launching a pilot")
+    if args.mode == "standby":
         transport = live_transport()
         row = observed()
         if row["scheduler"]["enabled"]:
             raise SystemExit("production must already be paused for the standby check")
         assert not row["scheduler"]["enabled"]
-    elif mode == "watchdog":
+    elif args.mode == "watchdog":
         watchdog()
     else:
         signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(InterruptedError("operator termination")))
-        run()
+        run(args.gate)
