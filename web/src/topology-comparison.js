@@ -7,11 +7,16 @@ export function topologyComparison({ dimensions, composition, distances }, title
     : values?.map(value => value ?? 'Unavailable').join(' / ') ?? 'Unavailable';
   const states = state ?? before + ' / ' + after;
   const meaning = state ? state + '.'
-    : before === 'Before' && after === 'Proposed' ? comparisonCaption : 'Arrows show ' + before + ' → ' + after + '.';
+    : before === 'Before' && after === 'Proposed' ? comparisonCaption
+      : 'Read values from ' + before.toLowerCase() + ' to ' + after.toLowerCase() + '.';
+  const unavailable = dimensions.filter(item => item.hasDistribution === false)
+    .map(item => (item.plural ?? item.label).toLowerCase());
+  const facilityKeys = ['Operator', 'DataCenter', 'RegisteredOwner'];
+  const hasFacilities = dimensions.some(item => facilityKeys.includes(item.key) && item.hasDistribution !== false);
 
   const grid = keys => styled('div', 'topology-dimensions', keys.map(key => {
     const item = dimensions.find(dimension => dimension.key === key);
-    if (!item) return null;
+    if (!item || item.hasDistribution === false) return null;
     const groups = composition.filter(row => row.key === item.key);
     const figures = rows => el('dl', rows.map(([name, value]) => el('div', el('dt', name), el('dd', value))));
     return styled('section', 'topology-dimension', el('h4', item.plural ?? item.label), figures([
@@ -27,12 +32,12 @@ export function topologyComparison({ dimensions, composition, distances }, title
     ]), groups.length ? table(['Recorded group', 'Nodes'], groups.map(row => [row.group, deltaNode(row.delta)])) : null));
   }));
   return el('details', el('summary', title),
-    el('p', meaning + ' A count or share marked ≥ is a recorded minimum.'
-      + (state ? '' : ' Thresholds and shares show ' + states.toLowerCase() + '.')),
+    el('p', meaning + ' A count or share marked ≥ is a recorded minimum.'),
     grid(['Provider', 'RegisteredCountry', 'RegisteredContinent']),
+    unavailable.length ? el('p', 'Registered distributions unavailable for ' + unavailable.join(', ') + '.') : null,
     el('p', thresholdNote),
-    el('details', el('summary', 'Operators and data centres'), grid(['Operator', 'DataCenter', 'RegisteredOwner'])),
+    hasFacilities ? el('details', el('summary', 'Operators and data centres'), grid(facilityKeys)) : null,
     distances && el('details', el('summary', distanceTitle), el('p', distances.coverage), el('p', distanceHelp),
-      table(['Registered distance', state || 'Before and result'], distances.columns.map(row => [row.label, deltaNode(row.delta)]))),
+      table(['Registered distance', state || states], distances.columns.map(row => [row.label, deltaNode(row.delta)]))),
   );
 }

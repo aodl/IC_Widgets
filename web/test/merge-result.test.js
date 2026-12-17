@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mergeProfile } from '../src/merge-result.js';
+import { mergeProfile, mergeTopologyView } from '../src/merge-result.js';
 import { membershipTopology } from '../src/detail-model.js';
 import { recordedSubnetOperation, subnetOperationMarkdown } from '../src/subnet-operation-review.js';
 
@@ -11,6 +11,7 @@ test('the retained Merge uses the destination roster and preserves its historica
   assert.equal(profile.destination.members.length, 13);
   assert.equal(profile.source.id, retained.source);
   assert.equal(profile.rows.length, 0);
+  assert.equal(mergeTopologyView(profile), undefined);
   const review = subnetOperationMarkdown(retained, { vote: 'Pending' });
   assert.match(review, /13-node committee would host both workloads/);
   assert.match(review, /Both Registry subnet records and their node rosters remain in place/);
@@ -58,9 +59,18 @@ test('Merge uses each retained roster denominator and suppresses coefficients wi
     ['Unavailable · threshold 2', '1 · threshold 1']);
   assert.deepEqual(profile.rows.find(([label]) => label.includes('Registered location pairs')).slice(1), ['1 of 15', '1 of 3']);
   assert.equal(profile.destination.members, destination.roster.members);
+  const view = mergeTopologyView(profile);
+  const comparedProviders = view.topology.dimensions.find(row => row.key === 'Provider');
+  assert.deepEqual(comparedProviders.largestShares, ['≥50%', '100%']);
+  assert.match(comparedProviders.coefficient.text, /Source before unavailable/);
+  assert.equal(comparedProviders.unknown.direction, 0);
+  assert.equal(comparedProviders.unknown.accessible, '3 source before, 0 destination before and result');
+  assert.equal(view.topology.distances.coverage, '1 of 15 pairs source before · 1 of 3 pairs destination before and result · known pairs only.');
   const destinationOnly = mergeProfile({ ...data, technical: { ...data.technical,
     outcome: { Ok: { subnets: [destination.observed] } } } });
   assert.deepEqual(destinationOnly.rows.find(([label]) => label.includes('largest known group')).slice(1),
     ['Unavailable from retained evidence', '3 (100%)']);
+  assert.equal(mergeTopologyView(destinationOnly).options.state, 'Destination before and result');
+  assert.equal(mergeTopologyView(destinationOnly).missing, 'Source before');
   assert.equal(mergeProfile({ ...data, pin: '11' }).rows.length, 0);
 });

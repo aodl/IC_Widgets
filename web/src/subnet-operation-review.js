@@ -13,7 +13,8 @@ import { shortIds } from './detail-model.js';
 import { nodeMap } from './map-interaction.js';
 import { dashboardLink, dashboardUrl } from './dashboard.js';
 import { lifecycleText } from './administration-review.js';
-import { mergeProfile } from './merge-result.js';
+import { mergeProfile, mergeTopologyLabels, mergeTopologyView } from './merge-result.js';
+import { topologyComparison } from './topology-comparison.js';
 import { boundaryRolloutFunction, migrationIntakeRequest } from './subnet-instruction-support.js';
 import { action, el, hex, option, saveFile, styled, table, time } from './view.js';
 
@@ -180,7 +181,7 @@ function findings(data) {
     `The instruction asks the migration canister to ${data.migrationIntake} intake for new canister migration requests. It names no individual migration and changes no subnet roster.`,
     'Governance status describes the proposal. Current intake and the outcome of individual migrations require separate evidence.',
   ];
-  if (data.kind === 'Unsupported' && intakeRequest[data.function]) return [
+  if (data.kind === 'Unsupported' && migrationIntakeRequest(data.function)) return [
     `NNS function ${data.function} concerns migration intake. The observed payload could not be verified as the expected unit instruction.`,
   ];
   if (!data.source) return [
@@ -221,7 +222,7 @@ function configuration(data) {
 }
 
 const rosterMapName = (data, role) => `proposal-${data.id}-${role === 'result' ? 'projected-hosting-committee' : role + '-registered-roster'}-registry-${data.pin}.png`;
-const topologyHeaders = ['Registered topology', 'Source before', 'Destination before and result'];
+const topologyHeaders = ['Registered topology', ...mergeTopologyLabels];
 const topologyNote = 'Shares use each full committee. The ≥ sign marks a lower bound when some registrations are unresolved. The two concentration measures count groups needed to reach their stated node thresholds. Geographic distances describe registered locations.';
 const missingTopology = 'Full topology distributions are unavailable in this retained evidence.';
 
@@ -385,11 +386,15 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
         map.update({ key: id + '/' + role, members });
       }
       if (views.childElementCount) content.append(views);
-      if (profile) content.append(el('details', el('summary', 'Registered topology comparison'),
-        profile.rows.length ? [el('p', topologyNote), table(topologyHeaders, profile.rows),
-          ...profile.distributions.filter(item => item.rows.length).map(item => el('details',
-            el('summary', item.label + ' by registered group'), table(['Committee', 'Group', 'Members'], item.rows)))]
-          : el('p', missingTopology)));
+      if (profile) {
+        const view = mergeTopologyView(profile);
+        if (view) {
+          if (view.missing) content.append(el('p', view.missing + ' topology is unavailable from retained evidence.'));
+          content.append(topologyComparison(view.topology, 'Registered topology comparison', view.options));
+        } else {
+          content.append(el('details', el('summary', 'Registered topology comparison'), el('p', missingTopology)));
+        }
+      }
       if (inputViews.childElementCount) content.append(context);
     }
     const preview = styled('article', 'markdown-preview');

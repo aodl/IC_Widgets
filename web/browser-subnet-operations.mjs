@@ -26,12 +26,34 @@ const receipt = id => ({ id, reject: [], method: 'get_proposal_info', reused: []
 const usage = { balance_after: 0n, cache: [], calls: 2, balance_before: 0n, instructions: 0n,
   source_bytes: 0n, peak_batch_reservation: 0n, started_at: at, finished_at: at };
 const live = outcome => ({ Ok: { registry_version: [67128n], usage, outcome, receipts: [receipt(1n), receipt(2n)] } });
+// Constructed distributions for rendering qualification. The historical case
+// has no full topology distributions and continues to use its original bytes.
+function fixtureTopology(row) {
+  const members = row.members.map(principal);
+  const source = row.id === fixture.source;
+  const counts = source ? [7, 3] : [4, 3, 3, 3];
+  const unknown = members.length - counts.reduce((total, count) => total + count, 0);
+  assert.equal(members.length, 13);
+  return {
+    members, added: [], removed: [], retained: members, baseline_count: members.length,
+    member_count: members.length, net_change: 0n,
+    distances: { known_nodes: 2, unknown_nodes: 11, valid_pairs: 1n, total_pairs: 78n,
+      minimum_metres: [12000], mean_metres: [12000], maximum_metres: [12000] },
+    distributions: [[{ Provider: null }, {
+      groups: counts.map((count, index) => [{ Principal: members[index] }, count]),
+      largest: [counts[0]], smallest: [counts.at(-1)], mean_ratio: [], unknown,
+      greater_than_one_third: [{ nodes_required: 5, groups_to_reach: unknown ? [] : [2] }],
+      fault_budget_plus_one: [{ nodes_required: 5, groups_to_reach: unknown ? [] : [2] }],
+    }]],
+  };
+}
 function inspection(id, mode = 'merge') {
   const config = mode === 'config', instruction = mode === 'instruction';
   return live({ Ok: { title: ['Controlled ' + mode], migration_overlap: [[]], function: instruction ? [] : [config ? 7 : 59],
     subnets: instruction ? [] : fixture.subnets.filter(row => !config || row.id === fixture.source).map(row => ({
       subnet: principal(row.id), members: row.members.map(principal), cooling_down: false, halt_at_cup_height: false,
-      is_halted: false, kind: 1, topology: [], points: row.points.filter(node => node.point)
+      is_halted: false, kind: 1, topology: mode === 'topology' ? [fixtureTopology(row)] : [],
+      points: row.points.filter(node => node.point)
         .map(node => [principal(node.id), node.point.lat, node.point.lon, node.dc ?? '']),
     })),
     lifecycle_bracket: true, records: [], kind: instruction ? { InstallCode: null } : { SubnetOperation: null },
@@ -96,7 +118,7 @@ try {
     page.setDefaultTimeout(8000);
     const calls = [], outside = [], errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    let pending, hold = false, mode = 'merge', reply, membershipFailure;
+    let pending, hold, mode = 'merge', reply, membershipFailure;
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
       if (url.origin === hostOrigin) return route.fulfill({ contentType: 'text/html', body: host });
@@ -107,10 +129,12 @@ try {
       if (url.pathname.startsWith('/fixture/')) {
         const [, , method, id] = url.pathname.split('/');
         calls.push([method, id]);
-        if (hold) {
-          hold = false;
+        if (hold && method === hold.method && id === hold.id) {
+          const reached = hold.reached;
+          hold = undefined;
           const deferred = Promise.withResolvers();
           pending = deferred.resolve;
+          reached();
           await deferred.promise;
         }
         if (method === 'begin_membership_review') {
@@ -168,11 +192,15 @@ try {
       return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) };
     }
     const packageBytes = async (name = /Download prepared ZIP/) => (await download(name)).bytes;
+    const delayReply = (method, id) => {
+      const requested = Promise.withResolvers();
+      hold = { method, id, reached: requested.resolve };
+      return Promise.race([requested.promise, page.waitForTimeout(8000).then(() => {
+        throw new Error(method + ' never reached the delayed reply barrier for #' + id);
+      })]);
+    };
     const holdInspection = async id => {
-      hold = true;
-      const requested = page.waitForRequest(row => row.url().endsWith('/inspect_proposal_operation/' + id));
-      await start(id);
-      await requested;
+      await Promise.all([delayReply('inspect_proposal_operation', id), start(id)]);
       assert.ok(pending);
     };
     async function assertCase(state, id, draft, report) {
@@ -220,7 +248,12 @@ try {
     await review.getByLabel('Footer Markdown', { exact: true }).fill('Optional local footer');
     await summary.fill('Recorded Pending summary ' + profile);
     await button('Prepare and retain ZIP').click();
-    await button(/Download prepared ZIP/).first().waitFor();
+    try {
+      await button(/Download prepared ZIP/).first().waitFor();
+    } catch (error) {
+      throw new Error('Recorded Merge ZIP did not become available. ' + (await review.locator('.status').allTextContents()).join(' '),
+        { cause: error });
+    }
     const firstPackage = await packageBytes();
     const firstPath = output + '/' + profile + '-prepared.zip';
     await writeFile(firstPath, firstPackage);
@@ -249,6 +282,7 @@ try {
     assert.equal(manifest.rosters.destination.basis, 'observed registered roster');
     assert.notEqual(manifest.rosters.result.image, manifest.rosters.destination.image);
     await button('Copy review Markdown').click();
+    await review.locator('.status').filter({ hasText: /^Review Markdown (copied|selected for manual copying)/ }).waitFor();
     if (profile === 'inspector') {
       const generated = review.getByLabel('Generated Markdown');
       await generated.waitFor();
@@ -349,7 +383,7 @@ try {
       reply = intake(id, 54, payload);
       await start(id);
       await heading.getByText('#' + id, { exact: true }).waitFor();
-      assert.match(await review.innerText(), /payload could not be verified/);
+      await review.getByText(/observed payload could not be verified/).first().waitFor();
       assert.doesNotMatch(await review.innerText(), /asks the migration canister to resume/);
     }
     const rolloutVersion = '9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24';
@@ -431,9 +465,24 @@ try {
       reply = replyFor(id);
       await start(id);
       await heading.getByText('#' + id, { exact: true }).waitFor();
-      assert.match(await review.innerText(), /available executable could not verify/);
+      await review.getByText(/available executable could not verify/).first().waitFor();
       assert.doesNotMatch(await review.innerText(), /sets the registered GuestOS version/);
     }
+    mode = 'topology';
+    await start('145487');
+    await heading.getByText('#145487', { exact: true }).waitFor();
+    const comparison = review.getByText('Registered topology comparison', { exact: true });
+    const beforeDisclosure = calls.length;
+    await comparison.click();
+    const providers = review.locator('.topology-dimension').filter({ has: frame.getByRole('heading', { name: 'Providers', exact: true }) });
+    assert.match(await providers.innerText(), /Largest share\s+≥53\.8% \/ 30\.8%/);
+    assert.match(await providers.innerText(), /Groups over one third\s+2 · Source before unavailable/);
+    assert.equal(await review.locator('.topology-dimension').count(), 1);
+    await review.getByText(/Registered distributions unavailable for .*countries/).waitFor();
+    assert.equal(await providers.evaluate(element => element.scrollWidth <= element.clientWidth), true);
+    assert.equal(calls.length, beforeDisclosure);
+    await providers.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: output + '/' + profile + '-merge-topology.png' });
     mode = 'config';
     await start('145483');
     await heading.getByText('#145483', { exact: true }).waitFor();
@@ -462,17 +511,13 @@ try {
       } }), id);
       const unsupported = id => live({ Err: { InvalidEvidence: { UnsupportedAction:
         { id: BigInt(id), function: [7], observation: 1n } } } });
-      hold = true;
       mode = 'config';
       membershipFailure = unsupported('145483');
-      const membership = page.waitForRequest(row => row.url().endsWith('/begin_membership_review/145483'));
-      await configure('145483');
-      await membership;
+      await Promise.all([delayReply('begin_membership_review', '145483'), configure('145483')]);
       assert.match(await frame.locator('#report-status').innerText(), /Identifying proposal/);
-      const specialist = page.waitForRequest(row => row.url().endsWith('/inspect_proposal_operation/145483'));
+      const specialist = delayReply('inspect_proposal_operation', '145483');
       const firstReply = pending;
       pending = undefined;
-      hold = true;
       firstReply();
       await specialist;
       await openSaved('145487');

@@ -1,6 +1,7 @@
 import { branch, option } from './view.js';
-import { metrics, registeredDistribution, registeredShare } from './detail-model.js';
+import { membershipTopology, metrics, registeredDistribution, registeredShare } from './detail-model.js';
 
+export const mergeTopologyLabels = ['Source before', 'Destination before and result'];
 const dimensions = ['Operator', 'Provider', 'DataCenter', 'RegisteredOwner', 'RegisteredCountry', 'RegisteredContinent'];
 const idText = value => value?.toText?.() ?? value?.__principal__;
 const missing = 'Unavailable from retained evidence';
@@ -51,9 +52,24 @@ export function mergeProfile(data) {
       ['Longest registered distance', ...cell('maximum_metres')]);
   }
   const distributions = grouped.map(({ label, values }) => ({ label, rows: values.flatMap((value, index) => value ?
-    value.groups.map(({ label: group, count }) => [index === 0 ? 'Source before' : 'Destination before and result', group,
+    value.groups.map(({ label: group, count }) => [mergeTopologyLabels[index], group,
       share(count, states[index].member_count, value.unknown)]) : []) }));
   const summary = 'If the routing instruction executes successfully, the destination’s existing '
     + destination.members.length + '-node committee would host both workloads. The destination committee and its registered topology stay the same.';
-  return { destination, source, summary, rows, distributions };
+  return { destination, source, summary, rows, distributions, states };
+}
+
+export function mergeTopologyView({ states }) {
+  const [source, destination] = states;
+  if (source && destination) return {
+    topology: membershipTopology(source, destination, { labels: mergeTopologyLabels, neutral: true }),
+    options: { before: mergeTopologyLabels[0], after: mergeTopologyLabels[1] },
+  };
+  const state = source ?? destination;
+  if (!state) return undefined;
+  return {
+    topology: membershipTopology(state, state, { single: true }),
+    options: { state: mergeTopologyLabels[source ? 0 : 1] },
+    missing: mergeTopologyLabels[source ? 1 : 0],
+  };
 }

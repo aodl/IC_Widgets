@@ -40,7 +40,8 @@ export function shortIds(ids) {
   }));
 }
 
-export function metricDelta(before, after, { beforePartial = false, afterPartial = false, kilometres = false, neutral = false } = {}) {
+export function metricDelta(before, after, { beforePartial = false, afterPartial = false, kilometres = false,
+  neutral = false, labels = ['Before', 'Proposed'] } = {}) {
   if (kilometres) {
     before = before === undefined ? undefined : before / 1000;
     after = after === undefined ? undefined : after / 1000;
@@ -56,13 +57,14 @@ export function metricDelta(before, after, { beforePartial = false, afterPartial
   const a = display(before, beforePartial);
   const b = display(after, afterPartial);
   if (a === undefined && b === undefined) return { text: 'Unavailable from recorded evidence' };
-  if (a === undefined) return { text: b + ' · Before unavailable' };
-  if (b === undefined) return { text: a + ' before · Proposed unavailable' };
+  const [priorLabel, resultLabel] = labels;
+  if (a === undefined) return { text: b + ' · ' + priorLabel + ' unavailable' };
+  if (b === undefined) return { text: a + ' ' + priorLabel.toLowerCase() + ' · ' + resultLabel + ' unavailable' };
   if (a === b) return { text: before === after ? a : 'About ' + a + ' in both states', after: b };
   return {
     text: a + ' → ' + b, before: a, after: b, changed: before !== after, direction: neutral || beforePartial || afterPartial ? 0 : Math.sign(after - before),
-    accessible: (beforePartial ? 'At least ' + a.slice(1) : a) + ' before, '
-      + (afterPartial ? 'at least ' + b.slice(1) : b) + ' proposed',
+    accessible: (beforePartial ? 'At least ' + a.slice(1) : a) + ' ' + priorLabel.toLowerCase() + ', '
+      + (afterPartial ? 'at least ' + b.slice(1) : b) + ' ' + resultLabel.toLowerCase(),
   };
 }
 
@@ -131,7 +133,7 @@ export function registeredDistribution(row, population) {
     oneThird: threshold('greater_than_one_third'), faultBudget: threshold('fault_budget_plus_one') };
 }
 
-export function compositionRows(before, after) {
+export function compositionRows(before, after, comparison) {
   return Object.entries(metrics).flatMap(([key, definition]) => {
     const old = before.get(key);
     const next = after.get(key);
@@ -141,47 +143,48 @@ export function compositionRows(before, after) {
     return [...new Set([...prior.keys(), ...proposed.keys()])].sort((a, b) => a.localeCompare(b)).map(group => ({
       key, group, ...definition, prior: prior.get(group) ?? 0, proposed: proposed.get(group) ?? 0,
       delta: metricDelta(prior.get(group) ?? 0, proposed.get(group) ?? 0,
-        { beforePartial: !!old.unknown, afterPartial: !!next.unknown }),
+        { ...comparison, beforePartial: !!old.unknown, afterPartial: !!next.unknown }),
     }));
   });
 }
 
-export function compositionDimensions(before, after, populations = []) {
+export function compositionDimensions(before, after, populations = [], comparison) {
   return Object.entries(metrics).map(([key, definition]) => {
     const old = registeredDistribution(before.get(key), populations[0]);
     const next = registeredDistribution(after.get(key), populations[1]);
-    const partial = { beforePartial: !!old?.unknown, afterPartial: !!next?.unknown };
+    const partial = { ...comparison, beforePartial: !!old?.unknown, afterPartial: !!next?.unknown };
     const ties = row => row?.groups.filter(group => group.count === row.largest) ?? [];
     const largest = row => row && (row.largest ?? 0);
-    return { key, ...definition,
+    return { key, ...definition, hasDistribution: Boolean(old || next),
       distinct: metricDelta(old?.groups.length, next?.groups.length, partial),
       largest: metricDelta(largest(old), largest(next), partial),
-      coefficient: metricDelta(old?.oneThird?.groups, next?.oneThird?.groups),
-      unknown: metricDelta(old?.unknown, next?.unknown),
+      coefficient: metricDelta(old?.oneThird?.groups, next?.oneThird?.groups, comparison),
+      unknown: metricDelta(old?.unknown, next?.unknown, comparison),
       partial: partial.beforePartial || partial.afterPartial,
       thresholds: [old?.oneThird?.nodes, next?.oneThird?.nodes],
       ties: [ties(old), ties(next)],
       largestShares: [old?.largestShare ?? 'Unavailable', next?.largestShare ?? 'Unavailable'],
       faultBudgetThresholds: [old?.faultBudget?.nodes, next?.faultBudget?.nodes],
-      faultBudgetCoefficient: metricDelta(old?.faultBudget?.groups, next?.faultBudget?.groups),
+      faultBudgetCoefficient: metricDelta(old?.faultBudget?.groups, next?.faultBudget?.groups, comparison),
     };
   });
 }
 
-export function membershipTopology(baseline, selected, { single = false } = {}) {
+export function membershipTopology(baseline, selected, { single = false, labels, neutral } = {}) {
   const distributions = state => new Map(state?.distributions.map(([key, row]) => [branch(key), row]));
   const before = distributions(baseline);
   const after = distributions(selected);
-  const composition = compositionRows(before, after);
-  const dimensions = compositionDimensions(before, after, [baseline?.member_count, selected?.member_count]);
+  const comparison = { labels, neutral };
+  const composition = compositionRows(before, after, comparison);
+  const dimensions = compositionDimensions(before, after, [baseline?.member_count, selected?.member_count], comparison);
   return {
     composition, dimensions,
     countries: countryComparison(composition, dimensions.find(item => item.key === 'RegisteredCountry')),
-    distances: distanceSummary(baseline?.distances, selected?.distances, { single }),
+    distances: distanceSummary(baseline?.distances, selected?.distances, { single, ...comparison }),
   };
 }
 
-export function distanceSummary(before, after, { single = false } = {}) {
+export function distanceSummary(before, after, { single = false, labels = ['Before', 'Proposed'], neutral = false } = {}) {
   if (!before || !after) return undefined;
   const coverage = row => number(row.valid_pairs) + ' of ' + number(row.total_pairs);
   const partial = before.valid_pairs < before.total_pairs || after.valid_pairs < after.total_pairs;
@@ -189,9 +192,11 @@ export function distanceSummary(before, after, { single = false } = {}) {
   return {
     columns: [['Shortest', 'minimum_metres'], ['Average', 'mean_metres'], ['Longest', 'maximum_metres']].map(([label, key]) => {
       const metres = [option(before[key]), option(after[key])];
-      return { label, metres, delta: metricDelta(...metres, { kilometres: true, neutral: partial }) };
+      return { label, metres, delta: metricDelta(...metres, { kilometres: true, neutral: neutral || partial, labels }) };
     }),
-    partial, coverage: (single ? a + ' registered pairs' : a === b ? a + ' pairs before and proposed' : a + ' pairs before · ' + b + ' pairs proposed')
+    partial, coverage: (single ? a + ' registered pairs'
+      : a === b ? a + ' pairs ' + labels.join(' and ').toLowerCase()
+        : a + ' pairs ' + labels[0].toLowerCase() + ' · ' + b + ' pairs ' + labels[1].toLowerCase())
       + (partial ? ' · known pairs only' : '') + '.',
   };
 }
