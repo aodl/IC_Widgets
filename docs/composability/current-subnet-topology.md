@@ -1,0 +1,19 @@
+# Registered topology for current subnet inspection
+
+Subnet Details can show decentralisation for the roster at its observed Registry pin. Reviewer derives the metric snapshot from the same resolved node, operator and data-centre records already returned for the lookup. The snapshot adds no source calls. Its optional Candid field means older consumers can ignore it and newer consumers can still display evidence from an older Reviewer.
+
+The counts and distances use the same aggregation as Membership review. Group shares use the full roster denominator. Missing grouping data leaves known counts and shares as lower bounds, and a missing classification prevents reporting an exact coefficient. Registered provider principals remain distinct from independent control or separately documented associations. A subnet type without applicable consensus thresholds receives no consensus coefficient.
+
+The widget uses the shared topology disclosure and labels the current registered roster. Membership retains its before and proposed presentation. Split compares each result with its accepted parent. Merge compares the two observed input rosters and uses the destination's existing committee for the proposed hosting result. Subnet creation still needs an admitted executable and roster basis. This change adds no independent widget or Nexus-specific calculation.
+
+The engine test compares single-roster output with the same Membership baseline and missing evidence. The frontend test verifies the full denominator, the unavailable coefficient and the single-roster distance wording. The scope is separate from Package B.
+
+The Reviewer Wasm build reproduced the checked-in Candid, and the interface check accepted the preceding Reviewer schema. Fourteen engine tests and 109 web tests passed. The initial certified 390-pixel disposable browser test opened the current registered topology after a single subnet lookup. [Initial browser trace](current-subnet-topology/browser.json) · [Initial mobile disclosure](current-subnet-topology/390-registered-topology.png)
+
+## Shared presentation follow-up
+
+The current subnet, prepared Membership and each detailed Split comparison now lead with providers, countries and continents. Each group shows concentration and missing coverage together. Open a distribution for thresholds and counts, or the separate disclosures for operators, facilities and registered distances. The current subnet rehearsal covered 1280 px connected and 390 px independent use. Opening the disclosures or inspecting the supplied node added zero ingress updates. The 13-member fixture has no recorded coordinate pairs. Its distance disclosure still reports zero of 78 pairs. [Desktop](current-subnet-topology/presentation/1280-registered-topology.png) · [Mobile](current-subnet-topology/presentation/390-registered-topology.png) · [Certified browser trace](current-subnet-topology/presentation/browser.json)
+
+Merge and the shared roster views now read group sizes, full-roster shares and both thresholds from the same frontend projection of Reviewer evidence. Merge keeps the separate source and destination denominators and its existing export layout. The tests cover an unavailable input side, partial metadata and exact figures for the known side. The historical Registry 67,096 case still reports that complete distributions are unavailable. Its eleven checked ranges and ten migration overlaps remain separate from the later observation's narrower coverage.
+
+The retained native Split browser replay passed at both widths. It preserved the observed 13-node parent, the 26-node projected preparation state and the two 13-node results, matched both direct map files to the prepared ZIP and recovered the earlier ZIP byte-for-byte. [Retained Split fixture and earlier ZIP](https://github.com/aodl/IC_Widgets/tree/87d1adbfee4722740375affacbd69d4151d23f6c/split-review-qualification/fixtures/registry-66969)

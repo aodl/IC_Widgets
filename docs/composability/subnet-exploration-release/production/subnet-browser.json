@@ -1,0 +1,17 @@
+{
+  "nexus": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/",
+  "subnetId": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+  "listed": 146,
+  "directoryText": "146 listed subnets · Registry 67,460 · Observed 2026-12-17 21:42:40.819 UTC",
+  "directoryMs": 7430,
+  "subnetMs": 5468,
+  "summary": "Subnet bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe\n\n13 members · Registry 67,460\n\nRegistry evidence observed 2026-12-17 21:47:41.370 UTC\n\nRegistered decentralisation\n\nCurrent registered roster. A count or share marked ≥ is a recorded minimum.\n\nProviders\nDistinct groups\n13\nLargest share\n7.7%\nNodes with missing grouping\n0\nGroups over one third\n5\nProvider distribution\nCountries\nDistinct groups\n11\nLargest share\n15.4%\nNodes with missing grouping\n0\nGroups over one third\n3\nCountry distribution\nContinents\nDistinct groups\n1\nLargest share\n100%\nNodes with missing grouping\n0\nGroups over one third\n1\nContinent distribution\n\nHow many of the largest registered groups together contain more than one-third of the subnet's nodes? Each state uses floor(N / 3) + 1. Recorded groups do not establish independent ownership, subnet safety, execution validity or Target Topology compliance.\n\nOperators and data centres\nDistances between registered node locations\nInspect a node\nSource receipts",
+  "principal": "6ugqk-qbtrv-spp4a-wqqwu-r5snq-2ocvn-wacyq-5exvg-rgowe-h2x3d-jae",
+  "selected": "Node Details\n\nObserved Registry evidence · Registry 67460 · 2026-12-17 21:47:41.370 UTC\n\nObserved consensus subnet · bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe\n\nim2 · Isle of Man\n\nProvider · glrjs-2dbzh-owbdd-fpp5e-eweoz-nsuto-e3jmk-tl42c-wem4f-qfpfa-qqe\n\nNode principal\nRegistration details and evidence\nRegistration\nNode record present\nObserved consensus membership\nbkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe\nAPI Boundary role evidence\nRole record not supplied\nConsensus coverage\n1 checked · total listed scope unavailable\nData-centre owner\nContinent8\nNode operator\nylbc3-d72nf-cv76h-era7m-zefob-r5kyw-kvdtp-xq4ep-nthfy-ml5ua-iae\nRegistered region\nEurope,IM,Douglas\nRegistered coordinates\n54.1481094, -4.5022931\nEvidence revision\n67460/1797544058743776436/97bfd8d6c5516cf3a11a0c3338c2b5bd67077cca86d42fa477635039cb0c1487/6ugqk-qbtrv-spp4a-wqqwu-r5snq-2ocvn-wacyq-5exvg-rgowe-h2x3d-jae",
+  "calls": [
+    "listed_subnets_on_demand",
+    "subnet_snapshot_on_demand"
+  ],
+  "desktop": 1440,
+  "mobile": 390
+}

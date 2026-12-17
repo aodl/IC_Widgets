@@ -15,7 +15,7 @@ import { mountPerformance } from './performance.js';
 import { nodeMap } from './map-interaction.js';
 import { nodeOutput } from './node-evidence.js';
 import { mountSubnetOverview } from './subnet-overview.js';
-import { inspectionSubjectProfile, proposalInput, proposalInputProfile, readInspectionSubject, subnetInputProfile } from './view-inputs.js';
+import { inspectionSubjectProfile, proposalInput, proposalInputProfile, readInspectionSubject, subnetInput, subnetInputProfile } from './view-inputs.js';
 import { comparisonFilterLabels, composedOutputs, hasProfile, isSplitMode, mapSceneProfile, readNodeFilter, readReviewMode } from './composed-scope.js';
 import { acceptNexusHost } from './widget-frame.js';
 import { reviewDrafts } from './review-drafts.js';
@@ -32,6 +32,7 @@ const standaloneInspection = discoveryProposal && /^[1-9][0-9]{0,19}$/.test(disc
   && BigInt(discoveryProposal) <= 18_446_744_073_709_551_615n;
 const widget = standaloneInspection ? null : EMBED_WIDGET;
 const inspectorWidget = widget?.view === 'inspector';
+const subnetFrame = widget?.view === 'subnet' && window.top !== window;
 const compositionFixture = LOCAL_REPLICA && inspectorWidget ? { compositionFixture: true } : undefined;
 const connectedReview = inspectorWidget || widget?.view === 'proposal';
 const reportStatus = document.querySelector('#report-status');
@@ -109,8 +110,8 @@ function publishEvidence(selection, scene, issue, filterScope, deferFilter) {
   publishOutputs(outputs);
 }
 const overview = mountSubnetOverview({ call: remote, performance, replay: compositionFixture ?? activeReplay,
-  publish: (inspectorWidget || widget?.view === 'subnet') ? publishEvidence : undefined,
-  publishNode: widget?.view === 'subnet' ? evidence => {
+  publish: (inspectorWidget || subnetFrame) ? publishEvidence : undefined,
+  publishNode: subnetFrame ? evidence => {
     if (!latestOutputs || !publishSelectedNode) return false;
     publishOutputs({ ...latestOutputs, node: nodeOutput(evidence) });
     return true;
@@ -899,22 +900,44 @@ if (widget) {
   } else if (widget.view === 'subnet') {
     document.querySelector('#proposal-search').hidden = true;
     document.querySelector('#subnet-overview').hidden = false;
-    document.querySelector('#subnet-search').hidden = true;
     performance.visible(false);
+    const form = document.querySelector('#subnet-search');
+    let supplied;
     acceptNexusHost(widget.host, (values, publish, configuration) => {
+      const input = values.subnet;
+      let next;
+      let issue = input?.kind === 'unavailable' ? input.reason : undefined;
+      if (input?.kind === 'ready') {
+        try {
+          if (!hasProfile(input, subnetInputProfile) || typeof input.value !== 'string') throw new Error();
+          next = subnetInput(input.value).value;
+        } catch {
+          issue = 'The connected input did not supply a valid subnet principal.';
+        }
+      }
+
       publishScope = undefined;
       publishSelectedNode = configuration?.nodeDetails === 1;
-      overview.clear();
+      const changed = supplied !== next;
+      supplied = next;
+      if (changed || issue) {
+        overview.clear();
+        if (!next) form.elements.subnet.value = '';
+      }
+      form.hidden = !!next;
       publishScope = publish;
-      if (values.subnet?.kind !== 'ready') {
-        publishEvidence(undefined, undefined, values.subnet?.reason);
-        return;
+      if (issue) {
+        document.querySelector('#subnet-status').textContent = issue;
+        unavailable(issue);
+      } else if (changed && next) {
+        overview.load(next);
+      } else if (latestOutputs) {
+        const { node, ...outputs } = latestOutputs;
+        if (publishSelectedNode) outputs.node = node ?? nodeOutput();
+        publishOutputs(outputs);
+      } else {
+        publishEvidence();
       }
-      if (!hasProfile(values.subnet, subnetInputProfile) || typeof values.subnet.value !== 'string') {
-        unavailable('A subnet principal is required.');
-        return;
-      }
-      overview.load(values.subnet.value);
     });
   } else {
     performance.visible(false);

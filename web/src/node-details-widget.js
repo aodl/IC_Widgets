@@ -84,6 +84,7 @@ check.addEventListener('click', () => load(true));
 
 if (EMBED_WIDGET) {
   acceptNexusHost(EMBED_WIDGET.host, values => {
+    document.querySelector('h1').hidden = true;
     const input = values.node;
     bound = !!input && input.kind !== 'unbound';
     search.hidden = bound;

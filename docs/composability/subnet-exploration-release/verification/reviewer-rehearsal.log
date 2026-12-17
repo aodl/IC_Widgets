@@ -1,0 +1,4 @@
+running 1 test
+Prepared revision and 60 Registry receipt identities survived at pin 5. The 50-member roster used 8 then 8 physical calls before upgrade and 60 then 8 after upgrade.
+test package_b_qualification::registered_topology_preserves_package_b_prepared_result_and_subnet_evidence ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 39.31s

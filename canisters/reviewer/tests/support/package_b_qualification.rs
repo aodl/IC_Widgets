@@ -178,3 +178,140 @@ fn package_b_exact_upgrade_and_rollback() {
         "Package B exact gzip upgrade and rollback preserved the Membership result, Inspector settings and certified delivery."
     );
 }
+
+#[test]
+#[ignore = "requires exact Package B and integrated Reviewer packages with disposable canonical sources"]
+fn registered_topology_preserves_package_b_prepared_result_and_subnet_evidence() {
+    use nexus_review_engine::Record;
+    use nexus_reviewer::LiveSubnetSnapshot;
+    use std::collections::{BTreeMap, BTreeSet};
+
+    fn values<K: Ord, T>(records: &BTreeMap<K, Record<T>>) -> BTreeMap<&K, Option<&T>> {
+        records
+            .iter()
+            .map(|(key, row)| (key, row.value()))
+            .collect()
+    }
+
+    let folder = |name| PathBuf::from(std::env::var_os(name).unwrap());
+    let fixture = folder("PREPARED_SPIKE_WASM_DIR").join("nexus_source_fixture.wasm");
+    let previous = folder("TOPOLOGY_PACKAGE_B_PREDECESSOR");
+    let candidate = folder("TOPOLOGY_PACKAGE_B_CANDIDATE");
+    let pilot = PreparedPilot::install(std::fs::read(fixture).unwrap(), &previous);
+    let deadline = pilot.now() / 1_000_000_000 + 3_600;
+    pilot.proposal(
+        1000,
+        31,
+        PreparedPilot::membership_payload(),
+        1,
+        1,
+        deadline,
+    );
+    pilot
+        .start_bounded(pilot.controller, 600, 500_000_000_000)
+        .unwrap();
+    assert!((0..40).any(|_| {
+        pilot.pic.advance_time(Duration::from_secs(5));
+        pilot
+            .tick_to_settlement()
+            .rows
+            .iter()
+            .any(|row| row.id == 1000 && row.result_sha256.is_some())
+    }));
+    pilot.schedule(false);
+    let (_, accepted) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+    let preserved = || {
+        assert!(!pilot.catalogue().service.unwrap().enabled);
+        let (_, after) = read(&pilot.pic, pilot.reviewer, pilot.viewer, 1000);
+        assert_eq!(after.result_sha256, accepted.result_sha256);
+        assert_eq!(after.result, accepted.result);
+    };
+
+    let assert_same_records = |before: &LiveSubnetSnapshot, after: &LiveSubnetSnapshot| {
+        assert_eq!(before.subnet, after.subnet);
+        assert_eq!(before.membership.value(), after.membership.value());
+        assert_eq!(values(&before.nodes), values(&after.nodes));
+        assert_eq!(values(&before.operators), values(&after.operators));
+        assert_eq!(values(&before.data_centers), values(&after.data_centers));
+    };
+    let snapshot = || {
+        let reply = call::<Result<LiveResponse<LiveSubnetSnapshot>, String>>(
+            &pilot.pic,
+            pilot.reviewer,
+            pilot.viewer,
+            "subnet_snapshot_on_demand",
+            encode_one(id(22, 0)).unwrap(),
+        )
+        .unwrap();
+        let source_scope = reply
+            .receipts
+            .iter()
+            .map(|receipt| {
+                (
+                    receipt.source,
+                    receipt.method.clone(),
+                    receipt.item.clone(),
+                    receipt.reply_hash,
+                )
+            })
+            .collect::<BTreeSet<_>>();
+        (
+            reply.registry_version.unwrap(),
+            source_scope,
+            reply.usage.calls,
+            reply.outcome.unwrap(),
+        )
+    };
+
+    let (_, _, initial_calls, _) = snapshot();
+    let (pin, scope, warm_calls, before) = snapshot();
+    assert!(before.registered_topology.is_none());
+    pilot.upgrade_from_release(&candidate);
+    preserved();
+    // The Registry record cache is heap-local and starts cold after an upgrade.
+    let (_, _, first_after_calls, _) = snapshot();
+    let (after_pin, after_scope, after_warm_calls, after) = snapshot();
+    let topology = after.registered_topology.as_ref().unwrap();
+    assert_eq!(
+        topology.member_count as usize,
+        after.membership.value().unwrap().members.len()
+    );
+    assert!(!topology.distributions.is_empty());
+    assert_eq!(after_pin, pin);
+    assert_eq!(after_scope, scope);
+    assert!(after_warm_calls <= warm_calls);
+    assert_same_records(&before, &after);
+
+    let directory = call::<Result<LiveResponse<Vec<Principal>>, String>>(
+        &pilot.pic,
+        pilot.reviewer,
+        pilot.viewer,
+        "listed_subnets_on_demand",
+        encode_args(()).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(directory.registry_version, Some(pin));
+    assert!(directory.outcome.unwrap().contains(&after.subnet));
+    assert!(directory.usage.calls <= 2);
+    assert_eq!(
+        directory
+            .receipts
+            .iter()
+            .map(|receipt| receipt.item.as_str())
+            .collect::<Vec<_>>(),
+        ["Registry head", "subnet_list"],
+    );
+
+    pilot.upgrade_from_release(&previous);
+    preserved();
+    let (restored_pin, restored_scope, _, restored) = snapshot();
+    assert_eq!(restored_pin, pin);
+    assert_eq!(restored_scope, scope);
+    assert!(restored.registered_topology.is_none());
+    assert_same_records(&before, &restored);
+    eprintln!(
+        "Prepared revision and {} Registry receipt identities survived at pin {pin}. The {}-member roster used {initial_calls} then {warm_calls} physical calls before upgrade and {first_after_calls} then {after_warm_calls} after upgrade.",
+        scope.len(),
+        topology.member_count
+    );
+}

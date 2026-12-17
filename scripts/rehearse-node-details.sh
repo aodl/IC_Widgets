@@ -51,7 +51,9 @@ subnet=$(node --input-type=module -e '
     const id=new Uint8Array(29).fill(22); id[0]=0; id[1]=0; id[28]=2;
     process.stdout.write(Principal.fromUint8Array(id).toText());
 ')
-node scripts/compose-node-catalogue.mjs - "$(origin nx_node)" "$(origin nx_subnet)" "$subnet" > "$project/catalogue.json"
+node scripts/compose-node-catalogue.mjs - "$(origin nx_node)" "$(origin nx_subnet)" "$subnet" > "$project/connected-catalogue.json"
+jq '.dashboard.views += [(.dashboard.views[0] | .id="direct-subnet" | .title="Direct subnet" |
+    del(.inputs[0].value))]' "$project/connected-catalogue.json" > "$project/catalogue.json"
 (cd "$host" && NEXUS_HOST_CATALOGUE="$project/catalogue.json" cargo build --offline --locked --release --target wasm32-unknown-unknown)
 cp "$wasms/network_nexus_frontend.wasm" "$project/nx_host.wasm"
 local_dfx canister install nx_host --wasm nx_host.wasm --argument '()'

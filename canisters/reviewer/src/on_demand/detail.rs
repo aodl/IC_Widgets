@@ -7,8 +7,8 @@ use nexus_domain::{Hash, sha256};
 use nexus_ic_sources::projection::{Details, RecordKey};
 use nexus_review_engine::{
     ANALYSIS_VERSION, DataCenter, MembershipComparison, Node, Operator, ProposalEvidence, Record,
-    RegistryKey, ReviewError, TargetRow, TopologyEvidence, assess_target, compare_membership,
-    data_center_key,
+    RegisteredTopology, RegistryKey, ReviewError, TargetRow, TopologyEvidence, assess_target,
+    compare_membership, data_center_key, describe_subnet, listed_subnets,
 };
 use serde::Deserialize;
 
@@ -66,6 +66,47 @@ pub struct LiveSubnetSnapshot {
     pub nodes: BTreeMap<Principal, Record<Node>>,
     pub operators: BTreeMap<Principal, Record<Operator>>,
     pub data_centers: BTreeMap<String, Record<DataCenter>>,
+    pub registered_topology: Option<RegisteredTopology>,
+}
+
+fn registry_source() -> Principal {
+    if cfg!(feature = "local-fixtures") {
+        store::config().sources.registry
+    } else {
+        Sources::canonical().registry
+    }
+}
+
+#[ic_cdk::update]
+async fn listed_subnets_on_demand() -> Result<LiveResponse<Vec<Principal>>, String> {
+    let guard = RequestGuard::acquire()?;
+    let mut request = Request::new(guard.0);
+    let outcome = read_listed_subnets(&mut request, registry_source()).await;
+    Ok(request.finish(outcome))
+}
+
+async fn read_listed_subnets(
+    request: &mut Request,
+    source: Principal,
+) -> Result<Vec<Principal>, LiveError> {
+    let version = pinned_head(request, source).await?;
+    let mut resolver = Resolver {
+        request,
+        source,
+        version,
+        chunks: BTreeMap::new(),
+        pinned: true,
+    };
+    let roster = resolver
+        .read(vec![RecordKey::SubnetList], review_records::roster)
+        .await?
+        .pop()
+        .expect("one subnet list");
+    let ids = listed_subnets(&roster).map_err(LiveError::InvalidEvidence)?;
+    if ids.len() > 512 {
+        return Err(LiveError::ResultLimit);
+    }
+    Ok(ids.into_iter().collect())
 }
 
 #[ic_cdk::update]
@@ -77,12 +118,7 @@ async fn subnet_snapshot_on_demand(
     }
     let guard = RequestGuard::acquire()?;
     let mut request = Request::new(guard.0);
-    let source = if cfg!(feature = "local-fixtures") {
-        store::config().sources.registry
-    } else {
-        Sources::canonical().registry
-    };
-    let outcome = read_subnet(&mut request, source, subnet).await;
+    let outcome = read_subnet(&mut request, registry_source(), subnet).await;
     Ok(request.finish(outcome))
 }
 
@@ -104,12 +140,13 @@ async fn read_subnet(
         .await?
         .pop()
         .expect("one subnet");
-    let members = &membership
-        .value()
-        .ok_or(LiveError::InvalidEvidence(ReviewError::UnavailableRecord(
-            RegistryKey::Subnet(subnet),
-        )))?
-        .members;
+    let subnet_record =
+        membership
+            .value()
+            .ok_or(LiveError::InvalidEvidence(ReviewError::UnavailableRecord(
+                RegistryKey::Subnet(subnet),
+            )))?;
+    let members = &subnet_record.members;
     if members.len() > NODE_LIMIT {
         return Err(LiveError::CallLimit);
     }
@@ -126,9 +163,19 @@ async fn read_subnet(
                 unreachable!("current-subnet graph has no review context")
             }
         })?;
+    let topology = describe_subnet(
+        &TopologyEvidence {
+            nodes: &graph.nodes,
+            operators: &graph.operators,
+            data_centers: &graph.data_centers,
+        },
+        members,
+        subnet_record.kind,
+    );
     Ok(LiveSubnetSnapshot {
         subnet,
         membership,
+        registered_topology: Some(topology),
         nodes: graph.nodes,
         operators: graph.operators,
         data_centers: graph.data_centers,

@@ -25,7 +25,13 @@
       <section class="search-shell">
         <form id="subnet-search">
           <label>Subnet principal <input name="subnet" spellcheck="false" required></label>
-          <button class="primary">Load subnet</button>
+          <button id="browse-subnets" type="button">Browse registered subnets</button>
+          <div id="registered-subnets-choice" hidden>
+            <label for="registered-subnets">Registered subnet</label>
+            <select id="registered-subnets"></select>
+          </div>
+          <button class="primary" type="button">Load subnet</button>
+          <p id="registered-subnets-status" class="status" role="status" hidden></p>
         </form>
         <p id="subnet-status" class="status" role="status"></p>
       </section>
