@@ -1,0 +1,11 @@
+# Same-frame Inspector discovery candidate
+
+The first candidate used a popup. The actual Network Nexus Proposal overview iframe permits scripts, same origin and downloads and blocks popups. This candidate keeps navigation inside that iframe, prefills the proposal ID, waits for the visitor to request inspection, and gives an explicit return to the overview. The frame policy, current Reviewer, scheduler and Nexus host remain unchanged. The scheduled review worker follows the same controls.
+
+The exact runtime revision is `5083cc4546a06469815cad1a8e27d92f040371e5`, tree `97ab7dcec7c1aae27ba069699ed30441583d7f6f`. The [exact candidate](inspector.wasm.gz) contains 1,314,544 compressed bytes, gzip SHA-256 `4a8615c13c5a4fe751534cf4d5099ca1aee5e607bb8f2dc518f494fdb8ad526d`. Its 3,463,935 raw bytes hash to `f2a90953e01e6f59f7b1b131b229de982edbba76ee51674ad06dad9fcd91583e`. The [unchanged rollback](../../subnet-instruction-release/inspector.wasm.gz) still hashes to `d928e267df8f13c549274d1988106dc948033bdac1306758cab13d46bcd3e645`.
+
+Chromium exercised the real iframe sandbox and the embedded Inspector assets at 1440 and 390 pixels with a fixture discovery response. Clicking the admitted link opened the correct proposal in the existing iframe, required no Reviewer update before inspection, and returned to the overview. Other unsupported and unverified actions remained without links. [Desktop](sandbox-discovery-1440.png) · [Mobile](sandbox-discovery-390.png) · [Mobile prefilled Inspector](sandbox-inspector-390.png)
+
+The authenticated funded observation passed the revised complete gate by **1,009,706,289 cycles**. It is a planning observation. Refresh again immediately before installation after the corrected revision completes hosted verification. [Funded gate](funded-gate.json) · [Ledger receipt for the existing Inspector top-up](../funding.json) · [Hosted checks](https://github.com/aodl/IC_Widgets/commit/5083cc4546a06469815cad1a8e27d92f040371e5/checks)
+
+The 116 web tests passed on the corrected source. The exact candidate passed the disposable installation and certified version 2 delivery of the overview, direct proposal route and fingerprinted assets. The complete rollback restored the predecessor and identical certified route observations. [Candidate delivery](candidate-certification.json) · [Rollback delivery](restored-certification.json)

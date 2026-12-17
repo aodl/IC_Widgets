@@ -1,0 +1,26 @@
+{
+  "placement": {
+    "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "signingNodes": 13,
+    "certifiedModule": "d928e267df8f13c549274d1988106dc948033bdac1306758cab13d46bcd3e645",
+    "certifiedControllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "certifiedAt": "2026-12-17T22:29:31.575Z"
+  },
+  "tariff": 317500,
+  "growthBytes": 1124736,
+  "liquid": 645937996249,
+  "currentCyclesPerDay": 986695513,
+  "projectedIdle": 1015430315,
+  "freezing": 30462909450,
+  "additionalIdle14": 14216024410,
+  "practical7": 7108012205,
+  "provisionPerInstallation": 300005000000,
+  "protected": 351791946065,
+  "required": 651796946065,
+  "margin": -5858949816,
+  "shortfall": 5858949816
+}

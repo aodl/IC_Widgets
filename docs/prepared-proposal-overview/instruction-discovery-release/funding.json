@@ -1,0 +1,22 @@
+{
+  "target": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "block": 41108732,
+  "quote": {
+    "xdrPermyriadPerIcp": 11084,
+    "sourceTimestamp": "2026-12-17T22:29:00.000Z",
+    "certificateVerified": true
+  },
+  "oneDayMarginCycles": 1015430315,
+  "feeE8s": 10000,
+  "transferE8s": 620306,
+  "debitE8s": 630306,
+  "cyclesCredited": 6875471704,
+  "walletAfterE8s": 595790579,
+  "fundedReserveShortfall": 5860034721,
+  "phaseDebitE8s": 27671835,
+  "phaseRemainingE8s": 47328165,
+  "ledgerProof": {
+    "replySha256": "5150852bbd4458fe09d3bfe63a65ed4e1020bac617c8fe574ab62341fd6561f8",
+    "destinationAndIntentMatched": true
+  }
+}

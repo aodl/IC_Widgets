@@ -30,3 +30,31 @@ test('scans classify the returned executable separately from incomplete discover
   assert.equal(discoveryComplete({ coverage: { pagination_complete: true }, voting_pagination_complete: [false] }), false);
   assert.equal(discoveryComplete({ coverage: { pagination_complete: true }, voting_pagination_complete: [true] }), true);
 });
+
+test('known Unsupported instructions link to Subnet operations while executed proposals still accept votes', () => {
+  for (const fn of [47, 53, 54]) {
+    const result = discoveryRow({ ...row(1, 4, 1, 'Unsupported'), function: [fn] });
+    assert.equal(result.review, 'Subnet operations');
+    assert.equal(result.support, 'Subnet operations · Instruction only');
+    assert.equal(result.decision, 'Executed');
+    assert.equal(result.voting, 'Accepting votes at observation');
+  }
+});
+
+test('instruction review requires both Unsupported classification and a known executable', () => {
+  for (const executable of [{ function: [999] }, { function: [] }, {}]) {
+    const result = discoveryRow({ ...row(1, 1, 1, 'Unsupported'), ...executable });
+    assert.equal(result.review, undefined);
+    assert.equal(result.support, 'Unsupported proposal type');
+  }
+  for (const [kind, review, support] of [
+    [undefined, undefined, 'Executable action unverified'],
+    ['InstallCode', undefined, 'Code proposal · specialist comparison unavailable'],
+    ['Membership', 'Membership', 'Membership'],
+    ['SubnetOperation', 'Subnet operations', 'Subnet operations'],
+  ]) {
+    const result = discoveryRow({ ...row(1, 1, 1, kind), function: [47] });
+    assert.equal(result.review, review);
+    assert.equal(result.support, support);
+  }
+});

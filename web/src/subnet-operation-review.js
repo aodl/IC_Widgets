@@ -14,6 +14,7 @@ import { nodeMap } from './map-interaction.js';
 import { dashboardLink, dashboardUrl } from './dashboard.js';
 import { lifecycleText } from './administration-review.js';
 import { mergeProfile } from './merge-result.js';
+import { boundaryRolloutFunction, migrationIntakeRequest } from './subnet-instruction-support.js';
 import { action, el, hex, option, saveFile, styled, table, time } from './view.js';
 
 const encode = new TextEncoder();
@@ -28,10 +29,8 @@ const dimensionLabels = { DataCenter: 'Data centres', RegisteredOwner: 'Data-cen
 const distinctRanges = rows => new Set(rows.map(([start, end]) => start + '/' + end)).size;
 // SHA-256 of Candid null (4449444c00017f), the unit payload observed for both intake instructions.
 const unitPayload = '22c481e43d17dd1ecb9568523b27a5fc013c293e521c72eb0245d30730129b28';
-const intakeRequest = { 53: 'pause', 54: 'resume' };
 
 // Only the fields used in the existing Reviewer's retained Governance reply.
-const boundaryRolloutFunction = 47;
 const boundaryRolloutObservation = IDL.Opt(IDL.Record({
   id: IDL.Opt(IDL.Record({ id: IDL.Nat64 })),
   reward_status: IDL.Int32,
@@ -129,6 +128,7 @@ export async function liveSubnetOperation(response) {
   const config = instruction?.Configure;
   const kind = Object.keys(row.kind)[0];
   const functionId = option(row.function);
+  const intakeRequest = migrationIntakeRequest(functionId);
   const payload = option(row.payload_hash) && hex(option(row.payload_hash));
   const rollout = kind === 'Unsupported' && !instruction && functionId === boundaryRolloutFunction
     ? await boundaryRollout(row, response.receipts, payload) : undefined;
@@ -140,8 +140,8 @@ export async function liveSubnetOperation(response) {
     id: String(row.proposal), pin: String(option(response.registry_version) ?? ''), title: option(row.title),
     lifecycle: row.lifecycle, observed: receiptTime(row.initial), finalTime: option(row.final_proposal) && receiptTime(option(row.final_proposal)),
     function: functionId, kind, payload, rollout, bracket: row.lifecycle_bracket,
-    ...(kind === 'Unsupported' && !instruction && intakeRequest[functionId] && payload === unitPayload
-      ? { migrationIntake: intakeRequest[functionId] } : {}),
+    ...(kind === 'Unsupported' && !instruction && intakeRequest && payload === unitPayload
+      ? { migrationIntake: intakeRequest } : {}),
     provenance: 'Reviewer used replicated inter-canister source reads.',
     merge: Boolean(merge), source: merge ? text(merge.source_subnet) : config && text(config.subnet),
     destination: merge && text(merge.destination_subnet),
