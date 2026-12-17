@@ -282,6 +282,26 @@ fn registered_topology_preserves_package_b_prepared_result_and_subnet_evidence()
     assert!(after_warm_calls <= warm_calls);
     assert_same_records(&before, &after);
 
+    let directory = call::<Result<LiveResponse<Vec<Principal>>, String>>(
+        &pilot.pic,
+        pilot.reviewer,
+        pilot.viewer,
+        "listed_subnets_on_demand",
+        encode_args(()).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(directory.registry_version, Some(pin));
+    assert!(directory.outcome.unwrap().contains(&after.subnet));
+    assert!(directory.usage.calls <= 2);
+    assert_eq!(
+        directory
+            .receipts
+            .iter()
+            .map(|receipt| receipt.item.as_str())
+            .collect::<Vec<_>>(),
+        ["Registry head", "subnet_list"],
+    );
+
     pilot.upgrade_from_release(&previous);
     preserved();
     let (restored_pin, restored_scope, _, restored) = snapshot();
