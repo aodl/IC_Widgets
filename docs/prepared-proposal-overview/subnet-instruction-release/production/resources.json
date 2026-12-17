@@ -1,0 +1,44 @@
+{
+  "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "predecessor": "a1f252c1383461b75ca02c513076b753189fb649976c0d437a105712c97ecf68",
+  "candidate": "d928e267df8f13c549274d1988106dc948033bdac1306758cab13d46bcd3e645",
+  "observedAt": "2026-12-17T21:45:51.925Z",
+  "projectedIdleCyclesPerDay": 1015290389,
+  "protectedCycles": 351784809839,
+  "installGateCycles": 651789809839,
+  "installMarginCycles": -6264582164,
+  "observedLiquidCycles": 645525227675,
+  "installWindowUTC": [
+    "2026-12-17T21:47:12Z",
+    "2026-12-17T21:47:14Z"
+  ],
+  "preinstallCycles": 652804025666,
+  "settledCycles": 645966409340,
+  "reservedCycles": 0,
+  "observedWindowDebitCycles": 6837616326,
+  "protectedAfterCycles": 351786762935,
+  "protectedMarginCycles": 294179646405,
+  "settingsUnchanged": true,
+  "before": {
+    "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "signingNodes": 13,
+    "certifiedModule": "a1f252c1383461b75ca02c513076b753189fb649976c0d437a105712c97ecf68",
+    "certifiedControllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "certifiedAt": "2026-12-17T21:45:51.925Z"
+  },
+  "after": {
+    "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "signingNodes": 13,
+    "certifiedModule": "d928e267df8f13c549274d1988106dc948033bdac1306758cab13d46bcd3e645",
+    "certifiedControllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "certifiedAt": "2026-12-17T21:47:35.443Z"
+  }
+}

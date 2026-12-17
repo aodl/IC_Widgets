@@ -704,7 +704,9 @@ async function dispatchProposal(id, active, running) {
         break;
       case 'Membership': return { kind: 'membership' };
     }
-    openSubnetOperations().show(liveSubnetOperation(response), link);
+    const operation = await liveSubnetOperation(response);
+    if (!active()) return { kind: 'stale' };
+    openSubnetOperations().show(operation, link);
     return { kind: 'handled' };
   } catch (error) {
     if (!active()) return { kind: 'stale' };

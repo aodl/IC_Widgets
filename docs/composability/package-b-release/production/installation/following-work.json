@@ -1,0 +1,23 @@
+{
+  "scope": "Post-Package-B planning screens. Recheck placement, exact predecessors, tariffs, settings and margins before any action.",
+  "laterInspector": {
+    "gateCycles": 651789809839,
+    "observedLiquidCycles": 645563038073,
+    "shortfallCycles": 6226771766
+  },
+  "combinedSubnetDetails": {
+    "gateCycles": 720098138628,
+    "observedLiquidCycles": 427613941600,
+    "shortfallCycles": 292484197028
+  },
+  "combinedReviewer": {
+    "gateCycles": 2413356437645,
+    "observedLiquidCycles": 3175951569541,
+    "marginCycles": 762595131896
+  },
+  "finitePilot": {
+    "gateCycles": 3384682284484,
+    "observedLiquidCycles": 3175951569541,
+    "shortfallCycles": 208730714943
+  }
+}

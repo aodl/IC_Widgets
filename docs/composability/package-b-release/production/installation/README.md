@@ -1,0 +1,20 @@
+# Package B production verification
+
+Reviewer and Inspector were upgraded in that order on 17 December 2026. Funding expenditure for installation was zero. Controller sets, management settings and each target's certified placement remained unchanged. Preparation stayed paused and the collector stayed disabled.
+
+| Target | Installation window UTC | Installed gzip SHA-256 | Settled liquid cycles | Installation-window decrease | Margin above protected reserve |
+| --- | --- | --- | ---: | ---: | ---: |
+| Reviewer | 20:47:32 to 20:47:41 | `25ba16e5e5d23ae3c2abaa4b9e0dc7420b213ffb2f5ffaba2309905b9a550979` | 3,175,951,569,541 | 65,300,711,877 | 1,547,566,273,349 |
+| Inspector | 20:48:28 to 20:48:31 | `a1f252c1383461b75ca02c513076b753189fb649976c0d437a105712c97ecf68` | 645,563,038,073 | 6,834,517,369 | 293,786,733,912 |
+
+The decreases compare authenticated liquid samples and include surrounding idle and verification charges. Inspector's complete gate was rechecked immediately before its upgrade and had a margin of 714,213,611 cycles. Both settled management-reserved balances were zero. The Inspector post-install gate retains the increased observed idle cost. [Management and certified observations](production.json) · [Frozen candidates and recovery](../../README.md)
+
+Reviewer was drained before the stopped upgrade. Two certified historical Membership results retained their exact result digests, original Registry 67,274 pin and snapshot bytes. Inspector served certified HTTP v2 routes and fingerprinted assets. Its embed and overview routes allowed the exact live Nexus ancestor and its raw overview returned 403. [Retained results](retained.json) · [Inspector certification](inspector-certification.json)
+
+Through the actual production Nexus, desktop discovery completed for its searched decision and voting scopes in about 42 seconds. Proposal 145762 appeared with Executed and accepting-votes observations and no specialist link in the overview. The historical Administration and Membership records had specialist links. On mobile, the prepared Membership result opened with its map, topology and Registry pin, and the Saved reviews surface opened. The live Workspace Administration view opened #145700 and decoded two targeted operators. It showed each outcome as unresolved because the executed proposal had no retained historical before-state. The 132-subnet Membership completion and exact portable-case compatibility were exercised in the frozen disposable rehearsal. This release smoke did not force a full scan against a newer Registry pin. [Discovery observation](production-browser.json) · [Live desktop](nexus-discovery.png) · [Live mobile](retained-mobile.png) · [Live operator observation](browser-operator.json) · [Operator view](operator.png) · [Exact rollback rehearsal](../../verification/rollback.json)
+
+The installed runtime is `9b5ef92a26cebc26f9c78180f73e2505288165b3` with tree `0466b724bae450eaa8cf05351a0458a3adeddff3`. The accepted decision revision is `d3b2b5bad81a210eb7f2f2febd3d03ab0f0ff04f`. Placement and production artifacts for the earlier Package A release remain at their original revisions. [Package A placement](https://github.com/aodl/IC_Widgets/tree/c938d0f70f363f285e29a39ccc715a5229d5d1d3/docs/composability/production-placement) · [Package A production](https://github.com/aodl/IC_Widgets/tree/351f2e25aec0daac7220744a05fa51363063cd06/docs/composability/package-a-production)
+
+## Resource screens for subsequent work
+
+Post-release authenticated balances and the established projections leave shortfalls of 292,484,197,028 cycles for the combined Subnet Details package, 6,226,771,766 cycles for the later Inspector, and 208,730,714,943 cycles for the full two-hour foreground-safe pilot. Reviewer has an illustrative 762,595,131,896-cycle installation margin for the combined subnet candidate. These are planning screens and need fresh full gates before use. No intermediate frontend was installed and no pilot was started. The existing Package B funding allowance does not fund these separate workstreams. [Recorded screens](following-work.json)

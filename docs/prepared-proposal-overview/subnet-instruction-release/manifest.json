@@ -1,0 +1,34 @@
+{
+  "scope": "prospective Inspector-only release after Package B",
+  "source": "0403d9995536e74c1aedf5bfc6ef12d785fa985a",
+  "tree": "f3bc737625432ca26bac65aa56bf5a611c702eaf",
+  "target": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "hostOrigin": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "candidate": {
+    "gzip": {
+      "bytes": 1312845,
+      "sha256": "d928e267df8f13c549274d1988106dc948033bdac1306758cab13d46bcd3e645"
+    },
+    "raw": {
+      "bytes": 3459455,
+      "sha256": "e4fccbbf796bb66b683504296a345c050145a9acabb042ab53643c7a53409c3c"
+    }
+  },
+  "prospectiveRollback": {
+    "gzip": {
+      "bytes": 1311346,
+      "sha256": "a1f252c1383461b75ca02c513076b753189fb649976c0d437a105712c97ecf68"
+    },
+    "raw": {
+      "bytes": 3452927,
+      "sha256": "417868f83ad953bbc1cbfd6b805ab7f20f11e0a08022a1c5977f37644b01317f"
+    }
+  },
+  "checks": {
+    "disposableUpgradeAndRollback": true,
+    "certifiedEmbedAndPreparedOverview": true,
+    "literalRawProposalRouteStatus": 403,
+    "restoredCertificationMatchesPredecessor": true
+  }
+}

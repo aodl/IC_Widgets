@@ -1,0 +1,98 @@
+{
+  "before": [
+    {
+      "id": "145679",
+      "revision": "1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268",
+      "pin": "67274",
+      "resultBytes": 57696,
+      "snapshotSha256": "47020afe8488e9dd0470b22d04f170c6ff11c51e290c2e1795a04d2ea57b58ec"
+    },
+    {
+      "id": "145680",
+      "revision": "96a5d0536f1b8cbd0c5a1c70b9315d63e63cea398ec7725fec8c484f4558b7ff",
+      "pin": "67274",
+      "resultBytes": 56468,
+      "snapshotSha256": "6327cade4816f728bd2db68a979c7818e986b8366972c179dc6a2426409414f1"
+    }
+  ],
+  "afterReviewer": [
+    {
+      "id": "145679",
+      "revision": "1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268",
+      "pin": "67274",
+      "resultBytes": 57696,
+      "snapshotSha256": "47020afe8488e9dd0470b22d04f170c6ff11c51e290c2e1795a04d2ea57b58ec"
+    },
+    {
+      "id": "145680",
+      "revision": "96a5d0536f1b8cbd0c5a1c70b9315d63e63cea398ec7725fec8c484f4558b7ff",
+      "pin": "67274",
+      "resultBytes": 56468,
+      "snapshotSha256": "6327cade4816f728bd2db68a979c7818e986b8366972c179dc6a2426409414f1"
+    }
+  ],
+  "catalogue": {
+    "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "trust": "IC root",
+    "checkedAt": "2026-12-17T20:48:15.452Z",
+    "discovery": {
+      "complete": true,
+      "observedAtNs": "1797172343955276613",
+      "ageSeconds": 368151.496723387,
+      "preparationCoverage": {
+        "source_issues": [],
+        "eligible_not_admitted": 0,
+        "unresolved": 0,
+        "historical_unavailable": 1,
+        "unsupported": 55,
+        "hydration_failures": 0,
+        "missing_payload": 0,
+        "recognised_only": 6,
+        "proposals_observed": 64
+      }
+    },
+    "scheduler": {
+      "enabled": false,
+      "state": "Paused",
+      "jobsStarted": "88",
+      "sourceCalls": "254",
+      "sourceReplyBytes": "2893390",
+      "dailyAccountedCycles": "268058338323",
+      "dailyAllowanceCycles": "960000000000",
+      "observedJobDebitCycles": "16647723847",
+      "peakBatchPrepaymentCycles": "220228576612",
+      "lastSettledAtNs": "1797172409501486530",
+      "acquisition": {
+        "job_deadlines": "0",
+        "foreground_yields": "4",
+        "call_deadlines_by_method": [
+          [
+            "list_proposals",
+            "8"
+          ]
+        ],
+        "other_source_rejects": "0"
+      },
+      "pilot": {
+        "deadlineNs": "1797179024076602668",
+        "allowanceCycles": "500000000000",
+        "accountedCycles": "12731054430"
+      }
+    },
+    "entries": [
+      {
+        "proposal": "145680",
+        "analysis": "Prepared",
+        "votingObservationAtNs": "1797172393844031147",
+        "votingObservationAgeSeconds": 368101.607968853
+      },
+      {
+        "proposal": "145679",
+        "analysis": "Prepared",
+        "votingObservationAtNs": "1797172357848263785",
+        "votingObservationAgeSeconds": 368137.603736215
+      }
+    ]
+  },
+  "collectorPaused": true
+}

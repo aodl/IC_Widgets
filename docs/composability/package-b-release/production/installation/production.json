@@ -1,0 +1,143 @@
+{
+  "reviewer": {
+    "installed": {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "certifiedModule": "25ba16e5e5d23ae3c2abaa4b9e0dc7420b213ffb2f5ffaba2309905b9a550979",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-17T20:49:16.342Z"
+    },
+    "predecessor": "e89b1ac7659e4e17962de894da5dfe8476bd3256b953040a9976cb19011db06a",
+    "installWindowUtc": [
+      "2026-12-17T20:47:32Z",
+      "2026-12-17T20:47:41Z"
+    ],
+    "liquidBeforeCycles": 3241252281418,
+    "liquidAfterCycles": 3175951569541,
+    "reservedAfterCycles": 0,
+    "observedWindowDecreaseCycles": 65300711877,
+    "settings": {
+      "compute_allocation": "0",
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "environment_variables": [],
+      "freezing_threshold": "2_592_000",
+      "log_memory_limit": "4_096",
+      "log_visibility": {
+        "public": null
+      },
+      "memory_allocation": "0",
+      "minimum_incoming_canister_call_cycles": "0",
+      "reserved_cycles_limit": "5_000_000_000_000",
+      "snapshot_visibility": {
+        "controllers": null
+      },
+      "status_visibility": {
+        "public": null
+      },
+      "wasm_memory_limit": "3_221_225_472",
+      "wasm_memory_threshold": "0"
+    },
+    "settingsUnchanged": true,
+    "stableBytes": 184614912,
+    "completeInstallGateCycles": 2413013757731,
+    "completeInstallMarginCycles": 828238523687,
+    "protectedOperatingAndRollbackCycles": 1628385296192,
+    "protectedMarginCycles": 1547566273349,
+    "idleCyclesPerDayBefore": 14810693550,
+    "idleCyclesPerDaySettled": 14803941061
+  },
+  "inspector": {
+    "installed": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "certifiedModule": "a1f252c1383461b75ca02c513076b753189fb649976c0d437a105712c97ecf68",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-17T20:49:15.756Z"
+    },
+    "predecessor": "39748e61cc59a9ee2e0560fbba5d61aee7f2231765ae5cd5e5cfcc7f2f539f24",
+    "installWindowUtc": [
+      "2026-12-17T20:48:28Z",
+      "2026-12-17T20:48:31Z"
+    ],
+    "liquidBeforeCycles": 652397555442,
+    "liquidAfterCycles": 645563038073,
+    "reservedAfterCycles": 0,
+    "observedWindowDecreaseCycles": 6834517369,
+    "settings": {
+      "compute_allocation": "0",
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "environment_variables": [],
+      "freezing_threshold": "2_592_000",
+      "log_memory_limit": "4_096",
+      "log_visibility": {
+        "controllers": null
+      },
+      "memory_allocation": "0",
+      "minimum_incoming_canister_call_cycles": "0",
+      "reserved_cycles_limit": "5_000_000_000_000",
+      "snapshot_visibility": {
+        "controllers": null
+      },
+      "status_visibility": {
+        "controllers": null
+      },
+      "wasm_memory_limit": "3_221_225_472",
+      "wasm_memory_threshold": "0"
+    },
+    "settingsUnchanged": true,
+    "stableBytes": 0,
+    "completeInstallGateCycles": 651683341831,
+    "completeInstallMarginCycles": 714213611,
+    "protectedOperatingAndRollbackCycles": 351776304161,
+    "protectedMarginCycles": 293786733912,
+    "idleCyclesPerDayBefore": 984736387,
+    "idleCyclesPerDaySettled": 986657217
+  },
+  "otherObservedModulesUnchanged": {
+    "map": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da",
+    "activity": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+    "nexus": "7bc12e5f3cd2aee5d3bdddd61db4f50e2757effda076cfc07b49acbed40e396f",
+    "standalone": "850eb05360333440f82c3d04a0a5eacb8bb6e4b6e3d0f58cd72bdac3153c28ea"
+  },
+  "subnetMetricsBefore": {
+    "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae": {
+      "stateBytes": 81189811002,
+      "canisterCount": 4178,
+      "raw": "a400191052011b00000012e74a333a02a2001b046498a3557a7d1b0100031b0000000205e366e3"
+    },
+    "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe": {
+      "stateBytes": 45453699348,
+      "canisterCount": 26197,
+      "raw": "a400196655011b0000000a9540691402a2001b75505f0248b656ce0100031b00000049c25b55f8"
+    }
+  },
+  "subnetMetricsAfter": {
+    "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae": {
+      "stateBytes": 81206488312,
+      "canisterCount": 4178,
+      "raw": "a400191052011b00000012e848acf802a2001b0464997e125cb6610100031b0000000205e38e05"
+    },
+    "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe": {
+      "stateBytes": 45504028611,
+      "canisterCount": 26197,
+      "raw": "a400196655011b0000000a98405fc302a2001b75505f17359a81f50100031b00000049c25b58e4"
+    }
+  },
+  "fundingCycles": 0
+}
