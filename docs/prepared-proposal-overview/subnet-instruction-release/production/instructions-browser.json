@@ -1,0 +1,26 @@
+{
+  "nexus": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net/",
+  "checkedAt": "2026-12-17T21:49:43.643Z",
+  "methods": [
+    "inspect_proposal_operation",
+    "inspect_proposal_operation",
+    "inspect_proposal_operation"
+  ],
+  "rows": [
+    {
+      "id": "145703",
+      "text": "Saved reviews\nCapture queue\nLive proposal ID\nInspect proposal ID\n\nInspection complete.\n\n#145703 · Canister migration intake · Live · Instruction only\nBack to reviewing views\n\nExecuted · Governance observation 2026-12-17 21:49:32.553 UTC\n\nThe instruction asks the migration canister to resume intake for new canister migration requests. It names no individual migration and changes no subnet roster.\n\nGovernance status describes the proposal. Current intake and the outcome of individual migrations require separate evidence.\n\nVote\nReviewer summary\nProposal review · #145703\n\nVOTE: Pending\n\nUnpause canister migrations\n\nExecuted at the Governance observation 2026-12-17 21:49:32.553 UTC.\n\nThe instruction asks the migration canister to resume intake for new canister migration requests. It names no individual migration and changes no subnet roster.\n\nGovernance status describes the proposal. Current intake and the outcome of individual migrations require separate evidence.\n\nReviewer used replicated inter-canister source reads.\n\nPrepare and retain ZIP\nCopy review Markdown\nTechnical evidence\nRecorded subnet operation cases",
+      "screenshot": "instructions-145703.png"
+    },
+    {
+      "id": "145747",
+      "text": "Saved reviews\nCapture queue\nLive proposal ID\nInspect proposal ID\n\nInspection complete.\n\n#145747 · API Boundary version rollout · Live · Instruction only\nBack to reviewing views\n\nExecuted · Governance observation 2026-12-17 21:49:37.349 UTC\n\nThe instruction sets the registered GuestOS version to 9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24 for 1 existing API Boundary Node. The roster stays the same.\n\nThe nodes must already be registered as API Boundary Nodes and the version must be elected. This review has no Registry observations to check these requirements or compare versions before and after. Running software and node health require separate evidence.\n\nAccepting votes at the Governance observation. Observed deadline 2026-12-20 13:49:01 UTC.\n\nTarget node hqakm-buvkm-5onrb-4ja5j-pne2h-mnlgv-ei4sf-nqn7l-3ir4g-z6xq5-zqe\n\nVote\nReviewer summary\nProposal review · #145747\n\nVOTE: Pending\n\nUpdate 1 API boundary node(s) to replica version 9d7a33f\n\nExecuted at the Governance observation 2026-12-17 21:49:37.349 UTC.\n\nThe instruction sets the registered GuestOS version to 9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24 for 1 existing API Boundary Node. The roster stays the same.\n\nThe nodes must already be registered as API Boundary Nodes and the version must be elected. This review has no Registry observations to check these requirements or compare versions before and after. Running software and node health require separate evidence.\n\nAccepting votes at the Governance observation. Observed deadline 2026-12-20 13:49:01 UTC.\n\nTarget nodes\n\nhqakm-buvkm-5onrb-4ja5j-pne2h-mnlgv-ei4sf-nqn7l-3ir4g-z6xq5-zqe\n\nReviewer used replicated inter-canister source reads.\n\nPrepare and retain ZIP\nCopy review Markdown\nTechnical evidence\nRecorded subnet operation cases",
+      "screenshot": "instructions-145747.png"
+    },
+    {
+      "id": "145762",
+      "text": "Saved reviews\nCapture queue\nLive proposal ID\nInspect proposal ID\n\nInspection complete.\n\n#145762 · API Boundary version rollout · Live · Instruction only\nBack to reviewing views\n\nExecuted · Governance observation 2026-12-17 21:49:42.103 UTC\n\nThe instruction sets the registered GuestOS version to 9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24 for 2 existing API Boundary Nodes. The roster stays the same.\n\nThe nodes must already be registered as API Boundary Nodes and the version must be elected. This review has no Registry observations to check these requirements or compare versions before and after. Running software and node health require separate evidence.\n\nAccepting votes at the Governance observation. Observed deadline 2026-12-21 15:22:27 UTC.\n\nTarget nodes\nVote\nReviewer summary\nProposal review · #145762\n\nVOTE: Pending\n\nUpdate 2 API boundary node(s) to replica version 9d7a33f\n\nExecuted at the Governance observation 2026-12-17 21:49:42.103 UTC.\n\nThe instruction sets the registered GuestOS version to 9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24 for 2 existing API Boundary Nodes. The roster stays the same.\n\nThe nodes must already be registered as API Boundary Nodes and the version must be elected. This review has no Registry observations to check these requirements or compare versions before and after. Running software and node health require separate evidence.\n\nAccepting votes at the Governance observation. Observed deadline 2026-12-21 15:22:27 UTC.\n\nTarget nodes\n\ni55je-j5vzn-z4odr-yhmrb-nlf46-gbgfg-6uk5e-gssxu-b7hmf-ntlay-pqe\n4pm3d-h7d2l-3ttfe-6vsk3-q7zls-dbcly-ve2c6-3wtz3-c6y3k-gqjnj-uae\n\nReviewer used replicated inter-canister source reads.\n\nPrepare and retain ZIP\nCopy review Markdown\nTechnical evidence\nRecorded subnet operation cases",
+      "screenshot": "instructions-145762.png"
+    }
+  ]
+}

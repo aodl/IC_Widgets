@@ -1,4 +1,5 @@
 import { pendingVote, summaryPrompt } from './review-drafts.js';
+import { IDL } from '@icp-sdk/core/candid';
 import { Principal } from '@icp-sdk/core/principal';
 import recorded from '../../crates/ic-sources/tests/fixtures/subnet-operations-67096/summary.json' with { type: 'json' };
 import locations from '../../crates/ic-sources/tests/fixtures/subnet-operations-67096/topology/topology-supplement.json' with { type: 'json' };
@@ -25,6 +26,48 @@ const recordRange = row => [row.start, row.end];
 const dimensionLabels = { DataCenter: 'Data centres', RegisteredOwner: 'Data-centre owners',
   RegisteredCountry: 'Countries', RegisteredContinent: 'Continents' };
 const distinctRanges = rows => new Set(rows.map(([start, end]) => start + '/' + end)).size;
+// SHA-256 of Candid null (4449444c00017f), the unit payload observed for both intake instructions.
+const unitPayload = '22c481e43d17dd1ecb9568523b27a5fc013c293e521c72eb0245d30730129b28';
+const intakeRequest = { 53: 'pause', 54: 'resume' };
+
+// Only the fields used in the existing Reviewer's retained Governance reply.
+const boundaryRolloutFunction = 47;
+const boundaryRolloutObservation = IDL.Opt(IDL.Record({
+  id: IDL.Opt(IDL.Record({ id: IDL.Nat64 })),
+  reward_status: IDL.Int32,
+  deadline_timestamp_seconds: IDL.Opt(IDL.Nat64),
+  proposal: IDL.Opt(IDL.Record({
+    action: IDL.Opt(IDL.Variant({ ExecuteNnsFunction: IDL.Record({ nns_function: IDL.Int32, payload: IDL.Vec(IDL.Nat8) }) })),
+  })),
+}));
+const boundaryRolloutPayload = IDL.Record({ node_ids: IDL.Vec(IDL.Principal), version: IDL.Text });
+
+async function boundaryRollout(row, receipts, payloadHash) {
+  const length = row.initial.bytes.length;
+  const receipt = receipts.find(item => item.id === row.initial.receipt);
+  const replyHash = receipt && option(receipt.reply_hash);
+  if (!payloadHash || !replyHash || receipt.method !== 'get_proposal_info'
+      || length > 128 * 1024 || receipt.reply_bytes !== BigInt(length)) return undefined;
+  try {
+    const bytes = Uint8Array.from(row.initial.bytes);
+    if (await sha256(bytes) !== hex(replyHash)) return undefined;
+    const [[observation]] = IDL.decode([boundaryRolloutObservation], bytes);
+    if (!observation || option(observation.id)?.id !== row.proposal) return undefined;
+    const proposal = option(observation.proposal);
+    const executable = proposal && option(proposal.action)?.ExecuteNnsFunction;
+    if (executable?.nns_function !== boundaryRolloutFunction
+        || await sha256(Uint8Array.from(executable.payload)) !== payloadHash) return undefined;
+    const [instruction] = IDL.decode([boundaryRolloutPayload], Uint8Array.from(executable.payload));
+    const nodes = instruction.node_ids.map(text);
+    if (!nodes.length || nodes.length > 256 || nodes.length !== new Set(nodes).size
+        || !instruction.version.trim() || instruction.version.length > 128) return undefined;
+    const deadline = option(observation.deadline_timestamp_seconds);
+    return { nodes, version: instruction.version, rewardStatus: observation.reward_status,
+      deadline: deadline > 0n && deadline <= 8_640_000_000_000n ? time(deadline * 1_000_000_000n) : undefined };
+  } catch {
+    return undefined;
+  }
+}
 
 function overlapCounts(data) {
   if (!data.overlaps) return undefined;
@@ -79,11 +122,16 @@ export function recordedSubnetOperation(id = '145487') {
   };
 }
 
-export function liveSubnetOperation(response) {
+export async function liveSubnetOperation(response) {
   const row = response.outcome.Ok;
   const instruction = option(row.operation);
   const merge = instruction?.Merge;
   const config = instruction?.Configure;
+  const kind = Object.keys(row.kind)[0];
+  const functionId = option(row.function);
+  const payload = option(row.payload_hash) && hex(option(row.payload_hash));
+  const rollout = kind === 'Unsupported' && !instruction && functionId === boundaryRolloutFunction
+    ? await boundaryRollout(row, response.receipts, payload) : undefined;
   const receiptTime = value => {
     const receipt = response.receipts.find(receipt => receipt.id === value.receipt);
     return receipt && time(receipt.observed_at);
@@ -91,8 +139,9 @@ export function liveSubnetOperation(response) {
   return {
     id: String(row.proposal), pin: String(option(response.registry_version) ?? ''), title: option(row.title),
     lifecycle: row.lifecycle, observed: receiptTime(row.initial), finalTime: option(row.final_proposal) && receiptTime(option(row.final_proposal)),
-    function: option(row.function), kind: Object.keys(row.kind)[0],
-    payload: option(row.payload_hash) && hex(option(row.payload_hash)), bracket: row.lifecycle_bracket,
+    function: functionId, kind, payload, rollout, bracket: row.lifecycle_bracket,
+    ...(kind === 'Unsupported' && !instruction && intakeRequest[functionId] && payload === unitPayload
+      ? { migrationIntake: intakeRequest[functionId] } : {}),
     provenance: 'Reviewer used replicated inter-canister source reads.',
     merge: Boolean(merge), source: merge ? text(merge.source_subnet) : config && text(config.subnet),
     destination: merge && text(merge.destination_subnet),
@@ -112,7 +161,28 @@ export function liveSubnetOperation(response) {
   };
 }
 
+function rolloutVoting({ rewardStatus, deadline }) {
+  const status = rewardStatus === 1 ? 'Accepting votes at the Governance observation'
+    : [2, 3].includes(rewardStatus) ? 'Voting closed at the Governance observation' : 'Voting eligibility unavailable';
+  return status + (deadline ? '. Observed deadline ' + deadline : '') + '.';
+}
+
 function findings(data) {
+  if (data.rollout) return [
+    `The instruction sets the registered GuestOS version to ${data.rollout.version} for ${data.rollout.nodes.length} existing API Boundary ${data.rollout.nodes.length === 1 ? 'Node' : 'Nodes'}. The roster stays the same.`,
+    'The nodes must already be registered as API Boundary Nodes and the version must be elected. This review has no Registry observations to check these requirements or compare versions before and after. Running software and node health require separate evidence.',
+    rolloutVoting(data.rollout),
+  ];
+  if (data.kind === 'Unsupported' && data.function === boundaryRolloutFunction) return [
+    'NNS function 47 updates the registered GuestOS version of selected API Boundary Nodes. The available executable could not verify the target nodes and requested version.',
+  ];
+  if (data.migrationIntake) return [
+    `The instruction asks the migration canister to ${data.migrationIntake} intake for new canister migration requests. It names no individual migration and changes no subnet roster.`,
+    'Governance status describes the proposal. Current intake and the outcome of individual migrations require separate evidence.',
+  ];
+  if (data.kind === 'Unsupported' && intakeRequest[data.function]) return [
+    `NNS function ${data.function} concerns migration intake. The observed payload could not be verified as the expected unit instruction.`,
+  ];
   if (!data.source) return [
     data.function ? 'NNS function ' + data.function + '.' : data.kind === 'InstallCode' ? 'Native Governance InstallCode action.' : 'The Governance action is outside the supported review types.',
     'Affected scope is unresolved in this review.',
@@ -202,6 +272,7 @@ export function subnetOperationMarkdown(data, draft, style = {}, rosters = []) {
       + profile.destination.members.length + '-member destination committee. Range counts do not measure actual load.',
     data.source && '**Source** · `' + data.source + '`' + (data.destination ? '\n\n**Destination** · `' + data.destination + '`' : ''),
     ...findings(data).map(escape),
+    data.rollout && ['**Target nodes**', ...data.rollout.nodes.map(id => '- [' + id + '](' + dashboardUrl('node', id) + ')')].join('\n'),
     ...rosters.filter(({ role }) => role === 'result').map(({ role, label }) => '![' + label + '](' + rosterMapName(data, role) + ')'),
     profile && (profile.rows.length ? [markdownTable({ headers: topologyHeaders, rows: profile.rows }), escape(topologyNote),
       ...profile.distributions.filter(item => item.rows.length).map(item =>
@@ -254,7 +325,7 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
     if (!active()) return;
     const existing = stored.find(row => row.key === caseRow.key);
     const certified = existing?.preparedWire ?? wire;
-    if (!retainedId && !certified && data.source && !existing) {
+    if (!retainedId && !certified && (data.source || data.migrationIntake || data.rollout) && !existing) {
       try {
         await writeCaseRowsIf(active, caseRow);
         if (active()) onSaved?.();
@@ -264,7 +335,8 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
     }
     if (!active()) return;
     title.replaceChildren(dashboardLink('proposal', data.id, '#' + data.id),
-      ' · ' + (data.merge ? 'Subnet merge' : data.source ? 'Subnet configuration' : 'Proposal instruction'),
+      ' · ' + (data.merge ? 'Subnet merge' : data.source ? 'Subnet configuration'
+        : data.migrationIntake ? 'Canister migration intake' : data.rollout ? 'API Boundary version rollout' : 'Proposal instruction'),
       ' · ' + state + (data.pin ? ' · Registry ' + data.pin : ' · Instruction only'));
     const draftKey = 'subnet-operation-draft/' + id;
     const draft = stored.find(row => row.key === draftKey)?.value ?? { vote: pendingVote };
@@ -421,6 +493,10 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
       data.finalTime && el('p', 'Final Governance observation ' + data.finalTime),
       profile && el('p', el('strong', 'Proposed result · '), profile.summary),
       ...findings(data).map(finding => el('p', finding)),
+      data.rollout && (data.rollout.nodes.length === 1
+        ? el('p', 'Target node ', dashboardLink('node', data.rollout.nodes[0], data.rollout.nodes[0]))
+        : el('details', el('summary', 'Target nodes'), el('ul',
+          data.rollout.nodes.map(id => el('li', dashboardLink('node', id, id)))))),
       data.merge && data.sourceRanges.length ? el('details', el('summary', 'Observed source routing ranges'),
         table(['Start', 'End', 'Projected destination on execution'], data.sourceRanges.map(pair => [...pair, data.destination]))) : null,
       link));

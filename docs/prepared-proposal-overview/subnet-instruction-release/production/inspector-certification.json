@@ -1,0 +1,29 @@
+{
+  "alias": "inspector",
+  "origin": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+  "paths": [
+    {
+      "url": "/embed",
+      "sha256": "ad138fd6bc2d91811d4545e8b5dc7140eca235cb5dd3f3fd21e1970551d64fda",
+      "version": 2,
+      "frameAncestors": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "url": "/styles.15cbd086b807ad170b6c4b67cd93b2fb246c913b1587e5730bacb227e1720aac.css",
+      "sha256": "15cbd086b807ad170b6c4b67cd93b2fb246c913b1587e5730bacb227e1720aac",
+      "version": 2
+    },
+    {
+      "url": "/app.be7ef9d7b8db23c76c57191ca76c782778abc87451ab028f88ad05d7b9538f58.js",
+      "sha256": "be7ef9d7b8db23c76c57191ca76c782778abc87451ab028f88ad05d7b9538f58",
+      "version": 2
+    },
+    {
+      "url": "/proposals",
+      "sha256": "afaa4e6c0297ab0fe77fb27aab34488ff9f43fe39e1e24cc10fdfe18d7ae8ee4",
+      "version": 2,
+      "frameAncestors": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    }
+  ],
+  "rawStatus": 403
+}
