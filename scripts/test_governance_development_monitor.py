@@ -36,6 +36,39 @@ def reader(**scopes):
 
 
 class MonitorTests(unittest.TestCase):
+    def test_pilot_opportunity_distinguishes_preparation_from_ordinary_review(self):
+        open_membership = proposal(12, 31)
+        executed_votable = proposal(11, 31, status=4)
+        instruction_only = proposal(10, 54)
+        unresolved = proposal(9, 2, payload=())
+        undecided_only = proposal(8, 56)
+        accepting = [open_membership, executed_votable, instruction_only, unresolved]
+        undecided = [open_membership, instruction_only, unresolved, undecided_only]
+        state, _ = monitor.observe(reader(undecided=undecided, accepting=accepting), {}, NOW, 8, lambda _: None)
+        attempt = {"started_at": NOW.isoformat(), "status": "observed_with_directed_errors"}
+        result = monitor.preparation_opportunity(state, attempt, NOW)
+        self.assertEqual(result["candidates"], [
+            {"id": 12, "family": "Membership", "deadline_seconds": 1797510000},
+        ])
+        self.assertEqual(result["unresolved"], [9])
+        self.assertEqual(result["status"], "candidates")
+        state["accepting_ids"].remove(12)
+        self.assertEqual(monitor.preparation_opportunity(state, attempt, NOW)["status"], "unresolved")
+        state["accepting_ids"].remove(9)
+        self.assertEqual(monitor.preparation_opportunity(state, attempt, NOW)["status"], "none")
+
+    def test_pilot_opportunity_refuses_stale_or_interrupted_observations(self):
+        item = proposal(12, 31)
+        state, _ = monitor.observe(reader(undecided=[item], accepting=[item]), {}, NOW, 8, lambda _: None)
+        attempt = {"started_at": NOW.isoformat(), "status": "observed"}
+        self.assertEqual(monitor.preparation_opportunity(state, attempt, NOW + timedelta(minutes=16)),
+                         {"status": "stale", "observed_at": NOW.isoformat(), "candidates": [], "unresolved": []})
+        for status in ("started", "incomplete"):
+            latest = {"started_at": (NOW + timedelta(minutes=1)).isoformat(), "status": status}
+            self.assertEqual(monitor.preparation_opportunity(state, latest, NOW)["status"], "unavailable")
+        state["proposals"][0]["effective_deadline_seconds"] = int(NOW.timestamp())
+        self.assertEqual(monitor.preparation_opportunity(state, attempt, NOW)["status"], "none")
+
     def test_initial_discovery_and_quiet_repeat(self):
         relevant, code, unknown = proposal(12, 54), proposal(11, 4), proposal(10, 101)
         read = reader(history=[relevant, code, unknown], undecided=[relevant], accepting=[relevant])
