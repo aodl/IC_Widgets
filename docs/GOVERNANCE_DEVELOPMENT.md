@@ -1,0 +1,26 @@
+# Governance-driven development
+
+## Development monitor
+
+`python3 scripts/governance-development-monitor.py --state <local-state.json>` makes read-only Governance queries using the pinned Candid interface. It runs outside all canister builds and uses no Reviewer update methods. It checks undecided and accepting-votes scopes separately and scans new IDs in proposal history, including proposals that closed between observations. Its initial history window is 24 hours. Use an existing state file to resume a longer interruption. Each scan has a page limit. A failed listing leaves the successful observation and history watermark intact. A manual run can raise the page limit up to 24 to recover a missed interval. A gap larger than that needs a separately bounded historical investigation.
+
+The monitor deduplicates by proposal ID and keeps evidence of the last usable executable type, observed lifecycle and known payload digest for relevant or unresolved cases. A missing payload does not certify an executable. A missing listing row does not establish closure. It tries up to eight retained identities individually where needed, oldest attempt first. Source errors remain visible. Neither a development observation nor its digest establishes historical Registry facts. Review captures, where justified, use the separately bounded native workflow.
+
+Use `--quiet` for scheduling. It emits changed observations or directed-read errors, with no issue creation, Git changes or LLM invocation. The state file records the last successful listing scan. A lock prevents overlapping runs and state replacement is atomic. A first native read on 17 December returned three undecided proposals and 70 accepting votes across pages. It used seven source queries. An immediate second read also used seven queries and emitted no changes.
+
+### Schedule and steering
+
+The intended host schedule is every six hours at minute 17 UTC. Install the single command in the development user's crontab, using absolute paths to the checkout, executable and state to preserve the same lock between runs. Redirect quiet output and errors to a local log. Cron supplies an independent process and does not require a Codex session or a production deployment. Use `crontab -l` to inspect the schedule and `crontab -e` to comment, restore or retime that one entry. The same one-shot command remains available for testing. A successful cron exit with no report is expected when nothing material changed.
+
+## Current queue
+
+| Priority | Work | Evidence and boundary |
+| --- | --- | --- |
+| 1 | Qualify the integrated Package B Reviewer and Inspector | Lifecycle and original-pin assignment in #43, bounded operator removal in #45, integrated release qualification in #46. Installation requires a separate decision. |
+| 2 | Make Subnet Details directly usable | Package A production walkthrough showed the connected node card reuses sufficient supplied evidence. Entering a subnet through the dashboard editor is the remaining usability issue. |
+| 3 | Reuse decentralisation analysis in subnet and Membership views | Start from identical roster denominators and missing records. Keep registered-provider counts distinct from documented associations. |
+| 4 | Investigate full native operator dependency coverage | Proposals 145700, 145701 and 145702 motivate complete NodeRecord evidence. Keep negative findings unresolved where authenticated coverage is unavailable. |
+| 5 | Clarify migration-control proposals | Proposal 145703 invoked function 54, unpause canister migrations, and was observed Executed while accepting votes. Determine what current runtime status and safe interpretation are available. Retain it as an acceptance example for the existing subnet operations capability. |
+| 6 | Qualify finite sustained preparation | Production preparation stays paused. The next evaluation needs durable supervisor and watchdog, certified pause, timer liquidity, foreground protection, lifecycle and measured settled costs. |
+
+Recent Cloud Engine software rollouts 145709, 145716 and 145748 use a distinct executable whose review is primarily code-oriented. They do not create a subnet operations development item. Group repeated examples under their existing capability instead of making one issue per proposal.
