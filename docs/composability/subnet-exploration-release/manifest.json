@@ -1,0 +1,70 @@
+{
+  "scope": "prospective Reviewer and Subnet Details release after Package B",
+  "runtimeSource": "2793735af3f3d22de31415cced5d0d19ea82ddf2",
+  "runtimeTree": "4acd00e482ee8cedc13373091c8e030b6e0a470d",
+  "targets": {
+    "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "subnet": "i4z3v-hqaaa-aaaas-am23a-cai"
+  },
+  "nexusOrigin": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "candidate": {
+    "reviewer": {
+      "gzip": {
+        "bytes": 1470915,
+        "sha256": "6badc1e37877297d114b347a25685bdb68716d476084e7685a14cc85bf6a9fca"
+      },
+      "raw": {
+        "bytes": 8137711,
+        "sha256": "4bd4d4ec804cd63a3e3b45834c8b5a2f6b8a102141e9b5e43c16e61c173b45d7"
+      }
+    },
+    "subnet": {
+      "gzip": {
+        "bytes": 884549,
+        "sha256": "da4fb593bff71025485ace637b243caab0b9d5c77c1b24c07c1e727e1ca7fd65"
+      },
+      "raw": {
+        "bytes": 2406525,
+        "sha256": "8ce77277fdec36fd28569a611bbcda965316e401f418195d7763fcd928ce713d"
+      }
+    }
+  },
+  "prospectiveRollback": {
+    "reviewerPackageB": {
+      "gzip": {
+        "bytes": 1468131,
+        "sha256": "25ba16e5e5d23ae3c2abaa4b9e0dc7420b213ffb2f5ffaba2309905b9a550979"
+      },
+      "raw": {
+        "bytes": 8112571,
+        "sha256": "e7bed73cd5da3edc85d28aa2fbac7a440ebf01bb884d0f00bee2e2040ba6bd95"
+      }
+    },
+    "subnetPackageA": {
+      "gzip": {
+        "bytes": 881601,
+        "sha256": "7d16c56cb983c8204c81bc3939cfdf2a8ab8ac45c3c719989c63ad530fc9a955"
+      },
+      "raw": {
+        "bytes": 2398973,
+        "sha256": "10d482fbfabd5b04f1ea59c82e698514044bb3f283cb718586805d6e786474e7"
+      }
+    },
+    "subnetDirectEntry": {
+      "gzip": {
+        "bytes": 881928,
+        "sha256": "8d547c9af816c0449d94b45e33af80284f4db51b5799de3977d916c1020a22d4"
+      },
+      "raw": {
+        "bytes": 2399357,
+        "sha256": "c575f54b7babe103193fdf150f09eda8909f817e2b3a56bb29c57fdbcfd99fa4"
+      }
+    }
+  },
+  "verification": {
+    "disposableStoppedReviewerUpgradeAndRollback": true,
+    "retainedPreparedBytesEqual": true,
+    "nativeDirectoryReceiptCount": 2,
+    "certifiedSubnetUpgradeAndBothRollbacks": true
+  }
+}

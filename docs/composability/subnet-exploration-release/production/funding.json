@@ -1,0 +1,26 @@
+{
+  "canister": "i4z3v-hqaaa-aaaas-am23a-cai",
+  "ledgerBlock": "41108461",
+  "cyclesCredited": 293886370226,
+  "observedWalletDebitE8s": 26376981,
+  "cumulativeDebitE8s": 26376981,
+  "remainingAllowanceE8s": 48623019,
+  "ledgerAmountE8s": 26366981,
+  "ledgerFeeE8s": 10000,
+  "walletAfterE8s": 597085433,
+  "balanceAfterCycles": 721472210742,
+  "gateMarginCycles": 1374072114,
+  "quote": {
+    "xdrPermyriadPerIcp": 11146,
+    "sourceTimestamp": "2026-12-17T21:39:00.000Z",
+    "certificateVerified": true
+  },
+  "ledgerProof": {
+    "blockIndex": "41108461",
+    "transferE8s": 26366981,
+    "feeE8s": 10000,
+    "confirmedLedgerTimestampNs": "1797543620880129825",
+    "signedLedgerReplySha256": "5331529761edfd42ef85e1b5f2b3dea430609fdacff943060b4a20b1f6f3e44b",
+    "destinationAndIntentMatched": true
+  }
+}

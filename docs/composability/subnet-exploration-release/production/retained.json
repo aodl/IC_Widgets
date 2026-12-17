@@ -1,0 +1,20 @@
+{
+  "verifiedEqualSnapshots": [
+    {
+      "id": "145679",
+      "revision": "1bdc21fd181850be110acd9f9f01982c15e0674407d3d039c88feca992298268",
+      "pin": "67274",
+      "resultBytes": 57696,
+      "snapshotSha256": "47020afe8488e9dd0470b22d04f170c6ff11c51e290c2e1795a04d2ea57b58ec"
+    },
+    {
+      "id": "145680",
+      "revision": "96a5d0536f1b8cbd0c5a1c70b9315d63e63cea398ec7725fec8c484f4558b7ff",
+      "pin": "67274",
+      "resultBytes": 56468,
+      "snapshotSha256": "6327cade4816f728bd2db68a979c7818e986b8366972c179dc6a2426409414f1"
+    }
+  ],
+  "preparationPaused": true,
+  "legacyCollectorDisabled": true
+}

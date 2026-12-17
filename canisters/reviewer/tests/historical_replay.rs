@@ -483,6 +483,29 @@ fn committed_replays_resolve_exact_subnet_and_boundary_cases() {
             encode_one(id).unwrap(),
         )
     };
+    let directory: Result<LiveResponse<Vec<Principal>>, String> = call(
+        &pic,
+        reviewer,
+        Principal::anonymous(),
+        "listed_subnets_on_demand",
+        encode_args(()).unwrap(),
+    );
+    let directory = directory.unwrap();
+    assert_eq!(directory.registry_version, Some(66013));
+    assert!(directory.outcome.unwrap().contains(&subnet));
+    assert!(directory.usage.calls <= 2);
+    assert_eq!(
+        directory
+            .receipts
+            .iter()
+            .map(|row| (row.method.as_str(), row.item.as_str()))
+            .collect::<Vec<_>>(),
+        [
+            ("get_latest_version", "Registry head"),
+            ("get_value", "subnet_list"),
+        ],
+    );
+
     let response = read(subnet, Principal::anonymous()).unwrap();
     assert_eq!(response.registry_version, Some(66013));
     assert_eq!(

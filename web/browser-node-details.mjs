@@ -15,6 +15,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright')
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-sandbox'] });
 const candidate = Uint8Array.from({ length: 29 }, (__, index) => index === 0 ? 0 : index === 1 ? 1 : index === 28 ? 2 : 21);
 const id = Principal.fromUint8Array(candidate).toText();
+const subnetId = Principal.fromUint8Array(Uint8Array.from({ length: 29 },
+  (_, index) => index < 2 ? 0 : index === 28 ? 2 : 22)).toText();
 const allowed = new Set([node.origin, subnet.origin, nexus.origin]);
 const ingress = [];
 const errors = [];
@@ -76,14 +78,56 @@ try {
   await page.locator('.node-evidence input').waitFor();
   assert.equal(await page.locator('.node-evidence input').inputValue(), anotherId);
 
+  await page.goto(subnet.origin);
+  const subnetInput = page.getByLabel('Subnet principal', { exact: true }).first();
+  await subnetInput.fill('aaaaa-aa');
+  await page.getByRole('button', { name: 'Load subnet', exact: true }).click();
+  await page.getByText('Enter a subnet principal.', { exact: true }).waitFor();
+  assert.equal(ingress.filter(call => call.method === 'subnet_snapshot_on_demand').length, 0);
+  const beforeBrowse = ingress.length;
+  if (process.env.EXPECT_SUBNET_LIST === '1') {
+    await subnetInput.fill('');
+    await page.getByRole('button', { name: 'Browse registered subnets', exact: true }).click();
+    const list = page.getByLabel('Registered subnet', { exact: true });
+    await list.waitFor();
+    await page.getByText(/^98 listed subnets · Registry 104 · Observed /).waitFor();
+    assert.equal(await list.locator('option').count(), 99);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(ingress.slice(beforeBrowse).map(call => call.method), ['listed_subnets_on_demand']);
+    await page.screenshot({ path: join(out, '390-registered-subnet-picker.png') });
+    await list.selectOption(subnetId);
+    assert.equal(await subnetInput.inputValue(), subnetId);
+    assert.deepEqual(ingress.slice(beforeBrowse).map(call => call.method), ['listed_subnets_on_demand']);
+  } else {
+    await subnetInput.fill(subnetId);
+  }
+  await page.getByRole('button', { name: 'Load subnet', exact: true }).click();
+  await page.getByText('Subnet loaded.', { exact: true }).waitFor();
+  if (process.env.EXPECT_REGISTERED_TOPOLOGY === '1') {
+    const beforeDisclosure = ingress.length;
+    await page.getByText('Registered decentralisation', { exact: true }).click();
+    assert.equal(await page.locator('.topology-dimension h4').first().innerText(), 'Providers');
+    await page.getByText('Largest share', { exact: true }).first().waitFor();
+    await page.screenshot({ path: join(out, '390-registered-topology.png') });
+    const pairs = page.getByText('0 of 78 registered pairs · known pairs only.', { exact: true });
+    assert.equal(await pairs.isVisible(), false);
+    await page.getByText('Distances between registered node locations', { exact: true }).click();
+    await pairs.waitFor();
+    assert.equal(ingress.length, beforeDisclosure);
+  }
+  await page.screenshot({ path: join(out, '390-direct-subnet.png') });
+
   await page.setViewportSize({ width: 1280, height: 920 });
   await page.goto(nexus.origin);
-  const producer = page.frameLocator('iframe[title="Subnet Details"]');
-  const consumer = page.frameLocator('iframe[title="Node Details"]');
+  const producer = page.frameLocator('iframe[title="Subnet Details"]:visible');
+  const consumer = page.frameLocator('iframe[title="Node Details"]:visible');
   const choose = producer.getByLabel('Node', { exact: true });
   await consumer.getByText('Select a node in the subnet roster.', { exact: true }).waitFor();
   await producer.getByText('Inspect a node', { exact: true }).click();
-  assert.equal(ingress.filter(call => call.method === 'subnet_snapshot_on_demand').length, 1);
+  assert.equal(await producer.getByRole('button', { name: 'Load subnet', exact: true }).isVisible(), false);
+  assert.equal(await producer.getByRole('button', { name: 'Browse registered subnets', exact: true }).isVisible(), false);
+  assert.equal(await consumer.getByRole('heading', { name: 'Node Details' }).count(), 0);
+  assert.equal(ingress.filter(call => call.method === 'subnet_snapshot_on_demand').length, 2);
   const before = ingress.length;
   await choose.selectOption(id);
   await consumer.getByText('Observed consensus subnet', { exact: false }).waitFor();
@@ -115,6 +159,33 @@ try {
   await page.screenshot({ path: join(out, '390-connected.png') });
   assert.equal(ingress.length - before, 0);
   assert.equal(await page.locator('iframe').count(), 2);
+  await page.setViewportSize({ width: 1280, height: 920 });
+  await page.getByRole('button', { name: 'Direct subnet', exact: true }).click();
+  const directInput = producer.getByLabel('Subnet principal', { exact: true }).first();
+  if (process.env.EXPECT_SUBNET_LIST === '1') {
+    const beforeBrowse = ingress.length;
+    await producer.getByRole('button', { name: 'Browse registered subnets', exact: true }).click();
+    const list = producer.getByLabel('Registered subnet', { exact: true });
+    await list.selectOption(subnetId);
+    assert.deepEqual(ingress.slice(beforeBrowse).map(call => call.method), ['listed_subnets_on_demand']);
+    assert.equal(await directInput.inputValue(), subnetId);
+  } else {
+    await directInput.fill(subnetId);
+  }
+  const beforeManual = ingress.length;
+  await directInput.press('Enter');
+  await producer.getByText('Subnet loaded.', { exact: true }).waitFor();
+  if (process.env.EXPECT_REGISTERED_TOPOLOGY === '1') {
+    await producer.getByText('Registered decentralisation', { exact: true }).click();
+    assert.equal(await producer.locator('.topology-dimension h4').first().innerText(), 'Providers');
+    assert.equal(await producer.getByText('0 of 78 registered pairs · known pairs only.', { exact: true }).isVisible(), false);
+    await page.screenshot({ path: join(out, '1280-registered-topology.png') });
+  }
+  await producer.getByText('Inspect a node', { exact: true }).click();
+  await choose.selectOption(id);
+  await consumer.getByText('Observed consensus subnet', { exact: false }).waitFor();
+  assert.deepEqual(ingress.slice(beforeManual).map(call => call.method), ['subnet_snapshot_on_demand']);
+  await page.screenshot({ path: join(out, '1280-direct-subnet.png') });
   assert.deepEqual(foreign, []);
   assert.deepEqual(errors, []);
   await writeFile(join(out, 'browser.json'), JSON.stringify({ certified, framed, host: certifiedHost.observed, ingress, connectedInspectionUpdates: 0, foreign, errors }, null, 2) + '\n');

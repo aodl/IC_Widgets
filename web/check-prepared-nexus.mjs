@@ -143,11 +143,13 @@ export async function checkPreparedNexus(page, replica, queryPaths, widgetDocume
     if (count === 1) assert.equal(queryPaths.length, requests, 'Opening the previewed revision reuses its certified reply');
     const comparison = frame.getByText('Registered topology comparison', { exact: true });
     await comparison.click();
-    await frame.getByText('Groups at fault-budget threshold', { exact: true }).first().waitFor();
+    assert.equal(await frame.locator('.topology-dimension h4').first().innerText(), 'Providers');
+    await frame.getByText('Groups over one third', { exact: true }).first().waitFor();
     await snapshot('membership-comparison');
     if (visuals) {
       const group = frame.getByText('Continent distribution', { exact: true });
       await group.click();
+      await group.locator('..').getByText('Groups at fault-budget threshold', { exact: true }).waitFor();
       await frame.locator('.topology-dimension').first().scrollIntoViewIfNeeded();
       await snapshot('membership-distribution');
     }

@@ -57,6 +57,9 @@
 .administration-review .publication-default { white-space: pre-wrap; overflow-wrap: anywhere; }
 .administration-review .markdown-preview { overflow-wrap: anywhere; }
 .subnet-operation-review { overflow-wrap: anywhere; }
+.subnet-operation-review .markdown-preview { overflow-wrap: anywhere; }
+#registered-subnets-choice { min-width: 0; flex-basis: 100%; }
+#registered-subnets-status { flex-basis: 100%; }
 .subnet-operation-maps { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
 .subnet-operation-maps > section { min-width: 0; }
 
