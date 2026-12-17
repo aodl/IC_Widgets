@@ -13,6 +13,7 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
   const host = document.querySelector('#subnet-result');
   const status = document.querySelector('#subnet-status');
   const field = form.elements.subnet;
+  const submit = form.querySelector('button');
   let generation = 0;
   let map;
   let pending;
@@ -23,14 +24,21 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
     map = undefined;
     host.replaceChildren();
     status.textContent = '';
+    submit.disabled = false;
     if (publish) publish();
     else performance.scope(undefined);
   }
 
   field.addEventListener('input', invalidate);
-  form.addEventListener('submit', event => {
+  function requestSubnet() {
+    if (!submit.disabled) load(field.value);
+  }
+
+  submit.addEventListener('click', requestSubnet);
+  field.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
     event.preventDefault();
-    load(field.value);
+    requestSubnet();
   });
 
   function load(value) {
@@ -46,6 +54,7 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
     }
     const ticket = generation;
     const active = () => ticket === generation;
+    submit.disabled = true;
     status.textContent = 'Reading the pinned Registry membership and registered locations…';
     pending = (async () => {
       try {
@@ -81,6 +90,8 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
           status.textContent = error.message;
           publish?.(undefined, undefined, error.message);
         }
+      } finally {
+        if (active()) submit.disabled = false;
       }
     })();
   }
