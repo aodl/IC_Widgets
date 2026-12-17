@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
 GOVERNANCE = "rrkah-fqaaa-aaaaa-aaaaq-cai"
@@ -21,6 +21,14 @@ PARTIAL = {23, 46, 47}
 INFRASTRUCTURE = {1, 6, 8, 15, 21, 22, 24, 28, 29, 32, 33, 49, 52, 53, 54, 55, 57}
 CODE = {3, 4, 5, 9, 11, 19, 30, 36, 37, 38, 40, 41, 42, 48, 50, 51}
 OUTSIDE = {10, 12, 14, 17, 20, 34, 35, 39, 58}
+# Scheduled analysis is narrower than the production Inspector's review catalogue.
+# Match the installed Reviewer's prepared_spike::family and proposal_family.
+PREPARED_FUNCTIONS = {
+    2: "Membership", 7: "Subnet configuration", 13: "Membership", 16: "Administration",
+    25: "Firewall", 26: "Firewall", 27: "Firewall", 31: "Membership", 43: "Boundary",
+    44: "Boundary", 56: "Split", 59: "Merge",
+}
+PILOT_OBSERVATION_AGE = timedelta(minutes=15)
 OBSERVATION_ERRORS = (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, IndexError)
 
 # Reviewed gaps with distinct live and candidate behaviour. Update after a
@@ -303,6 +311,44 @@ def review_leads(state, since, archive):
             "baseline_only_accepting_ids": sorted(baseline_only), "review_leads": leads}
 
 
+def preparation_opportunity(state, attempt, now):
+    """Identify candidates for operator verification, never authority to activate."""
+    last = state.get("last_successful_check")
+    result = {"observed_at": last, "candidates": [], "unresolved": []}
+    if not last or not attempt or attempt.get("started_at") != last or attempt.get("status") not in {
+        "observed", "observed_with_directed_errors",
+    }:
+        return result | {"status": "unavailable"}
+    age = now - timestamp(last)
+    if not timedelta() <= age <= PILOT_OBSERVATION_AGE:
+        return result | {"status": "stale"}
+    undecided = set(state["undecided_ids"])
+    voting = set(state["accepting_ids"])
+    rows = {row["id"]: row for row in state["proposals"]}
+    for proposal in sorted(undecided & voting):
+        row = rows.get(proposal)
+        # The monitor deliberately omits recognised code and out-of-scope rows.
+        if row is None or row["decision"] != 1 or row["reward_status"] != 1:
+            continue
+        if row["action"] is None:
+            result["unresolved"].append(proposal)
+            continue
+        family = PREPARED_FUNCTIONS.get(row["function"]) if row["action"] == "ExecuteNnsFunction" else None
+        if row["action"] == "AddOrRemoveNodeProvider":
+            family = "Administration"
+        if family is None:
+            continue
+        deadline = integer(row["effective_deadline_seconds"] or 0)
+        if not deadline or needs_executable_reply(row):
+            result["unresolved"].append(proposal)
+            continue
+        if deadline > now.timestamp():
+            result["candidates"].append({"id": proposal, "family": family, "deadline_seconds": deadline})
+    result["candidates"].sort(key=lambda row: (row["deadline_seconds"], row["id"]))
+    status = "candidates" if result["candidates"] else "unresolved" if result["unresolved"] else "none"
+    return result | {"status": status}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", required=True, type=Path)
@@ -310,11 +356,13 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--quiet", action="store_true")
     mode.add_argument("--review-leads", action="store_true", help="list saved review leads without querying Governance")
+    mode.add_argument("--preparation-opportunity", action="store_true",
+                      help="check the saved scan for a possible attended preparation workload")
     parser.add_argument("--since", help="list leads changed after this ISO 8601 time")
     args = parser.parse_args()
     if args.since and not args.review_leads:
         parser.error("--since requires --review-leads")
-    if args.review_leads:
+    if args.review_leads or args.preparation_opportunity:
         try:
             since = timestamp(args.since) if args.since else None
             state = args.state.resolve()
@@ -325,6 +373,9 @@ def main():
                 attempt = json.loads(sidecar.read_text())
                 if latest is None or timestamp(attempt["started_at"]) > timestamp(latest["started_at"]):
                     latest = attempt
+            if args.preparation_opportunity:
+                print(json.dumps(preparation_opportunity(observation, latest, datetime.now(timezone.utc))))
+                return 0
             if latest is not None and not observation:
                 handoff = {"last_successful_check": None, "history_watermark": None,
                            "baseline_only_accepting_ids": [], "review_leads": []}
@@ -332,7 +383,7 @@ def main():
                 handoff = review_leads(observation, since, REVIEW_ARCHIVE)
             print(json.dumps(handoff | {"last_attempt": latest}))
         except (OSError, ValueError, KeyError, TypeError) as error:
-            print(f"Could not read Governance review leads. {error}", file=sys.stderr)
+            print(f"Could not read the saved Governance observation. {error}", file=sys.stderr)
             return 1
         return 0
     try:
