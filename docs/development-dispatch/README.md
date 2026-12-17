@@ -14,6 +14,8 @@ The host runs the dispatcher at minute 37 every six hours. It is easy to steer b
 
 At 22:03 UTC the scheduled dispatcher merged the already deployed combined subnet source only after the exact reviewed head and all three hosted checks passed. GitHub recorded merge `ccb2ba950a86bf3eaf92871aeca5bff83c304db8`. The merge ran without a model invocation. The 22:01 attempt produced no merge while GitHub checks were still pending. The host also exhausted its workspace disk around this time. Removing regenerable Rust intermediates restored space for the bounded retry. [Exact source PR](https://github.com/aodl/IC_Widgets/pull/55) · [Recorded receipt](observations.json)
 
+The second closeout ran at 22:10 UTC. It independently checked the Inspector source head and six passing hosted jobs, then merged #53 as `714c2330e3dd3f180e244aaf3421a2fec64c53e9`. Both releases kept their original installed hashes and exact rollback records. [Inspector source PR](https://github.com/aodl/IC_Widgets/pull/53)
+
 ## Subnet filter browser check
 
 The exact scheduled draft `9c79d9c57259a8b90d0843da1525d9eb67e489af` passed five filter unit tests and Chromium walkthroughs at 1440 and 390 pixels. The browser bundled the draft's Subnet Details component with the existing form and a fixed two-item Reviewer response. Typing a filter, trying a missing value, pressing Enter and clearing the filter kept the applied principal and Registry pin. The fixture saw one directory request and one snapshot request only after pressing Load subnet. This is browser fixture evidence. Deploying a new certified asset remains separate from this check. [Desktop](filter-1440.png) · [390 pixels](filter-390.png) · [Draft](https://github.com/aodl/IC_Widgets/pull/57)

@@ -12,5 +12,11 @@
     "pr": "55",
     "revision": "c81dec64d6fba465ed71f24d0279365dbad27a2e",
     "merge": "ccb2ba950a86bf3eaf92871aeca5bff83c304db8"
+  },
+  "close-inspector-instructions-release": {
+    "status": "merged",
+    "pr": "53",
+    "revision": "52f6180d681548f77cf48b471ca8cfde3364b7f6",
+    "merge": "714c2330e3dd3f180e244aaf3421a2fec64c53e9"
   }
 }
