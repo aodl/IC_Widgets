@@ -26,7 +26,7 @@ OBSERVATION_ERRORS = (OSError, subprocess.SubprocessError, ValueError, KeyError,
 # Reviewed gaps with distinct live and candidate behaviour. Update after a
 # verified release. Keep this out of persisted observations and change detection.
 REVIEW_GAPS = {
-    23: {"installed": "operator_removal_unsupported", "candidate_pr": 46,
+    23: {"installed": "operator_removal_bounded", "candidate_pr": 46,
          "remaining_limit": "Deletion remains unresolved without complete authenticated NodeRecord coverage."},
     47: {"installed": "instruction_only", "candidate_pr": 53,
          "remaining_limit": "Registered version does not establish running software or health."},

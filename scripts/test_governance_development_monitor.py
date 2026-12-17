@@ -331,7 +331,7 @@ class MonitorTests(unittest.TestCase):
         by_action = {row["function"]: row["known_review_gap"] for row in rows}
         self.assertNotIn(50, by_action)
         self.assertIsNone(by_action[31])
-        self.assertEqual(by_action[23]["installed"], "operator_removal_unsupported")
+        self.assertEqual(by_action[23]["installed"], "operator_removal_bounded")
         self.assertEqual(by_action[23]["candidate_pr"], 46)
         for function in (47, 53, 54):
             self.assertEqual(by_action[function]["installed"], "instruction_only")
