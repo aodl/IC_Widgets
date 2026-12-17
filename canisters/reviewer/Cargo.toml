@@ -9,6 +9,8 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 local-fixtures = []
+prepared-results = []
+prepared-spike = ["local-fixtures", "prepared-results"]
 
 [dependencies]
 candid.workspace = true

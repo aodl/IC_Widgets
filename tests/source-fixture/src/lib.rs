@@ -97,6 +97,29 @@ fn list_proposals(request: ListRequest) -> ListResponse {
 #[cfg(feature = "slow-governance")]
 #[ic_cdk::update]
 async fn list_proposals(request: ListRequest) -> ListResponse {
+    if let Some((_, profile)) = PIPELINE_DELAY.get() {
+        let voting = !request.include_reward_status.is_empty();
+        let first = request.before_proposal.is_none();
+        let category = match (voting, first) {
+            (false, true) => 0,
+            (true, true) => 1,
+            (false, false) => 2,
+            (true, false) => 3,
+        };
+        delay_pipeline(category).await;
+        let mut reply = list_demo_proposals(&request).expect("pipeline demo listing");
+        if first {
+            // Larger first pages mirror the measured order of magnitude without
+            // copying production proposal text into the fixture.
+            for row in &mut reply.proposal_info {
+                if let Some(proposal) = &mut row.proposal {
+                    proposal.summary = "x".repeat(if voting { 3_500 } else { 4_500 });
+                }
+            }
+        }
+        assert!(profile[category] > 0);
+        return reply;
+    }
     if let Some(reply) = administration::list(&request)
         .or_else(|| boundary::list(&request))
         .or_else(|| replay::activity(&request))
@@ -122,6 +145,55 @@ fn delay_round() {}
 #[cfg(feature = "slow-governance")]
 thread_local! {
     static DELAY_TARGET: std::cell::Cell<Option<Principal>> = const { std::cell::Cell::new(None) };
+    static DELAYED_REGISTRY_READS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+    static PIPELINE_DELAY: std::cell::Cell<Option<(Principal, [u64; 7])>> = const { std::cell::Cell::new(None) };
+    static PIPELINE_CALLS: std::cell::Cell<[u32; 7]> = const { std::cell::Cell::new([0; 7]) };
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::update]
+fn configure_pipeline_delay(target: Principal, milliseconds: Vec<u64>) {
+    assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
+    let profile: [u64; 7] = milliseconds
+        .try_into()
+        .expect("one delay for each source stage");
+    assert!(profile[..6].iter().all(|delay| (1..=8_000).contains(delay)));
+    assert!((1..=15_000).contains(&profile[6]));
+    PIPELINE_DELAY.set(Some((target, profile)));
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::query]
+fn pipeline_calls() -> Vec<u32> {
+    PIPELINE_CALLS.get().to_vec()
+}
+
+#[cfg(feature = "slow-governance")]
+async fn delay_pipeline(category: usize) {
+    if let Some((target, profile)) = PIPELINE_DELAY.get() {
+        let mut calls = PIPELINE_CALLS.get();
+        calls[category] += 1;
+        PIPELINE_CALLS.set(calls);
+        let until = ic_cdk::api::time() + profile[category] * 1_000_000;
+        for _ in 0..144 {
+            if ic_cdk::api::time() >= until {
+                break;
+            }
+            ic_cdk::call::Call::bounded_wait(target, "delay_round")
+                .await
+                .expect("fixture round");
+        }
+        assert!(
+            ic_cdk::api::time() >= until,
+            "fixture must advance virtual time"
+        );
+    }
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::query]
+fn delayed_registry_reads() -> u32 {
+    DELAYED_REGISTRY_READS.get()
 }
 
 #[cfg(feature = "slow-governance")]
@@ -159,6 +231,10 @@ fn list(request: ListRequest) -> ListResponse {
 
 thread_local! {
     static LIST_DEMO_PROPOSALS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static DEMO_PAGINATION: std::cell::Cell<Option<(u32, Option<u64>)>> = const { std::cell::Cell::new(None) };
+    static MIXED_LIST: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) };
+    static MIXED_FAULT: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) };
+    static MIXED_CALLS: std::cell::RefCell<std::collections::BTreeMap<u64,u32>> = const { std::cell::RefCell::new(std::collections::BTreeMap::new()) };
     static DEMO_PROPOSALS: std::cell::RefCell<std::collections::VecDeque<(u64, Vec<u8>)>> =
         const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
     static VOTING_REGISTRY: std::cell::RefCell<Option<VotingRegistry>> = const { std::cell::RefCell::new(None) };
@@ -304,7 +380,13 @@ fn set_demo_proposal(id: u64, reply: Vec<u8>) {
     DEMO_PROPOSALS.with_borrow_mut(|proposals| {
         proposals.retain(|(previous, _)| *previous != id);
         proposals.push_back((id, reply));
-        let limit = if LIST_DEMO_PROPOSALS.get() { 8 } else { 4 };
+        let limit = if MIXED_LIST.get().is_some() {
+            24
+        } else if LIST_DEMO_PROPOSALS.get() {
+            8
+        } else {
+            4
+        };
         if proposals.len() > limit {
             proposals.pop_front();
         }
@@ -317,8 +399,39 @@ fn enable_demo_listing() {
     LIST_DEMO_PROPOSALS.set(true);
 }
 
+#[ic_cdk::update]
+fn configure_demo_pagination(page_size: u32, reject_at_or_below: Option<u64>) {
+    assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
+    let max = if MIXED_LIST.get().is_some() { 10 } else { 8 };
+    assert!((1..=max).contains(&page_size));
+    DEMO_PAGINATION.set(Some((page_size, reject_at_or_below)));
+}
+
+#[ic_cdk::update]
+fn configure_mixed_listing(omitted_action: u64, fail_once: Option<u64>) {
+    assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
+    MIXED_LIST.set(Some(omitted_action));
+    MIXED_FAULT.set(fail_once);
+}
+
+#[ic_cdk::query]
+fn mixed_individual_calls() -> Vec<(u64, u32)> {
+    MIXED_CALLS.with_borrow(|counts| counts.iter().map(|(&id, &count)| (id, count)).collect())
+}
+
 fn list_demo_proposals(request: &ListRequest) -> Option<ListResponse> {
     LIST_DEMO_PROPOSALS.get().then(|| {
+        let pagination = DEMO_PAGINATION.get();
+        if pagination
+            .and_then(|(_, rejected)| rejected)
+            .is_some_and(|rejected| {
+                request
+                    .before_proposal
+                    .is_some_and(|before| before.id <= rejected)
+            })
+        {
+            ic_cdk::trap("Synthetic continuation page unavailable");
+        }
         DEMO_PROPOSALS.with_borrow(|rows| {
             let mut list = rows
                 .iter()
@@ -332,9 +445,34 @@ fn list_demo_proposals(request: &ListRequest) -> Option<ListResponse> {
                     request.include_status.is_empty()
                         || request.include_status.contains(&proposal.status)
                 })
+                .filter(|proposal| {
+                    pagination.is_none()
+                        || request.include_reward_status.is_empty()
+                        || proposal
+                            .reward_status
+                            .is_some_and(|status| request.include_reward_status.contains(&status))
+                })
                 .collect::<Vec<_>>();
             list.sort_by_key(|row| std::cmp::Reverse(row.id.unwrap().id));
-            list.truncate(request.limit as usize);
+            let limit = pagination.map_or(request.limit, |(size, _)| request.limit.min(size));
+            list.truncate(limit as usize);
+            if pagination.is_some() && request.omit_large_fields == Some(true) {
+                for row in &mut list {
+                    if row.id.is_some_and(|id| Some(id.id) == MIXED_LIST.get()) {
+                        if let Some(proposal) = &mut row.proposal {
+                            proposal.action = None;
+                        }
+                        continue;
+                    }
+                    if let Some(Action::ExecuteNnsFunction(action)) = row
+                        .proposal
+                        .as_mut()
+                        .and_then(|proposal| proposal.action.as_mut())
+                    {
+                        action.payload.clear();
+                    }
+                }
+            }
             ListResponse {
                 proposal_info: list,
             }
@@ -344,9 +482,61 @@ fn list_demo_proposals(request: &ListRequest) -> Option<ListResponse> {
 
 // In the Boundary rehearsal, fault modes advance counters between replicated
 // calls. The default fixture keeps the canonical query signature.
-#[cfg_attr(feature = "boundary-fixture", ic_cdk::update(manual_reply = true))]
-#[cfg_attr(not(feature = "boundary-fixture"), ic_cdk::query(manual_reply = true))]
+#[cfg(all(not(feature = "slow-governance"), not(feature = "boundary-fixture")))]
+#[ic_cdk::query(manual_reply = true)]
 fn get_proposal_info(id: u64) {
+    reply_proposal_info(id);
+}
+
+#[cfg(all(not(feature = "slow-governance"), feature = "boundary-fixture"))]
+#[ic_cdk::update(manual_reply = true)]
+fn get_proposal_info(id: u64) {
+    reply_proposal_info(id);
+}
+
+#[cfg(feature = "slow-governance")]
+thread_local! {
+    static MIXED_DELAY: std::cell::Cell<Option<(Principal, u64, u64)>> = const { std::cell::Cell::new(None) };
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::update]
+fn configure_mixed_delay(target: Principal, id: u64, milliseconds: u64) {
+    assert!(ic_cdk::api::is_controller(&ic_cdk::api::msg_caller()));
+    assert!(milliseconds <= 6_000);
+    MIXED_DELAY.set(Some((target, id, milliseconds)));
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::update(manual_reply = true)]
+async fn get_proposal_info(id: u64) {
+    delay_pipeline(4).await;
+    if let Some((target, _, milliseconds)) =
+        MIXED_DELAY.get().filter(|(_, delayed, _)| *delayed == id)
+    {
+        let until = ic_cdk::api::time() + milliseconds * 1_000_000;
+        for _ in 0..96 {
+            if ic_cdk::api::time() >= until {
+                break;
+            }
+            ic_cdk::call::Call::bounded_wait(target, "delay_round")
+                .await
+                .expect("fixture round");
+        }
+    }
+    reply_proposal_info(id);
+}
+
+fn reply_proposal_info(id: u64) {
+    if MIXED_LIST.get().is_some() {
+        MIXED_CALLS.with_borrow_mut(|counts| *counts.entry(id).or_default() += 1);
+        if MIXED_FAULT.get() == Some(id) {
+            MIXED_FAULT.set(None);
+            ic_cdk::api::msg_reject("Temporary mixed-workload Governance failure");
+            return;
+        }
+    }
+
     if let Some(bytes) = administration::individual(id) {
         msg_reply(bytes);
         return;
@@ -412,6 +602,7 @@ fn large() -> LargeValueChunkKeys {
     }
 }
 
+#[cfg(not(feature = "slow-governance"))]
 #[cfg_attr(
     feature = "boundary-fixture",
     unsafe(export_name = "canister_update get_latest_version")
@@ -421,10 +612,27 @@ fn large() -> LargeValueChunkKeys {
     unsafe(export_name = "canister_query get_latest_version")
 )]
 extern "C" fn latest() {
-    assert!(
-        msg_arg_data().is_empty(),
-        "latest must receive empty protobuf"
-    );
+    empty_protobuf(msg_arg_data());
+    reply_latest();
+}
+
+fn empty_protobuf(bytes: Vec<u8>) {
+    assert!(bytes.is_empty(), "latest must receive empty protobuf");
+}
+
+#[cfg(feature = "slow-governance")]
+#[ic_cdk::update(
+    name = "get_latest_version",
+    manual_reply = true,
+    decode_with = "empty_protobuf",
+    hidden = true
+)]
+async fn delayed_latest(_: ()) {
+    delay_pipeline(5).await;
+    reply_latest();
+}
+
+fn reply_latest() {
     if let Some(bytes) = administration::head() {
         msg_reply(bytes);
         return;
@@ -450,6 +658,10 @@ extern "C" fn changes() {
     let after = RegistryGetChangesSinceRequest::decode(msg_arg_data().as_slice())
         .unwrap()
         .version;
+    if let Some(reply) = registry_fixture::direct_routing_changes(after) {
+        msg_reply(reply.encode_to_vec());
+        return;
+    }
     if registry_fixture::MODE.get() != 0 {
         msg_reply(registry_fixture::changes(after).encode_to_vec());
         return;
@@ -513,9 +725,11 @@ fn value(request: RegistryGetValueRequest) {
     hidden = true
 )]
 async fn value(request: RegistryGetValueRequest) {
+    delay_pipeline(6).await;
     if request.key.starts_with(b"data_center_record_")
         && let Some(target) = DELAY_TARGET.get()
     {
+        DELAYED_REGISTRY_READS.set(DELAYED_REGISTRY_READS.get() + 1);
         for _ in 0..64 {
             ic_cdk::call::Call::bounded_wait(target, "delay_round")
                 .await

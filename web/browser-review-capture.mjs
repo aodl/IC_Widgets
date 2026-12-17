@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -111,7 +112,7 @@ try {
     .filter({ has: page.getByRole('button', { name: 'Open historical review', exact: true }) }).first().getByRole('button', { name: 'Open historical review' }).click();
   await page.getByRole('heading', { name: /Historical capture/ }).waitFor();
   assert.equal(await page.getByLabel('Reviewer vote').inputValue(), 'Pending');
-  await page.getByLabel('Reviewer summary').fill('Original evidence is preserved.');
+  await page.getByLabel('Reviewer summary', { exact: true }).fill('Original evidence is preserved.');
   await page.evaluate(id => { window.executed = id; }, subject);
   await button('Check current lifecycle').click();
   await page.getByText(/Current observation.*Executed/).waitFor();
@@ -125,9 +126,15 @@ try {
   });
   await button('Download review package').click();
   await page.getByText(/Could not generate the map image/).waitFor();
+  await page.screenshot({ path: resolve(directory, 'capture-on-image-failure.png') });
   const download = page.waitForEvent('download');
   await button('Download review package').click();
   await (await download).saveAs(resolve(directory, 'review.zip'));
+  const nativeMap = page.waitForEvent('download');
+  await button('Download map PNG').click();
+  await (await nativeMap).saveAs(resolve(directory, 'direct-map.png'));
+  assert.deepEqual(await readFile(resolve(directory, 'direct-map.png')),
+    execFileSync('unzip', ['-p', resolve(directory, 'review.zip'), 'map.png']));
   await button('Copy Markdown').click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(copied, /Sample - reviewer/);
@@ -144,7 +151,7 @@ try {
   assert.equal(await staleDownload, false);
   await library().getByRole('listitem').filter({ hasText: new RegExp('#' + subject + '.*Registry') })
     .filter({ has: page.getByRole('button', { name: 'Open historical review', exact: true }) }).first().getByRole('button', { name: 'Open historical review' }).click();
-  assert.equal(await page.getByLabel('Reviewer summary').inputValue(), 'Original evidence is preserved.');
+  assert.equal(await page.getByLabel('Reviewer summary', { exact: true }).inputValue(), 'Original evidence is preserved.');
   await library().getByText('Saved reviews', { exact: true }).click();
   const saved = page.waitForEvent('download');
   await button('Download prepared package').click();
@@ -156,9 +163,16 @@ try {
   await page.getByRole('heading', { name: /Historical capture/ }).scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth).slice(0, 10).map(el => el.className))));
   await page.screenshot({ path: resolve(directory, 'capture-mobile.png') });
+  await library().getByLabel('Filter by proposal or capture').fill(subject);
+  await library().getByLabel('Select cases for bulk actions').check();
+  await button('Select visible cases').click();
   const bulk = page.waitForEvent('download');
   await button('Download completed reviews').click();
   await (await bulk).saveAs(resolve(directory, 'bulk.zip'));
+  const batchIndex = JSON.parse(execFileSync('unzip', ['-p', resolve(directory, 'bulk.zip'), 'batch-index.json']));
+  assert.equal(batchIndex.completed.length, 1);
+  assert.deepEqual(await readFile(resolve(directory, 'direct-map.png')),
+    execFileSync('unzip', ['-p', resolve(directory, 'bulk.zip'), batchIndex.completed[0].folder + '/map.png']));
   const other = await browser.newContext({ acceptDownloads: true });
   try {
     const fresh = await other.newPage();
@@ -178,7 +192,7 @@ try {
   assert.deepEqual(external, []);
   assert.deepEqual(errors, []);
   await writeFile(resolve(directory, 'browser.json'), JSON.stringify({ subject, calls, timings, resumedCalls, caseBytes, packageBytes: zip.length, sourceUsage: evidence.sourceUsage,
-    redownloadMatches: true, portableImport: true, malformedImportRejected: true, external, errors }, null, 2) + '\n');
+    pngMatchesZip: true, imageFailureVisible: true, redownloadMatches: true, portableImport: true, malformedImportRejected: true, external, errors }, null, 2) + '\n');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

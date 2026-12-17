@@ -1,3 +1,4 @@
+import { offerNexusFile } from './widget-frame.js';
 export function el(tag, ...children) {
   const item = document.createElement(tag);
   for (const child of children.flat()) {
@@ -53,8 +54,24 @@ export function action(label, run) {
   return item;
 }
 
+let saveNoticeTimer;
+
 export function saveFile(name, content, type) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
+  const file = new Blob([content], { type });
+  const notice = offerNexusFile(name, file);
+  if (notice) {
+    let status = document.querySelector('#nexus-save-status');
+    if (!status) {
+      status = Object.assign(document.createElement('p'), { id: 'nexus-save-status' });
+      status.setAttribute('role', 'status');
+      document.body.append(status);
+    }
+    status.textContent = notice;
+    clearTimeout(saveNoticeTimer);
+    saveNoticeTimer = setTimeout(() => status.remove(), 8000);
+    return;
+  }
+  const url = URL.createObjectURL(file);
   const anchor = el('a');
   anchor.href = url;
   anchor.download = name;

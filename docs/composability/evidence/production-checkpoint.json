@@ -1,0 +1,17 @@
+{
+  "recordedAt": "2026-12-14T06:58:12.949Z",
+  "trust": "IC root",
+  "preparationEnabled": false,
+  "retainedCatalogueEntries": 2,
+  "collectorEnabled": false,
+  "modules": {
+    "reviewer": "9ad558b70333d5afd940b1b74dfd0ec1e9a94e2cab9a92234602cac048a26c1e",
+    "inspector": "39748e61cc59a9ee2e0560fbba5d61aee7f2231765ae5cd5e5cfcc7f2f539f24",
+    "standalone": "850eb05360333440f82c3d04a0a5eacb8bb6e4b6e3d0f58cd72bdac3153c28ea",
+    "map": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da",
+    "nexus": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a",
+    "activity": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+    "performance": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c",
+    "jupiter": "7617734c602abfc4027723f2160d1e36d6816f1ae71d5a6f4c541113471306b8"
+  }
+}

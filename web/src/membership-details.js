@@ -1,4 +1,4 @@
-import { resolveReviewEvidence } from './review-evidence.js';
+import { assignmentComplete, resolveReviewEvidence } from './review-evidence.js';
 import { boundaryNote, countryLabel } from './country-presentation.js';
 import { dashboardLink, proposalHeading } from './dashboard.js';
 import { assignmentCoverage, calculationNote, comparisonCaption, criteriaNote, distanceHelp, distanceTitle, distributionTables,
@@ -151,9 +151,47 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
   const grid = styled('div', 'review-grid', styled('div', 'map-card', mapHost, nodes), topology);
   const section = styled('div', 'workspace', header, tools, overview, inspector, checks, grid, pane);
   const session = createReviewSession({ live, contexts, active, call, progress, updated: render });
-  const captureInput = () => [{ response: live }, ...session.receipts.filter(row => row.response)];
-  const snapshotFor = () => reportSnapshot(model, captureInput(),
-    reviewCheckSummary(body.review_checks?.[0], model.order, observation), proposalText);
+  const captureInput = () => [{ response: live }, ...session.receipts.filter(row => row.response),
+    ...(selected?.assignmentScan ? [{ type: 'Incoming assignments', response: selected.assignmentScan }] : [])];
+  const snapshotFor = () => {
+    const snapshot = reportSnapshot(model, captureInput(),
+      reviewCheckSummary(body.review_checks?.[0], model.order, observation), proposalText);
+    if (!selected?.assignmentScan) return snapshot;
+    return resolveReviewEvidence(undefined, undefined, undefined, {
+      ...snapshot, assignmentCoverage: selected.assignmentScan.outcome.Ok,
+    }).snapshot;
+  };
+  const assignmentToken = option(body.review_context ?? []);
+  const executableSubnet = option(body.execution_subnet ?? []);
+  const assignmentProgress = styled('p', 'status');
+  assignmentProgress.setAttribute('role', 'status');
+  const completeAssignments = action('Complete assignment check', async () => {
+    const context = selected;
+    if (!context || context.assignmentBusy || !active()) return;
+    const current = () => active() && selected === context;
+    context.assignmentBusy = true;
+    context.assignmentMessage = 'Checking listed consensus memberships and API Boundary roles at Registry ' + version + '…';
+    render();
+    try {
+      const reply = await call(current, client => client.check_membership_incoming_assignments(assignmentToken, context.subnet));
+      if (!reply || !current()) return;
+      const response = result(reply);
+      if (option(response.registry_version) !== version) throw new Error('Assignment evidence belongs to a different Registry pin.');
+      if ('Err' in response.outcome) {
+        const error = response.outcome.Err;
+        throw new Error('PublicBudget' in error
+          ? 'Full assignment checks are temporarily limited. The scoped evidence is still available.' : liveError(error));
+      }
+      context.assignmentScan = response;
+      context.assignmentMessage = '';
+    } catch (error) {
+      if (current()) context.assignmentMessage = error.message === 'another on-demand request is running'
+        ? 'The reviewer is busy. Wait for the other request to finish before trying again.' : error.message;
+    } finally {
+      context.assignmentBusy = false;
+      if (current()) render();
+    }
+  });
   const captureNotice = styled('p', 'status');
   const captureButton = action('Capture accepted evidence', async () => {
     if (exportReview.disabled || !active()) return;
@@ -294,7 +332,7 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
     const result = reviewReadiness(selected, state);
     return styled('p', 'review-outcomes', 'Membership calculation · ', el('strong', result.calculation),
       ' · Selected-proposal verification · ', el('strong', result.governance),
-      model?.finalVerified && model.calculation && state.work === 'settled' ? ' · Ready to prepare' : '');
+      model?.finalVerified && model.calculation && state.work === 'settled' ? ' · Comparison ready to retain or prepare' : '');
   }
 
   function renderInspector() {
@@ -358,9 +396,20 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
     const kind = selected?.rules?.kind;
     const subnetLabel = selectedSubnet && (nns?.toText() === selectedSubnet ? 'NNS' : subnetTypes[kind] ?? 'Subnet')
       + ' · ' + shortIds([selectedSubnet]).get(selectedSubnet);
-    replace(limit, el('span', 'Incoming assignment coverage · ', assignmentCoverage(live, selected), ' ',
-      help('Assignment coverage', 'Which subnet memberships were checked for the nodes involved. Assignments outside that scope remain unverified.')),
-      model?.evidenceNotes.map(note => el('span', ' ', note)));
+    const canComplete = !replay && assignmentToken && executableSubnet && selected?.index === 1
+      && principal(selected.subnet) === principal(executableSubnet) && selected.state.added.length > 0
+      && state.work === 'settled' && model?.finalVerified;
+    const coverage = selected?.assignmentScan?.outcome.Ok;
+    completeAssignments.disabled = !!selected?.assignmentBusy;
+    assignmentProgress.textContent = selected?.assignmentMessage ?? '';
+    const scopeLabel = coverage ? coverage.checked + '/' + coverage.listed + ' listed subnets checked at Registry ' + version
+      : assignmentCoverage(live, selected);
+    replace(limit, el('span', 'Incoming assignment coverage · ', scopeLabel, ' ',
+      help('Assignment coverage', 'Initial comparison: ' + assignmentCoverage(live, selected)
+        + '. Preparation readiness and the incoming-node check are separate.')),
+      model?.evidenceNotes.map(note => el('span', ' ', note)),
+      canComplete && !assignmentComplete(coverage) ? completeAssignments : null,
+      assignmentProgress.textContent ? assignmentProgress : null);
     const steps = selected?.scenario.steps.slice(0, selected.index) ?? [];
     const terminal = model ? [] : proposals.filter(proposal => steps.some(step => step.proposal === proposal.id))
       .flatMap(proposal => {
@@ -385,8 +434,14 @@ export function mountReviewWorkspace({ live, contexts, map, mapHost, active, cal
     const reviewChecks = reviewCheckSummary(body.review_checks?.[0], selected ? branch(selected.scenario.id) : undefined, observation);
     const assignment = model && resolveReviewEvidence(undefined, undefined, undefined, {
       scope: { subnet: model.subnet, registry: String(model.version) }, members: model.members, reviewChecks,
+      assignmentCoverage: coverage,
     }).assignment;
-    replace(checks, reviewChecksView(reviewChecks), assignment ? el('p', assignment.summary) : null, activityRunning ? el('p', 'Cross-proposal search in progress.') : null, !replay ? refreshActivityButton() : null);
+    const verdict = assignmentComplete(coverage)
+      ? coverage.assignments.every(([, row]) => 'RegisteredUnassigned' in row)
+        ? 'Assignment check passed.' : 'Assignment check found a condition that fails the unassigned requirement.'
+      : undefined;
+    replace(checks, reviewChecksView(reviewChecks), assignment ? el('p', assignment.summary) : null,
+      verdict ? el('p', verdict) : null, assignment?.findings.map(text => el('p', text)), activityRunning ? el('p', 'Cross-proposal search in progress.') : null, !replay ? refreshActivityButton() : null);
     renderTables();
     map?.update(model && { key: [model.order, ...model.ids, model.subnet, model.step, model.version].join('/'),
       members: model.members, countries: model.countries }, state.consistency?.blocked ? 'Review blocked · Governance changed'

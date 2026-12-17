@@ -1,3 +1,5 @@
+pub mod voting;
+
 use candid::{CandidType, Principal, Reserved};
 use nexus_domain::{MembershipAction, SplitSubnet};
 use serde::Deserialize;

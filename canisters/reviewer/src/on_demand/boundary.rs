@@ -16,15 +16,16 @@ use nexus_ic_sources::{
 };
 use nexus_review_engine::{
     DataCenter, MembershipComparison, Node, Operator, ProposalEvidence, Record, TopologyEvidence,
-    compare_boundary_pool, listed_subnets,
+    compare_boundary_pool,
 };
 use serde::Deserialize;
 
 use super::{
     LiveError, LiveReceipt, LiveResponse, NODE_LIMIT, ProposalText, Request, RequestGuard, SECOND,
+    assignment::{Assignment, AssignmentCoverage, assignments},
     check_proposal,
     detail::{ExecutionError, RegistryGraph},
-    registry::{Resolver, pinned_head},
+    registry::{Resolver, observed_head},
     source_error,
 };
 use crate::{
@@ -71,21 +72,6 @@ struct BoundaryProposal {
     payload: Vec<u8>,
     version: Option<String>,
     failure: Option<String>,
-}
-
-#[derive(Clone, CandidType)]
-pub(super) enum Assignment {
-    ConsensusSubnet(Principal),
-    CheckedAbsent,
-    Incomplete,
-}
-
-#[derive(CandidType)]
-pub(super) struct AssignmentCoverage {
-    pub(super) listed: u32,
-    pub(super) checked: u32,
-    pub(super) assignments: BTreeMap<Principal, Assignment>,
-    pub(super) missing_subnets: Vec<Principal>,
 }
 
 #[derive(CandidType)]
@@ -151,6 +137,24 @@ pub struct BoundaryReview {
     input_hash: Option<Hash>,
     calculation_input: Option<Vec<u8>>,
     final_verification: Option<Result<Vec<ProposalEvidence>, LiveError>>,
+}
+
+#[cfg(feature = "prepared-results")]
+impl BoundaryReview {
+    pub(super) fn matches_preparation(&self, id: u64, action: Option<(i32, Hash)>) -> bool {
+        matches!(self.proposals.as_slice(), [proposal]
+            if proposal.evidence.id == id && proposal.evidence.lifecycle_status == 1
+            && Some((proposal.evidence.function, proposal.evidence.payload_hash)) == action)
+    }
+
+    pub(super) fn publication_ready(&self) -> bool {
+        self.final_verification.as_ref().is_some_and(Result::is_ok)
+            && self
+                .scenarios
+                .first()
+                .and_then(|scenario| scenario.steps.first())
+                .is_some_and(|step| step.issues.is_empty() && step.comparison.is_some())
+    }
 }
 
 const CHECKPOINT_RETENTION: u64 = 14 * 24 * 60 * 60 * SECOND;
@@ -495,7 +499,14 @@ async fn read_roster(
     request: &mut Request,
     source: Principal,
 ) -> Result<(u64, u64, Vec<Principal>), LiveError> {
-    let first = pinned_head(request, source).await?;
+    let first = observed_head(request, source).await?;
+    #[cfg(feature = "prepared-results")]
+    if request.prepared_pin.is_some_and(|pin| pin != first) {
+        return Err(source_error(
+            request.receipts.last().expect("Registry head receipt").id,
+            "The unversioned Boundary roster is unavailable at the original Registry pin.",
+        ));
+    }
     let response = request
         .one(
             source,
@@ -510,7 +521,7 @@ async fn read_roster(
             .map_err(|reason| source_error(response.id, reason))?,
         response.id,
     )?;
-    let last = pinned_head(request, source).await?;
+    let last = observed_head(request, source).await?;
     if first != last {
         request.version = None;
         return Err(source_error(
@@ -518,7 +529,23 @@ async fn read_roster(
             "Registry advanced across the Boundary roster read. Retry for a fresh exact pin.",
         ));
     }
+    request.version = Some(first);
     Ok((first, response.id, roster))
+}
+
+#[cfg(feature = "prepared-spike")]
+#[ic_cdk::update]
+async fn prepared_spike_boundary_roster(
+    pin: Option<u64>,
+) -> Result<LiveResponse<Vec<Principal>>, String> {
+    crate::require_controller()?;
+    let guard = RequestGuard::acquire()?;
+    let mut request = Request::new(guard.0);
+    request.prepared_pin = pin;
+    let roster = read_roster(&mut request, super::capture::sources().registry)
+        .await
+        .map(|(_, _, roster)| roster);
+    Ok(request.finish(roster))
 }
 
 fn project_node(details: Details) -> Option<BoundaryNode> {
@@ -536,56 +563,7 @@ fn project_node(details: Details) -> Option<BoundaryNode> {
     }
 }
 
-pub(super) async fn assignments(
-    resolver: &mut Resolver<'_>,
-    incoming: &BTreeSet<Principal>,
-) -> Result<AssignmentCoverage, LiveError> {
-    let roster = resolver
-        .read(vec![RecordKey::SubnetList], review_records::roster)
-        .await?
-        .remove(0);
-    let listed = listed_subnets(&roster).map_err(LiveError::InvalidEvidence)?;
-    let rows = resolver
-        .read(
-            listed.iter().copied().map(RecordKey::Subnet).collect(),
-            review_records::subnet,
-        )
-        .await?;
-    let mut assigned = BTreeMap::new();
-    let mut missing = Vec::new();
-    for (subnet, row) in listed.iter().zip(rows) {
-        let Some(row) = row.value() else {
-            missing.push(*subnet);
-            continue;
-        };
-        for node in row.members.iter().filter(|id| incoming.contains(id)) {
-            if assigned
-                .insert(*node, Assignment::ConsensusSubnet(*subnet))
-                .is_some()
-            {
-                return Err(LiveError::InvalidEvidence(
-                    nexus_review_engine::ReviewError::InvalidTopology,
-                ));
-            }
-        }
-    }
-    let default = if missing.is_empty() {
-        Assignment::CheckedAbsent
-    } else {
-        Assignment::Incomplete
-    };
-    for id in incoming {
-        assigned.entry(*id).or_insert_with(|| default.clone());
-    }
-    Ok(AssignmentCoverage {
-        listed: listed.len() as u32,
-        checked: (listed.len() - missing.len()) as u32,
-        assignments: assigned,
-        missing_subnets: missing,
-    })
-}
-
-async fn review(
+pub(super) async fn review(
     request: &mut Request,
     sources: Sources,
     ids: &[u64],

@@ -50,8 +50,25 @@ pub struct ProposalInspection {
     issues: Vec<String>,
 }
 
-#[derive(CandidType, Deserialize)]
-enum ProposalReviewKind {
+#[cfg(feature = "prepared-results")]
+impl ProposalInspection {
+    pub(super) fn matches_preparation(&self, action: Option<(i32, Hash)>) -> bool {
+        self.lifecycle == 1 && self.function.zip(self.payload_hash) == action
+    }
+
+    pub(super) fn has_pinned_context(&self) -> bool {
+        self.lifecycle_bracket
+            && self.operation.as_ref().is_some_and(|operation| {
+                operation
+                    .subnets()
+                    .into_iter()
+                    .all(|id| self.subnets.iter().any(|subnet| subnet.subnet == id))
+            })
+    }
+}
+
+#[derive(Clone, Debug, CandidType, Deserialize)]
+pub enum ProposalReviewKind {
     Membership,
     Boundary,
     Split,
@@ -179,10 +196,10 @@ async fn read_records(
         .collect())
 }
 
-fn classify(info: &ProposalInfo, function: Option<i32>) -> ProposalReviewKind {
+pub(super) fn classify(info: &ProposalInfo, function: Option<i32>) -> ProposalReviewKind {
     let action = info.proposal.as_ref().and_then(|row| row.action.as_ref());
     match (action, function) {
-        (Some(Action::AddOrRemoveNodeProvider(_)), _) | (_, Some(16)) => {
+        (Some(Action::AddOrRemoveNodeProvider(_)), _) | (_, Some(16 | 23)) => {
             ProposalReviewKind::Administration
         }
         (Some(Action::InstallCode(_)), _) => ProposalReviewKind::InstallCode,
@@ -197,7 +214,7 @@ fn classify(info: &ProposalInfo, function: Option<i32>) -> ProposalReviewKind {
     }
 }
 
-async fn inspect(
+pub(super) async fn inspect(
     request: &mut Request,
     sources: Sources,
     id: u64,
@@ -417,10 +434,14 @@ async fn routing_context(
         return Ok(());
     }
     let keys = subnet_operations::routing_keys(&body, after, pin);
-    output.change_discovery = Some(EvidenceReply {
-        receipt: changes.id,
-        bytes: body,
-    });
+    // The prepared archive carries the discovery receipt and exact selected
+    // shard replies. The ordinary expert capture retains the entire page.
+    if !request.needs_wire_replies() {
+        output.change_discovery = Some(EvidenceReply {
+            receipt: changes.id,
+            bytes: body,
+        });
+    }
     let keys = keys.map_err(|err| source_error(changes.id, err))?;
     if keys.is_empty() {
         output

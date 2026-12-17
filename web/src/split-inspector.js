@@ -2,7 +2,8 @@ import { pendingVote, summaryPrompt } from './review-drafts.js';
 import { reviewCheckSummary } from './review-checks.js';
 import { result } from './client.js';
 import { splitMapProfile } from './composed-scope.js';
-import { metrics } from './detail-model.js';
+import { metrics, registeredShare } from './detail-model.js';
+import { topologyComparison } from './topology-comparison.js';
 import { nodeMap } from './map-interaction.js';
 import { onDemandBusy, onDemandRequest } from './on-demand-request.js';
 import { dashboardLink } from './dashboard.js';
@@ -32,6 +33,7 @@ export function splitScenes(data) {
 }
 
 export function mountSplitInspector(call, { local = false, embedded = false, onSaved, returnToConnected } = {}) {
+  const canCapture = typeof call === 'function';
   const proposal = Object.assign(el('input'), { inputMode: 'numeric', maxLength: 20 });
   const preparation = Object.assign(el('input'), { placeholder: 'Optional, in execution order', maxLength: 64 });
   const inspectButton = action('Inspect split', inspect);
@@ -51,6 +53,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
   const portable = Object.assign(el('input'), { type: 'file', accept: '.json,application/json' });
   const retained = el('details', el('summary', 'Saved split reviews'), el('label', 'Saved split', saved),
     el('label', 'Import portable case JSON', portable), el('p', 'Use the JSON from Download portable split case.'));
+  retained.hidden = !canCapture;
   const returnLive = action('Return to live review', () => {
     if (returnToConnected?.()) return;
     reset('Enter a Subnet Split proposal ID.');
@@ -91,8 +94,8 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
     generation++;
     finishWaiting();
     current = undefined;
-    fields.hidden = selectionHint.hidden = historical;
-    returnLive.hidden = !historical;
+    fields.hidden = selectionHint.hidden = historical || !canCapture;
+    returnLive.hidden = !historical || !canCapture;
     if (!historical) saved.value = '';
     for (const map of activeMaps.splice(0)) map.dispose();
     content.replaceChildren();
@@ -111,13 +114,14 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
       basis: data.basis, record, acceptedDigest: record.caseSha256, imported, bytes: encoder.encode(record.body).length });
   }
 
-  function show(captured, token, historical, draft = {}, imported = false, rows = []) {
+  function show(captured, token, historical, draft = {}, imported = false, rows = [], prepared = false) {
     const { data, record } = captured;
     if (generation !== token) return;
     current = data;
     if (historical) saved.value = 'split/' + data.caseSha256;
     const active = () => generation === token && section.isConnected;
-    status.textContent = (historical ? 'Saved split' : 'Accepted split observation') + ' · #' + data.id + ' · Registry ' + data.pin;
+    status.textContent = (prepared ? 'Certified prepared split' : historical ? 'Saved split' : 'Accepted split observation')
+      + ' · #' + data.id + ' · Registry ' + data.pin;
     publish?.(splitScenes(data));
     const basis = el('p', 'Observed parent · ' + data.observedParent.length + ' nodes'
       + (data.observedPartitionFindings.length ? ' · membership requirements for this split were not met.' : '.'));
@@ -155,6 +159,18 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
       el('p', 'Executable SHA-256 ' + data.payloadSha256),
       action('Download portable split case', () => saveFile('proposal-' + data.id + '-split-case.json', JSON.stringify(record), 'application/json')));
     const localCase = rows.find(row => row.key === 'split/' + data.caseSha256);
+    if (prepared && !localCase) {
+      const retain = action('Retain split case', async () => {
+        retain.disabled = true;
+        try {
+          await save(captured);
+          await onSaved?.();
+          if (active()) retain.replaceWith(el('p', 'Split case saved in this browser.'));
+        } catch { if (active()) status.textContent = 'The browser could not save this split case.'; }
+        finally { if (active()) retain.disabled = false; }
+      });
+      content.append(retain);
+    }
     if (localCase) technical.append(action('Delete local split case and its packages', async () => {
       if (!active() || !globalThis.confirm('Delete this split case, draft and its prepared packages from this browser?')) return;
       try {
@@ -217,14 +233,14 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
       } finally { if (active()) discover.disabled = false; }
     }));
     content.append(el('h3', 'Related open proposals'),
-      el('p', 'Registry ' + data.pin + ' · ' + data.basis + ' basis'), discover, discoveryStatus, discoveryCoverage,
+      el('p', 'Registry ' + data.pin + ' · ' + data.basis + ' basis'), canCapture ? discover : null, discoveryStatus, discoveryCoverage,
       technical);
 
     const maps = new Map();
     if (data.comparison) {
       const { parent, remaining, destination } = data.comparison;
       const states = [parent, remaining.metrics, destination.metrics];
-      const dimensionRow = (label, key, project) => [label, ...states.map(state => project(state.dimensions.find(row => row.dimension === key)))];
+      const dimensionRow = (label, key, project) => [label, ...states.map(state => project(state.dimensions.find(row => row.dimension === key), state))];
       const measure = item => item?.coefficient === undefined ? 'Unavailable'
         : item.coefficient + ' / ' + item.threshold;
       const distance = value => value == null ? 'Unavailable' : (value / 1000).toFixed(0) + ' km';
@@ -237,13 +253,17 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
           ...dimensions.flatMap(key => {
             const group = metrics[key].label;
             return [
-              dimensionRow(group + ' · distinct groups', key, row => row.distinct),
-              dimensionRow(group + ' · largest group', key, row => row.largest ?? 'Unavailable'),
-              dimensionRow(group + ' · descriptive coefficient / maximum', key, row => measure(row.descriptive)),
-              dimensionRow(group + ' · consensus coefficient / maximum', key, row => measure(row.consensus)),
+              dimensionRow(group + ' · distinct groups', key, row => (row.unknown ? '≥' : '') + row.distinct),
+              dimensionRow(group + ' · largest group', key, row => row.largest === undefined ? 'Unavailable' : (row.unknown ? '≥' : '') + row.largest),
+              dimensionRow(group + ' · largest share', key,
+                (row, state) => registeredShare(row.largest, state.count, row.unknown)),
+              dimensionRow(group + ' · unknown members', key, row => row.unknown),
+              dimensionRow(group + ' · descriptive coefficient / maximum', key, row => row.unknown ? 'Unavailable' : measure(row.descriptive)),
+              dimensionRow(group + ' · consensus coefficient / maximum', key, row => row.unknown ? 'Unavailable' : measure(row.consensus)),
             ];
           }),
           ['Registered coordinate coverage', ...states.map(state => state.distances.known + ' / ' + state.count)],
+          ['Registered distance pairs', ...states.map(state => state.distances.pairs + ' / ' + state.distances.possiblePairs)],
           ['Minimum distance', ...states.map(state => distance(state.distances.minimumMetres))],
           ['Mean distance', ...states.map(state => distance(state.distances.meanMetres))],
           ['Maximum distance', ...states.map(state => distance(state.distances.maximumMetres))],
@@ -258,6 +278,7 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
         const members = el('details', el('summary', 'Result roster'), el('ul', child.members.map(node => el('li',
           dashboardLink('node', node.id), node.dc ? ' · ' + node.dc : ''))));
         content.append(el('section', el('h3', title + ' · ' + child.metrics.count + ' nodes · ' + data.basis + ' basis'), interactive?.section, members,
+          child.topology && topologyComparison(child.topology, title + ' compared with the accepted parent'),
           action('Download ' + title.toLowerCase() + ' PNG', () => operate(async () => {
             const bytes = await mapBytes(key);
             if (active()) saveFile(splitMapName(data, key), bytes, 'image/png');
@@ -432,7 +453,8 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
     try {
       const rows = await readCases();
       const original = rows.find(row => row.key === key);
-      const captured = await openSplitCase(original?.record, { acceptedDigest: original?.acceptedDigest, validate: validateFor(token) });
+      const captured = await openSplitCase(original?.record, { acceptedDigest: original?.acceptedDigest,
+        validate: canCapture ? validateFor(token) : undefined });
       show(captured, token, true, rows.find(row => row.key === 'split-draft/' + captured.data.caseSha256)?.value, original.imported, rows);
     } catch (error) { if (generation === token) status.textContent = error.message; }
   }
@@ -468,6 +490,16 @@ export function mountSplitInspector(call, { local = false, embedded = false, onS
   }
   void refresh().catch(() => {});
   return { section, open: row => openSaved(row.key), importRecord, configure(next) { publish = next; publish(splitScenes(current)); },
+    async openPrepared(captured) {
+      const token = reset('Opening prepared split evidence…', true);
+      returnLive.hidden = true;
+      retained.hidden = true;
+      try {
+        const rows = await refresh();
+        show(captured, token, true, rows.find(row => row.key === 'split-draft/' + captured.data.caseSha256)?.value,
+          false, rows, true);
+      } catch (error) { if (generation === token) status.textContent = error.message; }
+    },
     inspectProposal(id) { proposal.value = id; return inspect(); },
     stop() { reset('Enter a Subnet Split proposal ID.'); } };
 }

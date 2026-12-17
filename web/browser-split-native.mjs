@@ -246,7 +246,7 @@ try {
     assert.match(markdown, /could not check executable relationships for 28/);
     assert.match(markdown, /<summary>Per-node proposal references<\/summary>/);
     assert.equal((markdown.split('<summary>Per-node proposal references')[0].match(/Proposal #14527[345]/g) ?? []).length, 6);
-    assert.match(markdown, /\| Coefficient \/ maximum \|/);
+    assert.match(markdown, /\| Groups over one third \| One-third node thresholds \| Groups at fault-budget threshold \| Fault-budget node thresholds \|/);
     assert.doesNotMatch(markdown, /\| Consensus coefficient \/ maximum \|/);
     assert.ok(markdown.indexOf('| Registered group') < markdown.indexOf('<summary>Remaining subnet roster'));
 

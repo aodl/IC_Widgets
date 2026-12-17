@@ -236,9 +236,14 @@ fn exact_deployed_module_preserves_paused_checkpoint_on_upgrade() {
     )
     .unwrap();
     let sources = Sources::canonical();
-    let fixture =
-        fs::read(root.join("target/wasm32-unknown-unknown/release/nexus_source_fixture.wasm"))
-            .unwrap();
+    let fixture = fs::read(
+        std::env::var_os("NEXUS_REHEARSAL_SOURCE_WASM")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| {
+                root.join("target/wasm32-unknown-unknown/release/nexus_source_fixture.wasm")
+            }),
+    )
+    .unwrap();
     let pic = PocketIcBuilder::new()
         .with_nns_subnet()
         .with_application_subnet()
@@ -417,8 +422,10 @@ fn exact_deployed_module_preserves_paused_checkpoint_on_upgrade() {
     assert!(status_before.settings.controllers.contains(&primary));
     assert!(status_before.settings.controllers.contains(&recovery));
 
+    pic.stop_canister(reviewer, Some(primary)).unwrap();
     pic.upgrade_canister(reviewer, new, empty(), Some(primary))
         .unwrap();
+    pic.start_canister(reviewer, Some(primary)).unwrap();
     let after = pic.canister_status(reviewer, Some(recovery)).unwrap();
     assert_eq!(after.module_hash, Some(expected_new.to_vec()));
     assert_eq!(
@@ -459,23 +466,25 @@ fn exact_deployed_module_preserves_paused_checkpoint_on_upgrade() {
         frontend.verify_legacy(&pic, recovery);
         frontend.upgrade_and_rollback(&pic, primary, recovery);
         verify_retained_state();
-        pic.upgrade_canister(reviewer, old, empty(), Some(primary))
-            .unwrap();
-        let rolled_back = pic.canister_status(reviewer, Some(recovery)).unwrap();
-        assert_eq!(rolled_back.module_hash, Some(expected_old.to_vec()));
-        assert_eq!(
-            encode_one(&rolled_back.settings).unwrap(),
-            encode_one(&status_before.settings).unwrap()
-        );
-        assert_eq!(
-            rolled_back.memory_metrics.stable_memory_size,
-            status_before.memory_metrics.stable_memory_size
-        );
-        verify_retained_state();
-        println!(
-            "Restored exact prior reviewer. Controller settings, stable pages, checkpoint and retained evidence matched."
-        );
     }
+    pic.stop_canister(reviewer, Some(primary)).unwrap();
+    pic.upgrade_canister(reviewer, old, empty(), Some(primary))
+        .unwrap();
+    pic.start_canister(reviewer, Some(primary)).unwrap();
+    let rolled_back = pic.canister_status(reviewer, Some(recovery)).unwrap();
+    assert_eq!(rolled_back.module_hash, Some(expected_old.to_vec()));
+    assert_eq!(
+        encode_one(&rolled_back.settings).unwrap(),
+        encode_one(&status_before.settings).unwrap()
+    );
+    assert_eq!(
+        rolled_back.memory_metrics.stable_memory_size,
+        status_before.memory_metrics.stable_memory_size
+    );
+    verify_retained_state();
+    println!(
+        "Restored exact prior reviewer. Controller settings, stable pages, checkpoint and retained evidence matched."
+    );
     println!(
         "Exact old and new compressed artifacts verified. Cursor {}, target {}, unpublished. All {} fixture observations (including head 1 and last Registry observation {}), a {}-byte Governance blob, full controller settings and {} stable pages preserved. Collector remained disabled and without a lease across 24h.",
         before.ingested_through,

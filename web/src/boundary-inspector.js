@@ -12,7 +12,7 @@ import { proposerStatement, statements } from './proposer-statement.js';
 import { acceptScopedActivity, interactionChecks, nextActivityAttempt } from './review-checks.js';
 import { draftsByScene } from './review-drafts.js';
 import { captureBoundarySnapshot } from './review-capture.js';
-import { saveReviewCase } from './review-case-store.js';
+import { caseRecord, insertCaseRow, readCases, saveReviewCase, writeCaseRowsIf } from './review-case-store.js';
 import { boundaryModel } from './boundary-model.js';
 import { markdownEditor } from './review-export.js';
 import { mapLocations } from './review-map.js';
@@ -96,7 +96,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
     return map?.section;
   }
 
-  function select(ids, publish, force = false) {
+  function select(ids, publish, force = false, prepared) {
     send = publish;
     latest = ids;
     if (historical) {
@@ -121,32 +121,33 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
     emit({ kind: 'loading', message: 'Resolving the exact Boundary Registry pin.' });
     content.replaceChildren(el('p', 'Checking the authoritative role roster and pinned records…'));
     // A recent source-observed statement is useful while the complete comparison runs.
-    if (ids.length === 1) void call(active, client => client.observed_proposal_purpose(BigInt(ids[0])))
+    if (!prepared && ids.length === 1) void call(active, client => client.observed_proposal_purpose(BigInt(ids[0])))
       .then(reply => {
         const early = option(reply ?? []);
         if (active() && early && header.childElementCount === 1) header.append(
           el('p', 'Earlier Governance observation · ' + time(early.observed_at)),
           proposerStatement(statements([[early.proposal]])[0]));
       }).catch(() => {});
-    void run().catch(error => {
+    return run().catch(error => {
       if (!active()) return;
       emit({ kind: 'unavailable', retryable: true, reason: error.message });
-      content.replaceChildren(el('p', error.message), action('Retry Boundary evidence', () => select(ids, send, true)));
+      content.replaceChildren(el('p', error.message), ...(!prepared ? [action('Retry Boundary evidence', () => select(ids, send, true))] : []));
     });
 
     async function run() {
       const progress = el('p', 'Checking the authoritative role roster and pinned records…');
       content.replaceChildren(progress);
-      const reply = await acquireBoundary(call, active, ids, { legacy: local || !!replay,
+      const reply = prepared ? undefined : await acquireBoundary(call, active, ids, { legacy: local || !!replay,
         waiting: () => { progress.textContent = 'Waiting for the reviewer to finish its current request…'; },
         checkpoint: pin => { progress.textContent = 'Original Boundary roster checkpoint retained at Registry ' + pin
           + '. Checking pinned records and final Governance evidence…'; } });
-      if (!active() || !reply) return;
-      const live = result(reply);
+      if (!active() || (!prepared && !reply)) return;
+      const live = prepared?.response ?? result(reply);
       if ('Err' in live.outcome) throw new Error(liveError(live.outcome.Err));
       const evidence = live.outcome.Ok;
       const texts = statements([evidence.proposals.map(row => row.text)]);
-      header.replaceChildren(...evidence.proposals.map((row, i) => el('div',
+      header.replaceChildren(...(prepared ? [el('p', prepared.historical ? 'Saved certified Boundary evidence' : 'Certified prepared Boundary evidence')] : []),
+        ...evidence.proposals.map((row, i) => el('div',
         el('h3', dashboardLink('proposal', String(row.evidence.id), '#' + row.evidence.id), ' · ' + (texts[i].title ?? 'Boundary membership')),
         el('p', (lifecycle[row.evidence.lifecycle_status] ?? 'Lifecycle unavailable') + ' · observed ' + time(row.evidence.observed_at_nanos)),
         option(row.failure) ? el('p', option(row.failure)) : null, proposerStatement(texts[i]))));
@@ -165,6 +166,10 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
         throw new Error('The Boundary comparison input did not match its accepted digest.');
       }
       if (!active()) return;
+      const preparedCase = prepared?.captured;
+      const preparedDraftKey = preparedCase && 'draft/' + preparedCase.id;
+      const preparedDraft = preparedDraftKey && ((await readCases()).find(row => row.key === preparedDraftKey)?.draft ?? {});
+      if (!active()) return;
       let orderIndex = 0, stage = 0, discovery, editor, offered, scene;
       const body = el('div');
       const checkPanel = el('div');
@@ -180,9 +185,12 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
         if (generate.disabled || !active()) return;
         captureButton.disabled = true;
         try {
-          await saveReviewCase(await captureBoundarySnapshot({ ...scene, interactions: interactionChecks(discovery) }, live));
-          await onCapture?.();
-          captureNotice.textContent = 'Accepted evidence saved in Saved reviews.';
+          if (preparedCase) await insertCaseRow(caseRecord(preparedCase), active);
+          else await saveReviewCase(await captureBoundarySnapshot({ ...scene, interactions: interactionChecks(discovery) }, live));
+          if (active()) {
+            await onCapture?.();
+            captureNotice.textContent = 'Accepted evidence saved in Saved reviews.';
+          }
         } catch (error) { captureNotice.textContent = error.message; }
         finally { captureButton.disabled = generate.disabled; }
       });
@@ -194,9 +202,10 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
       content.replaceChildren(...[status, styled('div', 'actions',
         evidence.scenarios.length > 1 ? el('label', 'Hypothetical order', orders) : null,
         evidence.scenarios.length > 1 ? el('label', 'Comparison state', stages) : null,
-        ids.length ? generate : null, ids.length && !replay && !local ? captureButton : null, captureNotice), reviewFields, body, ids.length ? checkPanel : null, sourceReceipts(live)].filter(Boolean));
+        ids.length ? generate : null, prepared ? preparedCase && !prepared.historical ? captureButton : null
+          : ids.length && !replay && !local ? captureButton : null, captureNotice), reviewFields, body, ids.length ? checkPanel : null, sourceReceipts(live)].filter(Boolean));
       render();
-      if (ids.length) void loadChecks();
+      if (ids.length && !prepared) void loadChecks();
 
       function render() {
         reviewFields.hidden = true;
@@ -230,7 +239,7 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
           membership: 'Registered Boundary pool · ' + model.selectedCount + ' nodes',
           geography: mapLocations(model.members, model.countries), rosterObservation: pool.roster_observation,
           calculationInput: encoded, final: verified ?? [], proposals: evidence.proposals, receipts: live.receipts };
-        generate.disabled = !verified || !step || !proposed || !!issues.length;
+        generate.disabled = !verified || !step || !proposed || !!issues.length || (!!prepared && !preparedCase);
         captureButton.disabled = generate.disabled;
         const resolved = !generate.disabled && resolveReviewEvidence(undefined, undefined, undefined, scene);
         const rosterReceipt = live.receipts.find(row => row.id === pool.roster_observation);
@@ -289,13 +298,20 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
         const snapshot = { ...scene, interactions: interactionChecks(discovery) };
         const draftKey = JSON.stringify([boundaryPool, evidence.proposals.map(row => [String(row.evidence.id), hex(row.evidence.payload_hash)]),
           scene.scope.ids, scene.scope.step]);
-        const draft = editDraft(draftKey);
+        const draft = preparedCase ? { draft: preparedDraft, changed: () => {
+          const value = { ...preparedDraft };
+          const bytes = new TextEncoder().encode(JSON.stringify(value)).length;
+          if (bytes > 48 * 1024) { status.textContent = 'Draft is too large to save.'; return; }
+          void writeCaseRowsIf(active, { key: preparedDraftKey, draft: value, bytes }).catch(error => {
+            if (active()) status.textContent = error.message;
+          });
+        } } : editDraft(draftKey);
         editor = snapshot;
         offered = discovery;
         note.textContent = snapshot.interactions.observedAt ? 'Report checks observed ' + snapshot.interactions.observedAt : snapshot.interactions.overview;
         const controls = markdownEditor(snapshot, draft.draft, () => active() && editor === snapshot && !generate.disabled,
           draft.changed, { technical: boundaryTechnical, packageSaved: onCapture,
-            capture: replay || local ? undefined : () => captureBoundarySnapshot(snapshot, live) });
+            capture: preparedCase ? async () => preparedCase : replay || local ? undefined : () => captureBoundarySnapshot(snapshot, live) });
         reviewFields.replaceChildren(el('h3', 'Prepare Boundary review'), note, update, controls);
         update.hidden = true;
         reviewFields.hidden = false;
@@ -327,6 +343,10 @@ export function mountBoundaryInspector(call, { embedded = false, local = false, 
   }
 
   return { section, select, showHistorical,
+    openPrepared(id, response, captured, historical = false) {
+      return select([id], undefined, true, { response, captured, historical });
+    },
+    dispose() { generation++; map?.dispose(); },
     returnToLive() { historical = false; select(latest, send, true); },
     configure(value, publish) {
       try { select(value?.kind === 'ready' ? readBoundarySubject(value) : undefined, publish); }

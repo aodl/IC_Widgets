@@ -2,7 +2,7 @@ export function widgetBuild() {
   const view = process.env.IC_WIDGET_EMBED_VIEW;
   const host = process.env.IC_WIDGET_HOST_ORIGIN;
   if (!view && !host) return null;
-  if (!['proposal', 'subnet', 'map', 'performance', 'activity', 'inspector', 'firewall'].includes(view) || !host) throw new Error('Select a widget embed view and its exact Nexus host origin.');
+  if (!['proposal', 'subnet', 'map', 'performance', 'activity', 'inspector', 'firewall', 'node'].includes(view) || !host) throw new Error('Select a widget embed view and its exact Nexus host origin.');
   return { view, host: certifiedWidgetOrigin(host) };
 }
 

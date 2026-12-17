@@ -9,6 +9,7 @@ fn main() {
         "IC_WIDGET_EMBED_VIEW",
         "IC_WIDGET_HOST_ORIGIN",
         "IC_WIDGET_FIREWALL_HOST_ORIGIN",
+        "IC_WIDGET_PREPARED_OVERVIEW",
     ] {
         println!("cargo:rerun-if-env-changed={name}");
     }
@@ -17,8 +18,20 @@ fn main() {
         "src",
         "index.html",
         "node-map.html",
+        "node-details.html",
         "activity.html",
         "firewall.html",
+        "prepared-overview.html",
+        "prepared-result-summary.mjs",
+        "prepared-spike-catalogue.mjs",
+        "prepared-spike-client.mjs",
+        "prepared-spike-page.mjs",
+        "prepared-spike-proof.mjs",
+        "prepared-spike-publication.mjs",
+        "prepared-spike-review.mjs",
+        "prepared-spike-view.mjs",
+        "../prototypes/proposal-overview/committee.js",
+        "../prototypes/proposal-overview/style.css",
         "reviewer-experience.css",
         "review-library.css",
         "styles.css",

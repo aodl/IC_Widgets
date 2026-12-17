@@ -1,5 +1,5 @@
 import { IDL } from '@icp-sdk/core/candid';
-import { analyzeFirewall, decodeFirewallPayload, firewallAnalysis, firewallRegistryArgument, registryFirewallRecord } from './firewall-analysis.js';
+import { analyzeFirewall, decodeFirewallPayload, describePreparedFirewall, firewallAnalysis, firewallRegistryArgument, registryFirewallRecord } from './firewall-analysis.js';
 import { sha256 } from './review-case.js';
 import { hex, option, principal } from './view.js';
 
@@ -46,7 +46,7 @@ export function firewallInput(reply) {
   };
 }
 
-export async function inspectFirewall(input) {
+export async function inspectFirewall(input, projection) {
   if (input?.schema !== firewallSchema || input.analysis !== firewallAnalysis || !/^[1-9][0-9]{0,19}$/.test(input.id) || BigInt(input.id) > 0xffffffffffffffffn) {
     throw new Error('Unsupported firewall case schema or proposal ID.');
   }
@@ -88,7 +88,9 @@ export async function inspectFirewall(input) {
         && BigInt(last.id) > BigInt(row.id) && BigInt(last.observedNs) >= BigInt(row.observedNs))));
     if (!ordered) throw new Error('The recorded source sequence did not bracket the Registry read.');
     result.registry = registry;
-    result.comparison = await analyzeFirewall(instruction, registry);
+    if (projection?.Err) return { ...result, limitation: projection.Err };
+    result.comparison = projection?.Ok ? describePreparedFirewall(instruction, registry, projection.Ok)
+      : await analyzeFirewall(instruction, registry);
     return result;
   } catch (error) {
     return { ...result, limitation: error.message };

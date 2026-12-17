@@ -32,6 +32,8 @@ jobs:
           cargo install --locked candid-extractor --version 0.1.6
       - run: npm --prefix web ci
       - run: cargo fmt --all -- --check
+      - name: Verify attended pilot reserve accounting
+        run: python3 -m unittest discover -s scripts -p test_prepared_pilot_reserves.py
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - run: cargo clippy --locked --workspace --target wasm32-unknown-unknown --all-features -- -D warnings
       - run: ./scripts/test-m0.sh

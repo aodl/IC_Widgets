@@ -89,6 +89,10 @@ export function captureBoundarySnapshot(snapshot, live) {
 
 async function boundaryCase(ids, call, active, fixture) {
   const live = unpack(await acquireBoundary(call, active, ids, { legacy: fixture }));
+  return captureBoundaryResponse(ids, live, fixture);
+}
+
+export function captureBoundaryResponse(ids, live, fixture = false) {
   const evidence = live.outcome.Ok;
   const pool = option(evidence.pool), final = option(evidence.final_verification)?.Ok;
   const scenario = evidence.scenarios[0], step = scenario?.steps[0];

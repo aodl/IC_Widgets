@@ -13,6 +13,7 @@ import { replayLabel } from './detail-model.js';
 import { mountReviewWorkspace } from './membership-details.js';
 import { mountPerformance } from './performance.js';
 import { nodeMap } from './map-interaction.js';
+import { nodeOutput } from './node-evidence.js';
 import { mountSubnetOverview } from './subnet-overview.js';
 import { inspectionSubjectProfile, proposalInput, proposalInputProfile, readInspectionSubject, subnetInputProfile } from './view-inputs.js';
 import { comparisonFilterLabels, composedOutputs, hasProfile, isSplitMode, mapSceneProfile, readNodeFilter, readReviewMode } from './composed-scope.js';
@@ -25,7 +26,11 @@ import { terminalOutcome, terminalSummary } from './terminal-outcome.js';
 import { action, branch, el, hex, option, principal, sourceReceipts, styled, time } from './view.js';
 
 const search = document.querySelector('#search');
-const widget = EMBED_WIDGET;
+const discoveryProposal = EMBED_WIDGET?.view === 'inspector' && window.top === window
+  ? new URLSearchParams(location.search).get('proposal') : null;
+const standaloneInspection = discoveryProposal && /^[1-9][0-9]{0,19}$/.test(discoveryProposal)
+  && BigInt(discoveryProposal) <= 18_446_744_073_709_551_615n;
+const widget = standaloneInspection ? null : EMBED_WIDGET;
 const inspectorWidget = widget?.view === 'inspector';
 const compositionFixture = LOCAL_REPLICA && inspectorWidget ? { compositionFixture: true } : undefined;
 const connectedReview = inspectorWidget || widget?.view === 'proposal';
@@ -90,6 +95,7 @@ const performance = mountPerformance(async (active, run) => {
 performance.visible(true);
 let publishScope;
 let latestOutputs;
+let publishSelectedNode = false;
 function publishOutputs(outputs) {
   latestOutputs = outputs;
   publishScope?.(outputs);
@@ -99,10 +105,16 @@ function publishEvidence(selection, scene, issue, filterScope, deferFilter) {
     : { kind: 'waiting', message: 'Waiting for accepted membership evidence' };
   const outputs = selection ? composedOutputs(selection, scene, filterScope) : { filter: state, scene: { ...state } };
   if (selection && deferFilter) outputs.filter = { kind: 'loading', message: 'Waiting for the inspector’s cross-proposal search' };
+  if (publishSelectedNode) outputs.node = nodeOutput();
   publishOutputs(outputs);
 }
 const overview = mountSubnetOverview({ call: remote, performance, replay: compositionFixture ?? activeReplay,
-  publish: (inspectorWidget || widget?.view === 'subnet') ? publishEvidence : undefined });
+  publish: (inspectorWidget || widget?.view === 'subnet') ? publishEvidence : undefined,
+  publishNode: widget?.view === 'subnet' ? evidence => {
+    if (!latestOutputs || !publishSelectedNode) return false;
+    publishOutputs({ ...latestOutputs, node: nodeOutput(evidence) });
+    return true;
+  } : undefined });
 const connectedFilter = el('select', Object.entries(comparisonFilterLabels).map(([value, label]) =>
   Object.assign(el('option', label), { value })));
 const connectedFilterControl = el('label', 'Connected Performance scope', connectedFilter);
@@ -889,8 +901,9 @@ if (widget) {
     document.querySelector('#subnet-overview').hidden = false;
     document.querySelector('#subnet-search').hidden = true;
     performance.visible(false);
-    acceptNexusHost(widget.host, (values, publish) => {
+    acceptNexusHost(widget.host, (values, publish, configuration) => {
       publishScope = undefined;
+      publishSelectedNode = configuration?.nodeDetails === 1;
       overview.clear();
       publishScope = publish;
       if (values.subnet?.kind !== 'ready') {
@@ -966,7 +979,7 @@ if (!widget && !bundledCase && !FIXTURE_REPLAY && !location.pathname.startsWith(
   const navigator = mountActivityNavigator(remote, {
     capture: rows => void library?.addObserved(rows.map(row => ({ ...row, domain: 'subnet' }))),
     open(id, subnet, observation, row) {
-      if ([7, 16, 56, 59].includes(option(row?.function ?? []))) {
+      if ([7, 16, 23, 56, 59].includes(option(row?.function ?? []))) {
         void openSubnetOperations().inspect(id);
         return;
       }
@@ -1060,4 +1073,8 @@ if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.st
     for (const button of Object.values(switches)) button.addEventListener('click', leaveBoundary);
     document.querySelector('#view-switch').append(action('API Boundary Membership', openBoundary));
   }
+}
+
+if (standaloneInspection && !activeReplay) {
+  openSubnetOperations().inspect(BigInt(discoveryProposal));
 }

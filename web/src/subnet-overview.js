@@ -1,12 +1,14 @@
 import { Principal } from '@icp-sdk/core/principal';
 import { dashboardLink } from './dashboard.js';
 import { liveError, result } from './client.js';
+import { nodeEvidence, observedRoster } from './node-evidence.js';
+import { nodeInspection } from './node-details.js';
 import { nodeMap } from './map-interaction.js';
 import { subnetSnapshot } from './node-snapshot.js';
 import { subnetInput } from './view-inputs.js';
 import { el, number, sourceReceipts, styled, time } from './view.js';
 
-export function mountSubnetOverview({ call, performance, replay, publish }) {
+export function mountSubnetOverview({ call, performance, replay, publish, publishNode }) {
   const form = document.querySelector('#subnet-search');
   const host = document.querySelector('#subnet-result');
   const status = document.querySelector('#subnet-status');
@@ -65,7 +67,11 @@ export function mountSubnetOverview({ call, performance, replay, publish }) {
         host.replaceChildren(styled('section', 'map-card',
           el('h2', 'Subnet ', dashboardLink('subnet', selection.subnet)),
           el('p', number(members.length) + ' members · Registry ' + number(version)),
-          el('p', detail), map?.section, sourceReceipts(response, { replay: !!replay })));
+          el('p', detail),
+          nodeInspection(members, node => nodeEvidence(node, { version, observedAt: clock,
+            revision: selection.revision + '/' + node.id, state: replay ? 'historical' : 'observed' },
+          observedRoster(selection.subnet)), { select: evidence => { return active() && publishNode?.(evidence); } }),
+          map?.section, sourceReceipts(response, { replay: !!replay })));
         map?.update({ key: selection.revision, members, countries });
         if (publish) publish(selection, { members, countries });
         else performance.scope(selection);

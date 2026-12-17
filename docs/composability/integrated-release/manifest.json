@@ -1,0 +1,102 @@
+{
+  "reviewerSource": {
+    "revision": "f7f3b068289aac2e1527b79d2f74b93acf1ca762",
+    "tree": "887e0ab68ecbbc5963ed0f15002f60e0babbf185"
+  },
+  "widgetSource": {
+    "revision": "792ff7b68c0d456f109b312fa2560f4a5875d746",
+    "tree": "f8755ab4963d267ec978df5299ecec7f8c68770e"
+  },
+  "nexusHostSource": "f406bf349375ab60dea5f18f747a27be0420c0e3",
+  "packages": {
+    "candidates/reviewer": {
+      "raw": {
+        "bytes": 8021548,
+        "sha256": "f923031c1897f4df4215f333cb3c3838016962366cac85319de35be8ea84e6ab"
+      },
+      "gzip": {
+        "bytes": 1438117,
+        "sha256": "e89b1ac7659e4e17962de894da5dfe8476bd3256b953040a9976cb19011db06a"
+      },
+      "usage": "canonical production sources"
+    },
+    "candidates/node": {
+      "raw": {
+        "bytes": 1731197,
+        "sha256": "c0824929ca41d13cfc018fbb0bdd62b2ba4f528df6650eb0af2f23ac1630c51d"
+      },
+      "gzip": {
+        "bytes": 610167,
+        "sha256": "3745e0e452cd6e457a504977882020646c9cd848c1662d90c2647e112c89e604"
+      },
+      "usage": "production Reviewer and production Nexus origin"
+    },
+    "candidates/subnet": {
+      "raw": {
+        "bytes": 2398973,
+        "sha256": "10d482fbfabd5b04f1ea59c82e698514044bb3f283cb718586805d6e786474e7"
+      },
+      "gzip": {
+        "bytes": 881601,
+        "sha256": "7d16c56cb983c8204c81bc3939cfdf2a8ab8ac45c3c719989c63ad530fc9a955"
+      },
+      "usage": "production Reviewer and production Nexus origin"
+    },
+    "rollback/reviewer": {
+      "raw": {
+        "bytes": 7928855,
+        "sha256": "a3e92f543bbfc713384b0b5bd65907ec31b76db191e26b354625d8fb46060b86"
+      },
+      "gzip": {
+        "bytes": 1438340,
+        "sha256": "9ad558b70333d5afd940b1b74dfd0ec1e9a94e2cab9a92234602cac048a26c1e"
+      },
+      "usage": "currently installed"
+    },
+    "rollback/nexus": {
+      "raw": {
+        "bytes": 1407084,
+        "sha256": "bbe4a46d67967eff301aa2f19387ad6bda52a85e0482be7ce7715d59cbd03c49"
+      },
+      "gzip": {
+        "bytes": 454246,
+        "sha256": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a"
+      },
+      "usage": "currently installed"
+    },
+    "disposable/node": {
+      "raw": {
+        "bytes": 1731197,
+        "sha256": "f8c7e44ad9a8ccc850eb5771f5a0ee015b680bd6b91fe095508eeee3bf7e5794"
+      },
+      "gzip": {
+        "bytes": 608023,
+        "sha256": "1f01961635b7a05aff5d859fea66a7e1ea881ac6a0bbd06677e0f98dcc616a08"
+      },
+      "usage": "disposable origins"
+    },
+    "disposable/subnet": {
+      "raw": {
+        "bytes": 2399101,
+        "sha256": "6ba2f87eb6e959ff3ab0369d09ce89ff08fe94994b0a1e82e951f89587f15596"
+      },
+      "gzip": {
+        "bytes": 878335,
+        "sha256": "5129135baba89360dea4c90a3e11cd8bef7eb3d89e0a19ba6a786cec9e1ed7c5"
+      },
+      "usage": "disposable origins"
+    },
+    "disposable/host": {
+      "raw": {
+        "bytes": 1383532,
+        "sha256": "63d3d3279d506c2652b06cf91318e5b145d52df2269e8bcc7a167409683a7bab"
+      },
+      "gzip": {
+        "bytes": 450090,
+        "sha256": "3ce4fae92878f5fcabba400f3b7d6ced10eb4069335aae3d34c2cce066d6b2af"
+      },
+      "usage": "disposable origins"
+    }
+  },
+  "productionNexusCatalogue": "The frozen disposable catalogue uses local origins. A production catalogue and exact package require approved production widget origins."
+}

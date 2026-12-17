@@ -1,17 +1,28 @@
 //! Bounded, request-local source reads. No archive or collector participates.
 mod activity;
 mod administration;
+mod operator_evidence;
 pub use administration::{
     AdministrationBinding, AdministrationObservation, AdministrationRelationships,
     AdministrationSelection,
 };
+mod assignment;
 mod boundary;
 mod capture;
 pub use capture::{BaselineReference, CapturedComparison, IncomingAssignment, IncomingCoverage};
 mod detail;
 mod firewall;
+mod node_details;
 pub use firewall::FirewallCapture;
+pub use node_details::NodeDetailsSnapshot;
 mod policy;
+#[cfg(feature = "prepared-results")]
+mod prepared_spike;
+#[cfg(feature = "prepared-results")]
+pub use prepared_spike::{
+    PreparedCatalogue, PreparedObservation, PreparedRead, PreparedSnapshot,
+    restore_prepared_certificate,
+};
 mod registry;
 mod split;
 pub use split::SplitObservation;
@@ -57,6 +68,7 @@ use crate::{Sources, budget::FLOOR, store};
 const SECOND: u64 = 1_000_000_000;
 const DEADLINE: u64 = 120 * SECOND;
 const PARALLEL: usize = 8;
+const SOURCE_WAIT_SECONDS: u64 = 10;
 const CALL_LIMIT: usize = 384;
 const SOURCE_BYTES: u64 = 4 * 1024 * 1024;
 const RESULT_BYTES: usize = 1024 * 1024;
@@ -207,13 +219,21 @@ impl Allowance {
     }
 
     fn consume_rate(&mut self, now: u64, amount: u64, rate: u64) -> bool {
+        self.consume_preserving(now, amount, rate, 0)
+    }
+
+    fn consume_preserving(&mut self, now: u64, amount: u64, rate: u64, reserve: u64) -> bool {
         let last = *self.last_refill.get_or_insert(now);
         let refill = now.saturating_sub(last) / self.refill_interval;
         self.last_refill = Some(last + refill * self.refill_interval);
         self.available = self
             .capacity
             .min(self.available.saturating_add(refill.saturating_mul(rate)));
-        if let Some(available) = self.available.checked_sub(amount) {
+        if let Some(available) = self
+            .available
+            .checked_sub(amount)
+            .filter(|left| *left >= reserve)
+        {
             self.available = available;
             true
         } else {
@@ -224,10 +244,21 @@ impl Allowance {
 
 struct RequestGuard(u64);
 
+#[cfg(feature = "prepared-results")]
+thread_local! {
+    static BACKGROUND_UNTIL: Cell<u64> = const { Cell::new(0) };
+    static FOREGROUND_WAIT_UNTIL: Cell<u64> = const { Cell::new(0) };
+}
+
 impl RequestGuard {
     fn acquire() -> Result<Self, String> {
         let now = time();
         if BUSY_UNTIL.get() > now {
+            #[cfg(feature = "prepared-results")]
+            if BACKGROUND_UNTIL.get() > now {
+                // Leave time for the existing foreground busy check and one retry.
+                FOREGROUND_WAIT_UNTIL.set(now.saturating_add(10 * SECOND));
+            }
             return Err("another on-demand request is running".into());
         }
         if canister_liquid_cycle_balance() < FLOOR {
@@ -240,12 +271,44 @@ impl RequestGuard {
         }
         let expiry = now.saturating_add(DEADLINE);
         BUSY_UNTIL.set(expiry);
+        #[cfg(feature = "prepared-results")]
+        FOREGROUND_WAIT_UNTIL.set(0);
+        Ok(Self(expiry))
+    }
+
+    // Charge an expensive optional acquisition against the shared ingress
+    // allowance, preserving enough ordinary admissions for other workflows.
+    fn charge_cold_work(amount: u64) -> Result<(), LiveError> {
+        if PUBLIC_UPDATES.with_borrow_mut(|budget| budget.consume_preserving(time(), amount, 1, 32))
+        {
+            Ok(())
+        } else {
+            Err(LiveError::PublicBudget)
+        }
+    }
+
+    #[cfg(feature = "prepared-results")]
+    fn background(cycle_reservation: u128) -> Result<Self, &'static str> {
+        let now = time();
+        if BUSY_UNTIL.get() > now || FOREGROUND_WAIT_UNTIL.get() > now {
+            return Err("Waiting for interactive review");
+        }
+        if canister_liquid_cycle_balance() < FLOOR.saturating_add(cycle_reservation) {
+            return Err("Waiting for liquid cycle reserve");
+        }
+        let expiry = now.saturating_add(DEADLINE);
+        BUSY_UNTIL.set(expiry);
+        BACKGROUND_UNTIL.set(expiry);
         Ok(Self(expiry))
     }
 }
 
 impl Drop for RequestGuard {
     fn drop(&mut self) {
+        #[cfg(feature = "prepared-results")]
+        if BACKGROUND_UNTIL.get() == self.0 {
+            BACKGROUND_UNTIL.set(0);
+        }
         if BUSY_UNTIL.get() == self.0 {
             BUSY_UNTIL.set(0);
         }
@@ -608,6 +671,47 @@ struct Reply {
     body: Result<Vec<u8>, String>,
 }
 
+#[cfg(feature = "prepared-results")]
+#[derive(Clone, CandidType, Deserialize)]
+pub struct PreparedSourceReply {
+    pub observation: u64,
+    pub argument: Vec<u8>,
+    pub reply: Option<Vec<u8>>,
+}
+
+#[cfg(feature = "prepared-results")]
+#[derive(Default)]
+struct PreparedSourceArchive {
+    bytes: usize,
+    overflow: bool,
+    replies: Vec<PreparedSourceReply>,
+}
+
+#[cfg(feature = "prepared-results")]
+impl PreparedSourceArchive {
+    fn record(&mut self, reply: PreparedSourceReply) {
+        const WIRE_BYTES: usize = 192 * 1024;
+        if self.overflow {
+            return;
+        }
+        self.bytes += reply.argument.len() + reply.reply.as_ref().map_or(0, Vec::len);
+        if self.bytes > WIRE_BYTES {
+            self.replies.clear();
+            self.overflow = true;
+        } else {
+            self.replies.push(reply);
+        }
+    }
+
+    fn lookup(&self, observation: u64) -> Option<&PreparedSourceReply> {
+        let index = self
+            .replies
+            .binary_search_by_key(&observation, |row| row.observation)
+            .ok()?;
+        self.replies.get(index)
+    }
+}
+
 struct Request {
     started_at: u64,
     deadline: u64,
@@ -618,6 +722,14 @@ struct Request {
     physical_calls: u32,
     cache: CacheUsage,
     receipts: Vec<LiveReceipt>,
+    #[cfg(feature = "prepared-results")]
+    prepared_sources: Option<PreparedSourceArchive>,
+    #[cfg(feature = "prepared-results")]
+    prepared_pin: Option<u64>,
+    #[cfg(feature = "prepared-results")]
+    retryable_source_rejections: u32,
+    #[cfg(feature = "prepared-results")]
+    scheduled: Option<prepared_spike::ScheduledRequest>,
 }
 
 impl Request {
@@ -632,7 +744,23 @@ impl Request {
             physical_calls: 0,
             cache: CacheUsage::default(),
             receipts: vec![],
+            #[cfg(feature = "prepared-results")]
+            prepared_sources: None,
+            #[cfg(feature = "prepared-results")]
+            prepared_pin: None,
+            #[cfg(feature = "prepared-results")]
+            retryable_source_rejections: 0,
+            #[cfg(feature = "prepared-results")]
+            scheduled: None,
         }
+    }
+
+    fn needs_wire_replies(&self) -> bool {
+        #[cfg(feature = "prepared-results")]
+        if self.prepared_sources.is_some() {
+            return true;
+        }
+        false
     }
 
     fn reuse_receipts(&mut self, receipts: &[LiveReceipt]) -> Result<Vec<u64>, LiveError> {
@@ -674,18 +802,22 @@ impl Request {
         LiveResponse {
             registry_version: self.version,
             outcome,
-            usage: LiveUsage {
-                started_at: self.started_at,
-                finished_at: time(),
-                calls: self.physical_calls,
-                source_bytes: self.bytes,
-                instructions: call_context_instruction_counter(),
-                balance_before: self.balance_before,
-                balance_after: canister_cycle_balance(),
-                peak_batch_reservation: self.peak_batch_reservation,
-                cache: Some(self.cache),
-            },
+            usage: self.usage(),
             receipts: self.receipts,
+        }
+    }
+
+    fn usage(&self) -> LiveUsage {
+        LiveUsage {
+            started_at: self.started_at,
+            finished_at: time(),
+            calls: self.physical_calls,
+            source_bytes: self.bytes,
+            instructions: call_context_instruction_counter(),
+            balance_before: self.balance_before,
+            balance_after: canister_cycle_balance(),
+            peak_batch_reservation: self.peak_batch_reservation,
+            cache: Some(self.cache.clone()),
         }
     }
 
@@ -713,20 +845,35 @@ impl Request {
             return Err(LiveError::CallLimit);
         }
         let mut replies = Vec::with_capacity(requests.len());
-        for batch in requests.chunks(PARALLEL) {
+        let parallel = PARALLEL;
+        #[cfg(feature = "prepared-results")]
+        let parallel = if self.scheduled.is_some() {
+            2
+        } else {
+            parallel
+        };
+        for batch in requests.chunks(parallel) {
             let seconds = self.deadline.saturating_sub(time()) / SECOND;
             if seconds == 0 {
+                #[cfg(feature = "prepared-results")]
+                if let Some(scheduled) = &mut self.scheduled {
+                    scheduled.job_deadline = true;
+                }
                 return Err(LiveError::Deadline);
             }
             let calls: Vec<_> = batch
                 .iter()
                 .map(|(_, args)| {
                     Call::bounded_wait(source, method)
-                        .change_timeout(seconds.min(10) as u32)
+                        .change_timeout(seconds.min(SOURCE_WAIT_SECONDS) as u32)
                         .with_raw_args(args)
                 })
                 .collect();
             let reservation = calls.iter().map(Call::get_cost).sum::<u128>();
+            #[cfg(feature = "prepared-results")]
+            if let Some(scheduled) = &mut self.scheduled {
+                scheduled.admit(self.balance_before, reservation)?;
+            }
             if canister_liquid_cycle_balance() < reservation.saturating_add(FLOOR) {
                 return Err(LiveError::CycleBalance);
             }
@@ -738,6 +885,14 @@ impl Request {
             }))
             .await;
             for ((item, args), (observed_at, response)) in batch.iter().zip(results) {
+                #[cfg(feature = "prepared-results")]
+                if response
+                    .as_ref()
+                    .err()
+                    .is_some_and(ic_cdk::call::CallErrorExt::is_immediately_retryable)
+                {
+                    self.retryable_source_rejections += 1;
+                }
                 let id = self.receipts.len() as u64 + 1;
                 let body = response
                     .map(|reply| reply.into_bytes())
@@ -764,6 +919,17 @@ impl Request {
                     reject: body.as_ref().err().cloned(),
                     reused: None,
                 });
+                #[cfg(feature = "prepared-results")]
+                if let Some(archive) = &mut self.prepared_sources
+                    && !archive.overflow
+                    && !(method == "get_changes_since" && item == "Recent routing shard keys")
+                {
+                    archive.record(PreparedSourceReply {
+                        observation: id,
+                        argument: args.clone(),
+                        reply: body.as_ref().ok().cloned(),
+                    });
+                }
                 replies.push(Reply {
                     id,
                     observed_at,
@@ -771,10 +937,18 @@ impl Request {
                     body,
                 });
             }
+            #[cfg(feature = "prepared-results")]
+            if let Some(scheduled) = &mut self.scheduled {
+                scheduled.check()?;
+            }
             if self.bytes + self.cache.reused_reply_bytes > SOURCE_BYTES {
                 return Err(LiveError::SourceBytes);
             }
             if time() >= self.deadline {
+                #[cfg(feature = "prepared-results")]
+                if let Some(scheduled) = &mut self.scheduled {
+                    scheduled.job_deadline = true;
+                }
                 return Err(LiveError::Deadline);
             }
         }

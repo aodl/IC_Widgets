@@ -1,0 +1,153 @@
+[
+  {
+    "cacheAllocation": 1454,
+    "cacheEvictions": 0,
+    "cacheHits": 0,
+    "cacheMisses": 2,
+    "candidates": 1,
+    "case": "127-independent-lookup",
+    "coverage": [
+      null,
+      0
+    ],
+    "logicalReceipts": 3,
+    "nanoseconds": 9750000000,
+    "observedPeakDrawdown": 110160711099,
+    "peakSourcePrepayment": 110114254306,
+    "physicalCalls": 3,
+    "pin": 137,
+    "replyBytes": 109,
+    "resultBytes": 1563,
+    "reusedBytes": 0,
+    "settledDecrease": 70786109
+  },
+  {
+    "cacheAllocation": 125911,
+    "cacheEvictions": 0,
+    "cacheHits": 2,
+    "cacheMisses": 128,
+    "candidates": 1,
+    "case": "127-cold-consensus",
+    "coverage": [
+      127,
+      127
+    ],
+    "logicalReceipts": 131,
+    "nanoseconds": 58500000000,
+    "observedPeakDrawdown": 882642084920,
+    "peakSourcePrepayment": 880913950752,
+    "physicalCalls": 129,
+    "pin": 137,
+    "replyBytes": 32626,
+    "resultBytes": 26239,
+    "reusedBytes": 106,
+    "settledDecrease": 2007175963
+  },
+  {
+    "cacheAllocation": 125911,
+    "cacheEvictions": 0,
+    "cacheHits": 130,
+    "cacheMisses": 0,
+    "candidates": 1,
+    "case": "127-warm-independent-consumer",
+    "coverage": [
+      127,
+      127
+    ],
+    "logicalReceipts": 131,
+    "nanoseconds": 3250000000,
+    "observedPeakDrawdown": 110131810689,
+    "peakSourcePrepayment": 110114047690,
+    "physicalCalls": 1,
+    "pin": 137,
+    "replyBytes": 3,
+    "resultBytes": 26367,
+    "reusedBytes": 32729,
+    "settledDecrease": 72586188
+  },
+  {
+    "cacheAllocation": 127365,
+    "cacheEvictions": 0,
+    "cacheHits": 128,
+    "cacheMisses": 2,
+    "candidates": 1,
+    "case": "127-canonical-absence",
+    "coverage": [
+      127,
+      127
+    ],
+    "logicalReceipts": 131,
+    "nanoseconds": 9750000000,
+    "observedPeakDrawdown": 110160776609,
+    "peakSourcePrepayment": 110114254306,
+    "physicalCalls": 3,
+    "pin": 137,
+    "replyBytes": 109,
+    "resultBytes": 26334,
+    "reusedBytes": 32623,
+    "settledDecrease": 101796740
+  },
+  {
+    "cacheAllocation": 0,
+    "cacheEvictions": 0,
+    "cacheHits": 0,
+    "cacheMisses": 0,
+    "candidates": 1,
+    "case": "refuse-superseded-pin",
+    "coverage": null,
+    "logicalReceipts": 1,
+    "nanoseconds": 3250000000,
+    "observedPeakDrawdown": 110131704113,
+    "peakSourcePrepayment": 110114047690,
+    "physicalCalls": 1,
+    "pin": 142,
+    "replyBytes": 3,
+    "resultBytes": 1131,
+    "reusedBytes": 0,
+    "settledDecrease": 39159562
+  },
+  {
+    "cacheAllocation": 257543,
+    "cacheEvictions": 0,
+    "cacheHits": 0,
+    "cacheMisses": 138,
+    "candidates": 4,
+    "case": "129-cold-batch-with-missing-evidence",
+    "coverage": [
+      129,
+      128
+    ],
+    "logicalReceipts": 139,
+    "nanoseconds": 68250000000,
+    "observedPeakDrawdown": 882883499522,
+    "peakSourcePrepayment": 880913950752,
+    "physicalCalls": 139,
+    "pin": 142,
+    "replyBytes": 32974,
+    "resultBytes": 28281,
+    "reusedBytes": 0,
+    "settledDecrease": 2164837386
+  },
+  {
+    "cacheAllocation": 257543,
+    "cacheEvictions": 0,
+    "cacheHits": 136,
+    "cacheMisses": 1,
+    "candidates": 4,
+    "case": "129-warm-projection-with-missing-evidence",
+    "coverage": [
+      129,
+      128
+    ],
+    "logicalReceipts": 138,
+    "nanoseconds": 6500000000,
+    "observedPeakDrawdown": 110147471311,
+    "peakSourcePrepayment": 110114254306,
+    "physicalCalls": 2,
+    "pin": 142,
+    "replyBytes": 12,
+    "resultBytes": 28224,
+    "reusedBytes": 32953,
+    "settledDecrease": 91672074
+  }
+]

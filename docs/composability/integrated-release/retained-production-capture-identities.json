@@ -1,0 +1,23 @@
+{
+  "145693": {
+    "sha256": "a10a9b05a5509c314b70603aee3f748c1034cc3f4f68cd308263a79037a222a1",
+    "registryVersion": 67319,
+    "firstReceiptObservedAtNs": "1797271883621595706",
+    "lastReceiptObservedAtNs": "1797271900344441979",
+    "receiptCount": 7
+  },
+  "145694": {
+    "sha256": "f1827693ca860c1b79ae3a0e119fe7f7b0e967a752ff9f517f2335c4ce7adb93",
+    "registryVersion": 67319,
+    "firstReceiptObservedAtNs": "1797271905490497900",
+    "lastReceiptObservedAtNs": "1797271922346998088",
+    "receiptCount": 7
+  },
+  "145695": {
+    "sha256": "c58dc88fcf363dce4d1aab7402d0a43353090d4699402de3da6b0ccc7074add5",
+    "registryVersion": 67319,
+    "firstReceiptObservedAtNs": "1797271817884017974",
+    "lastReceiptObservedAtNs": "1797271878313683211",
+    "receiptCount": 9
+  }
+}

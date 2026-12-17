@@ -1,7 +1,7 @@
 import { IDL } from '@icp-sdk/core/candid';
 import { idlFactory } from './reviewer.did.js';
 import { liveError, result } from './client.js';
-import { memberEvidence, metrics, shortIds } from './detail-model.js';
+import { memberEvidence, membershipTopology, metrics, shortIds } from './detail-model.js';
 import { sha256 } from './review-case.js';
 import { branch, hex, option, principal, time } from './view.js';
 
@@ -34,7 +34,7 @@ function metricsFor(state) {
         descriptive: coefficient(option(row.greater_than_one_third)),
         consensus: coefficient(option(row.fault_budget_plus_one)) };
     }),
-    distances: { known: state.distances.known_nodes, meanMetres: option(state.distances.mean_metres),
+    distances: { known: state.distances.known_nodes, pairs: Number(state.distances.valid_pairs), possiblePairs: Number(state.distances.total_pairs), meanMetres: option(state.distances.mean_metres),
       minimumMetres: option(state.distances.minimum_metres), maximumMetres: option(state.distances.maximum_metres) },
   };
 }
@@ -128,7 +128,7 @@ export async function openSplitCase(record, { acceptedDigest, validate } = {}) {
       DataCenters: new Map(data.data_centers.map(row => [row[0], row])),
     };
     const labels = shortIds(parent);
-    const child = state => ({ metrics: metricsFor(state), members: nodes(state.members).map(id => ({
+    const child = state => ({ metrics: metricsFor(state), topology: membershipTopology(remaining.baseline, state), members: nodes(state.members).map(id => ({
       ...memberEvidence(evidence, id, 'Retained', { work: 'settled' }), label: labels.get(id),
     })) });
     comparison = { parent: metricsFor(remaining.baseline), remaining: child(remaining.selected), destination: child(destination.selected) };

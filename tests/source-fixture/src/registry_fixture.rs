@@ -87,6 +87,45 @@ pub fn direct_head() -> Option<u64> {
     DIRECT.with_borrow(|direct| direct.as_ref().map(|direct| direct.version))
 }
 
+pub fn direct_routing_changes(after: u64) -> Option<HighCapacityRegistryGetChangesSinceResponse> {
+    DIRECT.with_borrow(|direct| {
+        let direct = direct.as_ref()?;
+        // Other fixture modes retain their dedicated changes-page replay.
+        direct
+            .rows
+            .keys()
+            .any(|key| key.starts_with(b"canister_ranges_"))
+            .then(|| {
+                let deltas = direct
+                    .rows
+                    .iter()
+                    .filter_map(|(key, changes)| {
+                        let values: Vec<_> = changes
+                            .iter()
+                            .filter(|(version, _)| *version > after)
+                            .map(|(version, value)| {
+                                value.clone().unwrap_or(HighCapacityRegistryValue {
+                                    version: *version,
+                                    content: Some(Content::DeletionMarker(true)),
+                                    timestamp_nanoseconds: 0,
+                                })
+                            })
+                            .collect();
+                        (!values.is_empty()).then(|| HighCapacityRegistryDelta {
+                            key: key.clone(),
+                            values,
+                        })
+                    })
+                    .collect();
+                HighCapacityRegistryGetChangesSinceResponse {
+                    version: direct.version,
+                    error: None,
+                    deltas,
+                }
+            })
+    })
+}
+
 pub fn direct_value(
     request: &RegistryGetValueRequest,
 ) -> Option<HighCapacityRegistryGetValueResponse> {
