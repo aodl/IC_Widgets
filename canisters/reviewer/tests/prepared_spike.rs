@@ -6366,3 +6366,6 @@ fn ordinary_review_completes_original_pin_and_observes_lifecycle_while_paused() 
         "Completed 132 original-pin memberships after Registry advancement and checked executed voting and closure while paused."
     );
 }
+
+#[path = "support/package_b_qualification.rs"]
+mod package_b_qualification;

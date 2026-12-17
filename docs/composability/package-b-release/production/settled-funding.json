@@ -1,0 +1,20 @@
+{
+  "ledgerBlock": 41103795,
+  "mintedCycles": 6774088400,
+  "totalDebitE8s": 631476,
+  "postTopUpLiquidCycles": 652696549070,
+  "gateCycles": 651683341831,
+  "postTopUpMarginCycles": 1013207239,
+  "postTopUpReservedCycles": 0,
+  "signedSampleTime": "2026-12-17T13:26:03.391Z",
+  "intent": {
+    "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+    "preTopUpLiquidCycles": 645922460670,
+    "freshShortfallCycles": 5760881161,
+    "oneIdleDayMarginCycles": 1013202781,
+    "expectedCyclesPerE8s": 10900,
+    "amountE8s": 621476,
+    "feeE8s": 10000,
+    "createdAtNanos": 1797513921526793685
+  }
+}
