@@ -6118,6 +6118,23 @@ fn ordinary_review_completes_original_pin_and_observes_lifecycle_while_paused() 
         .unwrap();
     assert!(eight.proposals.iter().any(|row| row.id == proposal));
     assert!(browse((proposal..proposal + 9).collect()).is_err());
+    let unobserved = 999_991_u64;
+    for _ in 0..2 {
+        let response = browse(vec![proposal, unobserved]).unwrap();
+        assert!(response.receipts.iter().any(|receipt| {
+            receipt.method == "get_proposal_info" && receipt.item == unobserved.to_string()
+        }));
+        let activity = response.outcome.unwrap();
+        assert!(activity.proposals.iter().any(|row| row.id == proposal));
+        assert!(
+            activity
+                .retained_lifecycle
+                .unwrap()
+                .iter()
+                .all(|row| row.id != unobserved),
+            "a failed directed observation does not establish a lifecycle fact"
+        );
+    }
     let during = discover();
     assert!(
         during.proposals.iter().any(|row| row.id == proposal
