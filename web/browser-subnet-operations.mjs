@@ -282,6 +282,7 @@ try {
     assert.equal(manifest.rosters.destination.basis, 'observed registered roster');
     assert.notEqual(manifest.rosters.result.image, manifest.rosters.destination.image);
     await button('Copy review Markdown').click();
+    await review.locator('.status').filter({ hasText: /^Review Markdown (copied|selected for manual copying)/ }).waitFor();
     if (profile === 'inspector') {
       const generated = review.getByLabel('Generated Markdown');
       await generated.waitFor();
