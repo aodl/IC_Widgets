@@ -87,6 +87,14 @@ try {
   await subnetInput.fill(subnetId);
   await page.getByRole('button', { name: 'Load subnet', exact: true }).click();
   await page.getByText('Subnet loaded.', { exact: true }).waitFor();
+  if (process.env.EXPECT_REGISTERED_TOPOLOGY === '1') {
+    const beforeDisclosure = ingress.length;
+    await page.getByText('Registered decentralisation', { exact: true }).click();
+    await page.getByText('0 of 78 registered pairs · known pairs only.', { exact: true }).waitFor();
+    await page.getByText('Largest share', { exact: true }).first().waitFor();
+    await page.screenshot({ path: join(out, '390-registered-topology.png') });
+    assert.equal(ingress.length, beforeDisclosure);
+  }
   await page.screenshot({ path: join(out, '390-direct-subnet.png') });
 
   await page.setViewportSize({ width: 1280, height: 920 });
