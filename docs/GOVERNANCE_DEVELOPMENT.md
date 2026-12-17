@@ -26,6 +26,14 @@ The 18:17 UTC scheduled scan ran autonomously and discovered #145762 with six so
 
 The installed cron entry is the single regular control for both observation and handoff. Comment or restore it with `crontab -e`, or run only the deterministic monitor when automatic drafting should be disabled.
 
+### Check for an attended preparation workload
+
+Run `python3 scripts/governance-development-monitor.py --state <local-state.json> --preparation-opportunity` after discovery. It reads the saved scan with no Governance, Registry or model calls. A scan is eligible for this check for 15 minutes. A newer interrupted or failed scan yields `unavailable`, and the last successful scan remains available for historical inspection.
+
+The report lists undecided proposals observed in both listing scopes with a supported scheduled action, a known executable and an effective future voting deadline. It orders candidates by effective deadline. Supported actions with an omitted executable or unknown deadline are reported separately. An executed proposal can still accept votes and be an editorial lead without being suitable for a new pre-execution capture. The scheduled-action list follows Reviewer's preparation dispatch, which covers fewer actions than Inspector's ordinary review routes. Recheck that list if the installed preparation dispatcher changes.
+
+Treat candidates as leads for a fresh native lifecycle and reserve preflight under the attended runbook. This check grants no activation or funding authority and does not establish Registry evidence. An old or incomplete observation cannot establish that a pilot would have no useful workload.
+
 ## Current queue
 
 | Priority | Work | Evidence and boundary |
