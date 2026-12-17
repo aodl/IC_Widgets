@@ -31,34 +31,38 @@ export function creationReview({ instruction, evidence }, pin, bracket) {
 
 export function creationFindings(creation, pin) {
   const { members, type, requestedId, dkgSubnet, topology, consensus, nodes, checked, listed, complete } = creation;
+  const outcome = 'The executable proposes a ' + type + ' subnet with ' + members.length + ' nodes.';
+  const identity = requestedId ? 'Requested subnet ID ' + requestedId + '.' : 'Initial key generation would produce the subnet ID.';
   const lines = [
-    'The executable proposes a ' + type + ' subnet with ' + members.length + ' nodes.',
-    requestedId ? 'Requested subnet ID ' + requestedId + '.' : 'Initial key generation would produce the subnet ID.',
-    dkgSubnet && 'The executable requests initial key generation on subnet ' + dkgSubnet + '.',
-    'These are proposed nodes. The review does not establish that the subnet was created or is ready to operate.',
+    outcome + ' ' + identity + (dkgSubnet ? ' The executable requests initial key generation on subnet ' + dkgSubnet + '.' : ''),
   ];
   if (!topology) {
     lines.push('No bracketed Registry evidence establishes the proposed roster’s registered topology or assignment.');
   } else {
-    lines.push(listed === undefined
-      ? 'Registry ' + pin + ' supplied ' + checked + ' checked consensus subnet rosters. The full list was unavailable.'
-      : 'At Registry ' + pin + ', cached evidence covered ' + checked + ' of ' + listed + ' listed consensus subnets.');
     const other = nodes.filter(node => node.subnets.length).length;
     const roles = nodes.filter(node => node.boundary === true).length;
     const absent = nodes.filter(node => node.registered === false).length;
-    if (other) lines.push('Existing consensus membership was observed for ' + other + ' of the proposed nodes.');
-    if (roles) lines.push('A registered API Boundary role was observed for ' + roles + ' of the proposed nodes.');
-    if (absent) lines.push('No pinned registration record was found for ' + absent + ' of the proposed nodes.');
+    const assignment = [
+      other && 'Existing consensus membership was observed for ' + other + ' of the proposed nodes.',
+      roles && 'A registered API Boundary role was observed for ' + roles + ' of the proposed nodes.',
+      absent && 'No pinned registration record was found for ' + absent + ' of the proposed nodes.',
+    ];
     if (nodes.some(node => node.subnets.length > 1
       || (node.subnets.length && (node.boundary === true || node.registered === false)))) {
-      lines.push('Some pinned assignment observations are inconsistent. Verify these nodes before execution.');
+      assignment.push('Some pinned assignment observations are inconsistent. Verify these nodes before execution.');
     }
-    if (!complete) lines.push('Unchecked consensus memberships prevent a complete unassigned finding.');
-    if (nodes.some(node => node.registered === undefined || node.boundary === undefined)) {
-      lines.push('Some node registrations or API Boundary roles could not be established.');
-    }
+    lines.push(assignment.filter(Boolean).join(' '));
+    lines.push([
+      listed === undefined
+        ? 'Registry ' + pin + ' supplied ' + checked + ' checked consensus subnet rosters. The full list was unavailable.'
+        : 'At Registry ' + pin + ', cached evidence covered ' + checked + ' of ' + listed + ' listed consensus subnets.',
+      !complete && 'Unchecked consensus memberships prevent a complete unassigned finding.',
+      nodes.some(node => node.registered === undefined || node.boundary === undefined)
+        && 'Some node registrations or API Boundary roles could not be established.',
+    ].filter(Boolean).join(' '));
     if (!consensus) lines.push('The registered distributions describe the proposed roster. Consensus thresholds are not applied to this subnet type.');
   }
+  lines.push('These are proposed nodes. The review does not establish that the subnet was created or is ready to operate.');
   return lines.filter(Boolean);
 }
 

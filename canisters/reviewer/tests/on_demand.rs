@@ -118,7 +118,7 @@ fn creation_inspection_uses_the_selected_roster_and_no_cold_subnet_survey() {
     use nexus_review_engine::RegisteredTopology;
     use serde::Deserialize;
 
-    #[derive(CandidType)]
+    #[derive(CandidType, Deserialize)]
     enum SubnetType {
         #[serde(rename = "application")]
         Application,
@@ -202,7 +202,7 @@ fn creation_inspection_uses_the_selected_roster_and_no_cold_subnet_survey() {
             nns_function: 1,
             payload: encode_one(instruction).unwrap(),
         }));
-    let capture = |proposal| {
+    let capture = |proposal: &ProposalInfo| {
         call::<()>(
             &pic,
             fixture,

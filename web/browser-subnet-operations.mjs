@@ -263,7 +263,9 @@ try {
     await summary.fill('Recorded Pending summary ' + profile);
     await button('Prepare and retain ZIP').click();
     try {
-      await button(/Download prepared ZIP/).first().waitFor();
+      // The first export encodes three full-size canvases serially. Headless
+      // Chromium can defer the encoding callbacks in the embedded context.
+      await button(/Download prepared ZIP/).first().waitFor({ timeout: 25000 });
     } catch (error) {
       throw new Error('Recorded Merge ZIP did not become available. ' + (await review.locator('.status').allTextContents()).join(' '),
         { cause: error });
@@ -506,7 +508,7 @@ try {
     assert.match(await review.innerText(), /Unchecked consensus memberships prevent a complete unassigned finding/);
     await review.getByText('Proposed roster topology', { exact: true }).click();
     assert.equal(await review.locator('.topology-dimension').getByText('Groups over one third').count(), 0);
-    await review.getByText('Proposed roster topology', { exact: true }).scrollIntoViewIfNeeded();
+    await review.getByText('Proposed roster topology', { exact: true }).evaluate(el => el.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: output + '/' + profile + '-creation-topology.png' });
     await button('Prepare and retain ZIP').click();
     await prepared.waitFor();
