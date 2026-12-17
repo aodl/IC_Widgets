@@ -50,7 +50,7 @@ The release workstreams share one queue. Refresh signed observation, authenticat
 | Inspector instructions | Released after its fresh gate with the exact Package B rollback preserved. [Release and protected margin](https://github.com/aodl/IC_Widgets/tree/b6252fb8709e268cddfc62f70eb5e2dbd2adc7/docs/prepared-proposal-overview/subnet-instruction-release/production) |
 | Phase allowance | Both top-ups settled at 0.27041529 ICP cumulative. The remaining 0.47958471 ICP is available only for justified work, including the finite evaluation when the opportunity and operating gates pass. [Verified expenditure ledger](operating-expenditure-20261217.md) |
 
-The topology integration in #54 is the qualification checkpoint underlying the deployed #55. The Inspector instruction source has a separate release record. Package B remains the explicit rollback for both components.
+The topology integration in #54 is the qualification checkpoint underlying the deployed #55. The scheduled closeouts verified the pinned heads and required hosted checks before merging both release histories. Package B remains the explicit rollback for both components. [Combined source merge](https://github.com/aodl/IC_Widgets/commit/ccb2ba950a86bf3eaf92871aeca5bff83c304db8) · [Inspector source merge](https://github.com/aodl/IC_Widgets/commit/714c2330e3dd3f180e244aaf3421a2fec64c53e9)
 
 ## Review changed proposals
 
