@@ -2,7 +2,7 @@ import { comparisonCaption, distanceHelp, distanceTitle, thresholdNote } from '.
 import { deltaNode, el, styled, table } from './view.js';
 
 export function topologyComparison({ dimensions, composition, distances }, title = 'Registered topology comparison',
-  { state, before = 'Before', after = 'Proposed' } = {}) {
+  { state, before = 'Before', after = 'Proposed', concentration = true } = {}) {
   const showStates = values => state ? (values?.[0] ?? 'Unavailable')
     : values?.map(value => value ?? 'Unavailable').join(' / ') ?? 'Unavailable';
   const states = state ?? before + ' / ' + after;
@@ -23,19 +23,21 @@ export function topologyComparison({ dimensions, composition, distances }, title
       ['Distinct groups', deltaNode(item.distinct)],
       ['Largest share', showStates(item.largestShares)],
       ['Nodes with missing grouping', deltaNode(item.unknown)],
-      ['Groups over one third', deltaNode(item.coefficient)],
+      ...(concentration ? [['Groups over one third', deltaNode(item.coefficient)]] : []),
     ]), el('details', el('summary', item.label + ' distribution'), figures([
       ['Largest group', deltaNode(item.largest)],
-      ['One-third node thresholds', showStates(item.thresholds)],
-      ['Groups at fault-budget threshold', deltaNode(item.faultBudgetCoefficient)],
-      ['Fault-budget node thresholds', showStates(item.faultBudgetThresholds)],
+      ...(concentration ? [
+        ['One-third node thresholds', showStates(item.thresholds)],
+        ['Groups at fault-budget threshold', deltaNode(item.faultBudgetCoefficient)],
+        ['Fault-budget node thresholds', showStates(item.faultBudgetThresholds)],
+      ] : []),
     ]), groups.length ? table(['Recorded group', 'Nodes'], groups.map(row => [row.group, deltaNode(row.delta)])) : null));
   }));
   return el('details', el('summary', title),
     el('p', meaning + ' A count or share marked ≥ is a recorded minimum.'),
     grid(['Provider', 'RegisteredCountry', 'RegisteredContinent']),
     unavailable.length ? el('p', 'Registered distributions unavailable for ' + unavailable.join(', ') + '.') : null,
-    el('p', thresholdNote),
+    concentration ? el('p', thresholdNote) : null,
     hasFacilities ? el('details', el('summary', 'Operators and data centres'), grid(facilityKeys)) : null,
     distances && el('details', el('summary', distanceTitle), el('p', distances.coverage), el('p', distanceHelp),
       table(['Registered distance', state || states], distances.columns.map(row => [row.label, deltaNode(row.delta)]))),

@@ -435,7 +435,7 @@ async fn check_assignments(
     })
 }
 
-fn registered<T>(record: &Record<T>) -> Option<bool> {
+pub(super) fn registered<T>(record: &Record<T>) -> Option<bool> {
     match record {
         Record::Unavailable { .. } => None,
         record => Some(record.value().is_some()),

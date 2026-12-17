@@ -1,4 +1,4 @@
-//! Function 7 and 59 instruction shapes at IC revision 208b86177fb0.
+//! Bounded Registry instruction projections for subnet operations.
 use candid::types::value::{IDLArgs, IDLValue};
 use candid::{CandidType, Principal, idl_hash};
 use nexus_domain::CanisterRange;
@@ -14,8 +14,128 @@ use crate::{
     },
 };
 
+pub const CREATE_SUBNET: i32 = 1;
 pub const UPDATE_SUBNET: i32 = 7;
 pub const MERGE_SUBNETS: i32 = 59;
+
+#[derive(Clone, Debug, CandidType, Deserialize, PartialEq, Eq)]
+pub struct CreateSubnetInstruction {
+    pub members: Vec<Principal>,
+    pub subnet_type: i32,
+    pub requested_subnet_id: Option<Principal>,
+    pub initial_dkg_subnet_id: Option<Principal>,
+}
+
+// These fields use the upstream Candid names and variant labels at
+// 48530014fe896aef904ed6ccb44110080d9276ee. Other settings stay in the wire reply.
+#[derive(CandidType, Deserialize)]
+struct CreateSubnetPayload {
+    node_ids: Vec<Principal>,
+    subnet_type: CreateSubnetType,
+    subnet_id_override: Option<Principal>,
+    initial_dkg_subnet_id: Option<Principal>,
+}
+
+#[derive(CandidType, Deserialize)]
+enum CreateSubnetType {
+    #[serde(rename = "application")]
+    Application,
+    #[serde(rename = "system")]
+    System,
+    #[serde(rename = "verified_application")]
+    VerifiedApplication,
+    #[serde(rename = "cloud_engine")]
+    CloudEngine,
+}
+
+pub fn create_subnet(action: &ExecuteNnsFunction) -> Result<CreateSubnetInstruction, String> {
+    use std::collections::BTreeSet;
+
+    if action.nns_function != CREATE_SUBNET || action.payload.len() > 64 * 1024 {
+        return Err("CreateSubnet instruction is outside the supported wire scope.".into());
+    }
+    let payload: CreateSubnetPayload = decode_candid(&action.payload)?;
+    if payload.node_ids.is_empty()
+        || payload.node_ids.iter().collect::<BTreeSet<_>>().len() != payload.node_ids.len()
+    {
+        return Err("The proposed node roster is empty or contains duplicates.".into());
+    }
+    Ok(CreateSubnetInstruction {
+        members: payload.node_ids,
+        subnet_type: match payload.subnet_type {
+            CreateSubnetType::Application => 1,
+            CreateSubnetType::System => 2,
+            CreateSubnetType::VerifiedApplication => 4,
+            CreateSubnetType::CloudEngine => 5,
+        },
+        requested_subnet_id: payload.subnet_id_override,
+        initial_dkg_subnet_id: payload.initial_dkg_subnet_id,
+    })
+}
+
+#[cfg(test)]
+mod creation_tests {
+    use super::*;
+    use candid::Encode;
+
+    // The unrelated fields model width subtyping on the real executable.
+    #[derive(CandidType)]
+    struct Wire {
+        node_ids: Vec<Principal>,
+        subnet_type: CreateSubnetType,
+        subnet_id_override: Option<Principal>,
+        initial_dkg_subnet_id: Option<Principal>,
+        max_ingress_messages_per_block: u64,
+        replica_version_id: String,
+    }
+
+    fn action(wire: &Wire) -> ExecuteNnsFunction {
+        ExecuteNnsFunction {
+            nns_function: CREATE_SUBNET,
+            payload: Encode!(wire).unwrap(),
+        }
+    }
+
+    #[test]
+    fn creation_preserves_requested_roster_order_and_optional_ids() {
+        let requested = Principal::from_slice(&[9]);
+        let first = Principal::from_slice(&[2]);
+        let second = Principal::from_slice(&[1]);
+        let mut wire = Wire {
+            node_ids: vec![first, second],
+            subnet_type: CreateSubnetType::Application,
+            subnet_id_override: None,
+            initial_dkg_subnet_id: Some(requested),
+            max_ingress_messages_per_block: 1000,
+            replica_version_id: "example".into(),
+        };
+        assert_eq!(
+            create_subnet(&action(&wire)).unwrap(),
+            CreateSubnetInstruction {
+                members: vec![first, second],
+                subnet_type: 1,
+                requested_subnet_id: None,
+                initial_dkg_subnet_id: Some(requested),
+            }
+        );
+        wire.subnet_type = CreateSubnetType::CloudEngine;
+        wire.subnet_id_override = Some(requested);
+        let result = create_subnet(&action(&wire)).unwrap();
+        assert_eq!(result.subnet_type, 5);
+        assert_eq!(result.requested_subnet_id, Some(requested));
+        wire.node_ids.push(first);
+        assert!(create_subnet(&action(&wire)).is_err());
+        wire.node_ids.clear();
+        assert!(create_subnet(&action(&wire)).is_err());
+        assert!(
+            create_subnet(&ExecuteNnsFunction {
+                nns_function: CREATE_SUBNET,
+                payload: vec![0; 16],
+            })
+            .is_err()
+        );
+    }
+}
 
 #[derive(Clone, Debug, CandidType, Deserialize, PartialEq, Eq)]
 pub struct MergeSubnets {

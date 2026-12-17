@@ -694,7 +694,7 @@ async function dispatchProposal(id, active, running) {
     if (!response.outcome.Ok) return { kind: 'failed', message: liveError(response.outcome.Err) };
     const row = response.outcome.Ok;
     const family = branch(row.kind);
-    if (family === 'SubnetOperation' && !option(row.operation)) {
+    if (family === 'SubnetOperation' && !option(row.operation) && !option(row.creation ?? [])) {
       return { kind: 'failed', message: row.issues[0] ?? 'The subnet operation instruction could not be interpreted.' };
     }
     let link;
