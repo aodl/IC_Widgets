@@ -52,3 +52,4 @@ jobs:
             "$evidence/registry-66961/technical-evidence.json" .local/qualification-recorded
           node web/browser-administration.mjs .local/qualification-host \
             web/test/fixtures/administration-browser .local/qualification-administration
+          node web/browser-subnet-operations.mjs .local/qualification-subnet-operations
