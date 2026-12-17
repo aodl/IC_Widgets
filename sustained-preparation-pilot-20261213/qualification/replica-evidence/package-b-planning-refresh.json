@@ -1,0 +1,56 @@
+{
+  "observationStartedAt": "2026-12-17T15:28:11Z",
+  "scope": "read-only planning observation",
+  "certifiedActive": false,
+  "targets": {
+    "reviewer": {
+      "id": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "module": "e89b1ac7659e4e17962de894da5dfe8476bd3256b953040a9976cb19011db06a",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "time": "2026-12-17T15:28:11.278Z",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "status": "running",
+      "liquid": 3244459149031,
+      "managementReserved": 0,
+      "stableBytes": 184614912,
+      "settingsMatchEarlierGate": true,
+      "projectedIdleCyclesPerDay": 15563859503,
+      "protectedPostInstallCycles": 1628385296192,
+      "completeInstallGate": 2413013757731,
+      "installMargin": 831445391300
+    },
+    "inspector": {
+      "id": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "module": "39748e61cc59a9ee2e0560fbba5d61aee7f2231765ae5cd5e5cfcc7f2f539f24",
+      "controllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "time": "2026-12-17T15:28:11.414Z",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "status": "running",
+      "liquid": 652614214477,
+      "managementReserved": 0,
+      "stableBytes": 0,
+      "settingsMatchEarlierGate": true,
+      "projectedIdleCyclesPerDay": 1013202781,
+      "protectedPostInstallCycles": 351678341831,
+      "completeInstallGate": 651683341831,
+      "installMargin": 930872646
+    }
+  },
+  "prospectivePilot": {
+    "allowance": 500000000000,
+    "timer": 230000000000,
+    "foregroundTemporary": 925000000000,
+    "foregroundContingency": 100000000000,
+    "twoHoursIdle": 1296988292,
+    "total": 3384682284484,
+    "gapAgainstIncumbent": 140223135453
+  }
+}

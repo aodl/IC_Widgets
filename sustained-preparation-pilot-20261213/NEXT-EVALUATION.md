@@ -6,11 +6,13 @@ The next supervisor requires the same unchanged certified policy key around each
 
 The replay retained all 42 prior production reserve verdicts after injecting 22 policy turnovers from adjacent saved observations. This tests the new pairing against the saved balance and policy series. The injected pairs and timing are controlled, because the actual failed pairs are unavailable. A separate two-process run exercised three sequences of reservation and settlement using the real pairing and reserve code, then verified pause for the same deadline on an injected hard shortfall. See the [qualification details](qualification/ACCOUNTING-TURNOVER.md).
 
-The [34-node rehearsal against the installed Package A bytes](qualification/REPLICA-ALIGNMENT.md) recovered from four real accounting transitions, served two certified results without duplicate acquisition, kept their original pins across two maintenance scans at a newer Registry head, and verified the signed same-window pause and settled resources. Keep the durable process tests and the focused expiry checks as separate evidence for their fault paths. Before live activation, confirm the rehearsal applies to the exact then-installed Reviewer and refresh the complete production reserve gate.
+The [34-node rehearsal against the installed Package A bytes](qualification/REPLICA-ALIGNMENT.md) recovered from four real accounting transitions, served two certified results without duplicate acquisition, kept their original pins across two maintenance scans at a newer Registry head, and verified the signed same-window pause and settled resources. Keep the durable process tests and the focused expiry checks as separate evidence for their fault paths. The [same rehearsal on the frozen Package B Reviewer](qualification/PACKAGE-B-ALIGNMENT.md) also passed through two maintenance scans, certified expiry and settlement. Confirm the installed identity and refresh the complete production reserve gate before any activation.
 
 ## Opening estimate
 
-At the Package B preflight observation, the incumbent Reviewer had 3,245,884,524,153 liquid cycles. Using the same protected floor, the established provisions yield this illustrative two-hour opening gate. It must be recalculated from the actual installed candidate and settled post-upgrade balance before either funding or activation is proposed.
+On 17 December at 15:28 UTC, the incumbent Reviewer had 3,244,459,149,031 liquid cycles and the signed catalogue showed preparation paused. The read-only refresh matched the installed Package A Reviewer and incumbent Inspector hashes, placement, controllers and settings to their earlier gate. Reviewer had 831,445,391,300 cycles above its Package B installation gate. Inspector had 930,872,646 cycles above its separate gate. [Planning observation](qualification/replica-evidence/package-b-planning-refresh.json)
+
+The same protected floor and established provisions yield this illustrative two-hour opening gate. Recalculate from the actual installed Reviewer, settled post-upgrade balance and fresh management and certified observations before proposing funding or activation.
 
 | Requirement | Cycles |
 | --- | ---: |
@@ -21,7 +23,7 @@ At the Package B preflight observation, the incumbent Reviewer had 3,245,884,524
 | Separate foreground contingency | 100,000,000,000 |
 | Two hours of projected idle cost | 1,296,988,292 |
 | Illustrative total | 3,384,682,284,484 |
-| Gap against the 17 December incumbent observation | 138,797,760,331 |
+| Gap against the 17 December incumbent observation | 140,223,135,453 |
 
 The two temporary provisions are working capital. The previous 10-minute run settled approximately 14.175 billion cycles in gross decrease, including its foreground request. It provides a planning reference, without proving the cost of a full window. Keep the eight slots, 250-billion per-job reservation, 500-billion window, and 960-billion daily allowance. Hold the existing on-chain expiry and verified pause path.
 

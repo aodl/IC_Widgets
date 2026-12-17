@@ -13,12 +13,16 @@ export POCKET_IC_BIN CARGO_TARGET_DIR
 export DFX_IDENTITY=codex_local CARGO_INCREMENTAL=0 PYTHONDONTWRITEBYTECODE=1
 export RAYON_NUM_THREADS=2 TOKIO_WORKER_THREADS=2 MALLOC_ARENA_MAX=2
 revision=dd883a459168d36064259c981074de09a0f5014d
-installed=e89b1ac7659e4e17962de894da5dfe8476bd3256b953040a9976cb19011db06a
+case "${4:-package-a}" in
+    package-a) reviewer_hash=e89b1ac7659e4e17962de894da5dfe8476bd3256b953040a9976cb19011db06a ;;
+    package-b) reviewer_hash=25ba16e5e5d23ae3c2abaa4b9e0dc7420b213ffb2f5ffaba2309905b9a550979 ;;
+    *) printf 'Choose the frozen package-a or package-b Reviewer.\n' >&2; exit 2 ;;
+esac
 cd "$scratch"
 test "$(git rev-parse HEAD)" = "$revision"
 fixture_source=canisters/reviewer/tests/prepared_spike.rs
 git diff --exit-code HEAD -- "$fixture_source"
-printf '%s  %s\n' "$installed" "$release/reviewer.wasm.gz" | sha256sum --check
+printf '%s  %s\n' "$reviewer_hash" "$release/reviewer.wasm.gz" | sha256sum --check
 printf '%s  %s\n' 091df0e5262cea61633c283afd705c700e1ce714d51e623d5fd749e1ff20de3c "$source_fixture" | sha256sum --check
 mkdir -p .local
 out=$(mktemp -d "$scratch/.local/attended-alignment.XXXX")
