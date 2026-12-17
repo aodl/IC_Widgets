@@ -34,7 +34,7 @@ The report lists undecided proposals observed in both listing scopes with a supp
 
 Treat candidates as leads for a fresh native lifecycle and reserve preflight under the attended runbook. This check grants no activation or funding authority and does not establish Registry evidence. An old or incomplete observation cannot establish that a pilot would have no useful workload.
 
-The saved 18:17 UTC production observation returned `stale` when checked at 23:11 UTC. A separate native 22:46 UTC scan found no undecided proposals. The next regular scan remains at 00:17 UTC. The opportunity check is available on this branch and is queued for default-branch closeout after hosted verification. [PR #60](https://github.com/aodl/IC_Widgets/pull/60)
+The saved 18:17 UTC production observation returned `stale` when checked at 23:11 UTC. A separate native 22:46 UTC scan found no undecided proposals. The next regular scan remains at 00:17 UTC. The dispatcher merged the opportunity check to the default branch after both hosted checks passed. [Source merge](https://github.com/aodl/IC_Widgets/commit/7418f9a34f3b71bd4dadb49ec6c09524922c63e0)
 
 ## Current queue
 
