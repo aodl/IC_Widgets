@@ -34,6 +34,8 @@ The report lists undecided proposals observed in both listing scopes with a supp
 
 Treat candidates as leads for a fresh native lifecycle and reserve preflight under the attended runbook. This check grants no activation or funding authority and does not establish Registry evidence. An old or incomplete observation cannot establish that a pilot would have no useful workload.
 
+The saved 18:17 UTC production observation returned `stale` when checked at 23:11 UTC. A separate native 22:46 UTC scan found no undecided proposals. The next regular scan remains at 00:17 UTC. The opportunity check is available on this branch and is queued for default-branch closeout after hosted verification. [PR #60](https://github.com/aodl/IC_Widgets/pull/60)
+
 ## Current queue
 
 | Priority | Work | Evidence and boundary |
@@ -59,6 +61,8 @@ The release workstreams share one queue. Refresh signed observation, authenticat
 | Phase allowance | The four top-ups settled at 0.28213243 ICP cumulative. The remaining 0.46786757 ICP is available only for justified work, including the finite evaluation when the opportunity and operating gates pass. [Verified expenditure ledger](operating-expenditure-20261217.md) |
 
 The topology integration in #54 is the qualification checkpoint underlying the deployed #55. The scheduled closeouts verified the pinned heads and required hosted checks before merging both release histories. Package B remains the explicit rollback for both components. [Combined source merge](https://github.com/aodl/IC_Widgets/commit/ccb2ba950a86bf3eaf92871aeca5bff83c304db8) · [Inspector source merge](https://github.com/aodl/IC_Widgets/commit/714c2330e3dd3f180e244aaf3421a2fec64c53e9)
+
+The dispatcher merged the already live Subnet directory filter and the bounded editorial handoff after their exact hosted checks passed. These source closeouts changed no installed package. [Subnet filter merge](https://github.com/aodl/IC_Widgets/commit/6a117b2db95fb73b491bbfa3d2be2ac033dba75d) · [Editorial merge](https://github.com/aodl/IC_Widgets/commit/03a5270cf826132206f021af7010f535bf48e504)
 
 ## Review changed proposals
 
