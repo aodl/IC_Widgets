@@ -18,6 +18,22 @@ On 17 December 2026, five successful anonymous native Registry queries returned 
 
 The final page contained one mutation at Registry 67,319, outside the NodeRecord family. Its later versions were excluded from the historical mutation counts. That establishes what changed at the target version. It establishes nothing about the complete set of active NodeRecords carried forward from earlier versions. The 2,942-node external collection and these native pages cannot be combined into a complete inventory. The original operator-removal cases stay unresolved where they lack positive references or operator absence.
 
+## Complete replay at Registry 67,319
+
+A separate one-off development run followed consecutive certified mutations from version 1 to 67,319. It started from an empty Registry projection. Every page's witness was checked against the Registry canister's certified data under the IC root, and every version through the admitted pin was present. The final page disclosed additional versions, which were left outside the projection. [Page ledger and result](registry-67319-replay.jsonl)
+
+The replay applied NodeRecord writes and deletes across the whole key family, including nodes with no subnet or Boundary assignment. It found **2,942 active NodeRecords**. Every active record had an operator field and none needed a missing chunk. The targeted operator records all existed. None of the active NodeRecords referenced those four operators. The target principals and executable digests came from the existing retained proposal fixtures. [Removal mutation](https://github.com/dfinity/ic/blob/ab4e805f3c9c43d2ac93f9a0fe142ab42db1d2b6/rs/registry/canister/src/mutations/do_remove_node_operators.rs)
+
+| Proposal | Selected operator records at 67,319 | Projected effect at this pin |
+| --- | --- | --- |
+| 145700 | mw64v… and gsps3… | Both eligible for deletion |
+| 145701 | dvfhx… | Eligible for deletion |
+| 145702 | c5ssg… | Eligible for deletion |
+
+These are results of the executable against the reconstructed historical Registry state. The replay establishes neither the individual post-execution deletions nor the basis of an earlier external collection, even though its node count agrees. Original case bytes are preserved.
+
+The run needed **86 sequential public queries**, **78,320,061 reply bytes** and **86.5 seconds** from the development host. The public-query response volume alone was 18.7 times the Reviewer's full 4 MiB foreground source allowance. Reviewer paid no inter-canister cycles for this run. A replicated equivalent would need its own wire-size, prepayment and settled-cost measurements. The ledger records digests and page boundaries from the live verification. To check the certificate chain again, rerun the verifier against the native Registry. This ledger alone does not carry the Registry witnesses.
+
 ## Acquisition and resource trade-offs
 
 The pinned implementation returns at most 1,000 versions per page, with a separate size limit that can reduce coverage. Even with a trusted version 28,097 seed, reaching 67,319 needs at least 40 sequential pages. Starting at inception needs at least 68. The response discloses mutations in other key families, and the request has no upper bound on the returned Registry version. An admitted replay would have to stop applying changes exactly at its target pin and handle deletes, unknown versions, and hash-checked chunks for applicable NodeRecords. [Registry page source](https://github.com/dfinity/ic/blob/48530014fe896aef904ed6ccb44110080d9276ee/rs/registry/canister/canister/canister.rs#L289-L355)
@@ -28,7 +44,7 @@ For scale, 40 hypothetical inter-canister replies of the sampled sizes would car
 
 ## Decision
 
-Keep positive references and operator absence in Package B. Keep complete negative findings unresolved under the current evidence contract. A one-off development replay from inception can establish a reference inventory if a real follow-up case justifies downloading and verifying the intervening history. Its result should carry the exact pin and verifiable provenance, and stay separate from original saved review bytes.
+Keep positive references and operator absence in Package B. Keep complete negative findings unresolved under the current evidence contract. The complete one-off result above is a reference for the three historical proposals. Its measured cost leaves ordinary on-chain acquisition outside the existing request envelope. Keep the replay separate from original saved reviews and the Package B runtime.
 
 For ordinary on-chain reviews, the most direct boundary would be a native versioned proof of complete NodeRecord coverage or a versioned reverse lookup with an absence proof. The current Registry commits its changes as a history tree. Its published query surface exposes no such proof for the current key-family projection. This option needs upstream support. A vetted checkpoint plus strictly bounded native suffix replay is an alternative only once a recent authenticated complete checkpoint exists and the maximum suffix fits measured operational budgets. Benchmark guarded cold and warm paths on a disposable replica before exposing a completion action.
 
@@ -37,4 +53,6 @@ The probe is development-only. It uses the existing JS agent and SDK certificate
 ```sh
 node --check web/measure-registry-node-inventory.mjs
 node web/measure-registry-node-inventory.mjs ../ic/rs/registry/local_store/artifacts/mainnet_delta_00-6d-c1.pb
+# Explicit historical replay. Stops on a source failure, 160 pages, 192 MiB or the wall-clock budget.
+node web/measure-registry-node-inventory.mjs --replay-operator-cases
 ```

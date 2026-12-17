@@ -1,13 +1,16 @@
 // Development-only measurements of selected native Registry history pages.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { Certificate, HttpAgent, IC_ROOT_KEY, lookupResultToBuffer, reconstruct } from '@icp-sdk/core/agent';
+import { IDL } from '@icp-sdk/core/candid';
 import { Principal } from '@icp-sdk/core/principal';
 
 const registry = Principal.fromText('rwlgt-iiaaa-aaaaa-aaaaa-cai');
 const pin = 67_319;
 const nodePrefix = 'node_record_';
+const operatorPrefix = 'node_operator_record_';
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const text = new TextDecoder('utf-8', { fatal: true });
 
@@ -100,7 +103,7 @@ function checkpoint(bytes) {
     liveNodeRecords: live.size, distinctOperators: operators.size, missingOperator };
 }
 
-async function measure(agent, since) {
+async function measure(agent, since, apply) {
   const start = performance.now();
   const request = [];
   for (let value = since; value; value = Math.floor(value / 128)) {
@@ -136,11 +139,14 @@ async function measure(agent, since) {
     assert.equal(label.length, 8);
     assert.equal(Buffer.from(label).readBigUInt64BE(), BigInt(since + index + 1), 'Noncontiguous versions');
     assert.equal(leaf[0], 3);
-    if (since + index + 1 > pin) continue;
+    const version = since + index + 1;
+    if (version > pin) continue;
     for (const mutation of all(leaf[1], 1)) {
-      const node = text.decode(one(mutation, 2)).startsWith(nodePrefix);
+      const key = text.decode(one(mutation, 2));
+      const node = key.startsWith(nodePrefix);
       const type = one(mutation, 1, 0n);
       const chunked = all(mutation, 4).length > 0;
+      apply?.(key, type, mutation, chunked, version);
       if (node && type === 2n) nodeDeletes++;
       else if (node) nodeWrites++;
       else otherMutations++;
@@ -150,24 +156,123 @@ async function measure(agent, since) {
   }
   assert.ok(changes.length > 0 && BigInt(since + changes.length) <= head);
   return { since, first: since + 1, last: since + changes.length, head: Number(head), bytes: raw.length,
-    queryMs, verifyAndInspectMs: Math.round(performance.now() - start) - queryMs, certificateAgeMs, sha256: digest(raw),
+    queryMs, certifiedAtNs: String(nanos), verifyAndInspectMs: Math.round(performance.now() - start) - queryMs, certificateAgeMs, sha256: digest(raw),
     mutationsThroughPin: { nodeWrites, nodeDeletes, otherMutations, chunkedNodes, chunkedOther } };
 }
 
-const path = process.argv[2];
-const offline = process.argv[3] === '--checkpoint-only';
-if (!path || process.argv.length !== (offline ? 4 : 3)) {
-  throw new Error('Pass the upstream mainnet_delta_00-6d-c1.pb path and optional --checkpoint-only.');
+const proposalIds = [145700, 145701, 145702];
+const packageBSource = 'd3b2b5bad81a210eb7f2f2febd3d03ab0f0ff04f';
+
+function retainedTargets() {
+  const type = IDL.Record({ node_operators_to_remove: IDL.Vec(IDL.Vec(IDL.Nat8)),
+    node_operator_principals_to_remove: IDL.Opt(IDL.Record({ principals: IDL.Vec(IDL.Principal) })) });
+  return proposalIds.map(id => {
+    const path = `crates/ic-sources/tests/fixtures/remove-node-operators/${id}.didbin`;
+    const bytes = execFileSync('git', ['show', `${packageBSource}:${path}`], { cwd: new URL('..', import.meta.url) });
+    const [decoded] = IDL.decode([type], Uint8Array.from(bytes));
+    const legacy = decoded.node_operators_to_remove;
+    const current = decoded.node_operator_principals_to_remove[0];
+    assert.ok(!current || !legacy.length, 'Conflicting executable fields');
+    const principals = current?.principals ?? legacy.map(bytes => Principal.fromUint8Array(bytes));
+    assert.ok(principals.length && principals.every(id => id.toUint8Array().length <= 29));
+    return { id, payloadSha256: digest(bytes), operators: principals.map(id => id.toText()) };
+  });
 }
-const base = checkpoint(await readFile(path));
-assert.equal(base.last, 28_097);
-assert.equal(base.sha256, '0b36c4ca5aca9aad965877add8dc3ea8b25ee18cfa540471314df527389708a0');
-console.log(JSON.stringify({ checkpoint: base }));
-if (!offline) {
-  const agent = await HttpAgent.create({ host: 'https://icp-api.io', retryTimes: 0,
-    fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(20_000) }) });
-  for (const since of [0, base.last, 45_000, 60_000, pin - 1]) {
-    const page = await measure(agent, since);
-    console.log(JSON.stringify({ measuredAt: new Date().toISOString(), page }));
+
+async function replayOperatorCases(agent) {
+  const maxPages = 160;
+  const maxBytes = 192 * 1024 * 1024;
+  const maxWallMs = 360_000;
+  const scopes = retainedTargets();
+  const nodes = new Map();
+  const operators = new Set();
+  const targets = new Set(scopes.flatMap(scope => scope.operators));
+  let since = 0, bytes = 0, pages = 0;
+  let nodeWrites = 0, nodeDeletes = 0, chunkedNodes = 0;
+  const started = performance.now();
+  console.log(JSON.stringify({ replay: { pin, maxPages, maxBytes, maxWallMs, scopes } }));
+
+  const apply = (key, type, mutation, chunked, version) => {
+    if (key.startsWith(nodePrefix)) {
+      const id = key.slice(nodePrefix.length);
+      assert.equal(Principal.fromText(id).toText(), id, 'Invalid NodeRecord key at Registry ' + version);
+      if (type === 2n) {
+        nodes.delete(id);
+        nodeDeletes++;
+      } else {
+        assert.ok([0n, 1n, 4n].includes(type), 'Unknown NodeRecord mutation at Registry ' + version);
+        // Keep large values unresolved while they remain active. A later
+        // inline replacement or deletion can still establish the final state.
+        if (chunked) chunkedNodes++;
+        nodes.set(id, chunked ? null : one(one(mutation, 3), 15, new Uint8Array()));
+        nodeWrites++;
+      }
+    } else if (key.startsWith(operatorPrefix)) {
+      const id = key.slice(operatorPrefix.length);
+      if (!targets.has(id)) return;
+      if (type === 2n) operators.delete(id);
+      else {
+        assert.ok([0n, 1n, 4n].includes(type), 'Unknown NodeOperatorRecord mutation at Registry ' + version);
+        operators.add(id);
+      }
+    }
+  };
+  while (since < pin && pages < maxPages && bytes + 2 * 1024 * 1024 <= maxBytes
+      && performance.now() - started + 20_000 <= maxWallMs) {
+    let page;
+    try {
+      page = await measure(agent, since, apply);
+    } catch (error) {
+      console.error(JSON.stringify({ incomplete: { coveredThrough: since, pages, bytes, reason: error.message } }));
+      process.exitCode = 1;
+      return;
+    }
+    assert.ok(page.head >= pin, 'Certified Registry head below replay pin');
+    bytes += page.bytes;
+    pages++;
+    since = Math.min(page.last, pin);
+    console.log(JSON.stringify({ page }));
+  }
+  const timing = { pin, coveredThrough: since, pages, bytes, elapsedMs: Math.round(performance.now() - started) };
+  if (since !== pin) {
+    console.log(JSON.stringify({ incomplete: { ...timing, reason: 'Reached replay resource limit' } }));
+    process.exitCode = 1;
+    return;
+  }
+  let unresolvedNodeRecords = 0, missingOperator = 0;
+  const references = new Map([...targets].map(id => [id, []]));
+  for (const [id, operator] of nodes) {
+    if (operator === null) unresolvedNodeRecords++;
+    else if (!operator.length) missingOperator++;
+    else references.get(Principal.fromUint8Array(operator).toText())?.push(id);
+  }
+  const results = scopes.map(scope => ({ id: scope.id, payloadSha256: scope.payloadSha256,
+    operators: scope.operators.map(id => ({ id, operatorRecordPresent: operators.has(id),
+      nodeReferences: references.get(id).sort(), outcome: !operators.has(id) ? 'already_absent'
+        : references.get(id).length ? 'would_retain' : unresolvedNodeRecords ? 'unresolved' : 'would_delete' })) }));
+  console.log(JSON.stringify({ result: { ...timing, liveNodeRecords: nodes.size, nodeWrites, nodeDeletes, chunkedNodes,
+    unresolvedNodeRecords, missingOperator, results } }));
+}
+
+const args = process.argv.slice(2);
+const replay = args.length === 1 && args[0] === '--replay-operator-cases';
+const offline = args.length === 2 && args[1] === '--checkpoint-only';
+if (!replay && args.length !== 1 && !offline) {
+  throw new Error('Pass the upstream history file and optional --checkpoint-only, or --replay-operator-cases.');
+}
+const agent = async () => HttpAgent.create({ host: 'https://icp-api.io', retryTimes: 0,
+  fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(20_000) }) });
+if (replay) await replayOperatorCases(await agent());
+else {
+  const base = checkpoint(await readFile(args[0]));
+  assert.equal(base.last, 28_097);
+  assert.equal(base.sha256, '0b36c4ca5aca9aad965877add8dc3ea8b25ee18cfa540471314df527389708a0');
+  console.log(JSON.stringify({ checkpoint: base }));
+  if (!offline) {
+    const client = await agent();
+    for (const since of [0, base.last, 45_000, 60_000, pin - 1]) {
+      const page = await measure(client, since);
+      console.log(JSON.stringify({ measuredAt: new Date().toISOString(), page }));
+    }
   }
 }
