@@ -1,0 +1,27 @@
+{
+  "startedAt": "2026-12-17T22:54:52+00:00",
+  "finishedAt": "2026-12-17T22:55:00+00:00",
+  "reviewer": {
+    "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "signingNodes": 34,
+    "certifiedAt": "2026-12-17T22:54:56.029Z",
+    "certifiedModule": "6badc1e37877297d114b347a25685bdb68716d476084e7685a14cc85bf6a9fca",
+    "liquid": 3104864821286,
+    "reserved": 0,
+    "stableBytes": 184614912,
+    "stableGrowthRemainingBytes": 8388608,
+    "protectedOperatingRollback": 1629500239373,
+    "projectedIdleCyclesPerDay": 15585721134,
+    "rollbackPrepayment": 784628461539,
+    "freezingReserve": 467571634020,
+    "additionalIdle14": 218200095876,
+    "practical7": 109100047938,
+    "pilotIdle": 1298810095,
+    "timerWorkingCapital": 230000000000,
+    "foregroundPrepay": 925000000000,
+    "foregroundContingency": 100000000000,
+    "pilotRequired": 3385799049468,
+    "pilotMargin": -280934228182
+  }
+}

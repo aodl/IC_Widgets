@@ -14,6 +14,7 @@ from types import SimpleNamespace
 
 from prepared_pilot_reserves import ReserveMonitor, live_reserve_sample
 from liquidity import WorkingCapitalMonitor, TIMER_WORKING_CAPITAL
+from gate import ACCOUNTED_ALLOWANCE as ALLOWANCE, PILOT_DURATION_SECONDS as DURATION
 
 ROOT = Path(os.environ.get("ATTENDED_RUN_DIR", ".local/pilot-sixth"))
 REVIEWER = "s34gv-3qaaa-aaaar-qcifa-cai"
@@ -25,9 +26,7 @@ MANAGEMENT = [*DFX, "--candid", "../ic/rs/types/management_canister_types/tests/
 PUBLIC = ["node", ".local/pilot-third/observe.mjs", "https://icp-api.io", REVIEWER]
 ACTIVITY = [*DFX, "--candid", "canisters/reviewer/reviewer.did", REVIEWER,
             "subnet_activity", "(vec {}, null)", "--output", "json"]
-ALLOWANCE = 500_000_000_000
 STREAM_LIMIT = 55
-DURATION = 7200
 
 
 def read(path):

@@ -1,0 +1,120 @@
+"""Price a finite Reviewer pilot from a fresh authenticated and certified sample."""
+
+import argparse
+from datetime import datetime, timezone
+import gzip
+from hashlib import sha256
+import json
+from pathlib import Path
+
+STABLE_GROWTH = 8 * 1024**2
+STORAGE_RESERVATION_THRESHOLD = 750 * 1024**3
+INSTALL_AND_BASE_FEE_13_NODES = 300_005_000_000
+OPERATING_FLOOR = 50_000_000_000
+ACCOUNTED_ALLOWANCE = 500_000_000_000
+PILOT_DURATION_SECONDS = 7_200
+TIMER_WORKING_CAPITAL = 230_000_000_000
+FOREGROUND_PREPAYMENT = 925_000_000_000
+FOREGROUND_CONTINGENCY = 100_000_000_000
+
+
+def number(value):
+    return int(str(value).replace("_", ""))
+
+
+def divided_up(value, divisor):
+    return (value + divisor - 1) // divisor
+
+
+def moment(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def verify_artifact(path, expected):
+    compressed = path.read_bytes()
+    raw = gzip.decompress(compressed)
+    for encoding, contents in (("gzip", compressed), ("raw", raw)):
+        identity = expected[encoding]
+        require(len(contents) == identity["bytes"] and sha256(contents).hexdigest() == identity["sha256"],
+                f"Unexpected {encoding} identity for {path.name}")
+
+
+def reviewer_gate(status, placement, subnet_record, state_bytes, settled, settings):
+    reference = settled["installedPlacement"]
+    require(all(placement[key] == reference[key] for key in
+                ("canister", "subnet", "signingNodes", "certifiedModule", "certifiedControllers")),
+            "Reviewer differs from the reviewed installation")
+    nodes = placement["signingNodes"]
+    require(subnet_record.count("membership:") == nodes and "SUBNET_TYPE_APPLICATION" in subnet_record
+            and "sev_enabled: true" not in subnet_record and 0 <= state_bytes < STORAGE_RESERVATION_THRESHOLD,
+            "Subnet tariff or storage reservation conditions changed")
+    require(status["settings"] == settings and sorted(settings["controllers"]) == placement["certifiedControllers"]
+            and status["status"] == {"running": None}
+            and bytes(status["module_hash"][0]).hex() == placement["certifiedModule"],
+            "Authenticated settings or module identity differ from the verified placement")
+    require(number(status["reserved_cycles"]) == 0, "Management reserved cycles changed")
+    stable = number(status["memory_metrics"]["stable_memory_size"])
+    remaining_growth = settled["stableBytes"] + STABLE_GROWTH - stable
+    require(settled["stableBytes"] <= stable and remaining_growth >= 0, "Stable memory falls outside the qualified envelope")
+    daily_cushion = settled["projectedIdleCyclesPerDay"] - settled["settledIdleCyclesPerDay"]
+    require(daily_cushion >= 0, "Invalid reviewed storage growth cushion")
+    idle = max(settled["projectedIdleCyclesPerDay"], number(status["idle_cycles_burned_per_day"]) + daily_cushion)
+    freezing = divided_up(number(settings["freezing_threshold"]) * idle, 86_400)
+    prepayment = divided_up(INSTALL_AND_BASE_FEE_13_NODES * nodes, 13)
+    protected = prepayment + freezing + 21 * idle + OPERATING_FLOOR
+    window_idle = divided_up(idle * PILOT_DURATION_SECONDS, 86_400)
+    opening = protected + ACCOUNTED_ALLOWANCE + TIMER_WORKING_CAPITAL + FOREGROUND_PREPAYMENT + FOREGROUND_CONTINGENCY + window_idle
+    liquid = number(status["cycles"])
+    return {
+        **placement, "settings": settings, "isCandidate": True, "liquid": liquid, "reserved": 0,
+        "stableBytes": stable, "stableGrowthRemainingBytes": remaining_growth,
+        "projectedIdleCyclesPerDay": idle, "protectedOperatingRollback": protected,
+        "freezingReserve": freezing, "additionalIdle14": 14 * idle, "practical7": 7 * idle,
+        "rollbackPrepayment": prepayment, "pilotIdle": window_idle,
+        "timerWorkingCapital": TIMER_WORKING_CAPITAL, "foregroundPrepay": FOREGROUND_PREPAYMENT,
+        "foregroundContingency": FOREGROUND_CONTINGENCY, "pilotRequired": opening, "pilotMargin": liquid - opening,
+        "margin": liquid - protected,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("sample", type=Path)
+    parser.add_argument("release", type=Path)
+    parser.add_argument("rollback", type=Path)
+    parser.add_argument("settings", type=Path, help="Package B production installation resource record")
+    args = parser.parse_args()
+    manifest = read(args.release / "manifest.json")
+    settled = read(args.release / "production" / "resources.json")["reviewer"]
+    candidate = manifest["candidate"]["reviewer"]
+    predecessor = manifest["prospectiveRollback"]["reviewerPackageB"]
+    verify_artifact(args.release / "candidate" / "reviewer.wasm.gz", candidate)
+    verify_artifact(args.rollback, predecessor)
+    require(candidate["gzip"]["sha256"] == settled["installedPlacement"]["certifiedModule"]
+            and predecessor["gzip"]["sha256"] == settled["predecessor"], "Release and settled asset identities disagree")
+    now = datetime.now(timezone.utc)
+    signed = read(args.sample / "placement.json")
+    placement = signed["canisters"]["reviewer"]
+    started = moment((args.sample / "status-started.txt").read_text().strip())
+    finished = moment((args.sample / "status-finished.txt").read_text().strip())
+    require(started <= finished <= now and (now - started).total_seconds() < 95
+            and 0 <= (now - moment(placement["certifiedAt"])).total_seconds() < 95, "Resource sample is stale")
+    subnet = placement["subnet"]
+    gate = reviewer_gate(read(args.sample / "reviewer.json"), placement,
+                         (args.sample / f"{subnet}.subnet.txt").read_text(),
+                         signed["metrics"][subnet]["stateBytes"], settled, read(args.settings)["reviewer"]["settings"])
+    print(json.dumps({"startedAt": started.isoformat(), "finishedAt": finished.isoformat(),
+                      "targets": {"reviewer": gate}}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
