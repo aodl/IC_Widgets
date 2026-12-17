@@ -212,15 +212,31 @@ class Attendance:
 
 def aligned(gate):
     """Bracket accounting changes so a stale reservation is not paired with another batch."""
-    for _ in range(3):
-        before = observed()
-        status = fetch(MANAGEMENT)
+    def timed(read_source):
+        started = time.monotonic()
+        value = read_source()
+        return value, time.monotonic() - started
+
+    for attempt in range(1, 4):
+        before, before_seconds = timed(observed)
+        status, management_seconds = timed(lambda: fetch(MANAGEMENT))
         at = time.time()
-        after = observed()
-        if policy_key(before) == policy_key(after):
+        after, after_seconds = timed(observed)
+        before_key = policy_key(before)
+        after_key = policy_key(after)
+        if before_key == after_key:
             return status, after, at
-        # Hard protection is assessed even when the accounting transition makes
-        # the sample unsuitable for an active funding verdict.
+        # Record both sides before the next retry, including transitions that
+        # also breach hard protection. An unpaired sample grants no credit.
+        fields = ("enabled", "deadlineNs", "accountedCycles", "lastSettledAtNs")
+        record("alignment-rejections.jsonl", {
+            "attempt": attempt, "managementAt": at,
+            "beforeAt": before["checkedAt"], "afterAt": after["checkedAt"],
+            "before": dict(zip(fields, before_key)),
+            "after": dict(zip(fields, after_key)),
+            "liquid": status["cycles"], "reserved": status["reserved_cycles"],
+            "elapsedSeconds": {"before": before_seconds, "management": management_seconds, "after": after_seconds},
+        })
         preliminary = live_reserve_sample(gate, status, after, at)
         if preliminary.management_reserved or preliminary.liquid < preliminary.protected:
             raise ValueError("hard reserve failure during an observation transition")
