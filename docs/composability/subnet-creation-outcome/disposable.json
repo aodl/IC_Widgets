@@ -1,0 +1,77 @@
+{
+  "fixture": "Constructed function 1 executable with two selected historical node identities on a disposable replica",
+  "open": {
+    "registry_version": [
+      "66013"
+    ],
+    "usage": {
+      "balance_after": "99_922_484_143_917",
+      "balance_before": "99_922_565_921_333",
+      "cache": [
+        {
+          "evictions": 0,
+          "record_hits": 0,
+          "record_misses": 8,
+          "retained_record_bytes": "6334",
+          "reused_receipts": 0,
+          "reused_reply_bytes": "0"
+        }
+      ],
+      "calls": 11,
+      "finished_at": "1797551563736574576",
+      "instructions": "7764481",
+      "peak_batch_reservation": "84_205_026_000",
+      "source_bytes": "19586",
+      "started_at": "1797551563736574576"
+    },
+    "lifecycleBracket": true,
+    "roster": {
+      "initial_dkg_subnet_id": [],
+      "members": [
+        "kaoz3-4okcl-24amq-v5y4k-vim56-4njvo-fwvyk-v4grq-kuqum-7zm3p-4qe",
+        "tg4ec-b2g4p-h42kd-k7zvb-6rls2-i2q7l-gtr4h-ymr6v-rrez4-w6fao-oqe"
+      ],
+      "requested_subnet_id": [],
+      "subnet_type": 1
+    },
+    "checkedSubnets": 0,
+    "sourceMethods": [
+      "get_proposal_info",
+      "get_latest_version",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_proposal_info"
+    ]
+  },
+  "executed": {
+    "registry_version": [],
+    "usage": {
+      "balance_after": "99_922_453_770_702",
+      "balance_before": "99_922_468_541_185",
+      "cache": [
+        {
+          "evictions": 0,
+          "record_hits": 0,
+          "record_misses": 0,
+          "retained_record_bytes": "0",
+          "reused_receipts": 0,
+          "reused_reply_bytes": "0"
+        }
+      ],
+      "calls": 1,
+      "finished_at": "1797551564169944112",
+      "instructions": "4619594",
+      "peak_batch_reservation": "42_102_444_000",
+      "source_bytes": "9352",
+      "started_at": "1797551564169944112"
+    },
+    "lifecycleBracket": false,
+    "hasRosterEvidence": false
+  }
+}
