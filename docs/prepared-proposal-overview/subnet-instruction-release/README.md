@@ -14,3 +14,18 @@ The exact compressed files passed installation, upgrade and rollback on a dispos
 ## Production boundary
 
 This is an Inspector-only release option after Package B. Its rollback bytes belong to Package B and are prospective until that Inspector is installed and verified. The existing Package B decision, predecessor and reserve provisions remain in its own release packet. Before any later release, recheck the actual installed identities, quantitative settings and complete candidate and rollback reserve gate with the fresh balance. Reviewer and Network Nexus need no runtime change for this increment. Preparation activation is separate. [Package B installation decision](../../composability/package-b-release/README.md)
+
+### Planning reserve for the later Inspector
+
+The later package adds 6,528 raw bytes over Package B. Keep Package B's full module and heap growth provision, then price that positive size difference at 317,500 cycles per GiB-second on the observed 13-node subnet. Rounded up, the difference adds 166,778 cycles per day to Package B's projected 1,013,202,781. The disposable upgrade reported 1,691 bytes of additional total memory at the observed sample. The calculation uses the larger raw difference and retains the earlier growth provision. [Candidate status](verification/candidate-status.txt) · [Package B status](verification/package-b-status.txt) · [Package B assessment](../../composability/package-b-release/production/assessment.json) · [Cycle tariffs](https://docs.internetcomputer.org/references/cycle-costs/#cost-table)
+
+| Reserve component | Planning cycles |
+| --- | ---: |
+| Full candidate prepayment | 300,005,000,000 |
+| Full rollback prepayment | 300,005,000,000 |
+| Thirty-day freezing reserve | 30,401,086,770 |
+| Fourteen additional idle days | 14,187,173,826 |
+| Seven-day practical buffer | 7,093,586,913 |
+| **Complete gate** | **651,691,847,509** |
+
+This is an estimate under the recorded placement, settings and Inspector reserve policy. The latest saved observation had 652,614,214,477 liquid cycles before Package B. It was 922,366,968 cycles above the later illustrative gate before any Package B charges. The actual later margin or shortfall requires Package B's settled balance, memory, placement and module identity. No funding is implied by this estimate. [15:28 UTC authenticated observation](https://github.com/aodl/IC_Widgets/blob/39f38e0c29e4942e93be0d2a32b8e71e8618c54b/sustained-preparation-pilot-20261213/qualification/replica-evidence/package-b-planning-refresh.json)
