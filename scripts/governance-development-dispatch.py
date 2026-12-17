@@ -11,6 +11,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "aodl/IC_Widgets"
+ARCHIVE = "docs/proposal-reviews"
+HANDOFF_PATH = re.compile(ARCHIVE + r"/([1-9][0-9]{0,19})/[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{12}/handoff\.json")
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["files"],
           "properties": {"files": {"type": "array", "items": {"type": "object",
               "additionalProperties": False, "required": ["path", "content"],
@@ -22,8 +24,50 @@ def run(*args, cwd=ROOT, timeout=45, supplied=None):
                           capture_output=True, timeout=timeout).stdout.strip()
 
 
-def select(queue, records):
-    return next((job for job in queue if job["state"] == "ready" and job["id"] not in records), None)
+def archive_object(revision, path):
+    name = f"{revision}:{path}"
+    size = int(run("git", "cat-file", "-s", name))
+    if size > 64 * 1024:
+        raise ValueError("Review observation exceeds the archive read bound")
+    return json.loads(run("git", "show", name))
+
+
+def instruction_route_gap(ref):
+    revision = run("git", "rev-parse", "--verify", "--end-of-options", ref + "^{commit}")
+    paths = run("git", "log", "-24", "--format=", "--name-only", "--diff-filter=A",
+                revision, "--", ARCHIVE).splitlines()
+    handoffs = [path for path in dict.fromkeys(paths) if HANDOFF_PATH.fullmatch(path)]
+    for path in handoffs[:32]:
+        proposal = HANDOFF_PATH.fullmatch(path)[1]
+        observation_path = path.removesuffix("handoff.json") + "browser.json"
+        try:
+            record = archive_object(revision, path)["lead"]
+            observed = archive_object(revision, observation_path)
+        except (KeyError, TypeError, ValueError, subprocess.CalledProcessError):
+            continue
+        if (not isinstance(record, dict) or not isinstance(observed, dict)
+                or str(record.get("id")) != proposal or observed.get("proposal") != proposal
+                or record.get("action") != "ExecuteNnsFunction" or record.get("function") not in (47, 53, 54)
+                or observed.get("nexus") != "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+                or observed.get("reviewRoute") != "Workspace, Subnet operations review, entered proposal ID"
+                or observed.get("updates") != ["subnet_activity_overview", "inspect_proposal_operation"]):
+            continue
+        return f"https://github.com/{REPO}/blob/{revision}/{observation_path}"
+    return None
+
+
+def select(queue, records, archive_ref=None):
+    for job in queue:
+        if job["state"] != "ready" or job["id"] in records:
+            continue
+        if "when" not in job:
+            return job
+        if job["when"] != "instruction-route-gap":
+            raise ValueError("Unknown trusted development queue condition")
+        evidence = instruction_route_gap(archive_ref) if archive_ref else None
+        if evidence:
+            return job | {"evidence": evidence}
+    return None
 
 
 def save(path, data):
@@ -150,6 +194,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--queue", type=Path, required=True)
     parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--archive-ref", help="Local Git ref of the maintained review archive")
     args = parser.parse_args()
     state = args.state.resolve()
     state.parent.mkdir(parents=True, exist_ok=True)
@@ -159,7 +204,7 @@ def main():
         except BlockingIOError:
             return
         results = json.loads(state.read_text()) if state.exists() else {}
-        job = select(json.loads(args.queue.read_text()), results)
+        job = select(json.loads(args.queue.read_text()), results, args.archive_ref)
         if job is None:
             return
         if job.get("kind") == "qualified-merge":
