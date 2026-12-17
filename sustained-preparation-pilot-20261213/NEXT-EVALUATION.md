@@ -6,7 +6,7 @@ The next supervisor requires the same unchanged certified policy key around each
 
 The replay retained all 42 prior production reserve verdicts after injecting 22 policy turnovers from adjacent saved observations. This tests the new pairing against the saved balance and policy series. The injected pairs and timing are controlled, because the actual failed pairs are unavailable. A separate two-process run exercised three sequences of reservation and settlement using the real pairing and reserve code, then verified pause for the same deadline on an injected hard shortfall. See the [qualification details](qualification/ACCOUNTING-TURNOVER.md).
 
-Before live activation, repeat the integrated canister rehearsal with the exact then-installed Reviewer, the delayed 34-node workload and the bounded pairing adapter. Confirm a measured healthy observation stream and settled resources across multiple acquisition and maintenance opportunities. The earlier exact-package disposable test demonstrated the acquisition and reserve envelope. The newer replays isolate the observation policy and the process stop path.
+The [34-node rehearsal against the installed Package A bytes](qualification/REPLICA-ALIGNMENT.md) recovered from four real accounting transitions, served two certified results without duplicate acquisition and preserved the original pins across a newer Registry head. PocketIC disconnected before the end-of-window assertions. Before live activation, complete an uninterrupted rehearsal against the exact then-installed Reviewer and verify the signed pause and settled resources. Keep the durable process tests and expiry checks as separate evidence for those stop paths.
 
 ## Opening estimate
 
