@@ -202,6 +202,28 @@ class MonitorTests(unittest.TestCase):
             self.assertEqual(attempt["directed_errors"], [22])
             self.assertIsNone(json.loads(path.read_text())["proposals"][0]["payload_sha256"])
 
+    def test_empty_or_mismatched_directed_reply_preserves_lifecycle_and_new_lead(self):
+        for incomplete in (None, proposal(99, 31, status=4, reward=2)):
+            with self.subTest(reply=incomplete):
+                prior = proposal(12, 31)
+                saved, _ = monitor.observe(reader(history=[prior], accepting=[prior]), {}, NOW, 8, lambda _: None)
+                new = proposal(13, 54)
+                listing = reader(history=[new, prior], accepting=[new])
+                later = NOW + timedelta(hours=6)
+                state, report = monitor.observe(listing, saved, later, 8, lambda _: incomplete)
+                self.assertEqual(state["last_successful_check"], later.isoformat())
+                self.assertEqual(state["history_watermark"], 13)
+                self.assertEqual(state["unverified_lifecycle_ids"], [12])
+                self.assertEqual(state["proposals"][0], saved["proposals"][0])
+                self.assertEqual(report["directed_errors"], [12])
+                self.assertEqual([row["id"] for row in report["changes"]], [13])
+
+                state, report = monitor.observe(listing, state, later + timedelta(hours=6), 8,
+                                                lambda pid: proposal(pid, 31, status=4, reward=2))
+                self.assertEqual(state["unverified_lifecycle_ids"], [])
+                self.assertEqual(report["directed_errors"], [])
+                self.assertEqual([(row["id"], row["reward_status"]) for row in report["changes"]], [(12, 2)])
+
     def test_overlapping_run_exits_without_observation(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "observation.json"

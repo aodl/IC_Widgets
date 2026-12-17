@@ -177,13 +177,11 @@ def observe(read, previous, now, cap, read_one):
         try:
             raw = read_one(key)
             row = project(raw, directed=True) if raw is not None else None
-        except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError, IndexError):
+        except OBSERVATION_ERRORS:
+            row = None
+        if row is None or row["id"] != key:
             directed_errors.append(key)
             continue
-        if row is None:
-            continue
-        if row["id"] != key:
-            raise ValueError("Directed Governance observation returned a different proposal")
         available[key] = merge_executable(row, available.get(key) or updated.get(key))
     changes = []
     change_times = dict(previous.get("change_observed_at", {}))
