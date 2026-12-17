@@ -1,6 +1,6 @@
 import { Principal } from '@icp-sdk/core/principal';
 import { dashboardLink } from './dashboard.js';
-import { liveError, result } from './client.js';
+import { liveError, missingUpdateMethod, result } from './client.js';
 import { membershipTopology } from './detail-model.js';
 import { nodeEvidence, observedRoster } from './node-evidence.js';
 import { nodeInspection } from './node-details.js';
@@ -15,7 +15,12 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
   const host = document.querySelector('#subnet-result');
   const status = document.querySelector('#subnet-status');
   const field = form.elements.subnet;
-  const submit = form.querySelector('button');
+  const submit = form.querySelector('.primary');
+  const browse = form.querySelector('#browse-subnets');
+  const choices = form.querySelector('#registered-subnets-choice');
+  const subnets = form.querySelector('#registered-subnets');
+  const browseStatus = form.querySelector('#registered-subnets-status');
+  let browsing = false;
   let generation = 0;
   let map;
   let pending;
@@ -27,6 +32,11 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
     host.replaceChildren();
     status.textContent = '';
     submit.disabled = false;
+    browse.disabled = false;
+    if (browsing) {
+      browseStatus.hidden = true;
+      browsing = false;
+    }
     if (publish) publish();
     else performance.scope(undefined);
   }
@@ -43,9 +53,52 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
     requestSubnet();
   });
 
+  browse.addEventListener('click', async () => {
+    if (browsing || submit.disabled) return;
+    const ticket = generation;
+    const active = () => ticket === generation && !form.hidden;
+    browse.disabled = true;
+    browsing = true;
+    browseStatus.hidden = false;
+    browseStatus.textContent = 'Reading the registered subnet list…';
+    try {
+      const reply = await call(active, client => client.listed_subnets_on_demand());
+      if (!active() || !reply) return;
+      const response = result(reply);
+      if ('Err' in response.outcome) throw new Error(liveError(response.outcome.Err));
+      const pin = option(response.registry_version);
+      const ids = response.outcome.Ok.map(id => id.toText()).sort();
+      if (pin === undefined || !ids.length) throw new Error('The Registry did not return a subnet list.');
+      const item = (value, label) => Object.assign(el('option', label), { value });
+      subnets.replaceChildren(item('', 'Choose a subnet'), ...ids.map(id => item(id, id)));
+      subnets.value = ids.includes(field.value) ? field.value : '';
+      choices.hidden = false;
+      const receipt = response.receipts.find(row => row.item === 'subnet_list');
+      browseStatus.textContent = number(ids.length) + ' listed subnets · Registry ' + number(pin)
+        + (receipt ? ' · Observed ' + time(receipt.observed_at) : '');
+      browse.hidden = true;
+    } catch (error) {
+      if (active()) browseStatus.textContent = missingUpdateMethod(error)
+        ? 'The registered subnet list is unavailable on this Reviewer. Enter a subnet principal to continue.'
+        : error.message;
+    } finally {
+      if (active()) {
+        browsing = false;
+        browse.disabled = false;
+      }
+    }
+  });
+
+  subnets.addEventListener('change', () => {
+    if (!subnets.value || subnets.value === field.value) return;
+    field.value = subnets.value;
+    invalidate();
+  });
+
   function load(value) {
     invalidate();
     field.value = value;
+    if (!choices.hidden) subnets.value = value;
     let input;
     try {
       input = subnetInput(value);
@@ -57,6 +110,7 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
     const ticket = generation;
     const active = () => ticket === generation;
     submit.disabled = true;
+    browse.disabled = true;
     status.textContent = 'Reading the pinned Registry membership and registered locations…';
     pending = (async () => {
       try {
@@ -97,7 +151,10 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
           publish?.(undefined, undefined, error.message);
         }
       } finally {
-        if (active()) submit.disabled = false;
+        if (active()) {
+          submit.disabled = false;
+          browse.disabled = false;
+        }
       }
     })();
   }

@@ -84,7 +84,23 @@ try {
   await page.getByRole('button', { name: 'Load subnet', exact: true }).click();
   await page.getByText('Enter a subnet principal.', { exact: true }).waitFor();
   assert.equal(ingress.filter(call => call.method === 'subnet_snapshot_on_demand').length, 0);
-  await subnetInput.fill(subnetId);
+  const beforeBrowse = ingress.length;
+  if (process.env.EXPECT_SUBNET_LIST === '1') {
+    await subnetInput.fill('');
+    await page.getByRole('button', { name: 'Browse registered subnets', exact: true }).click();
+    const list = page.getByLabel('Registered subnet', { exact: true });
+    await list.waitFor();
+    await page.getByText(/^98 listed subnets · Registry 104 · Observed /).waitFor();
+    assert.equal(await list.locator('option').count(), 99);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(ingress.slice(beforeBrowse).map(call => call.method), ['listed_subnets_on_demand']);
+    await page.screenshot({ path: join(out, '390-registered-subnet-picker.png') });
+    await list.selectOption(subnetId);
+    assert.equal(await subnetInput.inputValue(), subnetId);
+    assert.deepEqual(ingress.slice(beforeBrowse).map(call => call.method), ['listed_subnets_on_demand']);
+  } else {
+    await subnetInput.fill(subnetId);
+  }
   await page.getByRole('button', { name: 'Load subnet', exact: true }).click();
   await page.getByText('Subnet loaded.', { exact: true }).waitFor();
   if (process.env.EXPECT_REGISTERED_TOPOLOGY === '1') {
@@ -109,6 +125,7 @@ try {
   await consumer.getByText('Select a node in the subnet roster.', { exact: true }).waitFor();
   await producer.getByText('Inspect a node', { exact: true }).click();
   assert.equal(await producer.getByRole('button', { name: 'Load subnet', exact: true }).isVisible(), false);
+  assert.equal(await producer.getByRole('button', { name: 'Browse registered subnets', exact: true }).isVisible(), false);
   assert.equal(await consumer.getByRole('heading', { name: 'Node Details' }).count(), 0);
   assert.equal(ingress.filter(call => call.method === 'subnet_snapshot_on_demand').length, 2);
   const before = ingress.length;
@@ -145,7 +162,16 @@ try {
   await page.setViewportSize({ width: 1280, height: 920 });
   await page.getByRole('button', { name: 'Direct subnet', exact: true }).click();
   const directInput = producer.getByLabel('Subnet principal', { exact: true }).first();
-  await directInput.fill(subnetId);
+  if (process.env.EXPECT_SUBNET_LIST === '1') {
+    const beforeBrowse = ingress.length;
+    await producer.getByRole('button', { name: 'Browse registered subnets', exact: true }).click();
+    const list = producer.getByLabel('Registered subnet', { exact: true });
+    await list.selectOption(subnetId);
+    assert.deepEqual(ingress.slice(beforeBrowse).map(call => call.method), ['listed_subnets_on_demand']);
+    assert.equal(await directInput.inputValue(), subnetId);
+  } else {
+    await directInput.fill(subnetId);
+  }
   const beforeManual = ingress.length;
   await directInput.press('Enter');
   await producer.getByText('Subnet loaded.', { exact: true }).waitFor();
