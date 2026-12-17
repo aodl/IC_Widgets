@@ -178,7 +178,7 @@ try {
   else if (family === 'firewall-refresh') await checkFirewallRefresh(page, replica, earlierProof);
   else if (family === 'administration') await checkAdministration(page, replica);
   else if (family === 'empty-preparation') {
-    await page.getByText('Governance scan complete for this scope.', { exact: true }).waitFor();
+    await page.getByText(/^Last Governance scan completed for this scope/).waitFor();
     await page.getByText('No proposals are queued for preparation in this scope. '
       + 'Use on-demand review to inspect another proposal.', { exact: true }).waitFor();
     assert.equal(await page.getByText('No proposals were found in this scope.', { exact: true }).count(), 0);
@@ -894,12 +894,12 @@ async function checkLifecycleCatalogue(page) {
   });
   for (const [id, decision] of [[1000, 'Executed'], [1001, 'Rejected'], [1002, 'Failed'], [1003, 'Adopted']]) {
     const proposal = card(id);
-    await proposal.getByText(new RegExp('^' + decision + ' ·')).waitFor();
+    await proposal.getByText(new RegExp('^Last observed · ' + decision + ' ·')).waitFor();
     await proposal.getByText('Accepting votes at the last Governance observation.', { exact: true }).waitFor();
   }
   for (const id of [1004, 1005]) {
     const proposal = card(id);
-    await proposal.getByText(/^Awaiting decision ·/).waitFor();
+    await proposal.getByText(/^Last observed · Open ·/).waitFor();
     await proposal.getByText('Voting window unverified.', { exact: true }).waitFor();
     assert.equal(await proposal.getByText(/^Voting closed/).count(), 0);
   }
@@ -918,9 +918,9 @@ async function checkSessionCatalogue(page) {
   const card = (id) => frame.getByRole('listitem').filter({
     has: frame.getByRole('heading', { name: new RegExp('^#' + id + ' · ') }),
   });
-  await card(90).getByText(/^Executed ·/).waitFor();
+  await card(90).getByText(/^Last observed · Executed ·/).waitFor();
   await card(90).getByText('Accepting votes at the last Governance observation.', { exact: true }).waitFor();
-  await card(91).getByText(/^Awaiting decision ·/).waitFor();
+  await card(91).getByText(/^Last observed · Open ·/).waitFor();
   await card(95).getByText('Voting closed', { exact: true }).waitFor();
   assert.equal(await card(95).getByRole('button').count(), 0);
   await frame.locator('.catalogue-tools > summary').click();

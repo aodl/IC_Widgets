@@ -26,7 +26,11 @@ import { terminalOutcome, terminalSummary } from './terminal-outcome.js';
 import { action, branch, el, hex, option, principal, sourceReceipts, styled, time } from './view.js';
 
 const search = document.querySelector('#search');
-const widget = EMBED_WIDGET;
+const discoveryProposal = EMBED_WIDGET?.view === 'inspector' && window.top === window
+  ? new URLSearchParams(location.search).get('proposal') : null;
+const standaloneInspection = discoveryProposal && /^[1-9][0-9]{0,19}$/.test(discoveryProposal)
+  && BigInt(discoveryProposal) <= 18_446_744_073_709_551_615n;
+const widget = standaloneInspection ? null : EMBED_WIDGET;
 const inspectorWidget = widget?.view === 'inspector';
 const subnetFrame = widget?.view === 'subnet' && window.top !== window;
 const compositionFixture = LOCAL_REPLICA && inspectorWidget ? { compositionFixture: true } : undefined;
@@ -998,7 +1002,7 @@ if (!widget && !bundledCase && !FIXTURE_REPLAY && !location.pathname.startsWith(
   const navigator = mountActivityNavigator(remote, {
     capture: rows => void library?.addObserved(rows.map(row => ({ ...row, domain: 'subnet' }))),
     open(id, subnet, observation, row) {
-      if ([7, 16, 56, 59].includes(option(row?.function ?? []))) {
+      if ([7, 16, 23, 56, 59].includes(option(row?.function ?? []))) {
         void openSubnetOperations().inspect(id);
         return;
       }
@@ -1092,4 +1096,8 @@ if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.st
     for (const button of Object.values(switches)) button.addEventListener('click', leaveBoundary);
     document.querySelector('#view-switch').append(action('API Boundary Membership', openBoundary));
   }
+}
+
+if (standaloneInspection && !activeReplay) {
+  openSubnetOperations().inspect(BigInt(discoveryProposal));
 }

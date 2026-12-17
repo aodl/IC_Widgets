@@ -1,0 +1,53 @@
+{
+  "status": "candidate bytes for disposable release qualification",
+  "source": [
+    "9b5ef92a26cebc26f9c78180f73e2505288165b3",
+    "0466b724bae450eaa8cf05351a0458a3adeddff3"
+  ],
+  "targets": {
+    "reviewer": {
+      "candidate": {
+        "raw": {
+          "bytes": 8112571,
+          "sha256": "e7bed73cd5da3edc85d28aa2fbac7a440ebf01bb884d0f00bee2e2040ba6bd95"
+        },
+        "gzip": {
+          "bytes": 1468131,
+          "sha256": "25ba16e5e5d23ae3c2abaa4b9e0dc7420b213ffb2f5ffaba2309905b9a550979"
+        }
+      },
+      "rollback": {
+        "raw": {
+          "bytes": 8021548,
+          "sha256": "f923031c1897f4df4215f333cb3c3838016962366cac85319de35be8ea84e6ab"
+        },
+        "gzip": {
+          "bytes": 1438117,
+          "sha256": "e89b1ac7659e4e17962de894da5dfe8476bd3256b953040a9976cb19011db06a"
+        }
+      }
+    },
+    "inspector": {
+      "candidate": {
+        "raw": {
+          "bytes": 3452927,
+          "sha256": "417868f83ad953bbc1cbfd6b805ab7f20f11e0a08022a1c5977f37644b01317f"
+        },
+        "gzip": {
+          "bytes": 1311346,
+          "sha256": "a1f252c1383461b75ca02c513076b753189fb649976c0d437a105712c97ecf68"
+        }
+      },
+      "rollback": {
+        "raw": {
+          "bytes": 3427839,
+          "sha256": "9b41a33f41ebe974c02aecb9accdc4548115062cf3f71f2937f7443c5f63a023"
+        },
+        "gzip": {
+          "bytes": 1301697,
+          "sha256": "39748e61cc59a9ee2e0560fbba5d61aee7f2231765ae5cd5e5cfcc7f2f539f24"
+        }
+      }
+    }
+  }
+}

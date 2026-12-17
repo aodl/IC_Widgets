@@ -1,6 +1,7 @@
 //! Bounded, request-local source reads. No archive or collector participates.
 mod activity;
 mod administration;
+mod operator_evidence;
 pub use administration::{
     AdministrationBinding, AdministrationObservation, AdministrationRelationships,
     AdministrationSelection,

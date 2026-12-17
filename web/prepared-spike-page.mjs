@@ -1,3 +1,4 @@
+import { decisionLabel, discoveryComplete, discoveryRow } from './prepared-lifecycle.mjs';
 import { readPreparedCatalogue } from './prepared-spike-catalogue.mjs';
 import { results, saved, status, button, date, el, votingNote, updateVotingNotes, overviewReturn,
   resultFocus, restoreResultPosition } from './prepared-spike-view.mjs';
@@ -13,7 +14,7 @@ function catalogueTime(nanos) {
   });
 }
 
-export async function mountPreparedOverview(connection, { preview = false } = {}) {
+export async function mountPreparedOverview(connection, { preview = false, discover } = {}) {
   const selection = { current: 0 };
   const notice = el('p', 'Opening Saved reviews…');
   notice.setAttribute('role', 'status');
@@ -24,6 +25,24 @@ export async function mountPreparedOverview(connection, { preview = false } = {}
   let reviews;
   let previewRequest;
   const previewResults = new Map();
+  const latestDiscovery = new Map();
+  let preparedLifecycle = [];
+  const paintLifecycle = (target, row) => {
+    const fresh = latestDiscovery.get(row.id);
+    const observed = row.observed[0];
+    if (fresh && (!observed || fresh.observed_at >= observed.received_at_ns)) {
+      const { decision, voting } = discoveryRow(fresh);
+      const label = el('p', decision + ' · ' + voting + ' · Observed ');
+      label.append(catalogueTime(fresh.observed_at));
+      if (fresh.deadline[0]) label.append(' · Voting deadline ', catalogueTime(fresh.deadline[0] * 1_000_000_000n));
+      target.replaceChildren(label);
+      return;
+    }
+    const label = el('p', observed ? 'Last observed · ' + decisionLabel(observed.decision_status)
+      : 'Decision status unavailable');
+    if (observed) label.append(' · Observed ', catalogueTime(observed.received_at_ns));
+    target.replaceChildren(label, votingNote(observed));
+  };
   const showPreview = (target, value) => {
     if (!value?.changes.length) return;
     const changes = el('ul');
@@ -78,7 +97,7 @@ export async function mountPreparedOverview(connection, { preview = false } = {}
     metrics.append(group);
     return value;
   }
-  const awaiting = stat('Awaiting decision', 'awaiting-count');
+  const awaiting = stat('Open in last preparation scan', 'awaiting-count');
   const voting = stat('Accepting votes', 'accepting-count');
   const unknown = el('span');
   unknown.id = 'unverified-count';
@@ -87,6 +106,62 @@ export async function mountPreparedOverview(connection, { preview = false } = {}
   ready.parentElement.append(Object.assign(el('span'), { id: 'result-count' }));
   status.before(metrics);
   status.after(scan);
+  if (discover) {
+    const inventory = el('section');
+    inventory.setAttribute('aria-label', 'Current proposal discovery');
+    const feedback = el('p', 'Check Governance for newer proposals without changing retained evidence.');
+    feedback.setAttribute('role', 'status');
+    const observed = el('div');
+    const refreshDiscovery = button('Discover current proposals', async () => {
+      refreshDiscovery.setAttribute('aria-disabled', 'true');
+      feedback.textContent = 'Checking current Governance proposals…';
+      try {
+        const retained = preparedLifecycle.filter(([, row]) => row.result_sha256[0]).map(([, row]) => row.id);
+        const payload = await discover(retained);
+        const observedNow = new Map([...payload.proposals, ...(payload.retained_lifecycle?.[0] ?? [])]
+          .map(row => [row.id, row]));
+        for (const [, { id }] of preparedLifecycle) {
+          const row = observedNow.get(id);
+          if (row && (!latestDiscovery.has(id) || row.observed_at >= latestDiscovery.get(id).observed_at)) {
+            latestDiscovery.set(id, row);
+          }
+        }
+        for (const [target, row] of preparedLifecycle) paintLifecycle(target, row);
+        updateVotingNotes();
+        const window = payload.observation_window?.[0];
+        feedback.replaceChildren('Discovery ' + (discoveryComplete(payload) ? 'complete for the searched decision and voting scopes'
+          : 'incomplete. Other proposals may be missing'));
+        if (window) feedback.append(' · Observed ', catalogueTime(window[1]));
+        const unavailable = retained.filter(id => !observedNow.has(id)).length;
+        if (unavailable) feedback.append(' · ' + unavailable + ' retained proposal lifecycle observations unavailable.');
+        const rows = el('ul');
+        for (const row of payload.proposals) {
+          const view = discoveryRow(row);
+          const item = el('li', '#' + row.id + ' · ' + (row.title[0] || 'Proposal'));
+          item.append(el('p', view.decision + ' · ' + view.voting + ' · ' + view.support));
+          const clock = el('p', 'Observed ');
+          clock.append(catalogueTime(row.observed_at));
+          if (row.deadline[0]) clock.append(' · Voting deadline ', catalogueTime(row.deadline[0] * 1_000_000_000n));
+          item.append(clock);
+          if (view.review) {
+            const link = el('a', 'Open ' + view.review + ' review for #' + row.id);
+            Object.assign(link, { href: '/embed?proposal=' + row.id, target: '_blank', rel: 'noopener' });
+            item.append(link);
+          }
+          rows.append(item);
+        }
+        observed.replaceChildren(rows.childElementCount ? rows : el('p', 'No proposals returned in the searched scope.'));
+      } catch (error) {
+        feedback.textContent = 'Discovery failed. ' + (observed.hasChildNodes() ? 'Showing the last observed inventory. ' : '')
+          + (error.message === 'another on-demand request is running'
+            ? 'The reviewer is busy. Wait for the other request to finish before trying again.' : error.message);
+      } finally {
+        refreshDiscovery.removeAttribute('aria-disabled');
+      }
+    });
+    inventory.append(refreshDiscovery, feedback, observed);
+    status.after(inventory);
+  }
   async function loadCatalogue() {
     const ticket = ++selection.current;
     const previousStatus = [...status.childNodes];
@@ -97,10 +172,13 @@ export async function mountPreparedOverview(connection, { preview = false } = {}
       const catalogue = await readPreparedCatalogue(await connection.catalogue(), connection.trust);
       if (ticket !== selection.current) return;
       const focus = resultFocus();
-      status.textContent = catalogue.complete_discovery ? 'Governance scan complete for this scope.'
-        : 'Governance scan incomplete. Additional proposals may be missing.';
+      status.textContent = catalogue.complete_discovery ? 'Last Governance scan completed for this scope.'
+        : 'Last Governance scan incomplete. Additional proposals may be missing.';
       observation.replaceChildren();
-      if (catalogue.scanned_at_ns[0]) observation.append('Last scan ', catalogueTime(catalogue.scanned_at_ns[0]), '. ');
+      if (catalogue.scanned_at_ns[0]) {
+        status.append(' Observed ', catalogueTime(catalogue.scanned_at_ns[0]), '.');
+        observation.append('Last scan ', catalogueTime(catalogue.scanned_at_ns[0]), '. ');
+      }
       const [service] = catalogue.service;
       if (service) observation.append(service.enabled ? service.state + '.' : 'Preparation is paused.');
       awaiting.textContent = String(catalogue.rows.filter(row => row.observed[0]?.decision_status === 1).length);
@@ -113,17 +191,17 @@ export async function mountPreparedOverview(connection, { preview = false } = {}
       list.setAttribute('aria-label', 'Prepared proposals');
       const actions = new Map();
       const resultRevisions = new Set();
+      const lifecycle = [];
       let firstPreview;
       const readyRows = catalogue.rows.filter(row => row.result_sha256[0]);
       const remainingRows = catalogue.rows.filter(row => !row.result_sha256[0]);
       for (const row of [...readyRows, ...remainingRows]) {
         const family = row.family[0] || 'Proposal';
         const observed = row.observed[0];
-        const decision = ['Awaiting decision', 'Rejected', 'Adopted', 'Executed', 'Failed'][observed?.decision_status - 1]
-          || 'Decision status unverified';
         const card = el('li');
-        const decisionStatus = el('p', decision);
-        if (observed) decisionStatus.append(' · Observed ', catalogueTime(observed.received_at_ns));
+        const decisionStatus = el('div');
+        paintLifecycle(decisionStatus, row);
+        lifecycle.push([decisionStatus, row]);
         card.append(el('h2', '#' + row.id + ' · ' + (row.title[0] || family)));
         if (row.result_sha256[0]) {
           const revision = new Uint8Array(row.result_sha256[0]).toHex();
@@ -175,7 +253,7 @@ export async function mountPreparedOverview(connection, { preview = false } = {}
           card.append(open, feedback);
           if (evidence) card.append(evidence);
         }
-        card.append(decisionStatus, votingNote(observed));
+        card.append(decisionStatus);
         if (!row.result_sha256[0]) card.append(el('p', row.state));
         list.append(card);
       }
@@ -183,6 +261,9 @@ export async function mountPreparedOverview(connection, { preview = false } = {}
         : catalogue.complete_discovery ? 'No proposals are queued for preparation in this scope. Use on-demand review to inspect another proposal.'
           : 'This partial scan has no proposals queued for preparation yet. Use on-demand review to inspect another proposal.';
       results.replaceChildren(list.childElementCount ? list : el('p', empty));
+      preparedLifecycle = lifecycle;
+      const activeIds = new Set(lifecycle.map(([, row]) => row.id));
+      for (const id of latestDiscovery.keys()) if (!activeIds.has(id)) latestDiscovery.delete(id);
       for (const revision of previewResults.keys()) if (!resultRevisions.has(revision)) previewResults.delete(revision);
       if (preview && firstPreview && !previewRequest) {
         // One result query per page load, after the catalogue is visible. This reads prepared bytes only.

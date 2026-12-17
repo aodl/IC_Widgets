@@ -11,13 +11,13 @@ use ic_stable_structures::StableBTreeMap;
 use nexus_domain::{Hash, sha256};
 use nexus_ic_sources::projection::RecordKey;
 use nexus_review_engine::{
-    MembershipAction, ProposalEvidence, Record, ScenarioId, requested_nodes,
+    MembershipAction, ProposalEvidence, Record, ReviewError, ScenarioId, requested_nodes,
 };
 use serde::Deserialize;
 
 use super::{
     LiveError, LiveResponse, LiveReview, NODE_LIMIT, Request, RequestGuard, SECOND,
-    assignment::{Assignment, assignments},
+    assignment::{Survey, survey},
     detail::{
         self, DetailComparisonInput, ExecutionError, RegistryGraph, VerifiedMembershipExecution,
     },
@@ -63,7 +63,7 @@ pub struct CapturedComparison {
     execution: VerifiedMembershipExecution,
 }
 
-#[derive(CandidType, Deserialize)]
+#[derive(Debug, PartialEq, Eq, CandidType, Deserialize)]
 pub enum IncomingAssignment {
     TargetSubnet,
     OtherSubnet(Principal),
@@ -341,10 +341,39 @@ async fn check_captured_incoming_assignments(
     Ok(request.finish(outcome))
 }
 
+#[ic_cdk::update]
+async fn check_membership_incoming_assignments(
+    token: Hash,
+    subnet: Principal,
+) -> Result<LiveResponse<IncomingCoverage>, String> {
+    let input = policy::execution_input(token, subnet)?;
+    let before = input.before.into_iter().collect::<BTreeSet<_>>();
+    let incoming = input
+        .after
+        .into_iter()
+        .filter(|node| !before.contains(node))
+        .collect();
+    let guard = RequestGuard::acquire()?;
+    let mut request = Request::new(guard.0);
+    request.version = Some(input.registry_version);
+    let mut resolver = resolver(&mut request, sources().registry, input.registry_version);
+    let outcome = check_assignments(&mut resolver, incoming, subnet, Survey::PublicComplete).await;
+    Ok(request.finish(outcome))
+}
+
 pub(super) async fn verify_assignments(
     resolver: &mut Resolver<'_>,
     incoming: BTreeSet<Principal>,
     target: Principal,
+) -> Result<IncomingCoverage, LiveError> {
+    check_assignments(resolver, incoming, target, Survey::Complete).await
+}
+
+async fn check_assignments(
+    resolver: &mut Resolver<'_>,
+    incoming: BTreeSet<Principal>,
+    target: Principal,
+    mode: Survey,
 ) -> Result<IncomingCoverage, LiveError> {
     if incoming.is_empty() {
         return Ok(IncomingCoverage {
@@ -354,7 +383,12 @@ pub(super) async fn verify_assignments(
             assignments: vec![],
         });
     }
-    let consensus = assignments(resolver, &incoming).await?;
+    let report_contradictions = matches!(mode, Survey::PublicComplete);
+    let consensus = survey(resolver, &incoming, mode).await?;
+    if !report_contradictions && consensus.matches.values().any(|subnets| subnets.len() > 1) {
+        return Err(LiveError::InvalidEvidence(ReviewError::InvalidTopology));
+    }
+    let complete = consensus.complete();
     let nodes = resolver
         .read(
             incoming.iter().copied().map(RecordKey::Node).collect(),
@@ -376,35 +410,96 @@ pub(super) async fn verify_assignments(
         .zip(nodes)
         .zip(roles)
         .map(|((id, node), role)| {
-            let assigned = &consensus.assignments[&id];
-            let result = if matches!(node, Record::Unavailable { .. })
-                || matches!(role, Record::Unavailable { .. })
+            let assigned = consensus.matches[&id].as_slice();
+            let registration = registered(&node);
+            let boundary = registered(&role);
+            // Existing specialist captures retain their established conservative result.
+            if !report_contradictions
+                && (registration.is_none()
+                    || boundary.is_none()
+                    || (assigned.is_empty() && !complete))
             {
-                IncomingAssignment::Incomplete
-            } else {
-                match (node.value().is_some(), role.value().is_some(), assigned) {
-                    (true, false, Assignment::ConsensusSubnet(subnet)) if *subnet == target => {
-                        IncomingAssignment::TargetSubnet
-                    }
-                    (true, false, Assignment::ConsensusSubnet(subnet)) => {
-                        IncomingAssignment::OtherSubnet(*subnet)
-                    }
-                    (true, true, Assignment::CheckedAbsent) => IncomingAssignment::ApiBoundary,
-                    (true, false, Assignment::CheckedAbsent) => {
-                        IncomingAssignment::RegisteredUnassigned
-                    }
-                    (false, false, Assignment::CheckedAbsent) => IncomingAssignment::Absent,
-                    (_, _, Assignment::Incomplete) => IncomingAssignment::Incomplete,
-                    _ => IncomingAssignment::Inconsistent,
-                }
-            };
-            (id, result)
+                return (id, IncomingAssignment::Incomplete);
+            }
+            (
+                id,
+                classify_incoming(target, assigned, complete, registration, boundary),
+            )
         })
         .collect();
     Ok(IncomingCoverage {
-        listed: consensus.listed,
+        listed: consensus.listed.expect("full survey requires a roster"),
         checked: consensus.checked,
         missing_subnets: consensus.missing_subnets,
         assignments,
     })
+}
+
+fn registered<T>(record: &Record<T>) -> Option<bool> {
+    match record {
+        Record::Unavailable { .. } => None,
+        record => Some(record.value().is_some()),
+    }
+}
+
+fn classify_incoming(
+    target: Principal,
+    assigned: &[Principal],
+    complete: bool,
+    registration: Option<bool>,
+    role: Option<bool>,
+) -> IncomingAssignment {
+    use IncomingAssignment::*;
+    match (registration, role, assigned) {
+        (_, _, [_, _, ..])
+        | (Some(false), Some(true), _)
+        | (_, Some(true), [_])
+        | (Some(false), _, [_]) => Inconsistent,
+        (None, _, _) | (_, None, _) => Incomplete,
+        (Some(true), Some(false), [subnet]) if *subnet == target => TargetSubnet,
+        (Some(true), Some(false), [subnet]) => OtherSubnet(*subnet),
+        (Some(true), Some(true), []) => ApiBoundary,
+        (Some(true), Some(false), []) if complete => RegisteredUnassigned,
+        (Some(false), Some(false), []) if complete => Absent,
+        (_, _, []) => Incomplete,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn completion_keeps_unavailable_records_distinct_from_adverse_observations() {
+        use IncomingAssignment::*;
+        let target = Principal::from_slice(&[1]);
+        let other = Principal::from_slice(&[2]);
+        for (subnets, complete, registered, boundary, expected) in [
+            (vec![], true, Some(true), Some(false), RegisteredUnassigned),
+            (
+                vec![other],
+                true,
+                Some(true),
+                Some(false),
+                OtherSubnet(other),
+            ),
+            (vec![], false, Some(true), Some(true), ApiBoundary),
+            (vec![], false, Some(true), Some(false), Incomplete),
+            (vec![], true, Some(true), None, Incomplete),
+            (
+                vec![target, other],
+                true,
+                Some(true),
+                Some(false),
+                Inconsistent,
+            ),
+            (vec![target], true, Some(true), Some(true), Inconsistent),
+            (vec![], true, Some(false), Some(false), Absent),
+        ] {
+            assert_eq!(
+                classify_incoming(target, &subnets, complete, registered, boundary),
+                expected
+            );
+        }
+    }
 }

@@ -1578,6 +1578,209 @@ fn prepared_administration_replays_portable_evidence() {
 
 #[test]
 #[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn operator_removal_captures_bounded_native_evidence() {
+    #[derive(CandidType)]
+    struct Selection {
+        proposal: u64,
+        predecessor: Option<Principal>,
+        operators: Vec<Principal>,
+        nodes: Vec<Principal>,
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    enum State {
+        Registered(Option<Principal>),
+        Missing,
+        Unavailable,
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    struct NodeEvidence {
+        state: State,
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    struct RegisteredOperator {
+        operator: Principal,
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    enum OperatorState {
+        Registered(RegisteredOperator),
+        Absent,
+        Unavailable(String),
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    struct OperatorEvidence {
+        state: OperatorState,
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    struct Capture {
+        accepted: bool,
+        operator_nodes: Option<Vec<NodeEvidence>>,
+        original_operators: std::collections::BTreeMap<Principal, OperatorEvidence>,
+    }
+    let wasm = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_fiduciary_subnet()
+        .build();
+    let topology = pic.topology();
+    let controller = id(191, 1);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_fiduciary().unwrap());
+    pic.add_cycles(fixture, 10_000_000_000_000);
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        fixture,
+        std::fs::read(wasm.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        std::fs::read(wasm.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_administration_fixture",
+        encode_one(1u8).unwrap(),
+    );
+    let operator =
+        Principal::from_text("yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-244v6-zae")
+            .unwrap();
+    let second =
+        Principal::from_text("5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae")
+            .unwrap();
+    let absent = id(191, 100);
+    let proposal = 990_023;
+    #[derive(CandidType)]
+    struct LegacyPayload {
+        node_operators_to_remove: Vec<Vec<u8>>,
+    }
+    let payload = encode_one(LegacyPayload {
+        node_operators_to_remove: [operator, second, absent]
+            .into_iter()
+            .map(|id| id.as_slice().to_vec())
+            .collect(),
+    })
+    .unwrap();
+    let captured = include_bytes!(
+        "../../../crates/ic-sources/tests/fixtures/administration-145280/proposal.didbin"
+    );
+    let mut info = decode_one::<Option<ProposalInfo>>(captured)
+        .unwrap()
+        .unwrap();
+    info.id = Some(ProposalId { id: proposal });
+    info.status = 1;
+    info.executed_timestamp_seconds = 0;
+    info.failed_timestamp_seconds = None;
+    info.proposal.as_mut().unwrap().action = Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+        nns_function: 23,
+        payload,
+    }));
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_demo_proposal",
+        encode_args((proposal, encode_one(Some(info)).unwrap())).unwrap(),
+    );
+    let argument = encode_one(Selection {
+        proposal,
+        predecessor: None,
+        operators: vec![],
+        nodes: vec![Principal::from_slice(&[53, 2])],
+    })
+    .unwrap();
+    let stable_bytes = || {
+        pic.canister_status(reviewer, Some(controller))
+            .unwrap()
+            .memory_metrics
+            .stable_memory_size
+    };
+    let initial_stable = stable_bytes();
+    for phase in ["cold", "repeat"] {
+        let started = Instant::now();
+        let ingress = pic
+            .submit_call(
+                reviewer,
+                controller,
+                "observe_administration",
+                argument.clone(),
+            )
+            .unwrap();
+        if phase == "cold" {
+            pic.tick();
+            let busy = call::<Result<LiveResponse<Capture>, String>>(
+                &pic,
+                reviewer,
+                id(191, 2),
+                "observe_administration",
+                argument.clone(),
+            );
+            assert!(
+                matches!(busy, Err(ref reason) if reason.contains("another on-demand request"))
+            );
+        }
+        let wire = pic.await_call(ingress).unwrap();
+        let response = decode_one::<Result<LiveResponse<Capture>, String>>(&wire)
+            .unwrap()
+            .unwrap();
+        assert_eq!(response.registry_version, Some(67059));
+        let capture = response.outcome.unwrap();
+        assert!(capture.accepted);
+        assert!(
+            matches!(&capture.original_operators[&operator].state, OperatorState::Registered(record) if record.operator == operator)
+        );
+        assert!(
+            matches!(&capture.original_operators[&second].state, OperatorState::Registered(record) if record.operator == second)
+        );
+        assert!(matches!(
+            &capture.original_operators[&absent].state,
+            OperatorState::Absent
+        ));
+        let nodes = capture.operator_nodes.unwrap();
+        assert_eq!(nodes.len(), 1);
+        assert!(matches!(nodes[0].state, State::Registered(Some(owner)) if owner == operator));
+        assert_eq!(response.usage.calls, 8);
+        assert_eq!(response.usage.cache.as_ref().unwrap().reused_receipts, 0);
+        let validated: Result<[u8; 32], String> = decode_one(
+            &pic.query_call(
+                reviewer,
+                controller,
+                "validate_administration_observation",
+                encode_one(&wire).unwrap(),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(validated, Ok(sha256(&wire)));
+        assert_eq!(stable_bytes(), initial_stable);
+        println!(
+            "Operator removal {phase}: {} calls, {} reused, {} source bytes, {} result bytes, {} peak prepayment, {} settled cycle decrease, {} ms wall time",
+            response.usage.calls,
+            response.usage.cache.unwrap().reused_receipts,
+            response.usage.source_bytes,
+            wire.len(),
+            response.usage.peak_batch_reservation,
+            response
+                .usage
+                .balance_before
+                .saturating_sub(response.usage.balance_after),
+            started.elapsed().as_millis(),
+        );
+    }
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
 fn prepared_schedule_resumes_and_retires_only_after_fresh_closure() {
     let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
     let now = SystemTime::now()
@@ -5961,3 +6164,208 @@ fn preparedness_pipeline_qualifies_delayed_foreground_and_background_sources() {
 
 #[path = "support/node_details_qualification.rs"]
 mod node_details_qualification;
+
+#[test]
+#[ignore = "requires disposable PocketIC and locally built prepared-spike Wasms"]
+fn ordinary_review_completes_original_pin_and_observes_lifecycle_while_paused() {
+    #[derive(CandidType, serde::Deserialize)]
+    struct Coverage {
+        listed: u32,
+        checked: u32,
+        assignments: Vec<(Principal, nexus_reviewer::IncomingAssignment)>,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Activity {
+        proposals: Vec<Row>,
+        retained_lifecycle: Option<Vec<Row>>,
+    }
+    #[derive(CandidType, serde::Deserialize)]
+    struct Row {
+        id: u64,
+        decision: Option<i32>,
+        reward_status: Option<i32>,
+    }
+    let dir = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .build();
+    let controller = id(194, 11);
+    let viewer = id(194, 12);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, pic.topology().get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, pic.topology().get_app_subnets()[0]);
+    for canister in [fixture, reviewer] {
+        pic.add_cycles(canister, 10_000_000_000_000);
+    }
+    pic.install_canister(
+        fixture,
+        std::fs::read(dir.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        std::fs::read(dir.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "prepare_large_membership_review",
+        encode_args(()).unwrap(),
+    );
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_direct_registry_record",
+        encode_args((
+            format!("node_record_{}", id(21, 190)),
+            Some(
+                pb::node::v1::NodeRecord {
+                    node_operator_id: id(23, 2).as_slice().to_vec(),
+                    ..Default::default()
+                }
+                .encode_to_vec(),
+            ),
+        ))
+        .unwrap(),
+    );
+    let proposal = 880_000_u64;
+    let preview = call::<Result<LiveResponse<LiveReview>, String>>(
+        &pic,
+        reviewer,
+        viewer,
+        "begin_membership_review",
+        encode_one(vec![proposal]).unwrap(),
+    )
+    .unwrap();
+    let pin = preview.registry_version.unwrap();
+    let live = preview.outcome.unwrap();
+    assert_eq!(live.total_listed_subnets, Some(132));
+    assert!(live.listed_subnets < 132);
+    let token = live.review_context.unwrap();
+    let target = live.execution_subnet.unwrap();
+    let transition = |mode| {
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "transition_capture_batch",
+            encode_one(mode).unwrap(),
+        )
+    };
+    transition(1_u8);
+    let arguments = encode_args((token, target)).unwrap();
+    let ingress = pic
+        .submit_call(
+            reviewer,
+            viewer,
+            "check_membership_incoming_assignments",
+            arguments.clone(),
+        )
+        .unwrap();
+    pic.tick();
+    let concurrent = call::<Result<LiveResponse<Coverage>, String>>(
+        &pic,
+        reviewer,
+        viewer,
+        "check_membership_incoming_assignments",
+        arguments,
+    );
+    assert!(matches!(concurrent, Err(ref reason) if reason.contains("another on-demand request")));
+    let result: Result<LiveResponse<Coverage>, String> =
+        decode_one(&pic.await_call(ingress).unwrap()).unwrap();
+    let result = result.unwrap();
+    assert_eq!(result.registry_version, Some(pin));
+    let coverage = result.outcome.unwrap();
+    assert_eq!((coverage.listed, coverage.checked), (132, 132));
+    assert_eq!(coverage.assignments.len(), 1);
+    assert_eq!(
+        coverage.assignments[0].1,
+        nexus_reviewer::IncomingAssignment::RegisteredUnassigned
+    );
+    let discover = || {
+        call::<Result<LiveResponse<Activity>, String>>(
+            &pic,
+            reviewer,
+            viewer,
+            "subnet_activity_overview",
+            encode_one(vec![proposal]).unwrap(),
+        )
+        .unwrap()
+        .outcome
+        .unwrap()
+    };
+    let browse = |retained: Vec<u64>| {
+        call::<Result<LiveResponse<Activity>, String>>(
+            &pic,
+            reviewer,
+            viewer,
+            "subnet_activity_overview",
+            encode_one(retained).unwrap(),
+        )
+    };
+    assert!(browse(Vec::new()).unwrap().outcome.is_ok());
+    let eight = browse((proposal..proposal + 8).collect())
+        .unwrap()
+        .outcome
+        .unwrap();
+    assert!(eight.proposals.iter().any(|row| row.id == proposal));
+    assert!(browse((proposal..proposal + 9).collect()).is_err());
+    let unobserved = 999_991_u64;
+    for _ in 0..2 {
+        let response = browse(vec![proposal, unobserved]).unwrap();
+        assert!(response.receipts.iter().any(|receipt| {
+            receipt.method == "get_proposal_info" && receipt.item == unobserved.to_string()
+        }));
+        let activity = response.outcome.unwrap();
+        assert!(activity.proposals.iter().any(|row| row.id == proposal));
+        assert!(
+            activity
+                .retained_lifecycle
+                .unwrap()
+                .iter()
+                .all(|row| row.id != unobserved),
+            "a failed directed observation does not establish a lifecycle fact"
+        );
+    }
+    let during = discover();
+    assert!(
+        during.proposals.iter().any(|row| row.id == proposal
+            && row.decision == Some(4)
+            && row.reward_status == Some(1))
+    );
+    transition(3_u8);
+    let after = discover();
+    assert!(!after.proposals.iter().any(|row| row.id == proposal));
+    assert!(
+        after
+            .retained_lifecycle
+            .unwrap()
+            .iter()
+            .any(|row| row.id == proposal
+                && row.decision == Some(4)
+                && row.reward_status == Some(2))
+    );
+    assert!(
+        catalogue(&pic, reviewer, viewer)
+            .1
+            .service
+            .is_none_or(|service| !service.enabled)
+    );
+    println!(
+        "Completed 132 original-pin memberships after Registry advancement and checked executed voting and closure while paused."
+    );
+}
+
+#[path = "support/package_b_qualification.rs"]
+mod package_b_qualification;

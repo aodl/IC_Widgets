@@ -27,21 +27,26 @@ struct Replacements {
 
 #[ic_cdk::update]
 fn prepare_capture_batch() {
-    prepare_capture_batch_inner(23, false);
+    prepare_capture_batch_inner(23, false, 98);
 }
 
 #[ic_cdk::update]
 fn prepare_membership_reliability_batch(count: u8) {
     assert!((1..=32).contains(&count));
-    prepare_capture_batch_inner(count, true);
+    prepare_capture_batch_inner(count, true, 98);
 }
 
-fn prepare_capture_batch_inner(count: u8, include_adverse: bool) {
+#[ic_cdk::update]
+fn prepare_large_membership_review() {
+    prepare_capture_batch_inner(23, false, 132);
+}
+
+fn prepare_capture_batch_inner(count: u8, include_adverse: bool, subnets: u16) {
     EXECUTED.set(0);
     INCLUDE_ADVERSE.set(include_adverse);
     MODE.set(1);
     prepare_direct_registry();
-    let roster = (0..98).map(|index| id(22, index)).collect::<Vec<_>>();
+    let roster = (0..subnets).map(|index| id(22, index)).collect::<Vec<_>>();
     set_direct_registry_record(
         "subnet_list".into(),
         Some(
@@ -85,6 +90,8 @@ fn transition_capture_batch(mode: u8) {
     if mode == 1 {
         EXECUTED.set(1);
         set_direct_registry_record("unrelated_test_key".into(), Some(vec![1]));
+    } else if mode == 3 {
+        EXECUTED.set(2);
     } else if mode == 2 {
         set_direct_registry_record(format!("subnet_record_{}", id(22, 97)), Some(vec![0xff]));
     }
@@ -97,7 +104,8 @@ pub(super) fn find(proposal: u64) -> Option<ProposalInfo> {
     let case = (proposal - 880_000) as u16;
     let index = case % 4;
     let count = 1 + case % 3;
-    let executed = EXECUTED.get() == 1 && matches!(case, 0 | 22);
+    let executed = EXECUTED.get() != 0 && matches!(case, 0 | 22);
+    let closed = EXECUTED.get() == 2 && case == 0;
     let payload = Replacements {
         subnet_id: id(22, index),
         node_ids_add: (0..count).map(|n| id(21, 190 + (case + n) % 10)).collect(),
@@ -112,10 +120,12 @@ pub(super) fn find(proposal: u64) -> Option<ProposalInfo> {
     Some(ProposalInfo {
         id: Some(ProposalId { id: proposal }),
         status: if executed { 4 } else { 1 },
-        reward_status: Some(1),
-        deadline_timestamp_seconds: Some(
-            ic_cdk::api::time() / 1_000_000_000 + 180 + u64::from(case),
-        ),
+        reward_status: Some(if closed { 2 } else { 1 }),
+        deadline_timestamp_seconds: Some(if closed {
+            1
+        } else {
+            ic_cdk::api::time() / 1_000_000_000 + 180 + u64::from(case)
+        }),
         topic: 8,
         proposal_timestamp_seconds: 1,
         executed_timestamp_seconds: if executed { 2 } else { 0 },
@@ -138,6 +148,7 @@ pub(super) fn list(request: &ListRequest) -> Option<ListResponse> {
             .rev()
             .filter(|id| request.before_proposal.is_none_or(|end| *id < end.id))
             .filter_map(find)
+            .filter(|proposal| proposal.reward_status != Some(2))
             .take(request.limit as usize)
             .collect(),
     })
