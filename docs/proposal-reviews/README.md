@@ -7,5 +7,6 @@ Use `review.md` for the forum draft and label it clearly if verification remains
 | Proposal | Reviewed | Draft and evidence |
 | --- | --- | --- |
 | [145703](https://dashboard.internetcomputer.org/proposal/145703) | 17 December 2026 | [Migration intake review](145703/2026-12-17/review.md) · [Live walkthrough and evidence](145703/2026-12-17/evidence-and-ux.md) |
+| [145747](https://dashboard.internetcomputer.org/proposal/145747) | 17 December 2026 | [API Boundary version rollout review](145747/2026-12-17/review.md) · [Live walkthrough and evidence](145747/2026-12-17/evidence-and-ux.md) |
 
 The 14 December reviews for [145693 and 145694](https://forum.dfinity.org/t/extragone-change-of-node-provider-principal/76745/8), [145695](https://forum.dfinity.org/t/subnet-management-x4jtx-2nd-sev/74411/19), and [145700 through 145702](https://forum.dfinity.org/t/the-way-forward-for-gen1-nodes-mainnet-needs-and-cloud-engine-opportunities/75574/129) remain prior accepted reviews. An unchanged proposal in the development monitor does not call for recreating them.
