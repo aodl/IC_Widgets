@@ -25,6 +25,9 @@ const recordRange = row => [row.start, row.end];
 const dimensionLabels = { DataCenter: 'Data centres', RegisteredOwner: 'Data-centre owners',
   RegisteredCountry: 'Countries', RegisteredContinent: 'Continents' };
 const distinctRanges = rows => new Set(rows.map(([start, end]) => start + '/' + end)).size;
+// SHA-256 of Candid null (4449444c00017f), the unit payload observed for both intake instructions.
+const unitPayload = '22c481e43d17dd1ecb9568523b27a5fc013c293e521c72eb0245d30730129b28';
+const intakeRequest = { 53: 'pause', 54: 'resume' };
 
 function overlapCounts(data) {
   if (!data.overlaps) return undefined;
@@ -84,6 +87,9 @@ export function liveSubnetOperation(response) {
   const instruction = option(row.operation);
   const merge = instruction?.Merge;
   const config = instruction?.Configure;
+  const kind = Object.keys(row.kind)[0];
+  const functionId = option(row.function);
+  const payload = option(row.payload_hash) && hex(option(row.payload_hash));
   const receiptTime = value => {
     const receipt = response.receipts.find(receipt => receipt.id === value.receipt);
     return receipt && time(receipt.observed_at);
@@ -91,8 +97,9 @@ export function liveSubnetOperation(response) {
   return {
     id: String(row.proposal), pin: String(option(response.registry_version) ?? ''), title: option(row.title),
     lifecycle: row.lifecycle, observed: receiptTime(row.initial), finalTime: option(row.final_proposal) && receiptTime(option(row.final_proposal)),
-    function: option(row.function), kind: Object.keys(row.kind)[0],
-    payload: option(row.payload_hash) && hex(option(row.payload_hash)), bracket: row.lifecycle_bracket,
+    function: functionId, kind, payload, bracket: row.lifecycle_bracket,
+    ...(kind === 'Unsupported' && !instruction && intakeRequest[functionId] && payload === unitPayload
+      ? { migrationIntake: intakeRequest[functionId] } : {}),
     provenance: 'Reviewer used replicated inter-canister source reads.',
     merge: Boolean(merge), source: merge ? text(merge.source_subnet) : config && text(config.subnet),
     destination: merge && text(merge.destination_subnet),
@@ -113,6 +120,13 @@ export function liveSubnetOperation(response) {
 }
 
 function findings(data) {
+  if (data.migrationIntake) return [
+    `The instruction asks the migration canister to ${data.migrationIntake} intake for new canister migration requests. It names no individual migration and changes no subnet roster.`,
+    'Governance status describes the proposal. Current intake and the outcome of individual migrations require separate evidence.',
+  ];
+  if (data.kind === 'Unsupported' && intakeRequest[data.function]) return [
+    `NNS function ${data.function} concerns migration intake. The observed payload could not be verified as the expected unit instruction.`,
+  ];
   if (!data.source) return [
     data.function ? 'NNS function ' + data.function + '.' : data.kind === 'InstallCode' ? 'Native Governance InstallCode action.' : 'The Governance action is outside the supported review types.',
     'Affected scope is unresolved in this review.',
@@ -254,7 +268,7 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
     if (!active()) return;
     const existing = stored.find(row => row.key === caseRow.key);
     const certified = existing?.preparedWire ?? wire;
-    if (!retainedId && !certified && data.source && !existing) {
+    if (!retainedId && !certified && (data.source || data.migrationIntake) && !existing) {
       try {
         await writeCaseRowsIf(active, caseRow);
         if (active()) onSaved?.();
@@ -264,7 +278,8 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
     }
     if (!active()) return;
     title.replaceChildren(dashboardLink('proposal', data.id, '#' + data.id),
-      ' · ' + (data.merge ? 'Subnet merge' : data.source ? 'Subnet configuration' : 'Proposal instruction'),
+      ' · ' + (data.merge ? 'Subnet merge' : data.source ? 'Subnet configuration'
+        : data.migrationIntake ? 'Canister migration intake' : 'Proposal instruction'),
       ' · ' + state + (data.pin ? ' · Registry ' + data.pin : ' · Instruction only'));
     const draftKey = 'subnet-operation-draft/' + id;
     const draft = stored.find(row => row.key === draftKey)?.value ?? { vote: pendingVote };

@@ -310,6 +310,48 @@ try {
     assert.equal(await maps.count(), 0);
     const noNull = () => review.evaluate(el => !Array.from(el.querySelectorAll('*')).some(child => child.textContent.trim() === 'null'));
     assert.equal(await noNull(), true);
+    const intake = (id, fn, payload) => {
+      const body = inspection(id, 'instruction');
+      body.Ok.registry_version = [];
+      Object.assign(body.Ok.outcome.Ok, { kind: { Unsupported: null }, function: [fn], lifecycle: 4,
+        lifecycle_bracket: false, final_proposal: [], migration_overlap: [], payload_hash: payload });
+      return body;
+    };
+    const unitHash = [Buffer.from(digest(IDL.encode([IDL.Null], [null])), 'hex')];
+    for (const [id, fn, verb] of [['145099', 53, 'pause'], ['145703', 54, 'resume']]) {
+      const before = calls.length;
+      reply = intake(id, fn, unitHash);
+      await start(id);
+      await heading.getByText('#' + id, { exact: true }).waitFor();
+      assert.match(await heading.innerText(), /Canister migration intake.*Instruction only/);
+      assert.match(await review.innerText(), new RegExp(`Executed[\\s\\S]*${verb} intake[\\s\\S]*require separate evidence`));
+      assert.equal(await maps.count(), 0);
+      assert.deepEqual(calls.slice(before), [['inspect_proposal_operation', id]]);
+    }
+    await heading.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: output + '/' + profile + '-migration-intake.png' });
+    await button('Prepare and retain ZIP').click();
+    await prepared.waitFor();
+    const intakeZip = output + '/' + profile + '-migration-intake.zip';
+    const intakeBytes = await packageBytes();
+    await writeFile(intakeZip, intakeBytes);
+    const intakeReview = unzip(intakeZip, 'review.md').toString();
+    assert.match(intakeReview, /Pending[\s\S]*resume intake/);
+    assert.doesNotMatch(intakeReview, /TLDR/i);
+    assert.equal(JSON.parse(unzip(intakeZip, 'manifest.json')).registry, '');
+    const library = frame.locator('details.saved-reviews');
+    if (!(await library.evaluate(el => el.open))) await library.locator(':scope > summary').click();
+    await library.getByRole('button', { name: 'Open subnet operation #145703', exact: true }).click();
+    assert.match(await heading.innerText(), /Canister migration intake.*Saved/);
+    assert.deepEqual(await packageBytes(), intakeBytes);
+    await returnLive();
+    for (const [id, payload] of [['145704', []], ['145705', [Buffer.alloc(32)]]]) {
+      reply = intake(id, 54, payload);
+      await start(id);
+      await heading.getByText('#' + id, { exact: true }).waitFor();
+      assert.match(await review.innerText(), /payload could not be verified/);
+      assert.doesNotMatch(await review.innerText(), /asks the migration canister to resume/);
+    }
     mode = 'config';
     await start('145483');
     await heading.getByText('#145483', { exact: true }).waitFor();
@@ -365,7 +407,7 @@ try {
     assert.deepEqual(errors, []);
     assert.deepEqual(outside, []);
     await context.close();
-    console.log(profile + ' ' + width + 'px · delayed selection, settled progress and retained ZIP verified');
+    console.log(profile + ' ' + width + 'px · migration intake, delayed selection, settled progress and retained ZIP verified');
   }
 } finally {
   await browser.close();
