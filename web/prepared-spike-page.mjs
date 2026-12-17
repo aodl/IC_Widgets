@@ -128,10 +128,10 @@ export async function mountPreparedOverview(connection, { preview = false, disco
         }
         for (const [target, row] of preparedLifecycle) paintLifecycle(target, row);
         updateVotingNotes();
-        const window = payload.observation_window?.[0];
+        const observationWindow = payload.observation_window?.[0];
         feedback.replaceChildren('Discovery ' + (discoveryComplete(payload) ? 'complete for the searched decision and voting scopes'
           : 'incomplete. Other proposals may be missing'));
-        if (window) feedback.append(' · Observed ', catalogueTime(window[1]));
+        if (observationWindow) feedback.append(' · Observed ', catalogueTime(observationWindow[1]));
         const unavailable = retained.filter(id => !observedNow.has(id)).length;
         if (unavailable) feedback.append(' · ' + unavailable + ' retained proposal lifecycle observations unavailable.');
         const rows = el('ul');

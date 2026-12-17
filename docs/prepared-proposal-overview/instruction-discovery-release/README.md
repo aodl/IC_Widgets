@@ -1,5 +1,7 @@
 # Direct discovery for instruction reviews
 
+The package below records the first qualified routes and is held. The live Nexus sandbox blocks its popup. The follow-up keeps review navigation inside the existing iframe and prompts for explicit inspection of the selected proposal. [Settled funding receipt](funding.json)
+
 Current discovery links to the existing Inspector instruction view for verified API Boundary version rollouts and migration intake instructions. The row identifies the scope as Instruction only. Decision and voting observations remain separate. Unknown and unverified executables still have no specialist link. Reviewer, the prepared scheduler and Network Nexus keep their existing packages and boundaries.
 
 The actual scheduled development run derived its need from the retained production detour for #145762 and produced PR #58. The exact release source `7d7c437104653fe974789188548f81743e27e2a6` with tree `ee6f494c905ce6d1d8d4b1ff729d5a30efe6e853` passed all 116 web tests and all three hosted checks. Browser fixture runs checked the direct route, scope label and unsupported cases at 1440 and 390 pixels. [Archived discovery finding](https://github.com/aodl/IC_Widgets/blob/b4d37f938cdc17d7a4bf6feeade2e3a6316541ff/docs/proposal-reviews/145762/2026-12-17-370092bd84df/browser.json) · [Desktop fixture](discovery-1440.png) · [Mobile fixture](discovery-390.png)
