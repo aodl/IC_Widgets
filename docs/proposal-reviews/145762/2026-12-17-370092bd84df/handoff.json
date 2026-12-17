@@ -1,0 +1,25 @@
+{
+  "identity": "370092bd84df0ae43e566e27d50db5eee39a24e10c87da842abcaa9489aa4b39",
+  "lead": {
+    "id": 145762,
+    "action": "ExecuteNnsFunction",
+    "function": 47,
+    "classification": "relevant_partial",
+    "payload_sha256": "81be97a9626a980bbc173a7a581172c1b66601160165e953f7efefeffb44227b",
+    "decision": 4,
+    "reward_status": 1,
+    "effective_deadline_seconds": "1797866547",
+    "executed_seconds": "1797521124",
+    "submitted_seconds": 1797520947,
+    "change_observed_at": "2026-12-17T18:17:01.173553+00:00",
+    "accepting_at_last_scan": true,
+    "lifecycle_recheck_needed": false,
+    "executable_recheck_needed": false,
+    "archived_drafts": [],
+    "known_review_gap": {
+      "installed": "instruction_only",
+      "candidate_pr": 53,
+      "remaining_limit": "Registered version does not establish running software or health."
+    }
+  }
+}
