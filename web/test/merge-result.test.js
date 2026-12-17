@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mergeProfile } from '../src/merge-result.js';
+import { membershipTopology } from '../src/detail-model.js';
 import { recordedSubnetOperation, subnetOperationMarkdown } from '../src/subnet-operation-review.js';
 
 test('the retained Merge uses the destination roster and preserves its historical routing coverage', () => {
@@ -44,11 +45,22 @@ test('Merge uses each retained roster denominator and suppresses coefficients wi
     subnets: [source.roster, destination.roster], technical: { registry_version: ['10'],
       outcome: { Ok: { subnets: [source.observed, destination.observed] } } } };
   const profile = mergeProfile(data);
+  const sourceOnly = source.observed.topology[0];
+  const current = membershipTopology(sourceOnly, sourceOnly, { single: true });
+  const providers = current.dimensions.find(row => row.key === 'Provider');
+  assert.deepEqual(providers.largestShares, ['≥50%', '≥50%']);
+  assert.equal(providers.coefficient.text, 'Unavailable from recorded evidence');
+  assert.equal(current.composition.find(row => row.key === 'Provider').group, 'fixture-provider');
   assert.deepEqual(profile.rows.find(([label]) => label.includes('largest known group')).slice(1), ['≥3 (≥50%)', '3 (100%)']);
   assert.deepEqual(profile.rows.find(([label]) => label.includes('groups over one third')).slice(1),
     ['Unavailable · threshold 3', '1 · threshold 2']);
   assert.deepEqual(profile.rows.find(([label]) => label.includes('fault-budget threshold')).slice(1),
     ['Unavailable · threshold 2', '1 · threshold 1']);
   assert.deepEqual(profile.rows.find(([label]) => label.includes('Registered location pairs')).slice(1), ['1 of 15', '1 of 3']);
+  assert.equal(profile.destination.members, destination.roster.members);
+  const destinationOnly = mergeProfile({ ...data, technical: { ...data.technical,
+    outcome: { Ok: { subnets: [destination.observed] } } } });
+  assert.deepEqual(destinationOnly.rows.find(([label]) => label.includes('largest known group')).slice(1),
+    ['Unavailable from retained evidence', '3 (100%)']);
   assert.equal(mergeProfile({ ...data, pin: '11' }).rows.length, 0);
 });

@@ -22,12 +22,12 @@ export const distributionTables = [
 export const distanceTitle = 'Distances between registered node locations';
 export const distanceHelp = 'Straight-line geographic distances calculated from registered data-center coordinates, counting each pair of nodes once. These are not measured network latency or health.';
 export const metrics = {
-  RegisteredContinent: { label: 'Continent', help: 'The continent label in the registered location.' },
-  RegisteredCountry: { label: 'Country', help: 'The country label in the registered location. Different spellings remain separate.' },
-  DataCenter: { label: 'Data center', help: 'The facility ID recorded for a node.' },
-  RegisteredOwner: { label: 'Data center owner', help: 'The owner name stored for a data center.' },
-  Provider: { label: 'Provider', help: 'The provider principal recorded for a node.' },
-  Operator: { label: 'Operator', help: 'The operator principal recorded for a node.' },
+  RegisteredContinent: { label: 'Continent', plural: 'Continents', help: 'The continent label in the registered location.' },
+  RegisteredCountry: { label: 'Country', plural: 'Countries', help: 'The country label in the registered location. Different spellings remain separate.' },
+  DataCenter: { label: 'Data center', plural: 'Data centres', help: 'The facility ID recorded for a node.' },
+  RegisteredOwner: { label: 'Data center owner', plural: 'Data-centre owners', help: 'The owner name stored for a data center.' },
+  Provider: { label: 'Provider', plural: 'Providers', help: 'The provider principal recorded for a node.' },
+  Operator: { label: 'Operator', plural: 'Operators', help: 'The operator principal recorded for a node.' },
 };
 
 export function shortIds(ids) {
@@ -108,7 +108,7 @@ export function memberEvidence(evidence, id, role, { work }) {
 
 export function registeredGroups(distribution) {
   return distribution.groups.map(([group, count]) => ({
-    label: group.Principal ? principal(group.Principal) : group.RegisteredLabel, count,
+    label: group.RegisteredLabel ?? group.Principal.toText?.() ?? group.Principal.__principal__, count,
   })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
 
@@ -119,7 +119,17 @@ export function registeredShare(count, total, incomplete) {
   return (incomplete ? '≥' : '') + rounded + '%';
 }
 
-const coefficient = row => row?.unknown ? undefined : option(option(row?.greater_than_one_third ?? [])?.groups_to_reach ?? []);
+export function registeredDistribution(row, population) {
+  if (!row) return undefined;
+  const largest = option(row.largest ?? []);
+  const threshold = key => {
+    const measure = option(row[key] ?? []);
+    return measure && { nodes: measure.nodes_required, groups: row.unknown ? undefined : option(measure.groups_to_reach) };
+  };
+  return { largest, groups: registeredGroups(row), unknown: row.unknown,
+    largestShare: registeredShare(largest, population, row.unknown),
+    oneThird: threshold('greater_than_one_third'), faultBudget: threshold('fault_budget_plus_one') };
+}
 
 export function compositionRows(before, after) {
   return Object.entries(metrics).flatMap(([key, definition]) => {
@@ -136,22 +146,24 @@ export function compositionRows(before, after) {
   });
 }
 
-export function compositionDimensions(before, after) {
+export function compositionDimensions(before, after, populations = []) {
   return Object.entries(metrics).map(([key, definition]) => {
-    const old = before.get(key);
-    const next = after.get(key);
-    if (!old || !next) return { key, ...definition };
-    const partial = { beforePartial: !!old.unknown, afterPartial: !!next.unknown };
-    const ties = row => registeredGroups(row).filter(group => group.count === option(row.largest ?? []));
-    const threshold = row => option(row.greater_than_one_third ?? [])?.nodes_required;
+    const old = registeredDistribution(before.get(key), populations[0]);
+    const next = registeredDistribution(after.get(key), populations[1]);
+    const partial = { beforePartial: !!old?.unknown, afterPartial: !!next?.unknown };
+    const ties = row => row?.groups.filter(group => group.count === row.largest) ?? [];
+    const largest = row => row && (row.largest ?? 0);
     return { key, ...definition,
-      distinct: metricDelta(old.groups.length, next.groups.length, partial),
-      largest: metricDelta(option(old.largest ?? []) ?? 0, option(next.largest ?? []) ?? 0, partial),
-      coefficient: metricDelta(coefficient(old), coefficient(next)),
-      unknown: metricDelta(old.unknown, next.unknown),
+      distinct: metricDelta(old?.groups.length, next?.groups.length, partial),
+      largest: metricDelta(largest(old), largest(next), partial),
+      coefficient: metricDelta(old?.oneThird?.groups, next?.oneThird?.groups),
+      unknown: metricDelta(old?.unknown, next?.unknown),
       partial: partial.beforePartial || partial.afterPartial,
-      thresholds: [threshold(old), threshold(next)],
+      thresholds: [old?.oneThird?.nodes, next?.oneThird?.nodes],
       ties: [ties(old), ties(next)],
+      largestShares: [old?.largestShare ?? 'Unavailable', next?.largestShare ?? 'Unavailable'],
+      faultBudgetThresholds: [old?.faultBudget?.nodes, next?.faultBudget?.nodes],
+      faultBudgetCoefficient: metricDelta(old?.faultBudget?.groups, next?.faultBudget?.groups),
     };
   });
 }
@@ -161,16 +173,7 @@ export function membershipTopology(baseline, selected, { single = false } = {}) 
   const before = distributions(baseline);
   const after = distributions(selected);
   const composition = compositionRows(before, after);
-  const dimensions = compositionDimensions(before, after);
-  for (const item of dimensions) {
-    const rows = [before.get(item.key), after.get(item.key)];
-    item.largestShares = rows.map((row, index) => registeredShare(option(row?.largest ?? []),
-      (index === 0 ? baseline : selected)?.member_count, row?.unknown));
-    const limits = rows.map(row => option(row?.fault_budget_plus_one ?? []));
-    item.faultBudgetThresholds = limits.map(limit => limit?.nodes_required);
-    item.faultBudgetCoefficient = metricDelta(...limits.map((limit, index) =>
-      rows[index]?.unknown ? undefined : option(limit?.groups_to_reach ?? [])));
-  }
+  const dimensions = compositionDimensions(before, after, [baseline?.member_count, selected?.member_count]);
   return {
     composition, dimensions,
     countries: countryComparison(composition, dimensions.find(item => item.key === 'RegisteredCountry')),

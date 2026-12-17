@@ -90,9 +90,13 @@ try {
   if (process.env.EXPECT_REGISTERED_TOPOLOGY === '1') {
     const beforeDisclosure = ingress.length;
     await page.getByText('Registered decentralisation', { exact: true }).click();
-    await page.getByText('0 of 78 registered pairs · known pairs only.', { exact: true }).waitFor();
+    assert.equal(await page.locator('.topology-dimension h4').first().innerText(), 'Providers');
     await page.getByText('Largest share', { exact: true }).first().waitFor();
     await page.screenshot({ path: join(out, '390-registered-topology.png') });
+    const pairs = page.getByText('0 of 78 registered pairs · known pairs only.', { exact: true });
+    assert.equal(await pairs.isVisible(), false);
+    await page.getByText('Distances between registered node locations', { exact: true }).click();
+    await pairs.waitFor();
     assert.equal(ingress.length, beforeDisclosure);
   }
   await page.screenshot({ path: join(out, '390-direct-subnet.png') });
@@ -145,6 +149,12 @@ try {
   const beforeManual = ingress.length;
   await directInput.press('Enter');
   await producer.getByText('Subnet loaded.', { exact: true }).waitFor();
+  if (process.env.EXPECT_REGISTERED_TOPOLOGY === '1') {
+    await producer.getByText('Registered decentralisation', { exact: true }).click();
+    assert.equal(await producer.locator('.topology-dimension h4').first().innerText(), 'Providers');
+    assert.equal(await producer.getByText('0 of 78 registered pairs · known pairs only.', { exact: true }).isVisible(), false);
+    await page.screenshot({ path: join(out, '1280-registered-topology.png') });
+  }
   await producer.getByText('Inspect a node', { exact: true }).click();
   await choose.selectOption(id);
   await consumer.getByText('Observed consensus subnet', { exact: false }).waitFor();

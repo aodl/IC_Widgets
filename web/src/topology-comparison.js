@@ -1,4 +1,4 @@
-import { comparisonCaption, distanceHelp, thresholdNote } from './detail-model.js';
+import { comparisonCaption, distanceHelp, distanceTitle, thresholdNote } from './detail-model.js';
 import { deltaNode, el, styled, table } from './view.js';
 
 export function topologyComparison({ dimensions, composition, distances }, title = 'Registered topology comparison',
@@ -9,28 +9,30 @@ export function topologyComparison({ dimensions, composition, distances }, title
   const meaning = state ? state + '.'
     : before === 'Before' && after === 'Proposed' ? comparisonCaption : 'Arrows show ' + before + ' → ' + after + '.';
 
-  const comparison = dimensions.map(item => {
+  const grid = keys => styled('div', 'topology-dimensions', keys.map(key => {
+    const item = dimensions.find(dimension => dimension.key === key);
+    if (!item) return null;
     const groups = composition.filter(row => row.key === item.key);
-    const figures = [
+    const figures = rows => el('dl', rows.map(([name, value]) => el('div', el('dt', name), el('dd', value))));
+    return styled('section', 'topology-dimension', el('h4', item.plural ?? item.label), figures([
       ['Distinct groups', deltaNode(item.distinct)],
-      ['Largest group', deltaNode(item.largest)],
       ['Largest share', showStates(item.largestShares)],
       ['Nodes with missing grouping', deltaNode(item.unknown)],
       ['Groups over one third', deltaNode(item.coefficient)],
+    ]), el('details', el('summary', item.label + ' distribution'), figures([
+      ['Largest group', deltaNode(item.largest)],
       ['One-third node thresholds', showStates(item.thresholds)],
       ['Groups at fault-budget threshold', deltaNode(item.faultBudgetCoefficient)],
       ['Fault-budget node thresholds', showStates(item.faultBudgetThresholds)],
-    ];
-    return styled('section', 'topology-dimension', el('h4', item.label),
-      el('dl', figures.map(([name, value]) => el('div', el('dt', name), el('dd', value)))),
-      groups.length ? el('details', el('summary', item.label + ' distribution'),
-        table(['Recorded group', 'Nodes'], groups.map(row => [row.group, deltaNode(row.delta)]))) : null);
-  });
+    ]), groups.length ? table(['Recorded group', 'Nodes'], groups.map(row => [row.group, deltaNode(row.delta)])) : null));
+  }));
   return el('details', el('summary', title),
     el('p', meaning + ' A count or share marked ≥ is a recorded minimum.'
       + (state ? '' : ' Thresholds and shares show ' + states.toLowerCase() + '.')),
-    distances && el('div', el('p', distanceHelp), el('p', distances.coverage),
+    grid(['Provider', 'RegisteredCountry', 'RegisteredContinent']),
+    el('p', thresholdNote),
+    el('details', el('summary', 'Operators and data centres'), grid(['Operator', 'DataCenter', 'RegisteredOwner'])),
+    distances && el('details', el('summary', distanceTitle), el('p', distances.coverage), el('p', distanceHelp),
       table(['Registered distance', state || 'Before and result'], distances.columns.map(row => [row.label, deltaNode(row.delta)]))),
-    styled('div', 'topology-dimensions', comparison),
-    el('p', thresholdNote));
+  );
 }
