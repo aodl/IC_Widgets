@@ -1,0 +1,358 @@
+{
+  "http": {
+    "port": "4996",
+    "frontend": "uqqxf-5h777-77774-qaaaa-cai",
+    "reviewer": "uqqxf-5h777-77774-qaaaa-cai",
+    "origin": "http://uqqxf-5h777-77774-qaaaa-cai.localhost:4996",
+    "paths": [
+      "/styles.22a06f9ca5917e715d58d8d51c77bfcdebdf145e9b723d2737f6a9f4aae2edda.css",
+      "/app.33a15a64e78e097c1959d08d25ba2a2fd5cc1b49f4f219e35dfa8285649dc478.js"
+    ],
+    "observed": [
+      {
+        "method": "GET",
+        "path": "/",
+        "status": 200,
+        "certification": 2,
+        "bytes": 4116
+      },
+      {
+        "method": "GET",
+        "path": "/index.html",
+        "status": 200,
+        "certification": 2,
+        "bytes": 4116
+      },
+      {
+        "method": "GET",
+        "path": "/styles.22a06f9ca5917e715d58d8d51c77bfcdebdf145e9b723d2737f6a9f4aae2edda.css",
+        "status": 200,
+        "certification": 2,
+        "bytes": 28232
+      },
+      {
+        "method": "HEAD",
+        "path": "/styles.22a06f9ca5917e715d58d8d51c77bfcdebdf145e9b723d2737f6a9f4aae2edda.css",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.33a15a64e78e097c1959d08d25ba2a2fd5cc1b49f4f219e35dfa8285649dc478.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 1036164
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.33a15a64e78e097c1959d08d25ba2a2fd5cc1b49f4f219e35dfa8285649dc478.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "HEAD",
+        "path": "/",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.js",
+        "status": 404,
+        "certification": 2,
+        "bytes": 152
+      },
+      {
+        "method": "GET",
+        "path": "/.ic-assets.json5",
+        "status": 404,
+        "certification": 2,
+        "bytes": 152
+      },
+      {
+        "method": "GET",
+        "path": "/unmatched/nested/path",
+        "status": 404,
+        "certification": 2,
+        "bytes": 152
+      },
+      {
+        "method": "HEAD",
+        "path": "/unmatched/nested/path",
+        "status": 404,
+        "certification": 2,
+        "bytes": 0
+      }
+    ],
+    "rawOrigin": "http://uqqxf-5h777-77774-qaaaa-cai.raw.localhost:4996",
+    "rawRefusals": [
+      {
+        "method": "GET",
+        "path": "/",
+        "status": 403
+      },
+      {
+        "method": "HEAD",
+        "path": "/",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/styles.22a06f9ca5917e715d58d8d51c77bfcdebdf145e9b723d2737f6a9f4aae2edda.css",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/app.33a15a64e78e097c1959d08d25ba2a2fd5cc1b49f4f219e35dfa8285649dc478.js",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/?canisterId=uqqxf-5h777-77774-qaaaa-cai",
+        "status": 503,
+        "origin": "http://raw.localhost:4996"
+      }
+    ]
+  },
+  "prepared": {
+    "observed": [
+      {
+        "method": "GET",
+        "path": "/embed",
+        "status": 200,
+        "certification": 2,
+        "bytes": 4116
+      },
+      {
+        "method": "GET",
+        "path": "/proposals",
+        "status": 200,
+        "certification": 2,
+        "bytes": 1135
+      },
+      {
+        "method": "GET",
+        "path": "/proposals/",
+        "status": 200,
+        "certification": 2,
+        "bytes": 1135
+      },
+      {
+        "method": "GET",
+        "path": "/prepared-overview.html",
+        "status": 200,
+        "certification": 2,
+        "bytes": 1135
+      },
+      {
+        "method": "HEAD",
+        "path": "/proposals",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/styles.ee9feb086597e2bd8e5b75ce4ae63f8ad5d6ab1468e1c4c1d2f6b02e201ffa43.css",
+        "status": 200,
+        "certification": 2,
+        "bytes": 30779
+      },
+      {
+        "method": "HEAD",
+        "path": "/styles.ee9feb086597e2bd8e5b75ce4ae63f8ad5d6ab1468e1c4c1d2f6b02e201ffa43.css",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.5880840197e580459103bf5328a2fb43869decabf2c9bace1d651cd4a15f64eb.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 10368
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.5880840197e580459103bf5328a2fb43869decabf2c9bace1d651cd4a15f64eb.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 2528
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.a13b44591eddc314b9f3f3bf54f7fbe9fe259ebb23a77dc0e013822e9e567a54.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 2565
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.a13b44591eddc314b9f3f3bf54f7fbe9fe259ebb23a77dc0e013822e9e567a54.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.d11a9befa2c17c570aa37a3b6315fc00eeef11f84b271eaef06f8ea3820a95b0.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 200464
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.d11a9befa2c17c570aa37a3b6315fc00eeef11f84b271eaef06f8ea3820a95b0.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 205
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.44bc98d696205f108eeb595c9c36668b1a83a0919d15f5642513c9bcc277e706.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 584
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.44bc98d696205f108eeb595c9c36668b1a83a0919d15f5642513c9bcc277e706.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.665fae9162fac0bc26e6aa39c02ac5d0fd8b9abe865d48bb6b0496ada4be1fd0.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 2019
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.665fae9162fac0bc26e6aa39c02ac5d0fd8b9abe865d48bb6b0496ada4be1fd0.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.53032c09d4968aabfc9ef7bb1a7a5f2ce5adfa027237c3d2d1ec276dcb12eb79.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 136115
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.53032c09d4968aabfc9ef7bb1a7a5f2ce5adfa027237c3d2d1ec276dcb12eb79.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.ecd220eaf8d0718e5aff6ed244530f14a14f5d1f13c0f4bae51c12bb32c37130.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 506
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.ecd220eaf8d0718e5aff6ed244530f14a14f5d1f13c0f4bae51c12bb32c37130.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.51d201b4588509806a5d37a05206b51dd68747421e8010df366ff5850dd9c2f8.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 614558
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.51d201b4588509806a5d37a05206b51dd68747421e8010df366ff5850dd9c2f8.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.ff3a52598efdd1e2edc8c95e5b1d72ac0f17cf8b5781c8b0c632da7216d1b505.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 50866
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.ff3a52598efdd1e2edc8c95e5b1d72ac0f17cf8b5781c8b0c632da7216d1b505.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/fixture.json",
+        "status": 404,
+        "certification": 2,
+        "bytes": 152
+      }
+    ],
+    "preloaded": [
+      "/app.5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c.js",
+      "/app.a13b44591eddc314b9f3f3bf54f7fbe9fe259ebb23a77dc0e013822e9e567a54.js",
+      "/app.d11a9befa2c17c570aa37a3b6315fc00eeef11f84b271eaef06f8ea3820a95b0.js",
+      "/app.950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9.js"
+    ],
+    "deferred": [
+      "/app.44bc98d696205f108eeb595c9c36668b1a83a0919d15f5642513c9bcc277e706.js",
+      "/app.665fae9162fac0bc26e6aa39c02ac5d0fd8b9abe865d48bb6b0496ada4be1fd0.js",
+      "/app.53032c09d4968aabfc9ef7bb1a7a5f2ce5adfa027237c3d2d1ec276dcb12eb79.js",
+      "/app.ecd220eaf8d0718e5aff6ed244530f14a14f5d1f13c0f4bae51c12bb32c37130.js"
+    ]
+  },
+  "inspector": {
+    "observed": [
+      {
+        "method": "GET",
+        "path": "/embed?proposal=145762",
+        "status": 200,
+        "certification": 2,
+        "bytes": 4116
+      }
+    ],
+    "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+  }
+}
