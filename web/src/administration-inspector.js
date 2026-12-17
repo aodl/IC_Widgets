@@ -88,7 +88,7 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
     returnLive.hidden = !historical || preparedOnly;
     retained.hidden = preparedOnly;
     if (!historical) saved.value = '';
-    status.textContent = historical ? '' : 'Enter a proposal to review provider registration, removal or an operator update.';
+    status.textContent = historical ? '' : 'Enter a proposal to review a provider or Registry operator change.';
     content.replaceChildren();
     if (historical && !preparedOnly) retained.before(returnLive, status, content);
     else section.append(retained, fields, inputs, returnLive, status, content);
