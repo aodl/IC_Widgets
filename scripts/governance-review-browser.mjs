@@ -77,14 +77,23 @@ try {
     assert.equal(target.origin, inspector);
     assert.equal(target.pathname, '/embed');
     assert.equal(target.searchParams.get('proposal'), proposal);
-    const [opened] = await Promise.all([context.waitForEvent('page', { timeout: 10000 }), link.click()]);
-    await opened.waitForLoadState('domcontentloaded', { timeout: 15000 });
-    // Allow the ordinary inspector controls to finish their own bounded request.
-    const progress = opened.getByText(/^(?:Observing the proposal|Identifying proposal|Preparing Membership|Loading review)/).first();
-    await opened.waitForTimeout(1200);
-    if (await progress.isVisible()) await progress.waitFor({ state: 'hidden', timeout: 40000 });
-    review = (await opened.locator('body').innerText()).slice(0, 18000);
-    reviewRoute = 'overview review link';
+    if (await link.getAttribute('target') !== '_blank') {
+      await link.click();
+      const input = overview.getByLabel('Live proposal ID', { exact: true });
+      assert.equal(await input.inputValue({ timeout: 12000 }), proposal);
+      await overview.getByRole('button', { name: 'Inspect proposal ID', exact: true }).click();
+      await overview.getByRole('link', { name: '#' + proposal, exact: true }).first().waitFor({ timeout: 35000 });
+      review = (await overview.locator('body').innerText()).slice(0, 18000);
+      reviewRoute = 'overview review link in the existing frame';
+    } else {
+      const [opened] = await Promise.all([context.waitForEvent('page', { timeout: 10000 }), link.click()]);
+      await opened.waitForLoadState('domcontentloaded', { timeout: 15000 });
+      const progress = opened.getByText(/^(?:Observing the proposal|Identifying proposal|Preparing Membership|Loading review)/).first();
+      await opened.waitForTimeout(1200);
+      if (await progress.isVisible()) await progress.waitFor({ state: 'hidden', timeout: 40000 });
+      review = (await opened.locator('body').innerText()).slice(0, 18000);
+      reviewRoute = 'overview review link';
+    }
   } else if (discovered && [47, 53, 54].includes(Number(process.argv[4]))) {
     await page.getByRole('button', { name: 'Workspace', exact: true }).click();
     await page.getByRole('button', { name: 'Subnet operations review', exact: true }).click();
