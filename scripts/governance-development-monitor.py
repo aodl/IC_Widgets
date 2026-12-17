@@ -21,6 +21,7 @@ PARTIAL = {23, 46, 47}
 INFRASTRUCTURE = {1, 6, 8, 15, 21, 22, 24, 28, 29, 32, 33, 49, 52, 53, 54, 55, 57}
 CODE = {3, 4, 5, 9, 11, 19, 30, 36, 37, 38, 40, 41, 42, 48, 50, 51}
 OUTSIDE = {10, 12, 14, 17, 20, 34, 35, 39, 58}
+OBSERVATION_ERRORS = (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, IndexError)
 
 
 def optional(val):
@@ -120,7 +121,17 @@ def scan(read, scope, cap, watermark=None, cutoff=None):
     rows = []
     first_id = None
     for calls in range(1, cap + 1):
-        page = [project(row) for row in read(scope, cursor, 30)]
+        try:
+            page = [project(row) for row in read(scope, cursor, 30)]
+        except OBSERVATION_ERRORS as error:
+            where = "at the first page" if cursor is None else f"before proposal {cursor}"
+            if isinstance(error, subprocess.CalledProcessError):
+                reason = f"dfx exited with status {error.returncode}"
+            elif isinstance(error, subprocess.TimeoutExpired):
+                reason = f"source query timed out after {error.timeout} seconds"
+            else:
+                reason = str(error)
+            raise ValueError(f"{scope} listing failed {where}. {reason}") from error
         ids = [row["id"] for row in page]
         if len(page) > 30 or ids != sorted(set(ids), reverse=True) or (
             cursor is not None and ids and ids[0] >= cursor
@@ -198,6 +209,17 @@ def observe(read, previous, now, cap, read_one):
     }, {"source_queries": hc + uc + ac + len(directed), "changes": changes, "directed_errors": directed_errors}
 
 
+def write_json(path, value):
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as temp:
+        json.dump(value, temp, indent=2)
+        temp.write("\n")
+    os.replace(temp.name, path)
+
+
+def attempt_path(state):
+    return state.with_suffix(state.suffix + ".attempt")
+
+
 def run(state, read, cap, quiet, read_one):
     state = state.resolve()
     state.parent.mkdir(parents=True, exist_ok=True)
@@ -206,12 +228,25 @@ def run(state, read, cap, quiet, read_one):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return 0
-        previous = json.loads(state.read_text()) if state.exists() else {}
-        current, report = observe(read, previous, datetime.now(timezone.utc), cap, read_one)
-        with tempfile.NamedTemporaryFile(mode="w", dir=state.parent, delete=False) as temp:
-            json.dump(current, temp, indent=2)
-            temp.write("\n")
-        os.replace(temp.name, state)
+        started = datetime.now(timezone.utc)
+        attempt = {"started_at": started.isoformat()}
+        try:
+            previous = json.loads(state.read_text()) if state.exists() else {}
+            current, report = observe(read, previous, started, cap, read_one)
+            current["last_attempt"] = attempt | {
+                "finished_at": datetime.now(timezone.utc).isoformat(),
+                "status": "observed_with_directed_errors" if report["directed_errors"] else "observed",
+                "source_queries": report["source_queries"],
+                "directed_errors": report["directed_errors"],
+            }
+            write_json(state, current)
+        except OBSERVATION_ERRORS as error:
+            write_json(attempt_path(state), attempt | {
+                "finished_at": datetime.now(timezone.utc).isoformat(),
+                "status": "incomplete",
+                "reason": " ".join(str(error).split())[:400],
+            })
+            raise
         if report["changes"] or report["directed_errors"] or not quiet:
             print(json.dumps(report))
     return 0
@@ -268,14 +303,23 @@ def main():
     if args.review_leads:
         try:
             since = timestamp(args.since) if args.since else None
-            print(json.dumps(review_leads(json.loads(args.state.read_text()), since, REVIEW_ARCHIVE)))
+            state = args.state.resolve()
+            observation = json.loads(state.read_text())
+            latest = observation.get("last_attempt")
+            failure = attempt_path(state)
+            if failure.exists():
+                failed = json.loads(failure.read_text())
+                if latest is None or timestamp(failed["finished_at"]) > timestamp(latest["finished_at"]):
+                    latest = failed
+            handoff = review_leads(observation, since, REVIEW_ARCHIVE)
+            print(json.dumps(handoff | {"last_attempt": latest}))
         except (OSError, ValueError, KeyError, TypeError) as error:
             print(f"Could not read Governance review leads. {error}", file=sys.stderr)
             return 1
         return 0
     try:
         return run(args.state, read_page, args.page_limit, args.quiet, read_proposal)
-    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, IndexError) as error:
+    except OBSERVATION_ERRORS as error:
         print(f"Governance observation incomplete. Previous state retained. {error}", file=sys.stderr)
         return 1
 

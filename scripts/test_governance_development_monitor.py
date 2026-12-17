@@ -140,6 +140,68 @@ class MonitorTests(unittest.TestCase):
                             2, True, lambda pid: None)
             self.assertEqual(path.read_bytes(), before)
 
+    def test_attempt_status_preserves_successful_state_and_clears_on_recovery(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "observation.json"
+            current = proposal(22, 31)
+            good = reader(history=[current], accepting=[current])
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                self.assertEqual(monitor.run(path, good, 8, True, lambda _: None), 0)
+            attempt = monitor.attempt_path(path)
+            self.assertFalse(attempt.exists())
+            first = json.loads(path.read_text())["last_attempt"]
+            self.assertEqual(first["status"], "observed")
+            retained = path.read_bytes()
+
+            def unavailable(*_):
+                raise ValueError("list reply unavailable")
+
+            with self.assertRaisesRegex(ValueError, "list reply unavailable"):
+                monitor.run(path, unavailable, 8, True, lambda _: None)
+            self.assertEqual(path.read_bytes(), retained)
+            status = attempt.read_bytes()
+            failed = json.loads(status)
+            self.assertEqual(failed["status"], "incomplete")
+            self.assertEqual(failed["reason"], "history listing failed at the first page. list reply unavailable")
+
+            stdout = io.StringIO()
+            argv = ["monitor", "--state", str(path), "--review-leads"]
+            with patch.object(monitor.sys, "argv", argv), redirect_stdout(stdout):
+                with patch.object(monitor, "query", side_effect=AssertionError("Offline read called Governance")):
+                    self.assertEqual(monitor.main(), 0)
+            handoff = json.loads(stdout.getvalue())
+            self.assertEqual(handoff["last_attempt"], failed)
+            self.assertEqual(handoff["last_successful_check"], json.loads(retained)["last_successful_check"])
+            self.assertEqual(attempt.read_bytes(), status)
+
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                self.assertEqual(monitor.run(path, good, 8, True, lambda _: None), 0)
+            self.assertEqual(stdout.getvalue(), "")
+            self.assertEqual(json.loads(path.read_text())["last_attempt"]["status"], "observed")
+            self.assertEqual(attempt.read_bytes(), status)
+            stdout = io.StringIO()
+            with patch.object(monitor.sys, "argv", argv), redirect_stdout(stdout):
+                self.assertEqual(monitor.main(), 0)
+            self.assertEqual(json.loads(stdout.getvalue())["last_attempt"]["status"], "observed")
+
+    def test_directed_failure_does_not_claim_a_complete_attempt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "observation.json"
+            omitted = proposal(22, 47, payload=())
+
+            def timed_out(_):
+                raise TimeoutError("directed read timed out")
+
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(monitor.run(path, reader(history=[omitted], accepting=[omitted]),
+                                             8, True, timed_out), 0)
+            attempt = json.loads(path.read_text())["last_attempt"]
+            self.assertEqual(attempt["status"], "observed_with_directed_errors")
+            self.assertEqual(attempt["directed_errors"], [22])
+            self.assertIsNone(json.loads(path.read_text())["proposals"][0]["payload_sha256"])
+
     def test_overlapping_run_exits_without_observation(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "observation.json"
@@ -149,6 +211,7 @@ class MonitorTests(unittest.TestCase):
                     self.fail("A second run queried Governance")
                 self.assertEqual(monitor.run(path, unexpected, 8, True, unexpected), 0)
                 self.assertFalse(path.exists())
+                self.assertFalse(monitor.attempt_path(path).exists())
 
     def test_review_leads_keep_earlier_changes_through_a_quiet_run(self):
         with tempfile.TemporaryDirectory() as temp:
