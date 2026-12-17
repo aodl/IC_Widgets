@@ -1,0 +1,18 @@
+{
+  "proposal_id": 145747,
+  "canister": "rrkah-fqaaa-aaaaa-aaaaq-cai",
+  "method": "get_proposal_info",
+  "response_completed_at": "2026-12-17T14:56:25Z",
+  "decision_status": 4,
+  "reward_status": 1,
+  "submitted_at": "2026-12-16T13:49:01.000Z",
+  "executed_at": "2026-12-16T13:54:10.000Z",
+  "observed_deadline": "2026-12-20T13:49:01.000Z",
+  "nns_function": 47,
+  "executable_payload_hex": "4449444c026c0298cec7e70771bbf8fded0f016d680100283964376133336630633531643465356136643263633638333265323039343466643835616263323401011d95533ae6c43c483a97b49a3b1ab35488e48ad837ebda23c367d7877302",
+  "executable_payload_sha256": "400f7b508ff06b7110e7457e0e59d33f3935ee34cd2616fc863bb489d740f8b1",
+  "decoded": {
+    "node": "hqakm-buvkm-5onrb-4ja5j-pne2h-mnlgv-ei4sf-nqn7l-3ir4g-z6xq5-zqe",
+    "version": "9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24"
+  }
+}

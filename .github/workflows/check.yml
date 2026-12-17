@@ -30,6 +30,8 @@ jobs:
           echo "$PWD/.local/ci-tools/protobuf/bin" >> "$GITHUB_PATH"
           rustup show
           cargo install --locked candid-extractor --version 0.1.6
+      - name: Exercise Governance monitoring and review handoff without source calls
+        run: python3 -m unittest discover -s scripts -p 'test_governance*.py'
       - run: npm --prefix web ci
       - run: cargo fmt --all -- --check
       - name: Verify attended pilot reserve accounting

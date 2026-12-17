@@ -1,0 +1,143 @@
+{
+  "source": "Saved native NNS Governance development monitor",
+  "observation_started_at": "2026-12-17T13:06:02.059091+00:00",
+  "scope": "Function 47 entries in the accepting-votes listing for this scan",
+  "nns_function": 47,
+  "representative_live_review": 145747,
+  "coverage": "Executable digests and lifecycle only. No target, version or Registry inference for the other entries.",
+  "proposals": [
+    {
+      "id": 145717,
+      "executable_payload_sha256": "2b75eee6c8d29220c3542a2888630f30b40f10930a5063e09fbc53642874357d",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797750012
+    },
+    {
+      "id": 145721,
+      "executable_payload_sha256": "8cd8200c4517bf9719d3da648be2d6095a5e6ff47f5ff01dec16c6a0e6e5961c",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797751393
+    },
+    {
+      "id": 145722,
+      "executable_payload_sha256": "efdf203dc0a0a7fcd8678c0946ac7bc577938914939bd1a93ed4c9c17b3135f1",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797752644
+    },
+    {
+      "id": 145723,
+      "executable_payload_sha256": "bbb6f60a13efeb046e175d5bb3e7236ec510c67edf81e30314b93aa363ff9304",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797754104
+    },
+    {
+      "id": 145724,
+      "executable_payload_sha256": "87f158f2cb1f689de485a40b32eced9f49371c1be003323e6476fe4b5b61db5f",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797755360
+    },
+    {
+      "id": 145725,
+      "executable_payload_sha256": "ee1aecaff0a143d6e80ab24123a563a793024b508bd6646aef179d3adcfd74e4",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797756742
+    },
+    {
+      "id": 145729,
+      "executable_payload_sha256": "770b2c1f9449cab4b577919d9e24566776fd5a0a199e976a44bd427db3e2f4b6",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797757997
+    },
+    {
+      "id": 145730,
+      "executable_payload_sha256": "96abc27d7acbc0bd884987bae136f1039af71b65393d862b471907ccb8c811eb",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797759246
+    },
+    {
+      "id": 145731,
+      "executable_payload_sha256": "07b6baa6201f5ce92ff9c65981a2f9c36ca8d25c61f5a4d0147f76103906d620",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797760699
+    },
+    {
+      "id": 145732,
+      "executable_payload_sha256": "df393883aa89ff977a699aa0cefdeb3b1d662203ea07d4a6767d41308a461247",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797761950
+    },
+    {
+      "id": 145733,
+      "executable_payload_sha256": "523a321ca41c72c15614ce6759d0a773ec73e8b055d1155486d3eac85faa1506",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797763598
+    },
+    {
+      "id": 145737,
+      "executable_payload_sha256": "b199b0a235a3ecb04e52242ee52e546e9fecd8c05318d35e45626b9ca873758e",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797764974
+    },
+    {
+      "id": 145738,
+      "executable_payload_sha256": "7f1a7c7832978c0c88bba93cd418a53daf8af90b3d381494e33f6f9384426999",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797766358
+    },
+    {
+      "id": 145739,
+      "executable_payload_sha256": "b717595e207ceee80cab37dbdaa9a842d4b42e01da3cc6099eaab4667405ae9a",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797767616
+    },
+    {
+      "id": 145740,
+      "executable_payload_sha256": "0f35eaf5dd3f2e8ad2e5f9616b11a87c8adc466786dd0e0993d071a3c93e2237",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797769263
+    },
+    {
+      "id": 145741,
+      "executable_payload_sha256": "e240ec88054ab2804c8dadf9a186815c4d270c40de51b32fb60e8d08d9e8ffc9",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797770593
+    },
+    {
+      "id": 145745,
+      "executable_payload_sha256": "16cde4dba17170aa52a75ad9e03d9f206b22176c0ee7785732c879e81b68c791",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797771840
+    },
+    {
+      "id": 145746,
+      "executable_payload_sha256": "6b15ab55538364f000de479c36eb858b3ddc77b32dc8bef4fdaadf1fec5b14fd",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797773295
+    },
+    {
+      "id": 145747,
+      "executable_payload_sha256": "400f7b508ff06b7110e7457e0e59d33f3935ee34cd2616fc863bb489d740f8b1",
+      "observed_decision_status": 4,
+      "observed_reward_status": 1,
+      "observed_deadline_seconds": 1797774541
+    }
+  ]
+}

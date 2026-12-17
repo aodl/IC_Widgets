@@ -1,0 +1,33 @@
+{
+  "source": "Native NNS Governance get_proposal_info",
+  "retrieval_date": "2026-12-17",
+  "registry_pin": null,
+  "proposals": [
+    {
+      "id": 145703,
+      "function": 54,
+      "payload_hex": "4449444c00017f",
+      "payload_sha256": "22c481e43d17dd1ecb9568523b27a5fc013c293e521c72eb0245d30730129b28",
+      "decision_status": 4,
+      "reward_status": 1,
+      "executed_timestamp_seconds": "1797499065",
+      "deadline_timestamp_seconds": [
+        "1797629363"
+      ],
+      "proposer_link": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708"
+    },
+    {
+      "id": 145099,
+      "function": 53,
+      "payload_hex": "4449444c00017f",
+      "payload_sha256": "22c481e43d17dd1ecb9568523b27a5fc013c293e521c72eb0245d30730129b28",
+      "decision_status": 4,
+      "reward_status": 3,
+      "executed_timestamp_seconds": "1796311456",
+      "deadline_timestamp_seconds": [
+        "1796402191"
+      ],
+      "proposer_link": "https://forum.dfinity.org/t/subnet-splitting-and-subnet-merging/76708"
+    }
+  ]
+}

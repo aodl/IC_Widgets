@@ -1,0 +1,31 @@
+{
+  "canister": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+  "gateway": "https://icp-api.io",
+  "registry_pin": 67460,
+  "head": {
+    "method": "get_latest_version",
+    "observed_at": "2026-12-17T21:05:53.257Z",
+    "reply_sha256": "836b1960548fb94cc8a44f85e28389650f03a24bb6f130dfb28a9732ec419a08",
+    "reply_hex": "08848f04"
+  },
+  "registered": [
+    {
+      "method": "get_value",
+      "observed_at": "2026-12-17T21:05:53.595Z",
+      "reply_sha256": "1815245384a2997747044f580688ec562adbbddabdd01de4e938d3788c1d74d8",
+      "reply_hex": "10fc8e041a2a0a283964376133336630633531643465356136643263633638333265323039343466643835616263323428e896e89c84fe84f918",
+      "key": "api_boundary_node_i55je-j5vzn-z4odr-yhmrb-nlf46-gbgfg-6uk5e-gssxu-b7hmf-ntlay-pqe",
+      "mutation_version": 67452,
+      "registered_version": "9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24"
+    },
+    {
+      "method": "get_value",
+      "observed_at": "2026-12-17T21:05:53.490Z",
+      "reply_sha256": "1815245384a2997747044f580688ec562adbbddabdd01de4e938d3788c1d74d8",
+      "reply_hex": "10fc8e041a2a0a283964376133336630633531643465356136643263633638333265323039343466643835616263323428e896e89c84fe84f918",
+      "key": "api_boundary_node_4pm3d-h7d2l-3ttfe-6vsk3-q7zls-dbcly-ve2c6-3wtz3-c6y3k-gqjnj-uae",
+      "mutation_version": 67452,
+      "registered_version": "9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24"
+    }
+  ]
+}

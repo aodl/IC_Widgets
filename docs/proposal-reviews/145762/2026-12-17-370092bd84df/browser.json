@@ -1,0 +1,13 @@
+{
+  "proposal": "145762",
+  "checkedAt": "2026-12-17T21:04:46.526Z",
+  "nexus": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "discovery": "Discovery complete for the searched decision and voting scopes",
+  "discovered": "#145762 · Update 2 API boundary node(s) to replica version 9d7a33f\n\nExecuted · Accepting votes at observation · Unsupported proposal type\n\nObserved 17 Dec 2026, 21:04 UTC · Voting deadline 21 Dec 2026, 15:22 UTC",
+  "reviewRoute": "Workspace, Subnet operations review, entered proposal ID",
+  "review": "Saved reviews\nCapture queue\nLive proposal ID\nInspect proposal ID\n\nInspection complete.\n\n#145762 · Proposal instruction · Live · Instruction only\nBack to reviewing views\n\nExecuted · Governance observation 2026-12-17 21:04:44.318 UTC\n\nNNS function 47.\n\nAffected scope is unresolved in this review.\n\nVote\nReviewer summary\nProposal review · #145762\n\nVOTE: Pending\n\nUpdate 2 API boundary node(s) to replica version 9d7a33f\n\nExecuted at the Governance observation 2026-12-17 21:04:44.318 UTC.\n\nNNS function 47.\n\nAffected scope is unresolved in this review.\n\nReviewer used replicated inter-canister source reads.\n\nPrepare and retain ZIP\nCopy review Markdown\nTechnical evidence\nRecorded subnet operation cases",
+  "updates": [
+    "subnet_activity_overview",
+    "inspect_proposal_operation"
+  ]
+}
