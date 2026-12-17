@@ -10,6 +10,8 @@ import { idlFactory } from './src/reviewer.did.js';
 import { recordedSubnetOperation } from './src/subnet-operation-review.js';
 
 const [output, legacyZip] = process.argv.slice(2);
+// Chromium may defer each of the three full-size PNG encoding callbacks.
+const publicationTimeout = 25000;
 if (!output) throw new Error('Usage: node web/browser-subnet-operations.mjs output-directory [predecessor-zip]');
 await mkdir(output, { recursive: true });
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -167,7 +169,8 @@ try {
     const frame = profile === 'inspector' ? page.frameLocator('iframe') : page;
     const review = frame.locator('.subnet-operation-review');
     const status = frame.locator('#report > .status');
-    const prepared = frame.getByText(/^Package prepared and retained/);
+    const waitForPreparation = () => frame.getByText(/^Package prepared and retained/)
+      .waitFor({ timeout: publicationTimeout });
     const button = name => frame.getByRole('button', { name, exact: typeof name === 'string' });
     const inspect = button('Inspect proposal ID');
     const input = frame.getByLabel('Live proposal ID');
@@ -263,9 +266,7 @@ try {
     await summary.fill('Recorded Pending summary ' + profile);
     await button('Prepare and retain ZIP').click();
     try {
-      // The first export encodes three full-size canvases serially. Headless
-      // Chromium can defer the encoding callbacks in the embedded context.
-      await button(/Download prepared ZIP/).first().waitFor({ timeout: 25000 });
+      await button(/Download prepared ZIP/).first().waitFor({ timeout: publicationTimeout });
     } catch (error) {
       throw new Error('Recorded Merge ZIP did not become available. ' + (await review.locator('.status').allTextContents()).join(' '),
         { cause: error });
@@ -338,7 +339,7 @@ try {
     await footer.selectOption('omit');
     await summary.fill('');
     await button('Prepare and retain ZIP').click();
-    await prepared.waitFor();
+    await waitForPreparation();
     const revision = await packageBytes();
     assert.notEqual(digest(revision), digest(firstPackage));
     const finalPath = output + '/' + profile + '-current.zip';
@@ -381,7 +382,7 @@ try {
     await heading.scrollIntoViewIfNeeded();
     await page.screenshot({ path: output + '/' + profile + '-migration-intake.png' });
     await button('Prepare and retain ZIP').click();
-    await prepared.waitFor();
+    await waitForPreparation();
     const intakeZip = output + '/' + profile + '-migration-intake.zip';
     const intakeBytes = await packageBytes();
     await writeFile(intakeZip, intakeBytes);
@@ -451,7 +452,7 @@ try {
     await heading.evaluate(el => el.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: output + '/' + profile + '-boundary-rollout.png' });
     await button('Prepare and retain ZIP').click();
-    await prepared.waitFor();
+    await waitForPreparation();
     const rolloutZip = output + '/' + profile + '-boundary-rollout.zip';
     const rolloutBytes = await packageBytes();
     await writeFile(rolloutZip, rolloutBytes);
@@ -511,7 +512,7 @@ try {
     await review.getByText('Proposed roster topology', { exact: true }).evaluate(el => el.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: output + '/' + profile + '-creation-topology.png' });
     await button('Prepare and retain ZIP').click();
-    await prepared.waitFor();
+    await waitForPreparation();
     const creationPath = output + '/' + profile + '-creation.zip';
     await writeFile(creationPath, await packageBytes());
     const createdReview = unzip(creationPath, 'review.md').toString();
