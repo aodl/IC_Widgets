@@ -6,6 +6,7 @@ import { nodeEvidence, observedRoster } from './node-evidence.js';
 import { nodeInspection } from './node-details.js';
 import { nodeMap } from './map-interaction.js';
 import { subnetSnapshot } from './node-snapshot.js';
+import { filterSubnets } from './subnet-directory.js';
 import { subnetInput } from './view-inputs.js';
 import { topologyComparison } from './topology-comparison.js';
 import { el, number, option, sourceReceipts, styled, time } from './view.js';
@@ -20,6 +21,13 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
   const choices = form.querySelector('#registered-subnets-choice');
   const subnets = form.querySelector('#registered-subnets');
   const browseStatus = form.querySelector('#registered-subnets-status');
+  const filter = Object.assign(el('input'), { type: 'search', autocomplete: 'off' });
+  filter.setAttribute('aria-controls', subnets.id);
+  const filterLabel = el('label', 'Filter registered subnets by principal', filter);
+  const filterStatus = el('span');
+  filterStatus.setAttribute('role', 'status');
+  filterLabel.hidden = true;
+  choices.before(filterLabel, filterStatus);
   let browsing = false;
   let generation = 0;
   let map;
@@ -53,6 +61,10 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
     requestSubnet();
   });
 
+  filter.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) event.preventDefault();
+  });
+
   browse.addEventListener('click', async () => {
     if (browsing || submit.disabled) return;
     const ticket = generation;
@@ -70,8 +82,18 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
       const ids = response.outcome.Ok.map(id => id.toText()).sort();
       if (pin === undefined || !ids.length) throw new Error('The Registry did not return a subnet list.');
       const item = (value, label) => Object.assign(el('option', label), { value });
-      subnets.replaceChildren(item('', 'Choose a subnet'), ...ids.map(id => item(id, id)));
-      subnets.value = ids.includes(field.value) ? field.value : '';
+      function updateChoices() {
+        const matches = filterSubnets(ids, filter.value);
+        subnets.replaceChildren(item('', matches.length ? 'Choose a subnet' : 'No matching subnets'),
+          ...matches.map(id => item(id, id)));
+        subnets.value = matches.includes(field.value) ? field.value : '';
+        subnets.disabled = !matches.length;
+        filterStatus.textContent = !matches.length ? 'No matching subnets. Clear the filter to show all subnets.'
+          : number(matches.length) + ' of ' + number(ids.length) + ' subnets shown.';
+      }
+      filter.addEventListener('input', updateChoices);
+      filterLabel.hidden = false;
+      updateChoices();
       choices.hidden = false;
       const receipt = response.receipts.find(row => row.item === 'subnet_list');
       browseStatus.textContent = number(ids.length) + ' listed subnets · Registry ' + number(pin)
