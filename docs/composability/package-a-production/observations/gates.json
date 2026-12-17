@@ -1,0 +1,70 @@
+{
+  "reviewer": {
+    "id": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "module": "9ad558b70333d5afd940b1b74dfd0ec1e9a94e2cab9a92234602cac048a26c1e",
+    "controllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "time": "2026-12-17T07:01:01.968Z",
+    "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "signingNodes": 34,
+    "balance": 3316169254335,
+    "reserved": 0,
+    "required": 2413013757731,
+    "margin": 903155496604,
+    "afterInstallReserve": 1628385296192,
+    "daily": 15563859503
+  },
+  "node": {
+    "id": "iv2qj-ryaaa-aaaas-am22q-cai",
+    "module": null,
+    "controllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "time": "2026-12-17T07:01:02.111Z",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "signingNodes": 13,
+    "balance": 433956913846,
+    "reserved": 0,
+    "required": 415946159920,
+    "margin": 18010753926,
+    "afterInstallReserve": 115941159920,
+    "daily": 1292963920
+  },
+  "subnet": {
+    "id": "i4z3v-hqaaa-aaaas-am23a-cai",
+    "module": null,
+    "controllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "time": "2026-12-17T07:01:01.720Z",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "signingNodes": 13,
+    "balance": 433966951969,
+    "reserved": 0,
+    "required": 415945503244,
+    "margin": 18021448725,
+    "afterInstallReserve": 115940503244,
+    "daily": 1292951044
+  },
+  "nexus": {
+    "id": "5i3qr-tyaaa-aaaar-qcjaq-cai",
+    "module": "e5b89458a6d2d2f188c9cac03c6b3caf8ff8200eca75bd7f1121e640679ac01a",
+    "controllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "time": "2026-12-17T07:01:01.533Z",
+    "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+    "signingNodes": 34,
+    "balance": 2184767208930,
+    "reserved": 0,
+    "required": 1690804587924,
+    "margin": 493962621006,
+    "afterInstallReserve": 906176126385,
+    "daily": 2383287546
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "alias": "node",
+  "phase": "production",
+  "origin": "https://iv2qj-ryaaa-aaaas-am22q-cai.icp.net",
+  "paths": [
+    {
+      "url": "/",
+      "sha256": "aebb33470e73a937e8e2f27682861cf98435bd1138a8119ea3a3362932958cdd",
+      "version": 2,
+      "frameAncestors": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "url": "/styles.2b6cc93122421ba8943d09c7e1d5c57c8d4e18b58cd7e1ea02f0dfb76d811a81.css",
+      "sha256": "2b6cc93122421ba8943d09c7e1d5c57c8d4e18b58cd7e1ea02f0dfb76d811a81",
+      "version": 2
+    },
+    {
+      "url": "/app.abe92ef7678506346d514d23e39513477577e3f6245b11a285ef770801cdaa9c.js",
+      "sha256": "abe92ef7678506346d514d23e39513477577e3f6245b11a285ef770801cdaa9c",
+      "version": 2
+    },
+    {
+      "url": "/embed",
+      "sha256": "aebb33470e73a937e8e2f27682861cf98435bd1138a8119ea3a3362932958cdd",
+      "version": 2,
+      "frameAncestors": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    }
+  ]
+}

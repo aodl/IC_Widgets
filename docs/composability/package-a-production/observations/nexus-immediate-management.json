@@ -1,0 +1,99 @@
+{
+  "balance": [
+    {
+      "0": [
+        0
+      ],
+      "1": "2_184_757_958_723"
+    }
+  ],
+  "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+  "cycles": "2_184_757_958_723",
+  "freezing_threshold": "2_592_000",
+  "idle_cycles_burned_per_day": "2_378_626_258",
+  "memory_metrics": {
+    "canister_history_size": "2_556",
+    "custom_sections_size": "32",
+    "global_memory_size": "128",
+    "log_memory_store_size": "12_288",
+    "snapshots_size": "0",
+    "stable_memory_size": "0",
+    "wasm_binary_size": "454_246",
+    "wasm_chunk_store_size": "0",
+    "wasm_memory_size": "1_310_720"
+  },
+  "memory_size": "1_779_970",
+  "module_hash": [
+    [
+      229,
+      184,
+      148,
+      88,
+      166,
+      210,
+      210,
+      241,
+      136,
+      201,
+      202,
+      192,
+      60,
+      107,
+      60,
+      175,
+      143,
+      248,
+      32,
+      14,
+      202,
+      117,
+      189,
+      127,
+      17,
+      33,
+      230,
+      64,
+      103,
+      154,
+      192,
+      26
+    ]
+  ],
+  "query_stats": {
+    "num_calls_total": "2_108",
+    "num_instructions_total": "2_883_252_870",
+    "request_payload_bytes_total": "1_264_018",
+    "response_payload_bytes_total": "15_172_024"
+  },
+  "ready_for_migration": false,
+  "reserved_cycles": "0",
+  "settings": {
+    "compute_allocation": "0",
+    "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+    "controllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "environment_variables": [],
+    "freezing_threshold": "2_592_000",
+    "log_memory_limit": "4_096",
+    "log_visibility": {
+      "controllers": null
+    },
+    "memory_allocation": "0",
+    "minimum_incoming_canister_call_cycles": "0",
+    "reserved_cycles_limit": "5_000_000_000_000",
+    "snapshot_visibility": {
+      "controllers": null
+    },
+    "status_visibility": {
+      "controllers": null
+    },
+    "wasm_memory_limit": "3_221_225_472",
+    "wasm_memory_threshold": "0"
+  },
+  "status": {
+    "running": null
+  },
+  "version": "12"
+}
