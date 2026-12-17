@@ -396,7 +396,9 @@ try {
     await review.locator('p').filter({ hasText: 'Target node ' }).getByRole('link', { name: rolloutNode.toText(), exact: true }).waitFor();
     assert.equal(await maps.count(), 0);
     assert.deepEqual(calls.slice(beforeRollout), [['inspect_proposal_operation', '145747']]);
-    await heading.scrollIntoViewIfNeeded();
+    const versionFinding = review.locator('p').filter({ hasText: /^The instruction sets the registered GuestOS version/ });
+    assert.equal(await versionFinding.evaluateAll(rows => rows.length === 2 && rows.every(el => el.scrollWidth <= el.clientWidth)), true);
+    await heading.evaluate(el => el.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: output + '/' + profile + '-boundary-rollout.png' });
     await button('Prepare and retain ZIP').click();
     await prepared.waitFor();
