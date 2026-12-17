@@ -25,3 +25,13 @@ With the existing PocketIC binary and `PREPARED_SPIKE_WASM_DIR` source fixture u
 cargo test --locked -p nexus-reviewer --features prepared-spike --test prepared_spike \
   registered_topology_preserves_package_b_prepared_result_and_subnet_evidence -- --ignored --nocapture
 ```
+
+## Composed browser journey on the integrated source
+
+The combined checkout at `ac96001b760ae2b0ca1a25d7f838e6b00c1f1b8a` ran the existing browser harness against a disposable loopback IC gateway. Local fixture builds supplied the Reviewer and widget assets. The Nexus host used its unchanged generic catalogue implementation with the two loopback widget origins. Reviewer release-byte preservation was exercised separately in the stopped-upgrade test above.
+
+The harness verified version 2 certification, exact declared frame ancestry and raw-route refusal. At desktop and 390 pixels it exercised standalone and connected node evidence, a supplied subnet, and direct entry with Enter. There were three subnet lookup updates across the exercised contexts, one per lookup. Opening the registered decentralisation panel, selecting a node, switching nodes and clearing the selection did not issue additional Reviewer updates. No external requests or browser errors were observed.
+
+The 13-member fixture was read at Registry 104. The first panels show provider and geographic concentration. Registered distance coverage stays behind its disclosure and the fixture still reports zero of 78 available registered pairs. The snapshot figures are fixture observations. Direct entry removes the dashboard editing step and still assumes the visitor has a subnet principal.
+
+[Desktop topology](topology-package-b-browser/1280-registered-topology.png) · [Mobile topology](topology-package-b-browser/390-registered-topology.png) · [Direct entry with connected node](topology-package-b-browser/1280-direct-subnet.png) · [Mobile connected node](topology-package-b-browser/390-connected.png) · [Certified routes and observed requests](topology-package-b-browser/browser.json)
