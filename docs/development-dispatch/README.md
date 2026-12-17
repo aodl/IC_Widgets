@@ -9,3 +9,11 @@ Run `python3 scripts/governance-development-dispatch.py --queue /path/to/queue.j
 A separate repository closeout item uses `kind: qualified-merge` with an exact PR number and head SHA. It waits quietly for hosted success and merges the pinned revision to main without involving a model. Use it for an independently verified closeout. It does not install a canister or fund an operation. Canister installation, rollback or pilot activation continue through the existing operating runbooks, authenticated observations and funding controls.
 
 The host runs the dispatcher at minute 37 every six hours. It is easy to steer by editing the small local queue, marking an item as held, or commenting out its single cron entry. Deployment authority and the phase allowance remain separate from this working queue.
+
+## Qualified source closeout
+
+At 22:03 UTC the scheduled dispatcher merged the already deployed combined subnet source only after the exact reviewed head and all three hosted checks passed. GitHub recorded merge `ccb2ba950a86bf3eaf92871aeca5bff83c304db8`. The merge ran without a model invocation. The 22:01 attempt produced no merge while GitHub checks were still pending. The host also exhausted its workspace disk around this time. Removing regenerable Rust intermediates restored space for the bounded retry. [Exact source PR](https://github.com/aodl/IC_Widgets/pull/55) · [Recorded receipt](observations.json)
+
+## Subnet filter browser check
+
+The exact scheduled draft `9c79d9c57259a8b90d0843da1525d9eb67e489af` passed five filter unit tests and Chromium walkthroughs at 1440 and 390 pixels. The browser bundled the draft's Subnet Details component with the existing form and a fixed two-item Reviewer response. Typing a filter, trying a missing value, pressing Enter and clearing the filter kept the applied principal and Registry pin. The fixture saw one directory request and one snapshot request only after pressing Load subnet. This is browser fixture evidence. Deploying a new certified asset remains separate from this check. [Desktop](filter-1440.png) · [390 pixels](filter-390.png) · [Draft](https://github.com/aodl/IC_Widgets/pull/57)

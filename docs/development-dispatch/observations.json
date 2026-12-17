@@ -6,5 +6,11 @@
     "revision": "9c79d9c57259a8b90d0843da1525d9eb67e489af",
     "branch": "codex/dispatch-search-registered-subnets",
     "pr": "https://github.com/aodl/IC_Widgets/pull/57"
+  },
+  "close-combined-subnet-release": {
+    "status": "merged",
+    "pr": "55",
+    "revision": "c81dec64d6fba465ed71f24d0279365dbad27a2e",
+    "merge": "ccb2ba950a86bf3eaf92871aeca5bff83c304db8"
   }
 }
