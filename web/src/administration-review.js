@@ -377,12 +377,16 @@ export function administrationSummary(data) {
   } else {
     technicalNotes.push('Operator and node checks cover only the selected records. Other dependencies have not been ruled out.');
   }
-  return { direct, fields, operators, findings: notes, technicalNotes, instruction };
+  return { direct, fields, operators, operatorRemoval: kind === 'RemoveNodeOperators', findings: notes, technicalNotes, instruction };
 }
 
 export function administrationNodes(data) {
   const related = data.related;
-  const evidence = new Map((option(related?.node_states ?? []) ?? []).map(([id, state]) => [principal(id), state]));
+  const retainedNodes = option(data.row.operator_nodes ?? []) ?? [];
+  const evidence = new Map([
+    ...(option(related?.node_states ?? []) ?? []).map(([id, state]) => [principal(id), state]),
+    ...retainedNodes.map(node => [principal(node.node), node.state]),
+  ]);
   const legacy = new Map((related?.observed_nodes ?? []).map(([id, owner]) => [principal(id), owner]));
   const roles = new Map((option(related?.assignments ?? [])?.assignments ?? []).map(([id, role]) => [principal(id), role]));
   return data.row.selection.nodes.map(principal).map(id => {
@@ -445,8 +449,8 @@ export function relatedReasons(row, data) {
   const outstanding = row.operators.filter(id => action && records.some(([key, item]) => principal(id) === principal(key)
     && item.state.Registered && principal(item.state.Registered.provider) === principal(action.provider)));
   return [['Mentions these principals in proposal text', row.textual], ['Executable provider action or new provider reference', row.providers],
-    ['Updates a selected operator', row.operators], ['Updates an operator still linked to the provider proposed for removal', outstanding],
-    ['Updates the pinned operator of these selected nodes', row.linked_nodes]]
+    ['Changes a selected operator record', row.operators], ['Updates an operator still linked to the provider proposed for removal', outstanding],
+    ['Changes the pinned operator of these selected nodes', row.linked_nodes]]
     .filter(([, ids]) => ids.length).map(([label, ids]) => label + ' · ' + ids.map(principal).join(', '));
 }
 
@@ -481,8 +485,10 @@ function markdown(data, { vote, summary, attribution }, style) {
     (data.row.accepted ? 'Accepted before-state' : 'Incomplete or invalid before-state')
       + (data.pin ? ' · Registry ' + data.pin : '') + ' · ' + lifecycleText(data.row.initial.status) + '.',
     review.findings.map(escape).join(' '),
-    changes.length && markdownTable({ headers: ['Field', 'Observed', 'Proposed'], rows: changes.map(([label, before, after]) =>
-      [label, { text: before, role: 'del' }, { text: after, role: 'ins' }]) }),
+    changes.length && (review.operatorRemoval
+      ? markdownTable({ headers: ['Operator', 'Record at pin', 'Projected outcome'], rows: changes })
+      : markdownTable({ headers: ['Field', 'Observed', 'Proposed'], rows: changes.map(([label, before, after]) =>
+        [label, { text: before, role: 'del' }, { text: after, role: 'ins' }]) })),
     review.instruction.length && markdownTable({ headers: ['Proposed instruction', 'Requested value'], rows: review.instruction }),
     nodes.length > 0 && `${nodes.filter(node => node.record === 'Registered').length} registered nodes established among ${nodes.length} selected IDs. Operator populations remain outside this check.`,
     nodes.length > 0 && markdownTable({ headers: ['Selected node', 'Registry record', 'Operator', 'Assignment'],

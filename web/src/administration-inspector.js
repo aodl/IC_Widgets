@@ -197,8 +197,12 @@ export function mountAdministration(call, { local, exit, returnToConnected, save
       (uncheckedCount === 1 ? 'attachment retained for reference. Its findings remain unchecked.'
         : 'attachments retained for reference. Their findings remain unchecked.')));
     if (summary.instruction.length) content.append(el('h4', 'Proposed instruction'), table(['Field', 'Requested'], summary.instruction));
-    if (summary.fields.length) content.append(table(['Field', 'Observed', 'Proposed'], summary.fields.map(([label, before, after]) =>
-      [label, before === after ? before : el('del', before), before === after ? after : el('ins', after)])));
+    if (summary.fields.length) {
+      content.append(summary.operatorRemoval
+        ? table(['Operator', 'Record at pin', 'Projected outcome'], summary.fields)
+        : table(['Field', 'Observed', 'Proposed'], summary.fields.map(([label, before, after]) =>
+          [label, before === after ? before : el('del', before), before === after ? after : el('ins', after)])));
+    }
     if (summary.operators.length) content.append(el('h4', 'Selected operator records'),
       table(['Operator', 'Data centre', 'Observed provider'], summary.operators.map(item =>
         [el('details', el('summary', item.id.slice(0, 11) + '…'), item.id), item.centre || 'Unresolved',
