@@ -53,7 +53,7 @@ try {
   const [original] = await retainedCases();
   assert.ok(original);
   await complete.click();
-  await review.getByText(/98\/98 listed subnets checked/).first().waitFor({timeout:60_000});
+  await review.getByText(/132\/132 listed subnets checked/).first().waitFor({timeout:60_000});
   assert.equal(ingress.filter(method=>method==='check_membership_incoming_assignments').length,1);
   await capture.click();
   await review.waitForFunction(async () => new Promise(resolve => {
