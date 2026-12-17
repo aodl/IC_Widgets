@@ -263,11 +263,14 @@ fn registered_topology_preserves_package_b_prepared_result_and_subnet_evidence()
         )
     };
 
-    let (pin, scope, calls, before) = snapshot();
+    let (_, _, initial_calls, _) = snapshot();
+    let (pin, scope, warm_calls, before) = snapshot();
     assert!(before.registered_topology.is_none());
     pilot.upgrade_from_release(&candidate);
     preserved();
-    let (after_pin, after_scope, after_calls, after) = snapshot();
+    // The Registry record cache is heap-local and starts cold after an upgrade.
+    let (_, _, first_after_calls, _) = snapshot();
+    let (after_pin, after_scope, after_warm_calls, after) = snapshot();
     let topology = after.registered_topology.as_ref().unwrap();
     assert_eq!(
         topology.member_count as usize,
@@ -276,7 +279,7 @@ fn registered_topology_preserves_package_b_prepared_result_and_subnet_evidence()
     assert!(!topology.distributions.is_empty());
     assert_eq!(after_pin, pin);
     assert_eq!(after_scope, scope);
-    assert!(after_calls <= calls);
+    assert!(after_warm_calls <= warm_calls);
     assert_same_records(&before, &after);
 
     pilot.upgrade_from_release(&previous);
@@ -287,7 +290,7 @@ fn registered_topology_preserves_package_b_prepared_result_and_subnet_evidence()
     assert!(restored.registered_topology.is_none());
     assert_same_records(&before, &restored);
     eprintln!(
-        "Prepared revision and {} Registry receipt identities survived at pin {pin}. The {}-member topology used {after_calls} physical calls, versus {calls} before upgrade.",
+        "Prepared revision and {} Registry receipt identities survived at pin {pin}. The {}-member roster used {initial_calls} then {warm_calls} physical calls before upgrade and {first_after_calls} then {after_warm_calls} after upgrade.",
         scope.len(),
         topology.member_count
     );
