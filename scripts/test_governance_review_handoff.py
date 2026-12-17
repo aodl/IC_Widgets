@@ -1,8 +1,10 @@
 import importlib.util
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("handoff", Path(__file__).with_name("governance-review-handoff.py"))
 handoff = importlib.util.module_from_spec(spec)
@@ -17,6 +19,41 @@ def proposal(proposal_id=42, **changes):
 
 
 class ReviewHandoffTests(unittest.TestCase):
+    def test_second_review_is_reserved_for_an_approaching_deadline(self):
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder)
+            first = proposal(41)
+            urgent = proposal(42, effective_deadline_seconds=str(NOW + 5 * 3600))
+            next_scan = proposal(43, effective_deadline_seconds=str(NOW + 6 * 3600))
+            later = proposal(44, effective_deadline_seconds=str(NOW + 7 * 3600))
+            self.assertEqual(handoff.select_batch([first, urgent, next_scan, later], archive, {}, NOW),
+                             [first, urgent])
+            self.assertEqual(handoff.select_batch([first, later], archive, {}, NOW), [first])
+            self.assertEqual(handoff.select_batch([first, next_scan], archive, {}, NOW), [first, next_scan])
+            cooling_down = {handoff.digest(urgent): [NOW - 120]}
+            self.assertEqual(handoff.select_batch([first, urgent, later], archive, cooling_down, NOW), [first])
+            self.assertEqual(handoff.select_batch([first, first], archive, {}, NOW), [first])
+            self.assertEqual(handoff.select_batch([], archive, {}, NOW), [])
+
+    def test_unfinished_review_does_not_hide_the_second_urgent_lead(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            now = datetime.now(timezone.utc)
+            first = proposal(41, effective_deadline_seconds=str(int(now.timestamp()) + 3600))
+            second = proposal(42, effective_deadline_seconds=str(int(now.timestamp()) + 7200))
+            payload = {"last_attempt": {"status": "observed"},
+                       "last_successful_check": now.isoformat(), "review_leads": [first, second]}
+            argv = ["handoff", "--state", str(root / "state.json"), "--since", now.isoformat(),
+                    "--archive", str(root / "archive")]
+            with patch.object(handoff.sys, "argv", argv), patch.object(handoff, "run", return_value=json.dumps(payload)), \
+                 patch.object(handoff, "review_proposal", side_effect=[ValueError("browser failed"), None]) as review:
+                with self.assertRaisesRegex(ValueError, "browser failed"):
+                    handoff.main()
+            self.assertEqual([call.args[2]["id"] for call in review.call_args_list], [41, 42])
+            attempts = json.loads((root / "review-attempts.json").read_text())
+            self.assertEqual({key: len(values) for key, values in attempts.items()},
+                             {handoff.digest(first): 1, handoff.digest(second): 1})
+
     def test_skips_non_actionable_and_stops_after_two_failures(self):
         with tempfile.TemporaryDirectory() as folder:
             archive = Path(folder)

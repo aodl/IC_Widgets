@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn one new Governance lead into a bounded production review draft."""
+"""Turn new Governance leads into bounded production review drafts."""
 import argparse
 from datetime import datetime, timezone
 import fcntl
@@ -15,6 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = "docs/proposal-reviews"
 BRANCH = "codex/governance-development-monitor"
+OBSERVATION_INTERVAL_SECONDS = 6 * 3600
 SCHEMA = {
     "type": "object",
     "properties": {"findings": {"type": "string"}, "limitations": {"type": "string"}, "ux": {"type": "string"}},
@@ -57,6 +58,18 @@ def select(leads, archive, attempts, now):
             continue
         return lead
     return None
+
+
+def select_batch(leads, archive, attempts, now):
+    first = select(leads, archive, attempts, now)
+    if first is None:
+        return []
+    next_observation = now + OBSERVATION_INTERVAL_SECONDS
+    first_identity = digest(first)
+    earlier_deadline = (lead for lead in leads if digest(lead) != first_identity
+                        and now < int(lead["effective_deadline_seconds"] or 0) <= next_observation)
+    second = select(earlier_deadline, archive, attempts, now)
+    return [first] if second is None else [first, second]
 
 
 def worker(job, lead, observation):
@@ -135,6 +148,18 @@ def publish():
         run(["git", "push", "origin", f"HEAD:refs/heads/{BRANCH}"], timeout=50)
 
 
+def review_proposal(archive, root, lead):
+    with tempfile.TemporaryDirectory(prefix="review-", dir=root) as folder:
+        job = Path(folder)
+        run(["node", "scripts/governance-review-browser.mjs", str(lead["id"]), str(job),
+             str(lead["function"])], timeout=160)
+        observation = json.loads((job / "browser.json").read_text())
+        print(f"Review worker started for proposal {lead['id']}", flush=True)
+        draft = worker(job, lead, observation)
+        result = archive_review(archive, lead, observation, draft, job)
+        print(f"Archived proposal {lead['id']} at {result.relative_to(archive)}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, required=True)
@@ -163,29 +188,31 @@ def main():
             return
         ledger = root / "review-attempts.json"
         attempts = json.loads(ledger.read_text()) if ledger.exists() else {}
-        lead = select(handoff["review_leads"], args.archive, attempts, now)
-        if lead is None:
+        batch = select_batch(handoff["review_leads"], args.archive, attempts, now)
+        if not batch:
             return
-        identity = digest(lead)
-        # Record the attempt before starting external work. A process loss consumes
-        # one bounded attempt without acknowledging or deleting the lead.
         active = {digest(row) for row in handoff["review_leads"]}
         attempts = {key: row for key, row in attempts.items() if key in active}
-        attempts.setdefault(identity, []).append(now)
-        temporary = ledger.with_suffix(".tmp")
-        temporary.write_text(json.dumps(attempts) + "\n")
-        temporary.replace(ledger)
-        with tempfile.TemporaryDirectory(prefix="review-", dir=root) as folder:
-            job = Path(folder)
-            run(["node", "scripts/governance-review-browser.mjs", str(lead["id"]), str(job),
-                 str(lead["function"])], timeout=160)
-            observation = json.loads((job / "browser.json").read_text())
-            print(f"Review worker started for proposal {lead['id']}", flush=True)
-            draft = worker(job, lead, observation)
-            result = archive_review(args.archive, lead, observation, draft, job)
-            print(f"Archived proposal {lead['id']} at {result.relative_to(args.archive)}", flush=True)
+        failure = None
+        for lead in batch:
+            started = int(datetime.now(timezone.utc).timestamp())
+            if int(lead["effective_deadline_seconds"]) <= started:
+                print(f"Proposal {lead['id']} reached its observed deadline before inspection", flush=True)
+                continue
+            # A process loss consumes one bounded attempt without acknowledging or deleting the lead.
+            attempts.setdefault(digest(lead), []).append(started)
+            temporary = ledger.with_suffix(".tmp")
+            temporary.write_text(json.dumps(attempts) + "\n")
+            temporary.replace(ledger)
+            try:
+                review_proposal(args.archive, root, lead)
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                failure = error
+                print(f"Proposal {lead['id']} remains unfinished", file=sys.stderr, flush=True)
         if args.publish:
             publish()
+        if failure:
+            raise failure
 
 
 if __name__ == "__main__":
