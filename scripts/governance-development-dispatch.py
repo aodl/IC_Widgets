@@ -120,6 +120,32 @@ def publish(job, original, changes, scratch, receipt, persist):
         run("git", "worktree", "remove", "--force", str(checkout))
 
 
+def qualified_merge(job):
+    """Inspect an exact release closeout without starting a model or changing canisters."""
+    head = job["head"]
+    number = str(job["pr"])
+    if not re.fullmatch(r"[0-9a-f]{40}", head) or not re.fullmatch(r"[1-9][0-9]*", number):
+        raise ValueError("A source closeout requires an exact PR and revision")
+    row = json.loads(run("gh", "pr", "view", number, "--repo", REPO, "--json",
+                         "state,isDraft,headRefOid,baseRefName,mergeStateStatus,statusCheckRollup,mergeCommit"))
+    if row["headRefOid"] != head or row["baseRefName"] != "main":
+        raise ValueError("The closeout revision or destination changed")
+    if row["state"] == "MERGED":
+        return {"status": "merged", "pr": number, "revision": head, "merge": row["mergeCommit"]["oid"]}
+    if row["state"] != "OPEN" or row["isDraft"]:
+        raise ValueError("The approved closeout is inaccessible or still a draft")
+    checks = row["statusCheckRollup"]
+    if checks and any(check["status"] == "COMPLETED" and check["conclusion"] != "SUCCESS" for check in checks):
+        raise ValueError("A closeout check did not succeed")
+    if not checks or not all(check["status"] == "COMPLETED" for check in checks) or row["mergeStateStatus"] != "CLEAN":
+        return None
+    run("gh", "pr", "merge", number, "--repo", REPO, "--merge", "--match-head-commit", head)
+    revision = run("gh", "pr", "view", number, "--repo", REPO, "--json", "mergeCommit", "--jq", ".mergeCommit.oid")
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("The source merge outcome requires reconciliation")
+    return {"status": "merged", "pr": number, "revision": head, "merge": revision}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--queue", type=Path, required=True)
@@ -135,6 +161,18 @@ def main():
         results = json.loads(state.read_text()) if state.exists() else {}
         job = select(json.loads(args.queue.read_text()), results)
         if job is None:
+            return
+        if job.get("kind") == "qualified-merge":
+            try:
+                result = qualified_merge(job)
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                results[job["id"]] = {"status": "blocked", "reason": str(error)[:400]}
+                save(state, results)
+                raise
+            if result is not None:
+                results[job["id"]] = result
+                save(state, results)
+                print(f"Source closeout merged PR #{result['pr']} at {result['merge']}")
             return
         receipt = {"startedAt": datetime.now(timezone.utc).isoformat(),
                    "status": "started", "base": job["base"]}

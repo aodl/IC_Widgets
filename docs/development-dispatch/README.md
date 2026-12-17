@@ -1,0 +1,11 @@
+# Bounded scheduled development
+
+The editorial job remains separate. It discovers genuine Governance proposals, visits production Nexus through restricted browser routes, and archives draft reviews. The development dispatcher takes a finite ready item from a project-controlled queue. Raw proposal content and archived model output do not become commands or grant permissions.
+
+The 21:56 UTC cron qualification used the observed difficulty of scanning 146 registered subnet principals. The empty queue exited without a worker, the ready item started one short-lived worker and produced [draft PR #57](https://github.com/aodl/IC_Widgets/pull/57). The repeated queue exited without a second worker. The job used a separate sparse checkout, confined changes to three declared paths and passed syntax and whitespace checks. The PR remains subject to hosted tests, browser qualification and independent release gates. [Cron transcript](qualification.log) · [Persisted revision and receipt](observations.json)
+
+Run `python3 scripts/governance-development-dispatch.py --queue /path/to/queue.json --state /path/to/observations.json` from the development checkout. A ready item pins a base revision and branch, exact paths, short objective, acceptance criteria, live evidence link and draft PR title. Keep item IDs stable across repeated observations or attempts. A blocked or interrupted receipt needs reconciliation before a deliberate retry. The checkout lock prevents overlap. The text-only worker has no shell or browser tools, and the wrapper publishes only the isolated code draft.
+
+A separate repository closeout item uses `kind: qualified-merge` with an exact PR number and head SHA. It waits quietly for hosted success and merges the pinned revision to main without involving a model. Use it for an independently verified closeout. It does not install a canister or fund an operation. Canister installation, rollback or pilot activation continue through the existing operating runbooks, authenticated observations and funding controls.
+
+The host runs the dispatcher at minute 37 every six hours. It is easy to steer by editing the small local queue, marking an item as held, or commenting out its single cron entry. Deployment authority and the phase allowance remain separate from this working queue.
