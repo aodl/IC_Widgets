@@ -199,7 +199,7 @@ async fn read_records(
 pub(super) fn classify(info: &ProposalInfo, function: Option<i32>) -> ProposalReviewKind {
     let action = info.proposal.as_ref().and_then(|row| row.action.as_ref());
     match (action, function) {
-        (Some(Action::AddOrRemoveNodeProvider(_)), _) | (_, Some(16)) => {
+        (Some(Action::AddOrRemoveNodeProvider(_)), _) | (_, Some(16 | 23)) => {
             ProposalReviewKind::Administration
         }
         (Some(Action::InstallCode(_)), _) => ProposalReviewKind::InstallCode,

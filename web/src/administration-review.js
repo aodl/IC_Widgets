@@ -1,3 +1,4 @@
+import { nodeOperatorEvidence, projectedOperatorRemoval } from './node-operator-evidence.js';
 import { IDL } from '@icp-sdk/core/candid';
 import { liveError, result } from './client.js';
 import { dashboardUrl } from './dashboard.js';
@@ -62,12 +63,15 @@ export async function openAdministration(record) {
   const actionIdentity = identity(row.initial.identity);
   const last = option(row.final_proposal);
   const pin = option(response.registry_version);
+  const operatorRemoval = branch(row.initial.action) === 'RemoveNodeOperators';
   if (row.accepted && (!pin || !last || identity(last.identity) !== actionIdentity || row.initial.status !== last.status
-      || ![1, 3].includes(last.status) || last.executed || last.failed || !row.initial_providers.length || !row.final_providers.length)) {
+      || ![1, 3].includes(last.status) || last.executed || last.failed
+      || (!operatorRemoval && (!row.initial_providers.length || !row.final_providers.length)))) {
     throw new Error('The accepted observation is missing its unchanged before-state bracket.');
   }
   const wires = [row.initial.source, last?.source, option(row.initial_providers)?.source, option(row.final_providers)?.source,
-    ...[...row.original_operators, ...row.final_operators].map(([, item]) => item.source.length
+    ...[...row.original_operators.map(([, item]) => item), ...row.final_operators.map(([, item]) => item),
+      ...(option(row.operator_nodes ?? []) ?? [])].map(item => item.source.length
       ? { receipt: item.receipt, bytes: option(item.source) } : undefined)];
   await Promise.all(wires.map(wire => verifyEvidence(response, wire)));
   return { record, row, id: String(row.selection.proposal), pin: pin ? String(pin) : undefined, actionIdentity,
@@ -246,9 +250,35 @@ export function administrationSummary(data) {
   const fields = [];
   const instruction = [];
   let direct;
-  if (kind === 'UpdateOperator') {
+  if (kind === 'RemoveNodeOperators') {
+    direct = 'The instruction requests removal of ' + action.operators.length + ' Registry operator records.';
+    if (action.ignored_legacy_entries) {
+      notes.push(action.ignored_legacy_entries + ' malformed legacy principal entries would be skipped by the mutation.');
+    }
+    for (const id of action.operators.map(principal)) {
+      const evidence = nodeOperatorEvidence(row, id);
+      const before = evidence.record;
+      const outcome = projectedOperatorRemoval(row, evidence);
+      fields.push([id, before ? 'Registered' : evidence.status, outcome]);
+      if (before) {
+        technicalNotes.push('Operator ' + id + ' · Provider ' + principal(before.provider)
+          + ' · Data centre ' + before.dc_id + ' · Legacy allowance ' + before.node_allowance
+          + ' · Rewardable nodes ' + valueText(before, 'rewardable_nodes')
+          + ' · Maximum rewardable nodes ' + valueText(before, 'max_rewardable_nodes') + '.');
+      }
+      if (evidence.references.length) {
+        technicalNotes.push('Registered NodeRecord references for ' + id + ' · ' + evidence.references.join(', ') + '.');
+      }
+    }
+    const selected = option(row.operator_nodes ?? []) ?? [];
+    const checked = selected.filter(node => branch(node.state) !== 'Unavailable').length;
+    technicalNotes.push('Selected NodeRecord coverage at Registry ' + (data.pin ?? 'unavailable')
+      + ' · ' + checked + ' of ' + row.selection.nodes.length + ' selected records resolved.');
+    notes.push('Deletion requires a present operator with no registered NodeRecord references. The selected records do not establish complete network coverage.');
+    notes.push('This instruction concerns operator records. It leaves node registrations and providers in place.');
+  } else if (kind === 'UpdateOperator') {
     const operator = principal(option(action.node_operator_id));
-    const before = row.original_operators.find(([id]) => principal(id) === operator)?.[1]?.state.Registered;
+    const before = nodeOperatorEvidence(row, operator).record;
     const after = option(row.effective_operator);
     if (before && after && row.accepted) {
       for (const [label, field] of [['Provider', 'provider'], ['Data centre', 'dc_id'], ['Legacy node allowance', 'node_allowance'],

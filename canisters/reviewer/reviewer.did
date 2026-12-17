@@ -54,6 +54,10 @@ type AdministrationAction = variant {
     provider : principal;
     ignored_reward_account : opt blob;
   };
+  RemoveNodeOperators : record {
+    operators : vec principal;
+    ignored_legacy_entries : nat32;
+  };
 };
 type AdministrationBinding = record {
   selection : AdministrationSelection;
@@ -77,6 +81,7 @@ type AdministrationObservation = record {
   predecessor_reward : opt RewardDestination;
   initial_providers : opt ProviderObservation;
   selection : AdministrationSelection;
+  operator_nodes : opt vec OperatorNodeEvidence;
   registry_heads : opt vec WireEvidence;
   interpretation : text;
   accepted : bool;
@@ -910,6 +915,12 @@ type OperatorConfiguration = record {
   node_allowance : nat64;
   rewardable_nodes : vec record { text; nat32 };
   dc_id : text;
+};
+type OperatorNodeEvidence = record {
+  receipt : nat64;
+  source : opt blob;
+  node : principal;
+  state : NodeObservation;
 };
 type OperatorObservation = record {
   receipt : nat64;

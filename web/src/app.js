@@ -979,7 +979,7 @@ if (!widget && !bundledCase && !FIXTURE_REPLAY && !location.pathname.startsWith(
   const navigator = mountActivityNavigator(remote, {
     capture: rows => void library?.addObserved(rows.map(row => ({ ...row, domain: 'subnet' }))),
     open(id, subnet, observation, row) {
-      if ([7, 16, 56, 59].includes(option(row?.function ?? []))) {
+      if ([7, 16, 23, 56, 59].includes(option(row?.function ?? []))) {
         void openSubnetOperations().inspect(id);
         return;
       }

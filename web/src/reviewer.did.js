@@ -693,6 +693,10 @@ export const idlFactory = ({ IDL }) => {
       'provider' : IDL.Principal,
       'ignored_reward_account' : IDL.Opt(IDL.Vec(IDL.Nat8)),
     }),
+    'RemoveNodeOperators' : IDL.Record({
+      'operators' : IDL.Vec(IDL.Principal),
+      'ignored_legacy_entries' : IDL.Nat32,
+    }),
   });
   const AdministrationProposal = IDL.Record({
     'status' : IDL.Int32,
@@ -1336,6 +1340,12 @@ export const idlFactory = ({ IDL }) => {
     'source' : WireEvidence,
     'providers' : IDL.Opt(IDL.Vec(IDL.Tuple(IDL.Principal, ProviderState))),
   });
+  const OperatorNodeEvidence = IDL.Record({
+    'receipt' : IDL.Nat64,
+    'source' : IDL.Opt(IDL.Vec(IDL.Nat8)),
+    'node' : IDL.Principal,
+    'state' : NodeObservation,
+  });
   const DataCenterState = IDL.Variant({
     'Present' : IDL.Null,
     'Absent' : IDL.Null,
@@ -1361,6 +1371,7 @@ export const idlFactory = ({ IDL }) => {
     'predecessor_reward' : IDL.Opt(RewardDestination),
     'initial_providers' : IDL.Opt(ProviderObservation),
     'selection' : AdministrationSelection,
+    'operator_nodes' : IDL.Opt(IDL.Vec(OperatorNodeEvidence)),
     'registry_heads' : IDL.Opt(IDL.Vec(WireEvidence)),
     'interpretation' : IDL.Text,
     'accepted' : IDL.Bool,

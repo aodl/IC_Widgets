@@ -13,7 +13,7 @@ use nexus_ic_sources::{
     projection::{RecordKey, decode_record},
     registry::{
         ValueContent, decode_value_for_name, head, transport::RegistryGetLatestVersionResponse,
-        value_request_for_name, wire::registry as pb,
+        value_request_for_name,
     },
 };
 use nexus_review_engine::administration::{
@@ -27,6 +27,7 @@ use super::{
     CALL_LIMIT, LiveError, LiveReceipt, LiveResponse, RESULT_BYTES, Reply, Request, RequestGuard,
     activity,
     capture::{self, IncomingCoverage},
+    operator_evidence::{NodeObservation, OperatorState, node_state, operator_state},
     registry::{Resolver, pinned_head},
     source_error,
 };
@@ -85,18 +86,60 @@ struct ProviderObservation {
     providers: Option<BTreeMap<Principal, ProviderState>>,
 }
 
-#[derive(Clone, PartialEq, Eq, CandidType, Deserialize)]
-enum OperatorState {
-    Registered(OperatorConfiguration),
-    Absent,
-    Unavailable(String),
-}
-
 #[derive(CandidType, Deserialize)]
 struct OperatorObservation {
     receipt: u64,
     source: Option<Vec<u8>>,
     state: OperatorState,
+}
+
+#[derive(CandidType, Deserialize)]
+struct OperatorNodeEvidence {
+    node: Principal,
+    receipt: u64,
+    source: Option<Vec<u8>>,
+    state: NodeObservation,
+}
+
+async fn operator_node_evidence(
+    reads: &mut AdministrationReads<'_>,
+    registry: Principal,
+    pin: u64,
+    selected: &[Principal],
+) -> Result<Vec<OperatorNodeEvidence>, LiveError> {
+    let keys: Vec<_> = selected.iter().map(|id| RecordKey::Node(*id)).collect();
+    let replies = reads
+        .read(
+            registry,
+            "get_value",
+            keys.iter()
+                .map(|key| {
+                    let name = key.name();
+                    let argument = value_request_for_name(&name, pin);
+                    (name, argument)
+                })
+                .collect(),
+        )
+        .await?;
+    Ok(selected
+        .iter()
+        .zip(keys)
+        .zip(replies)
+        .map(|((&node, key), reply)| {
+            let state = reply
+                .body
+                .as_ref()
+                .ok()
+                .and_then(|body| node_state(body, &key, pin))
+                .unwrap_or(NodeObservation::Unavailable);
+            OperatorNodeEvidence {
+                node,
+                receipt: reply.id,
+                source: reply.body.ok(),
+                state,
+            }
+        })
+        .collect())
 }
 
 #[derive(CandidType, Deserialize)]
@@ -130,6 +173,7 @@ pub struct AdministrationObservation {
     proposed_reward: Option<RewardDestination>,
     predecessor_reward: Option<RewardDestination>,
     effective_operator: Option<OperatorConfiguration>,
+    operator_nodes: Option<Vec<OperatorNodeEvidence>>,
     accepted: bool,
     issues: Vec<String>,
 }
@@ -376,6 +420,11 @@ fn validate_portable(
     {
         insert(center.receipt, bytes)?;
     }
+    for item in row.operator_nodes.iter().flatten() {
+        if let Some(bytes) = &item.source {
+            insert(item.receipt, bytes)?;
+        }
+    }
     // Early cases retained the hash of the Registry head response. Recover the
     // canonical protobuf representation only when it agrees with that receipt.
     if row.registry_heads.is_none() {
@@ -449,7 +498,7 @@ async fn proposal(
         .ok_or_else(|| source_error(reply.id, "Governance did not return the selected proposal"))?;
     let (identity, action) = administration::instruction(&info)
         .map_err(|error| source_error(reply.id, error))?
-        .ok_or_else(|| source_error(reply.id, "This proposal does not register or remove a provider or update an existing operator (function 16)"))?;
+        .ok_or_else(|| source_error(reply.id, "This proposal does not register or remove a provider or change Registry operators (functions 16 and 23)"))?;
     let text = info.proposal.expect("decoded administration action");
     Ok(AdministrationProposal {
         source: WireEvidence {
@@ -509,37 +558,6 @@ async fn providers(
             bytes,
         },
     })
-}
-
-fn operator_state(
-    body: &[u8],
-    key: &str,
-    id: Principal,
-    pin: u64,
-) -> Result<OperatorState, String> {
-    let Some(value) = decode_value_for_name(body, key, pin)? else {
-        return Ok(OperatorState::Absent);
-    };
-    let ValueContent::Inline(bytes) = value.content else {
-        return Err("Chunked operator records are outside this reviewer’s scope".into());
-    };
-    let record = pb::node_operator::v1::NodeOperatorRecord::decode(bytes.as_slice())
-        .map_err(|err| err.to_string())?;
-    if record.node_operator_principal_id != id.as_slice()
-        || record.node_provider_principal_id.is_empty()
-    {
-        return Err("Operator key or embedded principal did not validate".into());
-    }
-    Ok(OperatorState::Registered(OperatorConfiguration {
-        operator: id,
-        provider: Principal::try_from_slice(&record.node_provider_principal_id)
-            .map_err(|err| err.to_string())?,
-        dc_id: record.dc_id,
-        node_allowance: record.node_allowance,
-        rewardable_nodes: record.rewardable_nodes.into_iter().collect(),
-        max_rewardable_nodes: record.max_rewardable_nodes.into_iter().collect(),
-        ipv6: record.ipv6,
-    }))
 }
 
 async fn operators(
@@ -615,6 +633,7 @@ async fn observe(
         proposed_reward: None,
         predecessor_reward: None,
         effective_operator: None,
+        operator_nodes: None,
         accepted: false,
         issues: vec![],
     };
@@ -622,6 +641,10 @@ async fn observe(
         row.issues.push("The proposal is terminal. This observation cannot establish a historical before-state.".into());
         return Ok(row);
     }
+    let operator_removal = matches!(
+        row.initial.action,
+        AdministrationAction::RemoveNodeOperators { .. }
+    );
     let mut scope: BTreeSet<_> = row.selection.predecessor.into_iter().collect();
     let mut operator_ids: BTreeSet<_> = row.selection.operators.iter().copied().collect();
     match &row.initial.action {
@@ -632,6 +655,9 @@ async fn observe(
         AdministrationAction::UpdateOperator(update) => {
             operator_ids.extend(update.node_operator_id);
             scope.extend(update.node_provider_id);
+        }
+        AdministrationAction::RemoveNodeOperators { operators, .. } => {
+            operator_ids.extend(operators.iter().copied());
         }
     }
     let Some((pin, original_head)) = remember(
@@ -652,18 +678,26 @@ async fn observe(
         "One or more selected operator records could not be read.",
     )
     .unwrap_or_default();
-    for record in row.original_operators.values() {
-        if let OperatorState::Registered(configuration) = &record.state {
-            scope.insert(configuration.provider);
+    if operator_removal {
+        row.operator_nodes = remember(
+            operator_node_evidence(request, sources.registry, pin, &row.selection.nodes).await,
+            &mut row.issues,
+            "Selected NodeRecord evidence could not be checked at the Registry pin.",
+        );
+    } else {
+        for record in row.original_operators.values() {
+            if let OperatorState::Registered(configuration) = &record.state {
+                scope.insert(configuration.provider);
+            }
         }
+        row.initial_providers = remember(
+            providers(request, sources.governance, &scope).await,
+            &mut row.issues,
+            "The Governance provider register was unavailable.",
+        );
+        assess_baseline(&mut row);
     }
-    row.initial_providers = remember(
-        providers(request, sources.governance, &scope).await,
-        &mut row.issues,
-        "The Governance provider register was unavailable.",
-    );
     let initial_issues = row.issues.len();
-    assess_baseline(&mut row);
     let usable = initial_issues == 0 && row.issues.is_empty();
     if let Some((version, final_head)) = remember(
         administration_head(request, sources.registry).await,
@@ -677,11 +711,15 @@ async fn observe(
             .push(final_head);
     }
     let mut same_operators = row.original_operators.len() == operator_ids.len()
-        && row
-            .original_operators
-            .values()
-            .all(|row| !matches!(row.state, OperatorState::Unavailable(_)));
-    if let Some(final_pin) = row.final_registry.filter(|latest| *latest != pin) {
+        && (operator_removal
+            || row
+                .original_operators
+                .values()
+                .all(|row| !matches!(row.state, OperatorState::Unavailable(_))));
+    if let Some(final_pin) = row
+        .final_registry
+        .filter(|latest| !operator_removal && *latest != pin)
+    {
         row.final_operators = remember(
             operators(request, sources.registry, final_pin, &operator_ids).await,
             &mut row.issues,
@@ -711,24 +749,29 @@ async fn observe(
             "The selected operator evidence is unavailable or changed while capturing.".into(),
         );
     }
-    row.final_providers = remember(
-        providers(request, sources.governance, &scope).await,
-        &mut row.issues,
-        "The Governance provider register could not be rechecked.",
-    );
-    let same_providers = row
-        .initial_providers
-        .as_ref()
-        .and_then(|row| row.providers.as_ref())
-        .zip(
-            row.final_providers
-                .as_ref()
-                .and_then(|row| row.providers.as_ref()),
-        )
-        .is_some_and(|(a, b)| a == b);
-    if !same_providers {
-        row.issues.push("The relevant provider entries changed or could not be compared across the Governance observations.".into());
-    }
+    let same_providers = if operator_removal {
+        true
+    } else {
+        row.final_providers = remember(
+            providers(request, sources.governance, &scope).await,
+            &mut row.issues,
+            "The Governance provider register could not be rechecked.",
+        );
+        let same = row
+            .initial_providers
+            .as_ref()
+            .and_then(|row| row.providers.as_ref())
+            .zip(
+                row.final_providers
+                    .as_ref()
+                    .and_then(|row| row.providers.as_ref()),
+            )
+            .is_some_and(|(a, b)| a == b);
+        if !same {
+            row.issues.push("The relevant provider entries changed or could not be compared across the Governance observations.".into());
+        }
+        same
+    };
     row.final_proposal = remember(
         proposal(request, sources.governance, row.selection.proposal).await,
         &mut row.issues,
@@ -751,8 +794,11 @@ async fn observe(
     if !same_proposal {
         row.issues.push("The instruction or lifecycle could not be confirmed. The first observation was retained.".into());
     }
-    row.accepted =
-        usable && same_proposal && same_providers && same_operators && row.final_registry.is_some();
+    row.accepted = usable
+        && same_proposal
+        && same_providers
+        && same_operators
+        && row.final_registry.is_some_and(|latest| latest >= pin);
     Ok(row)
 }
 
@@ -859,6 +905,7 @@ fn assess_baseline(row: &mut AdministrationObservation) {
                     .push("The target operator record is unavailable at the Registry pin.".into()),
             }
         }
+        AdministrationAction::RemoveNodeOperators { .. } => {}
     }
 }
 
@@ -894,13 +941,6 @@ struct RelatedAdministrationProposal {
     providers: BTreeSet<Principal>,
     operators: BTreeSet<Principal>,
     linked_nodes: BTreeSet<Principal>,
-}
-
-#[derive(CandidType, Deserialize)]
-enum NodeObservation {
-    Registered(Option<Principal>),
-    Missing,
-    Unavailable,
 }
 
 #[derive(CandidType, Deserialize)]
@@ -1012,16 +1052,21 @@ async fn relationships(
             }
         }
         // No target subnet is implied by an administration proposal.
-        assignments = remember(
-            capture::verify_assignments(
-                &mut resolver,
-                selected_nodes.clone(),
-                Principal::anonymous(),
-            )
-            .await,
-            &mut issues,
-            "Consensus and Boundary assignment checks did not complete.",
-        );
+        if !matches!(
+            current.action,
+            AdministrationAction::RemoveNodeOperators { .. }
+        ) {
+            assignments = remember(
+                capture::verify_assignments(
+                    &mut resolver,
+                    selected_nodes.clone(),
+                    Principal::anonymous(),
+                )
+                .await,
+                &mut issues,
+                "Consensus and Boundary assignment checks did not complete.",
+            );
+        }
     }
     let text_targets = providers
         .iter()
@@ -1120,8 +1165,8 @@ async fn relationships(
                     .extend(provider.filter(|id| providers.contains(id)));
                 finding
                     .operators
-                    .extend(operator.filter(|id| operators.contains(id)));
-                if let Some(operator) = operator {
+                    .extend(operator.iter().copied().filter(|id| operators.contains(id)));
+                for operator in operator {
                     finding.linked_nodes.extend(
                         observed_nodes.iter().filter_map(|(node, owner)| {
                             (*owner == Some(operator)).then_some(*node)
@@ -1181,13 +1226,15 @@ async fn relationships(
     })
 }
 
-fn action_targets(action: &AdministrationAction) -> (Option<Principal>, Option<Principal>) {
+fn action_targets(action: &AdministrationAction) -> (Option<Principal>, Vec<Principal>) {
     match action {
         AdministrationAction::AddProvider { provider, .. }
-        | AdministrationAction::RemoveProvider { provider, .. } => (Some(*provider), None),
-        AdministrationAction::UpdateOperator(update) => {
-            (update.node_provider_id, update.node_operator_id)
-        }
+        | AdministrationAction::RemoveProvider { provider, .. } => (Some(*provider), Vec::new()),
+        AdministrationAction::UpdateOperator(update) => (
+            update.node_provider_id,
+            update.node_operator_id.into_iter().collect(),
+        ),
+        AdministrationAction::RemoveNodeOperators { operators, .. } => (None, operators.clone()),
     }
 }
 

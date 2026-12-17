@@ -1578,6 +1578,162 @@ fn prepared_administration_replays_portable_evidence() {
 
 #[test]
 #[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
+fn operator_removal_captures_bounded_native_evidence() {
+    #[derive(CandidType)]
+    struct Selection {
+        proposal: u64,
+        predecessor: Option<Principal>,
+        operators: Vec<Principal>,
+        nodes: Vec<Principal>,
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    enum State {
+        Registered(Option<Principal>),
+        Missing,
+        Unavailable,
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    struct NodeEvidence {
+        state: State,
+    }
+    #[derive(candid::CandidType, serde::Deserialize)]
+    struct Capture {
+        accepted: bool,
+        operator_nodes: Option<Vec<NodeEvidence>>,
+    }
+    let wasm = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
+    let pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_fiduciary_subnet()
+        .build();
+    let topology = pic.topology();
+    let controller = id(191, 1);
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_fiduciary().unwrap());
+    pic.add_cycles(fixture, 10_000_000_000_000);
+    pic.add_cycles(reviewer, 10_000_000_000_000);
+    pic.install_canister(
+        fixture,
+        std::fs::read(wasm.join("nexus_source_fixture.wasm")).unwrap(),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    pic.install_canister(
+        reviewer,
+        std::fs::read(wasm.join("nexus_reviewer.wasm")).unwrap(),
+        encode_one(Some(Sources {
+            governance: fixture,
+            registry: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_administration_fixture",
+        encode_one(1u8).unwrap(),
+    );
+    let operator =
+        Principal::from_text("yngfj-akg4s-nectt-whzgk-5zqbw-z3e5u-zuycn-zqygi-xz4vt-244v6-zae")
+            .unwrap();
+    let second =
+        Principal::from_text("5atxd-q4jom-dtpxr-awd3p-e562x-hpavj-godtj-g6vmz-of2c6-ildhh-fae")
+            .unwrap();
+    let absent = id(191, 100);
+    let proposal = 990_023;
+    #[derive(CandidType)]
+    struct LegacyPayload {
+        node_operators_to_remove: Vec<Vec<u8>>,
+    }
+    let payload = encode_one(LegacyPayload {
+        node_operators_to_remove: [operator, second, absent]
+            .into_iter()
+            .map(|id| id.as_slice().to_vec())
+            .collect(),
+    })
+    .unwrap();
+    let captured = include_bytes!(
+        "../../../crates/ic-sources/tests/fixtures/administration-145280/proposal.didbin"
+    );
+    let mut info = decode_one::<Option<ProposalInfo>>(captured)
+        .unwrap()
+        .unwrap();
+    info.id = Some(ProposalId { id: proposal });
+    info.status = 1;
+    info.executed_timestamp_seconds = 0;
+    info.failed_timestamp_seconds = 0;
+    info.proposal.as_mut().unwrap().action = Some(Action::ExecuteNnsFunction(ExecuteNnsFunction {
+        nns_function: 23,
+        payload,
+    }));
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "set_demo_proposal",
+        encode_args((proposal, encode_one(Some(info)).unwrap())).unwrap(),
+    );
+    let argument = encode_one(Selection {
+        proposal,
+        predecessor: None,
+        operators: vec![],
+        nodes: vec![Principal::from_slice(&[53, 2])],
+    })
+    .unwrap();
+    for phase in ["cold", "repeat"] {
+        let started = Instant::now();
+        let wire = pic
+            .update_call(
+                reviewer,
+                controller,
+                "observe_administration",
+                argument.clone(),
+            )
+            .unwrap();
+        let response = decode_one::<Result<LiveResponse<Capture>, String>>(&wire)
+            .unwrap()
+            .unwrap();
+        assert_eq!(response.registry_version, Some(67059));
+        let capture = response.outcome.unwrap();
+        assert!(capture.accepted);
+        let nodes = capture.operator_nodes.unwrap();
+        assert_eq!(nodes.len(), 1);
+        assert!(matches!(nodes[0].state, State::Registered(Some(owner)) if owner == operator));
+        assert_eq!(response.usage.calls, 8);
+        assert_eq!(response.usage.cache.as_ref().unwrap().reused_receipts, 0);
+        let validated: Result<[u8; 32], String> = decode_one(
+            &pic.query_call(
+                reviewer,
+                controller,
+                "validate_administration_observation",
+                encode_one(&wire).unwrap(),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(validated, Ok(sha256(&wire)));
+        println!(
+            "Operator removal {phase}: {} calls, {} reused, {} source bytes, {} result bytes, {} peak prepayment, {} settled cycle decrease, {} ms wall time",
+            response.usage.calls,
+            response.usage.cache.unwrap().reused_receipts,
+            response.usage.source_bytes,
+            wire.len(),
+            response.usage.peak_batch_reservation,
+            response
+                .usage
+                .balance_before
+                .saturating_sub(response.usage.balance_after),
+            started.elapsed().as_millis(),
+        );
+    }
+}
+
+#[test]
+#[ignore = "requires disposable PocketIC and the locally built prepared-spike Wasms"]
 fn prepared_schedule_resumes_and_retires_only_after_fresh_closure() {
     let wasm_path = PathBuf::from(std::env::var_os("PREPARED_SPIKE_WASM_DIR").unwrap());
     let now = SystemTime::now()
