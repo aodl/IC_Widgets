@@ -1,0 +1,1136 @@
+{
+  "reviewer": {
+    "before": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "3_316_169_254_335"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "3_316_169_254_335",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "14_889_530_113",
+      "memory_metrics": {
+        "canister_history_size": "3_840",
+        "custom_sections_size": "0",
+        "global_memory_size": "128",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "184_614_912",
+        "wasm_binary_size": "1_438_340",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "2_949_120"
+      },
+      "memory_size": "189_018_628",
+      "module_hash": [
+        [
+          154,
+          213,
+          88,
+          183,
+          3,
+          51,
+          213,
+          175,
+          217,
+          64,
+          177,
+          183,
+          77,
+          253,
+          14,
+          193,
+          233,
+          169,
+          78,
+          44,
+          171,
+          154,
+          146,
+          35,
+          70,
+          2,
+          202,
+          192,
+          72,
+          162,
+          108,
+          30
+        ]
+      ],
+      "query_stats": {
+        "num_calls_total": "87_618",
+        "num_instructions_total": "1_476_255_346_362",
+        "request_payload_bytes_total": "935_714",
+        "response_payload_bytes_total": "3_968_631_470"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "public": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "public": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "761263"
+    },
+    "immediate": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "3_251_712_451_758"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "3_251_712_451_758",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "14_801_935_586",
+      "memory_metrics": {
+        "canister_history_size": "3_840",
+        "custom_sections_size": "0",
+        "global_memory_size": "128",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "184_614_912",
+        "wasm_binary_size": "1_438_117",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "1_638_400"
+      },
+      "memory_size": "187_707_685",
+      "module_hash": [
+        [
+          232,
+          155,
+          26,
+          199,
+          101,
+          158,
+          78,
+          23,
+          150,
+          45,
+          232,
+          148,
+          218,
+          93,
+          254,
+          132,
+          118,
+          189,
+          50,
+          86,
+          185,
+          83,
+          4,
+          10,
+          153,
+          118,
+          203,
+          25,
+          1,
+          29,
+          176,
+          106
+        ]
+      ],
+      "query_stats": {
+        "num_calls_total": "87_618",
+        "num_instructions_total": "1_476_255_346_362",
+        "request_payload_bytes_total": "935_714",
+        "response_payload_bytes_total": "3_968_631_470"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "public": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "public": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "761269"
+    },
+    "settled": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "3_250_500_055_007"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "3_250_500_055_007",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "14_806_314_567",
+      "memory_metrics": {
+        "canister_history_size": "3_840",
+        "custom_sections_size": "0",
+        "global_memory_size": "128",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "184_614_912",
+        "wasm_binary_size": "1_438_117",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "1_703_936"
+      },
+      "memory_size": "187_773_221",
+      "module_hash": [
+        [
+          232,
+          155,
+          26,
+          199,
+          101,
+          158,
+          78,
+          23,
+          150,
+          45,
+          232,
+          148,
+          218,
+          93,
+          254,
+          132,
+          118,
+          189,
+          50,
+          86,
+          185,
+          83,
+          4,
+          10,
+          153,
+          118,
+          203,
+          25,
+          1,
+          29,
+          176,
+          106
+        ]
+      ],
+      "query_stats": {
+        "num_calls_total": "87_618",
+        "num_instructions_total": "1_476_255_346_362",
+        "request_payload_bytes_total": "935_714",
+        "response_payload_bytes_total": "3_968_631_470"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "public": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "public": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "761326"
+    },
+    "installation_window_decrease": 64456802577,
+    "settled_margin": 1622114758815
+  },
+  "node": {
+    "before": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "433_956_913_846"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "433_956_913_846",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "864_338_920",
+      "memory_metrics": {
+        "canister_history_size": "978",
+        "custom_sections_size": "0",
+        "global_memory_size": "0",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "0",
+        "wasm_binary_size": "0",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "0"
+      },
+      "memory_size": "13_266",
+      "module_hash": [],
+      "query_stats": {
+        "num_calls_total": "0",
+        "num_instructions_total": "0",
+        "request_payload_bytes_total": "0",
+        "response_payload_bytes_total": "0"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "3"
+    },
+    "immediate": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "428_762_141_625"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "428_762_141_625",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "921_794_394",
+      "memory_metrics": {
+        "canister_history_size": "1_170",
+        "custom_sections_size": "32",
+        "global_memory_size": "128",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "0",
+        "wasm_binary_size": "610_167",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "1_638_400"
+      },
+      "memory_size": "2_262_185",
+      "module_hash": [
+        [
+          55,
+          69,
+          224,
+          228,
+          82,
+          205,
+          110,
+          69,
+          122,
+          80,
+          73,
+          119,
+          136,
+          32,
+          32,
+          100,
+          108,
+          156,
+          216,
+          72,
+          193,
+          102,
+          45,
+          144,
+          194,
+          100,
+          126,
+          17,
+          44,
+          137,
+          230,
+          4
+        ]
+      ],
+      "query_stats": {
+        "num_calls_total": "0",
+        "num_instructions_total": "0",
+        "request_payload_bytes_total": "0",
+        "response_payload_bytes_total": "0"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "4"
+    },
+    "settled": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "428_754_438_683"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "428_754_438_683",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "921_794_394",
+      "memory_metrics": {
+        "canister_history_size": "1_170",
+        "custom_sections_size": "32",
+        "global_memory_size": "128",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "0",
+        "wasm_binary_size": "610_167",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "1_638_400"
+      },
+      "memory_size": "2_262_185",
+      "module_hash": [
+        [
+          55,
+          69,
+          224,
+          228,
+          82,
+          205,
+          110,
+          69,
+          122,
+          80,
+          73,
+          119,
+          136,
+          32,
+          32,
+          100,
+          108,
+          156,
+          216,
+          72,
+          193,
+          102,
+          45,
+          144,
+          194,
+          100,
+          126,
+          17,
+          44,
+          137,
+          230,
+          4
+        ]
+      ],
+      "query_stats": {
+        "num_calls_total": "13",
+        "num_instructions_total": "25_881_362",
+        "request_payload_bytes_total": "4_602",
+        "response_payload_bytes_total": "75_426"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "4"
+    },
+    "installation_window_decrease": 5194772221,
+    "settled_margin": 312813278763
+  },
+  "subnet": {
+    "before": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "433_966_951_969"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "433_966_951_969",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "864_326_044",
+      "memory_metrics": {
+        "canister_history_size": "474",
+        "custom_sections_size": "0",
+        "global_memory_size": "0",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "0",
+        "wasm_binary_size": "0",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "0"
+      },
+      "memory_size": "12_762",
+      "module_hash": [],
+      "query_stats": {
+        "num_calls_total": "0",
+        "num_instructions_total": "0",
+        "request_payload_bytes_total": "0",
+        "response_payload_bytes_total": "0"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "1"
+    },
+    "immediate": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "428_150_663_549"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "428_150_663_549",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "945_459_289",
+      "memory_metrics": {
+        "canister_history_size": "666",
+        "custom_sections_size": "32",
+        "global_memory_size": "128",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "0",
+        "wasm_binary_size": "881_601",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "2_293_760"
+      },
+      "memory_size": "3_188_475",
+      "module_hash": [
+        [
+          125,
+          22,
+          197,
+          108,
+          185,
+          131,
+          200,
+          32,
+          76,
+          129,
+          188,
+          57,
+          57,
+          207,
+          223,
+          42,
+          138,
+          184,
+          172,
+          69,
+          195,
+          199,
+          25,
+          152,
+          156,
+          99,
+          173,
+          83,
+          15,
+          201,
+          169,
+          85
+        ]
+      ],
+      "query_stats": {
+        "num_calls_total": "0",
+        "num_instructions_total": "0",
+        "request_payload_bytes_total": "0",
+        "response_payload_bytes_total": "0"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "2"
+    },
+    "settled": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "428_143_178_681"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "428_143_178_681",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "945_459_289",
+      "memory_metrics": {
+        "canister_history_size": "666",
+        "custom_sections_size": "32",
+        "global_memory_size": "128",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "0",
+        "wasm_binary_size": "881_601",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "2_293_760"
+      },
+      "memory_size": "3_188_475",
+      "module_hash": [
+        [
+          125,
+          22,
+          197,
+          108,
+          185,
+          131,
+          200,
+          32,
+          76,
+          129,
+          188,
+          57,
+          57,
+          207,
+          223,
+          42,
+          138,
+          184,
+          172,
+          69,
+          195,
+          199,
+          25,
+          152,
+          156,
+          99,
+          173,
+          83,
+          15,
+          201,
+          169,
+          85
+        ]
+      ],
+      "query_stats": {
+        "num_calls_total": "13",
+        "num_instructions_total": "18_526_144",
+        "request_payload_bytes_total": "3_614",
+        "response_payload_bytes_total": "103_155"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "2"
+    },
+    "installation_window_decrease": 5816288420,
+    "settled_margin": 312202675437
+  },
+  "nexus": {
+    "before": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "2_184_767_208_930"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "2_184_767_208_930",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "2_378_626_258",
+      "memory_metrics": {
+        "canister_history_size": "2_556",
+        "custom_sections_size": "32",
+        "global_memory_size": "128",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "0",
+        "wasm_binary_size": "454_246",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "1_310_720"
+      },
+      "memory_size": "1_779_970",
+      "module_hash": [
+        [
+          229,
+          184,
+          148,
+          88,
+          166,
+          210,
+          210,
+          241,
+          136,
+          201,
+          202,
+          192,
+          60,
+          107,
+          60,
+          175,
+          143,
+          248,
+          32,
+          14,
+          202,
+          117,
+          189,
+          127,
+          17,
+          33,
+          230,
+          64,
+          103,
+          154,
+          192,
+          26
+        ]
+      ],
+      "query_stats": {
+        "num_calls_total": "2_108",
+        "num_instructions_total": "2_883_252_870",
+        "request_payload_bytes_total": "1_264_018",
+        "response_payload_bytes_total": "15_172_024"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "12"
+    },
+    "immediate": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "2_172_223_303_189"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "2_172_223_303_189",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "2_378_524_025",
+      "memory_metrics": {
+        "canister_history_size": "2_748",
+        "custom_sections_size": "32",
+        "global_memory_size": "128",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "0",
+        "wasm_binary_size": "452_524",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "1_310_720"
+      },
+      "memory_size": "1_778_440",
+      "module_hash": [
+        [
+          123,
+          193,
+          46,
+          95,
+          60,
+          210,
+          174,
+          229,
+          211,
+          189,
+          221,
+          214,
+          29,
+          180,
+          245,
+          14,
+          39,
+          87,
+          239,
+          253,
+          160,
+          118,
+          207,
+          192,
+          123,
+          73,
+          172,
+          190,
+          212,
+          14,
+          57,
+          111
+        ]
+      ],
+      "query_stats": {
+        "num_calls_total": "2_108",
+        "num_instructions_total": "2_883_252_870",
+        "request_payload_bytes_total": "1_264_018",
+        "response_payload_bytes_total": "15_172_024"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "13"
+    },
+    "settled": {
+      "balance": [
+        {
+          "0": [
+            0
+          ],
+          "1": "2_172_210_804_937"
+        }
+      ],
+      "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+      "cycles": "2_172_210_804_937",
+      "freezing_threshold": "2_592_000",
+      "idle_cycles_burned_per_day": "2_378_524_025",
+      "memory_metrics": {
+        "canister_history_size": "2_748",
+        "custom_sections_size": "32",
+        "global_memory_size": "128",
+        "log_memory_store_size": "12_288",
+        "snapshots_size": "0",
+        "stable_memory_size": "0",
+        "wasm_binary_size": "452_524",
+        "wasm_chunk_store_size": "0",
+        "wasm_memory_size": "1_310_720"
+      },
+      "memory_size": "1_778_440",
+      "module_hash": [
+        [
+          123,
+          193,
+          46,
+          95,
+          60,
+          210,
+          174,
+          229,
+          211,
+          189,
+          221,
+          214,
+          29,
+          180,
+          245,
+          14,
+          39,
+          87,
+          239,
+          253,
+          160,
+          118,
+          207,
+          192,
+          123,
+          73,
+          172,
+          190,
+          212,
+          14,
+          57,
+          111
+        ]
+      ],
+      "query_stats": {
+        "num_calls_total": "2_108",
+        "num_instructions_total": "2_883_252_870",
+        "request_payload_bytes_total": "1_264_018",
+        "response_payload_bytes_total": "15_172_024"
+      },
+      "ready_for_migration": false,
+      "reserved_cycles": "0",
+      "settings": {
+        "compute_allocation": "0",
+        "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+        "controllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "environment_variables": [],
+        "freezing_threshold": "2_592_000",
+        "log_memory_limit": "4_096",
+        "log_visibility": {
+          "controllers": null
+        },
+        "memory_allocation": "0",
+        "minimum_incoming_canister_call_cycles": "0",
+        "reserved_cycles_limit": "5_000_000_000_000",
+        "snapshot_visibility": {
+          "controllers": null
+        },
+        "status_visibility": {
+          "controllers": null
+        },
+        "wasm_memory_limit": "3_221_225_472",
+        "wasm_memory_threshold": "0"
+      },
+      "status": {
+        "running": null
+      },
+      "version": "13"
+    },
+    "installation_window_decrease": 12543905741,
+    "settled_margin": 1266034678552
+  }
+}

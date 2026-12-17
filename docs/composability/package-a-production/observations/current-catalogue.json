@@ -1,0 +1,63 @@
+{
+  "reviewer": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "trust": "IC root",
+  "checkedAt": "2026-12-17T07:15:18.777Z",
+  "discovery": {
+    "complete": true,
+    "observedAtNs": "1797172343955276613",
+    "ageSeconds": 319374.821723387,
+    "preparationCoverage": {
+      "source_issues": [],
+      "eligible_not_admitted": 0,
+      "unresolved": 0,
+      "historical_unavailable": 1,
+      "unsupported": 55,
+      "hydration_failures": 0,
+      "missing_payload": 0,
+      "recognised_only": 6,
+      "proposals_observed": 64
+    }
+  },
+  "scheduler": {
+    "enabled": false,
+    "state": "Paused",
+    "jobsStarted": "88",
+    "sourceCalls": "254",
+    "sourceReplyBytes": "2893390",
+    "dailyAccountedCycles": "268058338323",
+    "dailyAllowanceCycles": "960000000000",
+    "observedJobDebitCycles": "16647723847",
+    "peakBatchPrepaymentCycles": "220228576612",
+    "lastSettledAtNs": "1797172409501486530",
+    "acquisition": {
+      "job_deadlines": "0",
+      "foreground_yields": "4",
+      "call_deadlines_by_method": [
+        [
+          "list_proposals",
+          "8"
+        ]
+      ],
+      "other_source_rejects": "0"
+    },
+    "pilot": {
+      "deadlineNs": "1797179024076602668",
+      "allowanceCycles": "500000000000",
+      "accountedCycles": "12731054430"
+    }
+  },
+  "entries": [
+    {
+      "proposal": "145680",
+      "analysis": "Prepared",
+      "votingObservationAtNs": "1797172393844031147",
+      "votingObservationAgeSeconds": 319324.932968853
+    },
+    {
+      "proposal": "145679",
+      "analysis": "Prepared",
+      "votingObservationAtNs": "1797172357848263785",
+      "votingObservationAgeSeconds": 319360.928736215
+    }
+  ]
+}

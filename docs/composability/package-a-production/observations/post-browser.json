@@ -1,0 +1,9 @@
+{
+  "phase": "post",
+  "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+  "principal": "6ugqk-qbtrv-spp4a-wqqwu-r5snq-2ocvn-wacyq-5exvg-rgowe-h2x3d-jae",
+  "ingress": [
+    "subnet_snapshot_on_demand"
+  ],
+  "errors": []
+}
