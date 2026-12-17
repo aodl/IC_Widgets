@@ -44,6 +44,15 @@ For scale, 40 hypothetical inter-canister replies of the sampled sizes would car
 
 ## Decision
 
+An offline calculation using all 86 recorded page sizes tested what a recent checkpoint could save at this pin. The calculation includes the full final response and reserves 4,490 bytes for the separately measured Administration capture.
+
+| Hypothetical checkpoint | Versions to pin | Recorded pages | Total source bytes | Margin against 4 MiB |
+| --- | ---: | ---: | ---: | ---: |
+| 66,961 | 358 | 3 | 4,137,464 | 56,840 bytes left |
+| 66,335 | 984 | 4 | 5,526,812 | 1,332,508 bytes over |
+
+Registry 66,961 is the oldest recorded page boundary that fits. No authenticated checkpoint was obtained at either boundary. The 56,840-byte margin is before any checkpoint proof or transport overhead. The observation measures one public-query suffix at one pin. Registry churn, page sizes and replicated transport still need separate qualification before defining any production budget.
+
 Keep positive references and operator absence in Package B. Keep complete negative findings unresolved under the current evidence contract. The complete one-off result above is a reference for the three historical proposals. Its measured cost leaves ordinary on-chain acquisition outside the existing request envelope. Keep the replay separate from original saved reviews and the Package B runtime.
 
 For ordinary on-chain reviews, the most direct boundary would be a native versioned proof of complete NodeRecord coverage or a versioned reverse lookup with an absence proof. The current Registry commits its changes as a history tree. Its published query surface exposes no such proof for the current key-family projection. This option needs upstream support. A vetted checkpoint plus strictly bounded native suffix replay is an alternative only once a recent authenticated complete checkpoint exists and the maximum suffix fits measured operational budgets. Benchmark guarded cold and warm paths on a disposable replica before exposing a completion action.
@@ -55,4 +64,6 @@ node --check web/measure-registry-node-inventory.mjs
 node web/measure-registry-node-inventory.mjs ../ic/rs/registry/local_store/artifacts/mainnet_delta_00-6d-c1.pb
 # Explicit historical replay. Stops on a source failure, 160 pages, 192 MiB or the wall-clock budget.
 node web/measure-registry-node-inventory.mjs --replay-operator-cases
+# Measure suffix sizes from the saved ledger without contacting the Registry.
+node web/measure-registry-node-inventory.mjs --analyze-suffix docs/composability/native-node-inventory/registry-67319-replay.jsonl
 ```

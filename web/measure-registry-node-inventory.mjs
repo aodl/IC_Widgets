@@ -254,15 +254,66 @@ async function replayOperatorCases(agent) {
     unresolvedNodeRecords, missingOperator, results } }));
 }
 
+// Analysis of a recorded stream, separate from certificate verification and
+// production admission. Use the full observed page sizes even when the final
+// page discloses mutations beyond the review pin.
+function measureSuffix(events) {
+  const sourceLimit = 4 * 1024 * 1024;
+  const recordedAdministrationBytes = 4_490;
+  const { pin } = events[0].replay;
+  const result = events.at(-1).result;
+  assert.ok(Number.isSafeInteger(pin) && pin > 0);
+  assert.ok(result?.pin === pin && result.coveredThrough === pin, 'The ledger did not reach its review pin');
+  const pages = events.slice(1, -1).map(event => event.page);
+  let previous = 0;
+  let totalBytes = 0;
+  for (const page of pages) {
+    assert.equal(page.since, previous, 'The ledger has a missing or repeated range');
+    assert.equal(page.first, previous + 1, 'The page starts outside the requested range');
+    assert.ok(Number.isSafeInteger(page.last) && page.last >= page.first && page.last <= page.head);
+    assert.ok(Number.isSafeInteger(page.bytes) && page.bytes > 0);
+    totalBytes += page.bytes;
+    previous = page.last;
+  }
+  assert.equal(pages.length, result.pages);
+  assert.equal(totalBytes, result.bytes);
+  assert.ok((pages.at(-2)?.last ?? 0) < pin && previous >= pin, 'The final page must be the first to reach the pin');
+
+  // These are page-boundary checkpoints from this exact observation. The
+  // digest ledger by itself is insufficient to authenticate a checkpoint.
+  const headroom = sourceLimit - recordedAdministrationBytes;
+  let suffixBytes = 0;
+  let pageCount = 0;
+  let earliestFit;
+  let immediatelyOlder;
+  for (const page of pages.slice().reverse()) {
+    suffixBytes += page.bytes;
+    pageCount++;
+    const row = { checkpoint: page.since, versionsThroughPin: pin - page.since,
+      pages: pageCount, suffixBytes, totalWithAdministrationBytes: suffixBytes + recordedAdministrationBytes,
+      remainingBytes: headroom - suffixBytes };
+    if (row.remainingBytes < 0) {
+      immediatelyOlder = row;
+      break;
+    }
+    earliestFit = row;
+  }
+  return { pin, sourceLimit, recordedAdministrationBytes, earliestFit, immediatelyOlder };
+}
+
 const args = process.argv.slice(2);
 const replay = args.length === 1 && args[0] === '--replay-operator-cases';
+const analyze = args.length === 2 && args[0] === '--analyze-suffix';
 const offline = args.length === 2 && args[1] === '--checkpoint-only';
-if (!replay && args.length !== 1 && !offline) {
-  throw new Error('Pass the upstream history file and optional --checkpoint-only, or --replay-operator-cases.');
+if (!replay && !analyze && args.length !== 1 && !offline) {
+  throw new Error('Pass the upstream history file and optional --checkpoint-only, --replay-operator-cases, or --analyze-suffix <ledger>.');
 }
 const agent = async () => HttpAgent.create({ host: 'https://icp-api.io', retryTimes: 0,
   fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(20_000) }) });
-if (replay) await replayOperatorCases(await agent());
+if (analyze) {
+  const events = (await readFile(args[1], 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+  console.log(JSON.stringify(measureSuffix(events)));
+} else if (replay) await replayOperatorCases(await agent());
 else {
   const base = checkpoint(await readFile(args[0]));
   assert.equal(base.last, 28_097);
