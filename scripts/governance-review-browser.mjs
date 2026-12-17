@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 
 const [proposal, directory] = process.argv.slice(2);
@@ -31,16 +32,27 @@ try {
     if (url.origin !== 'https://icp-api.io') return route.abort();
     if (request.method() === 'GET' && url.pathname === '/api/v2/status') return route.continue();
     const prefix = '/api/v[234]/canister/' + reviewer + '/';
-    if (request.method() !== 'POST' || !new RegExp('^' + prefix + '(?:query|read_state|call)$').test(url.pathname)) {
+    if (!new RegExp('^' + prefix + '(?:query|read_state|call)$').test(url.pathname)) {
       return route.abort();
     }
+    if (request.method() === 'OPTIONS') return route.continue();
+    if (request.method() !== 'POST') return route.abort();
     if (url.pathname.endsWith('/call')) {
       try {
-        const call = Cbor.decode(new Uint8Array(request.postDataBuffer())).content;
-        if (Buffer.from(call.sender).toString('hex') !== '04' || !reviewCalls.has(call.method_name)
-            || updates.length >= 5) return route.abort();
+        const envelope = Cbor.decode(new Uint8Array(request.postDataBuffer()));
+        const call = envelope.content;
+        const sender = Buffer.from(call.sender);
+        const key = Buffer.from(envelope.sender_pubkey ?? []);
+        const pageIdentity = key.length === 44 && !envelope.sender_delegation
+          && sender.equals(Buffer.concat([createHash('sha224').update(key).digest(), Buffer.from([2])]));
+        if (!pageIdentity || !reviewCalls.has(call.method_name)
+            || updates.length >= 5) {
+          console.error('Blocked Reviewer method', call.method_name);
+          return route.abort();
+        }
         updates.push(call.method_name);
-      } catch {
+      } catch (error) {
+        console.error('Could not decode the Reviewer request', error.message);
         return route.abort();
       }
     }
@@ -52,7 +64,7 @@ try {
   const section = overview.getByRole('region', { name: 'Current proposal discovery' });
   await section.getByRole('button', { name: 'Discover current proposals', exact: true }).click({ timeout: 20000 });
   const status = section.getByRole('status');
-  await status.locator('xpath=self::*[starts-with(normalize-space(.), "Discovery ")]').waitFor({ timeout: 40000 });
+  await status.locator('xpath=self::*[starts-with(normalize-space(.), "Discovery ")]').waitFor({ timeout: 60000 });
   const discovery = await status.innerText();
   if (discovery.startsWith('Discovery failed')) throw new Error(discovery);
   const row = section.getByRole('listitem').filter({ hasText: new RegExp('^#' + proposal + ' ·') });

@@ -121,6 +121,9 @@ def publish():
     staging = run(["git", "diff", "--cached", "--name-only"]).splitlines()
     if staging:
         raise ValueError("Pending staged work requires separate handling")
+    outgoing = run(["git", "diff", "--name-only", f"origin/{BRANCH}..HEAD"]).splitlines()
+    if any(not path.startswith(ARCHIVE + "/") for path in outgoing):
+        raise ValueError("Unpublished development commits must be reviewed separately")
     paths = run(["git", "ls-files", "--others", "--exclude-standard", ARCHIVE]).splitlines()
     if paths:
         if not all(re.fullmatch(rf"{ARCHIVE}/[1-9][0-9]*/\d{{4}}-\d{{2}}-\d{{2}}-[a-f0-9]{{12}}/"
@@ -190,4 +193,6 @@ if __name__ == "__main__":
         main()
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"Review handoff did not finish. {error}", file=sys.stderr)
+        if isinstance(error, subprocess.CalledProcessError) and error.stderr and error.cmd[:1] == ["node"]:
+            print(error.stderr[:1700], file=sys.stderr)
         raise SystemExit(1)
