@@ -18,5 +18,13 @@
     "pr": "53",
     "revision": "52f6180d681548f77cf48b471ca8cfde3364b7f6",
     "merge": "714c2330e3dd3f180e244aaf3421a2fec64c53e9"
+  },
+  "link-supported-subnet-instructions": {
+    "startedAt": "2026-12-17T22:15:02.223766+00:00",
+    "status": "draft",
+    "base": "5493fd1f41be08bd33085d9734e4d8725a65afc7",
+    "revision": "d2ebadcdae83bba14bdd79aa96cdbac14c93ed8e",
+    "branch": "codex/dispatch-link-supported-subnet-instructions",
+    "pr": "https://github.com/aodl/IC_Widgets/pull/58"
   }
 }
