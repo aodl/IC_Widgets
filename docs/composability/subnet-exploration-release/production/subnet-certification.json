@@ -1,0 +1,29 @@
+{
+  "alias": "subnet",
+  "origin": "https://i4z3v-hqaaa-aaaas-am23a-cai.icp.net",
+  "paths": [
+    {
+      "url": "/embed",
+      "sha256": "e38ff4f957212f9b3f0ce34a18976d65cf73aa697eca085f27098c4876fbcd60",
+      "version": 2,
+      "frameAncestors": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "url": "/styles.815783b3e47fa3bd63aba41338001009d46e2f7d308f0dd2b371503c69fdf52b.css",
+      "sha256": "815783b3e47fa3bd63aba41338001009d46e2f7d308f0dd2b371503c69fdf52b",
+      "version": 2
+    },
+    {
+      "url": "/app.8727a749bf59529dc6ddfe6fa9249e76352f43fd743178dd6cc0f5c606cfae80.js",
+      "sha256": "8727a749bf59529dc6ddfe6fa9249e76352f43fd743178dd6cc0f5c606cfae80",
+      "version": 2
+    },
+    {
+      "url": "/",
+      "sha256": "e38ff4f957212f9b3f0ce34a18976d65cf73aa697eca085f27098c4876fbcd60",
+      "version": 2,
+      "frameAncestors": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    }
+  ],
+  "rawStatus": 403
+}

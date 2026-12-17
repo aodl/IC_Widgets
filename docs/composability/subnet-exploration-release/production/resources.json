@@ -1,0 +1,99 @@
+{
+  "reviewer": {
+    "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+    "observedAt": "2026-12-17T21:38:56.650Z",
+    "predecessor": "25ba16e5e5d23ae3c2abaa4b9e0dc7420b213ffb2f5ffaba2309905b9a550979",
+    "candidate": "6badc1e37877297d114b347a25685bdb68716d476084e7685a14cc85bf6a9fca",
+    "projectedIdleCyclesPerDay": 15572584191,
+    "protectedCycles": 1628830255280,
+    "installGateCycles": 2413458716819,
+    "observedLiquidCycles": 3173414378149,
+    "installMarginCycles": 759955661330,
+    "beforePlacement": {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "certifiedModule": "25ba16e5e5d23ae3c2abaa4b9e0dc7420b213ffb2f5ffaba2309905b9a550979",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-17T21:38:56.650Z"
+    },
+    "installedPlacement": {
+      "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+      "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+      "signingNodes": 34,
+      "certifiedModule": "6badc1e37877297d114b347a25685bdb68716d476084e7685a14cc85bf6a9fca",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-17T21:42:01.916Z"
+    },
+    "settingsUnchanged": true,
+    "installedAtWindow": [
+      "2026-12-17T21:40:50Z",
+      "2026-12-17T21:40:56Z"
+    ],
+    "beforeInstallCycles": 3173396033719,
+    "settledLiquidCycles": 3107987362546,
+    "installWindowDebitCycles": 65408671173,
+    "settledProtectedCycles": 1628830255280,
+    "settledProtectedMarginCycles": 1479157107266,
+    "settledIdleCyclesPerDay": 14804127083,
+    "stableBytes": 184614912
+  },
+  "subnet": {
+    "canister": "i4z3v-hqaaa-aaaas-am23a-cai",
+    "observedAt": "2026-12-17T21:38:57.472Z",
+    "predecessor": "7d16c56cb983c8204c81bc3939cfdf2a8ab8ac45c3c719989c63ad530fc9a955",
+    "candidate": "da4fb593bff71025485ace637b243caab0b9d5c77c1b24c07c1e727e1ca7fd65",
+    "projectedIdleCyclesPerDay": 1374277228,
+    "protectedCycles": 420093138628,
+    "installGateCycles": 720098138628,
+    "observedLiquidCycles": 427586880081,
+    "installMarginCycles": -292511258547,
+    "beforePlacement": {
+      "canister": "i4z3v-hqaaa-aaaas-am23a-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "certifiedModule": "7d16c56cb983c8204c81bc3939cfdf2a8ab8ac45c3c719989c63ad530fc9a955",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-17T21:38:57.472Z"
+    },
+    "installedPlacement": {
+      "canister": "i4z3v-hqaaa-aaaas-am23a-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "certifiedModule": "da4fb593bff71025485ace637b243caab0b9d5c77c1b24c07c1e727e1ca7fd65",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-17T21:42:01.825Z"
+    },
+    "settingsUnchanged": true,
+    "installedAtWindow": [
+      "2026-12-17T21:41:26Z",
+      "2026-12-17T21:41:27Z"
+    ],
+    "beforeInstallCycles": 721471587003,
+    "settledLiquidCycles": 715649364708,
+    "installWindowDebitCycles": 5822222295,
+    "settledProtectedCycles": 420097229899,
+    "settledProtectedMarginCycles": 295552134809,
+    "settledIdleCyclesPerDay": 945539510,
+    "stableBytes": 0
+  },
+  "unaffectedCertifiedModules": {
+    "map": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da",
+    "nexus": "7bc12e5f3cd2aee5d3bdddd61db4f50e2757effda076cfc07b49acbed40e396f",
+    "activity": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+    "inspector": "a1f252c1383461b75ca02c513076b753189fb649976c0d437a105712c97ecf68",
+    "standalone": "850eb05360333440f82c3d04a0a5eacb8bb6e4b6e3d0f58cd72bdac3153c28ea"
+  }
+}
