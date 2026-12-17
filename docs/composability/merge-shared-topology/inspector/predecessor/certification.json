@@ -1,0 +1,95 @@
+{
+  "observedAt": "2026-12-17T23:33:49.570Z",
+  "origin": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+  "rawRefusal": 403,
+  "observed": [
+    {
+      "path": "/proposals",
+      "status": 200,
+      "certification": 2,
+      "sha256": "a2c8cf9bbe6757f9d7d06219e47a2d0603b51f48ba68de2e6435777d58a1d5a9",
+      "bytes": 1135,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/embed",
+      "status": 200,
+      "certification": 2,
+      "sha256": "7f736169221af1362dde00c3191d15d08a6a83b97adb6b1a4c5611dcfbd9199a",
+      "bytes": 4116,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/embed?proposal=145762",
+      "status": 200,
+      "certification": 2,
+      "sha256": "7f736169221af1362dde00c3191d15d08a6a83b97adb6b1a4c5611dcfbd9199a",
+      "bytes": 4116,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/app.5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c.js",
+      "status": 200,
+      "certification": 2,
+      "sha256": "5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c",
+      "bytes": 2528,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/app.1de7af77451d19fbf2a7c6c456a8cc0ffff8b8542ab1dd3ecb3903e46dfa1270.js",
+      "status": 200,
+      "certification": 2,
+      "sha256": "1de7af77451d19fbf2a7c6c456a8cc0ffff8b8542ab1dd3ecb3903e46dfa1270",
+      "bytes": 10368,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/app.950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9.js",
+      "status": 200,
+      "certification": 2,
+      "sha256": "950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9",
+      "bytes": 205,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/styles.ee9feb086597e2bd8e5b75ce4ae63f8ad5d6ab1468e1c4c1d2f6b02e201ffa43.css",
+      "status": 200,
+      "certification": 2,
+      "sha256": "ee9feb086597e2bd8e5b75ce4ae63f8ad5d6ab1468e1c4c1d2f6b02e201ffa43",
+      "bytes": 30779,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/styles.22a06f9ca5917e715d58d8d51c77bfcdebdf145e9b723d2737f6a9f4aae2edda.css",
+      "status": 200,
+      "certification": 2,
+      "sha256": "22a06f9ca5917e715d58d8d51c77bfcdebdf145e9b723d2737f6a9f4aae2edda",
+      "bytes": 28232,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/app.a13b44591eddc314b9f3f3bf54f7fbe9fe259ebb23a77dc0e013822e9e567a54.js",
+      "status": 200,
+      "certification": 2,
+      "sha256": "a13b44591eddc314b9f3f3bf54f7fbe9fe259ebb23a77dc0e013822e9e567a54",
+      "bytes": 2565,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/app.d11a9befa2c17c570aa37a3b6315fc00eeef11f84b271eaef06f8ea3820a95b0.js",
+      "status": 200,
+      "certification": 2,
+      "sha256": "d11a9befa2c17c570aa37a3b6315fc00eeef11f84b271eaef06f8ea3820a95b0",
+      "bytes": 200464,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "path": "/app.fd1c1d83d81c916cf825cce29df4c6504eea19521d9d5b22e53d015d7f7a7eb2.js",
+      "status": 200,
+      "certification": 2,
+      "sha256": "fd1c1d83d81c916cf825cce29df4c6504eea19521d9d5b22e53d015d7f7a7eb2",
+      "bytes": 1034831,
+      "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    }
+  ]
+}
