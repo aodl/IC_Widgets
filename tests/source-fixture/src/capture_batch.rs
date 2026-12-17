@@ -27,21 +27,26 @@ struct Replacements {
 
 #[ic_cdk::update]
 fn prepare_capture_batch() {
-    prepare_capture_batch_inner(23, false);
+    prepare_capture_batch_inner(23, false, 98);
 }
 
 #[ic_cdk::update]
 fn prepare_membership_reliability_batch(count: u8) {
     assert!((1..=32).contains(&count));
-    prepare_capture_batch_inner(count, true);
+    prepare_capture_batch_inner(count, true, 98);
 }
 
-fn prepare_capture_batch_inner(count: u8, include_adverse: bool) {
+#[ic_cdk::update]
+fn prepare_large_membership_review() {
+    prepare_capture_batch_inner(23, false, 132);
+}
+
+fn prepare_capture_batch_inner(count: u8, include_adverse: bool, subnets: u16) {
     EXECUTED.set(0);
     INCLUDE_ADVERSE.set(include_adverse);
     MODE.set(1);
     prepare_direct_registry();
-    let roster = (0..98).map(|index| id(22, index)).collect::<Vec<_>>();
+    let roster = (0..subnets).map(|index| id(22, index)).collect::<Vec<_>>();
     set_direct_registry_record(
         "subnet_list".into(),
         Some(

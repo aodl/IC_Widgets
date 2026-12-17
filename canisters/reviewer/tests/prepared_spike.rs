@@ -6016,7 +6016,7 @@ fn ordinary_review_completes_original_pin_and_observes_lifecycle_while_paused() 
         &pic,
         fixture,
         controller,
-        "prepare_capture_batch",
+        "prepare_large_membership_review",
         encode_args(()).unwrap(),
     );
     call::<()>(
@@ -6047,8 +6047,8 @@ fn ordinary_review_completes_original_pin_and_observes_lifecycle_while_paused() 
     .unwrap();
     let pin = preview.registry_version.unwrap();
     let live = preview.outcome.unwrap();
-    assert_eq!(live.total_listed_subnets, Some(98));
-    assert!(live.listed_subnets < 98);
+    assert_eq!(live.total_listed_subnets, Some(132));
+    assert!(live.listed_subnets < 132);
     let token = live.review_context.unwrap();
     let target = live.execution_subnet.unwrap();
     let transition = |mode| {
@@ -6084,7 +6084,7 @@ fn ordinary_review_completes_original_pin_and_observes_lifecycle_while_paused() 
     let result = result.unwrap();
     assert_eq!(result.registry_version, Some(pin));
     let coverage = result.outcome.unwrap();
-    assert_eq!((coverage.listed, coverage.checked), (98, 98));
+    assert_eq!((coverage.listed, coverage.checked), (132, 132));
     assert_eq!(coverage.assignments.len(), 1);
     assert_eq!(
         coverage.assignments[0].1,
@@ -6102,6 +6102,22 @@ fn ordinary_review_completes_original_pin_and_observes_lifecycle_while_paused() 
         .outcome
         .unwrap()
     };
+    let browse = |retained: Vec<u64>| {
+        call::<Result<LiveResponse<Activity>, String>>(
+            &pic,
+            reviewer,
+            viewer,
+            "subnet_activity_overview",
+            encode_one(retained).unwrap(),
+        )
+    };
+    assert!(browse(Vec::new()).unwrap().outcome.is_ok());
+    let eight = browse((proposal..proposal + 8).collect())
+        .unwrap()
+        .outcome
+        .unwrap();
+    assert!(eight.proposals.iter().any(|row| row.id == proposal));
+    assert!(browse((proposal..proposal + 9).collect()).is_err());
     let during = discover();
     assert!(
         during.proposals.iter().any(|row| row.id == proposal
@@ -6127,6 +6143,6 @@ fn ordinary_review_completes_original_pin_and_observes_lifecycle_while_paused() 
             .is_none_or(|service| !service.enabled)
     );
     println!(
-        "Completed 98 original-pin memberships after Registry advancement and checked executed voting and closure while paused."
+        "Completed 132 original-pin memberships after Registry advancement and checked executed voting and closure while paused."
     );
 }
