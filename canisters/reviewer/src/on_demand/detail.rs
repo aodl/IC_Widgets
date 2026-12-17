@@ -7,8 +7,8 @@ use nexus_domain::{Hash, sha256};
 use nexus_ic_sources::projection::{Details, RecordKey};
 use nexus_review_engine::{
     ANALYSIS_VERSION, DataCenter, MembershipComparison, Node, Operator, ProposalEvidence, Record,
-    RegistryKey, ReviewError, TargetRow, TopologyEvidence, assess_target, compare_membership,
-    data_center_key,
+    RegisteredTopology, RegistryKey, ReviewError, TargetRow, TopologyEvidence, assess_target,
+    compare_membership, data_center_key, describe_subnet,
 };
 use serde::Deserialize;
 
@@ -66,6 +66,7 @@ pub struct LiveSubnetSnapshot {
     pub nodes: BTreeMap<Principal, Record<Node>>,
     pub operators: BTreeMap<Principal, Record<Operator>>,
     pub data_centers: BTreeMap<String, Record<DataCenter>>,
+    pub registered_topology: Option<RegisteredTopology>,
 }
 
 #[ic_cdk::update]
@@ -104,12 +105,13 @@ async fn read_subnet(
         .await?
         .pop()
         .expect("one subnet");
-    let members = &membership
-        .value()
-        .ok_or(LiveError::InvalidEvidence(ReviewError::UnavailableRecord(
-            RegistryKey::Subnet(subnet),
-        )))?
-        .members;
+    let subnet_record =
+        membership
+            .value()
+            .ok_or(LiveError::InvalidEvidence(ReviewError::UnavailableRecord(
+                RegistryKey::Subnet(subnet),
+            )))?;
+    let members = &subnet_record.members;
     if members.len() > NODE_LIMIT {
         return Err(LiveError::CallLimit);
     }
@@ -126,9 +128,19 @@ async fn read_subnet(
                 unreachable!("current-subnet graph has no review context")
             }
         })?;
+    let topology = describe_subnet(
+        &TopologyEvidence {
+            nodes: &graph.nodes,
+            operators: &graph.operators,
+            data_centers: &graph.data_centers,
+        },
+        members,
+        subnet_record.kind,
+    );
     Ok(LiveSubnetSnapshot {
         subnet,
         membership,
+        registered_topology: Some(topology),
         nodes: graph.nodes,
         operators: graph.operators,
         data_centers: graph.data_centers,

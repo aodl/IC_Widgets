@@ -664,6 +664,7 @@ type LiveSubnetSnapshot = record {
   operators : vec record { principal; Record_2 };
   membership : Record_6;
   data_centers : vec record { text; Record_3 };
+  registered_topology : opt RegisteredTopology;
 };
 type LiveUsage = record {
   balance_after : nat;
@@ -1168,6 +1169,11 @@ type Record_6 = variant {
   Present : record { value : Subnet; stamp : RecordStamp };
   Deleted : RecordStamp;
   Unavailable : record { stamp : opt RecordStamp; reason : text };
+};
+type RegisteredTopology = record {
+  distances : Distances;
+  distributions : vec record { Dimension; Distribution };
+  member_count : nat32;
 };
 type RegistryBlock = record {
   cursor : nat64;

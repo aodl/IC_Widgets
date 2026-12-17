@@ -77,6 +77,13 @@ pub struct Distances {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, CandidType, Deserialize)]
+pub struct RegisteredTopology {
+    pub member_count: u32,
+    pub distributions: BTreeMap<Dimension, Distribution>,
+    pub distances: Distances,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, CandidType, Deserialize)]
 pub struct MembershipState {
     /// Registry order is preserved because it affects validation.
     pub members: Vec<Principal>,
@@ -133,6 +140,20 @@ impl Concentration {
             Self::None
         }
     }
+}
+
+/// Describe one verified roster using the same registered grouping and distance
+/// rules as a Membership comparison.
+pub fn describe_subnet(
+    evidence: &TopologyEvidence<'_>,
+    members: &[Principal],
+    kind: i32,
+) -> RegisteredTopology {
+    let metadata = members
+        .iter()
+        .map(|&id| (id, metadata(evidence, id)))
+        .collect();
+    registered_topology(members, Concentration::for_subnet(kind), Some(&metadata))
 }
 
 pub fn compare_membership(
@@ -322,6 +343,25 @@ fn summarize_registered(
 ) -> MembershipState {
     let original: BTreeSet<_> = baseline.iter().copied().collect();
     let current: BTreeSet<_> = members.iter().copied().collect();
+    let topology = registered_topology(members, concentration, metadata);
+    MembershipState {
+        members: members.to_vec(),
+        added: current.difference(&original).copied().collect(),
+        removed: original.difference(&current).copied().collect(),
+        retained: current.intersection(&original).copied().collect(),
+        baseline_count: baseline.len() as u32,
+        member_count: topology.member_count,
+        net_change: i64::from(topology.member_count) - baseline.len() as i64,
+        distributions: topology.distributions,
+        distances: topology.distances,
+    }
+}
+
+fn registered_topology(
+    members: &[Principal],
+    concentration: Concentration,
+    metadata: Option<&BTreeMap<Principal, Metadata>>,
+) -> RegisteredTopology {
     let mut distributions = metadata
         .into_iter()
         .flat_map(|_| DIMENSIONS)
@@ -343,14 +383,8 @@ fn summarize_registered(
         }
     }
     let member_count = members.len() as u32;
-    MembershipState {
-        members: members.to_vec(),
-        added: current.difference(&original).copied().collect(),
-        removed: original.difference(&current).copied().collect(),
-        retained: current.intersection(&original).copied().collect(),
-        baseline_count: baseline.len() as u32,
+    RegisteredTopology {
         member_count,
-        net_change: i64::from(member_count) - baseline.len() as i64,
         distributions: distributions
             .into_iter()
             .map(|(dimension, groups)| {
@@ -440,6 +474,30 @@ fn distance_metres(a: &Coordinates, b: &Coordinates) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn registered_subnet_matches_the_membership_baseline_with_missing_evidence() {
+        let roster = [Principal::from_slice(&[1]), Principal::from_slice(&[2])];
+        let evidence = TopologyEvidence {
+            nodes: &BTreeMap::new(),
+            operators: &BTreeMap::new(),
+            data_centers: &BTreeMap::new(),
+        };
+        let snapshot = describe_subnet(&evidence, &roster, 1);
+        let comparison = compare_membership(&evidence, &roster, &roster[..1], 1);
+        assert_eq!(snapshot.member_count, 2);
+        assert_eq!(snapshot.distances, comparison.baseline.distances);
+        assert_eq!(snapshot.distributions, comparison.baseline.distributions);
+        assert_eq!(snapshot.distributions[&Dimension::Provider].unknown, 2);
+        assert_eq!(
+            snapshot.distributions[&Dimension::Provider]
+                .greater_than_one_third
+                .as_ref()
+                .unwrap()
+                .groups_to_reach,
+            None
+        );
+    }
 
     #[test]
     fn strict_third_and_fault_budget_thresholds_differ_at_a_multiple_of_three() {

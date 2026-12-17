@@ -1,7 +1,7 @@
 import { resolveReviewEvidence } from '../src/review-evidence.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compositionDimensions, compositionRows, distanceSummary, memberEvidence, metricDelta, reviewReadiness, roleSummary } from '../src/detail-model.js';
+import { compositionDimensions, compositionRows, distanceSummary, memberEvidence, membershipTopology, metricDelta, reviewReadiness, roleSummary } from '../src/detail-model.js';
 import { reviewZip } from '../src/review-export.js';
 import { publicationCoverage, publicationInteractions, reportSnapshot, reviewMarkdown, technicalMarkdown } from '../src/review-markdown.js';
 import { fitLocations, mapLocations, mapProjection, mapScene, markerDiameter } from '../src/review-map.js';
@@ -29,6 +29,24 @@ test('recorded grouping preserves every tie and uses strict one-third coefficien
   assert.equal(partial.coefficient.text, '2 · Before unavailable');
   assert.equal(partial.distinct.text, '≥4 → 4');
   assert.equal(partial.distinct.direction, 0);
+});
+
+test('single registered roster uses full denominators and does not imply a comparison', () => {
+  const snapshot = {
+    member_count: 7,
+    distributions: [[{ RegisteredCountry: null }, {
+      groups: [group('SE', 3), group('CH', 3)], unknown: 1, largest: [3],
+      greater_than_one_third: [{ nodes_required: 3, groups_to_reach: [] }],
+      fault_budget_plus_one: [{ nodes_required: 3, groups_to_reach: [] }],
+    }]],
+    distances: { valid_pairs: 15n, total_pairs: 21n, minimum_metres: [0], maximum_metres: [25_000], mean_metres: [10_000] },
+  };
+  const topology = membershipTopology(snapshot, snapshot, { single: true });
+  const country = topology.dimensions.find(row => row.key === 'RegisteredCountry');
+  assert.equal(country.largestShares[0], '≥42.8%');
+  assert.equal(country.unknown.text, '1');
+  assert.equal(country.coefficient.text, 'Unavailable from recorded evidence');
+  assert.equal(topology.distances.coverage, '15 of 21 registered pairs · known pairs only.');
 });
 
 test('distance formatting keeps exact evidence, tiny changes, zero and absent pairs distinct', () => {

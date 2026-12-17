@@ -1,12 +1,14 @@
 import { Principal } from '@icp-sdk/core/principal';
 import { dashboardLink } from './dashboard.js';
 import { liveError, result } from './client.js';
+import { membershipTopology } from './detail-model.js';
 import { nodeEvidence, observedRoster } from './node-evidence.js';
 import { nodeInspection } from './node-details.js';
 import { nodeMap } from './map-interaction.js';
 import { subnetSnapshot } from './node-snapshot.js';
 import { subnetInput } from './view-inputs.js';
-import { el, number, sourceReceipts, styled, time } from './view.js';
+import { topologyComparison } from './topology-comparison.js';
+import { el, number, option, sourceReceipts, styled, time } from './view.js';
 
 export function mountSubnetOverview({ call, performance, replay, publish, publishNode }) {
   const form = document.querySelector('#subnet-search');
@@ -69,6 +71,9 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
         }
         const { selection, members, countries, version } = subnetSnapshot(response, replay);
         if (selection.subnet !== input.value) throw new Error('The subnet response does not match the requested principal.');
+        const topology = option(response.outcome.Ok.registered_topology ?? []);
+        const metrics = topology && topologyComparison(membershipTopology(topology, topology, { single: true }),
+          'Registered decentralisation', { state: 'Current registered roster' });
         const clock = time(response.usage.finished_at);
         const detail = (replay?.compositionFixture ? 'Disposable rehearsal · locally observed '
           : replay ? 'Historical replay · locally observed ' : 'Registry evidence observed ') + clock;
@@ -77,6 +82,7 @@ export function mountSubnetOverview({ call, performance, replay, publish, publis
           el('h2', 'Subnet ', dashboardLink('subnet', selection.subnet)),
           el('p', number(members.length) + ' members · Registry ' + number(version)),
           el('p', detail),
+          metrics,
           nodeInspection(members, node => nodeEvidence(node, { version, observedAt: clock,
             revision: selection.revision + '/' + node.id, state: replay ? 'historical' : 'observed' },
           observedRoster(selection.subnet)), { select: evidence => { return active() && publishNode?.(evidence); } }),

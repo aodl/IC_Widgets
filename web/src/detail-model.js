@@ -156,7 +156,7 @@ export function compositionDimensions(before, after) {
   });
 }
 
-export function membershipTopology(baseline, selected) {
+export function membershipTopology(baseline, selected, { single = false } = {}) {
   const distributions = state => new Map(state?.distributions.map(([key, row]) => [branch(key), row]));
   const before = distributions(baseline);
   const after = distributions(selected);
@@ -174,11 +174,11 @@ export function membershipTopology(baseline, selected) {
   return {
     composition, dimensions,
     countries: countryComparison(composition, dimensions.find(item => item.key === 'RegisteredCountry')),
-    distances: distanceSummary(baseline?.distances, selected?.distances),
+    distances: distanceSummary(baseline?.distances, selected?.distances, { single }),
   };
 }
 
-export function distanceSummary(before, after) {
+export function distanceSummary(before, after, { single = false } = {}) {
   if (!before || !after) return undefined;
   const coverage = row => number(row.valid_pairs) + ' of ' + number(row.total_pairs);
   const partial = before.valid_pairs < before.total_pairs || after.valid_pairs < after.total_pairs;
@@ -188,7 +188,7 @@ export function distanceSummary(before, after) {
       const metres = [option(before[key]), option(after[key])];
       return { label, metres, delta: metricDelta(...metres, { kilometres: true, neutral: partial }) };
     }),
-    partial, coverage: (a === b ? a + ' pairs before and proposed' : a + ' pairs before · ' + b + ' pairs proposed')
+    partial, coverage: (single ? a + ' registered pairs' : a === b ? a + ' pairs before and proposed' : a + ' pairs before · ' + b + ' pairs proposed')
       + (partial ? ' · known pairs only' : '') + '.',
   };
 }

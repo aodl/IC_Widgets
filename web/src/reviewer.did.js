@@ -1923,12 +1923,18 @@ export const idlFactory = ({ IDL }) => {
       'reason' : IDL.Text,
     }),
   });
+  const RegisteredTopology = IDL.Record({
+    'distances' : Distances,
+    'distributions' : IDL.Vec(IDL.Tuple(Dimension, Distribution)),
+    'member_count' : IDL.Nat32,
+  });
   const LiveSubnetSnapshot = IDL.Record({
     'subnet' : IDL.Principal,
     'nodes' : IDL.Vec(IDL.Tuple(IDL.Principal, Record_5)),
     'operators' : IDL.Vec(IDL.Tuple(IDL.Principal, Record_2)),
     'membership' : Record_6,
     'data_centers' : IDL.Vec(IDL.Tuple(IDL.Text, Record_3)),
+    'registered_topology' : IDL.Opt(RegisteredTopology),
   });
   const Result_68 = IDL.Variant({
     'Ok' : LiveSubnetSnapshot,
