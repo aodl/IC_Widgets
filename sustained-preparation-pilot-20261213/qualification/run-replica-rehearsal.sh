@@ -29,9 +29,18 @@ git show "$revision:$fixture_source" > "$out/canisters/reviewer/tests/prepared_s
 python3 "$here/prepare-replica-rehearsal.py" "$out/.local/pilot-fifth/fifth-fixture.rs" "$out/rehearsal.rs"
 
 cp "$fixture_source" "$out/original.rs"
-trap 'cp "$out/original.rs" "$fixture_source"' EXIT
+server_pid=
+cleanup() {
+    cp "$out/original.rs" "$fixture_source"
+    if [[ -n $server_pid ]] && kill -0 "$server_pid" 2>/dev/null; then
+        kill "$server_pid"
+        wait "$server_pid" || true
+    fi
+}
+trap cleanup EXIT
 printf '\ninclude!(env!("ATTENDED_FIXTURE_RS"));\n' >> "$fixture_source"
 export ATTENDED_FIXTURE_RS="$out/rehearsal.rs" ATTENDED_REPLICA_BRIDGE="$here/replica-bridge.py"
+export ATTENDED_PAUSE_VERIFIER="$here/verify-replica-pause.mjs"
 export ATTENDED_RUN_DIR="$out" TMPDIR="$out" PREPARED_RELEASE_DIR="$release" PREPARED_SLOW_SOURCE_WASM="$source_fixture"
 export PYTHONPATH="$here/../operations:$repo/timer-liquidity-pilot-20261213/operator"
 cat > "$out/rustc-qualification" <<'SH'
@@ -53,5 +62,21 @@ cargo rustc --offline --locked -p nexus-reviewer --features prepared-spike --tes
     --message-format=json-render-diagnostics -- -C strip=debuginfo > "$out/build.jsonl"
 parent=$(git rev-parse --path-format=absolute --git-common-dir)
 executable=$(jq -ers '[.[] | select(.target.name == "prepared_spike" and .executable != null).executable][0]' "$out/build.jsonl")
-flock --close "$parent/attended-replica.lock" "$executable" sustained_aligned_exact_pipeline \
-    --ignored --nocapture --test-threads=1 2>&1 | tee "$out/run.log"
+exec 8>"$parent/attended-replica.lock"
+flock 8
+"$POCKET_IC_BIN" --ip-addr 127.0.0.1 --port-file "$out/replica.port" --ttl 120 --hard-ttl 900 \
+    8>&- > "$out/replica.log" 2>&1 &
+server_pid=$!
+for _ in $(seq 1 100); do
+    kill -0 "$server_pid"
+    if [[ -s $out/replica.port ]]; then break; fi
+    sleep 0.1
+done
+port=$(cat "$out/replica.port")
+[[ $port =~ ^[0-9]+$ ]]
+export ATTENDED_REPLICA_URL="http://127.0.0.1:$port/"
+{
+    "$executable" sustained_aligned_exact_pipeline \
+        --ignored --nocapture --test-threads=1 2>&1 | tee "$out/run.log"
+    exit
+}

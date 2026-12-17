@@ -1,0 +1,12 @@
+PIPELINE_DISCOVERY {"callsByStage":[1,1,1,2,2,0,0],"proposals":14,"seconds":24.25000009,"supported":2}
+PIPELINE_RESULT {"committee":7,"pin":70,"preparedSeconds":176.750000394,"proposal":1000,"receiptCount":35,"receiptStageSeconds":59.250000118,"resultBytes":27477,"retainedReplyCount":35}
+PIPELINE_RESULT {"committee":13,"pin":70,"preparedSeconds":111.750000264,"proposal":1001,"receiptCount":45,"receiptStageSeconds":77.250000154,"resultBytes":34794,"retainedReplyCount":45}
+PIPELINE_READY {"balanceDecrease":3611325104,"charged":4298852509,"governanceCallsByStage":[2,3,2,4,11,0,0],"peakTemporaryCycles":220228576612,"registryCallsByStage":[0,0,0,0,0,2,65],"seconds":178.500000398}
+PIPELINE_SMALL_PAGES {"callsByStage":[1,1,3,4,0,0,0],"seconds":31.750000065}
+PIPELINE_FOREGROUND {"calls":3,"seconds":12.750000026,"temporaryCycles":110114084306}
+PIPELINE_MAINTENANCE discovery=Some(1797519865993015441) registry_head=71 pins=[70,70]
+PIPELINE_MAINTENANCE discovery=Some(1797520016993015745) registry_head=71 pins=[70,70]
+ATTENDED_FINAL start=3391678188933 minimum=3054258636750 dispatch_before_job=3391637343856 expiry_minimum=3163753027279 settled=3_383_807_924_731 management_reserved=0
+PIPELINE_CERTIFIED_PAUSE deadline=1797525855258220158
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 353.75s
+sustained-preparation-pilot-20261213/qualification/run-replica-rehearsal.sh: line 79: -ignored: command not found

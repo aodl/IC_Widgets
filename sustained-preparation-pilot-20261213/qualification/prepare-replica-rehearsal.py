@@ -11,6 +11,10 @@ def replace_once(source, old, new):
 
 probe = Path(sys.argv[1]).read_text()
 probe = replace_once(probe, 'fn fifth_attended_exact_pipeline()', 'fn sustained_aligned_exact_pipeline()')
+probe = replace_once(probe, '''        let builder = PocketIcBuilder::new()
+            .with_nns_subnet()''', '''        let builder = PocketIcBuilder::new()
+            .with_server_url(std::env::var("ATTENDED_REPLICA_URL").unwrap().parse().unwrap())
+            .with_nns_subnet()''')
 probe = replace_once(probe, '        .env("PYTHONPATH", "scripts:.local/pilot-fifth")\n        .arg(".local/pilot-fifth/bridge.py")',
                      '        .arg(std::env::var_os("ATTENDED_REPLICA_BRIDGE").unwrap())')
 
@@ -115,26 +119,15 @@ probe = replace_once(probe, '''    assert!(!pilot.catalogue().service.unwrap().e
     drop(exchange);''', '''    let (paused_proof, paused) = catalogue(&pilot.pic, pilot.reviewer, pilot.viewer);
     assert!(!paused.service.unwrap().enabled);
     let hex = |bytes: Vec<u8>| bytes.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+    let pause_path = PathBuf::from(std::env::var_os("ATTENDED_RUN_DIR").unwrap()).join("replica-pause-proof.json");
+    let pause_record = serde_json::json!({"canister":pilot.reviewer.to_text(),
+        "rootKeyHex":hex(pilot.pic.root_key().unwrap()), "catalogueHex":hex(paused_proof.snapshot_bytes),
+        "certificateHex":hex(paused_proof.certificate.unwrap()), "deadlineNs":expiry.to_string()});
+    std::fs::write(&pause_path, serde_json::to_vec_pretty(&pause_record).unwrap()).unwrap();
     let proof = std::process::Command::new("node")
         .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../web"))
-        .args(["--input-type=module", "-e", r#"
-          import assert from 'node:assert/strict';
-          import { IDL } from '@icp-sdk/core/candid';
-          import { Principal } from '@icp-sdk/core/principal';
-          import { verifyPreparedSnapshot } from './prepared-spike-proof.mjs';
-          const [id, root, encoded, proof, deadline] = process.argv.slice(1);
-          const bytes = Buffer.from(encoded, 'hex');
-          // The test advanced the replica clock to exercise the on-chain deadline.
-          await verifyPreparedSnapshot({ bytes, certificate: Uint8Array.from(Buffer.from(proof, 'hex')),
-            canister: Principal.fromText(id), rootKey: Buffer.from(root, 'hex'), historical: true });
-          const [catalogue] = IDL.decode([IDL.Record({ service: IDL.Opt(IDL.Record({ enabled: IDL.Bool,
-            state: IDL.Text, pilot: IDL.Opt(IDL.Record({ deadline_ns: IDL.Nat64 })) })) })], bytes);
-          const [service] = catalogue.service;
-          assert.equal(service.enabled, false);
-          assert.equal(service.state, 'Pilot deadline reached');
-          assert.equal(service.pilot[0].deadline_ns, BigInt(deadline));
-        "#, &pilot.reviewer.to_text(), &hex(pilot.pic.root_key().unwrap()), &hex(paused_proof.snapshot_bytes),
-            &hex(paused_proof.certificate.unwrap()), &expiry.to_string()]).output().unwrap();
+        .arg(std::env::var_os("ATTENDED_PAUSE_VERIFIER").unwrap())
+        .arg(&pause_path).output().unwrap();
     assert!(proof.status.success(), "{}", String::from_utf8_lossy(&proof.stderr));
     println!("PIPELINE_CERTIFIED_PAUSE deadline={expiry}");
     drop(exchange);''')
