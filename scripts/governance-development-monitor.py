@@ -228,6 +228,7 @@ def run(state, read, cap, quiet, read_one):
             return 0
         started = datetime.now(timezone.utc)
         attempt = {"started_at": started.isoformat()}
+        write_json(attempt_path(state), attempt | {"status": "started"})
         try:
             previous = json.loads(state.read_text()) if state.exists() else {}
             current, report = observe(read, previous, started, cap, read_one)
@@ -302,14 +303,18 @@ def main():
         try:
             since = timestamp(args.since) if args.since else None
             state = args.state.resolve()
-            observation = json.loads(state.read_text())
+            observation = json.loads(state.read_text()) if state.exists() else {}
             latest = observation.get("last_attempt")
-            failure = attempt_path(state)
-            if failure.exists():
-                failed = json.loads(failure.read_text())
-                if latest is None or timestamp(failed["finished_at"]) > timestamp(latest["finished_at"]):
-                    latest = failed
-            handoff = review_leads(observation, since, REVIEW_ARCHIVE)
+            sidecar = attempt_path(state)
+            if sidecar.exists():
+                attempt = json.loads(sidecar.read_text())
+                if latest is None or timestamp(attempt["started_at"]) > timestamp(latest["started_at"]):
+                    latest = attempt
+            if latest is not None and not observation:
+                handoff = {"last_successful_check": None, "history_watermark": None,
+                           "baseline_only_accepting_ids": [], "review_leads": []}
+            else:
+                handoff = review_leads(observation, since, REVIEW_ARCHIVE)
             print(json.dumps(handoff | {"last_attempt": latest}))
         except (OSError, ValueError, KeyError, TypeError) as error:
             print(f"Could not read Governance review leads. {error}", file=sys.stderr)

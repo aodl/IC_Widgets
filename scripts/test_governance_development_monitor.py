@@ -149,9 +149,9 @@ class MonitorTests(unittest.TestCase):
             with redirect_stdout(stdout):
                 self.assertEqual(monitor.run(path, good, 8, True, lambda _: None), 0)
             attempt = monitor.attempt_path(path)
-            self.assertFalse(attempt.exists())
             first = json.loads(path.read_text())["last_attempt"]
             self.assertEqual(first["status"], "observed")
+            self.assertEqual(json.loads(attempt.read_text()), {"started_at": first["started_at"], "status": "started"})
             retained = path.read_bytes()
 
             def unavailable(*_):
@@ -180,11 +180,44 @@ class MonitorTests(unittest.TestCase):
                 self.assertEqual(monitor.run(path, good, 8, True, lambda _: None), 0)
             self.assertEqual(stdout.getvalue(), "")
             self.assertEqual(json.loads(path.read_text())["last_attempt"]["status"], "observed")
-            self.assertEqual(attempt.read_bytes(), status)
             stdout = io.StringIO()
             with patch.object(monitor.sys, "argv", argv), redirect_stdout(stdout):
                 self.assertEqual(monitor.main(), 0)
             self.assertEqual(json.loads(stdout.getvalue())["last_attempt"]["status"], "observed")
+
+    def test_interrupted_run_leaves_visible_start_and_does_not_erase_review_leads(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "observation.json"
+            relevant = proposal(22, 31)
+            good = reader(history=[relevant], accepting=[relevant])
+
+            def interrupted(*_):
+                raise KeyboardInterrupt()
+
+            def handoff():
+                out = io.StringIO()
+                argv = ["monitor", "--state", str(path), "--review-leads"]
+                with patch.object(monitor.sys, "argv", argv), redirect_stdout(out):
+                    self.assertEqual(monitor.main(), 0)
+                return json.loads(out.getvalue())
+
+            with self.assertRaises(KeyboardInterrupt):
+                monitor.run(path, interrupted, 8, True, lambda _: None)
+            first = handoff()
+            self.assertEqual(first["last_attempt"]["status"], "started")
+            self.assertIsNone(first["last_successful_check"])
+            self.assertEqual(first["review_leads"], [])
+
+            with redirect_stdout(io.StringIO()):
+                monitor.run(path, good, 8, True, lambda _: None)
+            self.assertEqual(handoff()["last_attempt"]["status"], "observed")
+            retained = path.read_bytes()
+            with self.assertRaises(KeyboardInterrupt):
+                monitor.run(path, interrupted, 8, True, lambda _: None)
+            self.assertEqual(path.read_bytes(), retained)
+            second = handoff()
+            self.assertEqual(second["last_attempt"]["status"], "started")
+            self.assertEqual([row["id"] for row in second["review_leads"]], [22])
 
     def test_directed_failure_does_not_claim_a_complete_attempt(self):
         with tempfile.TemporaryDirectory() as temp:
