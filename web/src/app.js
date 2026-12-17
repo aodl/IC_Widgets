@@ -26,10 +26,11 @@ import { terminalOutcome, terminalSummary } from './terminal-outcome.js';
 import { action, branch, el, hex, option, principal, sourceReceipts, styled, time } from './view.js';
 
 const search = document.querySelector('#search');
-const discoveryProposal = EMBED_WIDGET?.view === 'inspector' && window.top === window
+const discoveryProposal = EMBED_WIDGET?.view === 'inspector'
   ? new URLSearchParams(location.search).get('proposal') : null;
 const standaloneInspection = discoveryProposal && /^[1-9][0-9]{0,19}$/.test(discoveryProposal)
   && BigInt(discoveryProposal) <= 18_446_744_073_709_551_615n;
+const framedDiscoveryInspection = standaloneInspection && window.top !== window;
 const widget = standaloneInspection ? null : EMBED_WIDGET;
 const inspectorWidget = widget?.view === 'inspector';
 const subnetFrame = widget?.view === 'subnet' && window.top !== window;
@@ -579,16 +580,22 @@ function openSplitView(row, options = {}) {
   return split;
 }
 
-function openSubnetOperations() {
+function openSubnetOperations(proposal = '') {
   if (subnetOperation) return subnetOperation;
   leaveBoundary?.();
   library?.pause();
   changeView('subnet-operation', false);
   unavailable('Subnet operation evidence has no Membership or Performance scope.');
-  const editor = mountSubnetOperation({ back: () => changeView('proposal', false), onSaved: () => void library?.refresh() });
+  const editor = mountSubnetOperation({
+    ...(framedDiscoveryInspection ? {
+      back: () => location.assign('/proposals'),
+      backLabel: 'Back to proposal overview',
+    } : { back: () => changeView('proposal', false) }),
+    onSaved: () => void library?.refresh(),
+  });
   reportContainer.hidden = false;
-  const input = Object.assign(el('input'), { inputMode: 'numeric', maxLength: 20 });
-  let latestInput = '', pendingId;
+  const input = Object.assign(el('input'), { inputMode: 'numeric', maxLength: 20, value: proposal });
+  let latestInput = proposal, pendingId;
 
   function select() {
     const ticket = ++generation;
@@ -1101,5 +1108,13 @@ if (!widget && (bundledCase?.boundary || (!activeReplay && !location.pathname.st
 }
 
 if (standaloneInspection && !activeReplay) {
-  openSubnetOperations().inspect(BigInt(discoveryProposal));
+  if (framedDiscoveryInspection) {
+    document.body.classList.add('embedded', 'embed-inspector');
+    document.querySelector('.masthead').hidden = true;
+    document.querySelector('#view-switch').hidden = true;
+    acceptNexusHost(EMBED_WIDGET.host, () => {}, { fileOffers: true });
+    openSubnetOperations(discoveryProposal);
+  } else {
+    openSubnetOperations().inspect(BigInt(discoveryProposal));
+  }
 }

@@ -145,7 +145,8 @@ export async function mountPreparedOverview(connection, { preview = false, disco
           item.append(clock);
           if (view.review) {
             const link = el('a', 'Open ' + view.review + ' review for #' + row.id);
-            Object.assign(link, { href: '/embed?proposal=' + row.id, target: '_blank', rel: 'noopener' });
+            link.href = '/embed?proposal=' + row.id;
+            if (window.top === window) Object.assign(link, { target: '_blank', rel: 'noopener' });
             item.append(link);
           }
           rows.append(item);
