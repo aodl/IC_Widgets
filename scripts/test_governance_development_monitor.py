@@ -321,6 +321,26 @@ class MonitorTests(unittest.TestCase):
             self.assertFalse(lead["accepting_at_last_scan"])
             self.assertEqual(lead["reward_status"], 1)
 
+    def test_known_live_gaps_are_handoff_context_only(self):
+        live_gaps = [proposal(16, 54), proposal(15, 53), proposal(14, 47), proposal(13, 23)]
+        other = proposal(12, 31)
+        code = proposal(11, 50)
+        listing = reader(history=[*live_gaps, other, code], accepting=[*live_gaps, other, code])
+        state, _ = monitor.observe(listing, {}, NOW, 8, lambda _: None)
+        rows = monitor.review_leads(state, None, Path("unused"))["review_leads"]
+        by_action = {row["function"]: row["known_review_gap"] for row in rows}
+        self.assertNotIn(50, by_action)
+        self.assertIsNone(by_action[31])
+        self.assertEqual(by_action[23]["installed"], "operator_removal_unsupported")
+        self.assertEqual(by_action[23]["candidate_pr"], 46)
+        for function in (47, 53, 54):
+            self.assertEqual(by_action[function]["installed"], "instruction_only")
+            self.assertEqual(by_action[function]["candidate_pr"], 53)
+        self.assertTrue(all("known_review_gap" not in row for row in state["proposals"]))
+        with patch.dict(monitor.REVIEW_GAPS, {23: {"installed": "released"}}):
+            _, report = monitor.observe(listing, state, NOW + timedelta(hours=6), 8, lambda _: None)
+        self.assertEqual(report["changes"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

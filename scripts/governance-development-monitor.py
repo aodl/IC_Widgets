@@ -23,6 +23,19 @@ CODE = {3, 4, 5, 9, 11, 19, 30, 36, 37, 38, 40, 41, 42, 48, 50, 51}
 OUTSIDE = {10, 12, 14, 17, 20, 34, 35, 39, 58}
 OBSERVATION_ERRORS = (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, IndexError)
 
+# Reviewed gaps with distinct live and candidate behaviour. Update after a
+# verified release. Keep this out of persisted observations and change detection.
+REVIEW_GAPS = {
+    23: {"installed": "operator_removal_unsupported", "candidate_pr": 46,
+         "remaining_limit": "Deletion remains unresolved without complete authenticated NodeRecord coverage."},
+    47: {"installed": "instruction_only", "candidate_pr": 53,
+         "remaining_limit": "Registered version does not establish running software or health."},
+    53: {"installed": "instruction_only", "candidate_pr": 53,
+         "remaining_limit": "Governance execution does not establish the current intake mode."},
+    54: {"installed": "instruction_only", "candidate_pr": 53,
+         "remaining_limit": "Governance execution does not establish the current intake mode."},
+}
+
 
 def optional(val):
     return val[0] if val else None
@@ -279,9 +292,11 @@ def review_leads(state, since, archive):
         if since is not None and timestamp(observed) <= since:
             continue
         archive_paths = [str(path.relative_to(archive)) for path in sorted((archive / str(proposal)).glob("*/review.md"))]
+        gap = REVIEW_GAPS.get(row["function"]) if row["action"] == "ExecuteNnsFunction" else None
         leads.append(row | {"change_observed_at": observed, "accepting_at_last_scan": proposal in accepting,
                             "lifecycle_recheck_needed": proposal in recheck,
-                            "executable_recheck_needed": needs_executable_reply(row), "archived_drafts": archive_paths})
+                            "executable_recheck_needed": needs_executable_reply(row), "archived_drafts": archive_paths,
+                            "known_review_gap": gap})
     leads.sort(key=lambda row: (not row["accepting_at_last_scan"], row["effective_deadline_seconds"] is None,
                                 integer(row["effective_deadline_seconds"] or 0), row["id"]))
     return {"last_successful_check": state["last_successful_check"], "history_watermark": state["history_watermark"],
