@@ -1,0 +1,13 @@
+{
+  "subnet": {
+    "id": "i4z3v-hqaaa-aaaas-am23a-cai",
+    "module": "7d16c56cb983c8204c81bc3939cfdf2a8ab8ac45c3c719989c63ad530fc9a955",
+    "controllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "time": "2026-12-17T15:09:47.735Z",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "signingNodes": 13
+  }
+}

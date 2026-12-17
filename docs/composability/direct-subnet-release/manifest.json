@@ -1,0 +1,64 @@
+{
+  "qualifiedSource": "228238e8479c1dced355da5193cba5d9a66a887f",
+  "qualifiedTree": "719cbddad53bb19418c32989cd37f535d2c9181b",
+  "runtimeChange": "54dba6f7b9683e41b5fb23acaf63874b2395cf20",
+  "candidate": {
+    "gzip": {
+      "sha256": "8d547c9af816c0449d94b45e33af80284f4db51b5799de3977d916c1020a22d4",
+      "bytes": 881928
+    },
+    "raw": {
+      "sha256": "c575f54b7babe103193fdf150f09eda8909f817e2b3a56bb29c57fdbcfd99fa4",
+      "bytes": 2399357
+    }
+  },
+  "rollback": {
+    "gzip": {
+      "sha256": "7d16c56cb983c8204c81bc3939cfdf2a8ab8ac45c3c719989c63ad530fc9a955",
+      "bytes": 881601
+    },
+    "raw": {
+      "sha256": "10d482fbfabd5b04f1ea59c82e698514044bb3f283cb718586805d6e786474e7",
+      "bytes": 2398973
+    }
+  },
+  "production": {
+    "id": "i4z3v-hqaaa-aaaas-am23a-cai",
+    "module": "7d16c56cb983c8204c81bc3939cfdf2a8ab8ac45c3c719989c63ad530fc9a955",
+    "controllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "time": "2026-12-17T15:09:47.735Z",
+    "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+    "signingNodes": 13
+  },
+  "settingsMatchPackageA": true,
+  "certifiedSubnetStateBytes": 45580198852,
+  "tariffs": {
+    "referenceNodes": 13,
+    "storageCyclesPerGiBSecond": 317500,
+    "installInstructions": 300000000000,
+    "executionBaseFee": 5000000,
+    "stateReservationThresholdBytes": 805306368000,
+    "pageBytes": 65536
+  },
+  "assessment": {
+    "observedLiquid": 427837393364,
+    "reserved": 0,
+    "stableBytes": 0,
+    "observedIdlePerDay": 945459289,
+    "projectedIdlePerDay": 1374094100,
+    "moduleAndHeapGrowthBytes": 16777600,
+    "stableGrowthBytes": 0,
+    "candidateInstallPrepayment": 300005000000,
+    "rollbackInstallPrepayment": 300005000000,
+    "freezingReserve": 41222823000,
+    "fourteenAdditionalIdleDays": 19237317400,
+    "sevenDayPracticalBuffer": 9618658700,
+    "operatingFloor": 50000000000,
+    "required": 720088799100,
+    "shortfall": 292251405736,
+    "nextSevenIdleDaysAboveGate": 9618658700
+  }
+}
