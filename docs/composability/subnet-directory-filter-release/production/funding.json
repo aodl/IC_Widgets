@@ -1,0 +1,22 @@
+{
+  "target": "i4z3v-hqaaa-aaaas-am23a-cai",
+  "block": 41108832,
+  "quote": {
+    "xdrPermyriadPerIcp": 11067,
+    "sourceTimestamp": "2026-12-17T22:54:00.000Z",
+    "certificateVerified": true
+  },
+  "oneDayMarginCycles": 1374462094,
+  "feeE8s": 10000,
+  "transferE8s": 531408,
+  "debitE8s": 541408,
+  "cyclesCredited": 5881092336,
+  "walletAfterE8s": 595249171,
+  "fundedReserveShortfall": 4506628119,
+  "phaseDebitE8s": 28213243,
+  "phaseRemainingE8s": 46786757,
+  "ledgerProof": {
+    "replySha256": "ffc03b84f55942d26838c5e90d016865f6f301b40556443ff8ea57a3f67ed1b7",
+    "destinationAndIntentMatched": true
+  }
+}

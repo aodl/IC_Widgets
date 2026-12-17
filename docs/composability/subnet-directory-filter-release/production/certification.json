@@ -1,0 +1,29 @@
+{
+  "alias": "subnet",
+  "phase": "post-install",
+  "origin": "https://i4z3v-hqaaa-aaaas-am23a-cai.icp.net",
+  "paths": [
+    {
+      "url": "/",
+      "sha256": "39dd1aa951af900089207b7b085af0ad3d543714caeea783f54d75a967cb9ab8",
+      "version": 2,
+      "frameAncestors": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    },
+    {
+      "url": "/styles.5194af084c0f229e27c614d5da584a35727b63c50caf68e218f94a46ca797dba.css",
+      "sha256": "5194af084c0f229e27c614d5da584a35727b63c50caf68e218f94a46ca797dba",
+      "version": 2
+    },
+    {
+      "url": "/app.493bbc832958cf7219ca002d5d9684f8242f3cbcc8711c81f833f7c3f01a573a.js",
+      "sha256": "493bbc832958cf7219ca002d5d9684f8242f3cbcc8711c81f833f7c3f01a573a",
+      "version": 2
+    },
+    {
+      "url": "/embed",
+      "sha256": "39dd1aa951af900089207b7b085af0ad3d543714caeea783f54d75a967cb9ab8",
+      "version": 2,
+      "frameAncestors": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+    }
+  ]
+}
