@@ -20,7 +20,13 @@ The intended host schedule is every six hours at minute 17 UTC. Install the sing
 | 2 | Make Subnet Details directly usable | Package A production walkthrough showed the connected node card reuses sufficient supplied evidence. Entering a subnet through the dashboard editor is the remaining usability issue. |
 | 3 | Reuse decentralisation analysis in subnet and Membership views | Start from identical roster denominators and missing records. Keep registered-provider counts distinct from documented associations. |
 | 4 | Investigate full native operator dependency coverage | Proposals 145700, 145701 and 145702 motivate complete NodeRecord evidence. Keep negative findings unresolved where authenticated coverage is unavailable. |
-| 5 | Clarify migration-control proposals | Proposal 145703 invoked function 54, unpause canister migrations, and was observed Executed while accepting votes. Determine what current runtime status and safe interpretation are available. Retain it as an acceptance example for the existing subnet operations capability. |
+| 5 | Explain migration-control proposals in the existing specialist | Live Nexus could show function 54 and execution for [145703](proposal-reviews/145703/2026-12-17/evidence-and-ux.md), but could not explain the effect. Both function 53 and 54 should name the intake transition, expose proposal lifecycle, and leave current service intake and individual migrations unverified where evidence is missing. Use the ordinary discovery route and the existing operations widget. |
 | 6 | Qualify finite sustained preparation | Production preparation stays paused. The next evaluation needs durable supervisor and watchdog, certified pause, timer liquidity, foreground protection, lifecycle and measured settled costs. |
 
 Recent Cloud Engine software rollouts 145709, 145716 and 145748 use a distinct executable whose review is primarily code-oriented. They do not create a subnet operations development item. Group repeated examples under their existing capability instead of making one issue per proposal.
+
+## Review changed proposals
+
+Use material observations from the development monitor as review leads. Start in live Network Nexus and exercise the ordinary discovery and specialist controls before optional technical acquisition. Check the [review archive](proposal-reviews/README.md) for an existing accepted draft. Revisit it for changed executable evidence, a material outcome or a newly available verification capability. Archive the draft and live findings separately. Record verified facts, contradictions and missing evidence without suggesting a vote. Keep existing records and map bytes. Group related gaps in the queue.
+
+The development scheduler performs discovery only. It exits quietly on unchanged input and leaves changed observations available in its local state and log for the next review run.
