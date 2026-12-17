@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parents[1]
 GOVERNANCE = "rrkah-fqaaa-aaaaa-aaaaq-cai"
 INTERFACE = ROOT / "vendor/ic/rs/nns/governance/canister/governance.did"
+REVIEW_ARCHIVE = ROOT / "docs/proposal-reviews"
 SCOPES = {"undecided": ([1], []), "accepting": ([], [1]), "history": ([], [])}
 SUPPORTED = {2, 7, 13, 16, 18, 25, 26, 27, 31, 43, 44, 56, 59}
 PARTIAL = {23, 46, 47}
@@ -206,12 +207,61 @@ def run(state, read, cap, quiet, read_one):
     return 0
 
 
+def timestamp(value):
+    instant = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if instant.utcoffset() is None:
+        raise ValueError("Use an ISO 8601 time with a timezone")
+    return instant
+
+
+def review_leads(state, since, archive):
+    """Read the bounded observation and local review archive without contacting Governance."""
+    if not state.get("last_successful_check"):
+        raise ValueError("No successful Governance observation is available")
+    accepting = set(state["accepting_ids"])
+    recheck = set(state["unverified_lifecycle_ids"])
+    changed = state["change_observed_at"]
+    leads = []
+    baseline_only = []
+    for row in state["proposals"]:
+        proposal = row["id"]
+        if row["classification"] in {"primarily_code", "outside_scope"}:
+            continue
+        observed = changed.get(str(proposal))
+        if observed is None:
+            if proposal in accepting:
+                baseline_only.append(proposal)
+            continue
+        if since is not None and timestamp(observed) <= since:
+            continue
+        archive_paths = [str(path.relative_to(archive)) for path in sorted((archive / str(proposal)).glob("*/review.md"))]
+        leads.append(row | {"change_observed_at": observed, "accepting_at_last_scan": proposal in accepting,
+                            "lifecycle_recheck_needed": proposal in recheck, "archived_drafts": archive_paths})
+    leads.sort(key=lambda row: (not row["accepting_at_last_scan"], row["effective_deadline_seconds"] is None,
+                                integer(row["effective_deadline_seconds"] or 0), row["id"]))
+    return {"last_successful_check": state["last_successful_check"], "history_watermark": state["history_watermark"],
+            "baseline_only_accepting_ids": sorted(baseline_only), "review_leads": leads}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", required=True, type=Path)
     parser.add_argument("--page-limit", type=int, choices=range(2, 25), default=8)
-    parser.add_argument("--quiet", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--quiet", action="store_true")
+    mode.add_argument("--review-leads", action="store_true", help="list saved review leads without querying Governance")
+    parser.add_argument("--since", help="list leads changed after this ISO 8601 time")
     args = parser.parse_args()
+    if args.since and not args.review_leads:
+        parser.error("--since requires --review-leads")
+    if args.review_leads:
+        try:
+            since = timestamp(args.since) if args.since else None
+            print(json.dumps(review_leads(json.loads(args.state.read_text()), since, REVIEW_ARCHIVE)))
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"Could not read Governance review leads. {error}", file=sys.stderr)
+            return 1
+        return 0
     try:
         return run(args.state, read_page, args.page_limit, args.quiet, read_proposal)
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, IndexError) as error:

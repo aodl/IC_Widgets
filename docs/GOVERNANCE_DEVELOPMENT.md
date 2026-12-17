@@ -27,11 +27,21 @@ Recent Cloud Engine software rollouts 145709, 145716 and 145748 use a distinct e
 
 ## Review changed proposals
 
-Use changed observations from the monitor log as review leads. Cross-check the current state's `accepting_ids` and the [review archive](proposal-reviews/README.md) before starting a new review. Decision, execution and voting eligibility are separate. Give newly observed relevant proposals accepting votes priority. Classify by the executable, excluding proposals whose substantive review requires auditing source, security or a software implementation. A missed proposal can still expose a capability gap. Record the observation gap and any historical evidence that could actually be recovered.
+Read the saved leads when resuming a review session. Add `--since` with the ISO 8601 cutoff from your last handled observation to focus on changes made after that time. Omit it to see all changed leads still in the bounded monitor state.
+
+```sh
+python3 scripts/governance-development-monitor.py \
+  --state .local/governance-monitor/state.json --review-leads \
+  --since 2026-12-17T00:00:00Z
+```
+
+This reads the last successful Governance observation and the [review archive](proposal-reviews/README.md) locally. It makes zero source queries and leaves the state and schedule untouched. Leads present in the last accepting-votes scan come first, ordered by observed deadline. A missing listing row does not confirm closure. Rows whose lifecycle needs checking are marked, and unchanged baseline proposals without a tracked change are listed separately. The observation timestamp indicates how old these findings are. An existing draft path lets you compare revisions before deciding whether another review is useful.
+
+Decision, execution and voting eligibility are separate. Give newly observed relevant proposals accepting votes priority. Classify by the executable, excluding proposals whose substantive review requires auditing source, security or a software implementation. A missed proposal can still expose a capability gap. Record the observation gap and any historical evidence that could actually be recovered.
 
 1. Begin in production Network Nexus. Try to discover and open the proposal using the controls available to an ordinary visitor. Observe whether the result, material findings and limitations are clear, and try the relevant maps, comparisons and export. Record manual steps, unnecessary requests, waits and where the journey stops. Attribute any subsequent investigation separately. Disposable runs can qualify a fix and belong in the development evidence.
 2. Draft a concise neutral forum review. Lead with what changes and why it matters. For topology, lead with the resulting subnet or subnets and their decentralisation characteristics. State verified findings, contradictions and material unknowns explicitly. Retain old and new value markup, link to the proposal and supporting sources, keep **Vote: PENDING**, and omit the TLDR by default. Avoid semicolons and long dashes. Keep external posting and voting with the human reviewer.
 3. Archive the draft, original exports or stable case references, and separate evidence and interface notes. Reopen an archived review when a material change, additional evidence, new observation or released capability warrants it. Registry head advancement alone leaves an accepted review applicable at its original pin.
 4. Group recurring findings in the existing queue. Record the proposal or journey, what the reviewer needed, what production established, what remained difficult or unavailable, and the smallest reusable change with a practical acceptance check.
 
-The development scheduler performs discovery only. It exits quietly on unchanged input and leaves changed observations available in its local state and log for the next review run. Use the same state and archive when resuming after a missed run.
+The development scheduler performs discovery only. It exits quietly on unchanged input. Later quiet runs retain recent change timestamps for the next reviewer. Tests cover successive discovery runs, a missed proposal, an unchanged run, durable prior leads, archive references and reading the handoff without a source call.

@@ -1,9 +1,13 @@
 import fcntl
 import importlib.util
+import io
+import json
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from contextlib import redirect_stdout
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location(
     "monitor", Path(__file__).with_name("governance-development-monitor.py")
@@ -90,6 +94,59 @@ class MonitorTests(unittest.TestCase):
                     self.fail("A second run queried Governance")
                 self.assertEqual(monitor.run(path, unexpected, 8, True, unexpected), 0)
                 self.assertFalse(path.exists())
+
+    def test_review_leads_keep_earlier_changes_through_a_quiet_run(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive = Path(temp)
+            draft = archive / "12/2026-12-17/review.md"
+            draft.parent.mkdir(parents=True)
+            draft.write_text("A retained review")
+            opening = proposal(12, 54)
+            first = reader(history=[opening], accepting=[opening])
+            state, _ = monitor.observe(first, {}, NOW, 8, lambda pid: None)
+            six_hours = NOW + timedelta(hours=6)
+            new = proposal(15, 31)
+            code = proposal(14, 4)
+            missed = proposal(13, 59, status=4, reward=2)
+            second = reader(history=[new, code, missed, opening], accepting=[new, opening])
+            state, report = monitor.observe(second, state, six_hours, 8, lambda pid: None)
+            self.assertEqual([row["id"] for row in report["changes"]], [13, 15])
+            quiet, report = monitor.observe(second, state, six_hours + timedelta(hours=6), 8, lambda pid: None)
+            self.assertEqual(report["changes"], [])
+
+            all_leads = monitor.review_leads(quiet, None, archive)
+            rows = all_leads["review_leads"]
+            self.assertEqual([(row["id"], row["accepting_at_last_scan"]) for row in rows],
+                             [(12, True), (15, True), (13, False)])
+            self.assertEqual(rows[0]["archived_drafts"], ["12/2026-12-17/review.md"])
+            self.assertEqual(rows[0]["change_observed_at"], NOW.isoformat())
+            self.assertEqual(all_leads["last_successful_check"], quiet["last_successful_check"])
+            later = monitor.review_leads(quiet, NOW, archive)["review_leads"]
+            self.assertEqual([row["id"] for row in later], [15, 13])
+
+    def test_review_mode_is_read_only_and_distinguishes_a_lifecycle_gap(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "observation.json"
+            old = proposal(12, 31)
+            state, _ = monitor.observe(reader(history=[old], accepting=[old]), {}, NOW, 8, lambda pid: None)
+            state, _ = monitor.observe(reader(history=[old]), state, NOW + timedelta(hours=6), 8, lambda pid: None)
+            baseline = monitor.project(proposal(10, 31))
+            state["proposals"].insert(0, baseline)
+            state["accepting_ids"].append(10)
+            path.write_text(json.dumps(state))
+            before = path.read_bytes()
+            out = io.StringIO()
+            with patch.object(monitor.sys, "argv", ["monitor", "--state", str(path), "--review-leads"]), \
+                 patch.object(monitor, "query", side_effect=AssertionError("Offline mode queried Governance")), redirect_stdout(out):
+                self.assertEqual(monitor.main(), 0)
+            self.assertEqual(path.read_bytes(), before)
+            payload = json.loads(out.getvalue())
+            self.assertEqual(payload["baseline_only_accepting_ids"], [10])
+            [lead] = payload["review_leads"]
+            self.assertEqual(lead["id"], 12)
+            self.assertTrue(lead["lifecycle_recheck_needed"])
+            self.assertFalse(lead["accepting_at_last_scan"])
+            self.assertEqual(lead["reward_status"], 1)
 
 
 if __name__ == "__main__":
