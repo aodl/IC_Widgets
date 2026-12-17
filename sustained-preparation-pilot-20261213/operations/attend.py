@@ -55,8 +55,8 @@ def fetch(args, timeout=17):
     return json.loads(subprocess.check_output(args, timeout=timeout, text=True, env=ENV))
 
 
-def observed():
-    row = fetch(PUBLIC)
+def observed(timeout=17):
+    row = fetch(PUBLIC, timeout)
     if row["trust"] != "IC root" or row["reviewer"] != REVIEWER:
         raise ValueError("unexpected certified identity or trust")
     stamp = datetime.fromisoformat(row["checkedAt"].replace("Z", "+00:00")).timestamp()
@@ -210,24 +210,34 @@ class Attendance:
             self.foreground_started = None
 
 
-def aligned(gate):
+def aligned(gate, observation_deadline):
     """Bracket accounting changes so a stale reservation is not paired with another batch."""
     def timed(read_source):
         started = time.monotonic()
-        value = read_source()
+        remaining = observation_deadline - started
+        if remaining <= 0:
+            raise ValueError("accounting observation exceeded the supervision window")
+        value = read_source(min(17, remaining))
+        if time.monotonic() > observation_deadline:
+            raise ValueError("accounting observation exceeded the supervision window")
         return value, time.monotonic() - started
 
+    before, before_seconds = timed(observed)
     for attempt in range(1, 4):
-        before, before_seconds = timed(observed)
-        status, management_seconds = timed(lambda: fetch(MANAGEMENT))
+        status, management_seconds = timed(lambda timeout: fetch(MANAGEMENT, timeout))
         at = time.time()
+        preliminary = live_reserve_sample(gate, status, before, at)
+        if preliminary.management_reserved or preliminary.liquid < preliminary.protected:
+            record("hard-reserve-rejections.jsonl", {"at":at, "catalogueAt":before["checkedAt"],
+                                                       "cycles":asdict(preliminary)})
+            raise ValueError("hard reserve failure during an accounting observation")
         after, after_seconds = timed(observed)
         before_key = policy_key(before)
         after_key = policy_key(after)
         if before_key == after_key:
             return status, after, at
-        # Record both sides before the next retry, including transitions that
-        # also breach hard protection. An unpaired sample grants no credit.
+        # An unpaired sample grants no credit. The verified closing observation
+        # can also bracket the next management read, which has not started yet.
         fields = ("enabled", "deadlineNs", "accountedCycles", "lastSettledAtNs")
         record("alignment-rejections.jsonl", {
             "attempt": attempt, "managementAt": at,
@@ -236,10 +246,10 @@ def aligned(gate):
             "after": dict(zip(fields, after_key)),
             "liquid": status["cycles"], "reserved": status["reserved_cycles"],
             "elapsedSeconds": {"before": before_seconds, "management": management_seconds, "after": after_seconds},
+            "reusedOpeningObservation": attempt > 1,
         })
-        preliminary = live_reserve_sample(gate, status, after, at)
-        if preliminary.management_reserved or preliminary.liquid < preliminary.protected:
-            raise ValueError("hard reserve failure during an observation transition")
+        live_reserve_sample(gate, status, after, at)
+        before, before_seconds = after, after_seconds
     raise ValueError("could not align authenticated management and certified pilot accounting")
 
 
@@ -253,12 +263,14 @@ def attend(gate, baseline, watcher):
     scans = {}
     ready = False
     active_start = gate["pilotDeadlineNs"] / 1e9 - DURATION
+    heartbeat_at = read(ROOT/"heartbeat.json")["at"]
     while True:
         if (ROOT/"certified-pause.json").exists():
             return
         check_watchdog(watcher)
         tick = time.monotonic()
-        status, row, at = aligned(gate)
+        # Leave the watchdog one polling interval to initiate its independent stop.
+        status, row, at = aligned(gate, tick + STREAM_LIMIT - 3 - (time.time() - heartbeat_at))
         verdict, sample = op.assess(status, row, at)
         service = row["scheduler"]
         record("catalogue.jsonl", row)
@@ -271,7 +283,8 @@ def attend(gate, baseline, watcher):
         if verdict not in ("funded", "await-foreground-settlement", "timer-working-capital-in-use"):
             stop(verdict)
             return
-        atomic(ROOT/"heartbeat.json", {"at":time.time(), "verdict":verdict})
+        heartbeat_at = time.time()
+        atomic(ROOT/"heartbeat.json", {"at":heartbeat_at, "verdict":verdict})
         op.foreground_done(verdict)
         scan = row["discovery"]["observedAtNs"]
         if scan and scan != baseline and scan not in scans:

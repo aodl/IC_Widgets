@@ -11,7 +11,7 @@ def row(deadline, enabled=False):
 
 class PauseWindow(unittest.TestCase):
     def test_reject_paused_certificate_from_previous_window(self):
-        with TemporaryDirectory(dir=attend.ROOT) as directory, patch.object(attend, "ROOT", Path(directory)):
+        with TemporaryDirectory() as directory, patch.object(attend, "ROOT", Path(directory)):
             attend.atomic(attend.ROOT/"activation.json", row("new", True))
             with patch.object(attend, "observed", return_value=row("old")):
                 with self.assertRaisesRegex(ValueError, "different window"):
