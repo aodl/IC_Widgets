@@ -16,12 +16,12 @@ The intended host schedule is every six hours at minute 17 UTC. Install the sing
 
 | Priority | Work | Evidence and boundary |
 | --- | --- | --- |
-| 1 | Qualify the integrated Package B Reviewer and Inspector | Lifecycle and original-pin assignment in #43, bounded operator removal in #45, integrated release qualification in #46. Installation requires a separate decision. |
-| 2 | Make Subnet Details directly usable | Package A production walkthrough showed the connected node card reuses sufficient supplied evidence. Entering a subnet through the dashboard editor is the remaining usability issue. |
-| 3 | Reuse decentralisation analysis in subnet and Membership views | Start from identical roster denominators and missing records. Keep registered-provider counts distinct from documented associations. |
+| 1 | Qualify the integrated Package B Reviewer and Inspector | Lifecycle and original-pin assignment in #43 and bounded operator removal in #45 are frozen together in [PR #46](https://github.com/aodl/IC_Widgets/pull/46). The exact upgrade and rollback rehearsal passed. Inspector funding settled. Installation awaits a separate decision and a fresh reserve gate. |
+| 2 | Make Subnet Details directly usable | Package A production walkthrough showed the connected node card reuses sufficient supplied evidence. [PR #49](https://github.com/aodl/IC_Widgets/pull/49) adds direct entry inside the widget and keeps supplied subnet input. |
+| 3 | Reuse decentralisation analysis in subnet and Membership views | [PR #50](https://github.com/aodl/IC_Widgets/pull/50) reuses Membership topology analysis for the current registered roster. Keep registered-provider counts distinct from documented associations. |
 | 4 | Investigate full native operator dependency coverage | Proposals 145700, 145701 and 145702 motivate complete NodeRecord evidence. Keep negative findings unresolved where authenticated coverage is unavailable. |
 | 5 | Explain migration-control proposals in the existing specialist | Live Nexus could show function 54 and execution for [145703](proposal-reviews/145703/2026-12-17/evidence-and-ux.md), but could not explain the effect. Both function 53 and 54 should name the intake transition, expose proposal lifecycle, and leave current service intake and individual migrations unverified where evidence is missing. Use the ordinary discovery route and the existing operations widget. |
-| 6 | Qualify finite sustained preparation | Production preparation stays paused. The next evaluation needs durable supervisor and watchdog, certified pause, timer liquidity, foreground protection, lifecycle and measured settled costs. |
+| 6 | Qualify finite sustained preparation | Production preparation stays paused. [PR #48](https://github.com/aodl/IC_Widgets/pull/48) records rejected accounting brackets and estimates the next gate. A controlled timing rehearsal and a separate activation decision remain. |
 
 Recent Cloud Engine software rollouts 145709, 145716 and 145748 use a distinct executable whose review is primarily code-oriented. They do not create a subnet operations development item. Group repeated examples under their existing capability instead of making one issue per proposal.
 
