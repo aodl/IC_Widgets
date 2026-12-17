@@ -352,6 +352,86 @@ try {
       assert.match(await review.innerText(), /payload could not be verified/);
       assert.doesNotMatch(await review.innerText(), /asks the migration canister to resume/);
     }
+    const rolloutVersion = '9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24';
+    const rolloutNode = principal('hqakm-buvkm-5onrb-4ja5j-pne2h-mnlgv-ei4sf-nqn7l-3ir4g-z6xq5-zqe');
+    const rolloutTypes = {
+      payload: IDL.Record({ node_ids: IDL.Vec(IDL.Principal), version: IDL.Text }),
+      observation: IDL.Opt(IDL.Record({
+        id: IDL.Opt(IDL.Record({ id: IDL.Nat64 })),
+        status: IDL.Int32,
+        topic: IDL.Int32,
+        reward_status: IDL.Int32,
+        deadline_timestamp_seconds: IDL.Opt(IDL.Nat64),
+        proposal: IDL.Opt(IDL.Record({
+          title: IDL.Opt(IDL.Text), summary: IDL.Text,
+          action: IDL.Opt(IDL.Variant({ Motion: IDL.Record({ motion_text: IDL.Text }),
+            ExecuteNnsFunction: IDL.Record({ nns_function: IDL.Int32, payload: IDL.Vec(IDL.Nat8) }) })),
+        })),
+      })),
+    };
+    const rollout = (id, nodes, { observedId = id, rewardStatus = 1, invalidPayload = false, invalidHash = false } = {}) => {
+      const payload = id === '145747'
+        ? Buffer.from('4449444c026c0298cec7e70771bbf8fded0f016d680100283964376133336630633531643465356136643263633638333265323039343466643835616263323401011d95533ae6c43c483a97b49a3b1ab35488e48ad837ebda23c367d7877302', 'hex')
+        : Buffer.from(invalidPayload ? [0] : IDL.encode([rolloutTypes.payload], [{ node_ids: nodes, version: rolloutVersion }]));
+      if (id === '145747') assert.equal(digest(payload), '400f7b508ff06b7110e7457e0e59d33f3935ee34cd2616fc863bb489d740f8b1');
+      const body = intake(id, 47, [invalidHash ? Buffer.alloc(32) : Buffer.from(digest(payload), 'hex')]);
+      const bytes = Buffer.from(IDL.encode([rolloutTypes.observation], [[{
+        id: [{ id: BigInt(observedId) }], status: 4, topic: 17, reward_status: rewardStatus, deadline_timestamp_seconds: [1797774541n],
+        proposal: [{ title: ['Controlled version rollout'], summary: '', action: [{ ExecuteNnsFunction: { nns_function: 47, payload } }] }],
+      }]]));
+      body.Ok.outcome.Ok.initial.bytes = bytes;
+      body.Ok.receipts[0].observed_at = BigInt(Date.parse('2026-12-17T14:56:25Z')) * 1000000n;
+      body.Ok.receipts[0].reply_bytes = BigInt(bytes.length);
+      body.Ok.receipts[0].reply_hash = [Buffer.from(digest(bytes), 'hex')];
+      return body;
+    };
+    const beforeRollout = calls.length;
+    reply = rollout('145747', [rolloutNode]);
+    await start('145747');
+    await heading.getByText('#145747', { exact: true }).waitFor();
+    assert.match(await heading.innerText(), /API Boundary version rollout.*Instruction only/);
+    assert.match(await review.innerText(), /Executed[\s\S]*1 existing API Boundary Node/);
+    assert.match(await review.innerText(), /Accepting votes[\s\S]*2026-12-20 13:49:01 UTC/);
+    assert.match(await review.innerText(), /has no Registry observations/);
+    await review.locator('p').filter({ hasText: 'Target node ' }).getByRole('link', { name: rolloutNode.toText(), exact: true }).waitFor();
+    assert.equal(await maps.count(), 0);
+    assert.deepEqual(calls.slice(beforeRollout), [['inspect_proposal_operation', '145747']]);
+    await heading.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: output + '/' + profile + '-boundary-rollout.png' });
+    await button('Prepare and retain ZIP').click();
+    await prepared.waitFor();
+    const rolloutZip = output + '/' + profile + '-boundary-rollout.zip';
+    const rolloutBytes = await packageBytes();
+    await writeFile(rolloutZip, rolloutBytes);
+    const rolloutReview = unzip(rolloutZip, 'review.md').toString();
+    assert.match(rolloutReview, /Pending[\s\S]*Accepting votes/);
+    assert.ok(rolloutReview.includes(rolloutVersion));
+    assert.ok(rolloutReview.includes(rolloutNode.toText()));
+    assert.doesNotMatch(rolloutReview, /TLDR/i);
+    if (!(await library.evaluate(el => el.open))) await library.locator(':scope > summary').click();
+    await library.getByRole('button', { name: 'Open subnet operation #145747', exact: true }).click();
+    assert.match(await heading.innerText(), /API Boundary version rollout.*Saved/);
+    assert.deepEqual(await packageBytes(), rolloutBytes);
+    await returnLive();
+    reply = rollout('145748', [rolloutNode, src], { rewardStatus: 2 });
+    await start('145748');
+    await heading.getByText('#145748', { exact: true }).waitFor();
+    assert.match(await review.innerText(), /2 existing API Boundary Nodes[\s\S]*Voting closed/);
+    const targetNodes = review.locator('details').filter({ has: frame.locator('summary', { hasText: /^Target nodes$/ }) });
+    await targetNodes.locator('summary').click();
+    await targetNodes.getByRole('link', { name: src.toText(), exact: true }).waitFor();
+    for (const [id, replyFor] of [
+      ['145749', id => rollout(id, [rolloutNode], { observedId: '145747' })],
+      ['145750', id => rollout(id, [rolloutNode], { invalidPayload: true })],
+      ['145751', id => rollout(id, [rolloutNode], { invalidHash: true })],
+      ['145752', id => intake(id, 47, [])],
+    ]) {
+      reply = replyFor(id);
+      await start(id);
+      await heading.getByText('#' + id, { exact: true }).waitFor();
+      assert.match(await review.innerText(), /available executable could not verify/);
+      assert.doesNotMatch(await review.innerText(), /sets the registered GuestOS version/);
+    }
     mode = 'config';
     await start('145483');
     await heading.getByText('#145483', { exact: true }).waitFor();
@@ -407,7 +487,7 @@ try {
     assert.deepEqual(errors, []);
     assert.deepEqual(outside, []);
     await context.close();
-    console.log(profile + ' ' + width + 'px · migration intake, delayed selection, settled progress and retained ZIP verified');
+    console.log(profile + ' ' + width + 'px · version rollout, migration intake, delayed selection and retained ZIP verified');
   }
 } finally {
   await browser.close();
