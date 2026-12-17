@@ -1,0 +1,81 @@
+{
+  "runtimeRevision": "5083cc4546a06469815cad1a8e27d92f040371e5",
+  "productionCanister": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "predecessor": "d928e267df8f13c549274d1988106dc948033bdac1306758cab13d46bcd3e645",
+  "installed": "4a8615c13c5a4fe751534cf4d5099ca1aee5e607bb8f2dc518f494fdb8ad526d",
+  "installationUTC": [
+    "2026-12-17T22:47:49Z",
+    "2026-12-17T22:47:51Z"
+  ],
+  "installationGateCycles": 651797446375,
+  "windowDebitCycles": 6841835649,
+  "preflight": {
+    "placement": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "certifiedModule": "d928e267df8f13c549274d1988106dc948033bdac1306758cab13d46bcd3e645",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-17T22:47:43.661Z"
+    },
+    "tariff": 317500,
+    "growthBytes": 1125120,
+    "liquid": 652801317017,
+    "currentCyclesPerDay": 986695513,
+    "projectedIdle": 1015440125,
+    "freezing": 30463203750,
+    "additionalIdle14": 14216161750,
+    "practical7": 7108080875,
+    "provisionPerInstallation": 300005000000,
+    "protected": 351792446375,
+    "required": 651797446375,
+    "margin": 1003870642,
+    "shortfall": 0
+  },
+  "settled": {
+    "placement": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "certifiedModule": "4a8615c13c5a4fe751534cf4d5099ca1aee5e607bb8f2dc518f494fdb8ad526d",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-17T22:47:57.474Z"
+    },
+    "tariff": 317500,
+    "growthBytes": 1125120,
+    "liquid": 645959481368,
+    "currentCyclesPerDay": 986738919,
+    "projectedIdle": 1015483531,
+    "freezing": 30464505930,
+    "additionalIdle14": 14216769434,
+    "practical7": 7108384717,
+    "provisionPerInstallation": 300005000000,
+    "protected": 351794660081,
+    "required": 351794660081,
+    "margin": 294164821287,
+    "shortfall": 0
+  },
+  "registryPlacement": {
+    "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe": {
+      "requestedVersion": 67461,
+      "recordMutationVersion": 67431,
+      "observedAt": "2026-12-17T22:48:12.696Z"
+    }
+  },
+  "managementSettingsUnchanged": true,
+  "otherObservedModulesUnchanged": {
+    "reviewer": "6badc1e37877297d114b347a25685bdb68716d476084e7685a14cc85bf6a9fca",
+    "standalone": "850eb05360333440f82c3d04a0a5eacb8bb6e4b6e3d0f58cd72bdac3153c28ea",
+    "map": "a27bf4fd1377aaa3130cead992fd1f5b3bb0e7cac51219a4043c4a2db50753da",
+    "nexus": "7bc12e5f3cd2aee5d3bdddd61db4f50e2757effda076cfc07b49acbed40e396f",
+    "activity": "a1caa2437ebe1ef6f2f1c4c3c3a06c51597a864d621ac45d123e6dfe3bceb929",
+    "performance": "df7cfc9b3483f3d7020d6974ea940d8c0ff8386d683ec36cd00fd13047fd8a4c",
+    "jupiter": "7617734c602abfc4027723f2160d1e36d6816f1ae71d5a6f4c541113471306b8"
+  }
+}

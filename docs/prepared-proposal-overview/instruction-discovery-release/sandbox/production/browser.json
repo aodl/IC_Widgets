@@ -1,0 +1,13 @@
+{
+  "proposal": "145762",
+  "checkedAt": "2026-12-17T22:49:23.713Z",
+  "nexus": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "discovery": "Discovery complete for the searched decision and voting scopes",
+  "discovered": "#145762 · Update 2 API boundary node(s) to replica version 9d7a33f\n\nExecuted · Accepting votes at observation · Subnet operations · Instruction only\n\nObserved 17 Dec 2026, 22:48 UTC · Voting deadline 21 Dec 2026, 15:22 UTC\n\nOpen Subnet operations review for #145762",
+  "reviewRoute": "overview review link in the existing frame",
+  "review": "Live proposal ID\nInspect proposal ID\n\nInspection complete.\n\n#145762 · API Boundary version rollout · Live · Instruction only\nBack to proposal overview\n\nExecuted · Governance observation 2026-12-17 22:49:19.143 UTC\n\nThe instruction sets the registered GuestOS version to 9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24 for 2 existing API Boundary Nodes. The roster stays the same.\n\nThe nodes must already be registered as API Boundary Nodes and the version must be elected. This review has no Registry observations to check these requirements or compare versions before and after. Running software and node health require separate evidence.\n\nAccepting votes at the Governance observation. Observed deadline 2026-12-21 15:22:27 UTC.\n\nTarget nodes\nVote\nReviewer summary\nProposal review · #145762\n\nVOTE: Pending\n\nUpdate 2 API boundary node(s) to replica version 9d7a33f\n\nExecuted at the Governance observation 2026-12-17 22:49:19.143 UTC.\n\nThe instruction sets the registered GuestOS version to 9d7a33f0c51d4e5a6d2cc6832e20944fd85abc24 for 2 existing API Boundary Nodes. The roster stays the same.\n\nThe nodes must already be registered as API Boundary Nodes and the version must be elected. This review has no Registry observations to check these requirements or compare versions before and after. Running software and node health require separate evidence.\n\nAccepting votes at the Governance observation. Observed deadline 2026-12-21 15:22:27 UTC.\n\nTarget nodes\n\ni55je-j5vzn-z4odr-yhmrb-nlf46-gbgfg-6uk5e-gssxu-b7hmf-ntlay-pqe\n4pm3d-h7d2l-3ttfe-6vsk3-q7zls-dbcly-ve2c6-3wtz3-c6y3k-gqjnj-uae\n\nReviewer used replicated inter-canister source reads.\n\nPrepare and retain ZIP\nCopy review Markdown\nTechnical evidence\nRecorded subnet operation cases\nSaved reviews\nCapture queue",
+  "updates": [
+    "subnet_activity_overview",
+    "inspect_proposal_operation"
+  ]
+}
