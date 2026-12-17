@@ -180,7 +180,7 @@ function findings(data) {
     `The instruction asks the migration canister to ${data.migrationIntake} intake for new canister migration requests. It names no individual migration and changes no subnet roster.`,
     'Governance status describes the proposal. Current intake and the outcome of individual migrations require separate evidence.',
   ];
-  if (data.kind === 'Unsupported' && intakeRequest[data.function]) return [
+  if (data.kind === 'Unsupported' && migrationIntakeRequest(data.function)) return [
     `NNS function ${data.function} concerns migration intake. The observed payload could not be verified as the expected unit instruction.`,
   ];
   if (!data.source) return [
