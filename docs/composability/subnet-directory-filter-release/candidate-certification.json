@@ -1,0 +1,144 @@
+{
+  "http": {
+    "port": "4992",
+    "frontend": "uqqxf-5h777-77774-qaaaa-cai",
+    "reviewer": "uqqxf-5h777-77774-qaaaa-cai",
+    "origin": "http://uqqxf-5h777-77774-qaaaa-cai.localhost:4992",
+    "paths": [
+      "/styles.5194af084c0f229e27c614d5da584a35727b63c50caf68e218f94a46ca797dba.css",
+      "/app.493bbc832958cf7219ca002d5d9684f8242f3cbcc8711c81f833f7c3f01a573a.js"
+    ],
+    "observed": [
+      {
+        "method": "GET",
+        "path": "/",
+        "status": 200,
+        "certification": 2,
+        "bytes": 4116
+      },
+      {
+        "method": "GET",
+        "path": "/index.html",
+        "status": 200,
+        "certification": 2,
+        "bytes": 4116
+      },
+      {
+        "method": "GET",
+        "path": "/styles.5194af084c0f229e27c614d5da584a35727b63c50caf68e218f94a46ca797dba.css",
+        "status": 200,
+        "certification": 2,
+        "bytes": 27808
+      },
+      {
+        "method": "HEAD",
+        "path": "/styles.5194af084c0f229e27c614d5da584a35727b63c50caf68e218f94a46ca797dba.css",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.493bbc832958cf7219ca002d5d9684f8242f3cbcc8711c81f833f7c3f01a573a.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 1035173
+      },
+      {
+        "method": "HEAD",
+        "path": "/app.493bbc832958cf7219ca002d5d9684f8242f3cbcc8711c81f833f7c3f01a573a.js",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "HEAD",
+        "path": "/",
+        "status": 200,
+        "certification": 2,
+        "bytes": 0
+      },
+      {
+        "method": "GET",
+        "path": "/app.js",
+        "status": 404,
+        "certification": 2,
+        "bytes": 152
+      },
+      {
+        "method": "GET",
+        "path": "/.ic-assets.json5",
+        "status": 404,
+        "certification": 2,
+        "bytes": 152
+      },
+      {
+        "method": "GET",
+        "path": "/unmatched/nested/path",
+        "status": 404,
+        "certification": 2,
+        "bytes": 152
+      },
+      {
+        "method": "HEAD",
+        "path": "/unmatched/nested/path",
+        "status": 404,
+        "certification": 2,
+        "bytes": 0
+      }
+    ],
+    "rawOrigin": "http://uqqxf-5h777-77774-qaaaa-cai.raw.localhost:4992",
+    "rawRefusals": [
+      {
+        "method": "GET",
+        "path": "/",
+        "status": 403
+      },
+      {
+        "method": "HEAD",
+        "path": "/",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/styles.5194af084c0f229e27c614d5da584a35727b63c50caf68e218f94a46ca797dba.css",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/app.493bbc832958cf7219ca002d5d9684f8242f3cbcc8711c81f833f7c3f01a573a.js",
+        "status": 403
+      },
+      {
+        "method": "GET",
+        "path": "/?canisterId=uqqxf-5h777-77774-qaaaa-cai",
+        "status": 503,
+        "origin": "http://raw.localhost:4992"
+      }
+    ]
+  },
+  "root": {
+    "observed": [
+      {
+        "method": "GET",
+        "path": "/",
+        "status": 200,
+        "certification": 2,
+        "bytes": 4116
+      }
+    ],
+    "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+  },
+  "embed": {
+    "observed": [
+      {
+        "method": "GET",
+        "path": "/embed",
+        "status": 200,
+        "certification": 2,
+        "bytes": 4116
+      }
+    ],
+    "policy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net"
+  }
+}
