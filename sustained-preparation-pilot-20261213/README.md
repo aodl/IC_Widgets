@@ -47,7 +47,15 @@ Before another separately authorised window, record and time the rejected accoun
 
 ## Keep operating windows separate
 
-Start each qualified window with a fresh run directory in `ATTENDED_RUN_DIR` and the exact gate via `operations/attend.py run --gate /path/to/fresh-gate.json`. Populate that run directory with the fresh collector observation before launching the existing detached supervisor. The gate retains its 95-second freshness check, exact certified module check, full funded headroom and the final authenticated sample. The supervisor and watchdog use the same run directory and keep the activation intent and certificate with that window.
+Start each qualified window with a fresh run directory in `ATTENDED_RUN_DIR`. Save the development monitor's `--preparation-opportunity` output after a fresh native Governance scan. It must show a supported undecided proposal still accepting votes. Use the exact gate and the saved observation.
+
+```sh
+python3 operations/attend.py run --gate /path/to/fresh-gate.json --opportunity /path/to/opportunity.json
+```
+
+Populate that run directory with the fresh collector observation before launching the detached supervisor. The gate retains its 95-second freshness check, exact certified module check, full funded headroom and the final authenticated sample. The opportunity check rejects missing, unresolved, stale and expired workloads. The supervisor and watchdog keep the opening opportunity, activation intent and certificate with that window.
+
+The first-result observation requires a certified voting observation made during the window with an effective deadline still ahead. The report records whether Reviewer prepared the result during this window or served retained evidence. Before accepting the controlled foreground request, the monitor checks `useful-result.json` from the two independent certified reads against the current proposal, revision and original Registry pin. A retained result may qualify after new voting observation and independent reads.
 
 Summarise the settled window with `operations/report.py --run-dir /path/to/window --opening-gate /path/to/fresh-gate.json --closing-gate /path/to/settled-gate.json`. The attended pilot observations and the previous 13 December gate stay at their original paths. The revised reporter reproduced the earlier measured 611.277-second duration, 14,174,626,815-cycle settled gross decrease and matching identities and settings.
 

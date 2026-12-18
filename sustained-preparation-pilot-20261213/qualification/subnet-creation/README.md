@@ -28,3 +28,9 @@ python3 operations/gate.py SAMPLE FROZEN_PAIR EXACT_ROLLBACK REVIEWED_SETTINGS \
 ```
 
 On the authenticated and certified 00:29 UTC sample, the calculator returned the same reserve figures as the installation gate and produced the input format used by the attended supervisor. Stable allocation was 184,614,912 bytes, management reserved cycles were zero and the read-only gate was 347,986,830,079 cycles short. The protected reserve remained covered. Thirteen focused gate, accounting and window tests passed. [Attended standby gate](attended-standby-gate.json)
+
+## Attended opportunity and evidence checks
+
+The detached operator now requires the resource gate and a native Governance opportunity from the preceding 15 minutes. It checks both before launch and checks the opportunity again after the last management observation. A dry run used the real 00:41 UTC no-candidate report and a controlled passing resource gate. It stopped at the opportunity check with no activation intent, watchdog process or production call.
+
+A previously retained catalogue row can count once Reviewer has observed that the proposal is accepting votes during this window. The result assessment records whether its evidence was prepared during the window. Controlled foreground work requires two matching independent reads of the current proposal, revision and pin. The focused tests exercised an authentic historical catalogue and distinguished its stale and newly observed rows. All 17 focused tests and eight detached process faults passed. The process faults use a controlled transport. [Fault results](opportunity-process-faults.jsonl)

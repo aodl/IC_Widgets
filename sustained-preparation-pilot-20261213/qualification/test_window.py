@@ -19,7 +19,7 @@ class PauseWindow(unittest.TestCase):
             with patch.object(attend, "ROOT", root), patch.object(attend.time, "time", return_value=96), \
                  patch.object(attend, "observed") as observed, patch.object(attend, "fetch") as management:
                 with self.assertRaisesRegex(RuntimeError, "fresh resource gate"):
-                    attend.run(gate)
+                    attend.run(gate, root/"missing-opportunity.json")
             observed.assert_not_called()
             management.assert_not_called()
             self.assertEqual(list(root.iterdir()), [gate])
@@ -30,8 +30,58 @@ class PauseWindow(unittest.TestCase):
             attend.atomic(intent, {"oldDeadline": "earlier"})
             original = intent.read_bytes()
             with self.assertRaisesRegex(RuntimeError, "already has an activation intent"):
-                attend.run(attend.ROOT/"missing-gate.json")
+                attend.run(attend.ROOT/"missing-gate.json", attend.ROOT/"missing-opportunity.json")
             self.assertEqual(intent.read_bytes(), original)
+
+    def test_funded_launch_without_current_governance_candidate_never_dispatches(self):
+        with TemporaryDirectory() as directory, patch.object(attend, "ROOT", Path(directory)):
+            root = attend.ROOT
+            gate = root/"gate.json"
+            opportunity = root/"opportunity.json"
+            attend.atomic(gate, {"finishedAt": "1970-01-01T00:01:40+00:00",
+                                 "targets": {"reviewer": {"isCandidate": True, "pilotMargin": 1}}})
+            attend.atomic(opportunity, {"observed_at": "1970-01-01T00:01:40+00:00",
+                                        "status": "none", "candidates": [], "unresolved": []})
+            with patch.object(attend.time, "time", return_value=101), \
+                 patch.object(attend, "observed") as observed, patch.object(attend, "fetch") as management:
+                with self.assertRaisesRegex(RuntimeError, "fresh native preparation opportunity"):
+                    attend.run(gate, opportunity)
+            observed.assert_not_called()
+            management.assert_not_called()
+            self.assertFalse((root/"activation-intent.json").exists())
+
+    def test_opportunity_expires_on_scan_age_or_last_voting_deadline(self):
+        report = {"observed_at": "1970-01-01T00:01:40+00:00", "status": "candidates",
+                  "candidates": [{"id": 12, "family": "Membership", "deadline_seconds": 1001}]}
+        attend.eligible_opportunity(report, 999)
+        for now in (99, 1000):
+            with self.assertRaisesRegex(RuntimeError, "fresh native preparation opportunity"):
+                attend.eligible_opportunity(report, now)
+        report["candidates"][0]["deadline_seconds"] = 101
+        with self.assertRaisesRegex(RuntimeError, "fresh native preparation opportunity"):
+            attend.eligible_opportunity(report, 101)
+
+    def test_stale_catalogue_entries_cannot_stand_in_for_a_pilot_result(self):
+        archive = Path(__file__).resolve().parents[1]/"production"
+        row = attend.read(archive/"first-revalidation.json")
+        start = 1797171824077000000
+        results = attend.current_results(attend.current_entries(row, start))
+        self.assertEqual([item["proposal"] for item in results], ["145679"])
+        self.assertLess(int(results[0]["preparedAt"]), start)
+        self.assertEqual(attend.current_entries(row, start + 100*10**9), [])
+        expired = row | {"checkedAt": "2026-12-18T00:00:00Z"}
+        self.assertEqual(attend.current_entries(expired, start), [])
+
+    def test_foreground_evidence_binds_independent_reads_to_current_revision_and_pin(self):
+        entry = {"proposal": "12", "result": "a"*64, "registry": "67274"}
+        proof = {"proposal": "12", "revision": entry["result"], "originalRegistry": "67274",
+                 "identicalCertifiedBytes": True, "independentReaders": 2,
+                 "startedAt": "1970-01-01T00:01:41+00:00", "finishedAt": "1970-01-01T00:01:42+00:00"}
+        self.assertTrue(attend.independently_read(proof, [entry], 100*10**9, 103))
+        self.assertFalse(attend.independently_read(proof, [entry], 102*10**9, 103))
+        self.assertFalse(attend.independently_read(proof, [entry], 100*10**9, 101))
+        for mismatched in ({"proposal": "13"}, {"result": "b"*64}, {"registry": "67275"}):
+            self.assertFalse(attend.independently_read(proof, [entry | mismatched], 100*10**9, 103))
 
     def test_reject_paused_certificate_from_previous_window(self):
         with TemporaryDirectory() as directory, patch.object(attend, "ROOT", Path(directory)):

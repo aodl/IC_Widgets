@@ -7,6 +7,7 @@ import os
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 import signal
 import subprocess
 import time
@@ -14,7 +15,7 @@ from types import SimpleNamespace
 
 from prepared_pilot_reserves import ReserveMonitor, live_reserve_sample
 from liquidity import WorkingCapitalMonitor, TIMER_WORKING_CAPITAL
-from gate import ACCOUNTED_ALLOWANCE as ALLOWANCE, PILOT_DURATION_SECONDS as DURATION
+from gate import ACCOUNTED_ALLOWANCE as ALLOWANCE, PILOT_DURATION_SECONDS as DURATION, moment
 
 ROOT = Path(os.environ.get("ATTENDED_RUN_DIR", ".local/pilot-sixth"))
 REVIEWER = "s34gv-3qaaa-aaaar-qcifa-cai"
@@ -27,6 +28,50 @@ PUBLIC = ["node", ".local/pilot-third/observe.mjs", "https://icp-api.io", REVIEW
 ACTIVITY = [*DFX, "--candid", "canisters/reviewer/reviewer.did", REVIEWER,
             "subnet_activity", "(vec {}, null)", "--output", "json"]
 STREAM_LIMIT = 55
+OPPORTUNITY_MAX_AGE = 15 * 60
+
+
+def eligible_opportunity(report, now):
+    """Require a fresh native observation with a supported undecided proposal."""
+    if report.get("status") == "candidates" and report.get("observed_at"):
+        age = now - moment(report["observed_at"]).timestamp()
+        if 0 <= age < OPPORTUNITY_MAX_AGE and any(
+            type(candidate.get("id")) is int and candidate["id"] > 0
+            and type(candidate.get("deadline_seconds")) is int and candidate["deadline_seconds"] > now
+            and candidate.get("family")
+            for candidate in report["candidates"]
+        ):
+            return
+    raise RuntimeError("activation requires a fresh native preparation opportunity")
+
+
+def current_entries(row, active_start_ns):
+    """Select entries with accepting-votes facts observed during this window."""
+    now = int(moment(row["checkedAt"]).timestamp())
+    return [
+        entry for entry in row["entries"]
+        if entry["reward"] == 1 and int(entry.get("votingDeadline") or 0) > now
+        and int(entry.get("votingObservationAtNs") or 0) >= active_start_ns
+    ]
+
+
+def current_results(entries):
+    return [
+        entry for entry in entries
+        if re.fullmatch(r"[0-9a-f]{64}", entry.get("result") or "")
+        and int(entry.get("preparedAt") or 0) > 0
+    ]
+
+
+def independently_read(report, results, active_start_ns, now):
+    if report.get("identicalCertifiedBytes") is not True or report.get("independentReaders", 0) < 2:
+        return False
+    started = moment(report["startedAt"]).timestamp()
+    finished = moment(report["finishedAt"]).timestamp()
+    return active_start_ns / 1e9 <= started <= finished <= now and any(
+        report.get("proposal") == entry["proposal"] and report.get("revision") == entry["result"]
+        and report.get("originalRegistry") == entry.get("registry") for entry in results
+    )
 
 
 def read(path):
@@ -261,7 +306,8 @@ def attend(gate, baseline, watcher):
     op.working.provisioned = True
     scans = {}
     ready = False
-    active_start = gate["pilotDeadlineNs"] / 1e9 - DURATION
+    active_start_ns = gate["pilotDeadlineNs"] - DURATION * 10**9
+    active_start = active_start_ns / 1e9
     heartbeat_at = read(ROOT/"heartbeat.json")["at"]
     while True:
         if (ROOT/"certified-pause.json").exists():
@@ -290,18 +336,27 @@ def attend(gate, baseline, watcher):
             scans[scan] = row["discovery"]
             if len(scans) == 1:
                 atomic(ROOT/"first-discovery.json", row)
-        if not ready and any(entry["result"] for entry in row["entries"]):
+        entries = current_entries(row, active_start_ns)
+        results = current_results(entries)
+        if not ready and results:
             ready = True
             atomic(ROOT/"first-result.json", row)
+            atomic(ROOT/"first-result-assessment.json", {
+                "proposal": results[0]["proposal"], "revision": results[0]["result"],
+                "registry": results[0].get("registry"),
+                "preparedDuringWindow": int(results[0]["preparedAt"]) >= active_start_ns,
+            })
         check_watchdog(watcher)
-        if op.admits_foreground(verdict, (ROOT/"foreground.request").exists(), (ROOT/"useful-result.json").exists()):
+        requested = (ROOT/"foreground.request").exists()
+        proof = ROOT/"useful-result.json"
+        useful = requested and proof.exists() and independently_read(read(proof), results, active_start_ns, time.time())
+        if op.admits_foreground(verdict, requested, useful):
             op.launch()
         if time.time() >= gate["pilotDeadlineNs"] / 1e9 + 12:
             stop("automatic deadline has elapsed")
             return
         if not ready and time.time()-active_start > 300:
             recent = list(scans.values())[-3:]
-            entries = row["entries"]
             failed = [e for e in entries if "failed" in e["analysis"].lower()]
             if len(recent) >= 2 and not entries and all(not d["complete"] for d in recent):
                 stop("repeated incomplete scans supplied no preparation candidates")
@@ -324,7 +379,7 @@ def supervise(gate, baseline, watcher):
         raise
 
 
-def run(gate_path):
+def run(gate_path, opportunity_path):
     intent = ROOT/"activation-intent.json"
     if intent.exists():
         raise RuntimeError("this run directory already has an activation intent")
@@ -333,6 +388,8 @@ def run(gate_path):
     stamp = datetime.fromisoformat(source["finishedAt"].replace("Z", "+00:00")).timestamp()
     if not 0 <= time.time()-stamp < 95 or not gate["isCandidate"] or gate["pilotMargin"] < 0:
         raise RuntimeError("activation did not pass the fresh resource gate")
+    opportunity = read(opportunity_path)
+    eligible_opportunity(opportunity, time.time())
     pre = observed()
     collector = read(ROOT/"pre-pilot-collector.json")["Ok"]
     if pre["scheduler"]["enabled"] or collector["enabled"] or collector["in_flight"]:
@@ -348,8 +405,10 @@ def run(gate_path):
         raise RuntimeError("last authenticated activation sample did not pass")
     old = pre["scheduler"]["pilot"]["deadlineNs"]
     launched = time.time()
+    eligible_opportunity(opportunity, launched)
     with intent.open("x") as f:
         json.dump({"at":launched, "oldDeadline":old}, f)
+    atomic(ROOT/"pre-activation-opportunity.json", opportunity)
     atomic(ROOT/"pre-activation-catalogue.json", pre)
     atomic(ROOT/"heartbeat.json", {"at":launched, "verdict":"dispatching"})
     with (ROOT/"watchdog.log").open("x") as log:
@@ -391,9 +450,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["run", "watchdog", "standby"])
     parser.add_argument("--gate", type=Path, help="Fresh authenticated and certified activation gate")
+    parser.add_argument("--opportunity", type=Path, help="Fresh native Governance preparation opportunity")
     args = parser.parse_args()
-    if (args.mode == "run") != (args.gate is not None):
-        parser.error("Supply --gate exactly when launching a pilot")
+    if (args.mode == "run") != (args.gate is not None) or (args.mode == "run") != (args.opportunity is not None):
+        parser.error("Supply --gate and --opportunity exactly when launching a pilot")
     if args.mode == "standby":
         transport = live_transport()
         row = observed()
@@ -404,4 +464,4 @@ if __name__ == "__main__":
         watchdog()
     else:
         signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(InterruptedError("operator termination")))
-        run(args.gate)
+        run(args.gate, args.opportunity)
