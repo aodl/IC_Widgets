@@ -45,30 +45,35 @@ def existing(archive, lead):
     return False
 
 
-def select(leads, archive, attempts, now):
+def select(leads, archive, attempts, now, *, observed=None):
     for lead in leads:
         if not lead["accepting_at_last_scan"] or lead["lifecycle_recheck_needed"]:
             continue
         if lead["executable_recheck_needed"] or lead["classification"] == "needs_classification":
             continue
-        if int(lead["effective_deadline_seconds"] or 0) <= now or existing(archive, lead):
+        deadline = int(lead["effective_deadline_seconds"] or 0)
+        if deadline <= now or existing(archive, lead):
             continue
         previous = attempts.get(digest(lead), [])
-        if len(previous) >= 2 or (previous and now - previous[-1] < 12 * 3600):
+        if len(previous) >= 2:
             continue
+        if previous and now - previous[-1] < 12 * 3600:
+            fresh_observation = observed is not None and int(observed) > previous[-1]
+            if not fresh_observation or deadline > now + OBSERVATION_INTERVAL_SECONDS:
+                continue
         return lead
     return None
 
 
-def select_batch(leads, archive, attempts, now):
-    first = select(leads, archive, attempts, now)
+def select_batch(leads, archive, attempts, now, *, observed=None):
+    first = select(leads, archive, attempts, now, observed=observed)
     if first is None:
         return []
     next_observation = now + OBSERVATION_INTERVAL_SECONDS
     first_identity = digest(first)
     earlier_deadline = (lead for lead in leads if digest(lead) != first_identity
                         and now < int(lead["effective_deadline_seconds"] or 0) <= next_observation)
-    second = select(earlier_deadline, archive, attempts, now)
+    second = select(earlier_deadline, archive, attempts, now, observed=observed)
     return [first] if second is None else [first, second]
 
 
@@ -218,7 +223,7 @@ def main():
             return
         ledger = root / "review-attempts.json"
         attempts = json.loads(ledger.read_text()) if ledger.exists() else {}
-        batch = select_batch(handoff["review_leads"], args.archive, attempts, now)
+        batch = select_batch(handoff["review_leads"], args.archive, attempts, now, observed=observed)
         if not batch:
             return
         active = {digest(row) for row in handoff["review_leads"]}
