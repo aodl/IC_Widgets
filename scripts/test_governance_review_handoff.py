@@ -19,6 +19,50 @@ def proposal(proposal_id=42, **changes):
 
 
 class ReviewHandoffTests(unittest.TestCase):
+    def test_missing_or_mismatched_browser_evidence_never_starts_a_worker(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive = root / "archive"
+            cases = [
+                ({"proposal": "42", "discovery": "Discovery incomplete", "discovered": None},
+                 "Nexus discovery did not show proposal 42. Discovery incomplete"),
+                ({"proposal": "43", "discovered": "#43 · Open"}, "Browser evidence identity mismatch"),
+            ]
+            for observation, message in cases:
+                def read_browser(args, **_):
+                    (Path(args[3]) / "browser.json").write_text(json.dumps(observation))
+
+                with self.subTest(observation=observation), patch.object(handoff, "run", side_effect=read_browser), \
+                     patch.object(handoff, "worker") as worker:
+                    with self.assertRaises(ValueError) as failure:
+                        handoff.review_proposal(archive, root, proposal())
+                    self.assertEqual(str(failure.exception), message)
+                    worker.assert_not_called()
+                    self.assertFalse(archive.exists())
+
+    def test_visible_unsupported_proposal_can_be_archived_with_its_limitation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive = root / "archive"
+            observation = {"proposal": "42", "checkedAt": "2026-12-17T18:17:00Z",
+                           "discovered": "#42 · Open · Unsupported", "review": None}
+
+            def read_browser(args, **_):
+                job = Path(args[3])
+                (job / "browser.json").write_text(json.dumps(observation))
+                (job / "nexus.png").write_bytes(b"fixture")
+
+            draft = {"findings": "The proposal is visible in discovery.",
+                     "limitations": "Nexus could not interpret the executable.",
+                     "ux": "No specialist link was available."}
+            with patch.object(handoff, "run", side_effect=read_browser), \
+                 patch.object(handoff, "worker", return_value=draft) as worker:
+                handoff.review_proposal(archive, root, proposal())
+            worker.assert_called_once()
+            review = next(archive.glob("42/*/review.md")).read_text()
+            self.assertIn("**Vote: PENDING**", review)
+            self.assertIn(draft["limitations"], review)
+
     def test_second_review_is_reserved_for_an_approaching_deadline(self):
         with tempfile.TemporaryDirectory() as folder:
             archive = Path(folder)

@@ -154,6 +154,11 @@ def review_proposal(archive, root, lead):
         run(["node", "scripts/governance-review-browser.mjs", str(lead["id"]), str(job),
              str(lead["function"])], timeout=160)
         observation = json.loads((job / "browser.json").read_text())
+        if observation.get("proposal") != str(lead["id"]):
+            raise ValueError("Browser evidence identity mismatch")
+        if not observation.get("discovered"):
+            discovery = observation.get("discovery") or "Discovery status unavailable"
+            raise ValueError(f"Nexus discovery did not show proposal {lead['id']}. {discovery[:400]}")
         print(f"Review worker started for proposal {lead['id']}", flush=True)
         draft = worker(job, lead, observation)
         result = archive_review(archive, lead, observation, draft, job)
