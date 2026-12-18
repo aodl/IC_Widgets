@@ -57,6 +57,16 @@ Populate that run directory with the fresh collector observation before launchin
 
 The first-result observation requires a certified voting observation made during the window with an effective deadline still ahead. The report records whether Reviewer prepared the result during this window or served retained evidence. Before accepting the controlled foreground request, the monitor checks `useful-result.json` from the two independent certified reads against the current proposal, revision and original Registry pin. A retained result may qualify after new voting observation and independent reads.
 
+If the fresh gate shows a shortfall and there is an eligible workload, collect the certified CMC quote, current ICP ledger fee and fresh `codex_local` default wallet balance. Take cumulative phase spending including fees from the reconciled expenditure ledger. The read-only planner uses the 0.75 ICP phase cap and reports the minimum transfer rounded up, with one projected idle day only when the available allowance covers it. The full pilot reserve already includes the separately protected seven-day buffer. The CMC permyriad rate gives cycles per e8s at the protocol conversion price. [ICP cycle costs](https://docs.internetcomputer.org/references/cycle-costs/#xdr-exchange-rate)
+
+```sh
+python3 operations/funding_plan.py --gate /path/to/fresh-gate.json \
+  --opportunity /path/to/opportunity.json --quote /path/to/verified-cmc-quote.json \
+  --wallet-e8s WALLET --spent-e8s PHASE_DEBITS --fee-e8s LEDGER_FEE
+```
+
+Use only the verified Reviewer funding destination and a fresh quote at transfer time. Check the transfer block, actual credited cycles and cumulative wallet debit, then regenerate the full activation gate. The planner does not submit a transaction or establish that the CMC will settle at the quoted value.
+
 Summarise the settled window with `operations/report.py --run-dir /path/to/window --opening-gate /path/to/fresh-gate.json --closing-gate /path/to/settled-gate.json`. The attended pilot observations and the previous 13 December gate stay at their original paths. The revised reporter reproduced the earlier measured 611.277-second duration, 14,174,626,815-cycle settled gross decrease and matching identities and settings.
 
 ### Settled production planning refresh, 17 December 22:24 UTC

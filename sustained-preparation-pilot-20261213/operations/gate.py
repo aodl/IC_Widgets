@@ -17,6 +17,7 @@ PILOT_DURATION_SECONDS = 7_200
 TIMER_WORKING_CAPITAL = 230_000_000_000
 FOREGROUND_PREPAYMENT = 925_000_000_000
 FOREGROUND_CONTINGENCY = 100_000_000_000
+OPPORTUNITY_MAX_AGE = 15 * 60
 
 
 def number(value):
@@ -38,6 +39,20 @@ def read(path):
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
+
+
+def eligible_opportunity(report, now):
+    """Require a fresh native observation with a supported undecided proposal."""
+    if report.get("status") == "candidates" and report.get("observed_at"):
+        age = now - moment(report["observed_at"]).timestamp()
+        if 0 <= age < OPPORTUNITY_MAX_AGE and any(
+            type(candidate.get("id")) is int and candidate["id"] > 0
+            and type(candidate.get("deadline_seconds")) is int and candidate["deadline_seconds"] > now
+            and candidate.get("family")
+            for candidate in report["candidates"]
+        ):
+            return
+    raise RuntimeError("activation requires a fresh native preparation opportunity")
 
 
 def verify_artifact(path, expected):

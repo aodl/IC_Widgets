@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 from prepared_pilot_reserves import ReserveMonitor, live_reserve_sample
 from liquidity import WorkingCapitalMonitor, TIMER_WORKING_CAPITAL
-from gate import ACCOUNTED_ALLOWANCE as ALLOWANCE, PILOT_DURATION_SECONDS as DURATION, moment
+from gate import ACCOUNTED_ALLOWANCE as ALLOWANCE, PILOT_DURATION_SECONDS as DURATION, eligible_opportunity, moment
 
 ROOT = Path(os.environ.get("ATTENDED_RUN_DIR", ".local/pilot-sixth"))
 REVIEWER = "s34gv-3qaaa-aaaar-qcifa-cai"
@@ -28,21 +28,6 @@ PUBLIC = ["node", ".local/pilot-third/observe.mjs", "https://icp-api.io", REVIEW
 ACTIVITY = [*DFX, "--candid", "canisters/reviewer/reviewer.did", REVIEWER,
             "subnet_activity", "(vec {}, null)", "--output", "json"]
 STREAM_LIMIT = 55
-OPPORTUNITY_MAX_AGE = 15 * 60
-
-
-def eligible_opportunity(report, now):
-    """Require a fresh native observation with a supported undecided proposal."""
-    if report.get("status") == "candidates" and report.get("observed_at"):
-        age = now - moment(report["observed_at"]).timestamp()
-        if 0 <= age < OPPORTUNITY_MAX_AGE and any(
-            type(candidate.get("id")) is int and candidate["id"] > 0
-            and type(candidate.get("deadline_seconds")) is int and candidate["deadline_seconds"] > now
-            and candidate.get("family")
-            for candidate in report["candidates"]
-        ):
-            return
-    raise RuntimeError("activation requires a fresh native preparation opportunity")
 
 
 def current_entries(row, active_start_ns):
