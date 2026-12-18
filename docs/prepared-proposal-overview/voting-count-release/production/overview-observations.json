@@ -1,0 +1,26 @@
+{
+  "before": {
+    "observedAt": "2026-12-18T01:23:31.006Z",
+    "viewport": 390,
+    "expected": "Accepting votes",
+    "count": "0",
+    "unverified": "2 unverified",
+    "cards": [
+      "#145680 \u00b7 Replace a node in subnet re2t4",
+      "#145679 \u00b7 Replace a node in subnet x4jtx"
+    ],
+    "reviewerUpdates": 0
+  },
+  "after": {
+    "observedAt": "2026-12-18T01:32:51.362Z",
+    "viewport": 390,
+    "expected": "Accepting votes in preparation list",
+    "count": "0",
+    "unverified": "2 unverified",
+    "cards": [
+      "#145680 \u00b7 Replace a node in subnet re2t4",
+      "#145679 \u00b7 Replace a node in subnet x4jtx"
+    ],
+    "reviewerUpdates": 0
+  }
+}

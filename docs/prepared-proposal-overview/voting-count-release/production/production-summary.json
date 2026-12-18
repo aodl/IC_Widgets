@@ -1,0 +1,12 @@
+{
+  "source": "db4711dc64099b42a0eea4da561eb0071417164c",
+  "candidate": "7a01272da65885f50124b3d9012b03945dd7d40f785f1fdd04b85e79b906c19b",
+  "rollback": "a5d0e0d421d69f4d80408d419225f6ffaef96b3333394c65de2c957dea7359a0",
+  "dispatched": "2026-12-18T01:31:51Z",
+  "returned": "2026-12-18T01:31:53Z",
+  "observedBalanceDecrease": 6852107937,
+  "reviewerPaused": true,
+  "collectorDisabled": true,
+  "cumulativeDebitE8s": 30125617,
+  "remainingAllowanceE8s": 44874383
+}

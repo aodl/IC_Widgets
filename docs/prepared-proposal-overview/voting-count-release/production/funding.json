@@ -1,0 +1,16 @@
+{
+  "block": 41109489,
+  "target": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "quote": {
+    "xdrPermyriadPerIcp": 11049,
+    "sourceTimestamp": "2026-12-18T01:29:00.000Z",
+    "certificateVerified": true
+  },
+  "feeE8s": 10000,
+  "transferE8s": 624961,
+  "walletBeforeE8s": 593971758,
+  "walletAfterE8s": 593336797,
+  "debitE8s": 634961,
+  "cyclesCredited": 6905194089,
+  "ledgerBlockVerified": true
+}

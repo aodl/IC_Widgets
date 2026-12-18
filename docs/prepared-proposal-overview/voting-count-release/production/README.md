@@ -1,0 +1,9 @@
+# Prepared voting-count production closeout
+
+Inspector upgraded from the frozen predecessor to `7a01272da65885f50124b3d9012b03945dd7d40f785f1fdd04b85e79b906c19b` at 2026-12-18T01:31:51Z to 2026-12-18T01:31:53Z. The authenticated settled balance was 645,986,769,636 cycles against 351,818,496,308 protected, leaving 294,168,273,328 available above that floor. The pre-install to settled window showed a 6,852,107,937-cycle balance decrease, including idle metering. The controller set, placement and management settings matched. [Frozen candidate and rollback](https://github.com/aodl/IC_Widgets/tree/9b21f7b8df0511b2fc400b6db39703335fd71131/docs/prepared-proposal-overview/voting-count-release) · [Opening gate](opening-gate.json) · [Settled gate](settled-gate.json)
+
+The Inspector received 6,905,194,089 cycles via ledger block 41109489. The debit including the fee was **0.00634961 ICP**, leaving **0.44874383 ICP** of the phase allowance. [Reconciled transfer](funding.json)
+
+The live Nexus overview showed the corrected preparation-list label at 390 pixels. Both historical Membership results (#145679 and #145680) retained their certified identities. The retained Merge case at Registry 67,096 exported the same ZIP byte-for-byte, with zero Reviewer updates. The raw asset route returned 403 and the certified route kept the exact Nexus frame ancestor. Production preparation was paused and the legacy collector was disabled. [Live overview](overview-mobile.png) · [Before and after observation](overview-observations.json) · [Retained Merge](retained-merge-browser.json) · [Asset certificates](certified-assets.json)
+
+The live rows both required current voting observations and the count displayed zero. The accepting-votes transition and expiry were exercised separately in the controlled desktop and mobile fixture. [Candidate tests](https://github.com/aodl/IC_Widgets/pull/66)
