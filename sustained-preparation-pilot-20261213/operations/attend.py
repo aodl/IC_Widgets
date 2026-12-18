@@ -7,7 +7,6 @@ import os
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-import re
 import signal
 import subprocess
 import time
@@ -16,6 +15,7 @@ from types import SimpleNamespace
 from prepared_pilot_reserves import ReserveMonitor, live_reserve_sample
 from liquidity import WorkingCapitalMonitor, TIMER_WORKING_CAPITAL
 from gate import ACCOUNTED_ALLOWANCE as ALLOWANCE, PILOT_DURATION_SECONDS as DURATION, eligible_opportunity, moment
+from observation import current_entries, current_results
 
 ROOT = Path(os.environ.get("ATTENDED_RUN_DIR", ".local/pilot-sixth"))
 REVIEWER = "s34gv-3qaaa-aaaar-qcifa-cai"
@@ -28,24 +28,6 @@ PUBLIC = ["node", ".local/pilot-third/observe.mjs", "https://icp-api.io", REVIEW
 ACTIVITY = [*DFX, "--candid", "canisters/reviewer/reviewer.did", REVIEWER,
             "subnet_activity", "(vec {}, null)", "--output", "json"]
 STREAM_LIMIT = 55
-
-
-def current_entries(row, active_start_ns):
-    """Select entries with accepting-votes facts observed during this window."""
-    now = int(moment(row["checkedAt"]).timestamp())
-    return [
-        entry for entry in row["entries"]
-        if entry["reward"] == 1 and int(entry.get("votingDeadline") or 0) > now
-        and int(entry.get("votingObservationAtNs") or 0) >= active_start_ns
-    ]
-
-
-def current_results(entries):
-    return [
-        entry for entry in entries
-        if re.fullmatch(r"[0-9a-f]{64}", entry.get("result") or "")
-        and int(entry.get("preparedAt") or 0) > 0
-    ]
 
 
 def independently_read(report, results, active_start_ns, now):

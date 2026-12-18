@@ -5,6 +5,9 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 from statistics import median
+
+from gate import PILOT_DURATION_SECONDS, moment
+from observation import opening_settlement
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--run-dir", type=Path, required=True)
 parser.add_argument("--opening-gate", type=Path, required=True)
@@ -30,32 +33,30 @@ cl=closing["targets"]["reviewer"]
 observations=seq(root/"resources.jsonl")
 rows=seq(root/"catalogue.jsonl")
 events=read(root/"series-final.json")
-start=n(activation["scheduler"]["pilot"]["deadlineNs"])/1e9-7200
-paused=datetime.fromisoformat(pause["checkedAt"].replace("Z","+00:00")).timestamp()
-prior=activation["scheduler"]
+start_ns=n(activation["scheduler"]["pilot"]["deadlineNs"])-PILOT_DURATION_SECONDS*10**9
+start=start_ns/1e9
+paused=moment(pause["checkedAt"]).timestamp()
+pre_activation=root/"pre-activation-catalogue.json"
+prior=(read(pre_activation) if pre_activation.exists() else activation)["scheduler"]
+opportunity=root/"pre-activation-opportunity.json"
+candidates=read(opportunity)["candidates"] if opportunity.exists() else []
 end=final["scheduler"]
 before_methods=dict(prior["acquisition"]["call_deadlines_by_method"])
 after_methods=dict(end["acquisition"]["call_deadlines_by_method"])
 time_diffs=[b["at"]-a["at"] for a,b in zip(observations,observations[1:])]
-opening_cases={entry["proposal"] for entry in activation["entries"]}
-first_round={}
-for event in events["resultEvents"]:
-    if event["proposal"] in opening_cases:
-        first_round.setdefault(event["proposal"],event)
-known=list(first_round)
-first_scan=events["scans"][0]["secondsFromActivation"] if events["scans"] else 0
-round_ceiling=max([first_scan,*[first_round[key]["secondsFromActivation"] for key in known]])
-first_settlement=next((row for row in rows
-    if datetime.fromisoformat(row["checkedAt"].replace("Z","+00:00")).timestamp()>=start+round_ceiling
-    and n(row["scheduler"]["pilot"]["accountedCycles"]) < 250_000_000_000), None)
 steady=None
-if first_settlement:
-    open_at=datetime.fromisoformat(first_settlement["checkedAt"].replace("Z","+00:00")).timestamp()
+if settlement := opening_settlement(rows, observations, start_ns, paused, candidates):
+    first_settlement, cohort = settlement
+    open_at=moment(first_settlement["checkedAt"]).timestamp()
     service=first_settlement["scheduler"]
     steady={"from":first_settlement["checkedAt"],"secondsToPause":paused-open_at,
+            "openingCohort":[{"proposal":entry["proposal"],"registry":entry["registry"],
+                              "preparedDuringWindow":n(entry["preparedAt"]) >= start_ns} for entry in cohort],
             "jobDebitDeltaCycles":n(end["observedJobDebitCycles"])-n(service["observedJobDebitCycles"]),
             "sourceCallsDelta":n(end["sourceCalls"])-n(service["sourceCalls"]),
-            "initialJobDebitCycles":n(service["observedJobDebitCycles"])-n(prior["observedJobDebitCycles"])}
+            "initialJobDebitCycles":n(service["observedJobDebitCycles"])-n(prior["observedJobDebitCycles"]),
+            "laterResultEvents":Counter(event["kind"] for event in events["resultEvents"]
+                                        if event["secondsFromActivation"] > open_at-start)}
 usage=None
 foreground_report=root/"foreground-activity.json"
 if foreground_report.exists() and foreground_report.stat().st_size:
@@ -95,6 +96,7 @@ stats={"activatedAt":instant(start),"certifiedPausedAt":pause["checkedAt"],"elap
        "newForegroundYieldCount":n(end["acquisition"]["foreground_yields"])-n(prior["acquisition"]["foreground_yields"]),
        "newCallDeadlinesByMethod":{key:n(after_methods.get(key,0))-n(before_methods.get(key,0))
                                   for key in sorted(before_methods.keys()|after_methods.keys())},
+       "counterBaseline":"pre-activation" if pre_activation.exists() else "activation",
        "steadyAfterOpeningWork":steady,"oneTrackedForeground":usage,
        "identitiesAndSettingsMatch":all(target[key]==closing["targets"][name][key]
            for name,target in opening["targets"].items() for key in ("certifiedModule","certifiedControllers","settings","subnet"))}

@@ -69,6 +69,15 @@ Use only the verified Reviewer funding destination and a fresh quote at transfer
 
 Summarise the settled window with `operations/report.py --run-dir /path/to/window --opening-gate /path/to/fresh-gate.json --closing-gate /path/to/settled-gate.json`. The attended pilot observations and the previous 13 December gate stay at their original paths. The revised reporter reproduced the earlier measured 611.277-second duration, 14,174,626,815-cycle settled gross decrease and matching identities and settings.
 
+The cost split uses the first complete certified discovery to identify the opening cohort. A retained candidate in that cohort still needs a voting observation from the new window. Opening work ends at the first scheduled and fully funded accounting sample after the whole cohort has a current result and its work has settled. The report leaves the split unavailable when the evidence lacks that boundary. It lists later accepted result events alongside the post-opening debit. Later work can include new preparation as well as maintenance.
+
+| Archived mainnet workload | Opening scheduler debit | Later scheduler debit | Observed time after opening |
+| --- | ---: | ---: | ---: |
+| Two initial results from an empty catalogue | 3,592,652,825 cycles | 384,631,068 cycles | 96.387 seconds |
+| The same two retained results with new voting observations | 2,261,666,701 cycles | 5,569,387,729 cycles | 498.338 seconds |
+
+These are scheduler job-window measurements. The full settled balance decreases were 6,700,393,233 and 14,174,626,815 cycles respectively, including foreground and other overhead. Both operating windows were short and used different workloads. They establish a cost boundary for the next finite run and leave sustainable daily cadence unqualified. [Initial preparation evidence](../timer-liquidity-pilot-20261213/README.md#mainnet-operation-and-settlement) · [Retained workload evidence](#production-outcome)
+
 ### Settled production planning refresh, 17 December 22:24 UTC
 
 Fresh certified placement and authenticated management observations agreed on the installed combined-subnet Reviewer `6badc1e37877297d114b347a25685bdb68716d476084e7685a14cc85bf6a9fca` on its existing 34-node subnet. Liquid cycles were **3,106,163,365,737**, reserves were zero, and stable memory was unchanged at **184,614,912 bytes**. The certified catalogue reported Paused. [Installed source, matched rollback and resource baseline](https://github.com/aodl/IC_Widgets/tree/c81dec64d6fba465ed71f24d0279365dbad27a2e/docs/composability/subnet-exploration-release/production)
