@@ -17,3 +17,14 @@ This run used the exact installed Reviewer gzip `085e2840f89413248a95b982c71ce06
 These figures use replica time and controlled delays. The test advanced the clock for maintenance and expiry. The liquid decrease therefore describes this scenario and cannot establish the cost of an elapsed two-hour mainnet run. The test exercised Membership. Subnet creation is live for foreground inspection and is outside the installed scheduled dispatcher. [Runtime transcript](run.log) · [Alignment observations](alignment-rejections.jsonl) · [Certificate](replica-pause-proof.json) · [Offline verification](verified.log)
 
 The real production schedule observed no undecided proposal at 00:17 UTC. The settled 00:21 UTC gate held 3,037,391,613,990 liquid cycles against 3,385,295,682,321 required for the full protected pilot envelope, a gap of 347,904,068,331 cycles. Preparation stayed paused. No top-up was made for this evaluation. Recalculate the exact liquid, gate, conversion rate and allowance when a supported workload appears. [Production opportunity](opportunity.json) · [Read-only gate](read-only-opening-gate.json)
+
+## Activation gate for this release
+
+The main pilot calculator now accepts the frozen creation pair's manifest and exact Reviewer rollback, using the incumbent settlement record to carry forward the approved placement and growth envelope. It uses the greater of measured raw Wasm growth priced at the applicable subnet tariff and the release's recorded allowance. The existing combined release input still works.
+
+```sh
+python3 operations/gate.py SAMPLE FROZEN_PAIR EXACT_ROLLBACK REVIEWED_SETTINGS \
+  --predecessor-resources COMBINED_RELEASE_RESOURCES
+```
+
+On the authenticated and certified 00:29 UTC sample, the calculator returned the same reserve figures as the installation gate and produced the input format used by the attended supervisor. Stable allocation was 184,614,912 bytes, management reserved cycles were zero and the read-only gate was 347,986,830,079 cycles short. The protected reserve remained covered. Thirteen focused gate, accounting and window tests passed. [Attended standby gate](attended-standby-gate.json)

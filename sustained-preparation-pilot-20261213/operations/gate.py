@@ -10,6 +10,7 @@ from pathlib import Path
 STABLE_GROWTH = 8 * 1024**2
 STORAGE_RESERVATION_THRESHOLD = 750 * 1024**3
 INSTALL_AND_BASE_FEE_13_NODES = 300_005_000_000
+APPLICATION_STORAGE_PER_GIB_SECOND_13_NODES = 317_500
 OPERATING_FLOOR = 50_000_000_000
 ACCOUNTED_ALLOWANCE = 500_000_000_000
 PILOT_DURATION_SECONDS = 7_200
@@ -46,6 +47,39 @@ def verify_artifact(path, expected):
         identity = expected[encoding]
         require(len(contents) == identity["bytes"] and sha256(contents).hexdigest() == identity["sha256"],
                 f"Unexpected {encoding} identity for {path.name}")
+
+
+def release_reference(release, rollback, predecessor_resources=None):
+    manifest = read(release / "manifest.json")
+    candidate = manifest["candidate"]["reviewer"]
+    if "prospectiveRollback" in manifest:
+        predecessor = manifest["prospectiveRollback"]["reviewerPackageB"]
+        settled = read(release / "production" / "resources.json")["reviewer"]
+        verify_artifact(release / "candidate" / "reviewer.wasm.gz", candidate)
+        verify_artifact(rollback, predecessor)
+        require(candidate["gzip"]["sha256"] == settled["installedPlacement"]["certifiedModule"]
+                and predecessor["gzip"]["sha256"] == settled["predecessor"],
+                "Release and settled asset identities disagree")
+        return settled
+
+    require(predecessor_resources is not None, "The paired release requires its predecessor production resources")
+    predecessor = manifest["rollback"]["reviewer"]
+    verify_artifact(release / "reviewer.wasm.gz", candidate)
+    verify_artifact(rollback, predecessor)
+    settled = read(predecessor_resources)["reviewer"]
+    prior = settled["installedPlacement"]
+    require(prior["certifiedModule"] == predecessor["gzip"]["sha256"],
+            "Reviewer rollback disagrees with its settled predecessor")
+    growth_bytes = max(0, candidate["raw"]["bytes"] - predecessor["raw"]["bytes"])
+    growth_idle = divided_up(
+        growth_bytes * APPLICATION_STORAGE_PER_GIB_SECOND_13_NODES * prior["signingNodes"] * 86_400,
+        13 * 1024**3,
+    )
+    planned_growth = manifest["planning"]["reviewer"]["addedProjectedIdlePerDay"]
+    return settled | {
+        "installedPlacement": prior | {"certifiedModule": candidate["gzip"]["sha256"]},
+        "projectedIdleCyclesPerDay": settled["projectedIdleCyclesPerDay"] + max(growth_idle, planned_growth),
+    }
 
 
 def reviewer_gate(status, placement, subnet_record, state_bytes, settled, settings):
@@ -92,15 +126,10 @@ def main():
     parser.add_argument("release", type=Path)
     parser.add_argument("rollback", type=Path)
     parser.add_argument("settings", type=Path, help="Package B production installation resource record")
+    parser.add_argument("--predecessor-resources", type=Path,
+                        help="Settlement record matching the paired release's exact Reviewer rollback")
     args = parser.parse_args()
-    manifest = read(args.release / "manifest.json")
-    settled = read(args.release / "production" / "resources.json")["reviewer"]
-    candidate = manifest["candidate"]["reviewer"]
-    predecessor = manifest["prospectiveRollback"]["reviewerPackageB"]
-    verify_artifact(args.release / "candidate" / "reviewer.wasm.gz", candidate)
-    verify_artifact(args.rollback, predecessor)
-    require(candidate["gzip"]["sha256"] == settled["installedPlacement"]["certifiedModule"]
-            and predecessor["gzip"]["sha256"] == settled["predecessor"], "Release and settled asset identities disagree")
+    settled = release_reference(args.release, args.rollback, args.predecessor_resources)
     now = datetime.now(timezone.utc)
     signed = read(args.sample / "placement.json")
     placement = signed["canisters"]["reviewer"]

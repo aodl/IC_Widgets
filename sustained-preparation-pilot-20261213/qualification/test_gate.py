@@ -1,6 +1,11 @@
+import gzip
+from hashlib import sha256
+import json
+from pathlib import Path
+import tempfile
 from unittest import TestCase
 
-from gate import reviewer_gate, STORAGE_RESERVATION_THRESHOLD
+from gate import release_reference, reviewer_gate, STORAGE_RESERVATION_THRESHOLD
 
 
 class ReviewerGateTests(TestCase):
@@ -40,3 +45,42 @@ class ReviewerGateTests(TestCase):
         self.status["reserved_cycles"] = 1
         with self.assertRaisesRegex(ValueError, "reserved"):
             self.quote()
+
+    def test_paired_release_accepts_exact_artifacts_and_prices_positive_growth(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            release = Path(tmp)
+            rollback = release / "rollback.wasm.gz"
+
+            def package(path, raw):
+                compressed = gzip.compress(raw, mtime=0)
+                path.write_bytes(compressed)
+                return {name: {"sha256": sha256(body).hexdigest(), "bytes": len(body)}
+                        for name, body in [("gzip", compressed), ("raw", raw)]}
+
+            old = package(rollback, b"a")
+            new = package(release / "reviewer.wasm.gz", b"a" * 42_236)
+            manifest = {
+                "candidate": {"reviewer": new},
+                "rollback": {"reviewer": old},
+                "planning": {"reviewer": {"addedProjectedIdlePerDay": 2_822_058}},
+            }
+            (release / "manifest.json").write_text(json.dumps(manifest))
+            baseline = release / "prior.json"
+            with self.assertRaisesRegex(ValueError, "requires its predecessor"):
+                release_reference(release, rollback)
+            baseline.write_text(json.dumps({"reviewer": self.settled}))
+            with self.assertRaisesRegex(ValueError, "disagrees with its settled predecessor"):
+                release_reference(release, rollback, baseline)
+            self.placement["certifiedModule"] = old["gzip"]["sha256"]
+            self.settled["installedPlacement"] = self.placement.copy()
+            baseline.write_text(json.dumps({"reviewer": self.settled}))
+            result = release_reference(release, rollback, baseline)
+            self.assertEqual(result["installedPlacement"]["certifiedModule"], new["gzip"]["sha256"])
+            self.assertEqual(result["projectedIdleCyclesPerDay"], 15_572_584_191 + 2_822_058)
+            manifest["planning"]["reviewer"]["addedProjectedIdlePerDay"] = 0
+            (release / "manifest.json").write_text(json.dumps(manifest))
+            self.assertEqual(release_reference(release, rollback, baseline)["projectedIdleCyclesPerDay"],
+                             15_572_584_191 + 2_822_057)
+            rollback.write_bytes(gzip.compress(b"b", mtime=0))
+            with self.assertRaisesRegex(ValueError, "Unexpected gzip identity"):
+                release_reference(release, rollback, baseline)
