@@ -31,11 +31,12 @@ export async function mountPreparedOverview(connection, { preview = false, disco
     const fresh = latestDiscovery.get(row.id);
     const observed = row.observed[0];
     if (fresh && (!observed || fresh.observed_at >= observed.received_at_ns)) {
-      const { decision, voting } = discoveryRow(fresh);
-      const label = el('p', decision + ' · ' + voting + ' · Observed ');
+      const label = el('p', decisionLabel(fresh.decision[0]) + ' · Observed ');
       label.append(catalogueTime(fresh.observed_at));
       if (fresh.deadline[0]) label.append(' · Voting deadline ', catalogueTime(fresh.deadline[0] * 1_000_000_000n));
-      target.replaceChildren(label);
+      target.replaceChildren(label, votingNote({
+        received_at_ns: fresh.observed_at, reward_status: fresh.reward_status ?? [], deadline_seconds: fresh.deadline,
+      }));
       return;
     }
     const label = el('p', observed ? 'Last observed · ' + decisionLabel(observed.decision_status)
@@ -98,7 +99,7 @@ export async function mountPreparedOverview(connection, { preview = false, disco
     return value;
   }
   const awaiting = stat('Open in last preparation scan', 'awaiting-count');
-  const voting = stat('Accepting votes', 'accepting-count');
+  const voting = stat('Accepting votes in preparation list', 'accepting-count');
   const unknown = el('span');
   unknown.id = 'unverified-count';
   voting.parentElement.append(unknown);
