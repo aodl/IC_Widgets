@@ -48,7 +48,8 @@ if report_file.exists():
     report = json.loads(report_file.read_text())
     series = json.loads((run / "series-final.json").read_text())
     for name in ("report.json", "series-final.json", "qualified-opportunity.json", "activation.json",
-                 "certified-pause.json", "final-catalogue.json", "closing-gate.json", "catalogue.jsonl",
+                 "certified-pause.json", "final-catalogue.json", "opening-gate.json", "funded-gate.json",
+                 "closing-gate.json", "stop-intent.json", "catalogue.jsonl",
                  "resources.jsonl", "alignment-rejections.jsonl", "first-result-assessment.json",
                  "useful-result.json", "foreground-activity.json"):
         source = run / name

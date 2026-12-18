@@ -318,10 +318,17 @@ class Production:
                 verified = True
                 proposal = read(assessment)["proposal"]
                 try:
+                    proof = folder / "independent-read.tmp"
                     self.call("node", ".local/pilot-sixth/verify-ready.mjs", str(folder / "first-result.json"),
-                              proposal, destination=folder / "useful-result.json")
-                    if read(folder / "useful-result.json")["proposal"] == proposal:
-                        (folder / "foreground.request").touch(exist_ok=False)
+                              proposal, destination=proof)
+                    evidence = read(proof)
+                    target = read(assessment)
+                    require(evidence["proposal"] == proposal and evidence["revision"] == target["revision"]
+                            and evidence["originalRegistry"] == target["registry"]
+                            and evidence["identicalCertifiedBytes"] is True and evidence["independentReaders"] >= 2,
+                            "Independent published result does not match the current assessment")
+                    proof.replace(folder / "useful-result.json")
+                    (folder / "foreground.request").touch(exist_ok=False)
                 except (OSError, ValueError, subprocess.SubprocessError) as error:
                     write(folder / "independent-read-failed.json", {"reason": str(error)[:400]})
             time.sleep(5)
