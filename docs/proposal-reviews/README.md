@@ -1,5 +1,7 @@
 # Proposal review archive
 
+See the [maintained archive](https://github.com/aodl/IC_Widgets/blob/codex/governance-development-monitor/docs/proposal-reviews/README.md) for the latest drafts and evidence.
+
 These records link live Network Nexus review attempts to neutral drafts for human review. Each dated directory separates the draft from technical evidence and interface observations. Keep an accepted revision at its original path. Add a new dated or revision directory for a material change. Link to an existing portable case or exact native map where available.
 
 Use `review.md` for the forum draft and label it clearly if verification remains incomplete. Use `evidence-and-ux.md` for the review date, Registry pin where applicable, evidence references, unresolved findings and observations from the live walkthrough. Attribute any subsequent technical investigation separately. Keep original exported maps with the draft when useful, or link to their stable retained location. A short accompanying map post can be kept alongside the draft for human use. Follow the [review handoff](../GOVERNANCE_DEVELOPMENT.md#review-changed-proposals) for new observations.
