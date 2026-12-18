@@ -34,6 +34,8 @@ The report lists undecided proposals observed in both listing scopes with a supp
 
 Treat candidates as leads for a fresh native lifecycle and reserve preflight under the attended runbook. This check grants no activation or funding authority and does not establish Registry evidence. An old or incomplete observation cannot establish that a pilot would have no useful workload.
 
+The same six-hour launcher now takes a read-only Reviewer reserve sample after the editorial handoff when that scan identifies a fresh eligible cohort. This happens before the 15-minute opportunity expires, independently of the development worker at minute 37. The launcher keeps the opportunity, sampled gate and outcome under `.local/governance-monitor/pilot-preflight`. An unchanged successful cohort is skipped. A failed sample can retry once on a later scan. Run `run-review-handoff preflight` to apply the same check to the saved scan without repeating discovery. An installed idle check made no sample, and a controlled opportunity exercised the authenticated production reserve path. The sample is historical planning evidence once its resource gate ages out. Funding and activation still require fresh gates. [Pinned operator and qualification](https://github.com/aodl/IC_Widgets/tree/33f93e39eef75eef4c774408fe1566e3f89c3eeb/sustained-preparation-pilot-20261213/qualification/subnet-creation)
+
 The actual 00:17 UTC scheduled scan on 18 December found zero undecided proposals. The read-only opportunity check returned no candidates and no unresolved eligible leads. The dispatcher merged the opportunity check to the default branch after both hosted checks passed. [Source merge](https://github.com/aodl/IC_Widgets/commit/7418f9a34f3b71bd4dadb49ec6c09524922c63e0)
 
 ## Current queue
