@@ -42,9 +42,12 @@ class MonitorTests(unittest.TestCase):
         instruction_only = proposal(10, 54)
         unresolved = proposal(9, 2, payload=())
         undecided_only = proposal(8, 56)
-        accepting = [open_membership, executed_votable, instruction_only, unresolved]
-        undecided = [open_membership, instruction_only, unresolved, undecided_only]
+        creation = proposal(7, 1)
+        accepting = [open_membership, executed_votable, instruction_only, unresolved, creation]
+        undecided = [open_membership, instruction_only, unresolved, undecided_only, creation]
         state, _ = monitor.observe(reader(undecided=undecided, accepting=accepting), {}, NOW, 8, lambda _: None)
+        creation_row = next(row for row in state["proposals"] if row["id"] == 7)
+        self.assertEqual(creation_row["classification"], "relevant_supported")
         attempt = {"started_at": NOW.isoformat(), "status": "observed_with_directed_errors"}
         result = monitor.preparation_opportunity(state, attempt, NOW)
         self.assertEqual(result["candidates"], [
