@@ -109,6 +109,24 @@ class ReviewHandoffTests(unittest.TestCase):
             self.assertEqual(handoff.select_batch([first, first], archive, {}, NOW), [first])
             self.assertEqual(handoff.select_batch([], archive, {}, NOW), [])
 
+    def test_urgent_retry_requires_a_new_voting_observation_and_stops_after_two_attempts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder)
+            urgent = proposal(42, effective_deadline_seconds=str(NOW + 43 * 60))
+            later = proposal(43, effective_deadline_seconds=str(NOW + 7 * 3600))
+            failed_at = NOW - 6 * 3600
+            attempts = {handoff.digest(lead): [failed_at] for lead in (urgent, later)}
+
+            self.assertEqual(handoff.select_batch([urgent, later], archive, attempts, NOW,
+                                                  observed=failed_at + 0.5), [])
+            self.assertEqual(handoff.select_batch([urgent, later], archive, attempts, NOW,
+                                                  observed=NOW), [urgent])
+            self.assertEqual(handoff.select_batch([dict(urgent, lifecycle_recheck_needed=True)],
+                                                  archive, attempts, NOW, observed=NOW), [])
+            attempts[handoff.digest(urgent)].append(NOW)
+            self.assertEqual(handoff.select_batch([urgent], archive, attempts, NOW + 1,
+                                                  observed=NOW + 1), [])
+
     def test_unfinished_review_does_not_hide_the_second_urgent_lead(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
