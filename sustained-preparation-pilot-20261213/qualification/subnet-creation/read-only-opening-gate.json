@@ -1,0 +1,56 @@
+{
+  "canister": "s34gv-3qaaa-aaaar-qcifa-cai",
+  "subnet": "pzp6e-ekpqk-3c5x7-2h6so-njoeq-mt45d-h3h6c-q3mxf-vpeq5-fk5o7-yae",
+  "signingNodes": 34,
+  "certifiedModule": "085e2840f89413248a95b982c71ce06b3319e86048d89248ee433beedf5ce7ff",
+  "certifiedControllers": [
+    "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+    "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+  ],
+  "certifiedAt": "2026-12-18T00:21:00.132Z",
+  "settings": {
+    "compute_allocation": "0",
+    "controller": "ifxlm-aqaaa-multi-pleco-ntrol-lersa-h3ae",
+    "controllers": [
+      "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+      "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+    ],
+    "environment_variables": [],
+    "freezing_threshold": "2_592_000",
+    "log_memory_limit": "4_096",
+    "log_visibility": {
+      "public": null
+    },
+    "memory_allocation": "0",
+    "minimum_incoming_canister_call_cycles": "0",
+    "reserved_cycles_limit": "5_000_000_000_000",
+    "snapshot_visibility": {
+      "controllers": null
+    },
+    "status_visibility": {
+      "public": null
+    },
+    "wasm_memory_limit": "3_221_225_472",
+    "wasm_memory_threshold": "0"
+  },
+  "isCandidate": true,
+  "liquid": 3037391613990,
+  "reserved": 0,
+  "stableBytes": 184614912,
+  "stableGrowthRemainingBytes": 8388608,
+  "projectedIdleCyclesPerDay": 15575867291,
+  "protectedOperatingRollback": 1628997693380,
+  "freezingReserve": 467276018730,
+  "additionalIdle14": 218062142074,
+  "practical7": 109031071037,
+  "rollbackPrepayment": 784628461539,
+  "pilotIdle": 1297988941,
+  "timerWorkingCapital": 230000000000,
+  "foregroundPrepay": 925000000000,
+  "foregroundContingency": 100000000000,
+  "pilotRequired": 3385295682321,
+  "pilotMargin": -347904068331,
+  "margin": 1408393920610,
+  "stage": "after",
+  "required": 1628997693380
+}

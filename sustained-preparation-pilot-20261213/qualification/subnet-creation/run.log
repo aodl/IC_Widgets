@@ -1,0 +1,120 @@
+
+running 1 test
+test sustained_aligned_exact_pipeline ... ATTESTED_INITIAL liquid=3_391_678_188_933 reserved=0
+ATTENDED funded {"accounted":0,"active":true,"at":1797553516.8847616,"deadline":1797560716.8847616,"jobs":0,"liquid":3391649630426,"reserved":0,"state":"Scheduled"}
+ATTENDED funded {"accounted":0,"active":true,"at":1797553517.1347616,"deadline":1797560716.8847616,"jobs":0,"liquid":3391645534875,"reserved":0,"state":"Scheduled"}
+ATTENDED funded {"accounted":0,"active":true,"at":1797553517.3847616,"deadline":1797560716.8847616,"jobs":0,"liquid":3391641439324,"reserved":0,"state":"Scheduled"}
+ATTENDED funded {"accounted":0,"active":true,"at":1797553517.6347616,"deadline":1797560716.8847616,"jobs":0,"liquid":3391637343773,"reserved":0,"state":"Scheduled"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553517.8847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061256149907,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553518.1347616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061252054356,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553518.3847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061247958805,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553518.6347616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061243863254,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553518.8847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061239767703,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553519.1347616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061235672152,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553519.3847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061231576601,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553519.6347616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061227481050,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553519.8847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061223385499,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553520.1347616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061219289948,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553520.3847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061215194397,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553520.6347616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061211098846,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553520.8847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061207003295,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553521.1347616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061202907744,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553521.3847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061198812193,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553521.6347616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061194716642,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553521.8847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061190621091,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":250000000000,"active":true,"at":1797553522.1347616,"deadline":1797560716.8847616,"jobs":1,"liquid":3061186525540,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":250000000000,"active":true,"at":1797553522.3847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3171161378736,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553522.6347616,"deadline":1797560716.8847616,"jobs":1,"liquid":3171157283185,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":250000000000,"active":true,"at":1797553522.8847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3060893014605,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":250000000000,"active":true,"at":1797553526.8847616,"deadline":1797560716.8847616,"jobs":1,"liquid":3170975832353,"reserved":0,"state":"Checking proposal sources"}
+PIPELINE_DISCOVERY {"callsByStage":[1,1,1,2,2,0,0],"proposals":14,"seconds":24.25000009,"supported":2}
+ATTENDED timer-working-capital-in-use {"accounted":251204701280,"active":true,"at":1797553564.8847616,"deadline":1797560716.8847616,"jobs":3,"liquid":3170551172880,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":251204701280,"active":true,"at":1797553570.8847616,"deadline":1797560716.8847616,"jobs":3,"liquid":3060367222707,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":251204701280,"active":true,"at":1797553575.8847616,"deadline":1797560716.8847616,"jobs":3,"liquid":3060274430974,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":251204701280,"active":true,"at":1797553623.8847618,"deadline":1797560716.8847616,"jobs":3,"liquid":3059642195151,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":252380761129,"active":true,"at":1797553644.8847618,"deadline":1797560716.8847616,"jobs":4,"liquid":3169448197212,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":252380761129,"active":true,"at":1797553650.8847618,"deadline":1797560716.8847616,"jobs":4,"liquid":3059264671411,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":252380761129,"active":true,"at":1797553655.8847618,"deadline":1797560716.8847616,"jobs":4,"liquid":3059169758523,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":252380761129,"active":true,"at":1797553688.8847618,"deadline":1797560716.8847616,"jobs":4,"liquid":3058717596450,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":253351617667,"active":true,"at":1797553694.8847618,"deadline":1797560716.8847616,"jobs":5,"liquid":3058540767111,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":253351617667,"active":true,"at":1797553698.8847618,"deadline":1797560716.8847616,"jobs":5,"liquid":3058524227508,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":253351617667,"active":true,"at":1797553699.8847618,"deadline":1797560716.8847616,"jobs":5,"liquid":3058238300229,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":253351617667,"active":true,"at":1797553703.8847618,"deadline":1797560716.8847616,"jobs":5,"liquid":3168321250202,"reserved":0,"state":"Checking proposal sources"}
+PIPELINE_RESULT {"committee":7,"pin":70,"preparedSeconds":176.750000394,"proposal":1000,"receiptCount":35,"receiptStageSeconds":59.250000118,"resultBytes":27477,"retainedReplyCount":35}
+PIPELINE_RESULT {"committee":13,"pin":70,"preparedSeconds":111.750000264,"proposal":1001,"receiptCount":45,"receiptStageSeconds":77.250000154,"resultBytes":34794,"retainedReplyCount":45}
+PIPELINE_READY {"balanceDecrease":3611566597,"charged":4298998977,"governanceCallsByStage":[2,3,2,4,11,0,0],"peakTemporaryCycles":220228576612,"registryCallsByStage":[0,0,0,0,0,2,65],"seconds":178.500000398}
+ATTENDED paused {"accounted":4298998977,"active":false,"at":1797553725.634762,"deadline":1797560716.8847616,"jobs":7,"liquid":3388040621220,"reserved":0,"state":"Paused"}
+ATTENDED funded {"accounted":4298998977,"active":true,"at":1797553727.3733592,"deadline":1797560716.8847616,"jobs":7,"liquid":3388010492198,"reserved":0,"state":"Scheduled"}
+ATTENDED timer-working-capital-in-use {"accounted":254298998977,"active":true,"at":1797553728.3733592,"deadline":1797560716.8847616,"jobs":8,"liquid":3057628173108,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":254298998977,"active":true,"at":1797553732.3733592,"deadline":1797560716.8847616,"jobs":8,"liquid":3057611790904,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":254298998977,"active":true,"at":1797553733.3733592,"deadline":1797560716.8847616,"jobs":8,"liquid":3057473816541,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":254298998977,"active":true,"at":1797553737.3733592,"deadline":1797560716.8847616,"jobs":8,"liquid":3167555037065,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":254298998977,"active":true,"at":1797553739.3733594,"deadline":1797560716.8847616,"jobs":8,"liquid":3167546845963,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":254298998977,"active":true,"at":1797553743.3733594,"deadline":1797560716.8847616,"jobs":8,"liquid":3057392258444,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":254298998977,"active":true,"at":1797553746.3733594,"deadline":1797560716.8847616,"jobs":8,"liquid":3057327769979,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":254298998977,"active":true,"at":1797553750.3733594,"deadline":1797560716.8847616,"jobs":8,"liquid":3167410572837,"reserved":0,"state":"Checking proposal sources"}
+PIPELINE_SMALL_PAGES {"callsByStage":[1,1,3,4,0,0,0],"seconds":31.750000065}
+ATTENDED timer-working-capital-in-use {"accounted":5094295049,"active":true,"at":1797553766.3733594,"deadline":1797560716.8847616,"jobs":9,"liquid":3277175404567,"reserved":0,"state":"Yielded to interactive review"}
+PIPELINE_FOREGROUND {"calls":3,"seconds":12.750000026,"temporaryCycles":110114084306}
+ATTENDED funded {"accounted":5094295049,"active":true,"at":1797553779.3733594,"deadline":1797560716.8847616,"jobs":9,"liquid":3387119598493,"reserved":0,"state":"Yielded to interactive review"}
+ATTENDED paused {"accounted":5094295049,"active":false,"at":1797553779.3733594,"deadline":1797560716.8847616,"jobs":9,"liquid":3387088843727,"reserved":0,"state":"Paused"}
+ATTENDED funded {"accounted":5094295049,"active":true,"at":1797554682.8733594,"deadline":1797560716.8847616,"jobs":9,"liquid":3387006130027,"reserved":0,"state":"Scheduled"}
+ATTENDED timer-working-capital-in-use {"accounted":255379970823,"active":true,"at":1797554694.8733594,"deadline":1797560716.8847616,"jobs":12,"liquid":3056398133774,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":255379970823,"active":true,"at":1797554703.8733594,"deadline":1797560716.8847616,"jobs":12,"liquid":3056227240288,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":255379970823,"active":true,"at":1797554706.8733594,"deadline":1797560716.8847616,"jobs":12,"liquid":3056174498624,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":255379970823,"active":true,"at":1797554710.8733594,"deadline":1797560716.8847616,"jobs":12,"liquid":3166256701725,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":255379970823,"active":true,"at":1797554712.8733594,"deadline":1797560716.8847616,"jobs":12,"liquid":3056110672545,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":255379970823,"active":true,"at":1797554716.8733594,"deadline":1797560716.8847616,"jobs":12,"liquid":3056094290341,"reserved":0,"state":"Checking proposal sources"}
+PIPELINE_MAINTENANCE discovery=Some(1797554725873359415) registry_head=71 pins=[70,70]
+ATTENDED timer-working-capital-in-use {"accounted":256946376389,"active":true,"at":1797554845.8733597,"deadline":1797560716.8847616,"jobs":19,"liquid":3054576115029,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":256946376389,"active":true,"at":1797554854.8733597,"deadline":1797560716.8847616,"jobs":19,"liquid":3054392088705,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":256946376389,"active":true,"at":1797554857.8733597,"deadline":1797560716.8847616,"jobs":19,"liquid":3054339348968,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":256946376389,"active":true,"at":1797554861.8733597,"deadline":1797560716.8847616,"jobs":19,"liquid":3164421557457,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED timer-working-capital-in-use {"accounted":256946376389,"active":true,"at":1797554863.8733597,"deadline":1797560716.8847616,"jobs":19,"liquid":3054275537998,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":256946376389,"active":true,"at":1797554867.8733597,"deadline":1797560716.8847616,"jobs":19,"liquid":3054259155794,"reserved":0,"state":"Checking proposal sources"}
+PIPELINE_MAINTENANCE discovery=Some(1797554876873359719) registry_head=71 pins=[70,70]
+ATTENDED paused {"accounted":7510967916,"active":false,"at":1797554877.1233597,"deadline":1797560716.8847616,"jobs":19,"liquid":3384458218285,"reserved":0,"state":"Paused"}
+ATTENDED funded {"accounted":257510967916,"active":true,"at":1797554878.1233597,"deadline":1797560716.8847616,"jobs":20,"liquid":3164152010399,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED paused {"accounted":7705732346,"active":false,"at":1797554883.6233597,"deadline":1797560716.8847616,"jobs":20,"liquid":3384288694522,"reserved":0,"state":"Paused"}
+ATTENDED funded {"accounted":7705732346,"active":true,"at":1797560712.7347615,"deadline":1797560716.8847616,"jobs":20,"liquid":3384154282452,"reserved":0,"state":"Scheduled"}
+ATTENDED funded {"accounted":7705732346,"active":true,"at":1797560712.7347615,"deadline":1797560716.8847616,"jobs":20,"liquid":3384150186901,"reserved":0,"state":"Scheduled"}
+ATTENDED funded {"accounted":7705732346,"active":true,"at":1797560712.9847617,"deadline":1797560716.8847616,"jobs":20,"liquid":3384146091350,"reserved":0,"state":"Scheduled"}
+ATTENDED funded {"accounted":7705732346,"active":true,"at":1797560713.2347615,"deadline":1797560716.8847616,"jobs":20,"liquid":3384141995799,"reserved":0,"state":"Scheduled"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560713.4847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3163875128936,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560713.7347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3163871033385,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560713.9847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3163866937834,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560714.2347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3163862842283,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560714.4847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3163858746732,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560714.7347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3163854651181,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560714.9847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3163850555630,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560715.2347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3163846460079,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560715.4847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3163842364528,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560715.7347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3163838268977,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560715.9847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3163834173426,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560716.2347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3163830077875,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560716.4847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3163825982324,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED funded {"accounted":257705732346,"active":true,"at":1797560716.7347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3163821886773,"reserved":0,"state":"Checking proposal sources"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560716.9847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3163769820123,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560717.2347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3163765724572,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560717.4847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3163761629021,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560717.7347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3163757533470,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560717.9847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3163753437919,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560718.2347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3383947893965,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560718.4847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3383943798414,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560718.7347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3383939702863,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560718.9847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3383935607312,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560719.2347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3383931511761,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560719.4847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3383927416210,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560719.7347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3383923320659,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560719.9847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3383919225108,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560720.2347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3383915129557,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560720.4847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3383911034006,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560720.7347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3383906938455,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560720.9847617,"deadline":1797560716.8847616,"jobs":21,"liquid":3383902842904,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED paused {"accounted":257705732346,"active":false,"at":1797560721.2347615,"deadline":1797560716.8847616,"jobs":21,"liquid":3383898747353,"reserved":0,"state":"Pilot deadline reached"}
+ATTENDED_FINAL start=3391678188933 minimum=3054259155794 dispatch_before_job=3391637343773 expiry_minimum=3163753437919 settled=3_383_808_330_433 management_reserved=0
+PIPELINE_CERTIFIED_PAUSE deadline=1797560716884761526
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 111.39s
+
