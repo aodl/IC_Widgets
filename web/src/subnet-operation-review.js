@@ -213,7 +213,8 @@ function findings(data) {
 
 function registryObservationTimes(data) {
   const records = data.technical?.recorded?.registryRecords;
-  const relevant = item => /^(canister_migrations|canister_ranges_|routing_table|subnet_record_)/.test(item);
+  const relevant = item => /^(canister_migrations|canister_ranges_|routing_table|subnet_record_)/.test(item)
+    || (data.creation && /^(node_record_|node_operator_record_|data_center_record_|api_boundary_node_)/.test(item));
   if (records) return records.filter(row => relevant(row.key) && row.receipt?.observedAt)
     .map(row => [row.key, row.receipt.observedAt]);
   return (data.technical?.receipts ?? []).filter(row => relevant(row.item))
@@ -226,7 +227,9 @@ function configuration(data) {
     ? 'Omitted' : flag(data.requested[name])]);
 }
 
-const rosterMapName = (data, role) => `proposal-${data.id}-${role === 'result' ? 'projected-hosting-committee' : role + '-registered-roster'}-registry-${data.pin}.png`;
+const rosterMapName = (data, role) => `proposal-${data.id}-${{
+  result: 'projected-hosting-committee', creation: 'proposed-roster',
+}[role] ?? role + '-registered-roster'}-registry-${data.pin}.png`;
 const topologyHeaders = ['Registered topology', ...mergeTopologyLabels];
 const topologyNote = 'Shares use each full committee. The ≥ sign marks a lower bound when some registrations are unresolved. The two concentration measures count groups needed to reach their stated node thresholds. Geographic distances describe registered locations.';
 const missingTopology = 'Full topology distributions are unavailable in this retained evidence.';
@@ -245,8 +248,9 @@ function rosterMap(roster, data, id) {
   ctx.font = 'bold 24px system-ui';
   ctx.fillText('Proposal #' + data.id + ' · ' + roster.label, 20, 30);
   ctx.font = '16px system-ui';
-  ctx.fillText('Registry ' + data.pin + ' · Subnet ' + roster.scope, 20, 56);
-  ctx.fillText(mapCoverage(geography, true) + ' · Dotted halo: co-located nodes', 20, 80);
+  ctx.fillText('Registry ' + data.pin + (roster.scope ? ' · Subnet ' + roster.scope : ' · Proposed nodes’ registered locations'), 20, 56);
+  ctx.fillText(mapCoverage(geography, true, roster.role === 'creation' ? 'proposed nodes' : undefined)
+    + ' · Dotted halo: co-located nodes', 20, 80);
   ctx.fillText('Case ' + id, 20, 103);
   const projection = mapProjection(view, fitLocations(geography.locations, view));
   const scene = mapScene(geography, projection.project, view);
@@ -280,7 +284,10 @@ export function subnetOperationMarkdown(data, draft, style = {}, rosters = []) {
     ...findings(data).map(escape),
     ...(data.creation ? creationMarkdown(data.creation) : []),
     data.rollout && ['**Target nodes**', ...data.rollout.nodes.map(id => '- [' + id + '](' + dashboardUrl('node', id) + ')')].join('\n'),
-    ...rosters.filter(({ role }) => role === 'result').map(({ role, label }) => '![' + label + '](' + rosterMapName(data, role) + ')'),
+    ...rosters.filter(({ role }) => role === 'result' || role === 'creation').flatMap(({ role, label, members }) => [
+      '![' + label + '](' + rosterMapName(data, role) + ')',
+      role === 'creation' && escape(mapCoverage(mapLocations(members), true, 'proposed nodes') + '.'),
+    ].filter(Boolean)),
     profile && (profile.rows.length ? [markdownTable({ headers: topologyHeaders, rows: profile.rows }), escape(topologyNote),
       ...profile.distributions.filter(item => item.rows.length).map(item =>
         collapsed(escape(item.label) + ' by registered group',
@@ -290,7 +297,8 @@ export function subnetOperationMarkdown(data, draft, style = {}, rosters = []) {
     data.otherFields.length && markdownTable({ headers: ['Additional supplied field', 'Requested value'], rows: data.otherFields }),
     data.merge && data.bracket && data.subnets.length && markdownTable({ headers: ['Subnet', 'Registered members', 'Cooling down', 'Halt at CUP height', 'Halted'],
       rows: data.subnets.map(row => [row.id, String(row.members.length), flag(row.coolingDown), flag(row.haltAtCupHeight), flag(row.isHalted)]) }),
-    ...rosters.filter(({ role }) => role !== 'result').map(({ role, label }) => '[' + label + '](' + rosterMapName(data, role) + ')'),
+    ...rosters.filter(({ role }) => role === 'source' || role === 'destination')
+      .map(({ role, label }) => '[' + label + '](' + rosterMapName(data, role) + ')'),
     ...data.issues.map(escape),
     data.related.length && '**Historically recorded related proposals**',
     ...data.related.map(([id, description]) => '- [#' + id + '](' + dashboardUrl('proposal', id) + ') · ' + escape(description)),
@@ -363,6 +371,17 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
       });
       return roster.png;
     }
+    function addRoster({ role, scope, label, members }, options) {
+      const map = nodeMap({ existing: true, membershipLabel: label + ' members', ...options });
+      maps.push(map);
+      const roster = { role, scope, label, members };
+      rosters.push(roster);
+      map.update({ key: id + '/' + role, members });
+      return [map.section, action('Download ' + label.toLowerCase() + ' PNG', () => void publish(async () => {
+        const bytes = await png(roster);
+        if (active()) saveFile(rosterMapName(data, role), bytes, 'image/png');
+      }))];
+    }
     if (data.merge && data.bracket) {
       const views = styled('div', 'subnet-operation-maps');
       const context = el('details', el('summary', 'Registered input roster maps'), styled('div', 'subnet-operation-maps'));
@@ -372,24 +391,16 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
       for (const [role, scope, label] of roles) {
         const subnet = data.subnets.find(row => row.id === scope);
         if (!subnet) continue;
-        const map = nodeMap({ existing: true, membershipLabel: label + ' members' });
-        maps.push(map);
         const point = new Map(subnet.points.map(item => [item.id, item]));
         const labels = shortIds(subnet.members);
         const members = subnet.members.map(id => ({ id, role: 'Retained', label: labels.get(id), ...point.get(id) }));
-        const roster = { role, scope, label, members };
-        rosters.push(roster);
         const target = role === 'result' ? views : inputViews;
-        target.append(el('section', el('h3', roster.label, ' · ', dashboardLink('subnet', scope, scope.slice(0, 5))),
+        target.append(el('section', el('h3', label, ' · ', dashboardLink('subnet', scope, scope.slice(0, 5))),
           el('p', subnet.members.length + ' registered members at Registry ' + data.pin),
           data.geographyObserved && el('p', 'Pinned location replies observed ' + data.geographyObserved + '.'),
-          map.section, action('Download ' + roster.label.toLowerCase() + ' PNG', () => void publish(async () => {
-            const bytes = await png(roster);
-            if (active()) saveFile(rosterMapName(data, role), bytes, 'image/png');
-          })),
+          ...addRoster({ role, scope, label, members }),
           role !== 'result' && subnet.diversity.length ? table(['Registered group', 'Unresolved members', 'Distinct groups'],
             subnet.diversity.map(([dimension, ...counts]) => [dimensionLabels[dimension] ?? dimension, ...counts])) : null));
-        map.update({ key: id + '/' + role, members });
       }
       if (views.childElementCount) content.append(views);
       if (profile) {
@@ -403,7 +414,23 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
       }
       if (inputViews.childElementCount) content.append(context);
     }
-    if (data.creation) content.append(...renderCreation(data.creation));
+    if (data.creation) {
+      const { points, members: ids } = data.creation;
+      const locations = new Map(points?.map(item => [item.id, item]));
+      const labels = shortIds(ids);
+      const members = ids.map(id => ({ id, role: 'Retained', label: labels.get(id), ...locations.get(id) }));
+      if (mapLocations(members).mapped) {
+        const label = 'Proposed roster map';
+        content.append(el('details', el('summary', label),
+          el('p', 'Locations are registered at Registry ' + data.pin + ' for the nodes named in the executable.'),
+          ...addRoster({ role: 'creation', label, members }, {
+            membershipLabel: 'Proposed roster', memberLabel: 'Proposed node', population: 'proposed nodes',
+          })));
+      } else if (points) {
+        content.append(el('p', 'Registered locations are unavailable for the proposed roster at this pin.'));
+      }
+      content.append(...renderCreation(data.creation));
+    }
     const preview = styled('article', 'markdown-preview');
     const generated = markdownCopyField();
     const vote = Object.assign(el('input'), { value: draft.vote ?? pendingVote, maxLength: 80 });
@@ -478,7 +505,9 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
         for (const roster of rosters) files.push([rosterMapName(data, roster.role), await png(roster)]);
         const rosterEntries = await Promise.all(rosters.map(async ({ role, scope, members }) => [role, {
           subnet: scope, image: rosterMapName(data, role), members: members.length,
-          basis: role === 'result' ? 'projected hosting from observed destination roster' : 'observed registered roster',
+          basis: role === 'result' ? 'projected hosting from observed destination roster'
+            : role === 'creation' ? 'proposed roster from the executable' : 'observed registered roster',
+          ...(role === 'creation' && { located: mapLocations(members).mapped }),
           rosterSha256: await sha256(encode.encode(JSON.stringify(members.map(member => member.id)))),
         }]));
         const manifest = { schema: 'ic-widgets-subnet-operation-package/1', proposal: data.id, registry: data.pin,

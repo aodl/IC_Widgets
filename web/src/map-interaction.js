@@ -72,9 +72,9 @@ let nextId = 0;
  * Mount an IC Node Map with a producer-defined geographic scope. The map only
  * receives registered nodes, optional comparison country groups and a view key.
  */
-export function nodeMap({ existing = false, membershipLabel = 'Subnet members' } = {}) {
+export function nodeMap({ existing = false, membershipLabel = 'Subnet members', memberLabel = 'Member', population } = {}) {
   const siteCounts = site => site.count ? membershipLabel + ': ' + site.count.text : '';
-  const roleLabel = role => existing ? 'Member' : roles[role].label;
+  const roleLabel = role => existing ? memberLabel : roles[role].label;
   let geography = mapLocations([]);
   let view = world;
   let scope;
@@ -258,7 +258,7 @@ export function nodeMap({ existing = false, membershipLabel = 'Subnet members' }
     if (selected !== undefined && !visible.has(selected)) close(panel.contains(document.activeElement));
     else if (refreshPanel) renderPanel();
     renderTooltip();
-    caption.textContent = scope ? mapCoverage(geography, existing) : reason ?? 'Registered locations appear as evidence loads.';
+    caption.textContent = scope ? mapCoverage(geography, existing, population) : reason ?? 'Registered locations appear as evidence loads.';
     frame.dataset.changedSiteLabels = scene.labels.filter(label => label.site).map(label => label.text).join(' | ');
     overflow.textContent = scene.overflow.length ? 'Changed sites outside map labels: ' + scene.overflow.map(siteLabel).join(' · ') : '';
   }

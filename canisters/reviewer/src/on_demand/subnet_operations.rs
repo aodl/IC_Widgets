@@ -65,6 +65,7 @@ struct ProposedSubnet {
 struct CreationEvidence {
     topology: RegisteredTopology,
     nodes: Vec<CreationNode>,
+    points: Option<Vec<(Principal, f64, f64, String)>>,
     listed_subnets: Option<u32>,
     checked_subnets: u32,
 }
@@ -387,6 +388,7 @@ async fn creation_context(
     };
     Ok(CreationEvidence {
         topology: describe_subnet(&evidence, &instruction.members, instruction.subnet_type),
+        points: Some(registered_points(&graph, &instruction.members)),
         listed_subnets: coverage.listed,
         checked_subnets: coverage.checked,
         nodes: instruction
@@ -402,6 +404,28 @@ async fn creation_context(
             })
             .collect(),
     })
+}
+
+fn registered_points(
+    graph: &RegistryGraph,
+    members: &[Principal],
+) -> Vec<(Principal, f64, f64, String)> {
+    members
+        .iter()
+        .filter_map(|id| {
+            let node = graph.nodes.get(id)?.value()?;
+            let operator = graph.operators.get(&node.operator?)?.value()?;
+            let key = nexus_review_engine::data_center_key(&operator.data_center)?;
+            let center = graph.data_centers.get(&key)?.value()?;
+            let point = center.coordinates.as_ref()?;
+            Some((
+                *id,
+                f64::from(point.latitude_e7) / 10_000_000.0,
+                f64::from(point.longitude_e7) / 10_000_000.0,
+                operator.data_center.clone(),
+            ))
+        })
+        .collect()
 }
 
 async fn context(
@@ -496,23 +520,7 @@ async fn context(
                         compare_membership(&evidence, &row.members, &row.members, row.kind)
                             .baseline,
                     );
-                    row.points = row
-                        .members
-                        .iter()
-                        .filter_map(|id| {
-                            let node = graph.nodes.get(id)?.value()?;
-                            let operator = graph.operators.get(&node.operator?)?.value()?;
-                            let key = nexus_review_engine::data_center_key(&operator.data_center)?;
-                            let center = graph.data_centers.get(&key)?.value()?;
-                            let point = center.coordinates.as_ref()?;
-                            Some((
-                                *id,
-                                f64::from(point.latitude_e7) / 10_000_000.0,
-                                f64::from(point.longitude_e7) / 10_000_000.0,
-                                operator.data_center.clone(),
-                            ))
-                        })
-                        .collect();
+                    row.points = registered_points(&graph, &row.members);
                 }
             } else {
                 output

@@ -982,6 +982,9 @@ export const idlFactory = ({ IDL }) => {
     'listed_subnets' : IDL.Opt(IDL.Nat32),
     'nodes' : IDL.Vec(CreationNode),
     'topology' : RegisteredTopology,
+    'points' : IDL.Opt(
+      IDL.Vec(IDL.Tuple(IDL.Principal, IDL.Float64, IDL.Float64, IDL.Text))
+    ),
   });
   const CreateSubnetInstruction = IDL.Record({
     'requested_subnet_id' : IDL.Opt(IDL.Principal),
