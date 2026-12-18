@@ -110,6 +110,30 @@ def archive_review(archive, lead, observation, draft, job):
     with tempfile.TemporaryDirectory(dir=job) as temporary:
         staged = Path(temporary) / "review"
         staged.mkdir()
+        map_notes = []
+        maps = observation.get("maps", [])
+        if not isinstance(maps, list) or len(maps) > 2:
+            raise ValueError("Unexpected browser map records")
+        for index, item in enumerate(maps, 1):
+            if not isinstance(item, dict):
+                raise ValueError("Unexpected browser map record")
+            if "error" in item:
+                map_notes.append("A native map export could not be verified. The browser observation records the attempted control.")
+                continue
+            file = f"map-{index}.png"
+            named = re.fullmatch(rf"proposal-{proposal}-[a-z0-9-]+-registry-([0-9]+)"
+                                 r"(?:-(?:observed|projected))?\.png", item.get("name", ""))
+            if item.get("file") != file or not named or item.get("pin") != named[1]:
+                raise ValueError("Native map does not match the selected proposal")
+            source = job / file
+            if source.is_symlink() or not source.is_file() or not 8 < source.stat().st_size <= 4 * 1024 * 1024:
+                raise ValueError("Unexpected native map size or file type")
+            contents = source.read_bytes()
+            if not contents.startswith(b"\x89PNG\r\n\x1a\n") or len(contents) != item.get("bytes") \
+                    or hashlib.sha256(contents).hexdigest() != item.get("sha256"):
+                raise ValueError("Native map bytes disagree with the browser observation")
+            (staged / file).write_bytes(contents)
+            map_notes.append(f"See the [native map export]({file}) labelled Registry {named[1]}.")
         (staged / "review.md").write_text(
             f"# Proposal {proposal}\n\n**Vote: PENDING**\n\n"
             f"Incomplete draft for reviewer verification.\n\n"
@@ -120,6 +144,7 @@ def archive_review(archive, lead, observation, draft, job):
             "See the [browser observation](browser.json) for the displayed scope and lifecycle. "
             "A separately verified historical Registry pin is unavailable unless established in the captured material.\n\n"
             + draft["ux"].strip() + "\n"
+            + ("\n" + " ".join(dict.fromkeys(map_notes)) + "\n" if map_notes else "")
             + (f"\n[Existing capability item](https://github.com/aodl/IC_Widgets/pull/{gap['candidate_pr']})\n" if gap else ""))
         for name in ("browser.json", "nexus.png"):
             (staged / name).write_bytes((job / name).read_bytes())
@@ -140,7 +165,7 @@ def publish():
     paths = run(["git", "ls-files", "--others", "--exclude-standard", ARCHIVE]).splitlines()
     if paths:
         if not all(re.fullmatch(rf"{ARCHIVE}/[1-9][0-9]*/\d{{4}}-\d{{2}}-\d{{2}}-[a-f0-9]{{12}}/"
-                                r"(?:review\.md|evidence-and-ux\.md|browser\.json|nexus\.png|handoff\.json)", p) for p in paths):
+                                r"(?:review\.md|evidence-and-ux\.md|browser\.json|nexus\.png|handoff\.json|map-[12]\.png)", p) for p in paths):
             raise ValueError("Unexpected untracked archive files")
         run(["git", "add", "--", *paths])
         run(["git", "commit", "-m", "Archive a scheduled Nexus proposal review", "--", *paths])
