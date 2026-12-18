@@ -9,6 +9,6 @@ IC Widgets reviews NNS Subnet Membership, API Boundary membership and Firewall c
 | Understand evidence, IC source interfaces and component ownership | [Architecture](docs/ARCHITECTURE.md) and [source manifest](docs/SOURCES.md) |
 | Work with a historical case or reproduce in a disposable environment | [Review fixtures](docs/review-fixtures/README.md) and [local web build](web/README.md) |
 | Verify packages and plan a qualified release | [Operations](docs/OPERATIONS.md) |
-| Follow new Governance leads, review drafts and the development queue | [Governance development and review archive](https://github.com/aodl/IC_Widgets/pull/47) |
+| Follow Governance leads, review drafts and release progress | [Current development queue](https://github.com/aodl/IC_Widgets/blob/codex/governance-development-monitor/docs/GOVERNANCE_DEVELOPMENT.md#current-queue) and [Proposal review archive](https://github.com/aodl/IC_Widgets/blob/codex/governance-development-monitor/docs/proposal-reviews/README.md) |
 
 Use the pinned Rust, Wasm and Protobuf toolchain. `cargo test --locked --workspace` runs the Rust tests. `npm --prefix web test` runs the frontend tests. `./scripts/test-m0.sh` runs the local integration suite with its PocketIC and Candid tooling. Existing crate names, deployment aliases and original release material support reproducibility.
