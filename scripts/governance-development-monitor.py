@@ -214,6 +214,12 @@ def observe(read, previous, now, cap, read_one):
             updated[key] = row
         elif key in updated:
             del updated[key]
+    lifecycle_times = dict(previous.get("lifecycle_observed_at", {}))
+    previous_scan = previous.get("last_successful_check")
+    if not lifecycle_times and previous_scan:
+        for proposal in previous.get("accepting_ids", []) + previous.get("undecided_ids", []):
+            lifecycle_times[str(proposal)] = previous_scan
+    lifecycle_times.update({str(key): now.isoformat() for key in available if key in updated})
     recent = set(sorted(updated, reverse=True)[:256])
     retained_ids = active_ids | recent
     return {
@@ -223,6 +229,7 @@ def observe(read, previous, now, cap, read_one):
         "accepting_ids": sorted(row["id"] for row in accepting),
         "proposals": [updated[key] for key in sorted(updated) if key in retained_ids],
         "change_observed_at": {k: v for k, v in change_times.items() if int(k) in retained_ids},
+        "lifecycle_observed_at": {k: v for k, v in lifecycle_times.items() if int(k) in retained_ids},
         "directed_observed_seconds": {k: v for k, v in directed_times.items() if int(k) in retained_ids},
         "unverified_lifecycle_ids": sorted(pending_lifecycle - available.keys()),
     }, {"source_queries": hc + uc + ac + len(directed), "changes": changes, "directed_errors": directed_errors}

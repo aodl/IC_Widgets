@@ -1,0 +1,71 @@
+{
+  "145703": {
+    "subject": "Unpause canister migrations",
+    "revision": "2026-12-17",
+    "ready": true,
+    "executable": "22c481e43d17dd1ecb9568523b27a5fc013c293e521c72eb0245d30730129b28",
+    "concerns": "Current migration intake and individual outcomes are unverified."
+  },
+  "145747": {
+    "subject": "Update one API Boundary Node",
+    "revision": "2026-12-17",
+    "ready": true,
+    "concerns": "No earlier configured version, running version or operational health observation."
+  },
+  "145762": {
+    "subject": "Update two API Boundary Nodes to replica version 9d7a33f",
+    "revision": "2026-12-17-technical",
+    "ready": true,
+    "concerns": "No earlier configured versions, running versions or health observations.",
+    "forumCopy": true
+  },
+  "145693": {
+    "subject": "Extragone provider-principal change",
+    "reviewDate": "2026-12-14",
+    "published": {
+      "forum": "https://forum.dfinity.org/t/extragone-change-of-node-provider-principal/76745/8"
+    },
+    "concerns": "Provider continuity depends on separately attributed supporting evidence."
+  },
+  "145694": {
+    "subject": "Extragone provider-principal change for the related operator",
+    "reviewDate": "2026-12-14",
+    "published": {
+      "forum": "https://forum.dfinity.org/t/extragone-change-of-node-provider-principal/76745/8"
+    },
+    "concerns": "Provider continuity depends on separately attributed supporting evidence."
+  },
+  "145695": {
+    "subject": "Replace a node in subnet x4jtx",
+    "reviewDate": "2026-12-14",
+    "published": {
+      "forum": "https://forum.dfinity.org/t/subnet-management-x4jtx-2nd-sev/74411/19",
+      "X map": "https://x.com/AODLorimer/status/2132553716381462795"
+    },
+    "concerns": "Catch-up relied on a separately attributed operational confirmation."
+  },
+  "145700": {
+    "subject": "Remove node operators",
+    "reviewDate": "2026-12-14",
+    "published": {
+      "forum": "https://forum.dfinity.org/t/the-way-forward-for-gen1-nodes-mainnet-needs-and-cloud-engine-opportunities/75574/129"
+    },
+    "concerns": "The external node collection did not establish authenticated complete Registry coverage."
+  },
+  "145701": {
+    "subject": "Remove node operators",
+    "reviewDate": "2026-12-14",
+    "published": {
+      "forum": "https://forum.dfinity.org/t/the-way-forward-for-gen1-nodes-mainnet-needs-and-cloud-engine-opportunities/75574/129"
+    },
+    "concerns": "The external node collection did not establish authenticated complete Registry coverage."
+  },
+  "145702": {
+    "subject": "Remove node operators",
+    "reviewDate": "2026-12-14",
+    "published": {
+      "forum": "https://forum.dfinity.org/t/the-way-forward-for-gen1-nodes-mainnet-needs-and-cloud-engine-opportunities/75574/129"
+    },
+    "concerns": "The external node collection did not establish authenticated complete Registry coverage."
+  }
+}

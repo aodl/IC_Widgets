@@ -144,6 +144,33 @@ def archive_review(archive, lead, observation, draft, job):
             f"Incomplete draft for reviewer verification.\n\n"
             f"[Proposal {proposal}](https://dashboard.internetcomputer.org/proposal/{proposal})\n\n"
             + draft["findings"].strip() + "\n\n" + draft["limitations"].strip() + "\n")
+        proposal_url = f"https://dashboard.internetcomputer.org/proposal/{proposal}"
+        forum = list(dict.fromkeys(link for link in observation.get("forumThreads", [])
+                                  if re.fullmatch(r"https://forum\.dfinity\.org/t/[a-z0-9-]+/\d+(?:/\d+)?", link)))[:4]
+        package = [
+            "# Publication package", "",
+            "[Copy the PENDING draft](review.md) for consideration. The draft still needs human verification.",
+            "No external publication is recorded here.", "",
+            f"- [Governance proposal]({proposal_url}) and [evidence and UX notes](evidence-and-ux.md).",
+            "- Material verification gaps are listed in the draft.", "",
+        ]
+        if forum:
+            package += ["Forum discussion links shown by the review. Verify the intended thread before publishing.", "",
+                        *[f"- [Forum discussion]({link})" for link in forum], ""]
+        else:
+            package += ["The capture did not identify an intended forum discussion.", ""]
+        verified_maps = [item for item in maps if "error" not in item]
+        if verified_maps:
+            package += ["## Maps and proposed X post", ""]
+            for item in verified_maps:
+                package.append(f"- [Native map]({item['file']}) at Registry {item['pin']}.")
+            pins = ", ".join(dict.fromkeys(item["pin"] for item in verified_maps))
+            package += ["", f"Map evidence for NNS proposal {proposal} at Registry {pins}. "
+                        f"See the proposal for the requested change. {proposal_url}", "",
+                        "Attach only the map whose role and Registry pin match the review.", ""]
+        elif maps:
+            package += ["A native map could not be verified. The screenshot is walkthrough evidence.", ""]
+        (staged / "publication.md").write_text("\n".join(package))
         (staged / "evidence-and-ux.md").write_text(
             f"# Evidence and live walkthrough\n\nObserved {observation['checkedAt']} through production Network Nexus. "
             "See the [browser observation](browser.json) for the displayed scope and lifecycle. "
@@ -153,7 +180,8 @@ def archive_review(archive, lead, observation, draft, job):
             + (f"\n[Existing capability item](https://github.com/aodl/IC_Widgets/pull/{gap['candidate_pr']})\n" if gap else ""))
         for name in ("browser.json", "nexus.png"):
             (staged / name).write_bytes((job / name).read_bytes())
-        (staged / "handoff.json").write_text(json.dumps({"identity": identity, "lead": lead}, indent=2) + "\n")
+        (staged / "handoff.json").write_text(json.dumps({"identity": identity, "lead": lead,
+                                                                  "concerns": draft["limitations"].strip()}, indent=2) + "\n")
         staged.rename(chapter)
     return chapter
 
@@ -170,7 +198,7 @@ def publish():
     paths = run(["git", "ls-files", "--others", "--exclude-standard", ARCHIVE]).splitlines()
     if paths:
         if not all(re.fullmatch(rf"{ARCHIVE}/[1-9][0-9]*/\d{{4}}-\d{{2}}-\d{{2}}-[a-f0-9]{{12}}/"
-                                r"(?:review\.md|evidence-and-ux\.md|browser\.json|nexus\.png|handoff\.json|map-[12]\.png)", p) for p in paths):
+                                r"(?:review\.md|publication\.md|evidence-and-ux\.md|browser\.json|nexus\.png|handoff\.json|map-[12]\.png)", p) for p in paths):
             raise ValueError("Unexpected untracked archive files")
         run(["git", "add", "--", *paths])
         run(["git", "commit", "-m", "Archive a scheduled Nexus proposal review", "--", *paths])

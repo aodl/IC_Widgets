@@ -114,9 +114,12 @@ try {
   }
   const maps = reviewView ? await retainReviewMaps(reviewPage, reviewView, inspector, proposal,
     directory, 145000 - (performance.now() - started)) : [];
+  const forumThreads = reviewView ? [...new Set(await reviewView.locator('a[href^="https://forum.dfinity.org/t/"]').evaluateAll(
+    links => links.map(link => link.getAttribute('href')).filter(
+      href => /^https:\/\/forum\.dfinity\.org\/t\/[a-z0-9-]+\/\d+(?:\/\d+)?$/i.test(href))))].slice(0, 4) : [];
   await page.screenshot({ path: directory + '/nexus.png', timeout: 10000 });
   await writeFile(directory + '/browser.json', JSON.stringify({
-    proposal, checkedAt: new Date().toISOString(), nexus, discovery, discovered, reviewRoute, review, updates, maps,
+    proposal, checkedAt: new Date().toISOString(), nexus, discovery, discovered, reviewRoute, review, updates, maps, forumThreads,
   }, null, 2) + '\n');
 } finally {
   await browser.close();

@@ -42,6 +42,10 @@ class ReviewHandoffTests(unittest.TestCase):
             self.assertEqual((chapter / "nexus.png").read_bytes(), b"screenshot")
             self.assertIn("[native map export](map-1.png) labelled Registry 67096", (chapter / "evidence-and-ux.md").read_text())
             self.assertFalse((chapter / "map-2.png").exists())
+            package = (chapter / "publication.md").read_text()
+            self.assertIn("[Native map](map-1.png) at Registry 67096", package)
+            self.assertIn("proposed X post", package)
+            self.assertIn(draft["limitations"], (chapter / "handoff.json").read_text())
             other = proposal(43)
             with self.assertRaisesRegex(ValueError, "does not match the selected proposal"):
                 handoff.archive_review(archive, other, observation | {"proposal": "43"}, draft, job)
