@@ -132,6 +132,7 @@ fn creation_inspection_uses_the_selected_roster_and_no_cold_subnet_survey() {
     struct Evidence {
         topology: RegisteredTopology,
         checked_subnets: u32,
+        points: Option<Vec<(Principal, f64, f64, String)>>,
     }
     #[derive(CandidType, Deserialize)]
     struct ProposedSubnet {
@@ -239,6 +240,16 @@ fn creation_inspection_uses_the_selected_roster_and_no_cold_subnet_survey() {
     let evidence = proposed.evidence.unwrap();
     assert_eq!(evidence.topology.member_count, 2);
     assert_eq!(evidence.checked_subnets, 0);
+    let points = evidence.points.unwrap();
+    assert_eq!(
+        points.iter().map(|point| point.0).collect::<Vec<_>>(),
+        requested
+    );
+    assert!(
+        points
+            .iter()
+            .all(|(_, lat, lon, dc)| { lat.abs() <= 90.0 && lon.abs() <= 180.0 && !dc.is_empty() })
+    );
     proposal.status = 4;
     proposal.executed_timestamp_seconds = proposal.proposal_timestamp_seconds + 60;
     let executed = capture(&proposal);

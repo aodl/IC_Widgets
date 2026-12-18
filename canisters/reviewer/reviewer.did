@@ -256,6 +256,7 @@ type CreationEvidence = record {
   listed_subnets : opt nat32;
   nodes : vec CreationNode;
   topology : RegisteredTopology;
+  points : opt vec record { principal; float64; float64; text };
 };
 type CreationNode = record {
   node : principal;

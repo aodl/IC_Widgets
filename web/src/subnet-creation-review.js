@@ -19,9 +19,13 @@ export function creationReview({ instruction, evidence }, pin, bracket) {
   const checked = accepted?.checked_subnets;
   const listed = accepted && option(accepted.listed_subnets);
   const complete = listed > 0 && checked === listed;
+  const points = accepted && option(accepted.points ?? []);
   return {
     members, type: types[instruction.subnet_type] ?? 'Unrecognised subnet type', consensus,
     requestedId: identity(instruction.requested_subnet_id), dkgSubnet: identity(instruction.initial_dkg_subnet_id),
+    ...(points && { points: points
+      .filter(([, lat, lon]) => Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
+      .map(([id, lat, lon, dc]) => ({ id: principal(id), dc, point: { lat, lon } })) }),
     ...(accepted && { topology: accepted.topology, checked, listed, complete, nodes: accepted.nodes.map(node => ({
       id: principal(node.node), registered: option(node.registered), boundary: option(node.api_boundary),
       subnets: node.observed_subnets.map(principal),

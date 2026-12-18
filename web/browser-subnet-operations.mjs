@@ -71,9 +71,14 @@ function creation(id, kind, bracket = true) {
   const body = inspection(id, 'config');
   const row = body.Ok.outcome.Ok;
   const members = fixture.subnets[0].members.map(principal);
+  const located = fixture.subnets[0].points.filter(row => row.point && row.dc).slice(0, 2)
+    .map(row => [principal(row.id), row.point.lat, row.point.lon, row.dc]);
+  assert.equal(located.length, 2);
+  const unlocated = members.find(member => located.every(([node]) => node.toText() !== member.toText()));
   Object.assign(row, { operation: [], function: [1], lifecycle_bracket: bracket, subnets: [],
     creation: [{ instruction: { members, subnet_type: kind, requested_subnet_id: [], initial_dkg_subnet_id: [] },
       evidence: [{ topology: fixtureTopology(fixture.subnets[0]), listed_subnets: [129], checked_subnets: 2,
+        points: [[...located, [src, 1, 2, 'outside-roster'], [unlocated, 91, 2, 'invalid-location']]],
         nodes: members.map((node, index) => ({ node, registered: [true], api_boundary: [index === 1],
           observed_subnets: index === 0 ? [src] : [] })) }],
     }],
@@ -203,7 +208,7 @@ try {
     };
     const returnLive = () => button('Return to live review').click();
     async function download(name) {
-      const downloaded = page.waitForEvent('download');
+      const downloaded = page.waitForEvent('download', { timeout: publicationTimeout });
       await button(name).first().click();
       const file = await downloaded;
       return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) };
@@ -511,6 +516,13 @@ try {
     assert.equal(await review.locator('.topology-dimension').getByText('Groups over one third').count(), 0);
     await review.getByText('Proposed roster topology', { exact: true }).evaluate(el => el.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: output + '/' + profile + '-creation-topology.png' });
+    const mapCalls = calls.length;
+    const map = review.getByText('Proposed roster map', { exact: true });
+    await map.click();
+    await review.getByText('13 proposed nodes · 2/13 located', { exact: true }).waitFor();
+    await map.evaluate(el => el.scrollIntoView({ block: 'start' }));
+    await page.screenshot({ path: output + '/' + profile + '-creation-map.png' });
+    const png = await download('Download proposed roster map PNG');
     await button('Prepare and retain ZIP').click();
     await waitForPreparation();
     const creationPath = output + '/' + profile + '-creation.zip';
@@ -519,11 +531,24 @@ try {
     assert.match(createdReview, /proposes a Cloud Engine subnet with 13 nodes/);
     assert.match(createdReview, /These are proposed nodes/);
     assert.doesNotMatch(createdReview, /Groups over one third/);
+    const creationManifest = JSON.parse(unzip(creationPath, 'manifest.json'));
+    const creationMap = creationManifest.rosters.creation;
+    assert.equal(creationMap.subnet, undefined);
+    assert.equal(creationMap.basis, 'proposed roster from the executable');
+    assert.equal(creationMap.members, 13);
+    assert.equal(creationMap.located, 2);
+    assert.equal(creationMap.rosterSha256, digest(JSON.stringify(fixture.subnets[0].members)));
+    assert.equal(creationMap.image, png.name);
+    assert.equal(creationManifest.files[png.name], digest(png.bytes));
+    assert.deepEqual(unzip(creationPath, png.name), png.bytes);
+    assert.match(createdReview, /13 proposed nodes · 2\/13 located/);
+    assert.equal(calls.length, mapCalls);
     reply = creation('900002', 1, false);
     await start('900002');
     await heading.getByText('#900002', { exact: true }).waitFor();
     await review.getByText(/No bracketed Registry evidence establishes/).first().waitFor();
     assert.equal(await review.getByText('Proposed roster topology', { exact: true }).count(), 0);
+    assert.equal(await review.getByText('Proposed roster map', { exact: true }).count(), 0);
     mode = 'config';
     await start('145483');
     await heading.getByText('#145483', { exact: true }).waitFor();
