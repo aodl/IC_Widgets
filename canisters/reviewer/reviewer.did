@@ -245,6 +245,24 @@ type CompletedReview = record {
 };
 type ConcentrationRule = variant { GreaterThanOneThird; FaultBudgetPlusOne };
 type Coordinates = record { longitude_e7 : int32; latitude_e7 : int32 };
+type CreateSubnetInstruction = record {
+  requested_subnet_id : opt principal;
+  members : vec principal;
+  initial_dkg_subnet_id : opt principal;
+  subnet_type : int32;
+};
+type CreationEvidence = record {
+  checked_subnets : nat32;
+  listed_subnets : opt nat32;
+  nodes : vec CreationNode;
+  topology : RegisteredTopology;
+};
+type CreationNode = record {
+  node : principal;
+  observed_subnets : vec principal;
+  api_boundary : opt bool;
+  registered : opt bool;
+};
 type DataCenter = record {
   registered_owner : text;
   registered_region : text;
@@ -1030,6 +1048,7 @@ type ProposalInspection = record {
   title : opt text;
   migration_overlap : opt vec MigrationRange;
   function : opt int32;
+  creation : opt ProposedSubnet;
   subnets : vec ObservedSubnet;
   lifecycle_bracket : bool;
   records : vec RegistryRead;
@@ -1066,6 +1085,10 @@ type ProposalText = record {
   title : opt text;
   truncated : bool;
   summary : text;
+};
+type ProposedSubnet = record {
+  evidence : opt CreationEvidence;
+  instruction : CreateSubnetInstruction;
 };
 type ProviderObservation = record {
   source : WireEvidence;

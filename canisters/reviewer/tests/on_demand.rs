@@ -112,6 +112,151 @@ fn review(
 
 #[test]
 #[ignore = "run through scripts/test-m0.sh to build Wasms and start PocketIC"]
+fn creation_inspection_uses_the_selected_roster_and_no_cold_subnet_survey() {
+    use nexus_ic_sources::governance::ExecuteNnsFunction;
+    use nexus_ic_sources::subnet_operations::CreateSubnetInstruction;
+    use nexus_review_engine::RegisteredTopology;
+    use serde::Deserialize;
+
+    #[derive(CandidType, Deserialize)]
+    enum SubnetType {
+        #[serde(rename = "application")]
+        Application,
+    }
+    #[derive(CandidType)]
+    struct Instruction {
+        node_ids: Vec<Principal>,
+        subnet_type: SubnetType,
+    }
+    #[derive(CandidType, Deserialize)]
+    struct Evidence {
+        topology: RegisteredTopology,
+        checked_subnets: u32,
+    }
+    #[derive(CandidType, Deserialize)]
+    struct ProposedSubnet {
+        instruction: CreateSubnetInstruction,
+        evidence: Option<Evidence>,
+    }
+    // A narrow client projection proves it need not decode unrelated evidence.
+    #[derive(CandidType, Deserialize)]
+    struct Inspection {
+        creation: Option<ProposedSubnet>,
+        lifecycle_bracket: bool,
+    }
+
+    assert!(enabled());
+    let pic = PocketIcBuilder::new()
+        .with_nns_subnet()
+        .with_application_subnet()
+        .build();
+    let controller = id(90, 1);
+    let caller = id(90, 2);
+    let topology = pic.topology();
+    let fixture =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_nns().unwrap());
+    let reviewer =
+        pic.create_canister_on_subnet(Some(controller), None, topology.get_app_subnets()[0]);
+    pic.install_canister(
+        fixture,
+        wasm("target/wasm32-unknown-unknown/release/nexus_source_fixture.wasm"),
+        encode_args(()).unwrap(),
+        Some(controller),
+    );
+    call::<()>(
+        &pic,
+        fixture,
+        controller,
+        "load_voting_reference",
+        encode_args(()).unwrap(),
+    );
+    pic.install_canister(
+        reviewer,
+        wasm(".local/reviewer-fixture.wasm"),
+        encode_one(Some(Sources {
+            registry: fixture,
+            governance: fixture,
+        }))
+        .unwrap(),
+        Some(controller),
+    );
+    let original = include_bytes!("../../../tests/source-fixture/data/144954/governance.didbin");
+    let mut proposal = decode_candid::<Option<ProposalInfo>>(original)
+        .unwrap()
+        .unwrap();
+    let action = governance::membership(proposal.executable().unwrap())
+        .unwrap()
+        .unwrap();
+    let MembershipAction::Change { add, remove, .. } = action else {
+        panic!("the reference must contain a Membership change");
+    };
+    let requested = vec![add[0], remove[0]];
+    proposal.status = 1;
+    proposal.executed_timestamp_seconds = 0;
+    let instruction = Instruction {
+        node_ids: requested.clone(),
+        subnet_type: SubnetType::Application,
+    };
+    proposal.proposal.as_mut().unwrap().action =
+        Some(governance::Action::ExecuteNnsFunction(ExecuteNnsFunction {
+            nns_function: 1,
+            payload: encode_one(instruction).unwrap(),
+        }));
+    let capture = |proposal: &ProposalInfo| {
+        call::<()>(
+            &pic,
+            fixture,
+            controller,
+            "set_demo_proposal",
+            encode_args((144_954u64, encode_one(Some(proposal)).unwrap())).unwrap(),
+        );
+        call::<Result<LiveResponse<Inspection>, String>>(
+            &pic,
+            reviewer,
+            caller,
+            "inspect_proposal_operation",
+            encode_one(144_954u64).unwrap(),
+        )
+        .unwrap()
+    };
+    let open = capture(&proposal);
+    assert!(open.registry_version.is_some());
+    assert!(
+        open.receipts
+            .iter()
+            .any(|receipt| receipt.method == "get_value")
+    );
+    assert!(
+        open.receipts
+            .iter()
+            .all(|receipt| !receipt.item.starts_with("subnet_record_"))
+    );
+    let open = open.outcome.unwrap();
+    assert!(open.lifecycle_bracket);
+    let proposed = open.creation.unwrap();
+    assert_eq!(proposed.instruction.members, requested);
+    assert_eq!(proposed.instruction.requested_subnet_id, None);
+    let evidence = proposed.evidence.unwrap();
+    assert_eq!(evidence.topology.member_count, 2);
+    assert_eq!(evidence.checked_subnets, 0);
+    proposal.status = 4;
+    proposal.executed_timestamp_seconds = proposal.proposal_timestamp_seconds + 60;
+    let executed = capture(&proposal);
+    assert_eq!(executed.usage.calls, 1);
+    assert!(executed.registry_version.is_none());
+    assert!(
+        executed
+            .outcome
+            .unwrap()
+            .creation
+            .unwrap()
+            .evidence
+            .is_none()
+    );
+}
+
+#[test]
+#[ignore = "run through scripts/test-m0.sh to build Wasms and start PocketIC"]
 fn public_sessions_are_isolated_and_share_a_finite_work_budget() {
     use nexus_review_engine::ProposalEvidence;
     use nexus_reviewer::{DetailKeys, DetailRecords};

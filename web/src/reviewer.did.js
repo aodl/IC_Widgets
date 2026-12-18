@@ -966,6 +966,33 @@ export const idlFactory = ({ IDL }) => {
     'trace' : IDL.Vec(IDL.Principal),
     'range' : CanisterRange,
   });
+  const CreationNode = IDL.Record({
+    'node' : IDL.Principal,
+    'observed_subnets' : IDL.Vec(IDL.Principal),
+    'api_boundary' : IDL.Opt(IDL.Bool),
+    'registered' : IDL.Opt(IDL.Bool),
+  });
+  const RegisteredTopology = IDL.Record({
+    'distances' : Distances,
+    'distributions' : IDL.Vec(IDL.Tuple(Dimension, Distribution)),
+    'member_count' : IDL.Nat32,
+  });
+  const CreationEvidence = IDL.Record({
+    'checked_subnets' : IDL.Nat32,
+    'listed_subnets' : IDL.Opt(IDL.Nat32),
+    'nodes' : IDL.Vec(CreationNode),
+    'topology' : RegisteredTopology,
+  });
+  const CreateSubnetInstruction = IDL.Record({
+    'requested_subnet_id' : IDL.Opt(IDL.Principal),
+    'members' : IDL.Vec(IDL.Principal),
+    'initial_dkg_subnet_id' : IDL.Opt(IDL.Principal),
+    'subnet_type' : IDL.Int32,
+  });
+  const ProposedSubnet = IDL.Record({
+    'evidence' : IDL.Opt(CreationEvidence),
+    'instruction' : CreateSubnetInstruction,
+  });
   const ObservedSubnet = IDL.Record({
     'members' : IDL.Vec(IDL.Principal),
     'cooling_down' : IDL.Bool,
@@ -1014,6 +1041,7 @@ export const idlFactory = ({ IDL }) => {
     'title' : IDL.Opt(IDL.Text),
     'migration_overlap' : IDL.Opt(IDL.Vec(MigrationRange)),
     'function' : IDL.Opt(IDL.Int32),
+    'creation' : IDL.Opt(ProposedSubnet),
     'subnets' : IDL.Vec(ObservedSubnet),
     'lifecycle_bracket' : IDL.Bool,
     'records' : IDL.Vec(RegistryRead),
@@ -1947,11 +1975,6 @@ export const idlFactory = ({ IDL }) => {
       'stamp' : IDL.Opt(RecordStamp),
       'reason' : IDL.Text,
     }),
-  });
-  const RegisteredTopology = IDL.Record({
-    'distances' : Distances,
-    'distributions' : IDL.Vec(IDL.Tuple(Dimension, Distribution)),
-    'member_count' : IDL.Nat32,
   });
   const LiveSubnetSnapshot = IDL.Record({
     'subnet' : IDL.Principal,

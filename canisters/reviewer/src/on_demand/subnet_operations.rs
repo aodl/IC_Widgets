@@ -12,19 +12,23 @@ use nexus_ic_sources::{
         ValueContent, changes_request, decode_value_for_name, value_request_for_name,
         wire::registry as pb,
     },
-    subnet_operations::{self, SubnetOperation},
+    subnet_operations::{self, CREATE_SUBNET, CreateSubnetInstruction, SubnetOperation},
 };
-use nexus_review_engine::{MembershipState, TopologyEvidence, compare_membership};
+use nexus_review_engine::{
+    MembershipState, RegisteredTopology, TopologyEvidence, compare_membership, describe_subnet,
+};
 use prost::Message;
 use serde::Deserialize;
 
 use super::{
-    LiveError, LiveResponse, Request, RequestGuard, capture,
+    LiveError, LiveResponse, PARALLEL, Request, RequestGuard,
+    assignment::{Survey, survey},
+    capture,
     detail::RegistryGraph,
     registry::{Resolver, pinned_head},
     source_error,
 };
-use crate::Sources;
+use crate::{Sources, review_records};
 
 const SHARD_LOOKBACK: u64 = 64;
 const CHANGE_REPLY_LIMIT: usize = 1280 * 1024;
@@ -39,6 +43,7 @@ pub struct ProposalInspection {
     function: Option<i32>,
     payload_hash: Option<Hash>,
     operation: Option<SubnetOperation>,
+    creation: Option<ProposedSubnet>,
     initial: EvidenceReply,
     final_proposal: Option<EvidenceReply>,
     lifecycle_bracket: bool,
@@ -48,6 +53,28 @@ pub struct ProposalInspection {
     source_ranges: Vec<CanisterRange>,
     migration_overlap: Option<Vec<subnet_operations::MigrationRange>>,
     issues: Vec<String>,
+}
+
+#[derive(CandidType, Deserialize)]
+struct ProposedSubnet {
+    instruction: CreateSubnetInstruction,
+    evidence: Option<CreationEvidence>,
+}
+
+#[derive(CandidType, Deserialize)]
+struct CreationEvidence {
+    topology: RegisteredTopology,
+    nodes: Vec<CreationNode>,
+    listed_subnets: Option<u32>,
+    checked_subnets: u32,
+}
+
+#[derive(CandidType, Deserialize)]
+struct CreationNode {
+    node: Principal,
+    registered: Option<bool>,
+    api_boundary: Option<bool>,
+    observed_subnets: Vec<Principal>,
 }
 
 #[cfg(feature = "prepared-results")]
@@ -207,9 +234,12 @@ pub(super) fn classify(info: &ProposalInfo, function: Option<i32>) -> ProposalRe
         (_, Some(43 | 44)) => ProposalReviewKind::Boundary,
         (_, Some(56)) => ProposalReviewKind::Split,
         (_, Some(25..=27)) => ProposalReviewKind::Firewall,
-        (_, Some(subnet_operations::UPDATE_SUBNET | subnet_operations::MERGE_SUBNETS)) => {
-            ProposalReviewKind::SubnetOperation
-        }
+        (
+            _,
+            Some(
+                CREATE_SUBNET | subnet_operations::UPDATE_SUBNET | subnet_operations::MERGE_SUBNETS,
+            ),
+        ) => ProposalReviewKind::SubnetOperation,
         _ => ProposalReviewKind::Unsupported,
     }
 }
@@ -222,7 +252,6 @@ pub(super) async fn inspect(
     let (info, initial) = proposal(request, sources.governance, id).await?;
     let executable = info.executable();
     let function = executable.map(|action| action.nns_function);
-    let decoded = executable.map_or(Ok(None), subnet_operations::subnet_operation);
     let mut output = ProposalInspection {
         proposal: id,
         title: info.proposal.as_ref().and_then(|row| row.title.clone()),
@@ -231,6 +260,7 @@ pub(super) async fn inspect(
         function,
         payload_hash: executable.map(|action| sha256(&action.payload)),
         operation: None,
+        creation: None,
         initial,
         final_proposal: None,
         lifecycle_bracket: false,
@@ -241,22 +271,49 @@ pub(super) async fn inspect(
         migration_overlap: None,
         issues: vec![],
     };
-    let action = match decoded {
-        Ok(Some(action)) => action,
-        Ok(None) => return Ok(output),
-        Err(error) => {
-            output.issues.push(format!(
-                "Executable instruction could not be decoded: {error}"
-            ));
-            return Ok(output);
-        }
+    let Some(executable) = executable else {
+        return Ok(output);
     };
-    output.operation = Some(action.clone());
+    let decoded = if function == Some(CREATE_SUBNET) {
+        subnet_operations::create_subnet(executable).map(|instruction| {
+            output.creation = Some(ProposedSubnet {
+                instruction,
+                evidence: None,
+            });
+        })
+    } else {
+        subnet_operations::subnet_operation(executable)
+            .map(|operation| output.operation = operation)
+    };
+    if let Err(error) = decoded {
+        output.issues.push(format!(
+            "Executable instruction could not be decoded: {error}"
+        ));
+        return Ok(output);
+    }
+    if output.operation.is_none() && output.creation.is_none() {
+        return Ok(output);
+    }
     if !matches!(info.status, 1 | 3) || info.executed_timestamp_seconds != 0 {
         output.issues.push("The proposal is terminal. The retained instruction cannot establish its historical before-state.".into());
         return Ok(output);
     }
-    let gathered = context(request, sources.registry, &mut output, &action).await;
+    let gathered = if let Some(action) = output.operation.clone() {
+        context(request, sources.registry, &mut output, &action).await
+    } else if let Some(creation) = output.creation.as_mut() {
+        if creation.instruction.members.len() > ROSTER_LIMIT {
+            output
+                .issues
+                .push("The requested roster exceeds the bounded context limit of 64 nodes.".into());
+            Ok(())
+        } else {
+            creation_context(request, sources.registry, &creation.instruction)
+                .await
+                .map(|evidence| creation.evidence = Some(evidence))
+        }
+    } else {
+        unreachable!("a decoded operation or creation is required")
+    };
     if let Err(error) = gathered {
         output
             .issues
@@ -281,6 +338,70 @@ pub(super) async fn inspect(
         output.issues.push("The original instruction and lifecycle could not be confirmed around the Registry reads.".into());
     }
     Ok(output)
+}
+
+async fn creation_context(
+    request: &mut Request,
+    source: Principal,
+    instruction: &CreateSubnetInstruction,
+) -> Result<CreationEvidence, LiveError> {
+    let pin = pinned_head(request, source).await?;
+    let mut resolver = Resolver {
+        request,
+        source,
+        version: pin,
+        pinned: true,
+        chunks: Default::default(),
+    };
+    let candidates = instruction.members.iter().copied().collect::<BTreeSet<_>>();
+    let role_keys = instruction
+        .members
+        .iter()
+        .copied()
+        .map(RecordKey::ApiBoundary)
+        .collect::<Vec<_>>();
+    let missing = candidates
+        .iter()
+        .copied()
+        .map(RecordKey::Node)
+        .chain(role_keys.iter().cloned())
+        .filter(|key| !resolver.is_cached(key))
+        .count();
+    if missing > 0 {
+        RequestGuard::charge_cold_work((missing.div_ceil(PARALLEL) as u64 * 3).min(48))?;
+    }
+    let mut graph = RegistryGraph::default();
+    graph
+        .resolve(&mut resolver, candidates.clone(), None)
+        .await
+        .map_err(|error| match error {
+            super::detail::ExecutionError::Source(error) => error,
+            super::detail::ExecutionError::Session(_) => unreachable!("no session was opened"),
+        })?;
+    let coverage = survey(&mut resolver, &candidates, Survey::Cached).await?;
+    let roles = resolver.read(role_keys, review_records::boundary).await?;
+    let evidence = TopologyEvidence {
+        nodes: &graph.nodes,
+        operators: &graph.operators,
+        data_centers: &graph.data_centers,
+    };
+    Ok(CreationEvidence {
+        topology: describe_subnet(&evidence, &instruction.members, instruction.subnet_type),
+        listed_subnets: coverage.listed,
+        checked_subnets: coverage.checked,
+        nodes: instruction
+            .members
+            .iter()
+            .copied()
+            .zip(roles)
+            .map(|(node, role)| CreationNode {
+                node,
+                registered: graph.nodes.get(&node).and_then(capture::registered),
+                api_boundary: capture::registered(&role),
+                observed_subnets: coverage.matches[&node].clone(),
+            })
+            .collect(),
+    })
 }
 
 async fn context(

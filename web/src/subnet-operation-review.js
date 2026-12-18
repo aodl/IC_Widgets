@@ -15,6 +15,7 @@ import { dashboardLink, dashboardUrl } from './dashboard.js';
 import { lifecycleText } from './administration-review.js';
 import { mergeProfile, mergeTopologyLabels, mergeTopologyView } from './merge-result.js';
 import { topologyComparison } from './topology-comparison.js';
+import { creationFindings, creationMarkdown, creationReview, renderCreation } from './subnet-creation-review.js';
 import { boundaryRolloutFunction, migrationIntakeRequest } from './subnet-instruction-support.js';
 import { action, el, hex, option, saveFile, styled, table, time } from './view.js';
 
@@ -125,6 +126,8 @@ export function recordedSubnetOperation(id = '145487') {
 export async function liveSubnetOperation(response) {
   const row = response.outcome.Ok;
   const instruction = option(row.operation);
+  const creation = option(row.creation ?? []);
+  const pin = String(option(response.registry_version) ?? '');
   const merge = instruction?.Merge;
   const config = instruction?.Configure;
   const kind = Object.keys(row.kind)[0];
@@ -138,9 +141,10 @@ export async function liveSubnetOperation(response) {
     return receipt && time(receipt.observed_at);
   };
   return {
-    id: String(row.proposal), pin: String(option(response.registry_version) ?? ''), title: option(row.title),
+    id: String(row.proposal), pin, title: option(row.title),
     lifecycle: row.lifecycle, observed: receiptTime(row.initial), finalTime: option(row.final_proposal) && receiptTime(option(row.final_proposal)),
     function: functionId, kind, payload, rollout, bracket: row.lifecycle_bracket,
+    ...(creation && { creation: creationReview(creation, pin, row.lifecycle_bracket) }),
     ...(kind === 'Unsupported' && !instruction && intakeRequest && payload === unitPayload
       ? { migrationIntake: intakeRequest } : {}),
     provenance: 'Reviewer used replicated inter-canister source reads.',
@@ -169,6 +173,7 @@ function rolloutVoting({ rewardStatus, deadline }) {
 }
 
 function findings(data) {
+  if (data.creation) return creationFindings(data.creation, data.pin);
   if (data.rollout) return [
     `The instruction sets the registered GuestOS version to ${data.rollout.version} for ${data.rollout.nodes.length} existing API Boundary ${data.rollout.nodes.length === 1 ? 'Node' : 'Nodes'}. The roster stays the same.`,
     'The nodes must already be registered as API Boundary Nodes and the version must be elected. This review has no Registry observations to check these requirements or compare versions before and after. Running software and node health require separate evidence.',
@@ -273,6 +278,7 @@ export function subnetOperationMarkdown(data, draft, style = {}, rosters = []) {
       + profile.destination.members.length + '-member destination committee. Range counts do not measure actual load.',
     data.source && '**Source** · `' + data.source + '`' + (data.destination ? '\n\n**Destination** · `' + data.destination + '`' : ''),
     ...findings(data).map(escape),
+    ...(data.creation ? creationMarkdown(data.creation) : []),
     data.rollout && ['**Target nodes**', ...data.rollout.nodes.map(id => '- [' + id + '](' + dashboardUrl('node', id) + ')')].join('\n'),
     ...rosters.filter(({ role }) => role === 'result').map(({ role, label }) => '![' + label + '](' + rosterMapName(data, role) + ')'),
     profile && (profile.rows.length ? [markdownTable({ headers: topologyHeaders, rows: profile.rows }), escape(topologyNote),
@@ -326,7 +332,7 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
     if (!active()) return;
     const existing = stored.find(row => row.key === caseRow.key);
     const certified = existing?.preparedWire ?? wire;
-    if (!retainedId && !certified && (data.source || data.migrationIntake || data.rollout) && !existing) {
+    if (!retainedId && !certified && (data.source || data.creation || data.migrationIntake || data.rollout) && !existing) {
       try {
         await writeCaseRowsIf(active, caseRow);
         if (active()) onSaved?.();
@@ -336,7 +342,7 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
     }
     if (!active()) return;
     title.replaceChildren(dashboardLink('proposal', data.id, '#' + data.id),
-      ' · ' + (data.merge ? 'Subnet merge' : data.source ? 'Subnet configuration'
+      ' · ' + (data.merge ? 'Subnet merge' : data.source ? 'Subnet configuration' : data.creation ? 'Subnet creation'
         : data.migrationIntake ? 'Canister migration intake' : data.rollout ? 'API Boundary version rollout' : 'Proposal instruction'),
       ' · ' + state + (data.pin ? ' · Registry ' + data.pin : ' · Instruction only'));
     const draftKey = 'subnet-operation-draft/' + id;
@@ -397,11 +403,12 @@ export function mountSubnetOperation({ back, onSaved, backLabel = 'Back to revie
       }
       if (inputViews.childElementCount) content.append(context);
     }
+    if (data.creation) content.append(...renderCreation(data.creation));
     const preview = styled('article', 'markdown-preview');
     const generated = markdownCopyField();
     const vote = Object.assign(el('input'), { value: draft.vote ?? pendingVote, maxLength: 80 });
     const summary = Object.assign(el('textarea'), { value: draft.summary ?? '', placeholder: summaryPrompt, maxLength: 2000, rows: 3 });
-    const choices = data.merge ? publicationChoices(draft, saveDraft) : undefined;
+    const choices = data.merge || data.creation ? publicationChoices(draft, saveDraft) : undefined;
     const markdown = options => choices
       ? publicationReview((value, text, style) => subnetOperationMarkdown(value, text, style, rosters),
         data, { vote: draft.vote, summary: draft.summary }, options.template)

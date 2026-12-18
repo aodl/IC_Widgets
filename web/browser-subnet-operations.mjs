@@ -10,6 +10,8 @@ import { idlFactory } from './src/reviewer.did.js';
 import { recordedSubnetOperation } from './src/subnet-operation-review.js';
 
 const [output, legacyZip] = process.argv.slice(2);
+// Chromium may defer each of the three full-size PNG encoding callbacks.
+const publicationTimeout = 25000;
 if (!output) throw new Error('Usage: node web/browser-subnet-operations.mjs output-directory [predecessor-zip]');
 await mkdir(output, { recursive: true });
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -57,12 +59,26 @@ function inspection(id, mode = 'merge') {
         .map(node => [principal(node.id), node.point.lat, node.point.lon, node.dc ?? '']),
     })),
     lifecycle_bracket: true, records: [], kind: instruction ? { InstallCode: null } : { SubnetOperation: null },
-    change_discovery: [], final_proposal: [{ receipt: 2n, bytes: [] }], issues: [],
+    change_discovery: [], final_proposal: [{ receipt: 2n, bytes: [] }], issues: [], creation: [],
     operation: instruction ? [] : [config ? { Configure: { subnet: src, cooling_down: [true], halt_at_cup_height: [],
       is_halted: [], unreviewed_fields: [] } } : { Merge: { source_subnet: src, destination_subnet: dst } }],
     source_ranges: mode === 'merge' ? [{ start: principal(fixture.sourceRanges.at(-1)[0]), end: principal(fixture.sourceRanges.at(-1)[1]) }] : [],
     proposal: BigInt(id), lifecycle: 1, initial: { receipt: 1n, bytes: [] }, payload_hash: [Buffer.from(fixture.payload, 'hex')],
   } });
+}
+
+function creation(id, kind, bracket = true) {
+  const body = inspection(id, 'config');
+  const row = body.Ok.outcome.Ok;
+  const members = fixture.subnets[0].members.map(principal);
+  Object.assign(row, { operation: [], function: [1], lifecycle_bracket: bracket, subnets: [],
+    creation: [{ instruction: { members, subnet_type: kind, requested_subnet_id: [], initial_dkg_subnet_id: [] },
+      evidence: [{ topology: fixtureTopology(fixture.subnets[0]), listed_subnets: [129], checked_subnets: 2,
+        nodes: members.map((node, index) => ({ node, registered: [true], api_boundary: [index === 1],
+          observed_subnets: index === 0 ? [src] : [] })) }],
+    }],
+  });
+  return body;
 }
 
 const widgetOrigin = 'http://review.localhost', hostOrigin = 'http://host.localhost';
@@ -153,7 +169,8 @@ try {
     const frame = profile === 'inspector' ? page.frameLocator('iframe') : page;
     const review = frame.locator('.subnet-operation-review');
     const status = frame.locator('#report > .status');
-    const prepared = frame.getByText(/^Package prepared and retained/);
+    const waitForPreparation = () => frame.getByText(/^Package prepared and retained/)
+      .waitFor({ timeout: publicationTimeout });
     const button = name => frame.getByRole('button', { name, exact: typeof name === 'string' });
     const inspect = button('Inspect proposal ID');
     const input = frame.getByLabel('Live proposal ID');
@@ -249,7 +266,7 @@ try {
     await summary.fill('Recorded Pending summary ' + profile);
     await button('Prepare and retain ZIP').click();
     try {
-      await button(/Download prepared ZIP/).first().waitFor();
+      await button(/Download prepared ZIP/).first().waitFor({ timeout: publicationTimeout });
     } catch (error) {
       throw new Error('Recorded Merge ZIP did not become available. ' + (await review.locator('.status').allTextContents()).join(' '),
         { cause: error });
@@ -322,7 +339,7 @@ try {
     await footer.selectOption('omit');
     await summary.fill('');
     await button('Prepare and retain ZIP').click();
-    await prepared.waitFor();
+    await waitForPreparation();
     const revision = await packageBytes();
     assert.notEqual(digest(revision), digest(firstPackage));
     const finalPath = output + '/' + profile + '-current.zip';
@@ -365,7 +382,7 @@ try {
     await heading.scrollIntoViewIfNeeded();
     await page.screenshot({ path: output + '/' + profile + '-migration-intake.png' });
     await button('Prepare and retain ZIP').click();
-    await prepared.waitFor();
+    await waitForPreparation();
     const intakeZip = output + '/' + profile + '-migration-intake.zip';
     const intakeBytes = await packageBytes();
     await writeFile(intakeZip, intakeBytes);
@@ -435,7 +452,7 @@ try {
     await heading.evaluate(el => el.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: output + '/' + profile + '-boundary-rollout.png' });
     await button('Prepare and retain ZIP').click();
-    await prepared.waitFor();
+    await waitForPreparation();
     const rolloutZip = output + '/' + profile + '-boundary-rollout.zip';
     const rolloutBytes = await packageBytes();
     await writeFile(rolloutZip, rolloutBytes);
@@ -483,6 +500,30 @@ try {
     assert.equal(calls.length, beforeDisclosure);
     await providers.scrollIntoViewIfNeeded();
     await page.screenshot({ path: output + '/' + profile + '-merge-topology.png' });
+    reply = creation('900001', 5);
+    await start('900001');
+    await heading.getByText('#900001', { exact: true }).waitFor();
+    await review.getByText(/proposes a Cloud Engine subnet with 13 nodes/).first().waitFor();
+    assert.match(await review.innerText(), /2 of 129 listed consensus subnets/);
+    assert.match(await review.innerText(), /API Boundary role was observed for 1/);
+    assert.match(await review.innerText(), /Unchecked consensus memberships prevent a complete unassigned finding/);
+    await review.getByText('Proposed roster topology', { exact: true }).click();
+    assert.equal(await review.locator('.topology-dimension').getByText('Groups over one third').count(), 0);
+    await review.getByText('Proposed roster topology', { exact: true }).evaluate(el => el.scrollIntoView({ block: 'start' }));
+    await page.screenshot({ path: output + '/' + profile + '-creation-topology.png' });
+    await button('Prepare and retain ZIP').click();
+    await waitForPreparation();
+    const creationPath = output + '/' + profile + '-creation.zip';
+    await writeFile(creationPath, await packageBytes());
+    const createdReview = unzip(creationPath, 'review.md').toString();
+    assert.match(createdReview, /proposes a Cloud Engine subnet with 13 nodes/);
+    assert.match(createdReview, /These are proposed nodes/);
+    assert.doesNotMatch(createdReview, /Groups over one third/);
+    reply = creation('900002', 1, false);
+    await start('900002');
+    await heading.getByText('#900002', { exact: true }).waitFor();
+    await review.getByText(/No bracketed Registry evidence establishes/).first().waitFor();
+    assert.equal(await review.getByText('Proposed roster topology', { exact: true }).count(), 0);
     mode = 'config';
     await start('145483');
     await heading.getByText('#145483', { exact: true }).waitFor();
