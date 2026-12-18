@@ -1,0 +1,226 @@
+{
+  "module": "a5d0e0d421d69f4d80408d419225f6ffaef96b3333394c65de2c957dea7359a0",
+  "overview": [
+    {
+      "method": "GET",
+      "path": "/embed",
+      "status": 200,
+      "certification": 2,
+      "bytes": 4116
+    },
+    {
+      "method": "GET",
+      "path": "/proposals",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1135
+    },
+    {
+      "method": "GET",
+      "path": "/proposals/",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1135
+    },
+    {
+      "method": "GET",
+      "path": "/prepared-overview.html",
+      "status": 200,
+      "certification": 2,
+      "bytes": 1135
+    },
+    {
+      "method": "HEAD",
+      "path": "/proposals",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/styles.ee9feb086597e2bd8e5b75ce4ae63f8ad5d6ab1468e1c4c1d2f6b02e201ffa43.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 30779
+    },
+    {
+      "method": "HEAD",
+      "path": "/styles.ee9feb086597e2bd8e5b75ce4ae63f8ad5d6ab1468e1c4c1d2f6b02e201ffa43.css",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.55b2143a0b8238916fef26f5f94625ae389ff4698523226cacfdf0bb9a461716.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 10368
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.55b2143a0b8238916fef26f5f94625ae389ff4698523226cacfdf0bb9a461716.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2528
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.5f41bd76b2dc3a0841461ffcde1f014641ee489aa6fa5395af4d135cf24d749c.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.a13b44591eddc314b9f3f3bf54f7fbe9fe259ebb23a77dc0e013822e9e567a54.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2565
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.a13b44591eddc314b9f3f3bf54f7fbe9fe259ebb23a77dc0e013822e9e567a54.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.d11a9befa2c17c570aa37a3b6315fc00eeef11f84b271eaef06f8ea3820a95b0.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 200464
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.d11a9befa2c17c570aa37a3b6315fc00eeef11f84b271eaef06f8ea3820a95b0.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 205
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.950c8eecdc8dfa942616b6456af995e6d84408d6099b04b418e7c8fa3c5641c9.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.11e9fbc9eeefb40b8e56e1b5ef87466104343bb7411e2adc2489bebcaa8281c6.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 584
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.11e9fbc9eeefb40b8e56e1b5ef87466104343bb7411e2adc2489bebcaa8281c6.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.665fae9162fac0bc26e6aa39c02ac5d0fd8b9abe865d48bb6b0496ada4be1fd0.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 2019
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.665fae9162fac0bc26e6aa39c02ac5d0fd8b9abe865d48bb6b0496ada4be1fd0.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.3757f194dedea7ffeba9c75d8cf235b7f5c303e23195ae8d90c3c56098ee54ca.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 136115
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.3757f194dedea7ffeba9c75d8cf235b7f5c303e23195ae8d90c3c56098ee54ca.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.f87f856ff120840b8acc3c6bacc4e2843e35ab1172d10d06206c420ec10b2a2a.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 506
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.f87f856ff120840b8acc3c6bacc4e2843e35ab1172d10d06206c420ec10b2a2a.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.7f57287c1a044212b863411bbb5de38ee769e9bd80bf50b04da129206bac6d91.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 620030
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.7f57287c1a044212b863411bbb5de38ee769e9bd80bf50b04da129206bac6d91.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/app.0e4cc70aaf61a8ca169eb8950f2b8e236809d0347842e9fd4e394b70fba0d8a4.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 51362
+    },
+    {
+      "method": "HEAD",
+      "path": "/app.0e4cc70aaf61a8ca169eb8950f2b8e236809d0347842e9fd4e394b70fba0d8a4.js",
+      "status": 200,
+      "certification": 2,
+      "bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/fixture.json",
+      "status": 404,
+      "certification": 2,
+      "bytes": 152
+    }
+  ],
+  "embed": [
+    {
+      "method": "GET",
+      "path": "/embed",
+      "status": 200,
+      "certification": 2,
+      "bytes": 4116
+    }
+  ],
+  "framePolicy": "default-src 'self'; connect-src 'self' https://icp-api.io;     script-src 'self'; style-src 'self'; style-src-attr 'none'; worker-src 'none'; frame-src 'none';     object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "rawStatus": 403
+}

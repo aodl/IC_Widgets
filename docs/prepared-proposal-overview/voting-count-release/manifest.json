@@ -1,0 +1,26 @@
+{
+  "runtimeSource": "db4711dc64099b42a0eea4da561eb0071417164c",
+  "runtimeTree": "7ab8b33f2dc18187ed77dba1339c4051f794e640",
+  "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "candidate": {
+    "gzip": {
+      "bytes": 1318758,
+      "sha256": "7a01272da65885f50124b3d9012b03945dd7d40f785f1fdd04b85e79b906c19b"
+    },
+    "raw": {
+      "bytes": 3478015,
+      "sha256": "62940d59e8e101333d28b25bc49eab502546b22735c0b3d858151e7638859ba0"
+    }
+  },
+  "rollback": {
+    "gzip": {
+      "bytes": 1318650,
+      "sha256": "a5d0e0d421d69f4d80408d419225f6ffaef96b3333394c65de2c957dea7359a0"
+    },
+    "raw": {
+      "bytes": 3477887,
+      "sha256": "8f3d24b26ccf65c2d14cc1f3f1b52c26e415922c1840f525ddae4a3ea3138553"
+    }
+  },
+  "rollbackArtifact": "https://github.com/aodl/IC_Widgets/blob/a483104fb0009b5ab2dabd621e234d11db962c2c/docs/composability/subnet-creation-outcome/release/inspector.wasm.gz"
+}

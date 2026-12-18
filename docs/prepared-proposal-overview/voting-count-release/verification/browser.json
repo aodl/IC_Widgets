@@ -1,0 +1,34 @@
+[
+  {
+    "width": 1440,
+    "initial": [
+      0,
+      3
+    ],
+    "afterDiscovery": [
+      1,
+      1
+    ],
+    "afterDeadline": [
+      0,
+      2
+    ],
+    "requestsOutsideFixture": 0
+  },
+  {
+    "width": 390,
+    "initial": [
+      0,
+      3
+    ],
+    "afterDiscovery": [
+      1,
+      1
+    ],
+    "afterDeadline": [
+      0,
+      2
+    ],
+    "requestsOutsideFixture": 0
+  }
+]
