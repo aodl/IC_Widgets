@@ -1,0 +1,49 @@
+{
+  "fixture": "Constructed subnet creation on a disposable reviewer replaying exact Registry records",
+  "open": {
+    "registry_version": [
+      "66013"
+    ],
+    "calls": 11,
+    "source_bytes": "19586",
+    "lifecycleBracket": true,
+    "members": [
+      "kaoz3-4okcl-24amq-v5y4k-vim56-4njvo-fwvyk-v4grq-kuqum-7zm3p-4qe",
+      "tg4ec-b2g4p-h42kd-k7zvb-6rls2-i2q7l-gtr4h-ymr6v-rrez4-w6fao-oqe"
+    ],
+    "points": [
+      [
+        {
+          "0": "kaoz3-4okcl-24amq-v5y4k-vim56-4njvo-fwvyk-v4grq-kuqum-7zm3p-4qe",
+          "1": 59.3292999,
+          "2": 18.0685997,
+          "3": "sh1"
+        },
+        {
+          "0": "tg4ec-b2g4p-h42kd-k7zvb-6rls2-i2q7l-gtr4h-ymr6v-rrez4-w6fao-oqe",
+          "1": 47.3744011,
+          "2": 8.5410004,
+          "3": "zh2"
+        }
+      ]
+    ],
+    "sourceMethods": [
+      "get_proposal_info",
+      "get_latest_version",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_value",
+      "get_proposal_info"
+    ]
+  },
+  "terminal": {
+    "registry_version": [],
+    "calls": 1,
+    "hasRosterEvidence": false
+  }
+}

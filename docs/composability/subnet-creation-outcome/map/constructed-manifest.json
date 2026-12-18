@@ -1,0 +1,20 @@
+{
+  "schema": "ic-widgets-subnet-operation-package/1",
+  "proposal": "900001",
+  "registry": "67128",
+  "caseSha256": "b303278ea180d06f79ab40f47ae53b575f9fb10f87407e893777c048dee65f7e",
+  "rosters": {
+    "creation": {
+      "image": "proposal-900001-proposed-roster-registry-67128.png",
+      "members": 13,
+      "basis": "proposed roster from the executable",
+      "located": 2,
+      "rosterSha256": "c9ea07dce931040a578769c5391583823b865bfca3ff5ecfd428890f59de745d"
+    }
+  },
+  "files": {
+    "review.md": "3e0ac2f6e6f4ac11d614ec036de98b9c94b1cd844d3385a32a702acd777e86bc",
+    "evidence.json": "b303278ea180d06f79ab40f47ae53b575f9fb10f87407e893777c048dee65f7e",
+    "proposal-900001-proposed-roster-registry-67128.png": "5d2481450d8d327609a9babcdb81c9439130ad733993e9a151c31dd92ea6f95b"
+  }
+}
