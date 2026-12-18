@@ -1,5 +1,6 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 import attend
@@ -60,6 +61,44 @@ class PauseWindow(unittest.TestCase):
         report["candidates"][0]["deadline_seconds"] = 101
         with self.assertRaisesRegex(RuntimeError, "fresh native preparation opportunity"):
             attend.eligible_opportunity(report, 101)
+
+    def test_fresh_opportunity_reaches_one_bounded_dispatch(self):
+        with TemporaryDirectory() as directory, patch.object(attend, "ROOT", Path(directory)):
+            root = attend.ROOT
+            gate = root/"gate.json"
+            opportunity = root/"opportunity.json"
+            settings = {"controllers": ["reviewer"]}
+            attend.atomic(gate, {"finishedAt": "1970-01-01T00:01:40+00:00", "targets": {"reviewer": {
+                "isCandidate": True, "pilotMargin": 1, "certifiedModule": "01"*32,
+                "settings": settings, "pilotRequired": 10, "projectedIdleCyclesPerDay": 20, "stableBytes": 30,
+            }}})
+            report = {"observed_at": "1970-01-01T00:01:40+00:00", "status": "candidates",
+                      "candidates": [{"id": 12, "family": "Membership", "deadline_seconds": 4000}]}
+            attend.atomic(opportunity, report)
+            attend.atomic(root/"pre-pilot-collector.json", {"Ok": {"enabled": False, "in_flight": []}})
+            fresh = {"module_hash": [[1]*32], "settings": settings, "status": {"running": None},
+                     "cycles": "11", "reserved_cycles": "0", "idle_cycles_burned_per_day": "20",
+                     "memory_metrics": {"stable_memory_size": "30"}}
+            paused = row("old") | {"discovery": {"observedAtNs": "99"}}
+            active = row(str((101 + attend.DURATION)*10**9), True)
+            active["scheduler"]["pilot"]["allowanceCycles"] = attend.ALLOWANCE
+            watcher = SimpleNamespace(pid=123)
+            attend.atomic(root/"watchdog-ready.json", {"pid": watcher.pid})
+            attend.atomic(root/"watchdog-heartbeat.json", {"pid": watcher.pid, "at": 101})
+            with patch.object(attend.time, "time", return_value=101), \
+                 patch.object(attend, "observed", side_effect=[paused, active]), \
+                 patch.object(attend, "fetch", return_value=fresh), \
+                 patch.object(attend.subprocess, "Popen", return_value=watcher), \
+                 patch.object(attend.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as dispatch, \
+                 patch.object(attend, "check_watchdog"), patch.object(attend, "supervise") as supervise:
+                attend.run(gate, opportunity)
+            dispatch.assert_called_once()
+            self.assertEqual(dispatch.call_args.args[0][-2:], [
+                "start_prepared_pilot", f"({attend.DURATION} : nat64, {attend.ALLOWANCE} : nat)",
+            ])
+            supervise.assert_called_once()
+            self.assertEqual(attend.read(root/"pre-activation-opportunity.json"), report)
+            self.assertEqual(attend.read(root/"activation.json"), active)
 
     def test_stale_catalogue_entries_cannot_stand_in_for_a_pilot_result(self):
         archive = Path(__file__).resolve().parents[1]/"production"
