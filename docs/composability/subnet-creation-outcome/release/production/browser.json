@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-12-18T00:20:42.328Z",
+  "nexus": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "inspector": "https://mepoc-vyaaa-aaaas-am2cq-cai.icp.net",
+  "heading": "#145487 · Subnet merge · Recorded · Registry 67096",
+  "findings": "Open · Governance observation 2026-12-08T21:18:50.324Z\n\nFinal Governance observation 2026-12-08T21:18:51.296Z\n\nProposed result · If the routing instruction executes successfully, the destination’s existing 13-node committee would host both workloads. The destination committee and its registered topology stay the same.\n\nIf executed successfully, this instruction changes canister routing from the source to the destination. Both Registry subnet records and their node rosters remain in place.\n\nChecked routing shards yielded 11 distinct source ranges. The routing inventory is incomplete.\n\n10 observed source ranges overlap 10 migration entries. The audited mutation rejects while those overlaps remain.\n\nRange counts describe address coverage. Canister count and load require separate observations.\n\nRegistry flags describe configuration. Halted CUP attainment, recovery, synchronization, subnet deletion and service health require separate operational evidence.\n\nObserved source routing ranges",
+  "established": [
+    "Nexus exact-origin frame",
+    "recorded Registry pin",
+    "historical overlap findings",
+    "topology limit disclosure",
+    "native ZIP and three named roster image digests"
+  ],
+  "reviewerUpdates": 0,
+  "manifest": {
+    "schema": "ic-widgets-subnet-operation-package/1",
+    "proposal": "145487",
+    "registry": "67096",
+    "caseSha256": "2808691060cc60f4743f318d2fb88e0a7a72b5df1b06d656ca4f2b3802de59d1",
+    "rosters": {
+      "result": {
+        "subnet": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "image": "proposal-145487-projected-hosting-committee-registry-67096.png",
+        "members": 13,
+        "basis": "projected hosting from observed destination roster",
+        "rosterSha256": "1681ac4b3f34204cc487556e6799ffdf91c66e627219d8f6e856ec59213c6e23"
+      },
+      "source": {
+        "subnet": "qj5wi-pyua5-sua37-74fbc-yr3we-tgfdp-evua6-7e5ky-sv6r5-ofbti-oae",
+        "image": "proposal-145487-source-registered-roster-registry-67096.png",
+        "members": 13,
+        "basis": "observed registered roster",
+        "rosterSha256": "c9ea07dce931040a578769c5391583823b865bfca3ff5ecfd428890f59de745d"
+      },
+      "destination": {
+        "subnet": "pae4o-o6dxf-xki7q-ezclx-znyd6-fnk6w-vkv5z-5lfwh-xym2i-otrrw-fqe",
+        "image": "proposal-145487-destination-registered-roster-registry-67096.png",
+        "members": 13,
+        "basis": "observed registered roster",
+        "rosterSha256": "1681ac4b3f34204cc487556e6799ffdf91c66e627219d8f6e856ec59213c6e23"
+      }
+    },
+    "files": {
+      "review.md": "8bac3ea1bf55fa3844dc764074f416c05f6ffd7f232ff8f08e13e975c604220a",
+      "evidence.json": "2808691060cc60f4743f318d2fb88e0a7a72b5df1b06d656ca4f2b3802de59d1",
+      "proposal-145487-projected-hosting-committee-registry-67096.png": "8a6af9a777cc1672c46fb1068f107d2084b38e171449c3183221190a072e90e4",
+      "proposal-145487-source-registered-roster-registry-67096.png": "6aa14119ca3162222d472a0b0a4c92137df62be33eb794b6e49ffc205bb482ae",
+      "proposal-145487-destination-registered-roster-registry-67096.png": "3cbea883a0a5b47e7274410cc676fb9182bd7fd2e34ac444f044b2af2446cf45"
+    }
+  }
+}

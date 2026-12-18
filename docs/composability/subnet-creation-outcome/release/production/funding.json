@@ -1,0 +1,44 @@
+{
+  "target": "mepoc-vyaaa-aaaas-am2cq-cai",
+  "memo": 1347768404,
+  "quote": {
+    "xdrPermyriadPerIcp": 10989,
+    "sourceTimestamp": "2026-12-18T00:14:00.000Z",
+    "certificateVerified": true
+  },
+  "gate": {
+    "placement": {
+      "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+      "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+      "signingNodes": 13,
+      "certifiedModule": "75ff9aaaa31bedc77846ef94e9702bb95670469474368180761f4c113e38a2a0",
+      "certifiedControllers": [
+        "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+        "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+      ],
+      "certifiedAt": "2026-12-18T00:17:34.867Z"
+    },
+    "tariff": 317500,
+    "growthBytes": 1139072,
+    "liquid": 645947056940,
+    "currentCyclesPerDay": 986766000,
+    "projectedIdle": 1015867059,
+    "freezing": 30476011770,
+    "additionalIdle14": 14222138826,
+    "practical7": 7111069413,
+    "provisionPerInstallation": 300005000000,
+    "protected": 351814220009,
+    "required": 651819220009,
+    "margin": -5872163069,
+    "shortfall": 5872163069
+  },
+  "oneDayMarginCycles": 1015867059,
+  "feeE8s": 10000,
+  "transferE8s": 626812,
+  "walletBeforeE8s": 594608570,
+  "createdAtNs": 1797553061846271200,
+  "block": 41109149,
+  "cyclesCredited": 6888037068,
+  "walletAfterE8s": 593971758,
+  "debitE8s": 636812
+}

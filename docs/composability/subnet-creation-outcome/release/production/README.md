@@ -1,0 +1,18 @@
+# Subnet creation release on 18 December 2026
+
+Reviewer and Inspector are live from `844f9408f2a8e6098180fe36d204ce21d04f3936`, tree `950cad04078395be99863bca93e7551de5955269`. The exact frozen packages, hashes and rollback locations are in the [release manifest](../manifest.json). Reviewer was drained, stopped, upgraded and restarted before Inspector. Preparation stayed paused and the legacy collector stayed disabled. Controller sets, management settings and placements matched the previous observations. Both targets had zero management-reserved cycles at the authenticated samples. No other module was upgraded. [Creation review](https://github.com/aodl/IC_Widgets/pull/62) · [Proposed-roster map](https://github.com/aodl/IC_Widgets/pull/63)
+
+| Component | UTC install window | Liquid before installation | Liquid at settlement | Observed balance decrease | Margin above protected operating and rollback reserve |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Reviewer | 00:18:01 to 00:18:09 | 3,103,135,545,425 | 3,037,391,613,990 | 65,743,931,435 | 1,408,393,920,610 |
+| Inspector | 00:18:23 to 00:18:25 | 652,834,443,017 | 645,981,255,236 | 6,853,187,781 | 294,163,066,407 |
+
+The observed decreases include idle metering through the settled observations around 00:21 UTC. The pre-installation Inspector value includes the top-up. It had a fresh 5,872,163,069-cycle shortfall before receiving 6,888,037,068 cycles, which covered the shortfall plus one projected idle day. Ledger block 41109149 debited 0.00636812 ICP including the fee. Reviewer required no funding. [Authenticated and certified gates](resources.json) · [Funding settlement](funding.json) · [Phase expenditure](../../../../operating-expenditure-20261217.md)
+
+The production Reviewer served the same certified prepared Membership identities for 145679 and 145680 at Registry 67,274. In live Nexus at 390 pixels, the historical Merge #145487 reopened at Registry 67,096 and produced a ZIP with SHA-256 `0b83ff8074566511a439eb90adf30772ab90abd9fb436793a574c86291a9fac2`, byte-identical to the prior release's archive, with zero Reviewer updates. [Retained identities](retained-identities.json) · [Browser observation](browser.json) · [Mobile screenshot](recorded-merge.png)
+
+The verification checked IC certificate version 2 for 11 routes and assets, the exact Nexus framing origin and raw refusal with HTTP 403. The initial strict verifier rejected certificates on reused immutable URLs. A follow-up sampled three unchanged assets with embedded times 44 to 48 minutes old and verified identical bodies with fresh proofs through unique query URLs. The complete fresh-proof verification passed. The ordinary browser route loaded and exported successfully. [Fresh verification](certification.json) · [Immutable asset samples](certificate-age.json)
+
+The actual 00:17 UTC host cron completed its six-query Governance scan in 2.31 seconds. It observed 72 proposals accepting votes, zero undecided proposals and zero directed-read failures. No review worker ran. This window supplied no eligible new subnet creation case, so creation interpretation and its proposed-roster map remain verified on disposable replay. That fixture does not establish production Governance evidence. The settled full Reviewer pilot gate was short by 347,904,068,331 cycles. No pilot was activated or funded. [Scheduled opportunity](opportunity.json) · [Disposable and hosted qualification](../README.md)
+
+If both modules require restoration, restore Inspector first, then drain and perform a stopped Reviewer rollback. The exact predecessors passed reverse rollback in the disposable rehearsal.
