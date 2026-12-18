@@ -1,0 +1,16 @@
+{
+  "fixture": true,
+  "opportunity": {
+    "status": "candidates",
+    "observed_at": "2026-12-18T01:07:06Z",
+    "candidates": [
+      {
+        "id": 12,
+        "family": "Membership",
+        "deadline_seconds": 1797559626
+      }
+    ],
+    "fixture": true
+  },
+  "note": "Constructed workload. The resource sample used authenticated live production observations."
+}

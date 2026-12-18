@@ -1,0 +1,16 @@
+750144 750153
+750137 750156
+750142 750154
+750146 750159
+750145 750160
+750151 750167
+750152 750163
+750149 750165
+{"reason":"protected-reserve-shortfall","at":1797555050.2011857,"fault":"reserve","paused":true}
+{"reason":"Invalid isoformat string: 'invalid'","at":1797555050.206579,"fault":"malformed","paused":true}
+{"reason":"independent watchdog stopped","at":1797555050.5415769,"fault":"watchdog-loss","paused":true}
+{"reason":"stale certified observation","at":1797555050.6174731,"fault":"stale","paused":true}
+{"reason":"hard reserve failure during an accounting observation","at":1797555052.4536054,"fault":"turnover","paused":true}
+{"reason":"attended authenticated/certified stream lost","at":1797555053.162345,"fault":"malformed-heartbeat","paused":true}
+{"reason":"attended authenticated/certified stream lost","at":1797555059.0650897,"fault":"supervisor-loss","paused":true}
+{"reason":"stale or invalid independent watchdog heartbeat","at":1797555062.136741,"fault":"watchdog-stall","paused":true}

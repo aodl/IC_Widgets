@@ -1,0 +1,8 @@
+running 2 tests
+test prepared_pilot_reuses_capacity_after_successive_voting_closures ... 2026-12-17T14:31:35.575336Z  INFO pocket_ic_server: The PocketIC server is listening on port 39593
+PREPARED_CAPACITY {"allocatedStableBytesAfterReplacements":16842752,"allocatedStableBytesAfterWarmup":16842752,"concurrentSiblingReads":12,"initialAllocatedStableBytes":8454144,"preservedOriginalResults":4,"replacementCohorts":[{"refilledLogicalBytes":232247,"replacement":[1008,1009,1010,1011],"retainedLogicalBytes":116095,"retired":[1004,1005,1006,1007]},{"refilledLogicalBytes":232247,"replacement":[1012,1013,1014,1015],"retainedLogicalBytes":116095,"retired":[1008,1009,1010,1011]},{"refilledLogicalBytes":232247,"replacement":[1016,1017,1018,1019],"retainedLogicalBytes":116095,"retired":[1012,1013,1014,1015]}]}
+ok
+test prepared_pilot_window_fences_outstanding_work_at_the_deadline ... The scheduler reached its deadline with a discovery outstanding, then remained paused with no additional source calls.
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 84.56s

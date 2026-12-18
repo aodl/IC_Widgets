@@ -1,0 +1,12 @@
+PIPELINE_DISCOVERY {"callsByStage":[1,1,1,2,2,0,0],"proposals":14,"seconds":24.25000009,"supported":2}
+PIPELINE_RESULT {"committee":7,"pin":70,"preparedSeconds":176.750000394,"proposal":1000,"receiptCount":35,"receiptStageSeconds":59.250000118,"resultBytes":27477,"retainedReplyCount":35}
+PIPELINE_RESULT {"committee":13,"pin":70,"preparedSeconds":111.750000264,"proposal":1001,"receiptCount":45,"receiptStageSeconds":77.250000154,"resultBytes":34794,"retainedReplyCount":45}
+PIPELINE_READY {"balanceDecrease":3611771446,"charged":4299197756,"governanceCallsByStage":[2,3,2,4,11,0,0],"peakTemporaryCycles":220228576612,"registryCallsByStage":[0,0,0,0,0,2,65],"seconds":178.500000398}
+PIPELINE_SMALL_PAGES {"callsByStage":[1,1,3,4,0,0,0],"seconds":31.750000065}
+PIPELINE_FOREGROUND {"calls":3,"seconds":12.750000026,"temporaryCycles":110114084306}
+PIPELINE_MAINTENANCE discovery=Some(1797522430831735866) registry_head=71 pins=[70,70]
+PIPELINE_MAINTENANCE discovery=Some(1797522581831736170) registry_head=71 pins=[70,70]
+ATTENDED_FINAL start=3391678188933 minimum=3054258138275 dispatch_before_job=3391637341157 expiry_minimum=3163752321866 settled=3_383_807_204_004 management_reserved=0
+PIPELINE_CERTIFIED_PAUSE deadline=1797528421985205045
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 127.62s
+ATTENDED paused {"accounted":257706305091,"active":false,"at":1797528422.085205,"deadline":1797528421.985205,"jobs":21,"liquid":3163768704070,"reserved":0,"state":"Pilot deadline reached"}

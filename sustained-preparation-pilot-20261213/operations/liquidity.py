@@ -1,8 +1,8 @@
 """Attended working capital for the frozen 34-node Reviewer."""
 from dataclasses import dataclass
 from prepared_pilot_reserves import ReserveMonitor
+from gate import TIMER_WORKING_CAPITAL
 
-TIMER_WORKING_CAPITAL = 230_000_000_000
 TIMER_SETTLEMENT_SECONDS = 145
 
 

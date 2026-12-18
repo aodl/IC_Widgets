@@ -14,9 +14,13 @@ from liquidity import TIMER_WORKING_CAPITAL
 
 root = attend.ROOT
 kind = sys.argv[1]
+phase = 0
 attend.STREAM_LIMIT = 8  # Shorten only the fault replay, not production.
 settings = {"freezing_threshold":"2592000"}
-deadline = int((time.time()+600)*1e9)
+if len(sys.argv) > 2:
+    deadline = attend.read(root/"activation.json")["scheduler"]["pilot"]["deadlineNs"]
+else:
+    deadline = int((time.time()+600)*1e9)
 gate = dict(certifiedModule="ab", settings=settings, stableBytes=10, stableGrowthRemainingBytes=0,
             foregroundPrepay=925_000_000_000, foregroundContingency=100_000_000_000,
             protectedOperatingRollback=1_628_385_296_192, projectedIdleCyclesPerDay=15_563_859_503,
@@ -29,10 +33,12 @@ status = dict(module_hash=[[171]], settings=settings, status={"running":None},
 
 def catalogue():
     resume = not (root/"fixture-paused").exists()
+    batches = (phase + 1) // 2
+    counted = (batches // 2) * 2_000_000_000 + batches % 2 * 250_000_000_000
     return dict(trust="IC root", checkedAt=datetime.now(timezone.utc).isoformat(), entries=[],
                 discovery={"observedAtNs":None}, scheduler=dict(enabled=resume,
-                dailyAllowanceCycles=960_000_000_000, lastSettledAtNs=None,
-                pilot=dict(allowanceCycles=500_000_000_000, accountedCycles=0, deadlineNs=deadline)))
+                dailyAllowanceCycles=960_000_000_000, lastSettledAtNs=batches // 2,
+                pilot=dict(allowanceCycles=500_000_000_000, accountedCycles=counted, deadlineNs=deadline)))
 
 
 def pause():
@@ -50,11 +56,11 @@ if len(sys.argv)>2:
     raise SystemExit
 
 
-def next_observation(_gate):
+def next_observation(_gate, _deadline):
     row = catalogue()
     if (root/"fault").exists():
         if kind=="malformed":
-            attend.fetch = lambda _args: {"trust":"IC root","reviewer":attend.REVIEWER,"checkedAt":"invalid"}
+            attend.fetch = lambda _args, _timeout: {"trust":"IC root","reviewer":attend.REVIEWER,"checkedAt":"invalid"}
             attend.observed()
         elif kind=="reserve":
             return {**status, "cycles":1_600_000_000_000}, row, time.time()
@@ -66,12 +72,27 @@ def next_observation(_gate):
                 delay(0.25)
             raise RuntimeError("watchdog did not act on a malformed heartbeat")
         elif kind=="stale":
-            attend.fetch = lambda _args: {"trust":"IC root","reviewer":attend.REVIEWER,
+            attend.fetch = lambda _args, _timeout: {"trust":"IC root","reviewer":attend.REVIEWER,
                 "checkedAt":datetime.fromtimestamp(time.time()-40, timezone.utc).isoformat()}
             attend.observed()
     return status, row, time.time()
 
 
+def turnover(args, timeout):
+    global phase
+    if args == attend.PUBLIC:
+        return {**catalogue(), "reviewer":attend.REVIEWER}
+    assert args == attend.MANAGEMENT and timeout > 0
+    phase += 1
+    batches = (phase + 1) // 2
+    if phase > 12:
+        return {**status, "cycles":1_600_000_000_000}
+    debit = (batches // 2) * 2_000_000_000
+    held = batches % 2 * 330_463_000_000
+    return {**status, "cycles":status["cycles"] - debit - held}
+
+
+attend.atomic(root/"activation.json", catalogue())
 attend.atomic(root/"heartbeat.json", {"at":time.time(),"verdict":"dispatching"})
 watcher=subprocess.Popen([sys.executable, __file__,kind,"watchdog"],start_new_session=True,
                          stdin=subprocess.DEVNULL)
@@ -81,7 +102,10 @@ for _ in range(50):
     time.sleep(0.05)
 else:
     raise RuntimeError("watchdog did not initialise")
-attend.aligned=next_observation
+if kind == "turnover":
+    attend.fetch = turnover
+else:
+    attend.aligned = next_observation
 # Accelerate only the sampling cadence, leaving both checks and the stop path intact.
 delay=time.sleep
 attend.time.sleep=lambda seconds:delay(min(seconds,0.35))

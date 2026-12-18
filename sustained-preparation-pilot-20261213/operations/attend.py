@@ -14,6 +14,8 @@ from types import SimpleNamespace
 
 from prepared_pilot_reserves import ReserveMonitor, live_reserve_sample
 from liquidity import WorkingCapitalMonitor, TIMER_WORKING_CAPITAL
+from gate import ACCOUNTED_ALLOWANCE as ALLOWANCE, PILOT_DURATION_SECONDS as DURATION, eligible_opportunity, moment
+from observation import current_entries, current_results
 
 ROOT = Path(os.environ.get("ATTENDED_RUN_DIR", ".local/pilot-sixth"))
 REVIEWER = "s34gv-3qaaa-aaaar-qcifa-cai"
@@ -25,9 +27,18 @@ MANAGEMENT = [*DFX, "--candid", "../ic/rs/types/management_canister_types/tests/
 PUBLIC = ["node", ".local/pilot-third/observe.mjs", "https://icp-api.io", REVIEWER]
 ACTIVITY = [*DFX, "--candid", "canisters/reviewer/reviewer.did", REVIEWER,
             "subnet_activity", "(vec {}, null)", "--output", "json"]
-ALLOWANCE = 500_000_000_000
 STREAM_LIMIT = 55
-DURATION = 7200
+
+
+def independently_read(report, results, active_start_ns, now):
+    if report.get("identicalCertifiedBytes") is not True or report.get("independentReaders", 0) < 2:
+        return False
+    started = moment(report["startedAt"]).timestamp()
+    finished = moment(report["finishedAt"]).timestamp()
+    return active_start_ns / 1e9 <= started <= finished <= now and any(
+        report.get("proposal") == entry["proposal"] and report.get("revision") == entry["result"]
+        and report.get("originalRegistry") == entry.get("registry") for entry in results
+    )
 
 
 def read(path):
@@ -55,8 +66,8 @@ def fetch(args, timeout=17):
     return json.loads(subprocess.check_output(args, timeout=timeout, text=True, env=ENV))
 
 
-def observed():
-    row = fetch(PUBLIC)
+def observed(timeout=17):
+    row = fetch(PUBLIC, timeout)
     if row["trust"] != "IC root" or row["reviewer"] != REVIEWER:
         raise ValueError("unexpected certified identity or trust")
     stamp = datetime.fromisoformat(row["checkedAt"].replace("Z", "+00:00")).timestamp()
@@ -210,20 +221,46 @@ class Attendance:
             self.foreground_started = None
 
 
-def aligned(gate):
+def aligned(gate, observation_deadline):
     """Bracket accounting changes so a stale reservation is not paired with another batch."""
-    for _ in range(3):
-        before = observed()
-        status = fetch(MANAGEMENT)
+    def timed(read_source):
+        started = time.monotonic()
+        remaining = observation_deadline - started
+        if remaining <= 0:
+            raise ValueError("accounting observation exceeded the supervision window")
+        value = read_source(min(17, remaining))
+        if time.monotonic() > observation_deadline:
+            raise ValueError("accounting observation exceeded the supervision window")
+        return value, time.monotonic() - started
+
+    before, before_seconds = timed(observed)
+    for attempt in range(1, 4):
+        status, management_seconds = timed(lambda timeout: fetch(MANAGEMENT, timeout))
         at = time.time()
-        after = observed()
-        if policy_key(before) == policy_key(after):
-            return status, after, at
-        # Hard protection is assessed even when the accounting transition makes
-        # the sample unsuitable for an active funding verdict.
-        preliminary = live_reserve_sample(gate, status, after, at)
+        preliminary = live_reserve_sample(gate, status, before, at)
         if preliminary.management_reserved or preliminary.liquid < preliminary.protected:
-            raise ValueError("hard reserve failure during an observation transition")
+            record("hard-reserve-rejections.jsonl", {"at":at, "catalogueAt":before["checkedAt"],
+                                                       "cycles":asdict(preliminary)})
+            raise ValueError("hard reserve failure during an accounting observation")
+        after, after_seconds = timed(observed)
+        before_key = policy_key(before)
+        after_key = policy_key(after)
+        if before_key == after_key:
+            return status, after, at
+        # An unpaired sample grants no credit. The verified closing observation
+        # can also bracket the next management read, which has not started yet.
+        fields = ("enabled", "deadlineNs", "accountedCycles", "lastSettledAtNs")
+        record("alignment-rejections.jsonl", {
+            "attempt": attempt, "managementAt": at,
+            "beforeAt": before["checkedAt"], "afterAt": after["checkedAt"],
+            "before": dict(zip(fields, before_key)),
+            "after": dict(zip(fields, after_key)),
+            "liquid": status["cycles"], "reserved": status["reserved_cycles"],
+            "elapsedSeconds": {"before": before_seconds, "management": management_seconds, "after": after_seconds},
+            "reusedOpeningObservation": attempt > 1,
+        })
+        live_reserve_sample(gate, status, after, at)
+        before, before_seconds = after, after_seconds
     raise ValueError("could not align authenticated management and certified pilot accounting")
 
 
@@ -236,13 +273,16 @@ def attend(gate, baseline, watcher):
     op.working.provisioned = True
     scans = {}
     ready = False
-    active_start = gate["pilotDeadlineNs"] / 1e9 - DURATION
+    active_start_ns = gate["pilotDeadlineNs"] - DURATION * 10**9
+    active_start = active_start_ns / 1e9
+    heartbeat_at = read(ROOT/"heartbeat.json")["at"]
     while True:
         if (ROOT/"certified-pause.json").exists():
             return
         check_watchdog(watcher)
         tick = time.monotonic()
-        status, row, at = aligned(gate)
+        # Leave the watchdog one polling interval to initiate its independent stop.
+        status, row, at = aligned(gate, tick + STREAM_LIMIT - 3 - (time.time() - heartbeat_at))
         verdict, sample = op.assess(status, row, at)
         service = row["scheduler"]
         record("catalogue.jsonl", row)
@@ -255,25 +295,35 @@ def attend(gate, baseline, watcher):
         if verdict not in ("funded", "await-foreground-settlement", "timer-working-capital-in-use"):
             stop(verdict)
             return
-        atomic(ROOT/"heartbeat.json", {"at":time.time(), "verdict":verdict})
+        heartbeat_at = time.time()
+        atomic(ROOT/"heartbeat.json", {"at":heartbeat_at, "verdict":verdict})
         op.foreground_done(verdict)
         scan = row["discovery"]["observedAtNs"]
         if scan and scan != baseline and scan not in scans:
             scans[scan] = row["discovery"]
             if len(scans) == 1:
                 atomic(ROOT/"first-discovery.json", row)
-        if not ready and any(entry["result"] for entry in row["entries"]):
+        entries = current_entries(row, active_start_ns)
+        results = current_results(entries)
+        if not ready and results:
             ready = True
             atomic(ROOT/"first-result.json", row)
+            atomic(ROOT/"first-result-assessment.json", {
+                "proposal": results[0]["proposal"], "revision": results[0]["result"],
+                "registry": results[0].get("registry"),
+                "preparedDuringWindow": int(results[0]["preparedAt"]) >= active_start_ns,
+            })
         check_watchdog(watcher)
-        if op.admits_foreground(verdict, (ROOT/"foreground.request").exists(), (ROOT/"useful-result.json").exists()):
+        requested = (ROOT/"foreground.request").exists()
+        proof = ROOT/"useful-result.json"
+        useful = requested and proof.exists() and independently_read(read(proof), results, active_start_ns, time.time())
+        if op.admits_foreground(verdict, requested, useful):
             op.launch()
         if time.time() >= gate["pilotDeadlineNs"] / 1e9 + 12:
             stop("automatic deadline has elapsed")
             return
         if not ready and time.time()-active_start > 300:
             recent = list(scans.values())[-3:]
-            entries = row["entries"]
             failed = [e for e in entries if "failed" in e["analysis"].lower()]
             if len(recent) >= 2 and not entries and all(not d["complete"] for d in recent):
                 stop("repeated incomplete scans supplied no preparation candidates")
@@ -296,13 +346,17 @@ def supervise(gate, baseline, watcher):
         raise
 
 
-def run():
-    root = Path(".local/pilot-production/sixth-activation")
-    source = read(root/"gate.json")
+def run(gate_path, opportunity_path):
+    intent = ROOT/"activation-intent.json"
+    if intent.exists():
+        raise RuntimeError("this run directory already has an activation intent")
+    source = read(gate_path)
     gate = source["targets"]["reviewer"]
     stamp = datetime.fromisoformat(source["finishedAt"].replace("Z", "+00:00")).timestamp()
     if not 0 <= time.time()-stamp < 95 or not gate["isCandidate"] or gate["pilotMargin"] < 0:
         raise RuntimeError("activation did not pass the fresh resource gate")
+    opportunity = read(opportunity_path)
+    eligible_opportunity(opportunity, time.time())
     pre = observed()
     collector = read(ROOT/"pre-pilot-collector.json")["Ok"]
     if pre["scheduler"]["enabled"] or collector["enabled"] or collector["in_flight"]:
@@ -316,11 +370,13 @@ def run():
         or int(fresh["idle_cycles_burned_per_day"].replace("_","")) > gate["projectedIdleCyclesPerDay"]
         or int(fresh["memory_metrics"]["stable_memory_size"].replace("_","")) != gate["stableBytes"]):
         raise RuntimeError("last authenticated activation sample did not pass")
-    atomic(ROOT/"pre-activation-catalogue.json", pre)
     old = pre["scheduler"]["pilot"]["deadlineNs"]
     launched = time.time()
-    with (ROOT/"activation-intent.json").open("x") as f:
+    eligible_opportunity(opportunity, launched)
+    with intent.open("x") as f:
         json.dump({"at":launched, "oldDeadline":old}, f)
+    atomic(ROOT/"pre-activation-opportunity.json", opportunity)
+    atomic(ROOT/"pre-activation-catalogue.json", pre)
     atomic(ROOT/"heartbeat.json", {"at":launched, "verdict":"dispatching"})
     with (ROOT/"watchdog.log").open("x") as log:
         watchdog_process = subprocess.Popen([os.sys.executable, __file__, "watchdog"], env=os.environ,
@@ -360,15 +416,19 @@ def run():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["run", "watchdog", "standby"])
-    mode = parser.parse_args().mode
-    if mode == "standby":
+    parser.add_argument("--gate", type=Path, help="Fresh authenticated and certified activation gate")
+    parser.add_argument("--opportunity", type=Path, help="Fresh native Governance preparation opportunity")
+    args = parser.parse_args()
+    if (args.mode == "run") != (args.gate is not None) or (args.mode == "run") != (args.opportunity is not None):
+        parser.error("Supply --gate and --opportunity exactly when launching a pilot")
+    if args.mode == "standby":
         transport = live_transport()
         row = observed()
         if row["scheduler"]["enabled"]:
             raise SystemExit("production must already be paused for the standby check")
         assert not row["scheduler"]["enabled"]
-    elif mode == "watchdog":
+    elif args.mode == "watchdog":
         watchdog()
     else:
         signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(InterruptedError("operator termination")))
-        run()
+        run(args.gate, args.opportunity)
