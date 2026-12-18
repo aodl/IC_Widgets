@@ -73,7 +73,7 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(monitor.preparation_opportunity(state, attempt, NOW)["status"], "none")
 
     def test_initial_discovery_and_quiet_repeat(self):
-        relevant, code, unknown = proposal(12, 54), proposal(11, 4), proposal(10, 101)
+        relevant, code, unknown = proposal(12, 55), proposal(11, 4), proposal(10, 101)
         read = reader(history=[relevant, code, unknown], undecided=[relevant], accepting=[relevant])
         state, report = monitor.observe(read, {}, NOW, 8, lambda pid: None)
         self.assertEqual(report["source_queries"], 6)
@@ -365,6 +365,8 @@ class MonitorTests(unittest.TestCase):
         state, _ = monitor.observe(listing, {}, NOW, 8, lambda _: None)
         rows = monitor.review_leads(state, None, Path("unused"))["review_leads"]
         by_action = {row["function"]: row["known_review_gap"] for row in rows}
+        self.assertEqual({row["function"] for row in rows if row["classification"] == "relevant_partial"},
+                         {23, 47, 53, 54})
         self.assertNotIn(50, by_action)
         self.assertIsNone(by_action[31])
         self.assertEqual(by_action[23]["installed"], "operator_removal_bounded")

@@ -17,8 +17,8 @@ INTERFACE = ROOT / "vendor/ic/rs/nns/governance/canister/governance.did"
 REVIEW_ARCHIVE = ROOT / "docs/proposal-reviews"
 SCOPES = {"undecided": ([1], []), "accepting": ([], [1]), "history": ([], [])}
 SUPPORTED = {1, 2, 7, 13, 16, 18, 25, 26, 27, 31, 43, 44, 56, 59}
-PARTIAL = {23, 46, 47}
-INFRASTRUCTURE = {6, 8, 15, 21, 22, 24, 28, 29, 32, 33, 49, 52, 53, 54, 55, 57}
+PARTIAL = {23, 46, 47, 53, 54}
+INFRASTRUCTURE = {6, 8, 15, 21, 22, 24, 28, 29, 32, 33, 49, 52, 55, 57}
 CODE = {3, 4, 5, 9, 11, 19, 30, 36, 37, 38, 40, 41, 42, 48, 50, 51}
 OUTSIDE = {10, 12, 14, 17, 20, 34, 35, 39, 58}
 # Scheduled analysis is narrower than the production Inspector's review catalogue.
