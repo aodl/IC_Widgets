@@ -6,6 +6,7 @@ Use `review.md` for the forum draft and label it clearly if verification remains
 
 | Proposal | Reviewed | Draft and evidence |
 | --- | --- | --- |
+| [145703](https://dashboard.internetcomputer.org/proposal/145703) | 18 December 2026 | [Review through the direct Nexus route](145703/2026-12-18-d65b199d8a45/review.md) · [Evidence and limitations](145703/2026-12-18-d65b199d8a45/evidence-and-ux.md) |
 | [145703](https://dashboard.internetcomputer.org/proposal/145703) | 17 December 2026 | [Migration intake review](145703/2026-12-17/review.md) · [Live walkthrough and evidence](145703/2026-12-17/evidence-and-ux.md) |
 | [145747](https://dashboard.internetcomputer.org/proposal/145747) | 17 December 2026 | [API Boundary version rollout review](145747/2026-12-17/review.md) · [Live walkthrough and evidence](145747/2026-12-17/evidence-and-ux.md) |
 | [145762](https://dashboard.internetcomputer.org/proposal/145762) | 17 December 2026 | [Scheduled draft and live walkthrough](145762/2026-12-17-370092bd84df/review.md) · [Supplemented review](145762/2026-12-17-technical/review.md) · [Technical investigation and UX](145762/2026-12-17-technical/evidence-and-ux.md) |
