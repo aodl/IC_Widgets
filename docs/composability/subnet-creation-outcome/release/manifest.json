@@ -1,0 +1,91 @@
+{
+  "runtimeSource": "844f9408f2a8e6098180fe36d204ce21d04f3936",
+  "runtimeTree": "950cad04078395be99863bca93e7551de5955269",
+  "scope": [
+    "Reviewer",
+    "Inspector"
+  ],
+  "candidate": {
+    "reviewer": {
+      "gzip": {
+        "bytes": 1477815,
+        "sha256": "085e2840f89413248a95b982c71ce06b3319e86048d89248ee433beedf5ce7ff"
+      },
+      "raw": {
+        "bytes": 8179946,
+        "sha256": "46f54a2250039e4efcb7245a95b7badae0c7b190d260d053aa320d24363050e3"
+      }
+    },
+    "inspector": {
+      "gzip": {
+        "bytes": 1318650,
+        "sha256": "a5d0e0d421d69f4d80408d419225f6ffaef96b3333394c65de2c957dea7359a0"
+      },
+      "raw": {
+        "bytes": 3477887,
+        "sha256": "8f3d24b26ccf65c2d14cc1f3f1b52c26e415922c1840f525ddae4a3ea3138553"
+      }
+    }
+  },
+  "rollback": {
+    "reviewer": {
+      "gzip": {
+        "bytes": 1470915,
+        "sha256": "6badc1e37877297d114b347a25685bdb68716d476084e7685a14cc85bf6a9fca"
+      },
+      "raw": {
+        "bytes": 8137711,
+        "sha256": "4bd4d4ec804cd63a3e3b45834c8b5a2f6b8a102141e9b5e43c16e61c173b45d7"
+      }
+    },
+    "inspector": {
+      "gzip": {
+        "bytes": 1315604,
+        "sha256": "75ff9aaaa31bedc77846ef94e9702bb95670469474368180761f4c113e38a2a0"
+      },
+      "raw": {
+        "bytes": 3465855,
+        "sha256": "013a1c79c0f389c724e0db01eb4e942f1814fec712c59d8db0b3320401ed9eb4"
+      }
+    }
+  },
+  "planning": {
+    "reviewer": {
+      "observedAt": "2026-12-18T00:11:24.378Z",
+      "currentLiquid": 3103249595314,
+      "qualifiedRawGrowthBytes": 42235,
+      "addedProjectedIdlePerDay": 2822058,
+      "provisionPerInstallation": 784628461539,
+      "protectedOperatingAndRollback": 1629644164331,
+      "installRequired": 2414272625870,
+      "installMargin": 688976969444,
+      "installedRuntimePilotShortfall": 282549454154
+    },
+    "inspector": {
+      "placement": {
+        "canister": "mepoc-vyaaa-aaaas-am2cq-cai",
+        "subnet": "bkfrj-6k62g-dycql-7h53p-atvkj-zg4to-gaogh-netha-ptybj-ntsgw-rqe",
+        "signingNodes": 13,
+        "certifiedModule": "75ff9aaaa31bedc77846ef94e9702bb95670469474368180761f4c113e38a2a0",
+        "certifiedControllers": [
+          "amzih-bssz4-twanl-zf6nr-bqsnn-d7rlt-eerbc-oe7vv-uggn5-3naqo-3ae",
+          "zkkkd-i34qc-367ln-e2u7o-ezznu-dkfqh-gtfvz-cviph-6qa4v-evtfs-wqe"
+        ],
+        "certifiedAt": "2026-12-18T00:12:08.542Z"
+      },
+      "tariff": 317500,
+      "growthBytes": 1139072,
+      "liquid": 645950745889,
+      "currentCyclesPerDay": 986766000,
+      "projectedIdle": 1015867059,
+      "freezing": 30476011770,
+      "additionalIdle14": 14222138826,
+      "practical7": 7111069413,
+      "provisionPerInstallation": 300005000000,
+      "protected": 351814220009,
+      "required": 651819220009,
+      "margin": -5868474120,
+      "shortfall": 5868474120
+    }
+  }
+}
