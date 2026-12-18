@@ -98,6 +98,7 @@ stats={"activatedAt":instant(start),"certifiedPausedAt":pause["checkedAt"],"elap
                                   for key in sorted(before_methods.keys()|after_methods.keys())},
        "counterBaseline":"pre-activation" if pre_activation.exists() else "activation",
        "steadyAfterOpeningWork":steady,"oneTrackedForeground":usage,
+       "catalogueDepartures":events.get("catalogueDepartures"),"votingRefresh":events["votingRefresh"],
        "identitiesAndSettingsMatch":all(target[key]==closing["targets"][name][key]
            for name,target in opening["targets"].items() for key in ("certifiedModule","certifiedControllers","settings","subnet"))}
 print(json.dumps(stats,indent=2))

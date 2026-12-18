@@ -6,16 +6,20 @@ import sys
 
 root=Path(sys.argv[1]) if len(sys.argv)>1 else Path(".local/pilot-sixth")
 read=lambda name:json.loads((root/name).read_text())
-initial=read("pre-activation-catalogue.json")
-start=int(read("activation.json")["scheduler"]["pilot"]["deadlineNs"])-7200*10**9
+activation=read("activation.json")
+initial=read("pre-activation-catalogue.json") if (root/"pre-activation-catalogue.json").exists() else activation
+start=int(activation["scheduler"]["pilot"]["deadlineNs"])-7200*10**9
 rows=[json.loads(line) for line in (root/"catalogue.jsonl").read_text().splitlines()]
 if (root/"certified-pause.json").exists():
     rows.append(read("certified-pause.json"))
 previous={r["proposal"]:r for r in initial["entries"]}
+known=previous.copy()
 known_scans={initial["discovery"]["observedAtNs"]}
 scans=[]
 changes=[]
+departures=[]
 voting={}
+active_voting={}
 age_samples={}
 for row in rows:
     scan=row["discovery"]
@@ -24,9 +28,14 @@ for row in rows:
         scans.append({**scan,"observedInCatalogueAt":row["checkedAt"],
                       "secondsFromActivation":(int(anchor)-start)/1e9})
         known_scans.add(anchor)
-    for entry in row["entries"]:
-        key=entry["proposal"]
-        old=previous.get(key,{})
+    current={entry["proposal"]:entry for entry in row["entries"]}
+    for key, old in previous.items():
+        if key not in current:
+            departures.append({"proposal":key,"lastDecision":old["decision"],"lastReward":old["reward"],
+                               "lastVotingObservationNs":old["votingObservationAtNs"],
+                               "observedInCatalogueAt":row["checkedAt"]})
+    for key, entry in current.items():
+        old=known.get(key,{})
         kind=None
         if entry["result"] and entry["result"] != old.get("result"):
             if not old.get("result"):
@@ -45,11 +54,14 @@ for row in rows:
                                 observedInCatalogueAt=row["checkedAt"]))
         if entry["votingObservationAtNs"]:
             if row["scheduler"]["enabled"] and int(entry["votingObservationAtNs"]) >= start:
+                active_voting.setdefault(key,set()).add(entry["votingObservationAtNs"])
                 age_samples.setdefault(key,[]).append(entry["votingObservationAgeSeconds"])
             voting.setdefault(key,{}).setdefault(entry["votingObservationAtNs"],entry["votingObservationAgeSeconds"])
-        previous[key]=entry
-print(json.dumps({"scans":scans,"resultEvents":changes,"votingRefresh":{
+    known.update(current)
+    previous=current
+print(json.dumps({"scans":scans,"resultEvents":changes,"catalogueDepartures":departures,"votingRefresh":{
     key:{"distinctSamples":len(times),"lastObservationNs":next(reversed(times)),
+         "distinctActiveWindowObservations":len(active_voting.get(key,())),
          "activeAgeSamples":len(age_samples.get(key,[])),
          "medianAgeAtAttendedSampleSeconds":median(age_samples[key]) if key in age_samples else None,
          "maximumAgeAtAttendedSampleSeconds":max(age_samples[key]) if key in age_samples else None}
