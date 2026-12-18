@@ -19,6 +19,36 @@ def proposal(proposal_id=42, **changes):
 
 
 class ReviewHandoffTests(unittest.TestCase):
+    def test_archive_retains_verified_native_bytes_separately_from_screenshot(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive = root / "archive"
+            job = root / "job"
+            job.mkdir()
+            native = b"\x89PNG\r\n\x1a\nfixture"
+            (job / "map-1.png").write_bytes(native)
+            (job / "nexus.png").write_bytes(b"screenshot")
+            (job / "browser.json").write_text("{}")
+            observation = {"proposal": "42", "checkedAt": "2026-12-17T18:17:00Z", "maps": [
+                {"file": "map-1.png", "name": "proposal-42-remaining-registry-67096-projected.png",
+                 "pin": "67096", "bytes": len(native), "sha256": handoff.hashlib.sha256(native).hexdigest()},
+                {"error": "Native PNG export was unavailable or could not be verified."},
+            ]}
+            draft = {"findings": "The retained result is a projection.", "limitations": "Registered locations only.",
+                     "ux": "A second image was unavailable."}
+            lead = proposal()
+            chapter = handoff.archive_review(archive, lead, observation, draft, job)
+            self.assertEqual((chapter / "map-1.png").read_bytes(), native)
+            self.assertEqual((chapter / "nexus.png").read_bytes(), b"screenshot")
+            self.assertIn("[native map export](map-1.png) labelled Registry 67096", (chapter / "evidence-and-ux.md").read_text())
+            self.assertFalse((chapter / "map-2.png").exists())
+            other = proposal(43)
+            with self.assertRaisesRegex(ValueError, "does not match the selected proposal"):
+                handoff.archive_review(archive, other, observation | {"proposal": "43"}, draft, job)
+            (job / "map-1.png").write_bytes(native + b"x")
+            with self.assertRaisesRegex(ValueError, "bytes disagree"):
+                handoff.archive_review(archive, proposal(payload_sha256="b" * 64), observation, draft, job)
+
     def test_missing_or_mismatched_browser_evidence_never_starts_a_worker(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

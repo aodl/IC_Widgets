@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-18T00:44:47.273Z",
+  "heading": "#145487 · Subnet merge · Recorded · Registry 67096",
+  "reviewerUpdates": 0,
+  "maps": [
+    {
+      "label": "Download projected hosting committee PNG",
+      "file": "map-1.png",
+      "name": "proposal-145487-projected-hosting-committee-registry-67096.png",
+      "pin": "67096",
+      "bytes": 397569,
+      "sha256": "8a6af9a777cc1672c46fb1068f107d2084b38e171449c3183221190a072e90e4"
+    }
+  ],
+  "expanded": [
+    {
+      "label": "Download projected hosting committee PNG",
+      "file": "map-1.png",
+      "name": "proposal-145487-projected-hosting-committee-registry-67096.png",
+      "pin": "67096",
+      "bytes": 397569,
+      "sha256": "8a6af9a777cc1672c46fb1068f107d2084b38e171449c3183221190a072e90e4"
+    },
+    {
+      "label": "Download source subnet registered roster PNG",
+      "file": "map-2.png",
+      "name": "proposal-145487-source-registered-roster-registry-67096.png",
+      "pin": "67096",
+      "bytes": 397175,
+      "sha256": "6aa14119ca3162222d472a0b0a4c92137df62be33eb794b6e49ffc205bb482ae"
+    }
+  ],
+  "zipParity": true
+}

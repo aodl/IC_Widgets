@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
+import { retainReviewMaps } from './governance-review-maps.mjs';
 
+const started = performance.now();
 const [proposal, directory] = process.argv.slice(2);
 assert.match(proposal, /^[1-9][0-9]{0,19}$/);
 assert.ok(directory);
@@ -22,12 +24,13 @@ const browser = await chromium.launch({
 });
 try {
   const context = await browser.newContext({
-    viewport: { width: 1360, height: 900 }, serviceWorkers: 'block', acceptDownloads: false,
+    viewport: { width: 1360, height: 900 }, serviceWorkers: 'block', acceptDownloads: true,
   });
   await context.routeWebSocket('**/*', socket => socket.close());
   await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
+    if (url.protocol === 'blob:' && url.origin === inspector && request.method() === 'GET') return route.continue();
     if ([nexus, inspector].includes(url.origin) && request.method() === 'GET') return route.continue();
     if (url.origin !== 'https://icp-api.io') return route.abort();
     if (request.method() === 'GET' && url.pathname === '/api/v2/status') return route.continue();
@@ -72,6 +75,8 @@ try {
   const link = row.getByRole('link', { name: new RegExp('^Open .+ review for #' + proposal + '$') });
   let review = null;
   let reviewRoute = null;
+  let reviewView;
+  let reviewPage = page;
   if (await link.count() === 1) {
     const target = new URL(await link.getAttribute('href'), inspector);
     assert.equal(target.origin, inspector);
@@ -84,6 +89,7 @@ try {
       await overview.getByRole('button', { name: 'Inspect proposal ID', exact: true }).click();
       await overview.getByRole('link', { name: '#' + proposal, exact: true }).first().waitFor({ timeout: 35000 });
       review = (await overview.locator('body').innerText()).slice(0, 18000);
+      reviewView = overview;
       reviewRoute = 'overview review link in the existing frame';
     } else {
       const [opened] = await Promise.all([context.waitForEvent('page', { timeout: 10000 }), link.click()]);
@@ -92,6 +98,7 @@ try {
       await opened.waitForTimeout(1200);
       if (await progress.isVisible()) await progress.waitFor({ state: 'hidden', timeout: 40000 });
       review = (await opened.locator('body').innerText()).slice(0, 18000);
+      reviewView = reviewPage = opened;
       reviewRoute = 'overview review link';
     }
   } else if (discovered && [47, 53, 54].includes(Number(process.argv[4]))) {
@@ -102,11 +109,14 @@ try {
     await panel.getByRole('button', { name: 'Inspect proposal ID', exact: true }).click();
     await panel.getByRole('link', { name: '#' + proposal, exact: true }).first().waitFor({ timeout: 35000 });
     review = (await panel.locator('body').innerText()).slice(0, 18000);
+    reviewView = panel;
     reviewRoute = 'Workspace, Subnet operations review, entered proposal ID';
   }
+  const maps = reviewView ? await retainReviewMaps(reviewPage, reviewView, inspector, proposal,
+    directory, 145000 - (performance.now() - started)) : [];
   await page.screenshot({ path: directory + '/nexus.png', timeout: 10000 });
   await writeFile(directory + '/browser.json', JSON.stringify({
-    proposal, checkedAt: new Date().toISOString(), nexus, discovery, discovered, reviewRoute, review, updates,
+    proposal, checkedAt: new Date().toISOString(), nexus, discovery, discovered, reviewRoute, review, updates, maps,
   }, null, 2) + '\n');
 } finally {
   await browser.close();
