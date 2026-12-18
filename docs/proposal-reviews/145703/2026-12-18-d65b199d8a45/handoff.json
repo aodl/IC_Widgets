@@ -1,0 +1,27 @@
+{
+  "identity": "d65b199d8a453aaa56cdfedaab139911032cf72f36032994681d3fe30ecc8931",
+  "lead": {
+    "id": 145703,
+    "action": "ExecuteNnsFunction",
+    "function": 54,
+    "classification": "relevant_partial",
+    "payload_sha256": "22c481e43d17dd1ecb9568523b27a5fc013c293e521c72eb0245d30730129b28",
+    "decision": 4,
+    "reward_status": 1,
+    "effective_deadline_seconds": "1797629363",
+    "executed_seconds": "1797499065",
+    "submitted_seconds": 1797283763,
+    "change_observed_at": "2026-12-18T02:00:04.727357+00:00",
+    "accepting_at_last_scan": true,
+    "lifecycle_recheck_needed": false,
+    "executable_recheck_needed": false,
+    "archived_drafts": [
+      "145703/2026-12-17/review.md"
+    ],
+    "known_review_gap": {
+      "installed": "instruction_only",
+      "candidate_pr": 53,
+      "remaining_limit": "Governance execution does not establish the current intake mode."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "proposal": "145703",
+  "checkedAt": "2026-12-18T02:00:59.232Z",
+  "nexus": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "discovery": "Discovery complete for the searched decision and voting scopes",
+  "discovered": "#145703 · Unpause canister migrations\n\nExecuted · Accepting votes at observation · Subnet operations · Instruction only\n\nObserved 18 Dec 2026, 02:00 UTC · Voting deadline 18 Dec 2026, 21:29 UTC\n\nOpen Subnet operations review for #145703",
+  "reviewRoute": "overview review link in the existing frame",
+  "review": "Live proposal ID\nInspect proposal ID\n\nInspection complete.\n\n#145703 · Canister migration intake · Live · Instruction only\nBack to proposal overview\n\nExecuted · Governance observation 2026-12-18 02:00:56.704 UTC\n\nThe instruction asks the migration canister to resume intake for new canister migration requests. It names no individual migration and changes no subnet roster.\n\nGovernance status describes the proposal. Current intake and the outcome of individual migrations require separate evidence.\n\nVote\nReviewer summary\nProposal review · #145703\n\nVOTE: Pending\n\nUnpause canister migrations\n\nExecuted at the Governance observation 2026-12-18 02:00:56.704 UTC.\n\nThe instruction asks the migration canister to resume intake for new canister migration requests. It names no individual migration and changes no subnet roster.\n\nGovernance status describes the proposal. Current intake and the outcome of individual migrations require separate evidence.\n\nReviewer used replicated inter-canister source reads.\n\nPrepare and retain ZIP\nCopy review Markdown\nTechnical evidence\nRecorded subnet operation cases\nSaved reviews\nCapture queue",
+  "updates": [
+    "subnet_activity_overview",
+    "inspect_proposal_operation"
+  ],
+  "maps": []
+}
