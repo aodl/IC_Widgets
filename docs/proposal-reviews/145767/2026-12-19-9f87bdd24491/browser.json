@@ -1,0 +1,14 @@
+{
+  "proposal": "145767",
+  "checkedAt": "2026-12-19T06:17:55.786Z",
+  "nexus": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "discovery": "Discovery complete for the searched decision and voting scopes",
+  "discovered": "#145767 · Register the pl-wa-001 data center (Atman WAW-1, Warsaw)\n\nOpen · Accepting votes at observation · Unsupported proposal type\n\nObserved 19 Dec 2026, 06:17 UTC · Voting deadline 22 Dec 2026, 21:54 UTC",
+  "reviewRoute": null,
+  "review": null,
+  "updates": [
+    "subnet_activity_overview"
+  ],
+  "maps": [],
+  "forumThreads": []
+}

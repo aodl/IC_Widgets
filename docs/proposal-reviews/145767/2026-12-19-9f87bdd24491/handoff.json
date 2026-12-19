@@ -1,0 +1,22 @@
+{
+  "identity": "9f87bdd24491c0eadea39655e2bea761bfd298e97f77f4b3600c3bc1ded3a714",
+  "lead": {
+    "id": 145767,
+    "action": "ExecuteNnsFunction",
+    "function": 21,
+    "classification": "relevant_unsupported",
+    "payload_sha256": "cc6a2a74aff5fd4fbe51733c49f313003684025c4c8980c3c45fe137a2271194",
+    "decision": 1,
+    "reward_status": 1,
+    "effective_deadline_seconds": "1797976443",
+    "executed_seconds": "0",
+    "submitted_seconds": 1797630843,
+    "change_observed_at": "2026-12-19T00:17:01.182953+00:00",
+    "accepting_at_last_scan": true,
+    "lifecycle_recheck_needed": false,
+    "executable_recheck_needed": false,
+    "archived_drafts": [],
+    "known_review_gap": null
+  },
+  "concerns": "The executable payload and historical Registry baseline remain unverified. The proposed data center details and any conflicts with existing registrations remain unresolved."
+}
