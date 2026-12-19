@@ -1,0 +1,22 @@
+{
+  "identity": "466904f205926ad20632d31e4995ce9129d0f28052525ee003d73eecb32ea18f",
+  "lead": {
+    "id": 145768,
+    "action": "ExecuteNnsFunction",
+    "function": 16,
+    "classification": "relevant_supported",
+    "payload_sha256": "503a589ca037a5c262fecb3f62f4466eeefc496060c42af2ec0166504ac8e83a",
+    "decision": 1,
+    "reward_status": 1,
+    "effective_deadline_seconds": "1797978684",
+    "executed_seconds": "0",
+    "submitted_seconds": 1797632189,
+    "change_observed_at": "2026-12-19T00:17:01.182953+00:00",
+    "accepting_at_last_scan": true,
+    "lifecycle_recheck_needed": false,
+    "executable_recheck_needed": false,
+    "archived_drafts": [],
+    "known_review_gap": null
+  },
+  "concerns": "Selected nodes and related open proposals remain unchecked. Whether any admission exceptions apply is unresolved."
+}

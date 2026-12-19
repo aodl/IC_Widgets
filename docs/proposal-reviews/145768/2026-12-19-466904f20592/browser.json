@@ -1,0 +1,16 @@
+{
+  "proposal": "145768",
+  "checkedAt": "2026-12-19T12:18:10.680Z",
+  "nexus": "https://5i3qr-tyaaa-aaaar-qcjaq-cai.icp.net",
+  "discovery": "Discovery complete for the searched decision and voting scopes",
+  "discovered": "#145768 · Allow the Swiss Subnet AG node operator (fctdr) to register three type4 nodes\n\nOpen · Accepting votes at observation · Administration\n\nObserved 19 Dec 2026, 12:17 UTC · Voting deadline 22 Dec 2026, 22:31 UTC\n\nOpen Administration review for #145768",
+  "reviewRoute": "overview review link in the existing frame",
+  "review": "Provider and operator review\nBack to reviewing views\nSaved provider and operator reviews\nProposal ID\nInspect proposal\nPredecessor and selected records\n\nSource observation retained · #145768 · Registry 67491 · Accepted before-state\n\n#145768 · Open\n\nThe instruction requests an update to operator fctdr-tpnyw-d4ki4-fj35w-6e6ef-ch3kh-ew65q-xqog6-mvulh-mz6sl-xae.\n\nProposal observed 2026-12-19 12:17:50.571 UTC.\n\nGovernance provider register observed 2026-12-19 12:17:59.708 UTC and 2026-12-19 12:18:04.536 UTC.\n\nField\tObserved\tProposed\nProvider\twsxmh-6v6dh-ellrc-2fcag-peoni-l7k6q-sok75-pgw5g-3wwzw-pwm6z-eae\twsxmh-6v6dh-ellrc-2fcag-peoni-l7k6q-sok75-pgw5g-3wwzw-pwm6z-eae\nData centre\tch-zh-001\tch-zh-001\nLegacy node allowance\t0\t0\nRewardable nodes\tEmpty\tEmpty\nMaximum rewardable nodes\tEmpty\ttype4 × 3\nIPv6\tAbsent\tAbsent\nSelected operator records\nOperator\tData centre\tObserved provider\n\nfctdr-tpnyw…\n\tch-zh-001\twsxmh-6v6dh…\nWith node rewards enabled, the audited admission code checks type-specific maximum rewardable-node counts, subject to exceptions.\nComparison scope and qualifications\nProposal text and source times\nRelated proposals\nCheck selected nodes and related proposals\n\nSelected nodes and related open proposals have not been checked.\n\nReview draft\nVote\nReviewer summary\nAttribution\nAttribution setting\nUse saved default\nCustomize\nOmit\nSaved default · empty\nFooter\nFooter setting\nUse saved default\nCustomize\nOmit\nSaved default · empty\nPublication preview\nProposal review · #145768\n\nVOTE: Pending\n\nThe instruction requests an update to operator fctdr-tpnyw-d4ki4-fj35w-6e6ef-ch3kh-ew65q-xqog6-mvulh-mz6sl-xae.\n\nAccepted before-state · Registry 67491 · Open.\n\nWith node rewards enabled, the audited admission code checks type-specific maximum rewardable-node counts, subject to exceptions.\n\nField\tObserved\tProposed\nMaximum rewardable nodes\tEmpty\ttype4 × 3\nOperator fctdr-tpnyw-d4ki4-fj35w-6e6ef-ch3kh-ew65q-xqog6-mvulh-mz6sl-xae · ch-zh-001 · observed provider wsxmh-6v6dh-ellrc-2fcag-peoni-l7k6q-sok75-pgw5g-3wwzw-pwm6z-eae\nComparison scope and qualifications\nSource observations\nPrepare and retain ZIP\nCopy review Markdown\nDownload portable case\nSaved reviews\nCapture queue",
+  "updates": [
+    "subnet_activity_overview",
+    "inspect_proposal_operation",
+    "observe_administration"
+  ],
+  "maps": [],
+  "forumThreads": []
+}
