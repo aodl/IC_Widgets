@@ -1,0 +1,122 @@
+{
+  "registry": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+  "checkpointSource": "48530014fe896aef904ed6ccb44110080d9276ee",
+  "targetPin": 67319,
+  "checkpoint": {
+    "last": 28097,
+    "versionCount": 28097,
+    "bytes": 8777867,
+    "sha256": "0b36c4ca5aca9aad965877add8dc3ea8b25ee18cfa540471314df527389708a0",
+    "liveNodeRecords": 469,
+    "distinctOperators": 63,
+    "missingOperator": 1,
+    "base": 0
+  },
+  "pages": [
+    {
+      "measuredAt": "2026-12-17T14:09:27.116Z",
+      "page": {
+        "since": 0,
+        "first": 1,
+        "last": 270,
+        "head": 67449,
+        "bytes": 1386608,
+        "queryMs": 1120,
+        "verifyAndInspectMs": 119,
+        "certificateAgeMs": 1972,
+        "sha256": "e4d6867c004b084645be0c61bdf895ff9906fb8d658e27163459d5d0d0e9b4bd",
+        "mutationsThroughPin": {
+          "nodeWrites": 134,
+          "nodeDeletes": 0,
+          "otherMutations": 948,
+          "chunkedNodes": 0,
+          "chunkedOther": 0
+        }
+      }
+    },
+    {
+      "measuredAt": "2026-12-17T14:09:28.364Z",
+      "page": {
+        "since": 28097,
+        "first": 28098,
+        "last": 28871,
+        "head": 67449,
+        "bytes": 1413092,
+        "queryMs": 384,
+        "verifyAndInspectMs": 119,
+        "certificateAgeMs": 1539,
+        "sha256": "7a78d21c75b948704e38a21cb3513409c9115f1fc9bbff8b1441dfe4ff6036c8",
+        "mutationsThroughPin": {
+          "nodeWrites": 129,
+          "nodeDeletes": 34,
+          "otherMutations": 1413,
+          "chunkedNodes": 0,
+          "chunkedOther": 0
+        }
+      }
+    },
+    {
+      "measuredAt": "2026-12-17T14:09:28.871Z",
+      "page": {
+        "since": 45000,
+        "first": 45001,
+        "last": 46000,
+        "head": 67449,
+        "bytes": 894075,
+        "queryMs": 360,
+        "verifyAndInspectMs": 125,
+        "certificateAgeMs": 1614,
+        "sha256": "b30de9e7c64ce86a6843c7e7ed5d9de562b321adfcf81ce150c6dfebd45b0be0",
+        "mutationsThroughPin": {
+          "nodeWrites": 41,
+          "nodeDeletes": 31,
+          "otherMutations": 1432,
+          "chunkedNodes": 0,
+          "chunkedOther": 0
+        }
+      }
+    },
+    {
+      "measuredAt": "2026-12-17T14:09:29.362Z",
+      "page": {
+        "since": 60000,
+        "first": 60001,
+        "last": 60463,
+        "head": 67449,
+        "bytes": 1343254,
+        "queryMs": 549,
+        "verifyAndInspectMs": 103,
+        "certificateAgeMs": 1423,
+        "sha256": "6f4a75bf0346538d667d6b9a28d97b997585e81cd40bede5f832ced8d9a12511",
+        "mutationsThroughPin": {
+          "nodeWrites": 209,
+          "nodeDeletes": 43,
+          "otherMutations": 1571,
+          "chunkedNodes": 0,
+          "chunkedOther": 0
+        }
+      }
+    },
+    {
+      "measuredAt": "2026-12-17T14:09:30.018Z",
+      "page": {
+        "since": 67318,
+        "first": 67319,
+        "last": 67449,
+        "head": 67449,
+        "bytes": 919042,
+        "queryMs": 934,
+        "verifyAndInspectMs": 82,
+        "certificateAgeMs": 2463,
+        "sha256": "22dc9d9a26228eb621824607c28843f8fafd293f124676c40e249db6b02ee8aa",
+        "mutationsThroughPin": {
+          "nodeWrites": 0,
+          "nodeDeletes": 0,
+          "otherMutations": 1,
+          "chunkedNodes": 0,
+          "chunkedOther": 0
+        }
+      }
+    }
+  ]
+}
