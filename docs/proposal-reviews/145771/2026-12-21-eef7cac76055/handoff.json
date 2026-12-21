@@ -1,0 +1,22 @@
+{
+  "identity": "eef7cac7605527d9b4634ba6b2dd7e66af14fbe788b5d1a7ac8357d0bb6bd677",
+  "lead": {
+    "id": 145771,
+    "action": "ExecuteNnsFunction",
+    "function": 8,
+    "classification": "relevant_unsupported",
+    "payload_sha256": "ae4a6aac157c6d42b8d9cbaecd3b83b3e8f349ed7439ee5c2fddb8f374f533ec",
+    "decision": 1,
+    "reward_status": 1,
+    "effective_deadline_seconds": "1798214360",
+    "executed_seconds": "0",
+    "submitted_seconds": 1797868760,
+    "change_observed_at": "2026-12-21T18:17:01.770074+00:00",
+    "accepting_at_last_scan": true,
+    "lifecycle_recheck_needed": false,
+    "executable_recheck_needed": false,
+    "archived_drafts": [],
+    "known_review_gap": null
+  },
+  "concerns": "The proposal type is unsupported. The payload contents, operator identity, data centre association and intended Registry changes remain unverified."
+}
