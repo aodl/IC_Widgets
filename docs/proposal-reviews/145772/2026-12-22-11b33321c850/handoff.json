@@ -1,0 +1,22 @@
+{
+  "identity": "11b33321c85096efbb0da8726480d31b23c9a88b6bb1ab4aa855f5ded4a7278a",
+  "lead": {
+    "id": 145772,
+    "action": "ExecuteNnsFunction",
+    "function": 8,
+    "classification": "relevant_unsupported",
+    "payload_sha256": "f4060766ab8dcde788957259b5f3ede13b16d54bbe2d9c305fa7353a2f73e6f2",
+    "decision": 1,
+    "reward_status": 1,
+    "effective_deadline_seconds": "1798214399",
+    "executed_seconds": "0",
+    "submitted_seconds": 1797868799,
+    "change_observed_at": "2026-12-21T18:17:01.770074+00:00",
+    "accepting_at_last_scan": true,
+    "lifecycle_recheck_needed": false,
+    "executable_recheck_needed": false,
+    "archived_drafts": [],
+    "known_review_gap": null
+  },
+  "concerns": "The proposal type (`ExecuteNnsFunction`, function 8) is unsupported. The payload contents, operator and provider identities, data centre association, node allowance and Registry changes remain unverified."
+}
